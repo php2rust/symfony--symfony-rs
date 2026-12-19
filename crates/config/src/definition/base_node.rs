@@ -25,6 +25,7 @@
 //! Upstream: symfony/config Definition/BaseNode.php Definition/NodeInterface.php Definition/PrototypeNodeInterface.php
 
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -304,6 +305,63 @@ impl Node {
     /// `===` between two nodes: the same object.
     pub fn same(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    /// What PHP's cycle collector does to a tree: its nodes, which hold
+    /// their parent and their children, are freed unless something
+    /// outside of the tree holds one of them.
+    pub(crate) fn collect_cycle(self) {
+        fn edges(inner: &Inner) -> Vec<Node> {
+            let (array, prototyped) = match &inner.kind {
+                Kind::Array(array) => (Some(array), None),
+                Kind::Prototyped(array, prototyped) => (Some(array), Some(prototyped)),
+                Kind::Variable { .. } | Kind::Custom(_) => (None, None),
+            };
+            let children = array.into_iter().flat_map(|a| &a.children);
+            let prototypes = prototyped.into_iter().flat_map(|p| &p.value_prototypes);
+            children
+                .chain(prototypes)
+                .map(|(_, node)| node)
+                .chain(prototyped.and_then(|p| p.prototype.as_ref()))
+                .chain(&inner.base.parent)
+                .cloned()
+                .collect()
+        }
+
+        // Each node of the tree with how often the others hold it.
+        let mut nodes: HashMap<*const Mutex<Inner>, (Self, usize)> = HashMap::new();
+        let mut pending = vec![self.clone()];
+        nodes.insert(Arc::as_ptr(&self.0), (self, 0));
+        while let Some(node) = pending.pop() {
+            for other in node.read(edges) {
+                let (_, held) = nodes
+                    .entry(Arc::as_ptr(&other.0))
+                    .or_insert_with(|| {
+                        pending.push(other.clone());
+                        (other, 0)
+                    });
+                *held += 1;
+            }
+        }
+
+        // `nodes` holds each once too.
+        if nodes
+            .values()
+            .all(|(node, held)| Arc::strong_count(&node.0) == held + 1)
+        {
+            for (node, _) in nodes.values() {
+                let released = node.write(|inner| {
+                    (
+                        inner.base.parent.take(),
+                        std::mem::replace(
+                            &mut inner.kind,
+                            Kind::Array(ArrayData::default()),
+                        ),
+                    )
+                });
+                drop(released);
+            }
+        }
     }
 
     /// PHP's `clone $node`: a new node with the same properties; child

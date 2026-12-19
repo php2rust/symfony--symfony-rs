@@ -8,11 +8,12 @@ use common::builder::{
     BAR_NODE, BAR_NODE_DEFINITION, CUSTOM_NODE_BUILDER, VARIABLE_NODE_DEFINITION, bar_node,
     custom_node_builder,
 };
-use php_value::{Key, Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::Node;
 use symfony_config::definition::base_node::BASE_NODE;
 use symfony_config::definition::boolean_node;
 use symfony_config::definition::builder::{Builtin, TreeBuilder};
+use symfony_config::definition::{ConfigurationInterface, Processor};
 
 use crate::common;
 
@@ -211,5 +212,42 @@ fn testPathSeparatorIsPropagatedToChildren() -> TestResult {
         &*child(&child_children, "foo").get_path(),
         b"propagation/child/foo"
     );
+    Ok(())
+}
+
+/// A configuration whose tree has a ring of each kind (child, prototype)
+/// and a closure that holds `seen`.
+struct Seen(std::sync::Arc<()>);
+
+impl ConfigurationInterface for Seen {
+    fn get_config_tree_builder(&self) -> Result<TreeBuilder, symfony_config::definition::Error> {
+        let builder = TreeBuilder::new("root")?;
+        let seen = self.0.clone();
+        builder
+            .get_root_node()
+            .children()
+            .array_node("list", None)?
+            .scalar_prototype()?
+            .validate()
+            .always_then(move |value| {
+                let _ = &seen;
+                value
+            });
+        Ok(builder)
+    }
+}
+
+/// PHP's cycle collector frees a tree whose configuration does not keep
+/// it, with what its closures hold (the port's own test).
+#[test]
+fn a_processed_tree_is_freed() -> TestResult {
+    let configuration = Seen(std::sync::Arc::new(()));
+    let config = php_array!["list" => PhpArray::list([Value::from("a")])];
+    let processed = Processor::new().process_configuration(
+        &configuration,
+        &PhpArray::list([Value::Array(config.clone())]),
+    )?;
+    assert_eq!(processed, config);
+    assert_eq!(1, std::sync::Arc::strong_count(&configuration.0));
     Ok(())
 }
