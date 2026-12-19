@@ -184,6 +184,14 @@ impl ArrayAdapter {
         ))
     }
 
+    /// The `$defaultLifetime` it was made with, for code that keeps Rust
+    /// objects in a pool of its own in place of this one (the ORM's
+    /// metadata).
+    #[must_use]
+    pub fn default_lifetime(&self) -> i64 {
+        self.0.default_lifetime
+    }
+
     /// `setLogger($logger)` (`LoggerAwareTrait`).
     pub fn set_logger(&self, logger: Arc<dyn LoggerInterface>) {
         *lock(&self.0.logger) = Some(logger);
