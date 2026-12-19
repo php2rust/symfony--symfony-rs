@@ -4168,7 +4168,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-event-manager"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--event-manager-rs?rev=6b7b1dc8689e3e58362aaed7c8da9dc87eb80543#6b7b1dc8689e3e58362aaed7c8da9dc87eb80543"
+source = "git+https://github.com/php2rust/doctrine--event-manager-rs?rev=876165a757c5305e17f42c953c5cab9e9c4f46aa#876165a757c5305e17f42c953c5cab9e9c4f46aa"
 dependencies = [
  "php2rust-value",
 ]
@@ -4194,7 +4194,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=611cccd3b721b62ecaf8a80bd9238efe6f06fa02#611cccd3b721b62ecaf8a80bd9238efe6f06fa02"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=2a5a4b8a31884901d99f2f3ee453661059a67760#2a5a4b8a31884901d99f2f3ee453661059a67760"
 dependencies = [
  "md-5 0.11.0",
  "php2rust-doctrine-collections",
@@ -4212,7 +4212,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-persistence"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--persistence-rs?rev=cdceca844af7dedcb99f1a24b6c4234cb2c38b9e#cdceca844af7dedcb99f1a24b6c4234cb2c38b9e"
+source = "git+https://github.com/php2rust/doctrine--persistence-rs?rev=4905c3d0bed19f9270d650128c1c6b4d118e286a#4905c3d0bed19f9270d650128c1c6b4d118e286a"
 dependencies = [
  "php2rust-doctrine-collections",
  "php2rust-doctrine-event-manager",

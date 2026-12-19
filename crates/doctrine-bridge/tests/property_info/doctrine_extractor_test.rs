@@ -62,7 +62,7 @@ fn create_extractor() -> DoctrineExtractor {
     params.insert("driver", Value::string("pdo_sqlite"));
     let connection = Arc::new(DriverManager::get_connection(params, None).unwrap());
     let entity_manager =
-        EntityManager::create(Arc::clone(&connection), config, Some(EventManager::new())).unwrap();
+        EntityManager::create(Arc::clone(&connection), config, Some(Arc::new(EventManager::new()))).unwrap();
     run_now(async {
         let platform = connection.get_database_platform().await.unwrap();
         platform
