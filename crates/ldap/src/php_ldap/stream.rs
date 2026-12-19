@@ -2,9 +2,14 @@
 //! and TLS on top (`ldaps://` or `StartTLS`), with the C library's
 //! `LDAP_OPT_X_TLS_*` settings.
 //!
+//! Which servers PHP's libldap (Debian's, with GnuTLS) trusts is recorded in
+//! symfony-mailer's `tests/data/tls_trust.json`. This port trusts no server
+//! that it refuses. It refuses three that it trusts: a certificate that has
+//! the host only as its common name (with or without other names), and one
+//! that is for clients only.
+//!
 //! Upstream: none
 
-use std::fmt;
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 #[cfg(unix)]
@@ -12,14 +17,18 @@ use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
+use std::{fmt, fs};
 
-use rustls::client::WebPkiServerVerifier;
+use php2rust_http_stream::Certificate;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
+use rustls::client::{verify_server_cert_signed_by_trust_anchor, verify_server_name};
+use rustls::crypto::{self, CryptoProvider};
 use rustls::pki_types::pem::PemObject;
-use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
+use rustls::pki_types::{CertificateDer, ServerName, SignatureVerificationAlgorithm, UnixTime};
+use rustls::server::ParsedCertificate;
 use rustls::{
-    ClientConfig, ClientConnection, DigitallySignedStruct, RootCertStore, SignatureScheme,
-    StreamOwned,
+    CertificateError, ClientConfig, ClientConnection, DigitallySignedStruct, RootCertStore,
+    SignatureScheme, StreamOwned,
 };
 
 /// `LDAP_OPT_X_TLS_REQUIRE_CERT` and the CA options.
@@ -140,7 +149,7 @@ impl Stream {
         let Self::Plain(plain) = self else {
             return Ok(self);
         };
-        let config = client_config(settings).map_err(io::Error::other)?;
+        let config = client_config(host, settings)?;
         let name = ServerName::try_from(host.to_owned()).map_err(io::Error::other)?;
         let connection = ClientConnection::new(Arc::new(config), name).map_err(io::Error::other)?;
         let mut tls = StreamOwned::new(connection, plain);
@@ -180,67 +189,121 @@ impl Write for Stream {
     deprecated,
     reason = "ring's provider has no post-quantum key exchange; aws-lc-rs needs CMake (PLAN.md stack row)"
 )]
-fn client_config(settings: &TlsSettings) -> Result<ClientConfig, String> {
+fn client_config(host: &str, settings: &TlsSettings) -> io::Result<ClientConfig> {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let builder = ClientConfig::builder_with_provider(Arc::clone(&provider))
         .with_safe_default_protocol_versions()
-        .map_err(|e| e.to_string())?;
-    // NEVER, ALLOW and TRY go on with a certificate that does not verify.
-    let verify = matches!(settings.require_cert, 1 | 2);
-    let inner = if verify {
-        Some(
-            WebPkiServerVerifier::builder_with_provider(
-                Arc::new(roots(settings)),
-                Arc::clone(&provider),
-            )
-            .build()
-            .map_err(|e| e.to_string())?,
-        )
-    } else {
-        None
+        .map_err(io::Error::other)?;
+    // NEVER and ALLOW go on with a certificate that does not verify; TRY
+    // only with a server that shows none, which TLS does not let happen.
+    let trust = match settings.require_cert {
+        0 | 3 => None,
+        _ => Some(Trust {
+            authorities: authorities(settings)?,
+            name: ServerName::try_from(expected_name(host)).map_err(io::Error::other)?,
+        }),
     };
     Ok(builder
         .dangerous()
-        .with_custom_certificate_verifier(Arc::new(Verifier { inner, provider }))
+        .with_custom_certificate_verifier(Arc::new(Verifier { trust, provider }))
         .with_no_client_auth())
 }
 
-fn roots(settings: &TlsSettings) -> RootCertStore {
-    let mut store = RootCertStore::empty();
-    let mut files: Vec<PathBuf> = Vec::new();
+/// The name that the certificate must have: libldap takes the machine's own
+/// name for `localhost`.
+fn expected_name(host: &str) -> String {
+    let own = || fs::read_to_string("/proc/sys/kernel/hostname").ok();
+    match host {
+        "localhost" => own().map_or_else(|| host.to_owned(), |name| name.trim().to_owned()),
+        _ => host.to_owned(),
+    }
+}
+
+/// The certificates of `ca_file` and of every file in `ca_dir`, else the
+/// system's.
+fn authorities(settings: &TlsSettings) -> io::Result<Vec<CertificateDer<'static>>> {
+    if settings.ca_file.is_none() && settings.ca_dir.is_none() {
+        return Ok(rustls_native_certs::load_native_certs().certs);
+    }
+    let mut authorities = Vec::new();
     if let Some(file) = &settings.ca_file {
-        files.push(PathBuf::from(file));
+        // Without the file libldap makes no TLS session
+        authorities.extend(certificates(&fs::read(file)?));
     }
     if let Some(dir) = &settings.ca_dir
-        && let Ok(entries) = std::fs::read_dir(dir)
+        && let Ok(entries) = fs::read_dir(dir)
     {
-        files.extend(
-            entries
-                .filter_map(Result::ok)
-                .map(|e| e.path())
-                .filter(|p| p.is_file()),
-        );
-    }
-    if files.is_empty() {
-        for cert in rustls_native_certs::load_native_certs().certs {
-            drop(store.add(cert));
+        for entry in entries.filter_map(Result::ok) {
+            if let Ok(contents) = fs::read(entry.path()) {
+                authorities.extend(certificates(&contents));
+            }
         }
     }
-    for file in files {
-        let Ok(certs) = CertificateDer::pem_file_iter(&file) else {
-            continue;
-        };
-        for cert in certs.filter_map(Result::ok) {
-            drop(store.add(cert));
+    Ok(authorities)
+}
+
+fn certificates(pem: &[u8]) -> impl Iterator<Item = CertificateDer<'static>> {
+    CertificateDer::pem_slice_iter(pem).filter_map(Result::ok)
+}
+
+/// What a server's certificate is checked against.
+#[derive(Debug)]
+struct Trust {
+    authorities: Vec<CertificateDer<'static>>,
+    name: ServerName<'static>,
+}
+
+impl Trust {
+    fn verify(
+        &self,
+        end_entity: &CertificateDer<'_>,
+        intermediates: &[CertificateDer<'_>],
+        now: UnixTime,
+        algorithms: &[&dyn SignatureVerificationAlgorithm],
+    ) -> Result<(), rustls::Error> {
+        let certificate = ParsedCertificate::try_from(end_entity)?;
+        // GnuTLS trusts a server's certificate that is one of the authorities
+        if self.authorities.iter().any(|trusted| trusted == end_entity) {
+            if !is_valid(end_entity, now) {
+                return Err(CertificateError::Expired.into());
+            }
+        } else {
+            let mut roots = RootCertStore::empty();
+            for authority in &self.authorities {
+                if is_authority(authority, now) {
+                    drop(roots.add(authority.clone()));
+                }
+            }
+            verify_server_cert_signed_by_trust_anchor(
+                &certificate,
+                &roots,
+                intermediates,
+                now,
+                algorithms,
+            )?;
         }
+        verify_server_name(&certificate, &self.name)
     }
-    store
+}
+
+fn is_valid(certificate: &CertificateDer<'_>, now: UnixTime) -> bool {
+    let now = i64::try_from(now.as_secs()).unwrap_or(i64::MAX);
+    Certificate::parse(certificate).is_some_and(|certificate| certificate.is_valid_at(now))
+}
+
+/// Whether GnuTLS lets the certificate sign others. rustls does not ask: to
+/// it every root is an authority, at any time.
+fn is_authority(certificate: &CertificateDer<'_>, now: UnixTime) -> bool {
+    is_valid(certificate, now)
+        && Certificate::parse(certificate).is_some_and(|certificate| {
+            certificate.authority() != Some(false) && certificate.may_sign()
+        })
 }
 
 #[derive(Debug)]
 struct Verifier {
-    inner: Option<Arc<WebPkiServerVerifier>>,
-    provider: Arc<rustls::crypto::CryptoProvider>,
+    trust: Option<Trust>,
+    provider: Arc<CryptoProvider>,
 }
 
 impl ServerCertVerifier for Verifier {
@@ -248,16 +311,15 @@ impl ServerCertVerifier for Verifier {
         &self,
         end_entity: &CertificateDer<'_>,
         intermediates: &[CertificateDer<'_>],
-        server_name: &ServerName<'_>,
-        ocsp_response: &[u8],
+        _server_name: &ServerName<'_>,
+        _ocsp_response: &[u8],
         now: UnixTime,
     ) -> Result<ServerCertVerified, rustls::Error> {
-        match &self.inner {
-            Some(inner) => {
-                inner.verify_server_cert(end_entity, intermediates, server_name, ocsp_response, now)
-            }
-            None => Ok(ServerCertVerified::assertion()),
+        if let Some(trust) = &self.trust {
+            let algorithms = self.provider.signature_verification_algorithms.all;
+            trust.verify(end_entity, intermediates, now, algorithms)?;
         }
+        Ok(ServerCertVerified::assertion())
     }
 
     fn verify_tls12_signature(
@@ -266,7 +328,7 @@ impl ServerCertVerifier for Verifier {
         cert: &CertificateDer<'_>,
         dss: &DigitallySignedStruct,
     ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls12_signature(
+        crypto::verify_tls12_signature(
             message,
             cert,
             dss,
@@ -280,7 +342,7 @@ impl ServerCertVerifier for Verifier {
         cert: &CertificateDer<'_>,
         dss: &DigitallySignedStruct,
     ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls13_signature(
+        crypto::verify_tls13_signature(
             message,
             cert,
             dss,
@@ -294,3 +356,6 @@ impl ServerCertVerifier for Verifier {
             .supported_schemes()
     }
 }
+
+#[cfg(test)]
+mod tests;

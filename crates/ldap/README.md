@@ -46,6 +46,12 @@ Differences from PHP:
 - SASL binds support `EXTERNAL` and `PLAIN`; another mechanism gives
   result code -6 (`Unknown authentication method`), as libldap does
   without Cyrus SASL.
+- TLS trusts no server that ext-ldap (Debian's, with GnuTLS) refuses
+  (recorded from PHP 8.4.27, `scripts/record.sh tls-trust`). It also
+  refuses a certificate that has the host only as its common name, and one
+  that is for clients only. `localhost` must have a certificate for the
+  machine's own name, as with libldap; on systems other than Linux it is
+  one for `localhost`.
 - `EntryManagerInterface` methods return `()` (upstream returns
   `$this`).
 - `Collection` has no `offsetSet()`/`offsetUnset()` in the trait; the
