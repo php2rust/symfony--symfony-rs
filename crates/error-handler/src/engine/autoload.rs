@@ -45,19 +45,31 @@ pub type AutoloadFn = dyn Fn(&str) -> Result<(), Thrown> + Send + Sync;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ClassLoader {
     prefixes: Vec<(String, Vec<PathBuf>)>,
+    fallback_dirs: Vec<PathBuf>,
     prefixes_psr4: Vec<(String, Vec<PathBuf>)>,
+    fallback_dirs_psr4: Vec<PathBuf>,
     class_map: Vec<(String, String)>,
 }
 
 impl ClassLoader {
-    /// `add($prefix, $paths)`: PSR-0.
+    /// `add($prefix, $paths)`: PSR-0. Without a prefix it is a fallback
+    /// directory.
     pub fn add(&mut self, prefix: &str, path: PathBuf) {
-        add_prefix(&mut self.prefixes, prefix, path);
+        if prefix.is_empty() {
+            self.fallback_dirs.push(path);
+        } else {
+            add_prefix(&mut self.prefixes, prefix, path);
+        }
     }
 
-    /// `addPsr4($prefix, $paths)`.
+    /// `addPsr4($prefix, $paths)`. Without a prefix it is a fallback
+    /// directory.
     pub fn add_psr4(&mut self, prefix: &str, path: PathBuf) {
-        add_prefix(&mut self.prefixes_psr4, prefix, path);
+        if prefix.is_empty() {
+            self.fallback_dirs_psr4.push(path);
+        } else {
+            add_prefix(&mut self.prefixes_psr4, prefix, path);
+        }
     }
 
     /// `addClassMap([$class => $file])`.
@@ -75,13 +87,23 @@ impl ClassLoader {
         &self.prefixes_psr4
     }
 
+    /// `getFallbackDirs()`.
+    pub fn get_fallback_dirs(&self) -> &[PathBuf] {
+        &self.fallback_dirs
+    }
+
+    /// `getFallbackDirsPsr4()`.
+    pub fn get_fallback_dirs_psr4(&self) -> &[PathBuf] {
+        &self.fallback_dirs_psr4
+    }
+
     /// `getClassMap()`.
     pub fn get_class_map(&self) -> &[(String, String)] {
         &self.class_map
     }
 
     /// `findFile($class)`: the class map, then the PSR-4 prefixes (the
-    /// longest namespace first), then PSR-0.
+    /// longest namespace first) and fallback directories, then PSR-0's.
     pub fn find_file_of(&self, class: &str) -> Option<String> {
         let class = class.trim_start_matches('\\');
         if let Some((_, file)) = self.class_map.iter().find(|(c, _)| c == class) {
@@ -95,13 +117,13 @@ impl ClassLoader {
             let search = format!("{sub_path}\\");
             if let Some((_, dirs)) = self.prefixes_psr4.iter().find(|(p, _)| *p == search) {
                 let path_end = &logical_psr4[last + 1..];
-                for dir in dirs {
-                    let file = dir.join(path_end);
-                    if file.exists() {
-                        return Some(file_name(&file));
-                    }
+                if let Some(file) = find_in(dirs, path_end) {
+                    return Some(file);
                 }
             }
+        }
+        if let Some(file) = find_in(&self.fallback_dirs_psr4, &logical_psr4) {
+            return Some(file);
         }
         let logical_psr0 = match class.rfind('\\') {
             Some(pos) => format!(
@@ -112,16 +134,13 @@ impl ClassLoader {
             None => format!("{}.php", class.replace('_', sep)),
         };
         for (prefix, dirs) in &self.prefixes {
-            if class.starts_with(prefix.as_str()) {
-                for dir in dirs {
-                    let file = dir.join(&logical_psr0);
-                    if file.exists() {
-                        return Some(file_name(&file));
-                    }
-                }
+            if class.starts_with(prefix.as_str())
+                && let Some(file) = find_in(dirs, &logical_psr0)
+            {
+                return Some(file);
             }
         }
-        None
+        find_in(&self.fallback_dirs, &logical_psr0)
     }
 }
 
@@ -137,6 +156,14 @@ impl ClassFinder for ClassLoader {
     fn find_file(&self, class: &str) -> Result<Option<String>, Thrown> {
         Ok(self.find_file_of(class))
     }
+}
+
+/// The first of the directories that has the file.
+fn find_in(dirs: &[PathBuf], path: &str) -> Option<String> {
+    let mut files = dirs.iter().map(|dir| dir.join(path));
+    files
+        .find(|file| file.exists())
+        .map(|file| file_name(&file))
 }
 
 fn file_name(path: &std::path::Path) -> String {
