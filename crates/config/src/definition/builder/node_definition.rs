@@ -611,12 +611,10 @@ impl Def {
                 None => (Vec::new(), None),
             });
             if let Some(builder) = builder {
-                let (_, count) = builders
-                    .entry(builder.identity().0)
-                    .or_insert_with(|| {
-                        held.extend(builder.parent());
-                        (builder, 1)
-                    });
+                let (_, count) = builders.entry(builder.identity().0).or_insert_with(|| {
+                    held.extend(builder.parent());
+                    (builder, 1)
+                });
                 *count += 1;
             }
             for other in held {
