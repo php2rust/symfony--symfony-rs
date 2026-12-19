@@ -5,8 +5,7 @@
 //! meta data, positions, seeks and reads.
 //!
 //! Not compared: `unread_bytes` (PHP's read buffer, which php-value does
-//! not copy) and `fstat()` (php-value has none; `normalizeBody()` reads
-//! `seekable` instead).
+//! not copy).
 //!
 //! Upstream: none
 
@@ -19,7 +18,10 @@ use php_value::stream::{self, Resource};
 use php_value::{PhpArray, Value};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
+use symfony_http_client::contracts::HttpClientInterface as _;
 use symfony_http_client::internal::plain_fopen;
+use symfony_http_client::response::stream_wrapper::StreamWrapper;
+use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 
 const RECORDED: &str = include_str!("data/plain_fopen.json");
 
@@ -132,6 +134,10 @@ fn run(path: &str, connections: usize) -> Json {
         let meta = stream::stream_get_meta_data(&h).unwrap();
         case["meta_keys"] = Json::Array(meta.keys().map(|k| json(&k.to_value())).collect());
         case["meta"] = meta_json(&meta, &["unread_bytes"]);
+        case["fstat"] = match stream::fstat(&h).unwrap() {
+            Some(stat) => meta_json(&stat, &[]),
+            None => Json::Bool(false),
+        };
         case["ftell"] = json!(stream::ftell(&h).unwrap());
         case["feof"] = json!(stream::feof(&h).unwrap());
         case["fseek_end"] = json!(stream::fseek(&h, 0, stream::SEEK_END).unwrap());
@@ -149,6 +155,8 @@ fn run(path: &str, connections: usize) -> Json {
         case["ftell_after"] = json!(stream::ftell(&h).unwrap());
         let meta = stream::stream_get_meta_data(&h).unwrap();
         case["meta_after"] = meta_json(&meta, &["wrapper_data", "unread_bytes"]);
+        case["fflush"] = json!(stream::fflush(&h).unwrap());
+        case["fflush_warnings"] = warnings();
         case["fwrite"] = json!(stream::fwrite(&h, b"x").unwrap());
         case["fwrite_warnings"] = warnings();
         stream::fclose(&h).unwrap();
@@ -168,7 +176,6 @@ fn recorded(path: &str) -> Json {
         .unwrap()
         .clone();
     if let Some(case) = case.as_object_mut() {
-        case.remove("fstat");
         for meta in ["meta", "meta_after"] {
             if let Some(Json::Object(meta)) = case.get_mut(meta) {
                 meta.remove("unread_bytes");
@@ -191,4 +198,50 @@ fn recorded(path: &str) -> Json {
 fn plain_fopen_case(#[case] path: &str, #[case] connections: usize) {
     let _port = PORT.lock().unwrap_or_else(PoisonError::into_inner);
     assert_eq!(recorded(path), run(path, connections));
+}
+
+/// `fstat()` and `fflush()` of a stream of symfony's `StreamWrapper`: PHP
+/// gives what `stream_stat()` answers by position, then by name (the
+/// recorded `user_space` shape), and `false` for a wrapper without
+/// `stream_flush()`.
+#[test]
+fn a_response_stream_is_statted_by_its_wrapper() {
+    let mut headers = PhpArray::new();
+    headers.insert(
+        "response_headers",
+        Value::Array(PhpArray::list([Value::from("content-length: 5")])),
+    );
+    let client = MockHttpClient::with_factory(ResponseFactory::sequence(vec![
+        MockResponse::new("hello", headers).into(),
+    ]));
+    let response = client
+        .request("GET", b"http://example.com/", PhpArray::new())
+        .unwrap();
+    let h = StreamWrapper::into_resource(response.to_stream(true).unwrap().unwrap());
+
+    let recorded: Json = serde_json::from_str(RECORDED).unwrap();
+    let recorded = &recorded["user_space"];
+    let stat = stream::fstat(&h).unwrap().unwrap();
+    let keys = |stat: &Json| {
+        stat.as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(keys(&recorded["fstat"]), keys(&meta_json(&stat, &[])));
+    for (position, name, value) in [(2, "mode", 33060), (7, "size", 5), (9, "mtime", 0)] {
+        assert_eq!(
+            stat.get(&php_value::Key::Int(position)),
+            Some(&Value::Int(value))
+        );
+        assert_eq!(
+            stat.get(&php_value::Key::from(name)),
+            Some(&Value::Int(value))
+        );
+    }
+    assert_eq!(
+        recorded["fflush"],
+        json!([stream::fflush(&h).unwrap(), warnings()])
+    );
 }

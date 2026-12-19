@@ -314,6 +314,16 @@ impl CustomStream for PlainHttpStream {
         meta
     }
 
+    fn flush(&mut self) -> Result<bool, Thrown> {
+        // No write is buffered.
+        Ok(true)
+    }
+
+    fn stat(&mut self) -> Result<Option<PhpArray>, Thrown> {
+        // The http:// wrapper stats nothing.
+        Ok(None)
+    }
+
     fn close(&mut self) {
         self.stream.close();
     }
