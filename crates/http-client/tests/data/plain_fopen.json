@@ -76,6 +76,8 @@
                 "seekable": false,
                 "uri": "http://127.0.0.1:8066/"
             },
+            "fflush": true,
+            "fflush_warnings": [],
             "fwrite": 1,
             "fwrite_warnings": [],
             "requests": [
@@ -146,6 +148,8 @@
                 "seekable": false,
                 "uri": "http://127.0.0.1:8066/a/b.png"
             },
+            "fflush": true,
+            "fflush_warnings": [],
             "fwrite": 1,
             "fwrite_warnings": [],
             "requests": [
@@ -216,6 +220,8 @@
                 "seekable": false,
                 "uri": "http://127.0.0.1:8066/a/b.png?x=1"
             },
+            "fflush": true,
+            "fflush_warnings": [],
             "fwrite": 1,
             "fwrite_warnings": [],
             "requests": [
@@ -284,6 +290,8 @@
                 "seekable": false,
                 "uri": "http://127.0.0.1:8066/chunked"
             },
+            "fflush": true,
+            "fflush_warnings": [],
             "fwrite": 1,
             "fwrite_warnings": [],
             "requests": [
@@ -383,6 +391,8 @@
                 "seekable": false,
                 "uri": "http://127.0.0.1:8066/301"
             },
+            "fflush": true,
+            "fflush_warnings": [],
             "fwrite": 1,
             "fwrite_warnings": [],
             "requests": [
@@ -452,6 +462,8 @@
                 "seekable": false,
                 "uri": "http://127.0.0.1:8066/http10"
             },
+            "fflush": true,
+            "fflush_warnings": [],
             "fwrite": 1,
             "fwrite_warnings": [],
             "requests": [
@@ -522,6 +534,8 @@
                 "seekable": false,
                 "uri": "http://127.0.0.1:8066/gzip"
             },
+            "fflush": true,
+            "fflush_warnings": [],
             "fwrite": 1,
             "fwrite_warnings": [],
             "requests": [
@@ -581,6 +595,10 @@
             "ctime": 0,
             "blksize": 0,
             "blocks": 0
-        }
+        },
+        "fflush": [
+            false,
+            []
+        ]
     }
 }

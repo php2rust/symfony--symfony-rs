@@ -6,7 +6,7 @@
 // child process logs each raw request and answers with canned bytes
 // chosen by the request path. For each case this keeps the raw request,
 // the warning fopen() raised, stream_get_meta_data() (whole), fstat(),
-// ftell(), fseek() with its warning, and the reads. It also records
+// ftell(), fseek() and fflush() with their warnings, and the reads. It also records
 // stream_get_meta_data() and fstat() of a stream opened through a user
 // stream wrapper (stream_wrapper_register()).
 //
@@ -91,6 +91,9 @@ foreach (['/', '/a/b.png', '/a/b.png?x=1', '/chunked', '/404', '/500', '/301', '
         $case['ftell_after'] = ftell($h);
         $case['meta_after'] = array_diff_key(stream_get_meta_data($h), ['wrapper_data' => 1]);
         $warnings = [];
+        $case['fflush'] = fflush($h);
+        $case['fflush_warnings'] = $warnings;
+        $warnings = [];
         $case['fwrite'] = fwrite($h, 'x');
         $case['fwrite_warnings'] = $warnings;
         fclose($h);
@@ -138,6 +141,7 @@ final class RecorderWrapper
 }
 
 stream_wrapper_register('recorder', RecorderWrapper::class);
+$warnings = [];
 $h = fopen('recorder://x/y.txt', 'r');
 $meta = stream_get_meta_data($h);
 $user = [
@@ -145,6 +149,7 @@ $user = [
     'meta' => array_diff_key($meta, ['wrapper_data' => 1]),
     'wrapper_data' => get_debug_type($meta['wrapper_data']),
     'fstat' => fstat($h),
+    'fflush' => [fflush($h), $warnings],
 ];
 
 echo json_encode(['php' => \PHP_VERSION, 'port' => $port, 'answers' => array_map('base64_encode', $answers), 'cases' => $out, 'user_space' => $user], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE), "\n";

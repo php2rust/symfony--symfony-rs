@@ -523,4 +523,23 @@ impl stream::CustomStream for ResourceStream {
         meta.insert("uri", self.uri.as_str().into());
         meta
     }
+
+    fn flush(&mut self) -> std::result::Result<bool, php_value::Thrown> {
+        // The wrapper has no stream_flush(): PHP's fflush() fails.
+        Ok(false)
+    }
+
+    fn stat(&mut self) -> std::result::Result<Option<PhpArray>, php_value::Thrown> {
+        let result = self.stream.wrapper_mut().stream_stat();
+        let named = self.warned(result)?;
+        // `fstat()` gives each value by position, then by name.
+        let mut stat = PhpArray::new();
+        for (i, value) in (0_i64..).zip(named.values()) {
+            stat.insert(i, value.clone());
+        }
+        for (name, value) in named.iter() {
+            stat.insert(name.clone(), value.clone());
+        }
+        Ok(Some(stat))
+    }
 }
