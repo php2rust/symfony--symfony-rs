@@ -117,14 +117,12 @@ impl ReverseContainer {
     /// $tagName)` with PHP values: the `service_container` object and a
     /// `ServiceLocator` object.
     pub fn from_values(
-        service_container: Value,
+        service_container: &Value,
         reversible_locator: Value,
         tag_name: Option<&str>,
     ) -> Self {
         Self {
-            service_container: HeldContainer::Service(ServiceContainer::from_value(
-                &service_container,
-            )),
+            service_container: HeldContainer::Service(ServiceContainer::from_value(service_container)),
             reversible_locator: Locator::Value(reversible_locator),
             tag_name: tag_name.unwrap_or("container.reversible").to_owned(),
         }
@@ -229,7 +227,7 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
             .and_then(|t| t.to_php_string())
             .map(|s| s.to_string_lossy().into_owned());
         Ok(Value::new_object(ReverseContainer::from_values(
-            argument(0, "serviceContainer").unwrap_or_default(),
+            &argument(0, "serviceContainer").unwrap_or_default(),
             argument(1, "reversibleLocator").unwrap_or_default(),
             tag_name.as_deref(),
         )))

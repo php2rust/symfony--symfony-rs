@@ -23,6 +23,7 @@ use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+use symfony_expression_language::Expression;
 
 fn get(container: &dyn ContainerInterface, id: &str) -> Value {
     container
@@ -56,11 +57,11 @@ fn builder() -> Arc<dyn ContainerInterface> {
         let service = builder.register(id, Some("stdClass")).unwrap();
         service.set_public(true);
         for id in asked {
-            let closure = ServiceClosureArgument::new(Reference::new(id).into());
+            let closure = ServiceClosureArgument::new(Reference::new(*id).into());
             service.set_property(id, closure.to_value());
         }
         for id in held {
-            service.set_property(id, Reference::new(id));
+            service.set_property(id, Reference::new(*id));
         }
     }
     builder.compile(false).unwrap();
@@ -285,6 +286,43 @@ fn iterators_and_locators_keep_the_builder() {
     let app = weak(&{ app });
     drop(handle);
     assert_eq!(0, app.strong_count());
+}
+
+/// The `container` an expression keeps is the builder itself; a service
+/// whose expression keeps nothing is not taken for one that holds it.
+#[test]
+fn an_expression_may_keep_the_builder() {
+    let mut builder = ContainerBuilder::new();
+    for (id, expression) in [
+        ("leaf", "null"),
+        ("keeps", "container"),
+        ("uses", "service(\"leaf\")"),
+    ] {
+        builder
+            .register(id, Some("stdClass"))
+            .unwrap()
+            .set_public(true)
+            .set_property("value", Expression::object(expression));
+    }
+    builder.compile(false).unwrap();
+    let container = share(builder);
+    let keeps = get(&*container, "keeps");
+    let uses = weak(&get(&*container, "uses"));
+    drop(container);
+
+    // the container that `keeps` holds still keeps `uses`
+    assert!(uses.strong_count() > 0);
+    let handle = container_handle_of(&property(&keeps, "value")).expect("a container");
+    assert!(same(&keeps, &get(&*handle, "keeps")));
+    assert!(same(
+        &get(&*handle, "leaf"),
+        &property(&get(&*handle, "uses"), "value")
+    ));
+
+    drop(handle);
+    let keeps = weak(&{ keeps });
+    assert_eq!(0, keeps.strong_count());
+    assert_eq!(0, uses.strong_count());
 }
 
 /// An object whose destructor asks the container for a service.
