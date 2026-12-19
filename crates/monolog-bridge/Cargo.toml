@@ -13,7 +13,7 @@ path = "tests/main.rs"
 
 [dependencies]
 # monolog/monolog: records, levels, handlers, processors, formatters.
-monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", rev = "2becb3b" }
+monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", rev = "MONOLOG_NEXT" }
 # preg_match for the HttpCodeActivationStrategy URL list.
 php-pcre = { workspace = true }
 # PHP arrays, strings and values in records.
