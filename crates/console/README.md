@@ -91,6 +91,12 @@ refer to the symfony-rs plan, where this crate came from.
   `doRunCommand()`, `find()`, `get()`, `all()`, `addCommand()` and
   `getLongVersion()` go through it, also when the application calls them
   on itself; `parent_*()` are `Application`'s own.
+- An application and its commands hold each other, which PHP's cycle
+  collector frees. Here an application that is dropped gives its commands
+  up, but not when one of them is still held outside (it may ask for the
+  others). When only a container holds it, as after FrameworkBundle's
+  `Application` ran a command, the application, its commands and its
+  kernel are then not freed when that container is; the container is.
 - A command is a PHP object (`SharedCommand::to_value()`), so a
   container can hold it and call the setters `AddConsoleCommandPass`
   adds (`setName()`, `setAliases()`, `setHidden()`, `setHelp()`,

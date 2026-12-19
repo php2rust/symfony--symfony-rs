@@ -829,7 +829,8 @@ pub struct Application {
 /// commands hold each other: PHP's cycle collector frees them. Here the
 /// application gives its commands up with its owner, unless one of them
 /// is still held outside (a `CommandTester`'s), which then still finds
-/// the others.
+/// the others. An application whose commands a container still holds is
+/// therefore not freed (see the README).
 struct Owner(ApplicationHandle);
 
 impl Drop for Owner {

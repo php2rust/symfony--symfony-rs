@@ -832,11 +832,12 @@ const RECORDED_KERNELS: [(&str, bool, &str); 3] = [
 ];
 
 /// PHP's cycle collector frees a kernel that is shut down and its
-/// container, also with every public service created and after a command
-/// used the kernel (the port's own test).
+/// container, also with every public service created (the port's own
+/// test). After a command used the kernel, the container is freed too; the
+/// console application and its kernel are not (see the console README).
 #[test]
 fn a_kernel_shut_down_is_freed_with_its_container() {
-    for debug in [false, true] {
+    for (debug, command) in [(false, false), (true, false), (false, true), (true, true)] {
         let freed = with_test_case(CLASS, "freed", |case| {
             let kernel = boot_kernel(case, "config.yml", Some(debug));
             let container = kernel.get_container().expect("container");
@@ -848,13 +849,13 @@ fn a_kernel_shut_down_is_freed_with_its_container() {
                 // some need a request, or a service the app does not have
                 let _ = container.get(&id, InvalidBehavior::Null);
             }
-            let mut tester = application_tester(&kernel);
-            run(
-                &mut tester,
-                php_array!["command" => "debug:container"],
-                None,
-            );
-            drop(tester);
+            if command {
+                run(
+                    &mut application_tester(&kernel),
+                    php_array!["command" => "debug:container"],
+                    None,
+                );
+            }
 
             kernel.shutdown().expect("shutdown");
 
@@ -863,7 +864,9 @@ fn a_kernel_shut_down_is_freed_with_its_container() {
             assert_eq!(0, freed.strong_count(), "container, debug: {debug}");
             Arc::downgrade(&kernel)
         });
-        if let Some(kernel) = freed {
+        if let Some(kernel) = freed
+            && !command
+        {
             assert_eq!(0, kernel.strong_count(), "kernel, debug: {debug}");
         }
     }
