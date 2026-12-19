@@ -54,5 +54,8 @@ fn testUlidCanBeGenerated(em: Arc<EntityManager>) {
 fn testUlidFactory(em: Arc<EntityManager>) {
     let expected = Ulid::new(Some(b"00000000000000000000000000")).unwrap();
     let generator = UlidGenerator::new(Some(Arc::new(StubFactory(expected.clone()))));
-    assert_eq!(expected, ulid_of(&generator.generate_id(&*em, &entity()).unwrap()));
+    assert_eq!(
+        expected,
+        ulid_of(&generator.generate_id(&*em, &entity()).unwrap())
+    );
 }

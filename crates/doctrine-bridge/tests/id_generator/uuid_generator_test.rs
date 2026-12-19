@@ -104,7 +104,10 @@ fn testUuidCanBeGenerated(em: Arc<EntityManager>) {
 fn testCustomUuidfactory(em: Arc<EntityManager>) {
     let expected = Uuid::v4();
     let generator = UuidGenerator::new(Some(Arc::new(StubFactory(expected.clone()))));
-    assert_eq!(expected, uuid_of(&generator.generate_id(&*em, &entity()).unwrap()));
+    assert_eq!(
+        expected,
+        uuid_of(&generator.generate_id(&*em, &entity()).unwrap())
+    );
 }
 
 /// What `testUuidfactory()` asserts of one generated id.

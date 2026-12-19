@@ -84,7 +84,15 @@ fn uuid_class_argument(
     let class = match value {
         Value::Int(version) => version.to_string(),
         Value::String(text) => text.to_string_lossy().into_owned(),
-        other => return Err(type_error(UUID_FACTORY, position, name, "string|int", other)),
+        other => {
+            return Err(type_error(
+                UUID_FACTORY,
+                position,
+                name,
+                "string|int",
+                other,
+            ));
+        }
     };
     symfony_uid::factory::uuid_class(&class).map_err(|e| container_error(&e))
 }
@@ -177,7 +185,9 @@ fn add_class(
 /// container classes). A generator's service is an [`IdGeneratorObject`]
 /// of its class, `instanceof AbstractIdGenerator`.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    add_class(registry, ULID_FACTORY, |_| Ok(Value::new_object(UlidFactory)));
+    add_class(registry, ULID_FACTORY, |_| {
+        Ok(Value::new_object(UlidFactory))
+    });
     add_class(registry, UUID_FACTORY, |arguments| {
         Ok(Value::new_object(new_uuid_factory(arguments)?))
     });

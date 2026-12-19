@@ -240,10 +240,10 @@ fn configurators_see_the_container_classes_as_the_current_registry() {
                     return Ok(());
                 };
                 let classes = current_class_registry().expect("the container's classes");
-                record.lock().unwrap().push((
-                    class.name.clone(),
-                    classes.class("stdClass").is_some(),
-                ));
+                record
+                    .lock()
+                    .unwrap()
+                    .push((class.name.clone(), classes.class("stdClass").is_some()));
                 Ok(())
             },
         ),

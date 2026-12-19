@@ -18,9 +18,8 @@ use symfony_uid::factory::{
     MockUuidFactory, NameBasedUuidFactory, RandomBasedUuidFactory, TimeBasedUuidFactory, UuidArg,
     UuidFactory,
 };
-use symfony_uid::{Result, Uuid};
-
 use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{Result, Uuid};
 
 use super::thrown;
 

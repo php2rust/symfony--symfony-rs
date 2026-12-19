@@ -6,7 +6,7 @@
 //!
 //! Upstream: none (the behaviour of symfony/doctrine-bridge
 //! IdGenerator/UlidGenerator.php and IdGenerator/UuidGenerator.php under
-//! doctrine/orm's AbstractIdGenerator)
+//! doctrine/orm's `AbstractIdGenerator`)
 
 use std::sync::Arc;
 
@@ -22,14 +22,14 @@ use symfony_uid::value::{Uid, UidValue};
 
 use crate::doctrine_test_helper::create_test_entity_manager;
 
-fn construct(registry: &ClassRegistry, class: &str, arguments: PhpArray) -> Value {
+fn construct(registry: &ClassRegistry, class: &str, arguments: &PhpArray) -> Value {
     registry
         .class(class)
         .unwrap()
         .constructor
         .as_ref()
         .unwrap()
-        .call(&arguments)
+        .call(arguments)
         .unwrap()
 }
 
@@ -42,17 +42,17 @@ fn new_generator_classes_generate_uid_objects() {
     register();
     let em = em();
 
-    let ulid = new_custom_generator(ulid_generator::CLASS).unwrap();
-    let value = ulid.generate_id(&*em, None).unwrap();
+    let generator = new_custom_generator(ulid_generator::CLASS).unwrap();
+    let value = generator.generate_id(&*em, None).unwrap();
     assert!(matches!(UidValue::of(&value), Some(Uid::Ulid(_))));
     assert_eq!(
         value.as_object().unwrap().class(),
         "Symfony\\Component\\Uid\\Ulid"
     );
-    assert!(!ulid.is_post_insert_generator());
+    assert!(!generator.is_post_insert_generator());
 
-    let uuid = new_custom_generator(&format!("\\{}", uuid_generator::CLASS)).unwrap();
-    let value = uuid.generate_id(&*em, None).unwrap();
+    let generator = new_custom_generator(&format!("\\{}", uuid_generator::CLASS)).unwrap();
+    let value = generator.generate_id(&*em, None).unwrap();
     assert!(matches!(UidValue::of(&value), Some(Uid::Uuid(_))));
 }
 
@@ -62,12 +62,12 @@ fn container_services_are_id_generator_objects() {
     register_classes(&mut registry);
     let em = em();
 
-    let ulid_factory = construct(&registry, ULID_FACTORY, PhpArray::new());
-    assert_eq!(ulid_factory.as_object().unwrap().class(), ULID_FACTORY);
+    let factory = construct(&registry, ULID_FACTORY, &PhpArray::new());
+    assert_eq!(factory.as_object().unwrap().class(), ULID_FACTORY);
     let service = construct(
         &registry,
         ulid_generator::CLASS,
-        PhpArray::list([ulid_factory]),
+        &PhpArray::list([factory]),
     );
     let object = service.as_object().unwrap();
     assert_eq!(object.class(), ulid_generator::CLASS);
@@ -82,10 +82,10 @@ fn container_services_are_id_generator_objects() {
     assert!(matches!(UidValue::of(&value), Some(Uid::Ulid(_))));
 
     // framework.uid: default_uuid_version 4.
-    let uuid_factory = construct(
+    let factory = construct(
         &registry,
         UUID_FACTORY,
-        PhpArray::list([
+        &PhpArray::list([
             Value::Int(4),
             Value::Int(7),
             Value::Int(5),
@@ -97,7 +97,7 @@ fn container_services_are_id_generator_objects() {
     let service = construct(
         &registry,
         uuid_generator::CLASS,
-        PhpArray::list([uuid_factory]),
+        &PhpArray::list([factory]),
     );
     let generator = IdGenerator::from_service(&service).unwrap();
     let value = generator
@@ -111,7 +111,7 @@ fn container_services_are_id_generator_objects() {
     );
 
     // new UuidGenerator() without a factory.
-    let service = construct(&registry, uuid_generator::CLASS, PhpArray::new());
+    let service = construct(&registry, uuid_generator::CLASS, &PhpArray::new());
     assert!(IdGenerator::from_service(&service).is_some());
 }
 

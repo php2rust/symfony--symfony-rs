@@ -15,9 +15,8 @@ use php_value::{Object, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::id::AbstractIdGenerator;
 use symfony_uid::factory::UlidFactory;
-use symfony_uid::{Result, Ulid};
-
 use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{Result, Ulid};
 
 use super::thrown;
 
