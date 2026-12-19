@@ -222,11 +222,26 @@ fn a_response_stream_is_statted_by_its_wrapper() {
     let recorded: Json = serde_json::from_str(RECORDED).unwrap();
     let recorded = &recorded["user_space"];
     let stat = stream::fstat(&h).unwrap().unwrap();
-    let keys = |stat: &Json| stat.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
+    let keys = |stat: &Json| {
+        stat.as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+    };
     assert_eq!(keys(&recorded["fstat"]), keys(&meta_json(&stat, &[])));
     for (position, name, value) in [(2, "mode", 33060), (7, "size", 5), (9, "mtime", 0)] {
-        assert_eq!(stat.get(&php_value::Key::Int(position)), Some(&Value::Int(value)));
-        assert_eq!(stat.get(&php_value::Key::from(name)), Some(&Value::Int(value)));
+        assert_eq!(
+            stat.get(&php_value::Key::Int(position)),
+            Some(&Value::Int(value))
+        );
+        assert_eq!(
+            stat.get(&php_value::Key::from(name)),
+            Some(&Value::Int(value))
+        );
     }
-    assert_eq!(recorded["fflush"], json!([stream::fflush(&h).unwrap(), warnings()]));
+    assert_eq!(
+        recorded["fflush"],
+        json!([stream::fflush(&h).unwrap(), warnings()])
+    );
 }
