@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 use std::{env, fs, process};
 
-use symfony_error_handler::engine::autoload::ClassLoader;
+use symfony_error_handler::engine::ClassLoader;
 
 /// A directory with the files `<name>/App/Foo.php`, as each case needs.
 struct Directory(PathBuf);
