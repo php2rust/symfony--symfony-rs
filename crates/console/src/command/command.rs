@@ -307,6 +307,12 @@ pub struct Command {
     code_error: Option<ConsoleError>,
 }
 
+/// What [`Command::detach_application`] took off with the application.
+pub(crate) struct Detached {
+    helper_set: Option<Arc<HelperSet>>,
+    full_definition: Option<InputDefinition>,
+}
+
 impl std::fmt::Debug for Command {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Command")
@@ -491,6 +497,36 @@ impl Command {
         }
         self.application = application;
         self.full_definition = None;
+    }
+
+    /// Takes the command off `application`, if it is on it, to see who
+    /// else holds that: [`Self::attach_application`] puts it back.
+    pub(crate) fn detach_application(
+        &mut self,
+        application: &ApplicationHandle,
+    ) -> Option<Detached> {
+        self.application.take_if(|a| a.ptr_eq(application))?;
+        if let Some(handler) = self.handler.as_mut() {
+            handler.set_application(None);
+        }
+        Some(Detached {
+            helper_set: self.helper_set.take(),
+            full_definition: self.full_definition.take(),
+        })
+    }
+
+    /// Undoes [`Self::detach_application`].
+    pub(crate) fn attach_application(
+        &mut self,
+        application: &ApplicationHandle,
+        detached: Detached,
+    ) {
+        if let Some(handler) = self.handler.as_mut() {
+            handler.set_application(Some(application));
+        }
+        self.application = Some(application.clone());
+        self.helper_set = detached.helper_set;
+        self.full_definition = detached.full_definition;
     }
 
     /// `setHelperSet($helperSet)`.

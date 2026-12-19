@@ -52,8 +52,10 @@
 //!
 //! Upstream: symfony/console Application.php
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError, Weak};
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
@@ -172,6 +174,7 @@ struct Meta {
     aliases: Vec<String>,
     hidden: bool,
     description: String,
+    application: Option<Weak<State>>,
 }
 
 impl Meta {
@@ -181,6 +184,7 @@ impl Meta {
             aliases: command.get_aliases().to_vec(),
             hidden: command.is_hidden(),
             description: command.get_description().to_owned(),
+            application: command.get_application().map(|a| Arc::downgrade(&a.0)),
         }
     }
 }
@@ -587,7 +591,16 @@ struct Core {
 
 /// The parts of an Application a command reads.
 #[derive(Clone)]
-pub struct ApplicationHandle(Arc<Mutex<Core>>);
+pub struct ApplicationHandle(Arc<State>);
+
+/// What the handles of an application share.
+struct State {
+    core: Mutex<Core>,
+    /// The application's creator gave it up (see [`Owner`]).
+    given_up: AtomicBool,
+    /// [`ApplicationHandle::collect_cycle`] runs.
+    collecting: AtomicBool,
+}
 
 impl ApplicationHandle {
     /// `getSignalRegistry()`.
@@ -596,7 +609,7 @@ impl ApplicationHandle {
     ///
     /// `RuntimeException` when signals are not supported.
     pub fn get_signal_registry(&self) -> Result<SignalRegistry> {
-        lock(&self.0).signal_registry.clone().ok_or_else(|| {
+        lock(&self.0.core).signal_registry.clone().ok_or_else(|| {
             ConsoleError::Runtime("Signals are not supported. Make sure that the \"pcntl\" extension is installed and that \"pcntl_*\" functions are not disabled by your php.ini's \"disable_functions\" directive.".to_owned())
         })
     }
@@ -608,13 +621,13 @@ impl ApplicationHandle {
     ///
     /// `RuntimeException` when signals are not supported.
     pub fn set_alarm_interval(&self, seconds: Option<i64>) -> Result<()> {
-        lock(&self.0).alarm_interval = seconds;
+        lock(&self.0.core).alarm_interval = seconds;
         self.schedule_alarm()
     }
 
     /// `getAlarmInterval()`.
     pub fn get_alarm_interval(&self) -> Option<i64> {
-        lock(&self.0).alarm_interval
+        lock(&self.0.core).alarm_interval
     }
 
     /// `scheduleAlarm()`.
@@ -627,13 +640,13 @@ impl ApplicationHandle {
 
     /// `getArgumentResolver()`.
     pub fn get_argument_resolver(&self) -> Option<Arc<dyn ArgumentResolverInterface>> {
-        lock(&self.0).argument_resolver.clone()
+        lock(&self.0.core).argument_resolver.clone()
     }
 
     /// `getHelperSet()`.
     pub fn get_helper_set(&self) -> Arc<HelperSet> {
         let subclass = {
-            let core = lock(&self.0);
+            let core = lock(&self.0.core);
             if let Some(helper_set) = &core.helper_set {
                 return Arc::clone(helper_set);
             }
@@ -644,7 +657,7 @@ impl ApplicationHandle {
             Some(subclass) => subclass.get_default_helper_set(),
             None => default_helper_set(),
         };
-        Arc::clone(lock(&self.0).helper_set.get_or_insert(helper_set))
+        Arc::clone(lock(&self.0.core).helper_set.get_or_insert(helper_set))
     }
 
     /// `getDefinition()`: a copy (see `with_definition()` to change it).
@@ -658,7 +671,7 @@ impl ApplicationHandle {
         f: impl FnOnce(&mut InputDefinition) -> Result<R>,
     ) -> Result<R> {
         let (default_command, subclass, initialized) = {
-            let core = lock(&self.0);
+            let core = lock(&self.0.core);
             (
                 core.default_command.clone(),
                 core.subclass.clone(),
@@ -674,7 +687,7 @@ impl ApplicationHandle {
                 None => default_input_definition(&default_command)?,
             })
         };
-        let mut core = lock(&self.0);
+        let mut core = lock(&self.0.core);
         let single_command = core.single_command;
         let definition = match (&mut core.definition, default) {
             (Some(d), _) => d,
@@ -689,7 +702,7 @@ impl ApplicationHandle {
 
     /// `isSingleCommand()`.
     pub fn is_single_command(&self) -> bool {
-        lock(&self.0).single_command
+        lock(&self.0.core).single_command
     }
 
     /// The application itself, as `getApplication()` returns it.
@@ -709,7 +722,7 @@ impl ApplicationHandle {
 
 impl std::fmt::Debug for ApplicationHandle {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let core = lock(&self.0);
+        let core = lock(&self.0.core);
         f.debug_struct("Application")
             .field("name", &core.name)
             .field("version", &core.version)
@@ -828,38 +841,114 @@ pub struct Application {
 /// The application as its creator holds it. The application and its
 /// commands hold each other: PHP's cycle collector frees them. Here the
 /// application gives its commands up with its owner, unless one of them
-/// is still held outside (a `CommandTester`'s), which then still finds
-/// the others. An application whose commands a container still holds is
-/// therefore not freed (see the README).
+/// is still held outside (by a `CommandTester` or a container), which
+/// then still finds the others; they are given up when the last of those
+/// is dropped (see [`SharedCommand`]'s `Drop`).
 struct Owner(ApplicationHandle);
 
 impl Drop for Owner {
     fn drop(&mut self) {
-        let given_up = {
-            let mut core = lock(&self.0.0);
-            let held: Vec<&SharedCommand> = core
-                .commands
+        self.0.0.given_up.store(true, Ordering::Release);
+        self.0.collect_cycle(None);
+    }
+}
+
+impl ApplicationHandle {
+    /// Gives the commands up when only they and the application hold each
+    /// other, as PHP's cycle collector finds: no command is held outside,
+    /// and without the commands' handles `self` is the only one.
+    /// `dropping` is the command whose `Drop` asks, which still holds it.
+    fn collect_cycle(&self, dropping: Option<&Arc<SharedInner>>) {
+        if self.0.collecting.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        if let Some(commands) = self.unreachable_commands(dropping) {
+            let detached: Vec<_> = commands
                 .iter()
-                .map(|(_, command)| command)
-                .chain(core.running_command.iter())
-                .chain(core.default_commands.iter().flatten())
+                .map(|command| lock(&command.command).detach_application(self))
                 .collect();
-            let held_outside = held.iter().any(|command| {
-                let here = held.iter().filter(|c| Arc::ptr_eq(&c.0, &command.0));
-                Arc::strong_count(&command.0) > here.count()
-            });
-            if held_outside {
-                return;
+            if Arc::strong_count(&self.0) == 1 {
+                let given_up = {
+                    let mut core = lock(&self.0.core);
+                    core.initialized = false;
+                    (
+                        std::mem::take(&mut core.commands),
+                        core.running_command.take(),
+                        core.default_commands.take(),
+                    )
+                };
+                // Without the lock held: a command may hold anything.
+                drop(given_up);
+            } else {
+                for (command, detached) in commands.iter().zip(detached) {
+                    if let Some(detached) = detached {
+                        lock(&command.command).attach_application(self, detached);
+                    }
+                }
             }
-            core.initialized = false;
-            (
-                std::mem::take(&mut core.commands),
-                core.running_command.take(),
-                core.default_commands.take(),
-            )
+        }
+        self.0.collecting.store(false, Ordering::Release);
+    }
+
+    /// The application's commands, a lazy one's real command included,
+    /// when none is held outside and none runs.
+    fn unreachable_commands(
+        &self,
+        dropping: Option<&Arc<SharedInner>>,
+    ) -> Option<Vec<Arc<SharedInner>>> {
+        // A lock held here or by another thread: the application is used.
+        let core = match self.0.core.try_lock() {
+            Ok(core) => core,
+            Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(TryLockError::WouldBlock) => return None,
         };
-        // Without the lock held: a command may hold the last handle.
-        drop(given_up);
+        // Each command once, with how often it is held from here.
+        let mut held: HashMap<*const SharedInner, (&Arc<SharedInner>, usize)> = HashMap::new();
+        let mut hold = |command| {
+            let (_, count) = held.entry(Arc::as_ptr(command)).or_insert((command, 0));
+            *count += 1;
+            *count == 1
+        };
+        let commands = core
+            .commands
+            .iter()
+            .map(|(_, command)| command)
+            .chain(core.running_command.iter())
+            .chain(core.default_commands.iter().flatten())
+            .map(|command| &command.0)
+            .chain(dropping);
+        for command in commands {
+            let mut next = Some(command);
+            // A lazy command holds its real command.
+            while let Some(command) = next.take_if(|command| hold(*command)) {
+                next = command
+                    .lazy
+                    .as_ref()
+                    .and_then(|lazy| lazy.real.get())
+                    .map(|real| &real.0);
+            }
+        }
+        held.values()
+            .map(|&(command, count)| {
+                let unreachable = Arc::strong_count(command) == count
+                    && !matches!(command.command.try_lock(), Err(TryLockError::WouldBlock));
+                unreachable.then(|| Arc::clone(command))
+            })
+            .collect()
+    }
+}
+
+/// The last command a container or a `CommandTester` held of an
+/// application given up by its creator frees the application (see
+/// [`Owner`]).
+impl Drop for SharedCommand {
+    fn drop(&mut self) {
+        let application = lock(&self.0.meta).application.as_ref().and_then(Weak::upgrade);
+        if let Some(application) = application
+            && application.given_up.load(Ordering::Acquire)
+        {
+            ApplicationHandle(application).collect_cycle(Some(&self.0));
+        }
     }
 }
 
@@ -872,7 +961,8 @@ impl Default for Application {
 impl Application {
     /// `new Application($name, $version)`.
     pub fn new(name: &str, version: &str) -> Self {
-        let handle = ApplicationHandle(Arc::new(Mutex::new(Core {
+        let handle = ApplicationHandle(Arc::new(State {
+            core: Mutex::new(Core {
             name: name.to_owned(),
             version: version.to_owned(),
             definition: None,
@@ -906,7 +996,10 @@ impl Application {
             },
             alarm_interval: None,
             container: None,
-        })));
+        }),
+            given_up: AtomicBool::new(false),
+            collecting: AtomicBool::new(false),
+        }));
         Self {
             handle: handle.clone(),
             terminal: Terminal,
@@ -915,7 +1008,7 @@ impl Application {
     }
 
     fn core(&self) -> MutexGuard<'_, Core> {
-        lock(&self.handle.0)
+        lock(&self.handle.0.core)
     }
 
     /// `new Application($name, $version, $container)`.
@@ -1765,7 +1858,7 @@ impl Application {
 
     /// `setHelperSet($helperSet)`.
     pub fn set_helper_set(&mut self, helper_set: Arc<HelperSet>) {
-        lock(&self.handle.0).helper_set = Some(helper_set);
+        lock(&self.handle.0.core).helper_set = Some(helper_set);
     }
 
     /// `getHelperSet()`.
@@ -1775,7 +1868,7 @@ impl Application {
 
     /// `setDefinition($definition)`.
     pub fn set_definition(&mut self, definition: InputDefinition) {
-        lock(&self.handle.0).definition = Some(definition);
+        lock(&self.handle.0.core).definition = Some(definition);
     }
 
     /// `getDefinition()`: a copy.
@@ -1842,22 +1935,22 @@ impl Application {
 
     /// `getName()`.
     pub fn get_name(&self) -> String {
-        lock(&self.handle.0).name.clone()
+        lock(&self.handle.0.core).name.clone()
     }
 
     /// `setName($name)`.
     pub fn set_name(&mut self, name: &str) {
-        name.clone_into(&mut lock(&self.handle.0).name);
+        name.clone_into(&mut lock(&self.handle.0.core).name);
     }
 
     /// `getVersion()`.
     pub fn get_version(&self) -> String {
-        lock(&self.handle.0).version.clone()
+        lock(&self.handle.0.core).version.clone()
     }
 
     /// `setVersion($version)`.
     pub fn set_version(&mut self, version: &str) {
-        version.clone_into(&mut lock(&self.handle.0).version);
+        version.clone_into(&mut lock(&self.handle.0.core).version);
     }
 
     /// `getLongVersion()` (a subclass's override when there is one).
@@ -2458,19 +2551,19 @@ impl Application {
             .next()
             .unwrap_or_default()
             .to_owned();
-        lock(&self.handle.0).default_command = default;
+        lock(&self.handle.0.core).default_command = default;
 
         if is_single_command {
             // Ensure the command exist
             self.find(command_name)?;
-            lock(&self.handle.0).single_command = true;
+            lock(&self.handle.0.core).single_command = true;
         }
         Ok(self)
     }
 
     /// The default command's name (PHP's private `$defaultCommand`).
     pub fn default_command(&self) -> String {
-        lock(&self.handle.0).default_command.clone()
+        lock(&self.handle.0.core).default_command.clone()
     }
 
     /// `isSingleCommand()`.

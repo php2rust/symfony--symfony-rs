@@ -832,9 +832,8 @@ const RECORDED_KERNELS: [(&str, bool, &str); 3] = [
 ];
 
 /// PHP's cycle collector frees a kernel that is shut down and its
-/// container, also with every public service created (the port's own
-/// test). After a command used the kernel, the container is freed too; the
-/// console application and its kernel are not (see the console README).
+/// container, also with every public service created and after a console
+/// application ran a command of that container (the port's own test).
 #[test]
 fn a_kernel_shut_down_is_freed_with_its_container() {
     for (debug, command) in [(false, false), (true, false), (false, true), (true, true)] {
@@ -864,10 +863,12 @@ fn a_kernel_shut_down_is_freed_with_its_container() {
             assert_eq!(0, freed.strong_count(), "container, debug: {debug}");
             Arc::downgrade(&kernel)
         });
-        if let Some(kernel) = freed
-            && !command
-        {
-            assert_eq!(0, kernel.strong_count(), "kernel, debug: {debug}");
+        if let Some(kernel) = freed {
+            assert_eq!(
+                0,
+                kernel.strong_count(),
+                "kernel, debug: {debug}, command: {command}"
+            );
         }
     }
 }
