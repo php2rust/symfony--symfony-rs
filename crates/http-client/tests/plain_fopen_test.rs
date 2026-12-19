@@ -212,7 +212,7 @@ fn a_response_stream_is_statted_by_its_wrapper() {
         Value::Array(PhpArray::list([Value::from("content-length: 5")])),
     );
     let client = MockHttpClient::with_factory(ResponseFactory::sequence(vec![
-        MockResponse::new("hello", headers),
+        MockResponse::new("hello", headers).into(),
     ]));
     let response = client
         .request("GET", b"http://example.com/", PhpArray::new())
