@@ -28,5 +28,6 @@ mod middleware;
 mod mocks;
 mod schema_listener;
 mod security;
+mod services_test;
 mod types;
 mod validator;

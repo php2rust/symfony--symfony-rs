@@ -22,6 +22,8 @@ pub mod property_info;
 pub mod schema_listener;
 #[cfg(feature = "security")]
 pub mod security;
+pub mod service_object;
+pub mod services;
 pub mod test;
 pub mod types;
 pub mod validator;
