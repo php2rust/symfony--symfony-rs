@@ -491,8 +491,9 @@ impl StreamInterface for BodyStream {
         self.try_to_string().unwrap_or_default()
     }
 
-    fn close(&self) {
+    fn close(&self) -> std::result::Result<(), Thrown> {
         self.detach();
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
@@ -504,18 +505,24 @@ impl StreamInterface for BodyStream {
         None
     }
 
-    /// `fstat($stream)['size']`: the wrapper's `stream_stat()`.
-    fn get_size(&self) -> Option<i64> {
+    /// `fstat($stream)['size']`: the wrapper's `stream_stat()`, with what
+    /// it throws.
+    fn get_size(&self) -> std::result::Result<Option<i64>, Thrown> {
         let mut state = self.lock();
         if state.size.is_some() {
-            return state.size;
+            return Ok(state.size);
         }
-        let stat = state.stream.as_mut()?.wrapper_mut().stream_stat().ok()?;
-        let size = stat
+        let Some(stream) = state.stream.as_mut() else {
+            return Ok(None);
+        };
+        let size = stream
+            .wrapper_mut()
+            .stream_stat()
+            .map_err(|e| thrown(&e))?
             .get(&Key::from("size"))
-            .map(php_value::numeric::int_cast)?;
-        state.size = Some(size);
-        Some(size)
+            .map(php_value::numeric::int_cast);
+        state.size = size;
+        Ok(size)
     }
 
     fn tell(&self) -> std::result::Result<i64, Thrown> {

@@ -183,7 +183,7 @@ pub(crate) fn request_body(
         .next()
         .map_or(Value::Int(-1), Value::String);
     if less(&size, &zero) {
-        size = Value::Int(body.get_size().unwrap_or(-1));
+        size = Value::Int(body.get_size().map_err(Exception::from)?.unwrap_or(-1));
         if less(&zero, &size) {
             headers.insert(
                 "Content-Length",

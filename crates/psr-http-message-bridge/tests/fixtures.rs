@@ -379,15 +379,17 @@ impl StreamInterface for Stream {
         self.string_content.clone()
     }
 
-    fn close(&self) {}
+    fn close(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
 
     /// `fopen('data://text/plain,'.$content, 'r')`.
     fn detach(&self) -> Option<Resource> {
         Some(temp_stream(self.string_content.as_bytes()))
     }
 
-    fn get_size(&self) -> Option<i64> {
-        None
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        Ok(None)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

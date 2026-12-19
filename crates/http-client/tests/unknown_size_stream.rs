@@ -16,6 +16,8 @@ use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 pub struct UnknownSizeStream {
     inner: PsrStream,
     seekable: bool,
+    /// What `getSize()` throws, if it does.
+    size_error: Option<Thrown>,
 }
 
 impl UnknownSizeStream {
@@ -23,6 +25,16 @@ impl UnknownSizeStream {
         Arc::new(Self {
             inner: Stream::create(content),
             seekable,
+            size_error: None,
+        })
+    }
+
+    /// A stream whose `getSize()` throws `error`.
+    pub fn failing(error: Thrown) -> Arc<Self> {
+        Arc::new(Self {
+            inner: Stream::create("content"),
+            seekable: true,
+            size_error: Some(error),
         })
     }
 }
@@ -32,16 +44,16 @@ impl StreamInterface for UnknownSizeStream {
         self.inner.to_php_string()
     }
 
-    fn close(&self) {
-        self.inner.close();
+    fn close(&self) -> Result<(), Thrown> {
+        self.inner.close()
     }
 
     fn detach(&self) -> Option<Resource> {
         self.inner.detach()
     }
 
-    fn get_size(&self) -> Option<i64> {
-        None
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
+        self.size_error.clone().map_or(Ok(None), Err)
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

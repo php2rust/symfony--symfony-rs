@@ -14,7 +14,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use nyholm_psr7::Psr17Factory;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use psr_http_client::ClientInterface;
 use psr_http_factory::{RequestFactoryInterface, StreamFactoryInterface};
 use psr_http_message::{MessageInterface, ResponseInterface as _, StreamInterface};
@@ -119,6 +119,33 @@ fn testRequestWithEmptyUnknownSizeBodyDoesNotPassAStreamingBody() {
         .unwrap();
     assert_eq!("TRACE", method);
     assert_eq!(Some(Value::from("")), sent);
+}
+
+/// Not an upstream test.
+#[test]
+fn what_the_body_size_throws_is_passed_on() {
+    let factory = Psr17Factory;
+    let body = UnknownSizeStream::failing(Thrown::new("DomainException", "no size", 5));
+    let client = Psr18Client::with_factories(
+        MockHttpClient::with_factory(ResponseFactory::callback(|_, _, _| {
+            Ok(Returned::from(MockResponse::new("", PhpArray::new())))
+        })),
+        factory,
+        factory,
+    );
+    let request = factory
+        .create_request(b"POST", "http://localhost".into())
+        .unwrap()
+        .with_body(body)
+        .unwrap();
+
+    let Err(Psr18Exception::Other(error)) = client.send_request(&request) else {
+        panic!("another outcome");
+    };
+
+    assert_eq!("DomainException", error.class());
+    assert_eq!(b"no size".as_slice(), error.message().as_bytes());
+    assert_eq!(5, error.code());
 }
 
 #[test]
