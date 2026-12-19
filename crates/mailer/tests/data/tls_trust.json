@@ -11,6 +11,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -23,6 +24,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -35,6 +37,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -47,6 +50,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -60,6 +64,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -72,6 +77,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -86,6 +92,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -100,6 +107,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -114,6 +122,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -128,6 +137,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -141,6 +151,7 @@
             "options": {
                 "cafile": "{dir}/other-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -157,6 +168,7 @@
                 "cafile": "{dir}/other-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -173,6 +185,7 @@
                 "cafile": "{dir}/other-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -185,6 +198,7 @@
                 "cafile": "{dir}/other-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -202,6 +216,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -214,6 +229,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/other-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -228,6 +244,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/other-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -244,6 +261,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/other-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -260,6 +278,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/other-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -274,6 +293,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/other-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -289,6 +309,7 @@
             "options": {
                 "cafile": "{dir}/expired-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -305,6 +326,7 @@
                 "cafile": "{dir}/expired-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -321,6 +343,7 @@
                 "cafile": "{dir}/expired-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -333,6 +356,7 @@
                 "cafile": "{dir}/expired-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -350,6 +374,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -362,6 +387,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/expired-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -376,6 +402,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/expired-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -392,6 +419,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/expired-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -408,6 +436,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/expired-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -422,6 +451,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/expired-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -437,6 +467,7 @@
             "options": {
                 "cafile": "{dir}/not-a-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -453,6 +484,7 @@
                 "cafile": "{dir}/not-a-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -469,6 +501,7 @@
                 "cafile": "{dir}/not-a-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -481,6 +514,7 @@
                 "cafile": "{dir}/not-a-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -498,6 +532,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -510,6 +545,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/not-a-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -524,6 +560,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/not-a-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -540,6 +577,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/not-a-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -556,6 +594,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/not-a-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -570,6 +609,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/not-a-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -585,6 +625,7 @@
             "options": {
                 "cafile": "{dir}/no-constraints-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -601,6 +642,7 @@
                 "cafile": "{dir}/no-constraints-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -617,6 +659,7 @@
                 "cafile": "{dir}/no-constraints-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -629,6 +672,7 @@
                 "cafile": "{dir}/no-constraints-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -646,6 +690,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -658,6 +703,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/no-constraints-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -672,6 +718,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/no-constraints-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -686,6 +733,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/no-constraints-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -700,6 +748,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/no-constraints-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -714,6 +763,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/no-constraints-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -727,6 +777,7 @@
             "options": {
                 "cafile": "{dir}/no-sign-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -743,6 +794,7 @@
                 "cafile": "{dir}/no-sign-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -759,6 +811,7 @@
                 "cafile": "{dir}/no-sign-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -771,6 +824,7 @@
                 "cafile": "{dir}/no-sign-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -788,6 +842,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -800,6 +855,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/no-sign-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -814,6 +870,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/no-sign-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -830,6 +887,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/no-sign-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -846,6 +904,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/no-sign-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -860,6 +919,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/no-sign-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -875,6 +935,7 @@
             "options": {
                 "cafile": "{dir}/clients-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -891,6 +952,7 @@
                 "cafile": "{dir}/clients-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -907,6 +969,7 @@
                 "cafile": "{dir}/clients-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -919,6 +982,7 @@
                 "cafile": "{dir}/clients-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -936,6 +1000,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -948,6 +1013,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/clients-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -962,6 +1028,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/clients-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -976,6 +1043,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/clients-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -990,6 +1058,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/clients-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1004,6 +1073,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/clients-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1017,6 +1087,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1029,6 +1100,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1041,6 +1113,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1053,6 +1126,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1066,6 +1140,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1078,6 +1153,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1092,6 +1168,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1106,6 +1183,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1120,6 +1198,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1134,6 +1213,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1147,6 +1227,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1163,6 +1244,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1179,6 +1261,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1191,6 +1274,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1208,6 +1292,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1220,6 +1305,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1234,6 +1320,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -1250,6 +1337,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -1266,6 +1354,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1280,6 +1369,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -1295,6 +1385,7 @@
             "options": {
                 "cafile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1311,6 +1402,7 @@
                 "cafile": "{dir}/intermediate.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1327,6 +1419,7 @@
                 "cafile": "{dir}/intermediate.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1339,6 +1432,7 @@
                 "cafile": "{dir}/intermediate.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1356,6 +1450,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1368,6 +1463,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1382,6 +1478,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1396,6 +1493,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1410,6 +1508,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1424,6 +1523,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1437,6 +1537,7 @@
             "options": {
                 "cafile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1453,6 +1554,7 @@
                 "cafile": "{dir}/intermediate.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1469,6 +1571,7 @@
                 "cafile": "{dir}/intermediate.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1481,6 +1584,7 @@
                 "cafile": "{dir}/intermediate.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1498,6 +1602,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1510,6 +1615,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1524,6 +1630,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1538,6 +1645,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1552,6 +1660,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1566,6 +1675,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/intermediate.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1579,6 +1689,7 @@
             "options": {
                 "cafile": "{dir}/by-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1595,6 +1706,7 @@
                 "cafile": "{dir}/by-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1611,6 +1723,7 @@
                 "cafile": "{dir}/by-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1623,6 +1736,7 @@
                 "cafile": "{dir}/by-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -1640,6 +1754,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1652,6 +1767,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/by-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1666,6 +1782,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/by-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1680,6 +1797,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/by-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1694,6 +1812,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/by-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1708,6 +1827,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/by-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1721,6 +1841,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -1737,6 +1858,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -1753,6 +1875,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -1769,6 +1892,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1782,6 +1906,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1794,6 +1919,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1808,6 +1934,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -1824,6 +1951,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -1840,6 +1968,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1854,6 +1983,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -1869,6 +1999,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1881,6 +2012,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1893,6 +2025,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1905,6 +2038,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1918,6 +2052,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -1930,6 +2065,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1944,6 +2080,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1958,6 +2095,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1972,6 +2110,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1986,6 +2125,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -1999,6 +2139,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -2015,6 +2156,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -2031,6 +2173,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -2047,6 +2190,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2060,6 +2204,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2072,6 +2217,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2086,6 +2232,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2100,6 +2247,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2114,6 +2262,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2128,6 +2277,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2141,6 +2291,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2157,6 +2308,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2173,6 +2325,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2185,6 +2338,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2202,6 +2356,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2214,6 +2369,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2228,6 +2384,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2244,6 +2401,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2260,6 +2418,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2274,6 +2433,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2289,6 +2449,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2305,6 +2466,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2321,6 +2483,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2333,6 +2496,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2350,6 +2514,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2362,6 +2527,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2376,6 +2542,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2390,6 +2557,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2404,6 +2572,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2418,6 +2587,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2431,6 +2601,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2447,6 +2618,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2459,6 +2631,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2471,6 +2644,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2488,6 +2662,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2500,6 +2675,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2514,6 +2690,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2530,6 +2707,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2546,6 +2724,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2560,6 +2739,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2575,6 +2755,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2591,6 +2772,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2603,6 +2785,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2615,6 +2798,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2632,6 +2816,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2644,6 +2829,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2658,6 +2844,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2674,6 +2861,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2690,6 +2878,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2704,6 +2893,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2719,6 +2909,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2735,6 +2926,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -2751,6 +2943,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -2767,6 +2960,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2784,6 +2978,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2796,6 +2991,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2810,6 +3006,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2826,6 +3023,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2842,6 +3040,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2856,6 +3055,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2871,6 +3071,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2887,6 +3088,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -2903,6 +3105,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
@@ -2919,6 +3122,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -2936,6 +3140,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -2948,6 +3153,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -2962,6 +3168,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2978,6 +3185,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -2994,6 +3202,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3008,6 +3217,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3023,6 +3233,7 @@
             "options": {
                 "cafile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -3039,6 +3250,7 @@
                 "cafile": "{dir}/ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -3055,6 +3267,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3067,6 +3280,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -3084,6 +3298,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3096,6 +3311,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3110,6 +3326,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3126,6 +3343,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3142,6 +3360,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3156,6 +3375,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3171,6 +3391,7 @@
             "options": {
                 "cafile": "{dir}/self-signed.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3183,6 +3404,7 @@
                 "cafile": "{dir}/self-signed.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3195,6 +3417,7 @@
                 "cafile": "{dir}/self-signed.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3207,6 +3430,7 @@
                 "cafile": "{dir}/self-signed.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3220,6 +3444,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3232,6 +3457,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/self-signed.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3246,6 +3472,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/self-signed.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3260,6 +3487,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/self-signed.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3274,6 +3502,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/self-signed.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3288,6 +3517,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/self-signed.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3301,6 +3531,7 @@
             "options": {
                 "cafile": "{dir}/self-signed-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3313,6 +3544,7 @@
                 "cafile": "{dir}/self-signed-ca.crt",
                 "allow_self_signed": true
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3325,6 +3557,7 @@
                 "cafile": "{dir}/self-signed-ca.crt",
                 "verify_peer": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3337,6 +3570,7 @@
                 "cafile": "{dir}/self-signed-ca.crt",
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3350,6 +3584,7 @@
                 "verify_peer": false,
                 "verify_peer_name": false
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3362,6 +3597,7 @@
                 "require_cert": 0,
                 "cacertfile": "{dir}/self-signed-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3376,6 +3612,7 @@
                 "require_cert": 1,
                 "cacertfile": "{dir}/self-signed-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3390,6 +3627,7 @@
                 "require_cert": 2,
                 "cacertfile": "{dir}/self-signed-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3404,6 +3642,7 @@
                 "require_cert": 3,
                 "cacertfile": "{dir}/self-signed-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3418,6 +3657,7 @@
                 "require_cert": 4,
                 "cacertfile": "{dir}/self-signed-ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3431,6 +3671,7 @@
             "options": {
                 "capath": "{dir}/hashed"
             },
+            "config": null,
             "trusted": true,
             "messages": []
         },
@@ -3442,6 +3683,7 @@
             "options": {
                 "cacertdir": "{dir}/hashed"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3455,6 +3697,7 @@
             "options": {
                 "capath": "{dir}/plain"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -3470,6 +3713,7 @@
             "options": {
                 "cacertdir": "{dir}/plain"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3483,6 +3727,7 @@
             "options": {
                 "capath": "{dir}/wrong-hash"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -3498,6 +3743,7 @@
             "options": {
                 "cacertdir": "{dir}/wrong-hash"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3511,6 +3757,7 @@
             "options": {
                 "capath": "{dir}/gap"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -3526,6 +3773,7 @@
             "options": {
                 "cacertdir": "{dir}/gap"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3540,6 +3788,7 @@
                 "cafile": "{dir}/ca.crt",
                 "verify_depth": 0
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
@@ -3556,6 +3805,7 @@
                 "cafile": "{dir}/ca.crt",
                 "peer_fingerprint": []
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "stream_socket_client(): Invalid peer_fingerprint array; [algo => fingerprint] form required",
@@ -3572,6 +3822,7 @@
             "options": {
                 "cacertfile": "{dir}/other-ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3587,6 +3838,7 @@
             "options": {
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3602,6 +3854,7 @@
             "options": {
                 "cacertfile": "{dir}/ca.crt"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
@@ -3615,6 +3868,7 @@
             "options": {
                 "cacertfile": "{dir}/missing.crt"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_connect(): Could not create new security context"
@@ -3630,6 +3884,7 @@
             "options": {
                 "cacertfile": "{dir}/ca.cnf"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3645,6 +3900,7 @@
             "options": {
                 "cacertdir": "{dir}/missing"
             },
+            "config": null,
             "trusted": false,
             "messages": [
                 "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
@@ -3661,10 +3917,371 @@
                 "cacertfile": "{dir}/other-ca.crt",
                 "cacertdir": "{dir}/hashed"
             },
+            "config": null,
             "trusted": true,
             "messages": [],
             "error": "Success",
             "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {},
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {},
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other file",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other file, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "config": null,
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, file without certificates",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/ca.cnf"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, file without certificates, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/ca.cnf"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other directory",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/other"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other directory, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/other"
+            },
+            "config": null,
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, empty directory",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/empty"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, empty directory, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/empty"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, directory missing",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/missing"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, directory missing, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/missing"
+            },
+            "config": null,
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, ldap.conf",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {},
+            "config": "ldap.conf",
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, ldap.conf, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {},
+            "config": "ldap.conf",
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other file, ldap.conf",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "config": "ldap.conf",
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other file, ldap.conf, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "config": "ldap.conf",
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, file without certificates, ldap.conf",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/ca.cnf"
+            },
+            "config": "ldap.conf",
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, file without certificates, ldap.conf, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/ca.cnf"
+            },
+            "config": "ldap.conf",
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other directory, ldap.conf",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/other"
+            },
+            "config": "ldap.conf",
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, other directory, ldap.conf, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/other"
+            },
+            "config": "ldap.conf",
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, empty directory, ldap.conf",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/empty"
+            },
+            "config": "ldap.conf",
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, empty directory, ldap.conf, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/empty"
+            },
+            "config": "ldap.conf",
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "system, directory missing, ldap.conf",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/missing"
+            },
+            "config": "ldap.conf",
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "system, directory missing, ldap.conf, other server",
+            "server": "by-other-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/missing"
+            },
+            "config": "ldap.conf",
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
         }
     ]
 }

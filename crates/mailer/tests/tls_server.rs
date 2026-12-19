@@ -152,6 +152,9 @@ impl Certificates {
         ] {
             self.write(&file, &ca.certificate.pem());
         }
+        let other = fs::read_to_string(self.0.join("other-ca.crt")).unwrap();
+        self.write("other/other-ca.pem", &other);
+        fs::create_dir_all(self.0.join("empty")).unwrap();
         self.write("ca.cnf", "[req]\n");
     }
 

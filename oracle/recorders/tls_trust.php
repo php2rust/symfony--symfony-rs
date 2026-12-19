@@ -127,7 +127,7 @@ echo json_encode(['trusted' => $ok, 'messages' => $messages, 'error' => $error, 
 PHP;
 
 $port = 18636;
-function run(string $client, string $certificate, array $options, ?string $host = null): array
+function run(string $client, string $certificate, array $options, ?string $host = null, ?string $config = null): array
 {
     global $dir, $port, $server;
     ++$port;
@@ -135,7 +135,8 @@ function run(string $client, string $certificate, array $options, ?string $host 
     fgets($pipes[1]);
     $given = array_map(static fn ($v) => is_string($v) ? str_replace('{dir}', $dir, $v) : $v, $options);
     $given = json_encode(array_filter(['port' => $port, 'host' => $host, 'options' => (object) $given]));
-    $client = proc_open([\PHP_BINARY, '-r', $client, '--', $given], [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $out);
+    $environment = $config ? ['LDAPCONF' => "$dir/$config"] + getenv() : null;
+    $client = proc_open([\PHP_BINARY, '-r', $client, '--', $given], [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $out, null, $environment);
     $answer = json_decode(stream_get_contents($out[1]), true);
     proc_close($client);
     proc_terminate($process);
@@ -175,8 +176,8 @@ $servers = [
 $directories = ['hashed', 'plain', 'wrong-hash', 'gap'];
 
 $cases = [];
-$add = static function (string $kind, string $client, string $name, string $certificate, array $options, ?string $host = null) use (&$cases) {
-    $cases[] = ['kind' => $kind, 'name' => $name, 'server' => $certificate, 'host' => $host ?? 'server.test', 'options' => (object) $options] + run($client, $certificate, $options, $host);
+$add = static function (string $kind, string $client, string $name, string $certificate, array $options, ?string $host = null, ?string $config = null) use (&$cases) {
+    $cases[] = ['kind' => $kind, 'name' => $name, 'server' => $certificate, 'host' => $host ?? 'server.test', 'options' => (object) $options, 'config' => $config] + run($client, $certificate, $options, $host, $config);
 };
 foreach ($servers as $name => [$certificate, $file]) {
     foreach ([
@@ -205,5 +206,27 @@ $add('ldap', $ldap, 'file missing', 'by-ca', ['cacertfile' => '{dir}/missing.crt
 $add('ldap', $ldap, 'file without certificates', 'by-ca', ['cacertfile' => '{dir}/ca.cnf']);
 $add('ldap', $ldap, 'directory missing', 'by-ca', ['cacertdir' => '{dir}/missing']);
 $add('ldap', $ldap, 'other file, hashed directory', 'by-ca', ['cacertfile' => '{dir}/other-ca.crt', 'cacertdir' => '{dir}/hashed']);
+
+// The system's authorities, with the one that signed the server: in the
+// bundle alone, or in the bundle that ldap.conf names, as Debian's does.
+@mkdir("$dir/empty");
+@mkdir("$dir/other");
+copy("$dir/other-ca.crt", "$dir/other/other-ca.pem");
+$bundle = '/etc/ssl/certs/ca-certificates.crt';
+file_put_contents($bundle, file_get_contents("$dir/ca.crt"), \FILE_APPEND);
+file_put_contents("$dir/ldap.conf", "TLS_CACERT\t$bundle\n");
+foreach (['' => null, ', ldap.conf' => 'ldap.conf'] as $suffix => $config) {
+    foreach ([
+        'system' => [],
+        'system, other file' => ['cacertfile' => '{dir}/other-ca.crt'],
+        'system, file without certificates' => ['cacertfile' => '{dir}/ca.cnf'],
+        'system, other directory' => ['cacertdir' => '{dir}/other'],
+        'system, empty directory' => ['cacertdir' => '{dir}/empty'],
+        'system, directory missing' => ['cacertdir' => '{dir}/missing'],
+    ] as $name => $options) {
+        $add('ldap', $ldap, $name.$suffix, 'by-ca', $options, null, $config);
+        $add('ldap', $ldap, $name.$suffix.', other server', 'by-other-ca', $options, null, $config);
+    }
+}
 
 echo json_encode(['php' => \PHP_VERSION, 'openssl' => \OPENSSL_VERSION_TEXT, 'hash' => $hash, 'cases' => $cases], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE), "\n";

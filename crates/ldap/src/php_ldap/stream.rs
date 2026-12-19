@@ -10,6 +10,7 @@
 //!
 //! Upstream: none
 
+use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 #[cfg(unix)]
@@ -17,7 +18,7 @@ use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use std::{fmt, fs};
+use std::{env, fmt, fs};
 
 use php2rust_http_stream::Certificate;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
@@ -37,7 +38,7 @@ pub struct TlsSettings {
     /// `LDAP_OPT_X_TLS_NEVER` (0), `HARD` (1), `DEMAND` (2, the default),
     /// `ALLOW` (3), `TRY` (4).
     pub require_cert: i64,
-    /// `LDAP_OPT_X_TLS_CACERTFILE`.
+    /// `LDAP_OPT_X_TLS_CACERTFILE`, or [`configured_ca_file`].
     pub ca_file: Option<String>,
     /// `LDAP_OPT_X_TLS_CACERTDIR`.
     pub ca_dir: Option<String>,
@@ -219,12 +220,33 @@ fn expected_name(host: &str) -> String {
     }
 }
 
-/// The certificates of `ca_file` and of every file in `ca_dir`, else the
-/// system's.
+/// `TLS_CACERT` of libldap's configuration: what `LDAP_OPT_X_TLS_CACERTFILE`
+/// is when PHP does not set it. Debian's `ldap.conf` names the system's
+/// authorities there; without that file libldap trusts none of them.
+pub fn configured_ca_file() -> Option<String> {
+    let files = [
+        Some(OsString::from("/etc/ldap/ldap.conf")),
+        env::var_os("LDAPCONF"),
+    ];
+    // The later file counts
+    let configurations = files.into_iter().flatten().rev();
+    configurations
+        .filter_map(|file| fs::read_to_string(file).ok())
+        .find_map(|configuration| tls_cacert(&configuration))
+}
+
+/// The last `TLS_CACERT` of an `ldap.conf`.
+fn tls_cacert(configuration: &str) -> Option<String> {
+    let options = configuration
+        .lines()
+        .filter_map(|line| line.split_once(char::is_whitespace));
+    let mut files = options.filter(|(name, _)| name.eq_ignore_ascii_case("TLS_CACERT"));
+    files.next_back().map(|(_, file)| file.trim().to_owned())
+}
+
+/// The certificates of `ca_file` and of every file in `ca_dir`; a directory
+/// that is missing has none.
 fn authorities(settings: &TlsSettings) -> io::Result<Vec<CertificateDer<'static>>> {
-    if settings.ca_file.is_none() && settings.ca_dir.is_none() {
-        return Ok(rustls_native_certs::load_native_certs().certs);
-    }
     let mut authorities = Vec::new();
     if let Some(file) = &settings.ca_file {
         // Without the file libldap makes no TLS session

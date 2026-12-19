@@ -19,7 +19,6 @@ php-value = { workspace = true }
 # TLS of `ldaps://` and StartTLS (PLAN.md "LDAP client" row), as
 # symfony-http-client uses them.
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
-rustls-native-certs = "0.8.5"
 # What a certificate says of its dates and its right to sign.
 php2rust-http-stream = { workspace = true }
 symfony-options-resolver = { path = "../options-resolver" }

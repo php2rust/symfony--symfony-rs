@@ -23,7 +23,11 @@ fn is_trusted(case: &Json, certificates: &Certificates) -> bool {
     let path = |name: &str| options[name].as_str().map(|path| certificates.path(path));
     let settings = TlsSettings {
         require_cert: options["require_cert"].as_i64().unwrap_or(2),
-        ca_file: path("cacertfile"),
+        ca_file: path("cacertfile").or_else(|| {
+            // The recorded `ldap.conf` names a bundle with this authority.
+            let is_configured = case["config"] == "ldap.conf";
+            is_configured.then(|| certificates.path("{dir}/ca.crt"))
+        }),
         ca_dir: path("cacertdir"),
     };
     let port = certificates.serve(case["server"].as_str().unwrap(), |_| {});
@@ -52,6 +56,13 @@ fn trusts_no_server_that_php_refuses() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn the_last_tls_cacert_of_the_configuration_counts() {
+    let configuration = "# TLS_CACERT /no\nBASE dc=a\nTLS_CACERT /a.crt\ntls_cacert\t/b.crt \n";
+    assert_eq!(Some("/b.crt"), super::tls_cacert(configuration).as_deref());
+    assert_eq!(None, super::tls_cacert("#TLS_CACERT\t/no\n"));
 }
 
 /// `localhost by that name` and `localhost by the machine's name`.

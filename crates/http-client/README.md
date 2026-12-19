@@ -90,8 +90,8 @@ php-value does not model (details in `src/http_client_trait.rs`):
   symfony-mime, as when `symfony/mime` is installed.
 - `$_SERVER` is the process environment, changed only through
   `set_server_var()`.
-- `NativeHttpClient`: an `ssl` option that rustls cannot follow (a cipher
-  it does not have) is a `TransportException` that says so. As PHP without
+- `NativeHttpClient`: an `ssl` option that rustls cannot follow (a
+  `ciphers` list without one that it has) is a `TransportException` that says so. As PHP without
   the curl extension, its `debug` info starts with the line that suggests
   curl.
 - `CurlHttpClient`: the `curl` crate has no safe setter inside callbacks

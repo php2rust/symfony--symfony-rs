@@ -390,7 +390,9 @@ impl Link {
                 .options
                 .get(&OPT_X_TLS_REQUIRE_CERT)
                 .map_or(2, php_value::ops::to_int),
-            ca_file: self.text_option(OPT_X_TLS_CACERTFILE),
+            ca_file: self
+                .text_option(OPT_X_TLS_CACERTFILE)
+                .or_else(stream::configured_ca_file),
             ca_dir: self.text_option(OPT_X_TLS_CACERTDIR),
         }
     }
