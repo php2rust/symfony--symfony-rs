@@ -873,39 +873,39 @@ impl Application {
     /// `new Application($name, $version)`.
     pub fn new(name: &str, version: &str) -> Self {
         let handle = ApplicationHandle(Arc::new(Mutex::new(Core {
-                name: name.to_owned(),
-                version: version.to_owned(),
-                definition: None,
-                helper_set: None,
-                default_command: "list".to_owned(),
-                single_command: false,
-                commands: Vec::new(),
-                want_helps: false,
-                running_command: None,
-                command_loader: None,
-                catch_exceptions: true,
-                catch_errors: false,
-                auto_exit: true,
-                dispatcher: None,
-                initialized: false,
-                default_commands: None,
-                argument_resolver: None,
-                subclass: None,
-                signal_registry: SignalRegistry::is_supported().then(SignalRegistry::new),
-                signals_to_dispatch_event: if SignalRegistry::is_supported() {
-                    vec![
-                        pcntl::SIGINT,
-                        pcntl::SIGQUIT,
-                        pcntl::SIGTERM,
-                        pcntl::SIGUSR1,
-                        pcntl::SIGUSR2,
-                        pcntl::SIGALRM,
-                    ]
-                } else {
-                    Vec::new()
-                },
-                alarm_interval: None,
-                container: None,
+            name: name.to_owned(),
+            version: version.to_owned(),
+            definition: None,
+            helper_set: None,
+            default_command: "list".to_owned(),
+            single_command: false,
+            commands: Vec::new(),
+            want_helps: false,
+            running_command: None,
+            command_loader: None,
+            catch_exceptions: true,
+            catch_errors: false,
+            auto_exit: true,
+            dispatcher: None,
+            initialized: false,
+            default_commands: None,
+            argument_resolver: None,
+            subclass: None,
+            signal_registry: SignalRegistry::is_supported().then(SignalRegistry::new),
+            signals_to_dispatch_event: if SignalRegistry::is_supported() {
+                vec![
+                    pcntl::SIGINT,
+                    pcntl::SIGQUIT,
+                    pcntl::SIGTERM,
+                    pcntl::SIGUSR1,
+                    pcntl::SIGUSR2,
+                    pcntl::SIGALRM,
+                ]
+            } else {
+                Vec::new()
+            },
+            alarm_interval: None,
+            container: None,
         })));
         Self {
             handle: handle.clone(),

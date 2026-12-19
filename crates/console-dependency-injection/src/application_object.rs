@@ -146,9 +146,7 @@ pub fn construct(arguments: &PhpArray) -> Result<Value> {
             SymfonyContainer::application(&name, &version, container)
         }
     };
-    Ok(Value::new_object(ApplicationObject(Arc::new(
-        application,
-    ))))
+    Ok(Value::new_object(ApplicationObject(Arc::new(application))))
 }
 
 /// `Application`'s constructor, for a container's class registry.

@@ -334,12 +334,10 @@ impl Node {
         nodes.insert(Arc::as_ptr(&self.0), (self, 0));
         while let Some(node) = pending.pop() {
             for other in node.read(edges) {
-                let (_, held) = nodes
-                    .entry(Arc::as_ptr(&other.0))
-                    .or_insert_with(|| {
-                        pending.push(other.clone());
-                        (other, 0)
-                    });
+                let (_, held) = nodes.entry(Arc::as_ptr(&other.0)).or_insert_with(|| {
+                    pending.push(other.clone());
+                    (other, 0)
+                });
                 *held += 1;
             }
         }
@@ -353,10 +351,7 @@ impl Node {
                 let released = node.write(|inner| {
                     (
                         inner.base.parent.take(),
-                        std::mem::replace(
-                            &mut inner.kind,
-                            Kind::Array(ArrayData::default()),
-                        ),
+                        std::mem::replace(&mut inner.kind, Kind::Array(ArrayData::default())),
                     )
                 });
                 drop(released);

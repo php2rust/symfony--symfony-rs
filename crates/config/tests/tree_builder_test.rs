@@ -11,9 +11,8 @@ use common::builder::{
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::Node;
 use symfony_config::definition::base_node::BASE_NODE;
-use symfony_config::definition::boolean_node;
 use symfony_config::definition::builder::{Builtin, TreeBuilder};
-use symfony_config::definition::{ConfigurationInterface, Processor};
+use symfony_config::definition::{ConfigurationInterface, Processor, boolean_node};
 
 use crate::common;
 

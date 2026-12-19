@@ -64,11 +64,7 @@ fn container_services_are_id_generator_objects() {
 
     let factory = construct(&registry, ULID_FACTORY, &PhpArray::new());
     assert_eq!(factory.as_object().unwrap().class(), ULID_FACTORY);
-    let service = construct(
-        &registry,
-        ulid_generator::CLASS,
-        &PhpArray::list([factory]),
-    );
+    let service = construct(&registry, ulid_generator::CLASS, &PhpArray::list([factory]));
     let object = service.as_object().unwrap();
     assert_eq!(object.class(), ulid_generator::CLASS);
     assert!(object.instance_of("Doctrine\\ORM\\Id\\AbstractIdGenerator"));
@@ -94,11 +90,7 @@ fn container_services_are_id_generator_objects() {
             Value::Null,
         ]),
     );
-    let service = construct(
-        &registry,
-        uuid_generator::CLASS,
-        &PhpArray::list([factory]),
-    );
+    let service = construct(&registry, uuid_generator::CLASS, &PhpArray::list([factory]));
     let generator = IdGenerator::from_service(&service).unwrap();
     let value = generator
         .custom_instance()
