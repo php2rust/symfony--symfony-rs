@@ -11,13 +11,16 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php_value::{Object, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
+use php2rust_doctrine_orm::id::AbstractIdGenerator;
 use symfony_uid::factory::{
     MockUuidFactory, NameBasedUuidFactory, RandomBasedUuidFactory, TimeBasedUuidFactory, UuidArg,
     UuidFactory,
 };
 use symfony_uid::{Result, Uuid};
+
+use symfony_uid::value::{Uid, UidValue};
 
 use super::thrown;
 
@@ -127,7 +130,8 @@ impl UuidGenerator {
         }
     }
 
-    /// `generateId($em, $entity)`.
+    /// `generateId($em, $entity)`: the `Symfony\Component\Uid\Uuid`
+    /// object, as a PHP value.
     ///
     /// # Errors
     ///
@@ -136,17 +140,19 @@ impl UuidGenerator {
         &self,
         _em: &dyn EntityManagerInterface,
         entity: &Value,
-    ) -> std::result::Result<Uuid, Thrown> {
-        if let Some(getter) = &self.entity_getter {
+    ) -> std::result::Result<Value, Thrown> {
+        let uuid = if let Some(getter) = &self.entity_getter {
             let name = entity_name(entity, getter)?;
-            return match &self.factory {
+            match &self.factory {
                 Factory::NameBased(factory) => factory.create(&name),
                 // Only `nameBased()` sets a getter.
                 _ => self.create(),
             }
-            .map_err(|e| thrown(&e));
+        } else {
+            self.create()
         }
-        self.create().map_err(|e| thrown(&e))
+        .map_err(|e| thrown(&e))?;
+        Ok(UidValue::value(Uid::Uuid(uuid)))
     }
 
     /// `$this->factory->create()` without a name.
@@ -208,4 +214,18 @@ fn entity_name(entity: &Value, getter: &str) -> std::result::Result<Vec<u8>, Thr
     Ok(value
         .to_php_string()
         .map_or_else(Vec::new, |text| text.as_bytes().to_vec()))
+}
+
+/// `extends AbstractIdGenerator`: `generateId()` gives the
+/// `Symfony\Component\Uid\Uuid` object, for the ORM to set on the
+/// entity (a pre-insert generator).
+impl AbstractIdGenerator for UuidGenerator {
+    fn generate_id(
+        &self,
+        em: &dyn EntityManagerInterface,
+        entity: Option<&Object>,
+    ) -> std::result::Result<Value, Thrown> {
+        let entity = entity.map_or(Value::Null, |entity| Value::Object(entity.clone()));
+        Self::generate_id(self, em, &entity)
+    }
 }

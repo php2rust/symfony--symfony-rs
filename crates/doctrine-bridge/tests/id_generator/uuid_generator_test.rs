@@ -13,6 +13,7 @@ use symfony_uid::factory::{
     NameBasedUuidFactory, RandomBasedUuidFactory, TimeBasedUuidFactory, UuidArg, UuidFactory,
 };
 use symfony_uid::uuid::NAMESPACE_OID;
+use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{Uuid, UuidClass};
 
 use crate::doctrine_test_helper::create_test_entity_manager;
@@ -72,6 +73,14 @@ impl UuidFactoryInterface for StubFactory {
     }
 }
 
+/// The `Uuid` of a generated id.
+fn uuid_of(value: &Value) -> Uuid {
+    match UidValue::of(value) {
+        Some(Uid::Uuid(uuid)) => uuid,
+        other => panic!("{other:?} is no Uuid"),
+    }
+}
+
 /// `Uuid::v5(new Uuid(Uuid::NAMESPACE_OID), $name)`.
 fn oid_v5(name: &str) -> Uuid {
     Uuid::v5(
@@ -87,15 +96,15 @@ fn oid() -> UuidArg {
 #[rstest]
 fn testUuidCanBeGenerated(em: Arc<EntityManager>) {
     let generator = UuidGenerator::new(None);
-    let uuid = generator.generate_id(&*em, &entity()).unwrap();
+    let uuid = uuid_of(&generator.generate_id(&*em, &entity()).unwrap());
     assert!(uuid.instance_of("Symfony\\Component\\Uid\\Uuid"));
 }
 
 #[rstest]
 fn testCustomUuidfactory(em: Arc<EntityManager>) {
-    let uuid = Uuid::v4();
-    let generator = UuidGenerator::new(Some(Arc::new(StubFactory(uuid.clone()))));
-    assert_eq!(uuid, generator.generate_id(&*em, &entity()).unwrap());
+    let expected = Uuid::v4();
+    let generator = UuidGenerator::new(Some(Arc::new(StubFactory(expected.clone()))));
+    assert_eq!(expected, uuid_of(&generator.generate_id(&*em, &entity()).unwrap()));
 }
 
 /// What `testUuidfactory()` asserts of one generated id.
@@ -158,7 +167,7 @@ fn testUuidfactory(
     #[case] generator: fn() -> UuidGenerator,
     #[case] expect: Expect,
 ) {
-    let uuid = generator().generate_id(&*em, &entity()).unwrap();
+    let uuid = uuid_of(&generator().generate_id(&*em, &entity()).unwrap());
     match expect {
         Expect::InstanceOf(class) => assert!(uuid.instance_of(class), "{uuid:?} is no {class}"),
         Expect::OidV5(name) => assert_eq!(oid_v5(name), uuid),
