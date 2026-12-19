@@ -153,6 +153,12 @@ impl<C> Shared<C> {
     /// A handle for a service.
     pub(crate) fn handle(&self) -> ContainerHandle<C> {
         mark_handle();
+        self.unmarked_handle()
+    }
+
+    /// A handle that the service being created does not get, or that is
+    /// noted ([`mark_handle`]) when it does.
+    pub(crate) fn unmarked_handle(&self) -> ContainerHandle<C> {
         let mut link = self.link.lock().unwrap_or_else(PoisonError::into_inner);
         ContainerHandle(link.upgrade().unwrap_or_else(|| {
             let new = Arc::new(Link {
@@ -230,6 +236,14 @@ thread_local! {
 /// service that may hold one.
 pub(crate) fn mark_handle() {
     with_creation(|creation| creation.holds_handle = true);
+}
+
+/// Runs `f` without noting the handles it takes.
+pub(crate) fn unmarked<R>(f: impl FnOnce() -> R) -> R {
+    let innermost = Innermost::begin();
+    let result = f();
+    let _ = innermost.end();
+    result
 }
 
 /// `f` on the innermost creation of this thread; `None` without one.

@@ -101,7 +101,11 @@ impl MicroKernelSubclass for HeldKernel {
         )
     }
 
-    fn build(&self, _kernel: &MicroAppKernel<Self>, container: &mut ContainerBuilder) -> Result<()> {
+    fn build(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        container: &mut ContainerBuilder,
+    ) -> Result<()> {
         container.add_compiler_pass(
             Pass::new(PublicServices),
             PassType::BeforeOptimization,

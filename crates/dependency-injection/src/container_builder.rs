@@ -295,6 +295,24 @@ fn is_invalid_id(id: &str) -> bool {
     id.is_empty() || id.ends_with('\\') || id.contains(['\0', '\r', '\n', '\''])
 }
 
+/// The variables of a service expression.
+fn expression_values(container: Value, args: Option<Value>) -> PhpArray {
+    let mut values = PhpArray::new();
+    values.insert("container", container);
+    if let Some(args) = args {
+        values.insert("args", args);
+    }
+    values
+}
+
+/// How many hold the object `value` is.
+fn holders_of(value: &Value) -> usize {
+    match value {
+        Value::Object(object) => Arc::strong_count(object),
+        _ => 0,
+    }
+}
+
 fn push_unique(list: &mut Vec<String>, item: &str) {
     if !list.iter().any(|i| i == item) {
         list.push(item.to_string());
@@ -1430,33 +1448,48 @@ impl ContainerBuilder {
     }
 
     /// `$this->getExpressionLanguage()->evaluate($expression, ['container'
-    /// => $this, 'args' => $args])` (`args` only when given). The builder
-    /// is moved into a shared handle for the time of the evaluation (the
-    /// `container` object), then moved back.
+    /// => $this, 'args' => $args])` (`args` only when given). The
+    /// expression calls the builder back through `container` and `args`:
+    /// a shared builder is parked meanwhile, another one moves behind a
+    /// lock of its own and comes back after.
     pub(crate) fn evaluate_expression(
         &mut self,
         expression: PhpString,
         locator: Option<&PhpArray>,
     ) -> Result<Value> {
         let language = self.get_expression_language()?;
-        // The expression reads the builder through `container` (and
-        // `args`) while it runs: the builder moves behind its own lock,
-        // which nothing holds during the evaluation, and comes back after.
-        let handle = Arc::new(std::sync::Mutex::new(std::mem::take(self)));
-        let weak = Arc::downgrade(&handle);
-        let result = {
-            let mut values = PhpArray::new();
-            values.insert("container", lazy::container(weak.clone()));
-            if let Some(locator) = locator {
-                values.insert("args", lazy::service_locator(weak, locator));
+        let result = if let Some(shared) = self.shared.as_ref().map(Shared::unmarked_handle) {
+            let container = crate::container_link::unmarked(|| self.this()).unwrap_or_default();
+            let args = locator.map(|locator| lazy::service_locator(shared, locator));
+            let holders = || holders_of(&container) + args.as_ref().map_or(0, holders_of);
+            let before = holders();
+            let values = expression_values(container.clone(), args.clone());
+            let result = self.parked(|| language.evaluate(expression, &values));
+            drop(values);
+            // The service being created holds the builder only when the
+            // expression kept one of the two.
+            if holders() > before {
+                crate::container_link::mark_handle();
             }
-            language.evaluate(expression, &values)
+            result
+        } else {
+            let builder = Arc::new(std::sync::Mutex::new(std::mem::take(self)));
+            let shared = Shared::new(Arc::downgrade(&builder));
+            let values = expression_values(
+                Value::Object(lazy::container(shared.unmarked_handle())),
+                locator.map(|locator| lazy::service_locator(shared.unmarked_handle(), locator)),
+            );
+            let result = language.evaluate(expression, &values);
+            *self = std::mem::take(
+                &mut *builder
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            );
+            drop(builder);
+            // a handle the expression kept has no builder from now on
+            drop(shared.let_go());
+            result
         };
-        *self = std::mem::take(
-            &mut *handle
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner),
-        );
         result.map_err(|e| crate::expression_language_provider::from_expression_error(&e))
     }
 

@@ -13,8 +13,8 @@
 )]
 
 use std::any::Any;
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
 use symfony_console::ConsoleError;

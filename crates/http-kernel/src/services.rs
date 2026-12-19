@@ -446,9 +446,7 @@ pub fn controller_resolver_with(
         ));
     };
     let mut resolver = ContainerControllerResolver::new(
-        ControllerContainer::DependencyInjection(Arc::new(ResolverContainer(
-            protected,
-        ))),
+        ControllerContainer::DependencyInjection(Arc::new(ResolverContainer(protected))),
         program::current().classes,
         logger(&argument(arguments, 1, "logger")),
     );

@@ -147,7 +147,10 @@ fn a_held_service_keeps_its_container(#[case] container: fn() -> Arc<dyn Contain
     let user = ask(&app, "user");
     assert!(same(&app, &property(&user, "app")));
     // `leaf`, which the container keeps, is the one it had.
-    assert!(same(&Value::Object(leaf.upgrade().unwrap()), &ask(&app, "leaf")));
+    assert!(same(
+        &Value::Object(leaf.upgrade().unwrap()),
+        &ask(&app, "leaf")
+    ));
 
     let services = [weak(&app), weak(&other), weak(&user), leaf];
     drop((app, other, user));

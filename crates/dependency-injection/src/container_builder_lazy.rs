@@ -53,9 +53,7 @@ fn busy() -> Error {
     )
 }
 
-pub(super) fn upgrade(
-    shared: &Handle,
-) -> Result<Arc<Mutex<ContainerBuilder>>> {
+pub(super) fn upgrade(shared: &Handle) -> Result<Arc<Mutex<ContainerBuilder>>> {
     shared.upgrade().ok_or_else(|| {
         Error::logic("The container builder this argument resolves through is gone.")
     })
@@ -210,12 +208,7 @@ pub(super) fn service_closure(shared: Handle, reference: Value) -> Value {
 
 /// `new EnvClosure(fn () => $this->resolveEnvPlaceholders($expr, true),
 /// $default)`: the object when `stringable`, else its `__invoke(...)`.
-pub(super) fn env_closure(
-    shared: Handle,
-    expr: String,
-    default: Value,
-    stringable: bool,
-) -> Value {
+pub(super) fn env_closure(shared: Handle, expr: String, default: Value, stringable: bool) -> Value {
     let env_closure = crate::argument::EnvClosure::new(
         move || {
             let builder = upgrade(&shared)?;
