@@ -40,7 +40,7 @@
 //!
 //! Upstream: symfony/dependency-injection ContainerBuilder.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use php_value::array::Key;
@@ -73,12 +73,16 @@ use crate::reference::{Parameter, Reference};
 
 #[path = "container_builder_create.rs"]
 mod create;
+#[path = "container_builder_dump.rs"]
+mod dump;
 #[path = "container_builder_env.rs"]
 mod env;
 #[path = "container_builder_lazy.rs"]
 mod lazy;
 #[path = "container_builder_park.rs"]
 mod park;
+
+pub use dump::DumpedContainer;
 
 /// `Symfony\Component\DependencyInjection\Container`.
 pub const CONTAINER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\Container";
@@ -271,7 +275,7 @@ impl Drop for CapturedInlineServices {
     }
 }
 
-fn config_error(e: &symfony_config::Error) -> Error {
+pub(crate) fn config_error(e: &symfony_config::Error) -> Error {
     Error::new(
         ErrorKind::Other(e.class().name().to_string()),
         String::from_utf8_lossy(e.get_message()).into_owned(),
@@ -353,6 +357,9 @@ pub struct ContainerBuilder {
     /// Whether `initialized()` follows the aliases, as the dumped
     /// container's `$aliases` do.
     dumped_aliases: bool,
+    /// `Container::$syntheticIds` of a container loaded from a dump,
+    /// which has no definition for them.
+    synthetic_ids: Arc<HashSet<String>>,
     env_counters: IdMap<i64>,
     autoconfigured_instanceof: IdMap<Definition>,
     autoconfigured_attributes: IdMap<Vec<AttributeConfigurator>>,
@@ -456,6 +463,7 @@ impl ContainerBuilder {
             env_placeholders: EnvPlaceholderMap::new(),
             run_time_envs: false,
             dumped_aliases: false,
+            synthetic_ids: Arc::default(),
             env_counters: IdMap::new(),
             autoconfigured_instanceof: IdMap::new(),
             autoconfigured_attributes: IdMap::new(),
@@ -1262,6 +1270,16 @@ impl ContainerBuilder {
             Err(e) => {
                 if invalid_behavior.as_int() > InvalidBehavior::Exception.as_int() {
                     return Ok(None);
+                }
+                if self.synthetic_ids.contains(id) {
+                    return Err(Error::service_not_found(
+                        id,
+                        None,
+                        Vec::new(),
+                        Some(format!(
+                            "The \"{id}\" service is synthetic, it needs to be set at boot time before it can be used."
+                        )),
+                    ));
                 }
                 return Err(e);
             }
@@ -2350,6 +2368,12 @@ impl ContainerBuilder {
     /// `getEnv()`, and the build parameters of an earlier build do not
     /// count: a rebuilt container then has the same hash.
     pub fn add_build_parameters(&mut self, build_time: i64) {
+        let parameters = self.build_parameters(build_time);
+        self.parameter_bag.add_build_parameters(&parameters);
+    }
+
+    /// The parameters of [`Self::add_build_parameters`].
+    fn build_parameters(&self, build_time: i64) -> [(&'static str, Value); 4] {
         let mut parameters = self.parameter_bag.all().clone();
         for name in BUILD_PARAMETERS {
             parameters.remove(&Key::from(name));
@@ -2362,12 +2386,12 @@ impl ContainerBuilder {
         }
         let digest = xxh128(format!("{hash}{build_time}").as_bytes());
         let id = String::from_utf8_lossy(digest.get(..8).unwrap_or(&digest)).into_owned();
-        self.parameter_bag.add_build_parameters(&[
+        [
             ("container.build_hash", Value::from(hash)),
             ("container.build_id", Value::from(id)),
             ("container.build_time", Value::from(build_time)),
             ("container.runtime_mode", Value::from("web=0")),
-        ]);
+        ]
     }
 
     /// `hash($value)`: 7 characters of the base64 of the xxh128 of the

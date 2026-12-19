@@ -1,0 +1,300 @@
+{
+    "refused": {
+        "uncompiled": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\LogicException",
+            "Cannot dump an uncompiled container."
+        ],
+        "nothing": null,
+        "object argument": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "closure argument": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"Closure\"."
+        ],
+        "object in an array": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"ArrayObject\"."
+        ],
+        "resource argument": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"resource (stream)\"."
+        ],
+        "object property": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "object in a method call": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "object in an iterator": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "object in a service closure": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "object in an inline definition": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "object in a private service in use": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "object in a removed service": null,
+        "object in a synthetic service": null,
+        "object in a service with an error": [
+            "compile",
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "broken"
+        ],
+        "object in a factory": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "object in a configurator": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+        ],
+        "abstract argument": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Argument 1 of service \"foo\" is abstract: set by a pass."
+        ],
+        "enum argument": null,
+        "method call of an inline argument": null,
+        "method call in a service closure": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Cannot dump definitions which have method calls."
+        ],
+        "property in an iterator": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Cannot dump definitions which have properties."
+        ],
+        "configurator in a service closure": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Cannot dump definitions which have a configurator."
+        ],
+        "method call below a service closure": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+            "Cannot dump definitions which have method calls."
+        ],
+        "unused env": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\EnvParameterException",
+            "Environment variables \"UNUSED_A\", \"int:UNUSED_B\" are never used. Please, check your container's configuration."
+        ],
+        "env used by a removed service": null,
+        "object in a parameter": [
+            "loaded",
+            "stdClass"
+        ],
+        "closure in a parameter": [
+            "load",
+            "Error",
+            "Call to undefined method Closure::__set_state()"
+        ],
+        "reference in a parameter": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+            "You cannot dump a container with parameters that contain references to other services (reference to service \"foo\" found in \"/0/a/b\")."
+        ],
+        "definition in a parameter": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+            "You cannot dump a container with parameters that contain service definitions. Definition for \"Fixture\\Foo\" found in \"/0/0\"."
+        ],
+        "iterator in a parameter": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+            "You cannot dump a container with parameters that contain special arguments. \"Symfony\\Component\\DependencyInjection\\Argument\\IteratorArgument\" found in \"/0/a\"."
+        ],
+        "expression in a parameter": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+            "You cannot dump a container with parameters that contain expressions. Expression \"1 + 1\" found in \"/0/a\"."
+        ],
+        "abstract argument in a parameter": [
+            "load",
+            "Error",
+            "Call to undefined method Symfony\\Component\\DependencyInjection\\Argument\\AbstractArgument::__set_state()"
+        ],
+        "enum in a parameter": [
+            "loaded",
+            "Fixture\\Suit"
+        ],
+        "env in a parameter name": [
+            "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+            "Parameter name cannot use env parameters: \"p.%env(NAME)%\"."
+        ]
+    },
+    "loaded": [
+        [
+            "one is compiled",
+            true
+        ],
+        [
+            "one has request",
+            false
+        ],
+        [
+            "one gets request",
+            [
+                "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
+                "The \"request\" service is synthetic, it needs to be set at boot time before it can be used."
+            ]
+        ],
+        [
+            "one initialized foo",
+            false
+        ],
+        [
+            "one removed private",
+            true
+        ],
+        [
+            "one gets private",
+            [
+                "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
+                "The \"private\" service or alias has been removed or inlined when the container was compiled. You should either make it public, or stop using the container directly and use dependency injection instead."
+            ]
+        ],
+        [
+            "one gets request when set",
+            [
+                "request one"
+            ]
+        ],
+        [
+            "one foo envs",
+            [
+                "one",
+                "dsn:one"
+            ]
+        ],
+        [
+            "one foo kernel",
+            [
+                "kernel one"
+            ]
+        ],
+        [
+            "one initialized foo_alias",
+            true
+        ],
+        [
+            "one shares private",
+            true
+        ],
+        [
+            "one not_shared twice",
+            false
+        ],
+        [
+            "one sets foo",
+            [
+                "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+                "The \"foo\" service is already initialized, you cannot replace it."
+            ]
+        ],
+        [
+            "one sets unknown",
+            null
+        ],
+        [
+            "two initialized foo",
+            false
+        ],
+        [
+            "two has unknown",
+            false
+        ],
+        [
+            "two gets kernel",
+            [
+                "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
+                "The \"kernel\" service is synthetic, it needs to be set at boot time before it can be used."
+            ]
+        ],
+        [
+            "two gets kernel or null",
+            null
+        ],
+        [
+            "two foo without kernel",
+            [
+                "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
+                "The \"kernel\" service is synthetic, it needs to be set at boot time before it can be used."
+            ]
+        ],
+        [
+            "two foo envs",
+            [
+                "two",
+                "dsn:two"
+            ]
+        ],
+        [
+            "two foo kernel",
+            [
+                "kernel two"
+            ]
+        ],
+        [
+            "two foo changed",
+            false
+        ],
+        [
+            "two dsn",
+            "dsn:two"
+        ],
+        [
+            "two sets a parameter",
+            [
+                "Symfony\\Component\\DependencyInjection\\Exception\\LogicException",
+                "Impossible to call set() on a frozen ParameterBag."
+            ]
+        ],
+        [
+            "one foo envs after two",
+            [
+                "one",
+                "dsn:one"
+            ]
+        ],
+        [
+            "one initialized foo after reset",
+            false
+        ],
+        [
+            "one has unknown after reset",
+            false
+        ],
+        [
+            "one gets kernel after reset",
+            [
+                "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
+                "The \"kernel\" service is synthetic, it needs to be set at boot time before it can be used."
+            ]
+        ],
+        [
+            "one foo envs after reset",
+            [
+                "three",
+                "dsn:three"
+            ]
+        ],
+        [
+            "one foo kernel after reset",
+            [
+                "kernel one again"
+            ]
+        ],
+        [
+            "one foo changed after reset",
+            false
+        ],
+        [
+            "two initialized foo after one reset",
+            true
+        ]
+    ]
+}
