@@ -13,11 +13,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php2rust_doctrine_event_manager::{
-    EventArgs, EventListener, EventManagerInterface, EventSubscriber, ListenerError, ListenerId, Listeners,
-    undefined_method,
-};
 use php_value::Thrown;
+use php2rust_doctrine_event_manager::{
+    EventArgs, EventListener, EventManagerInterface, EventSubscriber, ListenerError, ListenerId,
+    Listeners, undefined_method,
+};
 use rstest::{fixture, rstest};
 use symfony_doctrine_bridge::container_aware_event_manager::{
     ContainerAwareEventManager, InitialListener, ListenerLocator, ListenerRef,
