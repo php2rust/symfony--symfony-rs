@@ -4,3 +4,4 @@
 
 mod abstract_stream_test;
 mod socket_stream_test;
+mod tls_trust_test;

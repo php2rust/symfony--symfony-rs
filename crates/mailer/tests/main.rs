@@ -33,6 +33,7 @@ mod sendmail_transport_test;
 mod sent_message_test;
 mod smtp;
 mod support;
+mod tls_server;
 mod transport_test;
 mod transports_test;
 mod unsupported_scheme_exception_test;

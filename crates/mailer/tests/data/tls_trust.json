@@ -1,0 +1,3670 @@
+{
+    "php": "8.4.27",
+    "openssl": "OpenSSL 3.0.22 25 Aug 2026",
+    "hash": "3387b84d",
+    "cases": [
+        {
+            "kind": "stream",
+            "name": "trusted",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "trusted, allow_self_signed",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "trusted, no verify_peer",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "trusted, no verify_peer_name",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "trusted, nothing verified",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "trusted, never",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "trusted, hard",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "trusted, demand",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "trusted, allow",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "trusted, try",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "other authority",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/other-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "other authority, allow_self_signed",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/other-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "other authority, no verify_peer",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/other-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "other authority, no verify_peer_name",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/other-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "other authority, nothing verified",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/other-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "other authority, never",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "other authority, hard",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "other authority, demand",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "other authority, allow",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "other authority, try",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "authority expired",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/expired-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority expired, allow_self_signed",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/expired-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority expired, no verify_peer",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/expired-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "authority expired, no verify_peer_name",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/expired-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority expired, nothing verified",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/expired-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "authority expired, never",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/expired-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority expired, hard",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/expired-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "authority expired, demand",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/expired-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "authority expired, allow",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/expired-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority expired, try",
+            "server": "by-expired-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/expired-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "authority is none",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/not-a-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority is none, allow_self_signed",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/not-a-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority is none, no verify_peer",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/not-a-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "authority is none, no verify_peer_name",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/not-a-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority is none, nothing verified",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/not-a-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "authority is none, never",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/not-a-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority is none, hard",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/not-a-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "authority is none, demand",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/not-a-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "authority is none, allow",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/not-a-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority is none, try",
+            "server": "by-not-a-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/not-a-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "authority without constraints",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-constraints-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority without constraints, allow_self_signed",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-constraints-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority without constraints, no verify_peer",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-constraints-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "authority without constraints, no verify_peer_name",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-constraints-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority without constraints, nothing verified",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-constraints-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "authority without constraints, never",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/no-constraints-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority without constraints, hard",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/no-constraints-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority without constraints, demand",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/no-constraints-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority without constraints, allow",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/no-constraints-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority without constraints, try",
+            "server": "by-no-constraints-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/no-constraints-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "authority may not sign",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-sign-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority may not sign, allow_self_signed",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-sign-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority may not sign, no verify_peer",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-sign-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "authority may not sign, no verify_peer_name",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-sign-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority may not sign, nothing verified",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/no-sign-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "authority may not sign, never",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/no-sign-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority may not sign, hard",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/no-sign-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "authority may not sign, demand",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/no-sign-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "authority may not sign, allow",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/no-sign-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority may not sign, try",
+            "server": "by-no-sign-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/no-sign-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "authority for clients",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/clients-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority for clients, allow_self_signed",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/clients-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority for clients, no verify_peer",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/clients-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "authority for clients, no verify_peer_name",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/clients-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "authority for clients, nothing verified",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/clients-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "authority for clients, never",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/clients-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority for clients, hard",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/clients-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority for clients, demand",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/clients-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority for clients, allow",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/clients-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "authority for clients, try",
+            "server": "by-clients-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/clients-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent, allow_self_signed",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent, no verify_peer",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent, no verify_peer_name",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent, nothing verified",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent, never",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent, hard",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent, demand",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent, allow",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent, try",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate not sent",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate not sent, allow_self_signed",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate not sent, no verify_peer",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate not sent, no verify_peer_name",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate not sent, nothing verified",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate not sent, never",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate not sent, hard",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate not sent, demand",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate not sent, allow",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate not sent, try",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate is the only authority",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate is the only authority, allow_self_signed",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate is the only authority, no verify_peer",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate is the only authority, no verify_peer_name",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate is the only authority, nothing verified",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate is the only authority, never",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate is the only authority, hard",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate is the only authority, demand",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate is the only authority, allow",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate is the only authority, try",
+            "server": "by-intermediate",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent and the only authority",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent and the only authority, allow_self_signed",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent and the only authority, no verify_peer",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent and the only authority, no verify_peer_name",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "intermediate sent and the only authority, nothing verified",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/intermediate.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent and the only authority, never",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent and the only authority, hard",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent and the only authority, demand",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent and the only authority, allow",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "intermediate sent and the only authority, try",
+            "server": "chain",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/intermediate.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "certificate is the authority",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/by-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "certificate is the authority, allow_self_signed",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/by-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "certificate is the authority, no verify_peer",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/by-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "certificate is the authority, no verify_peer_name",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/by-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "certificate is the authority, nothing verified",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/by-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "certificate is the authority, never",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/by-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "certificate is the authority, hard",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/by-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "certificate is the authority, demand",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/by-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "certificate is the authority, allow",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/by-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "certificate is the authority, try",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/by-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "other name",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "other name, allow_self_signed",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "other name, no verify_peer",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "other name, no verify_peer_name",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "other name, nothing verified",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "other name, never",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "other name, hard",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "other name, demand",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "other name, allow",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "other name, try",
+            "server": "other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "common name",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "common name, allow_self_signed",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "common name, no verify_peer",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "common name, no verify_peer_name",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "common name, nothing verified",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "common name, never",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name, hard",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name, demand",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name, allow",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name, try",
+            "server": "common-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "common name beside another name",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "common name beside another name, allow_self_signed",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "common name beside another name, no verify_peer",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "common name beside another name, no verify_peer_name",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "common name beside another name, nothing verified",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "common name beside another name, never",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name beside another name, hard",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name beside another name, demand",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name beside another name, allow",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "common name beside another name, try",
+            "server": "common-name-beside",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "expired",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "expired, allow_self_signed",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "expired, no verify_peer",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "expired, no verify_peer_name",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "expired, nothing verified",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "expired, never",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "expired, hard",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "expired, demand",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "expired, allow",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "expired, try",
+            "server": "expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "for clients",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "for clients, allow_self_signed",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "for clients, no verify_peer",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "for clients, no verify_peer_name",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "for clients, nothing verified",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "for clients, never",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "for clients, hard",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "for clients, demand",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "for clients, allow",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "for clients, try",
+            "server": "for-clients",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed, allow_self_signed",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed, no verify_peer",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed, no verify_peer_name",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed, nothing verified",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed, never",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed, hard",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed, demand",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed, allow",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed, try",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority, allow_self_signed",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority, no verify_peer",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority, no verify_peer_name",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority, nothing verified",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority, never",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority, hard",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority, demand",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority, allow",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority, try",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed of another name",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed of another name, allow_self_signed",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed of another name, no verify_peer",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed of another name, no verify_peer_name",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed of another name, nothing verified",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed of another name, never",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed of another name, hard",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed of another name, demand",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed of another name, allow",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed of another name, try",
+            "server": "self-signed-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority of another name",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority of another name, allow_self_signed",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority of another name, no verify_peer",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Peer certificate subjectAltName did not match expected name `server.test'",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority of another name, no verify_peer_name",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority of another name, nothing verified",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority of another name, never",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority of another name, hard",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority of another name, demand",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority of another name, allow",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority of another name, try",
+            "server": "self-signed-ca-other-name",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed and expired",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed and expired, allow_self_signed",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed and expired, no verify_peer",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed and expired, no verify_peer_name",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed and expired, nothing verified",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed and expired, never",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed and expired, hard",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed and expired, demand",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed and expired, allow",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed and expired, try",
+            "server": "self-signed-expired",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed is the authority",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed.crt"
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed is the authority, allow_self_signed",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed.crt",
+                "allow_self_signed": true
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed is the authority, no verify_peer",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed is the authority, no verify_peer_name",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed.crt",
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed is the authority, nothing verified",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed is the authority, never",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/self-signed.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed is the authority, hard",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/self-signed.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed is the authority, demand",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/self-signed.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed is the authority, allow",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/self-signed.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed is the authority, try",
+            "server": "self-signed",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/self-signed.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority is the authority",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed-ca.crt"
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority is the authority, allow_self_signed",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed-ca.crt",
+                "allow_self_signed": true
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority is the authority, no verify_peer",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed-ca.crt",
+                "verify_peer": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority is the authority, no verify_peer_name",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed-ca.crt",
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "stream",
+            "name": "self-signed authority is the authority, nothing verified",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/self-signed-ca.crt",
+                "verify_peer": false,
+                "verify_peer_name": false
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority is the authority, never",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 0,
+                "cacertfile": "{dir}/self-signed-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority is the authority, hard",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 1,
+                "cacertfile": "{dir}/self-signed-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority is the authority, demand",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 2,
+                "cacertfile": "{dir}/self-signed-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority is the authority, allow",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 3,
+                "cacertfile": "{dir}/self-signed-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "self-signed authority is the authority, try",
+            "server": "self-signed-ca",
+            "host": "server.test",
+            "options": {
+                "require_cert": 4,
+                "cacertfile": "{dir}/self-signed-ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "directory hashed",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "capath": "{dir}/hashed"
+            },
+            "trusted": true,
+            "messages": []
+        },
+        {
+            "kind": "ldap",
+            "name": "directory hashed",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/hashed"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "directory plain",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "capath": "{dir}/plain"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "ldap",
+            "name": "directory plain",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/plain"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "directory wrong-hash",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "capath": "{dir}/wrong-hash"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "ldap",
+            "name": "directory wrong-hash",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/wrong-hash"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "directory gap",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "capath": "{dir}/gap"
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "ldap",
+            "name": "directory gap",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/gap"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "stream",
+            "name": "depth 0",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "verify_depth": 0
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): SSL operation failed with code 1. OpenSSL Error messages:\nerror:0A000086:SSL routines::certificate verify failed",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "stream",
+            "name": "empty fingerprint list",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cafile": "{dir}/ca.crt",
+                "peer_fingerprint": []
+            },
+            "trusted": false,
+            "messages": [
+                "stream_socket_client(): Invalid peer_fingerprint array; [algo => fingerprint] form required",
+                "stream_socket_client(): peer_fingerprint match failure",
+                "stream_socket_client(): Failed to enable crypto",
+                "stream_socket_client(): Unable to connect to ssl://server.test:{port} (Unknown error)"
+            ]
+        },
+        {
+            "kind": "ldap",
+            "name": "no level",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/other-ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "localhost by that name",
+            "server": "localhost",
+            "host": "localhost",
+            "options": {
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "localhost by the machine's name",
+            "server": "machine",
+            "host": "localhost",
+            "options": {
+                "cacertfile": "{dir}/ca.crt"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "file missing",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/missing.crt"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_connect(): Could not create new security context"
+            ],
+            "error": null,
+            "diagnostic": null
+        },
+        {
+            "kind": "ldap",
+            "name": "file without certificates",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/ca.cnf"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "directory missing",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertdir": "{dir}/missing"
+            },
+            "trusted": false,
+            "messages": [
+                "ldap_bind(): Unable to bind to server: Can't contact LDAP server"
+            ],
+            "error": "Can't contact LDAP server",
+            "diagnostic": "(unknown error code)"
+        },
+        {
+            "kind": "ldap",
+            "name": "other file, hashed directory",
+            "server": "by-ca",
+            "host": "server.test",
+            "options": {
+                "cacertfile": "{dir}/other-ca.crt",
+                "cacertdir": "{dir}/hashed"
+            },
+            "trusted": true,
+            "messages": [],
+            "error": "Success",
+            "diagnostic": null
+        }
+    ]
+}

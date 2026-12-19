@@ -277,6 +277,7 @@ symfony-console = { package = "php2rust-symfony-console", path = "crates/console
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "CT_NEXT" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "CT_NEXT" }
 php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "CT_NEXT" }
+php2rust-http-stream = { git = "https://github.com/php2rust/compatibility-tools", rev = "CT_NEXT" }
 php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools", rev = "CT_NEXT" }
 php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "CT_NEXT" }
 # Locale::getDefault(), locale_parse()/locale_compose() and Collator
