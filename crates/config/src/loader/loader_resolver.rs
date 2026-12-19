@@ -11,6 +11,15 @@ use php_value::Value;
 
 use super::{LoaderInterface, LoaderResolverInterface};
 
+/// `LoaderResolver`.
+///
+/// `addLoader()` makes the resolver and the loader hold each other, as in
+/// PHP, whose cycle collector frees them. Here a [`DelegatingLoader`]
+/// that is dropped frees the resolver it was made with and its loaders
+/// ([`LoaderResolverInterface::collect_cycle`]), unless something else
+/// still holds one of them.
+///
+/// [`DelegatingLoader`]: super::DelegatingLoader
 pub struct LoaderResolver {
     loaders: RwLock<Vec<Arc<dyn LoaderInterface>>>,
     this: Weak<Self>,
@@ -55,5 +64,28 @@ impl LoaderResolverInterface for LoaderResolver {
         self.get_loaders()
             .into_iter()
             .find(|loader| loader.supports(resource, r#type))
+    }
+
+    fn collect_cycle(self: Arc<Self>) {
+        let mut loaders = self
+            .loaders
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        // Each loader is held by this resolver only, and this resolver by
+        // the caller and once by each loader.
+        let garbage = Arc::strong_count(&self) == loaders.len() + 1
+            && loaders.iter().all(|loader| {
+                Arc::strong_count(loader) == 1
+                    && loader.get_resolver().is_ok_and(|resolver| {
+                        std::ptr::addr_eq(Arc::as_ptr(&resolver), Arc::as_ptr(&self))
+                    })
+            });
+        let collected = if garbage {
+            std::mem::take(&mut *loaders)
+        } else {
+            Vec::new()
+        };
+        drop(loaders);
+        drop(collected);
     }
 }

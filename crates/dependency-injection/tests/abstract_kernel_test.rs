@@ -516,6 +516,20 @@ fn testShutdownClearsContainer() {
     assert!(is_class(&e, "LogicException"));
 }
 
+/// PHP's cycle collector frees the container, with the loaders that
+/// filled it, once the kernel forgets it (the port's own test).
+#[test]
+fn shutdown_frees_the_container() {
+    let var_dir = VarDir::new("shutdownFreesTheContainer");
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.boot().unwrap();
+    let container = Arc::downgrade(&kernel.container().unwrap());
+
+    kernel.shutdown().unwrap();
+
+    assert!(container.upgrade().is_none());
+}
+
 #[test]
 fn testRebootAfterShutdown() {
     // `$kernel->getContainer()::class` is the compiled `ContainerBuilder`'s

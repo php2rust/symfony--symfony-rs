@@ -829,6 +829,29 @@ const RECORDED_KERNELS: [(&str, bool, &str); 3] = [
     ("no_dump.yml debug", true, "no_dump.yml"),
 ];
 
+/// `gc_collect_cycles()` in PHP: nothing keeps the container of a kernel
+/// that is shut down, once the application is gone (the port's own test).
+#[test]
+fn a_kernel_shut_down_frees_its_container() {
+    with_test_case(CLASS, "freed", |case| {
+        for debug in [false, true] {
+            let kernel = boot_kernel(case, "config.yml", Some(debug));
+            let container = std::sync::Arc::downgrade(&kernel.get_container().expect("container"));
+            let mut tester = application_tester(&kernel);
+            run(
+                &mut tester,
+                php_array!["command" => "debug:container"],
+                None,
+            );
+            drop((tester, kernel));
+
+            case.ensure_kernel_shutdown().expect("shutdown");
+
+            assert!(container.upgrade().is_none(), "debug: {debug}");
+        }
+    });
+}
+
 /// Each run gives PHP's status code and display, or PHP's exception.
 #[test]
 fn the_runs_are_php_s() {

@@ -1,6 +1,6 @@
 //! DelegatingLoaderTest.php at symfony/config v8.1.10. Names and
 //! assertions are PHPUnit's; a mock's `expects($this->once())` is checked
-//! on its call counts.
+//! on its call counts. The last two tests are the port's own.
 //!
 //! Upstream: symfony/config Tests/Loader/DelegatingLoaderTest.php
 
@@ -80,4 +80,38 @@ fn testLoadThrowsAnExceptionIfTheResourceCannotBeLoaded() {
 
     expect_class(loader.load(&Value::string("foo"), None), Class::LoaderLoad);
     assert_eq!(1, mock.supports_count());
+}
+
+/// The resolver and its loaders hold each other: PHP's cycle collector
+/// frees them with the delegating loader.
+#[test]
+fn a_dropped_loader_frees_the_resolver_and_its_loaders() {
+    let mock = MockLoader::new(true, Value::Null);
+    let resolver = LoaderResolver::new(vec![mock.clone(), MockLoader::stub()]);
+    let (weak_mock, weak_resolver) = (Arc::downgrade(&mock), Arc::downgrade(&resolver));
+    let loader = DelegatingLoader::new(resolver);
+    drop(mock);
+    assert!(loader.supports(&Value::string("foo"), None));
+
+    drop(loader);
+
+    assert!(weak_mock.upgrade().is_none());
+    assert!(weak_resolver.upgrade().is_none());
+}
+
+/// A resolver, or a loader of it, that is still held keeps the others.
+#[test]
+fn a_dropped_loader_keeps_what_is_still_held() -> TestResult {
+    let resolver = LoaderResolver::new(vec![MockLoader::stub()]);
+    drop(DelegatingLoader::new(resolver.clone()));
+    assert_eq!(1, resolver.get_loaders().len());
+
+    let mock = MockLoader::new(true, Value::Null);
+    drop(DelegatingLoader::new(LoaderResolver::new(vec![
+        mock.clone(),
+        MockLoader::stub(),
+    ])));
+    let resolver = mock.get_resolver()?;
+    assert!(resolver.resolve(&Value::string("foo"), None).is_some());
+    Ok(())
 }

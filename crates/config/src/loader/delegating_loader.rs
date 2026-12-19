@@ -38,6 +38,15 @@ impl DelegatingLoader {
     }
 }
 
+/// PHP's cycle collector would free the resolver and its loaders.
+impl Drop for DelegatingLoader {
+    fn drop(&mut self) {
+        if let Some(resolver) = self.loader.take_resolver() {
+            resolver.collect_cycle();
+        }
+    }
+}
+
 impl LoaderInterface for DelegatingLoader {
     fn class(&self) -> &str {
         CLASS
