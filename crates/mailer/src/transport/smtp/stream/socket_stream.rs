@@ -53,7 +53,11 @@ impl StreamIo for Connection {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         match self {
             Self::Plain(socket) => Read::read(socket, buffer),
-            Self::Tls(tls) => tls.read(buffer),
+            // PHP reads an end when the server closes without TLS's message
+            Self::Tls(tls) => match tls.read(buffer) {
+                Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => Ok(0),
+                result => result,
+            },
         }
     }
 
@@ -88,7 +92,12 @@ fn encrypt(
         return Err(warning.message.to_string_lossy().into_owned());
     }
     match encrypted {
-        Ok(Some(tls)) => Ok(Connection::Tls(Box::new(tls))),
+        Ok(Some(tls)) => {
+            // The handshake has left the socket without limits
+            let _ = tls.socket().set_read_timeout(timeout);
+            let _ = tls.socket().set_write_timeout(timeout);
+            Ok(Connection::Tls(Box::new(tls)))
+        }
         Ok(None) => Err(format!("{function}(): Failed to enable crypto")),
         Err(StreamError::Thrown(thrown)) => Err(thrown.message.to_string_lossy().into_owned()),
         Err(StreamError::Unsupported(what)) => {
