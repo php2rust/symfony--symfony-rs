@@ -14,12 +14,15 @@ use super::{LoaderInterface, LoaderResolverInterface};
 /// `LoaderResolver`.
 ///
 /// `addLoader()` makes the resolver and the loader hold each other, as in
-/// PHP, whose cycle collector frees them. Here a [`DelegatingLoader`]
-/// that is dropped frees the resolver it was made with and its loaders
+/// PHP, whose cycle collector frees them. Here a [`DelegatingLoader`], a
+/// [`LoaderObject`] or a [`LoaderResolverObject`] that is dropped frees
+/// its resolver and the resolver's loaders
 /// ([`LoaderResolverInterface::collect_cycle`]), unless something else
 /// still holds one of them.
 ///
 /// [`DelegatingLoader`]: super::DelegatingLoader
+/// [`LoaderObject`]: super::LoaderObject
+/// [`LoaderResolverObject`]: super::LoaderResolverObject
 pub struct LoaderResolver {
     loaders: RwLock<Vec<Arc<dyn LoaderInterface>>>,
     this: Weak<Self>,

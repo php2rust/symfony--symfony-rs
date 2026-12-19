@@ -11,7 +11,7 @@ use std::sync::Arc;
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
 
-use super::LoaderInterface;
+use super::{LoaderInterface, LoaderResolverInterface};
 use crate::Error;
 
 /// `Symfony\Component\Config\Loader\LoaderInterface`.
@@ -23,6 +23,54 @@ const FILE_LOADER: &str = "Symfony\\Component\\Config\\Loader\\FileLoader";
 
 /// A loader in a PHP value.
 pub struct LoaderObject(Arc<dyn LoaderInterface>);
+
+/// PHP's cycle collector: the last value of a loader frees the resolver
+/// that holds the loader, and which the loader holds.
+impl Drop for LoaderObject {
+    fn drop(&mut self) {
+        let loader = std::mem::replace(&mut self.0, Arc::new(Released));
+        let resolver = loader.get_resolver();
+        drop(loader);
+        if let Ok(resolver) = resolver {
+            resolver.collect_cycle();
+        }
+    }
+}
+
+/// What a dropped value holds in place of its loader or resolver.
+pub(super) struct Released;
+
+impl Released {
+    fn error() -> Error {
+        Error::new(crate::Class::Logic, "The loader is released.")
+    }
+}
+
+impl LoaderInterface for Released {
+    fn class(&self) -> &str {
+        LOADER_INTERFACE
+    }
+
+    fn load(&self, _resource: &Value, _type: Option<&[u8]>) -> Result<Value, Error> {
+        Err(Self::error())
+    }
+
+    fn supports(&self, _resource: &Value, _type: Option<&[u8]>) -> bool {
+        false
+    }
+
+    fn get_resolver(&self) -> Result<Arc<dyn LoaderResolverInterface>, Error> {
+        Err(Self::error())
+    }
+
+    fn set_resolver(&self, _resolver: Arc<dyn LoaderResolverInterface>) {}
+}
+
+impl LoaderResolverInterface for Released {
+    fn resolve(&self, _: &Value, _: Option<&[u8]>) -> Option<Arc<dyn LoaderInterface>> {
+        None
+    }
+}
 
 impl fmt::Debug for LoaderObject {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

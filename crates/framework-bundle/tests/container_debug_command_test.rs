@@ -9,6 +9,7 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/ContainerDebugCommandTest.php
 
 use std::path::Path;
+use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
@@ -830,13 +831,13 @@ const RECORDED_KERNELS: [(&str, bool, &str); 3] = [
     ("no_dump.yml debug", true, "no_dump.yml"),
 ];
 
-/// PHP's cycle collector frees the container of a kernel that is shut
-/// down, also with every public service created and after a command used
-/// the kernel (the port's own test).
+/// PHP's cycle collector frees a kernel that is shut down and its
+/// container, also with every public service created and after a command
+/// used the kernel (the port's own test).
 #[test]
-fn a_kernel_shut_down_frees_its_container() {
-    with_test_case(CLASS, "freed", |case| {
-        for debug in [false, true] {
+fn a_kernel_shut_down_is_freed_with_its_container() {
+    for debug in [false, true] {
+        let freed = with_test_case(CLASS, "freed", |case| {
             let kernel = boot_kernel(case, "config.yml", Some(debug));
             let container = kernel.get_container().expect("container");
             let ids = container
@@ -847,8 +848,6 @@ fn a_kernel_shut_down_frees_its_container() {
                 // some need a request, or a service the app does not have
                 let _ = container.get(&id, InvalidBehavior::Null);
             }
-            let freed = std::sync::Arc::downgrade(&container);
-            drop(container);
             let mut tester = application_tester(&kernel);
             run(
                 &mut tester,
@@ -859,9 +858,15 @@ fn a_kernel_shut_down_frees_its_container() {
 
             kernel.shutdown().expect("shutdown");
 
-            assert_eq!(0, freed.strong_count(), "debug: {debug}");
+            let freed = Arc::downgrade(&container);
+            drop(container);
+            assert_eq!(0, freed.strong_count(), "container, debug: {debug}");
+            Arc::downgrade(&kernel)
+        });
+        if let Some(kernel) = freed {
+            assert_eq!(0, kernel.strong_count(), "kernel, debug: {debug}");
         }
-    });
+    }
 }
 
 /// Each run gives PHP's status code and display, or PHP's exception.
