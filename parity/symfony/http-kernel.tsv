@@ -995,7 +995,7 @@ Tests/KernelTest.php	KernelTest::testTerminateGoesThroughHttpCache	ported	crates
 Tests/KernelTest.php	KernelTest::testTerminateReturnsSilentlyIfKernelIsNotBooted	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateReturnsSilentlyIfKernelIsNotBooted
 Tests/KernelTest.php	KernelTest::testTrustedParameters	ported	crates/http-kernel/tests/kernel_test.rs::testTrustedParameters
 Tests/KernelTest.php	KernelTest::testWarmup	ported	crates/http-kernel/tests/kernel_test.rs::testWarmup
-Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
+Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	ported	crates/http-kernel/tests/kernel_test.rs::testWarmupIsNotRunOnSubsequentBoot
 Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	ported	crates/http-kernel/tests/kernel_unserialize_trampoline_test.rs::testUnserializeRejectsStringableTrampoline
 Tests/Log/LoggerTest.php	LoggerTest::testContextCanContainAnything	ported	crates/http-kernel/tests/logger_test.rs::testContextCanContainAnything
 Tests/Log/LoggerTest.php	LoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	ported	crates/http-kernel/tests/logger_test.rs::testContextExceptionKeyCanBeExceptionOrOtherValues

@@ -36,7 +36,7 @@ use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
-    BundleClasses, BundleInterface, SERVICES_BUNDLE, ServicesBundle,
+    BundleClasses, BundleInterface, ContainerCache, SERVICES_BUNDLE, ServicesBundle,
 };
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{PhpFileLoader, SharedContainer};
@@ -246,6 +246,18 @@ pub trait MicroKernelSubclass: Send + Sync + Sized + 'static {
 
     /// The classes the container reflects and creates services from.
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        None
+    }
+
+    /// The compiled containers this kernel shares with the kernels of the
+    /// same build directory and container class ([`ContainerCache`]):
+    /// usually a `static` of the application or the test suite. `None`:
+    /// the kernel compiles its container on each boot.
+    ///
+    /// What changes the container must then change `get_build_dir()` or
+    /// `get_container_class()`, and the container may hold no object but
+    /// the component's own, as for PHP's dumped container.
+    fn container_cache(&self) -> Option<&ContainerCache> {
         None
     }
 
@@ -807,5 +819,9 @@ impl<K: MicroKernelSubclass> KernelSubclass for MicroKernel<K> {
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         self.inner.class_registry()
+    }
+
+    fn container_cache(&self) -> Option<&ContainerCache> {
+        self.inner.container_cache()
     }
 }

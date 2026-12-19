@@ -10,7 +10,11 @@
 //! boots reuse the file while it is fresh. There is no PHP to dump or
 //! require here (the Rust emitter replaces the dumper): the compiled
 //! `ContainerBuilder` is the booted container, built again on each boot
-//! of a kernel without one, and no file is written or read.
+//! of a kernel without one, and no file is written or read. A kernel
+//! that gives a [`ContainerCache`](super::ContainerCache)
+//! ([`KernelSubclass::container_cache`]) compiles as rarely as PHP does:
+//! the container is dumped in memory, under the path of PHP's file, and
+//! later boots load the dump while it is fresh.
 //! `config/bundles.php` is the subclass's Rust port of it
 //! ([`KernelSubclass::bundles_file`]), and bundle classes are created
 //! through [`BundleClasses`]. `configureContainer()` always gets the
@@ -28,6 +32,7 @@ use php_value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
 use php_value::{Key, PhpArray, Value};
+use symfony_config::ConfigCache;
 use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
 
 use super::abstract_kernel::{AbstractKernel, BundleClasses, KernelSubclass, global};
@@ -171,51 +176,104 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         state.bundles = bundles;
     }
 
-    /// `initializeContainer()`: builds and compiles the container, which
-    /// becomes the kernel's, with the kernel as its `kernel` service.
+    /// `initializeContainer()`: builds and compiles the container, or
+    /// loads the one the kernel's [`ContainerCache`](super::ContainerCache)
+    /// holds, which becomes the kernel's, with the kernel as its `kernel`
+    /// service.
     pub fn do_initialize_container(&self) -> Result<()> {
-        self.get_container_class()?;
+        let class = self.get_container_class()?;
         self.state().container = None;
 
-        let container = self.build_container()?;
-        lock(&container).compile(false)?;
-        // The builder runs as the dumped container: it reads env vars
-        // when it creates services, from the kernel's `$_ENV` and
-        // `$_SERVER`, and `initialized()` follows its aliases.
-        lock(&container).run_as_dumped_container();
+        let container = if let Some(cache) = self.subclass().container_cache() {
+            let cache_path = format!("{}/{class}.php", self.get_effective_build_dir()?);
+            let dumped = cache.get(
+                &cache_path,
+                &mut self.container_config_cache(&cache_path),
+                self.debug(),
+                || {
+                    let container = self.compiled_container()?;
+                    let builder = lock(&container);
+                    let dumped = builder.dump(self.container_build_time(&builder)?)?;
+                    Ok((dumped, builder.get_resources()))
+                },
+            )?;
+            shared(dumped.load())
+        } else {
+            let container = self.compiled_container()?;
+            let mut builder = lock(&container);
+            // The builder runs as the dumped container: it reads env vars
+            // when it creates services, from the kernel's `$_ENV` and
+            // `$_SERVER`, and `initialized()` follows its aliases.
+            builder.run_as_dumped_container();
+            let build_time = self.container_build_time(&builder)?;
+            builder.add_build_parameters(build_time);
+            drop(builder);
+            container
+        };
         lock(&container).set_env_var_resolver(Arc::new(
             crate::container_builder::GlobalsEnvVarResolver(self.globals_handle()),
         ));
-        // `dumpContainer()`: the build time the dumped container is given.
-        let build_time = {
-            let builder = lock(&container);
-            if builder.has_parameter("kernel.container_build_time") {
-                php_value::ops::to_int(&builder.get_parameter("kernel.container_build_time")?)
-            } else {
-                // `filter_var($_SERVER['SOURCE_DATE_EPOCH'] ?? null,
-                // \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE) ?? time()`
-                let epoch = self
-                    .globals()
-                    .server
-                    .get(&Key::from("SOURCE_DATE_EPOCH"))
-                    .map(|v| {
-                        filter_var(v, FILTER_VALIDATE_INT, &Value::Int(FILTER_NULL_ON_FAILURE))
-                    });
-                match epoch {
-                    Some(Ok(Value::Int(epoch))) => epoch,
-                    _ => std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)
-                        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)),
-                }
-            }
-        };
-        lock(&container).add_build_parameters(build_time);
         lock(&container).set_shared(Arc::downgrade(&container));
 
         lock(&container).set("kernel", Some(self.to_value()?))?;
         let container: Arc<dyn ContainerInterface> = container;
         self.state().container = Some(container);
         Ok(())
+    }
+
+    /// `$container = $this->buildContainer(); $container->compile();`
+    fn compiled_container(&self) -> Result<SharedContainer> {
+        let container = self.build_container()?;
+        lock(&container).compile(false)?;
+        Ok(container)
+    }
+
+    /// `dumpContainer()`: the build time the dumped container is given.
+    fn container_build_time(&self, container: &ContainerBuilder) -> Result<i64> {
+        if container.has_parameter("kernel.container_build_time") {
+            return Ok(php_value::ops::to_int(
+                &container.get_parameter("kernel.container_build_time")?,
+            ));
+        }
+        // `filter_var($_SERVER['SOURCE_DATE_EPOCH'] ?? null,
+        // \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE) ?? time()`
+        let epoch = self
+            .globals()
+            .server
+            .get(&Key::from("SOURCE_DATE_EPOCH"))
+            .map(|v| filter_var(v, FILTER_VALIDATE_INT, &Value::Int(FILTER_NULL_ON_FAILURE)));
+        Ok(match epoch {
+            Some(Ok(Value::Int(epoch))) => epoch,
+            _ => std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)),
+        })
+    }
+
+    /// `getContainerConfigCache()` of the file at `path`:
+    /// `$_SERVER['SYMFONY_DISABLE_RESOURCE_TRACKING']` names the resource
+    /// classes that are not checked, or is true for none to be.
+    fn container_config_cache(&self, path: &str) -> ConfigCache {
+        let skip = self
+            .server("SYMFONY_DISABLE_RESOURCE_TRACKING")
+            .unwrap_or_else(|| Value::from(""));
+        let skip = match filter_var(
+            &skip,
+            FILTER_VALIDATE_BOOL,
+            &Value::from(FILTER_NULL_ON_FAILURE),
+        ) {
+            Ok(Value::Bool(false)) => None,
+            Ok(Value::Bool(true)) => Some(String::new()),
+            _ => Some(
+                skip.to_php_string()
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
+            ),
+        };
+        let skip: Option<Vec<&str>> = skip.as_deref().map(|skip| match skip {
+            "" | "*" => Vec::new(),
+            classes => classes.split(',').collect(),
+        });
+        ConfigCache::new(path.as_bytes(), self.debug(), None, skip.as_deref())
     }
 
     /// `initializeContainer()` with a fresh cache: the compiled container

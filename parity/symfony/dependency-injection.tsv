@@ -2,7 +2,7 @@
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootBuildsAndCachesContainer	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootBuildsAndCachesContainer
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootIsIdempotent	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootIsIdempotent
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootSetsContainerOnBundles	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootSetsContainerOnBundles
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBootThrowsAgainWhenRebuildingStaleContainerFails	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBootThrowsAgainWhenRebuildingStaleContainerFails	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootThrowsAgainWhenRebuildingStaleContainerFails
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBuildHookIsCalled	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBuildHookIsCalled
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleAsCompilerPass	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleAsCompilerPass
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenNotFresh	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
@@ -16,7 +16,7 @@ Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleKernelParameters	port
 Tests/AbstractKernelTest.php	AbstractKernelTest::testClone	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testClone
 Tests/AbstractKernelTest.php	AbstractKernelTest::testConfigureContainerHook	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testConfigureContainerHook
 Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerClassValidity	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testContainerClassValidity
-Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerIsCachedOnDisk	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerIsCachedOnDisk	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testContainerIsCachedOnDisk
 Tests/AbstractKernelTest.php	AbstractKernelTest::testDefaultContainerConfigurationLoadsServicesYaml	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testDefaultContainerConfigurationLoadsServicesYaml
 Tests/AbstractKernelTest.php	AbstractKernelTest::testDuplicateBundleNameThrows	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testDuplicateBundleNameThrows
 Tests/AbstractKernelTest.php	AbstractKernelTest::testEmptyEnvironmentThrows	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testEmptyEnvironmentThrows

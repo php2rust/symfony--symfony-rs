@@ -11,11 +11,12 @@
 //! `Fixtures/Bundle1Bundle` and are skipped when `upstream/` is not
 //! fetched. The globals start empty.
 //!
-//! n/a: the kernel keeps its compiled container in memory and dumps
-//! nothing (see `kernel.rs`), so testInitializeContainerClearsOldContainers,
+//! n/a: the kernel keeps its compiled container in memory and dumps no
+//! PHP code (see `kernel.rs`), so testInitializeContainerClearsOldContainers,
 //! testContainerBuildLockIsReleasedWhenContainerFailsToBuild,
-//! testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot,
-//! testKernelReset and testWarmupIsNotRunOnSubsequentBoot are not ported.
+//! testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot and
+//! testKernelReset are not ported; testWarmupIsNotRunOnSubsequentBoot
+//! gives its kernels a `ContainerCache`.
 //!
 //! A kernel that is an `ExtensionInterface` or a `CompilerPassInterface`
 //! (the anonymous kernel of testKernelExtension, `PassKernel`) is a
@@ -51,7 +52,7 @@ use symfony_dependency_injection::definition::Definition;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{
-    AbstractKernel, BundleInterface as BaseBundleInterface, KernelInterface as _,
+    AbstractKernel, BundleInterface as BaseBundleInterface, ContainerCache, KernelInterface as _,
 };
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::reference::Reference;
@@ -420,6 +421,7 @@ struct TestKernel {
     mocks: Mocks,
     calls: Calls,
     classes: Option<Arc<ClassRegistry>>,
+    container_cache: Option<Arc<ContainerCache>>,
     /// `$this`, for a kernel that implements `ExtensionInterface`.
     extension: Option<Arc<dyn ExtensionInterface>>,
     /// `$this`, for a kernel that implements `CompilerPassInterface`.
@@ -441,6 +443,7 @@ impl TestKernel {
             mocks: Mocks::default(),
             calls: Calls::default(),
             classes: None,
+            container_cache: None,
             extension: None,
             compiler_pass: None,
             class: None,
@@ -460,6 +463,7 @@ impl TestKernel {
             mocks: Mocks::default(),
             calls: Calls::default(),
             classes: self.classes.clone(),
+            container_cache: self.container_cache.clone(),
             extension: self.extension.clone(),
             compiler_pass: self.compiler_pass.clone(),
             class: self.class.clone(),
@@ -621,6 +625,10 @@ impl KernelSubclass for TestKernel {
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         self.classes.clone()
+    }
+
+    fn container_cache(&self) -> Option<&ContainerCache> {
+        self.container_cache.as_deref()
     }
 
     fn extension(&self, _kernel: &AppKernel<Self>) -> Option<Arc<dyn ExtensionInterface>> {
@@ -1218,6 +1226,33 @@ fn testWarmup() {
     let real =
         symfony_finder::fs::realpath(build_dir.as_bytes()).map(|p| String::from_utf8(p).unwrap());
     assert_eq!(real, warmed_up.unwrap());
+}
+
+#[test]
+fn testWarmupIsNotRunOnSubsequentBoot() {
+    let dir = VarDir::new("warmup_subsequent");
+    let cache = Arc::new(ContainerCache::new());
+    let boot = || {
+        let mut subclass = TestKernel::new(
+            Variant::CustomProjectDir,
+            &format!("{}/Fixtures", dir.path()),
+        );
+        subclass.container_cache = Some(cache.clone());
+        let kernel = app("custom", true, subclass).unwrap();
+        kernel.boot().unwrap();
+        kernel
+    };
+    let warmed_up = |kernel: &AppKernel<TestKernel>| {
+        let kernel = kernel.subclass().subclass();
+        kernel.warmed_up.lock().unwrap().is_some()
+    };
+
+    let kernel = boot();
+    assert!(warmed_up(&kernel));
+
+    kernel.shutdown().unwrap();
+
+    assert!(!warmed_up(&boot()));
 }
 
 /// `$container->register('http_cache', $class)->setPublic(true)`, with

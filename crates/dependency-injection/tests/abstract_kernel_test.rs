@@ -8,12 +8,13 @@
 //! `config/bundles.php` is the kernel's Rust port of what the test
 //! writes. The globals start empty.
 //!
-//! Pending: the kernel keeps its compiled container in memory, and
-//! writes no container or bundle-list cache (see `kernel_trait.rs`), so
-//! testContainerIsCachedOnDisk, testBundleCacheIsNotUsedInDebugWhenNotFresh,
+//! The tests of the cached container give their kernels a
+//! [`ContainerCache`].
+//!
+//! Pending: the kernel writes no bundle-list cache (see
+//! `kernel_trait.rs`), so testBundleCacheIsNotUsedInDebugWhenNotFresh,
 //! testBundleCacheIsUsedInDebugWhenFresh,
 //! testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale,
-//! testBootThrowsAgainWhenRebuildingStaleContainerFails,
 //! testBundleCacheIsUsedInNoDebug and
 //! testBundleCacheStaysPopulatedWhenContainerIsRebuilt are not ported;
 //! testShutdownDoesNotCollectCycles is about PHP's cycle collector.
@@ -36,7 +37,7 @@ use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::{ConfigurableExtensionInterface, ExtensionInterface};
 use symfony_dependency_injection::kernel::{
     AbstractBundle, AbstractBundleSubclass, AbstractKernel, BundleClasses, BundleInterface,
-    KernelSubclass, RequiredBundle,
+    ContainerCache, KernelInterface, KernelSubclass, RequiredBundle,
 };
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
@@ -286,6 +287,8 @@ enum Variant {
     BundleTest(Vec<Arc<dyn BundleInterface>>),
     /// `RequiredBundleKernel`: its bundles definition.
     RequiredBundle(Vec<(String, PhpArray)>),
+    /// `BuildCallbackKernel`: its `$buildCallback`.
+    BuildCallback(Option<fn(&mut ContainerBuilder) -> Result<()>>),
 }
 
 #[derive(Clone)]
@@ -294,6 +297,7 @@ struct TestKernel {
     dir: String,
     /// The Rust port of `config/bundles.php`, as the test writes it.
     bundles_php: Option<PhpArray>,
+    cache: Option<Arc<ContainerCache>>,
 }
 
 fn classes() -> &'static BundleClasses {
@@ -317,6 +321,9 @@ impl KernelSubclass for TestKernel {
             }
             Variant::RequiredBundle(_) => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\RequiredBundleKernel"
+            }
+            Variant::BuildCallback(_) => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\BuildCallbackKernel"
             }
         }
     }
@@ -361,6 +368,7 @@ impl KernelSubclass for TestKernel {
             Variant::PercentProjectDir => {
                 container.set_parameter("percent.interpolated", "%kernel.project_dir%/config")
             }
+            Variant::BuildCallback(Some(build)) => build(container),
             _ => Ok(()),
         }
     }
@@ -396,9 +404,29 @@ impl KernelSubclass for TestKernel {
     fn bundles_file(&self, _path: &str) -> Option<PhpArray> {
         self.bundles_php.clone()
     }
+
+    fn container_cache(&self) -> Option<&ContainerCache> {
+        self.cache.as_deref()
+    }
 }
 
 type Kernel = Arc<AbstractKernel<TestKernel>>;
+
+/// A debug kernel of `variant` that keeps its container in `cache`.
+fn cached_kernel(var_dir: &VarDir, variant: Variant, cache: &Arc<ContainerCache>) -> Kernel {
+    AbstractKernel::with_globals(
+        "test",
+        true,
+        TestKernel {
+            variant,
+            dir: var_dir.path(),
+            bundles_php: None,
+            cache: Some(cache.clone()),
+        },
+        Arc::new(Mutex::new(Globals::new())),
+    )
+    .unwrap()
+}
 
 fn kernel_of(variant: Variant, env: &str, debug: bool, dir: &str) -> Result<Kernel> {
     AbstractKernel::with_globals(
@@ -408,6 +436,7 @@ fn kernel_of(variant: Variant, env: &str, debug: bool, dir: &str) -> Result<Kern
             variant,
             dir: dir.to_owned(),
             bundles_php: None,
+            cache: None,
         },
         Arc::new(Mutex::new(Globals::new())),
     )
@@ -442,6 +471,7 @@ fn kernel_with_bundles_php(var_dir: &VarDir, env: &str, bundles: &[(Fixture, &st
             variant: Variant::Test,
             dir: var_dir.path(),
             bundles_php: Some(definition),
+            cache: None,
         },
         Arc::new(Mutex::new(Globals::new())),
     )
@@ -514,6 +544,53 @@ fn testShutdownClearsContainer() {
         panic!("a LogicException")
     };
     assert!(is_class(&e, "LogicException"));
+}
+
+/// PHP compares the classes of the containers; here both are loaded from
+/// one dump, which has one build hash.
+#[test]
+fn testContainerIsCachedOnDisk() {
+    let var_dir = VarDir::new("cached_on_disk");
+    let cache = Arc::new(ContainerCache::new());
+    let kernel = cached_kernel(&var_dir, Variant::Test, &cache);
+    kernel.parent_boot().unwrap();
+    let hash = parameter(&kernel, "container.build_hash");
+    kernel.parent_shutdown().unwrap();
+
+    let kernel2 = cached_kernel(&var_dir, Variant::Test, &cache);
+    kernel2.parent_boot().unwrap();
+    assert!(hash.identical(&parameter(&kernel2, "container.build_hash")));
+}
+
+#[test]
+fn testBootThrowsAgainWhenRebuildingStaleContainerFails() {
+    let var_dir = VarDir::new("failing_rebuild");
+    let cache = Arc::new(ContainerCache::new());
+
+    let kernel = cached_kernel(&var_dir, Variant::BuildCallback(None), &cache);
+    kernel.parent_boot().unwrap();
+    std::fs::remove_file(format!(
+        "{}/{}.php.meta",
+        KernelInterface::get_build_dir(&*kernel),
+        kernel.get_container_class().unwrap()
+    ))
+    .unwrap();
+
+    let kernel = cached_kernel(
+        &var_dir,
+        Variant::BuildCallback(Some(|_| {
+            Err(symfony_dependency_injection::Error::runtime(
+                "Container build failed",
+            ))
+        })),
+        &cache,
+    );
+
+    for _ in 0..2 {
+        let e = kernel.parent_boot().unwrap_err();
+        assert!(is_class(&e, "RuntimeException"));
+        assert_eq!("Container build failed", e.message());
+    }
 }
 
 /// PHP's cycle collector frees the container, with the loaders that
@@ -673,6 +750,7 @@ fn testSerialize() {
             variant: Variant::Test,
             dir: String::new(),
             bundles_php: None,
+            cache: None,
         },
     )
     .unwrap();

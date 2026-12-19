@@ -407,7 +407,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/crowdin-translation-provider | 26 | 26 | 0 | 0 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 11 | 0 | 0 |
-| symfony/dependency-injection | 1,436 | 1,369 | 67 | 0 |
+| symfony/dependency-injection | 1,436 | 1,371 | 65 | 0 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/discord-notifier | 36 | 36 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 377 | 0 | 0 |
@@ -439,7 +439,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 796 | 145 | 0 |
 | symfony/http-foundation | 959 | 930 | 18 | 11 |
-| symfony/http-kernel | 1,045 | 1,021 | 24 | 0 |
+| symfony/http-kernel | 1,045 | 1,022 | 23 | 0 |
 | symfony/infobip-mailer | 22 | 22 | 0 | 0 |
 | symfony/infobip-notifier | 12 | 12 | 0 | 0 |
 | symfony/intl | 209 | 183 | 26 | 0 |
@@ -563,7 +563,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,535** | **26,507** | **808** | **220** |
+| **Total** | **27,535** | **26,510** | **805** | **220** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

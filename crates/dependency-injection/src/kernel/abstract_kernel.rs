@@ -30,7 +30,9 @@ use crate::class_metadata::ClassRegistry;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::ContainerInterface;
 use crate::exception::{Error, ErrorKind, Result};
-use crate::kernel::{BundleInterface, BundleObject, KernelInterface, RequiredBundle};
+use crate::kernel::{
+    BundleInterface, BundleObject, ContainerCache, KernelInterface, RequiredBundle,
+};
 use crate::loader::configurator::ContainerConfigurator;
 use crate::loader::{PhpFileLoader, SharedContainer};
 
@@ -320,6 +322,18 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
 
     /// The classes the container reflects and creates services from.
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        None
+    }
+
+    /// The compiled containers this kernel shares with the kernels of the
+    /// same build directory and container class ([`ContainerCache`]):
+    /// usually a `static` of the application or the test suite. `None`:
+    /// the kernel compiles its container on each boot.
+    ///
+    /// What changes the container must then change `get_build_dir()` or
+    /// `get_container_class()`, and the container may hold no object but
+    /// the component's own, as for PHP's dumped container.
+    fn container_cache(&self) -> Option<&ContainerCache> {
         None
     }
 }

@@ -11,10 +11,11 @@
 //! beyond `AbstractKernel`'s are [`KernelMethods`]'.
 //!
 //! Like `KernelTrait` here, the container is built and compiled in
-//! memory on each boot of a kernel without one; nothing is dumped, so
-//! there is no cached container whose freshness would skip the warmers,
-//! and no preload file to append to. A service the kernel calls as an
-//! HTTP kernel (`http_kernel`, `http_cache`) is an [`HttpKernelObject`];
+//! memory on each boot of a kernel without one, and the warmers run each
+//! time; a kernel with a `ContainerCache` (`container_cache()`) that
+//! loads the container from it skips them, as PHP's does. There is no
+//! preload file to append to. A service the kernel calls as an HTTP
+//! kernel (`http_kernel`, `http_cache`) is an [`HttpKernelObject`];
 //! `services_resetter` and `cache_warmer` are called through their PHP
 //! methods.
 //!
@@ -33,7 +34,7 @@ use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::kernel::{
-    AbstractKernel, BundleClasses, BundleInterface as BaseBundleInterface,
+    AbstractKernel, BundleClasses, BundleInterface as BaseBundleInterface, ContainerCache,
     KernelInterface as BaseKernelInterface, KernelSubclass as BaseKernelSubclass,
 };
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
@@ -704,6 +705,18 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         None
     }
+
+    /// The compiled containers this kernel shares with the kernels of the
+    /// same build directory and container class ([`ContainerCache`]):
+    /// usually a `static` of the application or the test suite. `None`:
+    /// the kernel compiles its container on each boot.
+    ///
+    /// What changes the container must then change `get_build_dir()` or
+    /// `get_container_class()`, and the container may hold no object but
+    /// the component's own, as for PHP's dumped container.
+    fn container_cache(&self) -> Option<&ContainerCache> {
+        None
+    }
 }
 
 impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
@@ -871,6 +884,10 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         self.subclass.class_registry()
+    }
+
+    fn container_cache(&self) -> Option<&ContainerCache> {
+        self.subclass.container_cache()
     }
 }
 
