@@ -75,14 +75,15 @@ impl StreamIo for Connection {
 
 /// `stream_socket_enable_crypto()`, or what `stream_socket_client()` does
 /// for `ssl://`: the error is PHP's first warning, with the name of
-/// `function`.
+/// `function`. `None` is PHP's `false` without a warning, as for a
+/// `ciphers` list that OpenSSL rejects.
 fn encrypt(
     socket: TcpStream,
     host: &str,
     options: &PhpArray,
     timeout: Option<Duration>,
     function: &str,
-) -> std::result::Result<Connection, String> {
+) -> std::result::Result<Option<Connection>, String> {
     let host = host.trim_matches(['[', ']']);
     let (encrypted, warnings) = error_handler::collect(|| {
         let context = stream_context_create(options)?;
@@ -96,9 +97,9 @@ fn encrypt(
             // The handshake has left the socket without limits
             let _ = tls.socket().set_read_timeout(timeout);
             let _ = tls.socket().set_write_timeout(timeout);
-            Ok(Connection::Tls(Box::new(tls)))
+            Ok(Some(Connection::Tls(Box::new(tls))))
         }
-        Ok(None) => Err(format!("{function}(): Failed to enable crypto")),
+        Ok(None) => Ok(None),
         Err(StreamError::Thrown(thrown)) => Err(thrown.message.to_string_lossy().into_owned()),
         Err(StreamError::Unsupported(what)) => {
             Err(format!("{} is not supported by this port.", what.0))
@@ -348,6 +349,10 @@ impl Stream for SocketStream {
                 timeout,
                 "stream_socket_client",
             )
+            .and_then(|tls| {
+                let failed = || "stream_socket_client(): Failed to enable crypto".to_owned();
+                tls.ok_or_else(failed)
+            })
             .map_err(fail)?
         } else {
             Connection::Plain(socket)
@@ -401,8 +406,11 @@ impl Stream for SocketStream {
         let timeout = self.timeout_duration();
         let function = "stream_socket_enable_crypto";
         let connection = encrypt(socket, &self.host, &options, timeout, function).map_err(fail)?;
-        self.base.set_io(Box::new(connection));
-        Ok(true)
+        let is_encrypted = connection.is_some();
+        if let Some(connection) = connection {
+            self.base.set_io(Box::new(connection));
+        }
+        Ok(is_encrypted)
     }
 
     fn terminate(&mut self) -> Result<()> {
