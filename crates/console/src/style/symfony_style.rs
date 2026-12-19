@@ -562,6 +562,19 @@ impl<'a> SymfonyStyle<'a> {
             .write_messages(&["\n".repeat(count).as_str()], false, OUTPUT_NORMAL)
     }
 
+    /// The last bytes written (PHP keeps them in `$bufferedOutput`), by which
+    /// the next block knows how many blank lines come before it. A style made
+    /// later on the same output can go on from them with
+    /// [`Self::set_last_written`], as PHP's one object does.
+    pub fn last_written(&mut self) -> Vec<u8> {
+        self.buffered_output.peek()
+    }
+
+    /// Goes on as if `bytes` had been written last.
+    pub fn set_last_written(&mut self, bytes: &[u8]) {
+        self.buffered_output.replace(bytes);
+    }
+
     /// `getErrorStyle()`: a new style on the error output of a
     /// `ConsoleOutputInterface`, on the same output otherwise.
     pub fn get_error_style(self) -> Result<Self> {

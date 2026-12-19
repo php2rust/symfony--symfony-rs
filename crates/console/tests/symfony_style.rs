@@ -27,7 +27,9 @@ use symfony_console::input::input::Input;
 use symfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use symfony_console::output::output::{
+    OUTPUT_NORMAL, OutputInterface, StreamOutput, VERBOSITY_NORMAL,
+};
 use symfony_console::output::test_output::MemoryStream;
 use symfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -920,5 +922,32 @@ fn testCreateTreeWithConsoleOutput() -> R {
     drop(style);
 
     assert_eq!(1, output.section_calls);
+    Ok(())
+}
+
+/// Not upstream's: PHP has one object for the whole command, Rust code may
+/// need a new style on the same output.
+#[test]
+fn a_new_style_goes_on_from_the_last_written_bytes() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut expected = buffered_output();
+    let mut style = SymfonyStyle::new(&input, &mut expected)?;
+    style.writeln_all(&["one"], OUTPUT_NORMAL)?;
+    style.title("two")?;
+    drop(style);
+
+    let mut output = buffered_output();
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+    style.writeln_all(&["one"], OUTPUT_NORMAL)?;
+    let last = style.last_written();
+    assert_eq!(b"e\n", last.as_slice());
+    assert_eq!(last, style.last_written());
+    drop(style);
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+    style.set_last_written(&last);
+    style.title("two")?;
+    drop(style);
+
+    assert_eq!(expected.get_stream(), output.get_stream());
     Ok(())
 }
