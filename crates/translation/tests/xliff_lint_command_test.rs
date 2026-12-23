@@ -451,10 +451,15 @@ const RECORDED_BASE: &str = "../../target/xl";
 
 /// The directory of this run's files: a directory of its own (two runs
 /// of the tests, or a cleaning of `target/`, must not meet), with a short
-/// name, so no output line wraps where PHP's does not.
+/// name, so no output line wraps where PHP's does not. The temporary
+/// directory of Windows has a long name, so it is under `target/` there.
 static BASE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-    std::env::temp_dir()
-        .join(format!("xl{}", std::process::id()))
+    let dir = if cfg!(windows) {
+        "../../target".into()
+    } else {
+        std::env::temp_dir()
+    };
+    dir.join(format!("xl{}", std::process::id()))
         .to_string_lossy()
         .replace('\\', "/")
 });
@@ -470,10 +475,11 @@ fn recorded_value(json: &Json) -> Value {
 
 /// An output with this run's directory as the recorded one, without the
 /// spaces that end its lines (`SymfonyStyle` pads a block's lines to the
-/// width, after the path).
+/// width, after the path). A URL shows the `:` of a Windows drive as `%3A`.
 fn normalized(output: &str, base: &str) -> String {
     output
         .replace(base, RECORDED_BASE)
+        .replace(&base.replace(':', "%3A"), RECORDED_BASE)
         .lines()
         .map(str::trim_end)
         .collect::<Vec<_>>()

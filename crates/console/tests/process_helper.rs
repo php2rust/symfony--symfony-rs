@@ -1,5 +1,6 @@
 //! Port of `ProcessHelperTest`. `php` is a shell stand-in
-//! (`tests/Fixtures/process/php`), found in `PATH` as on PHP's test run.
+//! (`tests/Fixtures/process/php`, `php.bat` on Windows), found in `PATH` as
+//! on PHP's test run.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -23,7 +24,11 @@ fn put_php_in_path() {
     let dir = format!("{}/tests/Fixtures/process", env!("CARGO_MANIFEST_DIR"));
     let path = symfony_process::env::getenv("PATH")
         .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
-    symfony_process::env::putenv("PATH", Some(&format!("{dir}:{path}")));
+    let separator = if cfg!(windows) { ';' } else { ':' };
+    let path = format!("{dir}{separator}{path}");
+    symfony_process::env::putenv("PATH", Some(&path));
+    // PHP's CLI has the variable in $_ENV too, which Process prefers
+    symfony_process::env::set_env("PATH", Some(Value::string(path)));
 }
 
 /// The `$cmd` of a data set: `Process|string|array`.
@@ -54,6 +59,13 @@ fn get_output(output: &mut StreamOutput<Vec<u8>>) -> String {
     String::from_utf8_lossy(output.get_stream()).into_owned()
 }
 
+/// `'php -r '.$PHP`.
+const PHP_FROM_ENV: &str = if cfg!(windows) {
+    "php -r \"!PHP!\""
+} else {
+    "php -r \"$PHP\""
+};
+
 const ERROR_CODE: &str = "php -r \"fwrite(STDERR, 'error message');usleep(50000);fwrite(STDOUT, 'out message');exit(252);\"";
 
 #[rstest]
@@ -70,7 +82,7 @@ const ERROR_CODE: &str = "php -r \"fwrite(STDERR, 'error message');usleep(50000)
 #[case::data_set_10(&["  OUT  42"], true, Cmd::Array(&["php", "-r", "echo 42;"]), VERBOSITY_DEBUG, None)]
 #[case::data_set_11(&["  OUT  42"], true, Cmd::Process(Process::from_shell_commandline("php -r \"echo 42;\"")), VERBOSITY_DEBUG, None)]
 #[case::data_set_12(&["  OUT  42"], true, Cmd::Process(Process::new(["php", "-r", "echo 42;"])), VERBOSITY_DEBUG, None)]
-#[case::data_set_13(&["  OUT  42"], true, Cmd::ProcessWithEnv(Process::from_shell_commandline("php -r \"$PHP\""), "PHP", "echo 42;"), VERBOSITY_DEBUG, None)]
+#[case::data_set_13(&["  OUT  42"], true, Cmd::ProcessWithEnv(Process::from_shell_commandline(PHP_FROM_ENV), "PHP", "echo 42;"), VERBOSITY_DEBUG, None)]
 fn testVariousProcessRuns(
     #[case] expected_output_lines: &[&str],
     #[case] successful: bool,

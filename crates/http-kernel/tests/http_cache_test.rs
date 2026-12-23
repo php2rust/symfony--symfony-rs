@@ -1696,6 +1696,10 @@ fn testHitsCachedResponseWithMaxAgeDirective() {
 
 #[test]
 fn testDegradationWhenCacheLocked() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
     let mut t = test();
     t.cache_config.stale_while_revalidate = 10;
 
@@ -1742,6 +1746,10 @@ fn testDegradationWhenCacheLocked() {
 
 #[test]
 fn testDegradationWhenCacheLockedWithEsi() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
     let mut t = test();
     t.cache_config.stale_while_revalidate = 0;
 

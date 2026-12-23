@@ -19,12 +19,14 @@ use symfony_translation::message_catalogue::MessageCatalogue;
 /// `PhpAstExtractorTest::OTHER_DOMAIN`.
 const OTHER_DOMAIN: &[u8] = b"not_messages";
 
-/// `__DIR__`, the test's directory in the upstream checkout.
+/// `str_replace(DIRECTORY_SEPARATOR, '/', __DIR__)`, the test's directory
+/// in the upstream checkout.
 fn test_dir() -> Option<String> {
     let dir = format!(
         "{}/../../upstream/symfony/translation/Tests/Extractor",
         env!("CARGO_MANIFEST_DIR")
-    );
+    )
+    .replace(std::path::MAIN_SEPARATOR, "/");
     if std::path::Path::new(&dir).is_dir() {
         Some(dir)
     } else {

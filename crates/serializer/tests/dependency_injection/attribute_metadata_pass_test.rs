@@ -40,10 +40,8 @@ fn file_of(relative: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/serializer/Tests")
         .join(relative);
-    std::fs::canonicalize(&path)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .into_owned()
+    let path = php_value::path::from_path(&path);
+    String::from_utf8_lossy(&php_value::path::realpath(&path).unwrap_or(path)).into_owned()
 }
 
 fn groups() -> AttributeMetadata {

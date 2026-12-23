@@ -443,7 +443,8 @@ fn normalize_json(json: &str) -> Result<String, Box<dyn std::error::Error>> {
 
 /// `assertStringMatchesFormat()`: `%s` is one or more characters other
 /// than a line end, `%A` any characters, `%w` any whitespace and `%e` the
-/// directory separator.
+/// directory separator (`/` in the paths the ported code shows, on Windows
+/// too).
 pub fn string_matches_format(format: &str, string: &str) -> bool {
     fn matches(format: &[u8], s: &[u8]) -> bool {
         match format {
@@ -456,7 +457,8 @@ pub fn string_matches_format(format: &str, string: &str) -> bool {
                 .take_while(|&n| n == 0 || s[n - 1].is_ascii_whitespace())
                 .any(|n| matches(rest, &s[n..])),
             [b'%', b'e', rest @ ..] => {
-                s.first() == Some(&(std::path::MAIN_SEPARATOR as u8)) && matches(rest, &s[1..])
+                s.first().is_some_and(|&c| php_value::path::is_separator(c))
+                    && matches(rest, &s[1..])
             }
             [c, rest @ ..] => s.first() == Some(c) && matches(rest, &s[1..]),
         }

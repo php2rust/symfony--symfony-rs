@@ -36,7 +36,9 @@ impl TempDir {
     fn new(name: &str) -> Self {
         let dir = std::env::temp_dir().join(format!("sf_var_dumper_{name}_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        Self(dir)
+        // `/` on every system, as the ported code shows paths
+        let dir = php_value::path::realpath(&php_value::path::from_path(&dir)).unwrap();
+        Self(php_value::path::to_path(&dir).unwrap())
     }
 }
 
@@ -46,8 +48,18 @@ impl Drop for TempDir {
     }
 }
 
+/// The path with `/`, as the ported code shows paths on every system.
+fn shown(path: &Path) -> String {
+    let path = path.to_str().unwrap();
+    if cfg!(windows) {
+        path.replace('\\', "/")
+    } else {
+        path.to_owned()
+    }
+}
+
 fn path_value(path: &Path) -> Value {
-    Value::String(PhpString::from(path.to_str().unwrap()))
+    Value::from(shown(path))
 }
 
 fn frame(entries: &[(&str, Value)]) -> PhpArray {
@@ -125,7 +137,7 @@ fn traces_match_php() {
     let file = fixtures.join("GeneratorDemo.php");
     std::fs::write(&file, source).unwrap();
 
-    let file_bytes = file.to_str().unwrap().as_bytes().to_vec();
+    let file_bytes = shown(&file).into_bytes();
     let declared = |info: MethodInfo, line| FunctionInfo::new(info).declared_at(&file_bytes, line);
     reflection::register_function(
         Some(DEMO),
@@ -136,7 +148,7 @@ fn traces_match_php() {
     reflection::register_function(None, BAR, declared(MethodInfo::new("bar"), 18));
 
     let missing = root.0.join("no/such/file.php");
-    let root_text = root.0.to_str().unwrap().to_owned();
+    let root_text = shown(&root.0);
     for (name, data, context) in recorded_cases(&path_value(&file), &path_value(&missing)) {
         exception_caster::set_src_context(context);
         let expected = recorded[name]
@@ -338,11 +350,11 @@ const TEST_CLASS: &str = "Symfony\\Component\\VarDumper\\Tests\\Caster\\Exceptio
 fn upstream_test_file(test: &str) -> Option<Vec<u8>> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/var-dumper/Tests/Caster/ExceptionCasterTest.php");
-    let Ok(file) = file.canonicalize() else {
+    let file = php_value::path::realpath(&php_value::path::from_path(&file));
+    if file.is_none() {
         eprintln!("upstream/ is not fetched: {test} skipped");
-        return None;
-    };
-    Some(file.to_str()?.as_bytes().to_vec())
+    }
+    file
 }
 
 /// The test class's private helper methods, as PHP declares them.
@@ -910,12 +922,9 @@ const TWIG_TEMPLATE: &str = "__TwigTemplate_VarDumperFixture_u75a09";
 /// `upstream/`'s `Tests/Fixtures/Twig.php`, the file of the fixture
 /// template classes.
 fn twig_fixture_file() -> Vec<u8> {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../upstream/symfony/var-dumper/Tests/Fixtures/Twig.php")
-        .canonicalize()
-        .ok()
-        .and_then(|p| p.to_str().map(|p| p.as_bytes().to_vec()))
-        .unwrap_or_default()
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../upstream/symfony/var-dumper/Tests/Fixtures/Twig.php");
+    php_value::path::realpath(&php_value::path::from_path(&file)).unwrap_or_default()
 }
 
 /// `new Twig\Source($code, $name, $path)`.

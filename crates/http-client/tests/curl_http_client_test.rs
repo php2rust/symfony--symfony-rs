@@ -1043,17 +1043,17 @@ fn testProxyFromProcessEnvIsNotUsed() {
 
     // Only curl reads the process environment, and it must not do so behind our back
     let mut child = Command::new(std::env::current_exe().unwrap());
-    child
-        .args([
-            "--exact",
-            "curl_http_client_test::proxy_from_process_env_child",
-            "--ignored",
-            "--nocapture",
-        ])
-        .env("http_proxy", "http://127.0.0.1:9");
-    for name in PROXY_VARS.into_iter().filter(|n| "http_proxy" != *n) {
+    child.args([
+        "--exact",
+        "curl_http_client_test::proxy_from_process_env_child",
+        "--ignored",
+        "--nocapture",
+    ]);
+    // removed first: Windows reads HTTP_PROXY and http_proxy as one name
+    for name in PROXY_VARS {
         child.env_remove(name);
     }
+    child.env("http_proxy", "http://127.0.0.1:9");
     let output = child.output().unwrap();
     let stdout = String::from_utf8_lossy(&output.stdout);
 

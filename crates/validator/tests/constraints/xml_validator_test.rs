@@ -161,15 +161,15 @@ fn testInvalidSchemaThrowsException() -> Result<(), Error> {
     ) else {
         return Ok(());
     };
-    let real_path =
-        std::fs::canonicalize(path).map_err(|e| Error::new(Class::Runtime, e.to_string()))?;
+    let real_path = php_value::path::realpath(&php_value::path::from_path(&path))
+        .ok_or_else(|| Error::new(Class::Runtime, "realpath"))?;
 
     let mut test = test_case();
     let result = test.validate(&xml, &constraint?);
 
     let expected = format!(
         "The XSD schema file \"{}\" is not valid.",
-        path_string(&real_path)
+        String::from_utf8_lossy(&real_path)
     );
     assert!(
         matches!(&result, Err(e) if e.class == Class::InvalidArgument && e.message == expected),
