@@ -27,7 +27,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::datetime::{DateTime, DateTimeImmutable};
 use php_value::object::is_instance;
-use php_value::reflection::{ClassInfo, DynamicProperties, MethodInfo, Visibility, engine};
+use php_value::reflection::types::{Scope, coerce};
+use php_value::reflection::{
+    ClassInfo, DynamicProperties, MethodInfo, ParameterKind, Visibility, display_class_name, engine,
+};
 use php_value::{Key, Object, PhpArray, Thrown, Value};
 use symfony_cache::NullAdapter;
 use symfony_property_info::extractor::reflection_extractor::{self, ReflectionExtractor};
@@ -400,10 +403,82 @@ fn cache_class(class: &str) -> String {
     class.replace('\\', ".")
 }
 
+/// The arguments of a call as PHP passes them to `method` of `class`:
+/// coerced to the declared types, or the `TypeError` of the call's
+/// boundary.
+fn declared_arguments(
+    class: &ClassInfo,
+    method: &MethodInfo,
+    arguments: &[Value],
+) -> Result<Vec<Value>, Thrown> {
+    let declaring_class = if method.class.is_empty() {
+        class.name.as_str()
+    } else {
+        method.class.as_str()
+    };
+    let scope = Scope {
+        declaring_class,
+        parent_class: if declaring_class == class.name {
+            class.parent()
+        } else {
+            None
+        },
+        called_class: &class.name,
+    };
+    let variadic = method
+        .parameters
+        .last()
+        .filter(|parameter| parameter.kind == ParameterKind::Variadic);
+    let mut passed = Vec::with_capacity(arguments.len());
+    for (index, argument) in arguments.iter().enumerate() {
+        let parameter = method.parameters.get(index).or(variadic);
+        let Some((parameter, ty)) = parameter.and_then(|p| Some((p, p.ty.as_ref()?))) else {
+            passed.push(argument.clone());
+            continue;
+        };
+        passed.push(match coerce(ty, argument, scope) {
+            Ok(value) => value,
+            Err(Ok(thrown)) => return Err(thrown),
+            Err(Err(_)) => {
+                let mut frame = PhpArray::new();
+                frame.insert("function", Value::from(method.name.as_str()));
+                frame.insert("class", Value::from(declaring_class));
+                frame.insert("type", Value::from("->"));
+                return Err(Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{}::{}(): Argument #{} (${}) must be of type {}, {} given",
+                        display_class_name(declaring_class),
+                        method.name,
+                        index + 1,
+                        parameter.name,
+                        ty.for_messages(scope),
+                        argument.value_name()
+                    ),
+                    0,
+                )
+                .with_property("trace", Value::Array(PhpArray::list([Value::Array(frame)]))));
+            }
+        });
+    }
+    Ok(passed)
+}
+
 /// `$object->$name(...$arguments)`, with a `TypeError` at the call's
 /// boundary marked as the accessor's own.
 fn call(object: &Object, name: &str, arguments: &[Value]) -> Result<Value, Fail> {
-    engine::call(object, name, arguments).map_err(|thrown| {
+    let result = if object.class_info().is_none()
+        && let Some(entry) = symfony_type_info::class_table::get(object.class())
+        && let Some(method) = entry.info.get_method(name)
+    {
+        // an object that does not carry its class (a Doctrine entity)
+        // takes the arguments as its class declares them
+        declared_arguments(&entry.info, method, arguments)
+            .and_then(|arguments| engine::call(object, name, &arguments))
+    } else {
+        engine::call(object, name, arguments)
+    };
+    result.map_err(|thrown| {
         let own = is_a_throwable(&thrown, "TypeError")
             && engine::boundary_frame(&thrown).is_some_and(|(f, _)| f.eq_ignore_ascii_case(name));
         if own {

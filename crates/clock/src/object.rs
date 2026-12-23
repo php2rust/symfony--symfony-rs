@@ -204,7 +204,8 @@ pub fn clock_of(value: &Value) -> Option<SharedClock> {
 pub const DATE_POINT_CLASS: &str = "Symfony\\Component\\Clock\\DatePoint";
 
 /// A `DatePoint` as a PHP object: a `\DateTimeImmutable` of the class
-/// `DatePoint`, compared with other `DatePoint` objects by instant.
+/// `DatePoint`, compared with other dates by instant, with the methods
+/// of the ported `\DateTimeImmutable` object.
 impl PhpObject for DatePoint {
     fn class(&self) -> &'static str {
         DATE_POINT_CLASS
@@ -226,11 +227,114 @@ impl PhpObject for DatePoint {
             .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
     }
 
+    /// `extends \DateTimeImmutable`.
+    fn internal_parent(&self) -> Option<&dyn PhpObject> {
+        Some(self.as_date_time())
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.as_date_time().methods()
+    }
+
+    /// `modify()` and `setTimezone()` return a `DatePoint`, as the class
+    /// declares them.
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let result = self.as_date_time().call_method(name, arguments)?;
+        if !["modify", "setTimezone"]
+            .iter()
+            .any(|own| own.eq_ignore_ascii_case(name))
+        {
+            return Some(result);
+        }
+        Some(match result {
+            Ok(date) => Ok(crate::php::object::date_of(&date).map_or(date, |date| {
+                Value::new_object(Self::create_from_interface(&date))
+            })),
+            // The class declares the method, so a type error names it.
+            Err(mut error) if error.class == "TypeError" => {
+                let message = error.message.to_string_lossy().into_owned();
+                error.message = message
+                    .replacen("DateTimeImmutable", DATE_POINT_CLASS, 1)
+                    .into();
+                Err(error)
+            }
+            Err(error) => Err(error),
+        })
+    }
+
     fn compare_to(&self, other: &dyn PhpObject) -> Option<std::cmp::Ordering> {
         let other = other
             .downcast_ref::<Self>()
             .map(|point| (**point).clone())
             .or_else(|| other.downcast_ref::<DateTimeImmutable>().cloned())?;
         (**self).partial_cmp(&other)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn call(value: &Value, method: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        value.as_object()?.call_method(method, arguments)
+    }
+
+    /// `DatePoint` extends `\DateTimeImmutable`: its methods answer on the
+    /// object too.
+    #[test]
+    fn a_date_point_object_has_the_methods_of_a_date() -> Result<(), DateError> {
+        let utc = crate::php::DateTimeZone::new("UTC")?;
+        let date = DateTimeImmutable::new("2024-02-29 12:00", Some(&utc))?;
+        let point = Value::new_object(DatePoint::create_from_interface(&date));
+
+        assert_eq!(crate::php::object::date_of(&point), Some(date));
+        assert_eq!(
+            call(&point, "format", &[Value::from("Y-m-d H:i:s")]),
+            Some(Ok(Value::from("2024-02-29 12:00:00")))
+        );
+        assert_eq!(
+            call(&point, "getTimestamp", &[]),
+            Some(Ok(Value::Int(1_709_208_000)))
+        );
+        assert_eq!(call(&point, "noSuchMethod", &[]), None);
+        Ok(())
+    }
+
+    /// `modify(): static` and `setTimezone(): static`.
+    #[test]
+    fn changed_date_points_are_date_points() -> Result<(), DateError> {
+        let utc = crate::php::DateTimeZone::new("UTC")?;
+        let date = DateTimeImmutable::new("2024-02-29 12:00", Some(&utc))?;
+        let point = Value::new_object(DatePoint::create_from_interface(&date));
+
+        for (method, argument, expected) in [
+            ("modify", Value::from("+1 day"), "2024-03-01 12:00 UTC"),
+            (
+                "setTimezone",
+                Value::new_object(crate::php::DateTimeZone::new("Asia/Tokyo")?),
+                "2024-02-29 21:00 Asia/Tokyo",
+            ),
+        ] {
+            let changed = call(&point, method, &[argument]);
+            let Some(Ok(changed)) = changed else {
+                panic!("{method}: {changed:?}");
+            };
+            assert_eq!(changed.debug_type(), DATE_POINT_CLASS);
+            assert_eq!(
+                call(&changed, "format", &[Value::from("Y-m-d H:i e")]),
+                Some(Ok(Value::from(expected)))
+            );
+        }
+
+        let refused = call(&point, "setTimezone", &[Value::from("UTC")]);
+        assert_eq!(
+            refused,
+            Some(Err(Thrown::new(
+                "TypeError",
+                "Symfony\\Component\\Clock\\DatePoint::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone, string given",
+                0
+            )))
+        );
+        Ok(())
     }
 }

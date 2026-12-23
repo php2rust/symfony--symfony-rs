@@ -4,3 +4,4 @@
 
 mod constraints;
 mod doctrine_loader_test;
+mod entity_properties_test;
