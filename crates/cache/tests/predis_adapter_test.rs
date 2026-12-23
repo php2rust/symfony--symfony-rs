@@ -229,7 +229,7 @@ fn connection_parameters(dsn: &str, options: &PhpArray) -> PhpArray {
         .as_predis()
         .unwrap()
         .connection()
-        .node()
+        .as_node()
         .expect("a connection to one server")
         .parameters()
         .to_array()
