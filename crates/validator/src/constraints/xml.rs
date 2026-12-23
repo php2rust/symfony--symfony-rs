@@ -263,9 +263,9 @@ mod dom {
         let Some(path) = php_value::path::to_path(schema_path.as_bytes()) else {
             return Err(unreadable(&"not a path"));
         };
-        let schema_path = std::fs::canonicalize(&path).map_or_else(
-            |_| schema_path.to_owned(),
-            |real| String::from_utf8_lossy(&php_value::path::from_path(&real)).into_owned(),
+        let schema_path = php_value::path::realpath(schema_path.as_bytes()).map_or_else(
+            || schema_path.to_owned(),
+            |real| String::from_utf8_lossy(&real).into_owned(),
         );
         let source = std::fs::read(&path).map_err(|e| unreadable(&e))?;
         let directory = path.parent().map(std::path::Path::to_path_buf);

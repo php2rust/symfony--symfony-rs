@@ -483,8 +483,10 @@ impl DebugCommand {
                 let filename = format!("{path}/{shortname}");
 
                 if std::path::Path::new(&filename).is_file() {
-                    let file = std::fs::canonicalize(&filename)
-                        .map_or_else(|_| filename.clone(), |p| p.to_string_lossy().into_owned());
+                    let file = php_value::path::realpath(filename.as_bytes()).map_or_else(
+                        || filename.clone(),
+                        |p| String::from_utf8_lossy(&p).into_owned(),
+                    );
                     let relative = self.get_relative_path(&file);
                     match files.iter_mut().find(|(f, _)| *f == file) {
                         Some((_, existing)) => *existing = relative,
@@ -497,10 +499,18 @@ impl DebugCommand {
         Ok(files)
     }
 
-    /// `getRelativePath($path)`.
+    /// `getRelativePath($path)`. On Windows `realpath()` gives `/`, and
+    /// the project directory can be written with `\\`.
     fn get_relative_path(&self, path: &str) -> String {
-        match &self.project_dir {
-            Some(project_dir) if path.starts_with(project_dir.as_str()) => {
+        let project_dir = self.project_dir.as_ref().map(|dir| {
+            if cfg!(windows) {
+                dir.replace('\\', "/")
+            } else {
+                dir.clone()
+            }
+        });
+        match project_dir {
+            Some(project_dir) if path.starts_with(&project_dir) => {
                 path[project_dir.len()..].trim_start_matches('/').to_owned()
             }
             _ => path.to_owned(),

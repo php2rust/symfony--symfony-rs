@@ -15,6 +15,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::args::Parameter;
+use php_value::path::basename;
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_mime::part::{Body, DataPart, File};
 use symfony_mime::{Address, Email};
@@ -60,16 +61,6 @@ fn non_empty(arguments: &[Value], index: usize) -> Option<Vec<u8>> {
 /// The text of bytes (header values are strings).
 fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
-}
-
-/// `basename($path)`.
-fn basename(path: &[u8]) -> Vec<u8> {
-    let trimmed = path.strip_suffix(b"/").unwrap_or(path);
-    trimmed
-        .rsplit(|&b| b == b'/')
-        .next()
-        .unwrap_or_default()
-        .to_vec()
 }
 
 impl WrappedTemplatedEmail {
@@ -130,7 +121,7 @@ impl WrappedTemplatedEmail {
         name: Option<&[u8]>,
     ) -> Result<String, Thrown> {
         let body = self.source(image)?;
-        let name = name.map_or_else(|| basename(image), <[u8]>::to_vec);
+        let name = name.map_or_else(|| basename(image).to_vec(), <[u8]>::to_vec);
         let mut data_part = DataPart::new(body, Some(&name), content_type, None).map_err(thrown)?;
         data_part.as_inline();
         let content_id = data_part.get_content_id().map_err(thrown)?;

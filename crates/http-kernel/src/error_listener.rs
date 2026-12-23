@@ -400,10 +400,7 @@ fn http_exception(status_code: i64, throwable: &Throwable, headers: PhpArray) ->
 
 /// `basename($path)`.
 fn basename(path: &PhpString) -> String {
-    let bytes = path.as_bytes();
-    let trimmed = bytes.strip_suffix(b"/").unwrap_or(bytes);
-    let name = trimmed.rsplit(|&b| b == b'/').next().unwrap_or_default();
-    String::from_utf8_lossy(name).into_owned()
+    String::from_utf8_lossy(php_value::path::basename(path.as_bytes())).into_owned()
 }
 
 /// Which attribute `getInheritedAttribute()` looks for.

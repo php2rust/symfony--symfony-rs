@@ -16,6 +16,7 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use php_value::ops::compare;
+use php_value::path::dirname_str;
 use php_value::{Key, PhpArray, Value};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::array_shape_generator::ArrayShapeGenerator;
@@ -236,16 +237,6 @@ fn string(value: &Value) -> String {
         .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
 }
 
-/// PHP's `dirname()` of a path with `/` (and `\` on Windows) separators.
-fn dirname(path: &str) -> String {
-    let trimmed = path.trim_end_matches(['/', '\\']);
-    match trimmed.rfind(['/', '\\']) {
-        Some(0) => "/".to_owned(),
-        Some(i) => trimmed[..i].trim_end_matches(['/', '\\']).to_owned(),
-        None => ".".to_owned(),
-    }
-}
-
 /// `is_dir($dir) && is_writable($dir)`.
 fn is_writable_dir(dir: &str) -> bool {
     std::fs::metadata(dir).is_ok_and(|m| m.is_dir() && !m.permissions().readonly())
@@ -416,7 +407,7 @@ impl CompilerPassInterface for PhpConfigReferenceDumpPass {
             ],
         );
 
-        let dir = dirname(&self.reference_file);
+        let dir = dirname_str(&self.reference_file);
         if is_writable_dir(&dir) {
             let current = std::fs::read(&self.reference_file).ok();
             if current.as_deref() != Some(config_reference.as_bytes()) {
@@ -451,8 +442,8 @@ mod tests {
 
     #[test]
     fn dirname_matches_php() {
-        assert_eq!("/tmp/x", dirname("/tmp/x/reference.php"));
-        assert_eq!(".", dirname("reference.php"));
-        assert_eq!("/", dirname("/reference.php"));
+        assert_eq!("/tmp/x", dirname_str("/tmp/x/reference.php"));
+        assert_eq!(".", dirname_str("reference.php"));
+        assert_eq!("/", dirname_str("/reference.php"));
     }
 }

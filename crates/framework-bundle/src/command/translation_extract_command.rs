@@ -320,8 +320,8 @@ impl TranslationExtractCommand {
 pub fn filter_duplicate_trans_paths(trans_paths: &[String]) -> Vec<String> {
     let mut trans_paths: Vec<String> = trans_paths
         .iter()
-        .filter_map(|p| std::fs::canonicalize(p).ok())
-        .map(|p| p.to_string_lossy().into_owned())
+        .filter_map(|p| php_value::path::realpath(p.as_bytes()))
+        .map(|p| String::from_utf8_lossy(&p).into_owned())
         .filter(|p| !p.is_empty())
         .collect();
 

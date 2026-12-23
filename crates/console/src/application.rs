@@ -1481,7 +1481,7 @@ impl Application {
             if !e.is_console_exception() || verbose {
                 let file = file
                     .as_deref()
-                    .map(|f| f.rsplit('/').next().unwrap_or(f))
+                    .map(php_value::path::basename_str)
                     .filter(|f| !f.is_empty())
                     .unwrap_or("n/a");
                 let line = line
