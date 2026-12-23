@@ -104,7 +104,10 @@ pub enum JsonResponseError {
     Thrown(Thrown),
     /// `json_encode()`'s `\JsonException` (`JSON_THROW_ON_ERROR`) whose
     /// previous exception is what a `jsonSerialize()` threw.
-    JsonWithPrevious { exception: Error, previous: Thrown },
+    JsonWithPrevious {
+        exception: Error,
+        previous: Box<Thrown>,
+    },
 }
 
 impl From<Error> for JsonResponseError {
@@ -292,7 +295,7 @@ impl JsonResponse {
             }) => {
                 return Err(JsonResponseError::JsonWithPrevious {
                     exception: json_exception(error),
-                    previous,
+                    previous: Box::new(previous),
                 });
             }
         };

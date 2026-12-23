@@ -253,7 +253,7 @@ fn json_encode(value: &Value, options: i64) -> std::result::Result<String, Throw
             previous: Some(previous),
         }) => Err(Arc::new(JsonResponseError::JsonWithPrevious {
             exception: json_exception(error),
-            previous,
+            previous: Box::new(previous),
         })),
     }
 }
