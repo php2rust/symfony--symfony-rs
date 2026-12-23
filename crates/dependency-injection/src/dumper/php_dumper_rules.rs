@@ -14,6 +14,7 @@
 //! Upstream: none
 
 use std::collections::HashSet;
+use std::hash::BuildHasher;
 
 use php_value::object::{EnumCase, StdClass};
 use php_value::{Key, PhpArray, PhpString, Value};
@@ -44,7 +45,7 @@ pub fn object_error(value: &Value) -> Error {
 }
 
 /// Adds the env vars that `text` names as `%env(NAME)%` to `used`.
-pub fn add_used_envs(text: &str, used: &mut HashSet<String>) {
+pub fn add_used_envs<S: BuildHasher>(text: &str, used: &mut HashSet<String, S>) {
     let mut rest = text;
     while let Some((_, after)) = rest.split_once("%env(") {
         let Some((name, after)) = after.split_once(")%") else {
@@ -57,7 +58,10 @@ pub fn add_used_envs(text: &str, used: &mut HashSet<String>) {
 
 /// An env var that neither the compiler nor the dump (`used`) met is an
 /// error.
-pub fn ensure_envs_used(container: &ContainerBuilder, used: &HashSet<String>) -> Result<()> {
+pub fn ensure_envs_used<S: BuildHasher>(
+    container: &ContainerBuilder,
+    used: &HashSet<String, S>,
+) -> Result<()> {
     let unused: Vec<String> = container
         .env_counters()
         .iter()
