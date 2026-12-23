@@ -311,7 +311,8 @@ enum Bag {
     Header(HeaderBag),
 }
 
-/// A bag as a PHP object: `get()`, `has()`, `all()`, `keys()`, `count()`.
+/// A bag as a PHP object: `get()`, `has()`, `all()`, `keys()`, `count()`, and
+/// `getBoolean()` for all but the headers.
 #[derive(Debug)]
 struct BagObject(Bag);
 
@@ -353,10 +354,12 @@ impl PhpObject for BagObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["get", "has", "all", "keys", "count"]
-            .into_iter()
-            .map(str::to_owned)
-            .collect()
+        let mut methods = vec!["get", "has", "all", "keys", "count"];
+        // `HeaderBag` is not a `ParameterBag`.
+        if !matches!(self.0, Bag::Header(_)) {
+            methods.push("getBoolean");
+        }
+        methods.into_iter().map(str::to_owned).collect()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -387,6 +390,17 @@ impl PhpObject for BagObject {
                 Bag::Input(bag) => bag.has(&key),
                 Bag::Header(bag) => bag.has(&key),
             })),
+            // `getBoolean(string $key, bool $default = false): bool`.
+            "getboolean" => {
+                let default = default.is_truthy();
+                match &self.0 {
+                    Bag::Parameter(bag) | Bag::Server(bag) => bag.get_boolean(&key, default),
+                    Bag::Input(bag) => bag.get_boolean(&key, default),
+                    Bag::Header(_) => return None,
+                }
+                .map(Value::Bool)
+                .map_err(|e| thrown(&e))
+            }
             "all" => Ok(Value::Array(self.all())),
             "keys" => Ok(Value::Array(
                 (0_i64..)
