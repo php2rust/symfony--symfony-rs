@@ -15,6 +15,11 @@
 //! (`instanceof TranslatableInterface`; another class's object is not
 //! seen as one). Errors are the exceptions as thrown PHP values.
 //!
+//! A translator is shared between threads, which PHP does not have. A
+//! catalogue is in `$catalogues` while its resources and fallbacks are
+//! still loading, as upstream; only the thread that loads it sees it then,
+//! and the other threads wait for it.
+//!
 //! `protected` members a subclass reaches (`$this->catalogues`,
 //! `initializeCatalogue()`, `doLoadCatalogue()`, `loadCatalogue()`) are
 //! [`TranslatorSubclass`] hooks and public methods here.
@@ -24,7 +29,8 @@
 //! Upstream: symfony/translation Translator.php TranslatorBagInterface.php
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::{self, ThreadId};
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_config::config_cache::ConfigCacheInterface;
@@ -75,6 +81,9 @@ struct State {
     global_parameters: PhpArray,
     global_translated_parameters: HashMap<String, PhpArray>,
     cache_vary: PhpArray,
+    /// The thread that is loading catalogues, and how deep: loading one
+    /// can load others.
+    loading: Option<(ThreadId, usize)>,
 }
 
 impl State {
@@ -104,11 +113,29 @@ impl State {
 )]
 pub struct Translator {
     state: Mutex<State>,
+    /// Notified when [`State::loading`] ends.
+    loaded: Condvar,
     formatter: Arc<dyn MessageFormatterInterface>,
     has_intl_formatter: bool,
     cache_dir: Option<Vec<u8>>,
     debug: bool,
     subclass: Option<Arc<dyn TranslatorSubclass>>,
+}
+
+/// While it lives, the other threads wait in [`Translator::settled`].
+struct Loading<'a>(&'a Translator);
+
+impl Drop for Loading<'_> {
+    fn drop(&mut self) {
+        let mut state = self.0.lock();
+        state.loading = match state.loading {
+            Some((thread, depth)) if depth > 1 => Some((thread, depth - 1)),
+            _ => None,
+        };
+        if state.loading.is_none() {
+            self.0.loaded.notify_all();
+        }
+    }
 }
 
 impl std::fmt::Debug for Translator {
@@ -156,7 +183,9 @@ impl Translator {
                 global_parameters: PhpArray::new(),
                 global_translated_parameters: HashMap::new(),
                 cache_vary,
+                loading: None,
             }),
+            loaded: Condvar::new(),
             formatter,
             has_intl_formatter,
             cache_dir: cache_dir.map(<[u8]>::to_vec),
@@ -174,6 +203,28 @@ impl Translator {
 
     fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The state without another thread's half-loaded catalogues: waits
+    /// until that thread has loaded them.
+    fn settled(&self) -> MutexGuard<'_, State> {
+        let this_thread = thread::current().id();
+        self.loaded
+            .wait_while(self.lock(), |state| {
+                state
+                    .loading
+                    .is_some_and(|(thread, _)| thread != this_thread)
+            })
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Makes this thread the one that loads catalogues.
+    fn begin_loading(&self) -> Loading<'_> {
+        let mut state = self.settled();
+        let depth = state.loading.map_or(0, |(_, depth)| depth);
+        state.loading = Some((thread::current().id(), depth + 1));
+        drop(state);
+        Loading(self)
     }
 
     /// `setConfigCacheFactory()`.
@@ -304,14 +355,16 @@ impl Translator {
             parameters.insert(key, Value::String(value));
         }
 
-        let cached = self
-            .lock()
-            .global_translated_parameters
-            .get(&locale)
-            .cloned();
-        let global_parameters = if let Some(globals) = cached {
+        let cached = || {
+            self.settled()
+                .global_translated_parameters
+                .get(&locale)
+                .cloned()
+        };
+        let global_parameters = if let Some(globals) = cached() {
             globals
         } else {
+            let _loading = self.begin_loading();
             // `$globalParameters = &$this->globalTranslatedParameters[$locale]`
             // is set before its values are translated: a translation
             // made meanwhile sees the untranslated ones
@@ -363,10 +416,14 @@ impl Translator {
                 locale.to_owned()
             }
         };
-        if self.lock().catalogue(&locale).is_none() {
-            self.load_catalogue(&locale)?;
+        if !self.has_catalogue(&locale) {
+            let _loading = self.begin_loading();
+            // Another thread may have loaded it before this one began.
+            if !self.has_catalogue(&locale) {
+                self.load_catalogue(&locale)?;
+            }
         }
-        self.lock().catalogue(&locale).ok_or_else(|| {
+        self.settled().catalogue(&locale).ok_or_else(|| {
             Thrown::new(
                 "Error",
                 format!("Undefined array key \"{locale}\" in the catalogues"),
@@ -377,7 +434,7 @@ impl Translator {
 
     /// `getCatalogues()`.
     pub fn get_catalogues(&self) -> Vec<MessageCatalogue> {
-        self.lock()
+        self.settled()
             .catalogues
             .iter()
             .map(|(_, c)| c.clone())
@@ -386,7 +443,7 @@ impl Translator {
 
     /// `isset($this->catalogues[$locale])`.
     pub fn has_catalogue(&self, locale: &str) -> bool {
-        self.lock().catalogue(locale).is_some()
+        self.settled().catalogue(locale).is_some()
     }
 
     /// `unset($this->catalogues[$locale])`.
@@ -401,6 +458,7 @@ impl Translator {
 
     /// `loadCatalogue($locale)`.
     pub fn load_catalogue(&self, locale: &str) -> Result<(), Thrown> {
+        let _loading = self.begin_loading();
         if self.cache_dir.is_none() {
             self.initialize_catalogue(locale)
         } else {
@@ -410,6 +468,7 @@ impl Translator {
 
     /// `initializeCatalogue($locale)`, after the subclass's own first part.
     pub fn initialize_catalogue(&self, locale: &str) -> Result<(), Thrown> {
+        let _loading = self.begin_loading();
         if let Some(subclass) = &self.subclass {
             subclass.before_initialize_catalogue(self)?;
         }
@@ -525,6 +584,7 @@ impl Translator {
 
     /// `doLoadCatalogue($locale)`, then the subclass's own part.
     pub fn do_load_catalogue(&self, locale: &str) -> Result<(), Thrown> {
+        let _loading = self.begin_loading();
         let catalogue = MessageCatalogue::new(locale, PhpArray::new());
         let (resources, loaders) = {
             let mut state = self.lock();

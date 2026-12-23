@@ -170,6 +170,9 @@ fn count_to_stream(stream: &str) -> ExitCode {
 #[expect(clippy::too_many_lines, reason = "one arm per piece of code")]
 fn run_code(code: &str, args: &[String]) -> ExitCode {
     match code {
+        // symfony-console's ProcessHelperTest: on Windows, this program in the
+        // target folder comes before that test's php.bat.
+        "echo 42;" => echo(b"42"),
         "echo 'output';" => echo(b"output"),
         "echo 'foo';" => echo(b"foo"),
         "echo \"OK\";" => echo(b"OK"),

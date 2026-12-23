@@ -7,14 +7,38 @@
 //! A run starts after the previous run's last character of its own script
 //! (it takes back the Common and Inherited characters before it, which the
 //! previous run already transformed) and ends before the next character of
-//! another script. Each run is transformed on its own: ICU gives the run's
-//! transform the rest of the text as context, which ICU4X's transliterator
-//! has no way to take.
+//! another script. ICU gives the run's transform the rest of the text as
+//! context; here it gets the letters before it ([`context_before`]).
 
 use icu_properties::CodePointMapData;
 use icu_properties::props::Script;
 
 use crate::{Step, spec};
+
+/// How many characters of context a run gets before it. The rules of
+/// CLDR's transforms look at the letters next to the run.
+const CONTEXT: usize = 16;
+
+fn is_neutral(c: char) -> bool {
+    matches!(
+        CodePointMapData::<Script>::new().get(c),
+        Script::Common | Script::Inherited
+    )
+}
+
+/// The end of `text`, the already transformed text before a run, that the
+/// run's transform gets as context: letters only, because a transform may
+/// change neutral characters.
+pub(crate) fn context_before(text: &str) -> &str {
+    let start = text
+        .char_indices()
+        .rev()
+        .take(CONTEXT)
+        .take_while(|(_, c)| !is_neutral(*c))
+        .last()
+        .map_or(text.len(), |(index, _)| index);
+    &text[start..]
+}
 
 /// The steps that transform a run of `source` into the `target` script,
 /// like ICU's `AnyTransliterator::getTransliterator()`: none when the
@@ -47,10 +71,9 @@ pub(crate) fn next_run(text: &str, from: usize) -> Option<(usize, usize, Option<
         return None;
     }
     let scripts = CodePointMapData::<Script>::new();
-    let neutral = |c: char| matches!(scripts.get(c), Script::Common | Script::Inherited);
     let mut start = from;
     while let Some(c) = text.get(..start).and_then(|s| s.chars().next_back()) {
-        if !neutral(c) {
+        if !is_neutral(c) {
             break;
         }
         start -= c.len_utf8();
@@ -58,7 +81,7 @@ pub(crate) fn next_run(text: &str, from: usize) -> Option<(usize, usize, Option<
     let mut script = None;
     let mut end = from;
     for c in text.get(from..)?.chars() {
-        if !neutral(c) {
+        if !is_neutral(c) {
             let s = scripts.get(c);
             match script {
                 None => script = Some(s),

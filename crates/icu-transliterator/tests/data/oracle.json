@@ -720,6 +720,16 @@
             "Ž１ dōng！ dōng１ Ž　Ž Žａ gg hang ghan aＡ"
         ],
         [
+            "any-latin",
+            "コードを見る",
+            "kōdowo jiànru"
+        ],
+        [
+            "any-latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "hangug dōng jīng dōng jīnghangug Ž dōng dōngŽ abc dōng jīng dōng jīngabc é dōng dōng jīng tawā jiànru dōng"
+        ],
+        [
             "Any-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -883,6 +893,16 @@
             "Any-Latin",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ž１ dōng！ dōng１ Ž　Ž Žａ gg hang ghan aＡ"
+        ],
+        [
+            "Any-Latin",
+            "コードを見る",
+            "kōdowo jiànru"
+        ],
+        [
+            "Any-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "hangug dōng jīng dōng jīnghangug Ž dōng dōngŽ abc dōng jīng dōng jīngabc é dōng dōng jīng tawā jiànru dōng"
         ],
         [
             "de-ASCII",
@@ -1050,6 +1070,16 @@
             "Ж1 東! 東1 Ж Ж Жa ᄀﾡ 한ﾡ ﾡ한 αA"
         ],
         [
+            "de-ASCII",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "de-ASCII",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc e東 東京 タワー見る東"
+        ],
+        [
             "Latin-ASCII",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte grosser oder gleich"
@@ -1215,6 +1245,16 @@
             "Ж1 東! 東1 Ж Ж Жa ᄀﾡ 한ﾡ ﾡ한 αA"
         ],
         [
+            "Latin-ASCII",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Latin-ASCII",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc e東 東京 タワー見る東"
+        ],
+        [
             "latin-ascii",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte grosser oder gleich"
@@ -1378,6 +1418,16 @@
             "latin-ascii",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж1 東! 東1 Ж Ж Жa ᄀﾡ 한ﾡ ﾡ한 αA"
+        ],
+        [
+            "latin-ascii",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "latin-ascii",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc e東 東京 タワー見る東"
         ],
         [
             "Any-Lower",
@@ -1545,6 +1595,16 @@
             "ж１ 東！ 東１ ж　ж жａ ᄀﾡ 한ﾡ ﾡ한 αａ"
         ],
         [
+            "Any-Lower",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Any-Lower",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ж東 東ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Any-Upper",
             "Dieser Wert sollte größer oder gleich",
             "DIESER WERT SOLLTE GRÖSSER ODER GLEICH"
@@ -1710,6 +1770,16 @@
             "Ж１ 東！ 東１ Ж　Ж ЖＡ ᄀﾡ 한ﾡ ﾡ한 ΑＡ"
         ],
         [
+            "Any-Upper",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Any-Upper",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж ABC東京 東京ABC É東 東京 タワー見る東"
+        ],
+        [
             "Any-Title",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert Sollte Größer Oder Gleich"
@@ -1873,6 +1943,16 @@
             "Any-Title",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 Αａ"
+        ],
+        [
+            "Any-Title",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Any-Title",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж Abc東京 東京Abc É東 東京 タワー見る東"
         ],
         [
             "NFD",
@@ -2040,6 +2120,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "NFD",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "NFD",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "NFKD",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -2205,6 +2295,16 @@
             "Ж1 東! 東1 Ж Ж Жa ᄀᄀ 한ᄀ ᄀ한 αA"
         ],
         [
+            "NFKD",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "NFKD",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "NFC",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -2368,6 +2468,16 @@
             "NFC",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "NFC",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "NFC",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "NFKC",
@@ -2535,6 +2645,16 @@
             "Ж1 東! 東1 Ж Ж Жa ᄀᄀ 한ᄀ ᄀ한 αA"
         ],
         [
+            "NFKC",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "NFKC",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Null",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -2700,6 +2820,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Null",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Null",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Cyrillic-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -2865,6 +2995,16 @@
             "Ž１ 東！ 東１ Ž　Ž Žａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Cyrillic-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Cyrillic-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ž東 東Ž abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Cyrillic-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -3028,6 +3168,16 @@
             "Cyrillic-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ž１ 東！ 東１ Ž　Ž Žａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Cyrillic-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Cyrillic-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ž東 東Ž abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Greek-Latin",
@@ -3195,6 +3345,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 aＡ"
         ],
         [
+            "Greek-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Greek-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Greek-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -3360,6 +3520,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 aＡ"
         ],
         [
+            "Greek-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Greek-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Han-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -3523,6 +3693,16 @@
             "Han-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ dōng！ dōng１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Han-Latin/BGN",
+            "コードを見る",
+            "コードを jiàn る"
+        ],
+        [
+            "Han-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국 dōng jīng dōng jīng 한국 Ж dōng dōng Ж abc dōng jīng dōng jīng abc é dōng dōng jīng タワー jiàn る dōng"
         ],
         [
             "Katakana-Latin",
@@ -3690,6 +3870,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Katakana-Latin",
+            "コードを見る",
+            "kōdoを見る"
+        ],
+        [
+            "Katakana-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 tawā見る東"
+        ],
+        [
             "Katakana-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -3853,6 +4043,16 @@
             "Katakana-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Katakana-Latin/BGN",
+            "コードを見る",
+            "kōdoo見ru"
+        ],
+        [
+            "Katakana-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 tawā見ru東"
         ],
         [
             "Hiragana-Latin",
@@ -4020,6 +4220,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Hiragana-Latin",
+            "コードを見る",
+            "コ̄dowo見ru"
+        ],
+        [
+            "Hiragana-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワ̄見ru東"
+        ],
+        [
             "Hangul-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -4183,6 +4393,16 @@
             "Hangul-Latin",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ gg hang ghan αＡ"
+        ],
+        [
+            "Hangul-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Hangul-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "hangug東京 東京hangug Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Arabic-Latin",
@@ -4350,6 +4570,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Arabic-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Arabic-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Hebrew-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -4513,6 +4743,16 @@
             "Hebrew-Latin",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Hebrew-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Hebrew-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Thai-Latin",
@@ -4680,6 +4920,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Thai-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Thai-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Georgian-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -4845,6 +5095,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Georgian-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Georgian-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Armenian-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -5008,6 +5268,16 @@
             "Armenian-Latin",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Armenian-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Armenian-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Ethiopic-Latin",
@@ -5175,6 +5445,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Ethiopic-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Ethiopic-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Devanagari-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -5338,6 +5618,16 @@
             "Devanagari-Latin",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Devanagari-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Devanagari-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Amharic-Latin/BGN",
@@ -5505,6 +5795,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Amharic-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Amharic-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Arabic-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -5668,6 +5968,16 @@
             "Arabic-Latin",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Arabic-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Arabic-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Arabic-Latin/BGN",
@@ -5835,6 +6145,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Arabic-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Arabic-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Azerbaijani-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -5998,6 +6318,16 @@
             "Azerbaijani-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "J１ 東！ 東１ J　J Jａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Azerbaijani-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Azerbaijani-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 J東 東J abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Belarusian-Latin/BGN",
@@ -6165,6 +6495,16 @@
             "ZH１ 東！ 東１ ZH　ZH ZHａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Belarusian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Belarusian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ZH東 東ZH abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Bulgarian-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -6330,6 +6670,16 @@
             "ZH１ 東！ 東１ ZH　ZH ZHａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Bulgarian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Bulgarian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ZH東 東ZH abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Bengali-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -6495,6 +6845,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Bengali-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Bengali-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Bengali-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -6658,6 +7018,16 @@
             "Bengali-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Bengali-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Bengali-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Greek-Latin",
@@ -6825,6 +7195,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 aＡ"
         ],
         [
+            "Greek-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Greek-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Greek-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -6988,6 +7368,16 @@
             "Greek-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 aＡ"
+        ],
+        [
+            "Greek-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Greek-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Persian-Latin/BGN",
@@ -7155,6 +7545,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Persian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Persian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Hebrew-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -7318,6 +7718,16 @@
             "Hebrew-Latin",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Hebrew-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Hebrew-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Hebrew-Latin/BGN",
@@ -7485,6 +7895,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Hebrew-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Hebrew-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Armenian-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -7650,6 +8070,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Armenian-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Armenian-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Armenian-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -7813,6 +8243,16 @@
             "Armenian-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Armenian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Armenian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Georgian-Latin",
@@ -7980,6 +8420,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Georgian-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Georgian-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Georgian-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -8143,6 +8593,16 @@
             "Georgian-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Georgian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Georgian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Kazakh-Latin/BGN",
@@ -8310,6 +8770,16 @@
             "ZH１ 東！ 東１ ZH　ZH ZHａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Kazakh-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Kazakh-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ZH東 東ZH abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Kirghiz-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -8473,6 +8943,16 @@
             "Kirghiz-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "J１ 東！ 東１ J　J Jａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Kirghiz-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Kirghiz-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 J東 東J abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Korean-Latin/BGN",
@@ -8640,6 +9120,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ kﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Korean-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Korean-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Macedonian-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -8803,6 +9293,16 @@
             "Macedonian-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ž１ 東！ 東１ Ž　Ž Žａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Macedonian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Macedonian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ž東 東Ž abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Mongolian-Latin/BGN",
@@ -8970,6 +9470,16 @@
             "J１ 東！ 東１ J　J Jａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Mongolian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Mongolian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 J東 東J abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Oriya-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -9135,6 +9645,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Oriya-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Oriya-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Oriya-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -9298,6 +9818,16 @@
             "Oriya-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Oriya-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Oriya-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Pashto-Latin/BGN",
@@ -9465,6 +9995,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Pashto-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Pashto-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Russian-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -9628,6 +10168,16 @@
             "Russian-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "ZH１ 東！ 東１ ZH　ZH Zhａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Russian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Russian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ZH東 東ZH abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Serbian-Latin/BGN",
@@ -9795,6 +10345,16 @@
             "Ž１ 東！ 東１ Ž　Ž Žａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Serbian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Serbian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ž東 東Ž abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Thai-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -9960,6 +10520,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Thai-Latin",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Thai-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Thai-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -10123,6 +10693,16 @@
             "Thai-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Thai-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Thai-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Turkmen-Latin/BGN",
@@ -10290,6 +10870,16 @@
             "ZH１ 東！ 東１ ZH　ZH ZHａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Turkmen-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Turkmen-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ZH東 東ZH abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Ukrainian-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -10453,6 +11043,16 @@
             "Ukrainian-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "ZH１ 東！ 東１ ZH　ZH ZHａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Ukrainian-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Ukrainian-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ZH東 東ZH abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "Uzbek-Latin/BGN",
@@ -10620,6 +11220,16 @@
             "J１ 東！ 東１ J　J Jａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Uzbek-Latin/BGN",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "Uzbek-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 J東 東J abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "Han-Latin",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -10785,6 +11395,16 @@
             "Ж１ dōng！ dōng１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
         ],
         [
+            "Han-Latin",
+            "コードを見る",
+            "コードを jiàn る"
+        ],
+        [
+            "Han-Latin",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국 dōng jīng dōng jīng 한국 Ж dōng dōng Ж abc dōng jīng dōng jīng abc é dōng dōng jīng タワー jiàn る dōng"
+        ],
+        [
             "Han-Latin/BGN",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert sollte größer oder gleich"
@@ -10948,6 +11568,16 @@
             "Han-Latin/BGN",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ dōng！ dōng１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ"
+        ],
+        [
+            "Han-Latin/BGN",
+            "コードを見る",
+            "コードを jiàn る"
+        ],
+        [
+            "Han-Latin/BGN",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국 dōng jīng dōng jīng 한국 Ж dōng dōng Ж abc dōng jīng dōng jīng abc é dōng dōng jīng タワー jiàn る dōng"
         ],
         [
             "tr-Lower",
@@ -11115,6 +11745,16 @@
             "ж１ 東！ 東１ ж　ж жａ ᄀﾡ 한ﾡ ﾡ한 αａ"
         ],
         [
+            "tr-Lower",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "tr-Lower",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ж東 東ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "az-Lower",
             "Dieser Wert sollte größer oder gleich",
             "dieser wert sollte größer oder gleich"
@@ -11278,6 +11918,16 @@
             "az-Lower",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "ж１ 東！ 東１ ж　ж жａ ᄀﾡ 한ﾡ ﾡ한 αａ"
+        ],
+        [
+            "az-Lower",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "az-Lower",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ж東 東ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "lt-Lower",
@@ -11445,6 +12095,16 @@
             "ж１ 東！ 東１ ж　ж жａ ᄀﾡ 한ﾡ ﾡ한 αａ"
         ],
         [
+            "lt-Lower",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "lt-Lower",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ж東 東ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "el-Lower",
             "Dieser Wert sollte größer oder gleich",
             "dieser wert sollte größer oder gleich"
@@ -11610,6 +12270,16 @@
             "ж１ 東！ 東１ ж　ж жａ ᄀﾡ 한ﾡ ﾡ한 αａ"
         ],
         [
+            "el-Lower",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "el-Lower",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ж東 東ж abc東京 東京abc é東 東京 タワー見る東"
+        ],
+        [
             "el_GR-Lower",
             "Dieser Wert sollte größer oder gleich",
             "dieser wert sollte größer oder gleich"
@@ -11773,6 +12443,16 @@
             "el_GR-Lower",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "ж１ 東！ 東１ ж　ж жａ ᄀﾡ 한ﾡ ﾡ한 αａ"
+        ],
+        [
+            "el_GR-Lower",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "el_GR-Lower",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 ж東 東ж abc東京 東京abc é東 東京 タワー見る東"
         ],
         [
             "tr-Upper",
@@ -11940,6 +12620,16 @@
             "Ж１ 東！ 東１ Ж　Ж ЖＡ ᄀﾡ 한ﾡ ﾡ한 ΑＡ"
         ],
         [
+            "tr-Upper",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "tr-Upper",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж ABC東京 東京ABC É東 東京 タワー見る東"
+        ],
+        [
             "az-Upper",
             "Dieser Wert sollte größer oder gleich",
             "DİESER WERT SOLLTE GRÖSSER ODER GLEİCH"
@@ -12105,6 +12795,16 @@
             "Ж１ 東！ 東１ Ж　Ж ЖＡ ᄀﾡ 한ﾡ ﾡ한 ΑＡ"
         ],
         [
+            "az-Upper",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "az-Upper",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж ABC東京 東京ABC É東 東京 タワー見る東"
+        ],
+        [
             "lt-Upper",
             "Dieser Wert sollte größer oder gleich",
             "DIESER WERT SOLLTE GRÖSSER ODER GLEICH"
@@ -12270,6 +12970,16 @@
             "Ж１ 東！ 東１ Ж　Ж ЖＡ ᄀﾡ 한ﾡ ﾡ한 ΑＡ"
         ],
         [
+            "lt-Upper",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "lt-Upper",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж ABC東京 東京ABC É東 東京 タワー見る東"
+        ],
+        [
             "el-Upper",
             "Dieser Wert sollte größer oder gleich",
             "DIESER WERT SOLLTE GRÖSSER ODER GLEICH"
@@ -12435,6 +13145,16 @@
             "Ж１ 東！ 東１ Ж　Ж ЖＡ ᄀﾡ 한ﾡ ﾡ한 ΑＡ"
         ],
         [
+            "el-Upper",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "el-Upper",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж ABC東京 東京ABC É東 東京 タワー見る東"
+        ],
+        [
             "el_GR-Upper",
             "Dieser Wert sollte größer oder gleich",
             "DIESER WERT SOLLTE GRÖSSER ODER GLEICH"
@@ -12598,6 +13318,16 @@
             "el_GR-Upper",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж ЖＡ ᄀﾡ 한ﾡ ﾡ한 ΑＡ"
+        ],
+        [
+            "el_GR-Upper",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "el_GR-Upper",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж ABC東京 東京ABC É東 東京 タワー見る東"
         ],
         [
             "tr-Title",
@@ -12765,6 +13495,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 Αａ"
         ],
         [
+            "tr-Title",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "tr-Title",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж Abc東京 東京Abc É東 東京 タワー見る東"
+        ],
+        [
             "az-Title",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert Sollte Größer Oder Gleich"
@@ -12930,6 +13670,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 Αａ"
         ],
         [
+            "az-Title",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "az-Title",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж Abc東京 東京Abc É東 東京 タワー見る東"
+        ],
+        [
             "lt-Title",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert Sollte Größer Oder Gleich"
@@ -13095,6 +13845,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 Αａ"
         ],
         [
+            "lt-Title",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "lt-Title",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж Abc東京 東京Abc É東 東京 タワー見る東"
+        ],
+        [
             "el-Title",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert Sollte Größer Oder Gleich"
@@ -13260,6 +14020,16 @@
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 Αａ"
         ],
         [
+            "el-Title",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "el-Title",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж Abc東京 東京Abc É東 東京 タワー見る東"
+        ],
+        [
             "el_GR-Title",
             "Dieser Wert sollte größer oder gleich",
             "Dieser Wert Sollte Größer Oder Gleich"
@@ -13423,6 +14193,16 @@
             "el_GR-Title",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 Αａ"
+        ],
+        [
+            "el_GR-Title",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "el_GR-Title",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж Abc東京 東京Abc É東 東京 タワー見る東"
         ],
         [
             "nl-Title",
@@ -13588,6 +14368,16 @@
             "nl-Title",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ",
             "Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 Αａ"
+        ],
+        [
+            "nl-Title",
+            "コードを見る",
+            "コードを見る"
+        ],
+        [
+            "nl-Title",
+            "한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東",
+            "한국東京 東京한국 Ж東 東Ж Abc東京 東京Abc É東 東京 タワー見る東"
         ]
     ]
 }

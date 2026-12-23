@@ -2,30 +2,25 @@
 //!
 //! Upstream: symfony/security-core Tests/Resources/TranslationFilesTest.php
 //!
-//! The XLIFF files are upstream's `Resources/translations`, read from the
-//! fetched upstream tree (`scripts/fetch-upstream.sh`).
+//! The XLIFF files are the crate's `resources/translations`, which are
+//! upstream's `Resources/translations`.
 
 use std::path::PathBuf;
 
 use php_dom::{Document, LoadOptions, load_xml};
+use symfony_security_core::translations::{CATALOGUES, DOMAIN};
 use symfony_translation::XliffUtils;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 fn translations_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../upstream/symfony/security-core/Resources/translations")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/translations")
 }
 
 /// `provideTranslationFiles()`: `glob(.../Resources/translations/*.xlf)`,
-/// sorted like `glob()`. Empty, with a note on stderr, when upstream is not
-/// fetched.
+/// sorted like `glob()`.
 fn provide_translation_files() -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
     let mut files = Vec::new();
-    if !translations_dir().is_dir() {
-        eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
-        return Ok(files);
-    }
     for entry in std::fs::read_dir(translations_dir())? {
         let path = entry?.path();
         if path.extension().is_some_and(|extension| extension == "xlf") {
@@ -84,15 +79,45 @@ fn testTranslationFileIsValidWithoutEntityLoader() -> TestResult {
 
 #[test]
 fn testNorwegianAlias() -> TestResult {
-    if !translations_dir().is_dir() {
-        eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
-        return Ok(());
-    }
     let nb = std::fs::read(translations_dir().join("security.nb.xlf"))?;
     let no = std::fs::read(translations_dir().join("security.no.xlf"))?;
     assert!(
         nb == no,
         "The NO locale should be an alias for the NB variant of the Norwegian language."
     );
+    Ok(())
+}
+
+/// Not upstream's: [`CATALOGUES`] has every shipped file.
+#[test]
+fn catalogues_are_the_shipped_files() -> TestResult {
+    let files = provide_translation_files()?;
+    assert_eq!(files.len(), CATALOGUES.len());
+    for (path, (locale, contents)) in files.iter().zip(CATALOGUES) {
+        let name = format!("{DOMAIN}.{locale}.xlf");
+        assert!(path.ends_with(&name), "{} is not {name}", path.display());
+        assert_eq!(std::fs::read(path)?, contents.as_bytes(), "{name}");
+    }
+    Ok(())
+}
+
+/// Not upstream's: the shipped files are the pinned upstream's.
+#[test]
+fn catalogues_are_upstreams() -> TestResult {
+    let upstream = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../upstream/symfony/security-core/Resources/translations");
+    if !upstream.is_dir() {
+        eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
+        return Ok(());
+    }
+    assert_eq!(std::fs::read_dir(&upstream)?.count(), CATALOGUES.len());
+    for (locale, contents) in CATALOGUES {
+        let name = format!("{DOMAIN}.{locale}.xlf");
+        assert_eq!(
+            std::fs::read(upstream.join(&name))?,
+            contents.as_bytes(),
+            "{name}"
+        );
+    }
     Ok(())
 }
