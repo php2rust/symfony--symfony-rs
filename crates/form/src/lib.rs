@@ -61,6 +61,7 @@ pub mod resolved_form_type;
 pub mod resolved_form_type_factory;
 pub mod resolved_form_type_interface;
 pub mod reversed_transformer;
+pub mod translations;
 pub mod util;
 
 pub use button::Button;

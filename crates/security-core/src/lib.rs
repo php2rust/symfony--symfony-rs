@@ -23,6 +23,7 @@ pub mod php;
 pub mod role;
 #[cfg(feature = "signature")]
 pub mod signature;
+pub mod translations;
 pub mod user;
 #[cfg(feature = "cache")]
 mod util;

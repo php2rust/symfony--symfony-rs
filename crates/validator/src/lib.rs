@@ -33,6 +33,7 @@ pub mod mapping;
 pub mod object_initializer_interface;
 pub mod php;
 pub mod test;
+pub mod translations;
 pub mod util;
 pub mod validation;
 pub mod validator;

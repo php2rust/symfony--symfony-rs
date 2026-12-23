@@ -260,6 +260,12 @@ complete example.
 `icu_experimental` keeps the crates on ICU4X 2.3, so the application's own
 `icu_*` crates must accept 2.3 too.
 
+The messages of the form, validator and security-core crates are in English.
+Their translations are in `symfony_form::translations::CATALOGUES`,
+`symfony_validator::translations::CATALOGUES` and
+`symfony_security_core::translations::CATALOGUES`: give each one to the
+translator with `add_resource()`, as `vendor/` gives them to a PHP application.
+
 ## Working on it
 
 Each crate's README states its own contract and remaining work.
