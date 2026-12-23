@@ -3,9 +3,9 @@
 //! The manager is this crate's `MongoDB` client; the `MongoDB\Client`,
 //! `Database` and `Collection` mocks implement the store's traits and
 //! check that each getter is called once. The tests need a server at
-//! `MONGODB_URI` (and, as upstream's data providers, at
-//! `mongodb://localhost/`) and skip without one (`setUpBeforeClass()`)
-//! or without the variable;
+//! `MONGODB_URI` and skip without one (`setUpBeforeClass()`) or without
+//! the variable. Upstream's data providers name `mongodb://localhost/`;
+//! here they name the server of `MONGODB_URI`;
 //! they run one at a time.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -49,6 +49,15 @@ fn setup() -> Option<MutexGuard<'static, ()>> {
 /// `getMongoManager()`.
 fn get_mongo_manager() -> Manager {
     Manager::new(&std::env::var("MONGODB_URI").unwrap_or_default())
+}
+
+/// A URI of upstream's data providers, `mongodb://localhost/{path}`, on
+/// the server of `MONGODB_URI`.
+fn server_uri(path: &str) -> String {
+    let uri = std::env::var("MONGODB_URI").unwrap_or_default();
+    let rest = uri.strip_prefix("mongodb://").unwrap_or(&uri);
+    let host = rest.split(['/', '?']).next().unwrap_or("localhost");
+    format!("mongodb://{host}/{path}")
 }
 
 /// `['database' => $database, 'collection' => $collection]`.
@@ -172,15 +181,15 @@ fn testConstructionMethods() {
             options(Some("test"), Some("lock")),
         ),
         (
-            Mongo::Uri("mongodb://localhost/test?collection=lock".to_owned()),
+            Mongo::Uri(server_uri("test?collection=lock")),
             options(None, None),
         ),
         (
-            Mongo::Uri("mongodb://localhost/test".to_owned()),
+            Mongo::Uri(server_uri("test")),
             options(None, Some("lock")),
         ),
         (
-            Mongo::Uri("mongodb://localhost/".to_owned()),
+            Mongo::Uri(server_uri("")),
             options(Some("test"), Some("lock")),
         ),
     ];
