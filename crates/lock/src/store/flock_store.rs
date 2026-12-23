@@ -43,16 +43,23 @@ impl FlockHandle {
         self.file().take();
     }
 
-    /// `flock($handle, LOCK_SH|LOCK_EX [| LOCK_NB])`.
+    /// `flock($handle, LOCK_SH|LOCK_EX [| LOCK_NB])`; `held` when the
+    /// handle has a lock already.
     #[expect(
         clippy::fn_params_excessive_bools,
         reason = "upstream's private lock($key, $read, $blocking)"
     )]
-    fn flock(&self, read: bool, blocking: bool) -> bool {
+    fn flock(&self, read: bool, blocking: bool, held: bool) -> bool {
         let guard = self.file();
         let Some(file) = guard.as_ref() else {
             return false;
         };
+        // A Windows handle that holds a lock conflicts with its own new
+        // lock, so a promotion or demotion drops the old one first. flock()
+        // on other systems converts the lock, also not atomically.
+        if cfg!(windows) && held {
+            let _ = file.unlock();
+        }
         match (read, blocking) {
             (false, false) => file.try_lock().is_ok(),
             (true, false) => file.try_lock_shared().is_ok(),
@@ -155,6 +162,7 @@ impl FlockStore {
         } else {
             None
         };
+        let held = handle.is_some();
         let handle = match handle {
             Some(handle) => handle,
             None => Value::new_object(FlockHandle {
@@ -164,7 +172,7 @@ impl FlockStore {
         let Some(lock_file) = handle_of(&handle) else {
             return Err(Exception::conflicted());
         };
-        if !lock_file.flock(read, blocking) {
+        if !lock_file.flock(read, blocking, held) {
             lock_file.close();
             return Err(Exception::conflicted());
         }

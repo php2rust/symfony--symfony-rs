@@ -165,12 +165,11 @@ impl Classes {
 
     /// `dirname((new \ReflectionClass($class))->getFileName(), $levels)`.
     pub fn dirname(&self, class: &str, levels: usize) -> Option<String> {
-        let file = self.0.class(class)?.file.clone()?;
-        let mut dir = file.as_str();
+        let mut dir = self.0.class(class)?.file.clone()?;
         for _ in 0..levels {
-            dir = dir.rfind('/').map_or(".", |at| &dir[..at]);
+            dir = php_value::path::dirname_str(&dir);
         }
-        Some(dir.to_owned())
+        Some(dir)
     }
 
     /// `get_object_vars($attribute)` of the attribute's instance, made by

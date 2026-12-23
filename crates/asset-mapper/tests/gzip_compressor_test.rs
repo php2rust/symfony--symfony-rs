@@ -13,6 +13,7 @@ use symfony_asset_mapper::compressor::{
     CompressorInterface, GzipCompressor, SupportedCompressorInterface, ZopfliCompressor,
 };
 use symfony_filesystem::Filesystem;
+use symfony_process::process::escape_windows_argument;
 
 use crate::common::{RecordingLogger, ScratchDir, TestResult, exists};
 
@@ -70,8 +71,16 @@ fn failed_command_is_a_process_failed_exception() -> TestResult {
     let path = root.path("/bar.js");
     Filesystem::new().dump_file(&path, b"foobar")?;
 
-    let Err(error) = ZopfliCompressor::new(Some(b"/bin/false")).compress(&path) else {
-        panic!("/bin/false succeeded");
+    let executable = if cfg!(windows) {
+        let executable = String::from_utf8(root.path("/false.bat"))?.replace('/', "\\");
+        Filesystem::new().dump_file(executable.as_bytes(), b"@exit /b 1\r\n")?;
+        executable
+    } else {
+        "/bin/false".to_owned()
+    };
+
+    let Err(error) = ZopfliCompressor::new(Some(executable.as_bytes())).compress(&path) else {
+        panic!("{executable} succeeded");
     };
 
     assert_eq!(
@@ -79,10 +88,17 @@ fn failed_command_is_a_process_failed_exception() -> TestResult {
         "Symfony\\Component\\Process\\Exception\\ProcessFailedException"
     );
     let cwd = std::env::current_dir()?;
+    let path = String::from_utf8(path)?;
+    let command = if cfg!(windows) {
+        [executable.as_str(), "--", &path]
+            .map(escape_windows_argument)
+            .join(" ")
+    } else {
+        format!("'{executable}' '--' '{path}'")
+    };
     let expected = format!(
-        "The command \"'/bin/false' '--' '{}'\" failed.\n\nExit Code: 1(General error)\n\nWorking \
+        "The command \"{command}\" failed.\n\nExit Code: 1(General error)\n\nWorking \
          directory: {}\n\nOutput:\n================\n\n\nError Output:\n================\n",
-        String::from_utf8_lossy(&path),
         cwd.display()
     );
     assert_eq!(String::from_utf8_lossy(error.message()), expected);

@@ -116,10 +116,19 @@ fn testBundlePublicDir() {
         let recorded = &data("BundlePaths").expect("recorded")["kernels"]["config.yml"]["bundle_paths"]
             ["assets_install"];
         assert_eq!(recorded["status"], 0);
-        assert_eq!(
-            recorded["display"],
-            tester.get_display(false).expect("the display")
-        );
+        let mut display = recorded["display"]
+            .as_str()
+            .expect("the display")
+            .to_owned();
+        if cfg!(windows) {
+            // recorded on Linux; the command writes "OK" for its check mark
+            // on Windows, so the first column is one character wider
+            display = display
+                .replace(" --- ", " ---- ")
+                .replace("      Bundle", "       Bundle")
+                .replace('\u{2714}', "OK");
+        }
+        assert_eq!(display, tester.get_display(false).expect("the display"));
 
         fs.remove(&[&project_dir]).expect("remove");
     });

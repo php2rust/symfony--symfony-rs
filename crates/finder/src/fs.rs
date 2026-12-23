@@ -166,7 +166,7 @@ fn secs(t: &std::io::Result<std::time::SystemTime>) -> i64 {
 }
 
 #[cfg(unix)]
-fn stat_of(m: &std::fs::Metadata) -> Stat {
+fn stat_of(_path: &[u8], m: &std::fs::Metadata) -> Stat {
     use std::os::unix::fs::MetadataExt;
     Stat {
         mode: m.mode(),
@@ -185,8 +185,11 @@ fn stat_of(m: &std::fs::Metadata) -> Stat {
     }
 }
 
+/// As PHP's `php_win32_ioutil_stat_ex_w()`: a directory and a file with a
+/// program's extension have the execute bits, and only a read-only file
+/// lacks the write bits.
 #[cfg(not(unix))]
-fn stat_of(m: &std::fs::Metadata) -> Stat {
+fn stat_of(path: &[u8], m: &std::fs::Metadata) -> Stat {
     let ft = m.file_type();
     let kind = if ft.is_symlink() {
         S_IFLNK
@@ -195,11 +198,18 @@ fn stat_of(m: &std::fs::Metadata) -> Stat {
     } else {
         S_IFREG
     };
-    let perms = if m.permissions().readonly() {
-        0o555
+    let extension = php_value::path::basename_extension(php_value::path::basename(path));
+    let program = [&b"exe"[..], b"com", b"bat", b"cmd"]
+        .iter()
+        .any(|e| extension.eq_ignore_ascii_case(e));
+    let mut perms = if m.permissions().readonly() {
+        0o444
     } else {
-        0o777
+        0o666
     };
+    if !ft.is_file() || program {
+        perms |= 0o111;
+    }
     Stat {
         mode: kind | perms,
         size: i64::try_from(m.len()).unwrap_or(i64::MAX),
@@ -215,7 +225,7 @@ fn stat_of(m: &std::fs::Metadata) -> Stat {
 /// `stat()` (following symbolic links).
 pub fn stat(path: &[u8]) -> Option<Stat> {
     match target(path) {
-        Target::Local(p) => std::fs::metadata(p).ok().map(|m| stat_of(&m)),
+        Target::Local(p) => std::fs::metadata(p).ok().map(|m| stat_of(path, &m)),
         Target::Wrapper(w) => w.url_stat(path),
         Target::Unknown => None,
     }
@@ -224,7 +234,7 @@ pub fn stat(path: &[u8]) -> Option<Stat> {
 /// `lstat()`.
 pub fn lstat(path: &[u8]) -> Option<Stat> {
     match target(path) {
-        Target::Local(p) => std::fs::symlink_metadata(p).ok().map(|m| stat_of(&m)),
+        Target::Local(p) => std::fs::symlink_metadata(p).ok().map(|m| stat_of(path, &m)),
         Target::Wrapper(w) => w.url_stat(path),
         Target::Unknown => None,
     }
@@ -350,17 +360,7 @@ pub fn realpath(path: &[u8]) -> Option<Vec<u8>> {
     let Target::Local(p) = target(path) else {
         return None;
     };
-    let real = std::fs::canonicalize(p).ok()?;
-    let bytes = os_bytes(real.into_os_string());
-    if cfg!(windows) {
-        let text = String::from_utf8_lossy(&bytes).into_owned();
-        let text = text.strip_prefix(r"\\?\UNC\").map_or_else(
-            || text.trim_prefix(r"\\?\").to_string(),
-            |rest| format!(r"\\{rest}"),
-        );
-        return Some(text.replace('\\', "/").into_bytes());
-    }
-    Some(bytes)
+    php_value::path::realpath(&php_value::path::from_path(&p))
 }
 
 /// PHP's `dirname($path)` (one level, `/` separators).

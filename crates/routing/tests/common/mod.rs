@@ -34,8 +34,7 @@ pub fn routing_fixtures() -> Option<String> {
         env!("CARGO_MANIFEST_DIR")
     );
     if std::path::Path::new(&dir).is_dir() {
-        let real = std::fs::canonicalize(&dir).ok()?;
-        Some(real.to_string_lossy().into_owned())
+        String::from_utf8(php_value::path::realpath(dir.as_bytes())?).ok()
     } else {
         eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
         None

@@ -268,11 +268,10 @@ struct State {
 }
 
 impl Drop for State {
-    /// `__destruct()`: `stop(0)`.
+    /// `__destruct()`: `stop(0)`. The pipes are closed after it, when they
+    /// are dropped: on Windows this lets another process use the output
+    /// files, which a process that still starts would open.
     fn drop(&mut self) {
-        if let Some(pipes) = &mut self.pipes {
-            pipes.close();
-        }
         if self
             .options
             .create_new_console
@@ -891,15 +890,6 @@ impl Process {
 
         // On Windows, environment names compare without case
         // (array_diff_ukey(..., 'strcasecmp')).
-        let has_key = |env: &PhpArray, key: &Key| {
-            if WINDOWS {
-                let wanted = env::key_bytes(key).to_ascii_lowercase();
-                env.keys()
-                    .any(|k| env::key_bytes(k).to_ascii_lowercase() == wanted)
-            } else {
-                env.contains_key(key)
-            }
-        };
         if !state.env.is_empty() {
             for (key, value) in state.env.iter() {
                 if !has_key(&env, key) {
@@ -2120,6 +2110,18 @@ fn replace_placeholders(commandline: &str, env: &PhpArray) -> Result<String> {
     Ok(result)
 }
 
+/// Whether the array has the key: case ignored on Windows, as the
+/// `strcasecmp` callbacks there do.
+fn has_key(env: &PhpArray, key: &Key) -> bool {
+    if WINDOWS {
+        let wanted = env::key_bytes(key);
+        env.keys()
+            .any(|k| env::key_bytes(k).eq_ignore_ascii_case(&wanted))
+    } else {
+        env.contains_key(key)
+    }
+}
+
 /// `getDefaultEnv()` for PHP's CLI: the variables of `getenv()` that
 /// `$_SERVER` has too (all of them when none is), after `$_ENV`.
 fn default_env() -> PhpArray {
@@ -2127,7 +2129,7 @@ fn default_env() -> PhpArray {
     let server = env::server_superglobal();
     let mut intersected = PhpArray::new();
     for (key, value) in all.iter() {
-        if server.contains_key(key) {
+        if has_key(&server, key) {
             intersected.insert(key.clone(), value.clone());
         }
     }
@@ -2136,8 +2138,13 @@ fn default_env() -> PhpArray {
     } else {
         intersected
     };
-    let mut env = env::env_superglobal();
-    env.union(&base);
+    let superglobal = env::env_superglobal();
+    let mut env = superglobal.clone();
+    for (key, value) in base.iter() {
+        if !has_key(&superglobal, key) {
+            env.insert(key.clone(), value.clone());
+        }
+    }
     env
 }
 

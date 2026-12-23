@@ -783,9 +783,8 @@ impl CommandHandler for DumpCompletionCommand {
     fn configure(&mut self, command: &mut Command) -> Result<()> {
         let full_command = server("PHP_SELF").unwrap_or_default();
         let command_name = basename(&full_command).to_owned();
-        let full_command = std::fs::canonicalize(&full_command)
-            .ok()
-            .and_then(|p| p.to_str().map(str::to_owned))
+        let full_command = php_value::path::realpath(full_command.as_bytes())
+            .and_then(|p| String::from_utf8(p).ok())
             .filter(|p| !p.is_empty())
             .unwrap_or(full_command);
 

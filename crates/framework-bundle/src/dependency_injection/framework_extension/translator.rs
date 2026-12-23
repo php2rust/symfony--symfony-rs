@@ -257,7 +257,7 @@ impl FrameworkExtension {
                 for file in finder.get_iterator().map_err(|e| finder_error(&e))? {
                     let file = file.map_err(|e| finder_error(&e))?;
                     let pathname = String::from_utf8_lossy(file.get_pathname()).into_owned();
-                    let basename = pathname.rsplit('/').next().unwrap_or_default().to_owned();
+                    let basename = php_value::path::basename_str(&pathname).to_owned();
                     let parts: Vec<&str> = basename.split('.').collect();
                     let locale = parts[parts.len().saturating_sub(2)];
                     let key = Key::from(locale);

@@ -57,7 +57,7 @@ Tests/Transport/FailoverTransportTest.php	FailoverTransportTest::testSendOneDead
 Tests/Transport/FailoverTransportTest.php	FailoverTransportTest::testSendOneDeadButRecover	ported	crates/mailer/tests/failover_transport_test.rs::testSendOneDeadButRecover
 Tests/Transport/FailoverTransportTest.php	FailoverTransportTest::testToString	ported	crates/mailer/tests/failover_transport_test.rs::testToString
 Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreate	ported	crates/mailer/tests/native_transport_factory_test.rs::testCreate
-Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateSendmailWithNoHostOrNoPort	n/a: Windows only (upstream skips it elsewhere: the SMTP and smtp_port settings are read on Windows only)	
+Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateSendmailWithNoHostOrNoPort	ported	crates/mailer/tests/native_transport_factory_test.rs::testCreateSendmailWithNoHostOrNoPort
 Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateSendmailWithNoSendmailPath	ported	crates/mailer/tests/native_transport_factory_test.rs::testCreateSendmailWithNoSendmailPath
 Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateWithNotSupportedScheme	ported	crates/mailer/tests/native_transport_factory_test.rs::testCreateWithNotSupportedScheme
 Tests/Transport/NullTransportFactoryTest.php	NullTransportFactoryTest::testCreate	ported	crates/mailer/tests/null_transport_factory_test.rs::testCreate

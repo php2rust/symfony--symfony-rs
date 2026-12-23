@@ -1,6 +1,6 @@
 //! PathTest.php at symfony/filesystem v8.1.9: the tests of the ported
-//! methods, with the rows upstream gives when `DIRECTORY_SEPARATOR` is
-//! `/`. `setUp()`'s `putenv('HOME=/home/webmozart')` is an [`Env`] passed to
+//! methods; the rows upstream gives when `DIRECTORY_SEPARATOR` is `\` are
+//! in `mod windows`. `setUp()`'s `putenv('HOME=/home/webmozart')` is an [`Env`] passed to
 //! the `_in` variants (Rust cannot change its environment safely).
 //!
 //! Upstream: symfony/filesystem Tests/PathTest.php
@@ -266,7 +266,12 @@ fn testGetHomeDirectoryForWindows() -> TestResult {
 
 #[test]
 fn testNormalize() {
-    assert_eq!(Path::normalize(b"C:\\Foo\\Bar/test"), b"C:\\Foo\\Bar/test");
+    let normalized: &[u8] = if cfg!(windows) {
+        b"C:/Foo/Bar/test"
+    } else {
+        b"C:\\Foo\\Bar/test"
+    };
+    assert_eq!(Path::normalize(b"C:\\Foo\\Bar/test"), normalized);
 }
 
 /// `getPathTests()` as (path, base path, absolute path), then the rows
@@ -742,4 +747,724 @@ fn testGetLongestCommonBasePath(
 fn testIsBasePath(#[case] path: &[u8], #[case] of_path: &[u8], #[case] result: bool) -> TestResult {
     assert_eq!(Path::is_base_path_in(path, of_path, &env())?, result);
     Ok(())
+}
+
+/// The rows upstream's data providers add when `DIRECTORY_SEPARATOR` is
+/// `\`.
+#[cfg(windows)]
+mod windows {
+    use symfony_filesystem::{Class, Path};
+
+    use super::{TestResult, env};
+
+    const CANONICALIZATION: &[(&str, &str)] = &[
+        ("css\\.\\style.css", "css/style.css"),
+        ("css\\..\\style.css", "style.css"),
+        ("css\\.\\..\\style.css", "style.css"),
+        ("css\\..\\.\\style.css", "style.css"),
+        ("css\\..\\..\\style.css", "../style.css"),
+        (".\\css\\style.css", "css/style.css"),
+        ("..\\css\\style.css", "../css/style.css"),
+        (".\\..\\css\\style.css", "../css/style.css"),
+        ("..\\.\\css\\style.css", "../css/style.css"),
+        ("..\\..\\css\\style.css", "../../css/style.css"),
+        ("\\css\\style.css", "/css/style.css"),
+        ("\\css\\.\\style.css", "/css/style.css"),
+        ("\\css\\..\\style.css", "/style.css"),
+        ("\\css\\.\\..\\style.css", "/style.css"),
+        ("\\css\\..\\.\\style.css", "/style.css"),
+        ("\\.\\css\\style.css", "/css/style.css"),
+        ("\\..\\css\\style.css", "/css/style.css"),
+        ("\\.\\..\\css\\style.css", "/css/style.css"),
+        ("\\..\\.\\css\\style.css", "/css/style.css"),
+        ("\\..\\..\\css\\style.css", "/css/style.css"),
+        ("C:/css/style.css", "C:/css/style.css"),
+        ("C:/css/./style.css", "C:/css/style.css"),
+        ("C:/css/../style.css", "C:/style.css"),
+        ("C:/css/./../style.css", "C:/style.css"),
+        ("C:/css/.././style.css", "C:/style.css"),
+        ("C:/./css/style.css", "C:/css/style.css"),
+        ("C:/../css/style.css", "C:/css/style.css"),
+        ("C:/./../css/style.css", "C:/css/style.css"),
+        ("C:/.././css/style.css", "C:/css/style.css"),
+        ("C:/../../css/style.css", "C:/css/style.css"),
+        ("C:\\css\\style.css", "C:/css/style.css"),
+        ("C:\\css\\.\\style.css", "C:/css/style.css"),
+        ("C:\\css\\..\\style.css", "C:/style.css"),
+        ("C:\\css\\.\\..\\style.css", "C:/style.css"),
+        ("C:\\css\\..\\.\\style.css", "C:/style.css"),
+        ("C:\\.\\css\\style.css", "C:/css/style.css"),
+        ("C:\\..\\css\\style.css", "C:/css/style.css"),
+        ("C:\\.\\..\\css\\style.css", "C:/css/style.css"),
+        ("C:\\..\\.\\css\\style.css", "C:/css/style.css"),
+        ("C:\\..\\..\\css\\style.css", "C:/css/style.css"),
+        ("C:", "C:/"),
+        ("C:css/style.css", "C:css/style.css"),
+        ("phar://C:/css/style.css", "phar://C:/css/style.css"),
+        ("phar://C:/css/./style.css", "phar://C:/css/style.css"),
+        ("phar://C:/css/../style.css", "phar://C:/style.css"),
+        ("phar://C:/css/./../style.css", "phar://C:/style.css"),
+        ("phar://C:/css/.././style.css", "phar://C:/style.css"),
+        ("phar://C:/./css/style.css", "phar://C:/css/style.css"),
+        ("phar://C:/../css/style.css", "phar://C:/css/style.css"),
+        ("phar://C:/./../css/style.css", "phar://C:/css/style.css"),
+        ("phar://C:/.././css/style.css", "phar://C:/css/style.css"),
+        ("phar://C:/../../css/style.css", "phar://C:/css/style.css"),
+    ];
+
+    const GET_DIRECTORY: &[(&str, &str)] = &[
+        ("\\webmozart\\symfony\\style.css", "/webmozart/symfony"),
+        ("\\webmozart\\symfony", "/webmozart"),
+        ("\\webmozart", "/"),
+        ("\\", "/"),
+        ("C:/webmozart/symfony/style.css", "C:/webmozart/symfony"),
+        ("C:/webmozart/symfony", "C:/webmozart"),
+        ("C:/webmozart", "C:/"),
+        ("C:/", "C:/"),
+        ("C:", "C:/"),
+        ("C:\\webmozart\\symfony\\style.css", "C:/webmozart/symfony"),
+        ("C:\\webmozart\\symfony", "C:/webmozart"),
+        ("C:\\webmozart", "C:/"),
+        ("C:\\", "C:/"),
+        (
+            "phar://C:/webmozart/symfony/style.css",
+            "phar://C:/webmozart/symfony",
+        ),
+        ("phar://C:/webmozart/symfony", "phar://C:/webmozart"),
+        ("phar://C:/webmozart", "phar://C:/"),
+        ("phar://C:/", "phar://C:/"),
+        ("webmozart\\symfony\\style.css", "webmozart/symfony"),
+        ("webmozart\\symfony", "webmozart"),
+        ("C:webmozart", ""),
+        ("D:/Folder/Aééé/Subfolder", "D:/Folder/Aééé"),
+    ];
+
+    const IS_ABSOLUTE: &[(&str, bool)] = &[
+        ("\\css\\style.css", true),
+        ("\\", true),
+        ("\\var\\lib", true),
+        ("css\\style.css", false),
+        ("C:/css/style.css", true),
+        ("D:/", true),
+        ("C:///windows", true),
+        ("C://test", true),
+        ("E:\\css\\style.css", true),
+        ("F:\\", true),
+        ("c:\\\\var\\lib", true),
+        ("C:", true),
+        ("C:css/style.css", false),
+    ];
+
+    const GET_ROOT: &[(&str, &str)] = &[
+        ("\\css\\style.css", "/"),
+        ("\\", "/"),
+        ("css\\style.css", ""),
+        ("C:/css/style.css", "C:/"),
+        ("C:/", "C:/"),
+        ("C:", "C:/"),
+        ("D:\\css\\style.css", "D:/"),
+        ("D:\\", "D:/"),
+        ("phar://C:/css/style.css", "phar://C:/"),
+        ("phar://C:/", "phar://C:/"),
+        ("phar://C:", "phar://C:/"),
+    ];
+
+    const MAKE_ABSOLUTE: &[(&str, &str, &str)] = &[
+        ("css/style.css", "C:", "C:/css/style.css"),
+        ("css/style.css", "C:/", "C:/css/style.css"),
+        (
+            "css\\.\\style.css",
+            "\\webmozart\\symfony",
+            "/webmozart/symfony/css/style.css",
+        ),
+        (
+            "css\\..\\style.css",
+            "\\webmozart\\symfony",
+            "/webmozart/symfony/style.css",
+        ),
+        (
+            "css\\.\\..\\style.css",
+            "\\webmozart\\symfony",
+            "/webmozart/symfony/style.css",
+        ),
+        (
+            "css\\..\\.\\style.css",
+            "\\webmozart\\symfony",
+            "/webmozart/symfony/style.css",
+        ),
+        (
+            ".\\css\\style.css",
+            "\\webmozart\\symfony",
+            "/webmozart/symfony/css/style.css",
+        ),
+        (".\\css\\style.css", "\\", "/css/style.css"),
+        ("..\\css\\style.css", "\\", "/css/style.css"),
+        ("..\\css\\.\\style.css", "\\", "/css/style.css"),
+        ("..\\css\\..\\style.css", "\\", "/style.css"),
+        ("..\\css\\.\\..\\style.css", "\\", "/style.css"),
+        ("..\\css\\..\\.\\style.css", "\\", "/style.css"),
+        ("./css/style.css", "C:/", "C:/css/style.css"),
+        ("../css/style.css", "C:/", "C:/css/style.css"),
+        ("../css/./style.css", "C:/", "C:/css/style.css"),
+        ("../css/../style.css", "C:/", "C:/style.css"),
+        ("../css/./../style.css", "C:/", "C:/style.css"),
+        ("../css/.././style.css", "C:/", "C:/style.css"),
+        (".\\css\\style.css", "C:\\", "C:/css/style.css"),
+        ("..\\css\\style.css", "C:\\", "C:/css/style.css"),
+        ("..\\css\\.\\style.css", "C:\\", "C:/css/style.css"),
+        ("..\\css\\..\\style.css", "C:\\", "C:/style.css"),
+        ("..\\css\\.\\..\\style.css", "C:\\", "C:/style.css"),
+        ("..\\css\\..\\.\\style.css", "C:\\", "C:/style.css"),
+        ("./css/style.css", "phar://C:/", "phar://C:/css/style.css"),
+        ("../css/style.css", "phar://C:/", "phar://C:/css/style.css"),
+        (
+            "../css/./style.css",
+            "phar://C:/",
+            "phar://C:/css/style.css",
+        ),
+        ("../css/../style.css", "phar://C:/", "phar://C:/style.css"),
+        ("../css/./../style.css", "phar://C:/", "phar://C:/style.css"),
+        ("../css/.././style.css", "phar://C:/", "phar://C:/style.css"),
+        ("\\css\\style.css", "/webmozart/symfony", "/css/style.css"),
+        (
+            "C:/css/style.css",
+            "C:/webmozart/symfony",
+            "C:/css/style.css",
+        ),
+        (
+            "D:\\css\\style.css",
+            "D:/webmozart/symfony",
+            "D:/css/style.css",
+        ),
+    ];
+
+    const DIFFERENT_ROOTS: &[(&str, &str)] = &[
+        ("C:/css/style.css", "/webmozart/symfony"),
+        ("C:/css/style.css", "\\webmozart\\symfony"),
+        ("C:\\css\\style.css", "/webmozart/symfony"),
+        ("C:\\css\\style.css", "\\webmozart\\symfony"),
+        ("/css/style.css", "C:/webmozart/symfony"),
+        ("/css/style.css", "C:\\webmozart\\symfony"),
+        ("\\css\\style.css", "C:/webmozart/symfony"),
+        ("\\css\\style.css", "C:\\webmozart\\symfony"),
+        ("D:/css/style.css", "C:/webmozart/symfony"),
+        ("D:/css/style.css", "C:\\webmozart\\symfony"),
+        ("D:\\css\\style.css", "C:/webmozart/symfony"),
+        ("D:\\css\\style.css", "C:\\webmozart\\symfony"),
+        ("phar://C:/css/style.css", "C:/webmozart/symfony"),
+        ("phar://C:/css/style.css", "C:\\webmozart\\symfony"),
+        ("phar://C:\\css\\style.css", "C:/webmozart/symfony"),
+        ("phar://C:\\css\\style.css", "C:\\webmozart\\symfony"),
+    ];
+
+    const MAKE_RELATIVE: &[(&str, &str, &str)] = &[
+        ("C:/css/style.css", "C:", "css/style.css"),
+        ("C:/css/style.css", "C:/", "css/style.css"),
+        (
+            "\\webmozart\\symfony\\css\\style.css",
+            "\\webmozart\\symfony",
+            "css/style.css",
+        ),
+        (
+            "\\webmozart\\css\\style.css",
+            "\\webmozart\\symfony",
+            "../css/style.css",
+        ),
+        (
+            "\\css\\style.css",
+            "\\webmozart\\symfony",
+            "../../css/style.css",
+        ),
+        (
+            "C:/webmozart/symfony/css/style.css",
+            "C:/webmozart/symfony",
+            "css/style.css",
+        ),
+        (
+            "C:/webmozart/css/style.css",
+            "C:/webmozart/symfony",
+            "../css/style.css",
+        ),
+        (
+            "C:/css/style.css",
+            "C:/webmozart/symfony",
+            "../../css/style.css",
+        ),
+        (
+            "C:\\webmozart\\symfony\\css\\style.css",
+            "C:\\webmozart\\symfony",
+            "css/style.css",
+        ),
+        (
+            "C:\\webmozart\\css\\style.css",
+            "C:\\webmozart\\symfony",
+            "../css/style.css",
+        ),
+        (
+            "C:\\css\\style.css",
+            "C:\\webmozart\\symfony",
+            "../../css/style.css",
+        ),
+        (
+            "phar://C:/webmozart/symfony/css/style.css",
+            "phar://C:/webmozart/symfony",
+            "css/style.css",
+        ),
+        (
+            "phar://C:/webmozart/css/style.css",
+            "phar://C:/webmozart/symfony",
+            "../css/style.css",
+        ),
+        (
+            "phar://C:/css/style.css",
+            "phar://C:/webmozart/symfony",
+            "../../css/style.css",
+        ),
+        ("..\\style.css", "C:\\", "style.css"),
+        (".\\style.css", "C:\\", "style.css"),
+        ("..\\..\\style.css", "C:\\", "style.css"),
+        ("../style.css", "C:/", "style.css"),
+        ("./style.css", "C:/", "style.css"),
+        ("../../style.css", "C:/", "style.css"),
+        ("..\\style.css", "\\", "style.css"),
+        (".\\style.css", "\\", "style.css"),
+        ("..\\..\\style.css", "\\", "style.css"),
+        ("..\\style.css", "phar://C:\\", "style.css"),
+        (".\\style.css", "phar://C:\\", "style.css"),
+        ("..\\..\\style.css", "phar://C:\\", "style.css"),
+        (".env", "C:\\", ".env"),
+        (".\\.env", "C:\\", ".env"),
+        ("..\\.env", "C:/", ".env"),
+        ("..", "C:\\", ""),
+        ("css\\..\\style.css", "C:\\", "style.css"),
+        ("css\\.\\style.css", "C:\\", "css/style.css"),
+        ("css/../style.css", "C:/", "style.css"),
+        ("css/./style.css", "C:/", "css/style.css"),
+        ("css\\..\\style.css", "\\", "style.css"),
+        ("css\\.\\style.css", "\\", "css/style.css"),
+        ("css\\..\\style.css", "phar://C:\\", "style.css"),
+        ("css\\.\\style.css", "phar://C:\\", "css/style.css"),
+        ("css\\style.css", "\\webmozart\\symfony", "css/style.css"),
+        (
+            "css\\style.css",
+            "webmozart\\symfony",
+            "../../css/style.css",
+        ),
+        ("css\\style.css", "", "css/style.css"),
+        (
+            "/webmozart/symfony/css/style.css",
+            "\\webmozart\\symfony",
+            "css/style.css",
+        ),
+        (
+            "\\webmozart\\symfony\\css\\style.css",
+            "/webmozart/symfony",
+            "css/style.css",
+        ),
+    ];
+
+    const COMMON_BASE_PATH: &[(&[&str], Option<&str>)] = &[
+        (&["C:/base/path", "C:/base/path"], Some("C:/base/path")),
+        (&["C:\\base\\path", "C:\\base\\path"], Some("C:/base/path")),
+        (&["C:/base/path", "C:\\base\\path"], Some("C:/base/path")),
+        (
+            &["phar://C:/base/path", "phar://C:/base/path"],
+            Some("phar://C:/base/path"),
+        ),
+        (&["C:/base/path/", "C:/base/path"], Some("C:/base/path")),
+        (
+            &["C:\\base\\path\\", "C:\\base\\path"],
+            Some("C:/base/path"),
+        ),
+        (&["C:/base/path/", "C:\\base\\path"], Some("C:/base/path")),
+        (
+            &["phar://C:/base/path/", "phar://C:/base/path"],
+            Some("phar://C:/base/path"),
+        ),
+        (&["C:/base/path", "C:/base/path/"], Some("C:/base/path")),
+        (
+            &["C:\\base\\path", "C:\\base\\path\\"],
+            Some("C:/base/path"),
+        ),
+        (&["C:/base/path", "C:\\base\\path\\"], Some("C:/base/path")),
+        (
+            &["phar://C:/base/path", "phar://C:/base/path/"],
+            Some("phar://C:/base/path"),
+        ),
+        (&["C:/base/path/sub", "C:/base/path"], Some("C:/base/path")),
+        (
+            &["C:\\base\\path\\sub", "C:\\base\\path"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["C:/base/path/sub", "C:\\base\\path"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["phar://C:/base/path/sub", "phar://C:/base/path"],
+            Some("phar://C:/base/path"),
+        ),
+        (&["C:/base/path", "C:/base/path/sub"], Some("C:/base/path")),
+        (
+            &["C:\\base\\path", "C:\\base\\path\\sub"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["C:/base/path", "C:\\base\\path\\sub"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["phar://C:/base/path", "phar://C:/base/path/sub"],
+            Some("phar://C:/base/path"),
+        ),
+        (
+            &["C:/base/path/di", "C:/base/path/dir"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["C:\\base\\path\\di", "C:\\base\\path\\dir"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["C:/base/path/di", "C:\\base\\path\\dir"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["phar://C:/base/path/di", "phar://C:/base/path/dir"],
+            Some("phar://C:/base/path"),
+        ),
+        (
+            &["C:/base/path/dir", "C:/base/path/di"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["C:\\base\\path\\dir", "C:\\base\\path\\di"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["C:/base/path/dir", "C:\\base\\path\\di"],
+            Some("C:/base/path"),
+        ),
+        (
+            &["phar://C:/base/path/dir", "phar://C:/base/path/di"],
+            Some("phar://C:/base/path"),
+        ),
+        (&["C:/first", "C:/second"], Some("C:/")),
+        (&["C:\\first", "C:\\second"], Some("C:/")),
+        (&["C:/first", "C:\\second"], Some("C:/")),
+        (&["phar://C:/first", "phar://C:/second"], Some("phar://C:/")),
+        (&["/base/path", "C:/base/path"], None),
+        (&["C:/base/path", "/base/path"], None),
+        (&["/base/path", "C:\\base\\path"], None),
+        (&["phar:///base/path", "phar://C:/base/path"], None),
+        (&["C:/base/path", "D:/base/path"], None),
+        (&["C:/base/path", "D:\\base\\path"], None),
+        (&["C:\\base\\path", "D:\\base\\path"], None),
+        (&["phar://C:/base/path", "phar://D:/base/path"], None),
+        (
+            &["C:/base/path/foo", "C:/base/path", "C:/base/path/bar"],
+            Some("C:/base/path"),
+        ),
+        (
+            &[
+                "C:\\base\\path\\foo",
+                "C:\\base\\path",
+                "C:\\base\\path\\bar",
+            ],
+            Some("C:/base/path"),
+        ),
+        (
+            &["C:/base/path//foo", "C:/base/path", "C:\\base\\path\\bar"],
+            Some("C:/base/path"),
+        ),
+        (
+            &[
+                "phar://C:/base/path/foo",
+                "phar://C:/base/path",
+                "phar://C:/base/path/bar",
+            ],
+            Some("phar://C:/base/path"),
+        ),
+        (
+            &["C:/base/path/foo", "C:/", "C:/base/path/bar"],
+            Some("C:/"),
+        ),
+        (
+            &["C:\\base\\path\\foo", "C:\\", "C:\\base\\path\\bar"],
+            Some("C:/"),
+        ),
+        (
+            &["C:/base/path//foo", "C:/", "C:\\base\\path\\bar"],
+            Some("C:/"),
+        ),
+        (
+            &[
+                "phar://C:/base/path/foo",
+                "phar://C:/",
+                "phar://C:/base/path/bar",
+            ],
+            Some("phar://C:/"),
+        ),
+        (&["/base/path/foo", "C:/base/path", "/base/path/bar"], None),
+        (
+            &["/base/path/foo", "C:\\base\\path", "/base/path/bar"],
+            None,
+        ),
+        (
+            &["C:/base/path/foo", "D:/base/path", "C:/base/path/bar"],
+            None,
+        ),
+        (
+            &[
+                "C:\\base\\path\\foo",
+                "D:\\base\\path",
+                "C:\\base\\path\\bar",
+            ],
+            None,
+        ),
+        (
+            &["C:/base/path//foo", "D:/base/path", "C:\\base\\path\\bar"],
+            None,
+        ),
+        (
+            &[
+                "phar:///base/path/foo",
+                "phar://C:/base/path",
+                "phar:///base/path/bar",
+            ],
+            None,
+        ),
+        (
+            &[
+                "phar://C:/base/path/foo",
+                "phar://D:/base/path",
+                "phar://C:/base/path/bar",
+            ],
+            None,
+        ),
+        (&["C:/base/path"], Some("C:/base/path")),
+        (&["C:\\base\\path"], Some("C:/base/path")),
+        (&["phar://C:/base/path"], Some("phar://C:/base/path")),
+    ];
+
+    const IS_BASE_PATH: &[(&str, &str, bool)] = &[
+        ("C:/base/path", "C:/base/path", true),
+        ("C:\\base\\path", "C:\\base\\path", true),
+        ("C:/base/path", "C:\\base\\path", true),
+        ("phar://C:/base/path", "phar://C:/base/path", true),
+        ("C:/base/path/", "C:/base/path", true),
+        ("C:\\base\\path\\", "C:\\base\\path", true),
+        ("C:/base/path/", "C:\\base\\path", true),
+        ("phar://C:/base/path/", "phar://C:/base/path", true),
+        ("C:/base/path", "C:/base/path/", true),
+        ("C:\\base\\path", "C:\\base\\path\\", true),
+        ("C:/base/path", "C:\\base\\path\\", true),
+        ("phar://C:/base/path", "phar://C:/base/path/", true),
+        ("C:/base/path/sub", "C:/base/path", false),
+        ("C:\\base\\path\\sub", "C:\\base\\path", false),
+        ("C:/base/path/sub", "C:\\base\\path", false),
+        ("phar://C:/base/path/sub", "phar://C:/base/path", false),
+        ("C:/base/path", "C:/base/path/sub", true),
+        ("C:\\base\\path", "C:\\base\\path\\sub", true),
+        ("C:/base/path", "C:\\base\\path\\sub", true),
+        ("phar://C:/base/path", "phar://C:/base/path/sub", true),
+        ("C:/base/path/di", "C:/base/path/dir", false),
+        ("C:\\base\\path\\di", "C:\\base\\path\\dir", false),
+        ("C:/base/path/di", "C:\\base\\path\\dir", false),
+        ("phar://C:/base/path/di", "phar://C:/base/path/dir", false),
+        ("C:/base/path/dir", "C:/base/path/di", false),
+        ("C:\\base\\path\\dir", "C:\\base\\path\\di", false),
+        ("C:/base/path/dir", "C:\\base\\path\\di", false),
+        ("phar://C:/base/path/dir", "phar://C:/base/path/di", false),
+        ("C:/", "C:/second", true),
+        ("C:", "C:/second", true),
+        ("C:\\", "C:\\second", true),
+        ("C:/", "C:\\second", true),
+        ("phar://C:/", "phar://C:/second", true),
+        ("/base/path", "C:/base/path", false),
+        ("C:/base/path", "/base/path", false),
+        ("/base/path", "C:\\base\\path", false),
+        ("phar:///base/path", "phar://C:/base/path", false),
+        ("C:/base/path", "D:/base/path", false),
+        ("C:/base/path", "D:\\base\\path", false),
+        ("C:\\base\\path", "D:\\base\\path", false),
+        ("C:/base/path", "phar://C:/base/path", false),
+        ("phar://C:/base/path", "phar://D:/base/path", false),
+    ];
+
+    const JOIN: &[(&[&str], &str)] = &[
+        (&["C:\\path\\to\\test", "subdir"], "C:/path/to/test/subdir"),
+        (
+            &["C:\\path\\to\\test\\", "subdir"],
+            "C:/path/to/test/subdir",
+        ),
+        (&["C:\\path\\to\\test", "/subdir"], "C:/path/to/test/subdir"),
+        (
+            &["C:\\path\\to\\test\\", "/subdir"],
+            "C:/path/to/test/subdir",
+        ),
+        (&["C:/", "subdir"], "C:/subdir"),
+        (&["C:/", "/subdir"], "C:/subdir"),
+        (&["C:\\", "subdir"], "C:/subdir"),
+        (&["C:\\", "/subdir"], "C:/subdir"),
+        (&["C:", "subdir"], "C:/subdir"),
+        (&["C:", "/subdir"], "C:/subdir"),
+        (&["phar://", "C:/path/to/test"], "phar://C:/path/to/test"),
+        (&["phar://", "C:\\path\\to\\test"], "phar://C:/path/to/test"),
+        (
+            &["phar://C:/path/to/test", "subdir"],
+            "phar://C:/path/to/test/subdir",
+        ),
+        (
+            &["phar://C:/path/to/test", "subdir/"],
+            "phar://C:/path/to/test/subdir",
+        ),
+        (
+            &["phar://C:/path/to/test", "/subdir"],
+            "phar://C:/path/to/test/subdir",
+        ),
+        (
+            &["phar://C:/path/to/test/", "subdir"],
+            "phar://C:/path/to/test/subdir",
+        ),
+        (
+            &["phar://C:/path/to/test/", "/subdir"],
+            "phar://C:/path/to/test/subdir",
+        ),
+        (&["phar://C:", "path/to/test"], "phar://C:/path/to/test"),
+        (&["phar://C:", "/path/to/test"], "phar://C:/path/to/test"),
+        (&["phar://C:/", "path/to/test"], "phar://C:/path/to/test"),
+        (&["phar://C:/", "/path/to/test"], "phar://C:/path/to/test"),
+    ];
+
+    #[test]
+    fn testCanonicalize() -> TestResult {
+        for (path, canonicalized) in CANONICALIZATION {
+            assert_eq!(
+                String::from_utf8(Path::canonicalize_in(path.as_bytes(), &env())?)?,
+                *canonicalized,
+                "{path}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testGetDirectory() -> TestResult {
+        for (path, directory) in GET_DIRECTORY {
+            assert_eq!(
+                String::from_utf8(Path::get_directory_in(path.as_bytes(), &env())?)?,
+                *directory,
+                "{path}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testIsAbsolute() {
+        for (path, absolute) in IS_ABSOLUTE {
+            assert_eq!(Path::is_absolute(path.as_bytes()), *absolute, "{path}");
+            assert_eq!(Path::is_relative(path.as_bytes()), !*absolute, "{path}");
+        }
+    }
+
+    #[test]
+    fn testGetRoot() -> TestResult {
+        for (path, root) in GET_ROOT {
+            assert_eq!(
+                String::from_utf8(Path::get_root(path.as_bytes()))?,
+                *root,
+                "{path}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testMakeAbsolute() -> TestResult {
+        for (relative, base, absolute) in MAKE_ABSOLUTE {
+            assert_eq!(
+                String::from_utf8(Path::make_absolute_in(
+                    relative.as_bytes(),
+                    base.as_bytes(),
+                    &env()
+                )?)?,
+                *absolute,
+                "{relative} against {base}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testMakeAbsoluteDoesNotFailIfDifferentRoot() -> TestResult {
+        for (base, absolute) in DIFFERENT_ROOTS {
+            assert_eq!(
+                Path::make_absolute_in(absolute.as_bytes(), base.as_bytes(), &env())?,
+                Path::canonicalize_in(absolute.as_bytes(), &env())?,
+                "{absolute} against {base}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testMakeRelative() -> TestResult {
+        for (absolute, base, relative) in MAKE_RELATIVE {
+            assert_eq!(
+                String::from_utf8(Path::make_relative_in(
+                    absolute.as_bytes(),
+                    base.as_bytes(),
+                    &env()
+                )?)?,
+                *relative,
+                "{absolute} relative to {base}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testMakeRelativeFailsIfDifferentRoot() {
+        for (absolute, base) in DIFFERENT_ROOTS {
+            let e =
+                Path::make_relative_in(absolute.as_bytes(), base.as_bytes(), &env()).unwrap_err();
+            assert_eq!(e.class(), Class::InvalidArgument, "{absolute} to {base}");
+        }
+    }
+
+    #[test]
+    fn testGetLongestCommonBasePath() -> TestResult {
+        for (paths, base_path) in COMMON_BASE_PATH {
+            let paths: Vec<&[u8]> = paths.iter().map(|p| p.as_bytes()).collect();
+            let actual = Path::get_longest_common_base_path_in(&paths, &env())?;
+            assert_eq!(
+                actual.as_deref(),
+                base_path.map(str::as_bytes),
+                "{base_path:?}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testIsBasePath() -> TestResult {
+        for (path, of_path, result) in IS_BASE_PATH {
+            assert_eq!(
+                Path::is_base_path_in(path.as_bytes(), of_path.as_bytes(), &env())?,
+                *result,
+                "{path} of {of_path}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn testJoin() -> TestResult {
+        for (paths, result) in JOIN {
+            assert_eq!(super::join(paths)?, result.as_bytes(), "{paths:?}");
+        }
+        Ok(())
+    }
 }

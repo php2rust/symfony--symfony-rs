@@ -72,6 +72,14 @@ impl Drop for Fixtures {
     }
 }
 
+/// `skipOnWindows()`.
+fn skip_on_windows() -> bool {
+    if cfg!(windows) {
+        eprintln!("skipped: Windows does not support shebangs nor non-blocking standard streams");
+    }
+    cfg!(windows)
+}
+
 fn mail() -> SharedMessage {
     let mut mail = Email::new(None, None);
     mail.from(["from@mail.com"]).expect("from");
@@ -100,6 +108,9 @@ fn testToString() {
 
 #[test]
 fn testToIsUsedWhenRecipientsAreNotSet() {
+    if skip_on_windows() {
+        return;
+    }
     let fixtures = Fixtures::new();
     let mail = mail();
     let envelope = EnvelopeRef::new(Envelope::create(&mail).unwrap());
@@ -118,6 +129,9 @@ fn testToIsUsedWhenRecipientsAreNotSet() {
 
 #[test]
 fn testRecipientsAreUsedWhenSet() {
+    if skip_on_windows() {
+        return;
+    }
     let fixtures = Fixtures::new();
     let (mail, envelope) = default_mail_and_envelope();
 
@@ -135,6 +149,9 @@ fn testRecipientsAreUsedWhenSet() {
 
 #[test]
 fn testThrowsTransportExceptionOnFailure() {
+    if skip_on_windows() {
+        return;
+    }
     let fixtures = Fixtures::new();
     let (mail, envelope) = default_mail_and_envelope();
 
@@ -153,6 +170,9 @@ fn testThrowsTransportExceptionOnFailure() {
 
 #[test]
 fn testStreamIsClearedOnFailure() {
+    if skip_on_windows() {
+        return;
+    }
     let fixtures = Fixtures::new();
     let (mail, envelope) = default_mail_and_envelope();
 
@@ -193,6 +213,9 @@ impl TransportInterface for Interactive {
 
 #[test]
 fn testDoesNotThrowWhenInteractive() {
+    if skip_on_windows() {
+        return;
+    }
     let fixtures = Fixtures::new();
     let (mail, envelope) = default_mail_and_envelope();
 

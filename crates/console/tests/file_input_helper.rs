@@ -36,13 +36,18 @@ impl TempFiles {
         path
     }
 
-    /// `@file_put_contents($path, 'x')` of a path with any bytes.
-    fn put(&mut self, path: Vec<u8>) {
-        assert!(
-            fs::file_put_contents(&path, b"x").value.is_some(),
-            "file_put_contents"
-        );
+    /// `@file_put_contents($path, 'x')` of a path with any bytes: false
+    /// on Windows, where the test is skipped as upstream's is, when the
+    /// file system does not allow the name.
+    fn put(&mut self, path: Vec<u8>) -> bool {
+        let written = fs::file_put_contents(&path, b"x").value.is_some();
+        assert!(written || cfg!(windows), "file_put_contents");
+        if !written {
+            eprintln!("skipped: Filesystem does not allow these characters in filenames.");
+            return false;
+        }
         self.0.push(path);
+        true
     }
 }
 
@@ -123,7 +128,9 @@ fn testDisplayFileEscapesFormatterMetaCharactersInPath() {
     let mut files = TempFiles::default();
     let name = format!("sf_console_<error>bad<error>_{}.txt", random_hex());
     let path = temp_path(name.as_bytes());
-    files.put(path.clone());
+    if !files.put(path.clone()) {
+        return;
+    }
 
     let display = display(&path);
 
@@ -241,7 +248,9 @@ fn testDisplayFileStripsTerminalControlCharactersFromName() {
     // ESC + OSC "set window title" + BEL smuggled into the file name
     let name = format!("sf_console_{marker}_\x1b]0;HIJACK\x07.txt");
     let path = temp_path(name.as_bytes());
-    files.put(path.clone());
+    if !files.put(path.clone()) {
+        return;
+    }
 
     let display = display(&path);
 
@@ -261,7 +270,9 @@ fn testDisplayFileStripsControlCharactersReassembledAfterAFirstPass() {
     // encoding of U+009B (CSI), which a single stripping pass would leave behind.
     let name = bytes(&[b"sf_console_", marker.as_bytes(), b"_\xc2\x1b\x9b.txt"]);
     let path = temp_path(&name);
-    files.put(path.clone());
+    if !files.put(path.clone()) {
+        return;
+    }
 
     let display = display(&path);
 

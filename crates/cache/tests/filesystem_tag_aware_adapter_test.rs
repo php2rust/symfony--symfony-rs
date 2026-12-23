@@ -110,6 +110,30 @@ impl TagStorage for FailingTagFilesystem {
     }
 }
 
+/// Whether the system lets this process create symbolic links, which the
+/// adapter stores its tags in. Windows does with a privilege or in
+/// Developer Mode only; elsewhere the tests always run.
+fn can_symlink() -> bool {
+    #[cfg(windows)]
+    {
+        static CAN: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
+            let link = std::env::temp_dir().join(format!(
+                "symfony-cache-symlink-probe-{}",
+                std::process::id()
+            ));
+            let made = std::os::windows::fs::symlink_file("target", &link).is_ok();
+            let _ = std::fs::remove_file(&link);
+            made
+        });
+        if !*CAN {
+            eprintln!("skipped: this Windows account cannot create symbolic links");
+        }
+        *CAN
+    }
+    #[cfg(not(windows))]
+    true
+}
+
 #[test]
 fn testCommitDoesNotFailWhenTagSaveFails() {
     let _clock = time_sensitive();
@@ -211,16 +235,25 @@ fn testInvalidTag() {
 
 #[test]
 fn testInvalidateTags() {
+    if !can_symlink() {
+        return;
+    }
     tag_cases::test_invalidate_tags::<Case>();
 }
 
 #[test]
 fn testInvalidateCommits() {
+    if !can_symlink() {
+        return;
+    }
     tag_cases::test_invalidate_commits::<Case>();
 }
 
 #[test]
 fn testTagsAreCleanedOnSave() {
+    if !can_symlink() {
+        return;
+    }
     tag_cases::test_tags_are_cleaned_on_save::<Case>();
 }
 
@@ -241,15 +274,24 @@ fn testTagItemExpiry() {
 
 #[test]
 fn testGetMetadata() {
+    if !can_symlink() {
+        return;
+    }
     tag_cases::test_get_metadata::<Case>();
 }
 
 #[test]
 fn testRefreshAfterExpires() {
+    if !can_symlink() {
+        return;
+    }
     tag_cases::test_refresh_after_expires::<Case>();
 }
 
 #[test]
 fn testNamespacesAndTags() {
+    if !can_symlink() {
+        return;
+    }
     tag_cases::test_namespaces_and_tags::<Case>();
 }
