@@ -8,9 +8,7 @@ use std::any::Any;
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Thrown, Value};
-use php2rust_doctrine_event_manager::{
-    EventArgs, EventListener, EventManagerInterface, ListenerError,
-};
+use php2rust_doctrine_event_manager::{EventArgs, EventDispatcher, EventListener, ListenerError};
 use php2rust_doctrine_persistence::mapping::ClassMetadata;
 use php2rust_doctrine_persistence::mapping::driver::MappingDriver;
 use rstest::{fixture, rstest};
