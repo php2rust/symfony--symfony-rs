@@ -2074,6 +2074,7 @@ crates/form/src/resolved_form_type_factory.rs	symfony/form	ResolvedFormTypeFacto
 crates/form/src/resolved_form_type_factory.rs	symfony/form	ResolvedFormTypeFactoryInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/resolved_form_type_interface.rs	symfony/form	ResolvedFormTypeInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/reversed_transformer.rs	symfony/form	ReversedTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/translations.rs	symfony/form	Resources/translations/validators.en.xlf	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/util/form_util.rs	symfony/form	Util/FormUtil.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/util/options_resolver_wrapper.rs	symfony/form	Util/OptionsResolverWrapper.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/util/ordered_hash_map.rs	symfony/form	Util/OrderedHashMap.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -5363,6 +5364,7 @@ crates/security-core/src/signature/expired_signature_storage.rs	symfony/security
 crates/security-core/src/signature/mod.rs	symfony/security-core	Signature/Exception/ExpiredSignatureException.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/signature/mod.rs	symfony/security-core	Signature/Exception/InvalidSignatureException.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/signature/signature_hasher.rs	symfony/security-core	Signature/SignatureHasher.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/translations.rs	symfony/security-core	Resources/translations/security.en.xlf	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/user/chain_user_checker.rs	symfony/security-core	User/ChainUserChecker.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/user/chain_user_provider.rs	symfony/security-core	User/ChainUserProvider.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/user/in_memory_user.rs	symfony/security-core	User/InMemoryUser.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -6933,6 +6935,7 @@ crates/validator/src/mapping/mod.rs	symfony/validator	Mapping/TraversalStrategy.
 crates/validator/src/object_initializer_interface.rs	symfony/validator	ObjectInitializerInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/test/compound_constraint_test_case.rs	symfony/validator	Test/CompoundConstraintTestCase.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/test/mod.rs	symfony/validator	Test/ConstraintValidatorTestCase.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/translations.rs	symfony/validator	Resources/translations/validators.en.xlf	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/util/property_path.rs	symfony/validator	Util/PropertyPath.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validation.rs	symfony/validator	Validation.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validator/mod.rs	symfony/validator	Validator/ValidatorInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b

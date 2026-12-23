@@ -16,7 +16,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/security-core Resources/translations
+//! Upstream: symfony/security-core Resources/translations/security.en.xlf
 
 /// The translation domain of the catalogues.
 pub const DOMAIN: &str = "security";

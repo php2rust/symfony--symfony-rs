@@ -243,8 +243,10 @@ its own table, or it does not compile:
   same for this repository: a
   `[patch."https://github.com/php2rust/symfony--symfony-rs"]` table with one
   line for each crate in the build that comes from here.
+- When the application takes Twig at another revision than this repository,
+  the `php2rust-twig*` crates need one as well (old name `Twig-rs`).
 
-Cargo refuses a patch to the URL it replaces, so both tables use the old
+Cargo refuses a patch to the URL it replaces, so all tables use the old
 repository names, which GitHub redirects:
 
 ```toml

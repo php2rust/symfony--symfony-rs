@@ -16,7 +16,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/validator Resources/translations
+//! Upstream: symfony/validator Resources/translations/validators.en.xlf
 
 /// The translation domain of the catalogues.
 pub const DOMAIN: &str = "validators";
