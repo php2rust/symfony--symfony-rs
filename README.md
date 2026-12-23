@@ -221,6 +221,45 @@ Upstream pins are each package's exact version and reference from the demo's
 can have different versions. The M0 findings in [PLAN.md](PLAN.md#m0-progress)
 explain why a single monorepo tag is insufficient.
 
+## Using the crates in an application
+
+The crates are not on crates.io. Take them by git, all with the same `rev`:
+
+```toml
+[dependencies]
+symfony-string = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "<commit>" }
+```
+
+The php2rust repositories pin their own revisions of each other, and Cargo
+treats two revisions as two different crates. Cargo also ignores the
+`[patch]` tables of a dependency. An application whose dependencies meet
+in the same types (for example through `symfony-validator`) therefore needs
+its own table, or it does not compile:
+
+- Copy the `[patch."https://github.com/php2rust/compatibility-tools"]` table
+  from this repository's `Cargo.toml` at that commit, without
+  `php2rust-test-support`.
+- An application that also uses the Twig, UX or Doctrine ports needs the
+  same for this repository: a
+  `[patch."https://github.com/php2rust/symfony--symfony-rs"]` table with one
+  line for each crate in the build that comes from here.
+
+Cargo refuses a patch to the URL it replaces, so both tables use the old
+repository names, which GitHub redirects:
+
+```toml
+[patch."https://github.com/php2rust/symfony--symfony-rs"]
+symfony-form = { git = "https://github.com/php2rust/symfony-rs", rev = "<commit>" }
+```
+
+Cargo warns about each line that the build does not use; remove that line.
+`cargo tree --duplicates` shows the crates that are still there twice.
+[symfony--demo-rs](https://github.com/php2rust/symfony--demo-rs) is a
+complete example.
+
+`icu_experimental` keeps the crates on ICU4X 2.3, so the application's own
+`icu_*` crates must accept 2.3 too.
+
 ## Working on it
 
 Each crate's README states its own contract and remaining work.
