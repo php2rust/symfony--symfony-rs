@@ -61,19 +61,20 @@ pub(super) fn get_env(builder: &Mutex<ContainerBuilder>, name: &str) -> Result<V
         Ok(this) => this,
         Err(done) => return done,
     };
-    let Some(this) = this else {
+    if this.is_none() {
         // A builder no kernel shares: its own `getEnv()` reads the env.
         return with_builder(builder, |builder| builder.get_env(name));
-    };
+    }
 
     let (mut prefix, local_name, has_prefix) = match name.find(':') {
         Some(i) => (&name[..i], &name[i + 1..], true),
         None => ("string", name, false),
     };
-    let processor: Arc<dyn EnvProcessor> = match processor(builder, prefix)? {
-        Some(processor) => processor,
-        // `new EnvVarProcessor($this)`.
-        None => Arc::new(crate::env_var_processor::EnvVarProcessor::new(this, None)),
+    let Some(processor) = processor(builder, prefix)? else {
+        // `new EnvVarProcessor($this)`, which reads `$_ENV` and `$_SERVER`:
+        // the builder's own `getEnv()` reads them from the kernel's
+        // globals, through the resolver the kernel set.
+        return with_builder(builder, |builder| builder.get_env(name));
     };
     if !has_prefix {
         prefix = "";
