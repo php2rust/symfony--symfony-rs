@@ -1107,10 +1107,6 @@ fn int_option(options: &PhpArray, name: &str) -> i64 {
         .map_or(0, php_value::numeric::int_cast)
 }
 
-fn bool_option(options: &PhpArray, name: &str) -> bool {
-    options.get(&Key::from(name)).is_some_and(Value::is_truthy)
-}
-
 /// `$options['headers']` as lines.
 fn header_lines(options: &PhpArray) -> Vec<Vec<u8>> {
     array_option(options, "headers")
