@@ -68,6 +68,14 @@ own GitHub/crates.io search for that component, recorded as a stack-table row.
 depends on it by pinned git rev, with a `[patch]` path override for local
 work. `examples/request-lab` moves along as the minimal second consumer.
 
+**Versions between the php2rust repositories (owner, December 24).** They
+name each other by `branch = "main"`, not by commit; `Cargo.lock` records the
+commits. symfony-rs, Twig, DBAL, ORM, guzzle, promises, psr7, async-aws and
+CssToInlineStyles depend on each other in cycles, so commit pins could never
+agree, and each application needed its own `[patch]` table. A repository in a
+cycle keeps a `[patch]` entry, by path, for its own crates. Branches for each
+upstream version (such as `8.0`) can come later.
+
 **Crates generally follow Symfony packages**, with names matching Composer (`symfony-yaml`,
 `symfony-form`, `twig`, `doctrine-orm`, ...), each with: its source mapping
 (module header names the PHP file, kept from AGENTS.md), README contract
