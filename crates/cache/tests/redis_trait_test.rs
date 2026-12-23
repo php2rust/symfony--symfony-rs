@@ -207,10 +207,7 @@ fn testPredisMasterAuthResolution() {
         }
         let connection = redis_trait::create_connection(dsn, &options(&pairs)).unwrap();
         let client = connection.as_predis().expect("a \\Predis\\Client");
-        let parameters = match client.options().get("parameters") {
-            Some(Value::Array(parameters)) => parameters.clone(),
-            _ => PhpArray::new(),
-        };
+        let parameters = client.options().parameters();
         assert_auth_matches_expected(expected, &parameters);
     }
 }
@@ -279,16 +276,17 @@ fn testPredisSentinelAuthResolution() {
         }
         let connection = redis_trait::create_connection(dsn, &options(&pairs)).unwrap();
         let client = connection.as_predis().expect("a \\Predis\\Client");
-        let parameters = match client.options().get("parameters") {
-            Some(Value::Array(parameters)) => parameters.clone(),
-            _ => PhpArray::new(),
-        };
+        let parameters = client.options().parameters();
         assert_auth_matches_expected(master, &parameters);
-        let predis::Connection::Sentinel(replication) = &**client.connection() else {
+        let Some(replication) = client.connection().as_sentinel() else {
             panic!("a Sentinel replication: {dsn}");
         };
         let sentinels = replication.sentinels();
-        assert_auth_matches_expected(sentinel, sentinels.first().expect("a Sentinel"));
+        let parameters = match sentinels.first().expect("a Sentinel") {
+            predis::connection::Node::Description(Value::Array(parameters)) => parameters,
+            other => panic!("the parameters of a Sentinel: {other:?}"),
+        };
+        assert_auth_matches_expected(sentinel, parameters);
     }
 }
 
