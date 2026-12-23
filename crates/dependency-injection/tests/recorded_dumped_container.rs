@@ -127,6 +127,7 @@ fn env(builder: &mut ContainerBuilder, name: &str) -> String {
 }
 
 /// The container of a recorded case.
+#[expect(clippy::too_many_lines, reason = "one arm per recorded case")]
 fn configure(c: &mut ContainerBuilder, case: &str) {
     let parameter = |c: &mut ContainerBuilder, value: Value| {
         c.set_parameter("p", Value::Array(php_array!["a" => value]))
@@ -260,9 +261,7 @@ fn dump_refuses_what_php_dumper_refuses() {
     let data = data();
     for (case, recorded) in data["refused"].as_object().unwrap() {
         let mut builder = builder();
-        let dumped = if case == "uncompiled" {
-            builder.dump(0)
-        } else {
+        if case != "uncompiled" {
             configure(&mut builder, case);
             if let Err(e) = builder.compile(false) {
                 assert_eq!(
@@ -272,8 +271,8 @@ fn dump_refuses_what_php_dumper_refuses() {
                 );
                 continue;
             }
-            builder.dump(0)
-        };
+        }
+        let dumped = builder.dump(0);
         let expected = match recorded[0].as_str() {
             // PHP dumps it and fails in `require`: refused by dump() here
             Some("load") => json!([recorded[1], recorded[2]]),
@@ -337,18 +336,20 @@ fn args_of(container: &Container, id: &str) -> Result<Json> {
 
 /// `\array_slice($container->get('foo')->args, 0, 2)`.
 fn foo_envs(container: &Container) -> Result<Json> {
-    get(container, "foo").map(|foo| texts(&PhpArray::list(args(&foo).values().take(2).cloned())))
+    get(container, "foo").map(|service| {
+        texts(&PhpArray::list(args(&service).values().take(2).cloned()))
+    })
 }
 
 /// `$container->get('foo')->args[3]->args`.
 fn foo_kernel(container: &Container) -> Result<Json> {
-    get(container, "foo").map(|foo| texts(&args(&arg(&foo, 3))))
+    get(container, "foo").map(|service| texts(&args(&arg(&service, 3))))
 }
 
 fn foo_changed(container: &Container) -> Result<Json> {
-    get(container, "foo").map(|foo| {
+    get(container, "foo").map(|service| {
         json!(
-            downcast::<ServiceObject>(&foo)
+            downcast::<ServiceObject>(&service)
                 .unwrap()
                 .property("changed")
                 .is_some_and(|changed| changed.is_truthy())
@@ -356,15 +357,12 @@ fn foo_changed(container: &Container) -> Result<Json> {
     })
 }
 
-fn initialized(container: &Container, id: &str) -> Result<Json> {
-    Ok(json!(ContainerInterface::initialized(
-        container.as_ref(),
-        id
-    )))
+fn initialized(container: &Container, id: &str) -> Json {
+    json!(ContainerInterface::initialized(container.as_ref(), id))
 }
 
-fn has(container: &Container, id: &str) -> Result<Json> {
-    Ok(json!(ContainerInterface::has(container.as_ref(), id)))
+fn has(container: &Container, id: &str) -> Json {
+    json!(ContainerInterface::has(container.as_ref(), id))
 }
 
 fn set(container: &Container, id: &str, service: Value) -> Result<Json> {
@@ -423,9 +421,9 @@ fn loaded_containers_run_as_phps() {
     dsn("one");
     let one = load(&dumped, &globals);
     step("one is compiled", Ok(json!(one.is_compiled())));
-    step("one has request", has(&one, "request"));
+    step("one has request", Ok(has(&one, "request")));
     step("one gets request", args_of(&one, "request"));
-    step("one initialized foo", initialized(&one, "foo"));
+    step("one initialized foo", Ok(initialized(&one, "foo")));
     step(
         "one removed private",
         Ok(json!(
@@ -438,7 +436,7 @@ fn loaded_containers_run_as_phps() {
     step("one gets request when set", args_of(&one, "request"));
     step("one foo envs", foo_envs(&one));
     step("one foo kernel", foo_kernel(&one));
-    step("one initialized foo_alias", initialized(&one, "foo_alias"));
+    step("one initialized foo_alias", Ok(initialized(&one, "foo_alias")));
     let private = arg(&get(&one, "foo").unwrap(), 2);
     let shared = arg(&get(&one, "shares_private").unwrap(), 0);
     step("one shares private", Ok(json!(private.identical(&shared))));
@@ -460,8 +458,8 @@ fn loaded_containers_run_as_phps() {
 
     dsn("two");
     let two = load(&dumped, &globals);
-    step("two initialized foo", initialized(&two, "foo"));
-    step("two has unknown", has(&two, "unknown"));
+    step("two initialized foo", Ok(initialized(&two, "foo")));
+    step("two has unknown", Ok(has(&two, "unknown")));
     step("two gets kernel", args_of(&two, "kernel"));
     step(
         "two gets kernel or null",
@@ -486,18 +484,15 @@ fn loaded_containers_run_as_phps() {
     step("one foo envs after two", foo_envs(&one));
 
     one.reset();
-    step("one initialized foo after reset", initialized(&one, "foo"));
-    step("one has unknown after reset", has(&one, "unknown"));
+    step("one initialized foo after reset", Ok(initialized(&one, "foo")));
+    step("one has unknown after reset", Ok(has(&one, "unknown")));
     step("one gets kernel after reset", args_of(&one, "kernel"));
     set(&one, "kernel", foo_of("kernel one again")).unwrap();
     dsn("three");
     step("one foo envs after reset", foo_envs(&one));
     step("one foo kernel after reset", foo_kernel(&one));
     step("one foo changed after reset", foo_changed(&one));
-    step(
-        "two initialized foo after one reset",
-        initialized(&two, "foo"),
-    );
+    step("two initialized foo after one reset", Ok(initialized(&two, "foo")));
 
     let recorded = data();
     for (recorded, actual) in recorded["loaded"].as_array().unwrap().iter().zip(&steps) {
