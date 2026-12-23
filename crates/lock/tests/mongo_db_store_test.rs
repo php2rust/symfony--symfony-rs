@@ -184,10 +184,7 @@ fn testConstructionMethods() {
             Mongo::Uri(server_uri("test?collection=lock")),
             options(None, None),
         ),
-        (
-            Mongo::Uri(server_uri("test")),
-            options(None, Some("lock")),
-        ),
+        (Mongo::Uri(server_uri("test")), options(None, Some("lock"))),
         (
             Mongo::Uri(server_uri("")),
             options(Some("test"), Some("lock")),
