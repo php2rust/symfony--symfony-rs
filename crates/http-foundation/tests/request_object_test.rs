@@ -9,10 +9,15 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
+use std::sync::Arc;
+
 use php_value::{Handle, PhpString, Value};
-use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_object::{self, RequestObject};
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use symfony_http_foundation::session_object::SessionObject;
 
 fn create(uri: &str) -> RequestHandle {
     Handle::new(Request::create(uri).unwrap())
@@ -92,5 +97,75 @@ fn attributes_bag_is_a_parameter_bag() {
     assert_eq!(
         call(&attributes, "get", &[string("_route")]),
         string("home")
+    );
+}
+
+/// Every method that the object names can be called: Twig takes a method
+/// that is missing for an empty value and does not report it.
+#[test]
+fn every_method_has_an_implementation() {
+    let object = RequestObject::value(create("https://example.com/path"));
+    let Value::Object(request) = &object else {
+        panic!("not an object");
+    };
+    for method in request.methods() {
+        assert!(request.call_method(&method, &[]).is_some(), "{method}");
+    }
+    assert!(request.call_method("missing", &[]).is_none());
+}
+
+/// `{% if app.request.hasPreviousSession %}`.
+#[test]
+fn a_previous_session_needs_the_session_s_cookie() {
+    let with_cookie = |name: &str| {
+        let cookies = [(name, string("id"))].into_iter().collect();
+        let mut request = Request::create_with(
+            "/",
+            Create {
+                cookies,
+                ..Create::default()
+            },
+        )
+        .unwrap();
+        let storage = MockArraySessionStorage::new("PHPSESSID", None);
+        let session = Session::new(Arc::new(storage), None, None, None).unwrap();
+        request.set_session(Arc::new(session));
+        RequestObject::value(Handle::new(request))
+    };
+    let object = with_cookie("PHPSESSID");
+    let has_previous = |object: &Value| call(object, "hasPreviousSession", &[]);
+    assert_eq!(has_previous(&object), Value::Bool(true));
+    assert_eq!(has_previous(&with_cookie("other")), Value::Bool(false));
+    assert_eq!(call(&object, "hasSession", &[]), Value::Bool(true));
+    assert!(SessionObject::session(&call(&object, "getSession", &[])).is_some());
+
+    let without = RequestObject::value(create("/"));
+    assert_eq!(has_previous(&without), Value::Bool(false));
+    assert_eq!(call(&without, "hasSession", &[]), Value::Bool(false));
+}
+
+#[test]
+fn methods_take_their_arguments_and_defaults() {
+    let object = RequestObject::value(create("https://example.com:8443/path"));
+    let html = string("text/html");
+    assert_eq!(
+        call(&object, "isMethod", &[string("get")]),
+        Value::Bool(true)
+    );
+    assert_eq!(call(&object, "isSecure", &[]), Value::Bool(true));
+    assert_eq!(
+        call(&object, "getHttpHost", &[]),
+        string("example.com:8443")
+    );
+    assert_eq!(call(&object, "getMimeType", &[string("html")]), html);
+    assert_eq!(call(&object, "getFormat", &[html]), string("html"));
+    assert_eq!(call(&object, "getRequestFormat", &[]), string("html"));
+    assert_eq!(
+        call(&object, "getRequestFormat", &[Value::Null]),
+        Value::Null
+    );
+    assert_eq!(
+        call(&object, "getUriForPath", &[string("/other")]),
+        string("https://example.com:8443/other")
     );
 }
