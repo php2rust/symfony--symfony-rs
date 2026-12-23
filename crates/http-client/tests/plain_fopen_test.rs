@@ -177,6 +177,7 @@ fn run_collecting(path: &str, connections: usize, errors: &Errors) -> Json {
                 json!(php_value::base64::encode(d.as_bytes()))
             }));
         }
+        drop_last_empty_read(&mut reads);
         case["reads"] = Json::Array(reads);
         case["ftell_after"] = json!(stream::ftell(&h).unwrap());
         let meta = stream::stream_get_meta_data(&h).unwrap();
@@ -207,8 +208,19 @@ fn recorded(path: &str) -> Json {
                 meta.remove("unread_bytes");
             }
         }
+        if let Some(Json::Array(reads)) = case.get_mut("reads") {
+            drop_last_empty_read(reads);
+        }
     }
     case
+}
+
+/// Leaves out an empty read at the end: whether `feof()` sees the server's
+/// close before that read depends on timing, in PHP too.
+fn drop_last_empty_read(reads: &mut Vec<Json>) {
+    if reads.last() == Some(&json!("")) {
+        reads.pop();
+    }
 }
 
 #[rstest]
