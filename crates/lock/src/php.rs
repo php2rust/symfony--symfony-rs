@@ -186,8 +186,16 @@ fn credentials() -> Option<(u32, Vec<u32>)> {
 }
 
 /// The text of a failed call's error, as PHP's warnings give it
-/// (`strerror()`, without Rust's `(os error N)`).
+/// (`strerror()`, without Rust's `(os error N)`; on Windows Rust has the
+/// system's text instead of the C library's).
 pub fn strerror(error: &std::io::Error) -> String {
+    if cfg!(windows) {
+        match error.kind() {
+            std::io::ErrorKind::NotFound => return "No such file or directory".to_owned(),
+            std::io::ErrorKind::PermissionDenied => return "Permission denied".to_owned(),
+            _ => {}
+        }
+    }
     let text = error.to_string();
     match text.find(" (os error ") {
         Some(end) => text[..end].to_owned(),
