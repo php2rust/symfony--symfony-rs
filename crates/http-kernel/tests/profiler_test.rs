@@ -6,7 +6,7 @@ use std::any::Any;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php_value::{Handle, PhpArray, PhpObject, PhpString, Value};
 use rstest::rstest;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
