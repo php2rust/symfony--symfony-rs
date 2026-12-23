@@ -86,6 +86,67 @@ fn query_bag_get_with_default() {
     assert_eq!(call(&query, "count", &[]), Value::Int(1));
 }
 
+/// `request.query.getBoolean('group')`, as the profiler's panels call it.
+#[test]
+fn bags_get_boolean() {
+    let request = create("/?group=0&sort=true&page=x&list[]=1");
+    request.with_mut(|r| r.attributes_mut().set("_stateless", Value::Bool(true)));
+    let object = RequestObject::value(request);
+    let query = property(&object, "query");
+    let get = |arguments: &[Value]| call(&query, "getBoolean", arguments);
+    assert_eq!(get(&[string("group")]), Value::Bool(false));
+    assert_eq!(
+        get(&[string("group"), Value::Bool(true)]),
+        Value::Bool(false)
+    );
+    assert_eq!(get(&[string("sort")]), Value::Bool(true));
+    assert_eq!(get(&[string("missing")]), Value::Bool(false));
+    assert_eq!(
+        get(&[string("missing"), Value::Bool(true)]),
+        Value::Bool(true)
+    );
+
+    let thrown = |key: &str| {
+        let bag = query.as_object().expect("an object");
+        bag.call_method("getBoolean", &[string(key)])
+            .expect("a method")
+            .expect_err("a BadRequestException")
+    };
+    for (key, message) in [
+        (
+            "page",
+            "Input value \"page\" cannot be converted to \"bool\".",
+        ),
+        (
+            "list",
+            "Input value \"list\" contains an array, but \"FILTER_REQUIRE_ARRAY\" or \"FILTER_FORCE_ARRAY\" flags were not set.",
+        ),
+    ] {
+        let error = thrown(key);
+        assert_eq!(
+            error.class,
+            "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException"
+        );
+        assert_eq!(error.message.to_string_lossy(), message);
+    }
+
+    let attributes = property(&object, "attributes");
+    assert_eq!(
+        call(&attributes, "getBoolean", &[string("_stateless")]),
+        Value::Bool(true)
+    );
+
+    // `HeaderBag` has no `getBoolean()`.
+    let headers = property(&object, "headers");
+    let headers = headers.as_object().expect("an object");
+    assert!(!headers.methods().contains(&"getBoolean".to_owned()));
+    assert!(
+        headers
+            .call_method("getBoolean", &[string("host")])
+            .is_none()
+    );
+}
+
 #[test]
 fn attributes_bag_is_a_parameter_bag() {
     let request = create("/");
