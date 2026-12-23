@@ -336,9 +336,8 @@ fn args_of(container: &Container, id: &str) -> Result<Json> {
 
 /// `\array_slice($container->get('foo')->args, 0, 2)`.
 fn foo_envs(container: &Container) -> Result<Json> {
-    get(container, "foo").map(|service| {
-        texts(&PhpArray::list(args(&service).values().take(2).cloned()))
-    })
+    get(container, "foo")
+        .map(|service| texts(&PhpArray::list(args(&service).values().take(2).cloned())))
 }
 
 /// `$container->get('foo')->args[3]->args`.
@@ -436,7 +435,10 @@ fn loaded_containers_run_as_phps() {
     step("one gets request when set", args_of(&one, "request"));
     step("one foo envs", foo_envs(&one));
     step("one foo kernel", foo_kernel(&one));
-    step("one initialized foo_alias", Ok(initialized(&one, "foo_alias")));
+    step(
+        "one initialized foo_alias",
+        Ok(initialized(&one, "foo_alias")),
+    );
     let private = arg(&get(&one, "foo").unwrap(), 2);
     let shared = arg(&get(&one, "shares_private").unwrap(), 0);
     step("one shares private", Ok(json!(private.identical(&shared))));
@@ -484,7 +486,10 @@ fn loaded_containers_run_as_phps() {
     step("one foo envs after two", foo_envs(&one));
 
     one.reset();
-    step("one initialized foo after reset", Ok(initialized(&one, "foo")));
+    step(
+        "one initialized foo after reset",
+        Ok(initialized(&one, "foo")),
+    );
     step("one has unknown after reset", Ok(has(&one, "unknown")));
     step("one gets kernel after reset", args_of(&one, "kernel"));
     set(&one, "kernel", foo_of("kernel one again")).unwrap();
@@ -492,7 +497,10 @@ fn loaded_containers_run_as_phps() {
     step("one foo envs after reset", foo_envs(&one));
     step("one foo kernel after reset", foo_kernel(&one));
     step("one foo changed after reset", foo_changed(&one));
-    step("two initialized foo after one reset", Ok(initialized(&two, "foo")));
+    step(
+        "two initialized foo after one reset",
+        Ok(initialized(&two, "foo")),
+    );
 
     let recorded = data();
     for (recorded, actual) in recorded["loaded"].as_array().unwrap().iter().zip(&steps) {
