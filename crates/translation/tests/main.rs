@@ -56,6 +56,7 @@ mod translation_writer_test;
 mod translator_bag_test;
 mod translator_cache_test;
 mod translator_test;
+mod translator_threads;
 mod xliff_file_loader_test;
 mod xliff_lint_command_test;
 mod xliff_utils_test;

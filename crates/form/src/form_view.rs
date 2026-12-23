@@ -143,10 +143,7 @@ impl FormView {
     /// alive, so the two do not form a cycle.
     pub fn set_view_var(&self, name: &str, child: &FormViewRef) {
         self.adopt(child);
-        self.set_var(
-            name,
-            Value::new_object(FormViewObject(Holder::Strong(Arc::clone(child)))),
-        );
+        self.set_var(name, view_object(child));
     }
 
     /// `$view->children[$name] = $child`.
@@ -234,9 +231,9 @@ impl FormView {
     }
 }
 
-/// The view as a PHP object. As `$view->vars['form']` it holds the view
-/// weakly, as a view's own variables hold it; a view that another view's
-/// variable keeps alive (`CollectionType`'s `prototype`) is held strongly.
+/// The view as a PHP object, which keeps the view alive ([`view_object`]).
+/// Only a view's own `$view->vars['form']` holds it weakly
+/// ([`own_view_object`]), so the view does not keep itself alive.
 #[derive(Debug, Clone)]
 pub struct FormViewObject(Holder);
 
@@ -426,8 +423,16 @@ fn children_array(view: &FormView) -> PhpArray {
     children
 }
 
-/// `$view` as a PHP value ([`FormViewObject`]).
+/// `$view` as a PHP value ([`FormViewObject`]), such as a template's
+/// variable. The value keeps the view alive.
 pub fn view_object(view: &FormViewRef) -> Value {
+    Value::new_object(FormViewObject(Holder::Strong(Arc::clone(view))))
+}
+
+/// `$view` as the value of a variable of the view itself
+/// (`$view->vars['form'] = $view`): it does not keep the view alive, or the
+/// view would never be freed.
+pub fn own_view_object(view: &FormViewRef) -> Value {
     Value::new_object(FormViewObject(Holder::Weak(Arc::downgrade(view))))
 }
 

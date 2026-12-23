@@ -211,6 +211,30 @@ fn apply(step: &Step, text: String) -> String {
     }
 }
 
+/// [`apply`] to a script run, with the text before it as the context its
+/// rules may look at (`Han-Latin` puts a space between a Latin letter and
+/// a Han character).
+///
+/// ICU gives the transform the whole text and the range to change. ICU4X
+/// changes all it is given, so the run is transformed with the letters
+/// before it, and they are taken off again; without them when the
+/// transform would change them.
+///
+/// The text after the run is not given. In ICU, a rule that only inserts
+/// text does not apply at the end of the range (`Han-Latin` puts no space
+/// between a Han character and the script after it), and ICU4X has no way
+/// to end the range there.
+fn apply_after(step: &Step, before: &str, run: String) -> String {
+    let context = any_script::context_before(before);
+    if !context.is_empty() && apply(step, context.to_owned()) == context {
+        let output = apply(step, format!("{context}{run}"));
+        if let Some(output) = output.strip_prefix(context) {
+            return output.to_owned();
+        }
+    }
+    apply(step, run)
+}
+
 /// `Any-<target>`: each script run through its transform.
 fn any_script_transliterate(mut text: String, target: Script) -> String {
     let mut limit = 0;
@@ -221,7 +245,7 @@ fn any_script_transliterate(mut text: String, target: Script) -> String {
         };
         let mut run = text[start..end].to_owned();
         for step in &steps {
-            run = apply(step, run);
+            run = apply_after(step, &text[..start], run);
         }
         text.replace_range(start..end, &run);
         limit = start + run.len();

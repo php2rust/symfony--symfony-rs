@@ -13,7 +13,7 @@ use super::{array_option, option, resolver_error};
 use crate::exception::{Class, Error};
 use crate::form_builder_interface::FormBuilderInterface;
 use crate::form_interface::FormRef;
-use crate::form_view::{FormViewRef, view_object};
+use crate::form_view::{FormViewRef, own_view_object};
 use crate::php;
 
 /// `TranslatableInterface::class`.
@@ -150,7 +150,7 @@ pub fn build_view(view: &FormViewRef, form: &FormRef, options: &PhpArray) -> Res
 
     let mut vars = PhpArray::new();
     let mut set = |name: &str, value: Value| vars.insert(Key::from(name), value);
-    set("form", view_object(view));
+    set("form", own_view_object(view));
     set("id", Value::from(id));
     set("name", Value::from(name));
     set("full_name", Value::from(full_name));

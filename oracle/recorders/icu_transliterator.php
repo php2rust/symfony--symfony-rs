@@ -68,6 +68,9 @@ $inputs = [
     "l'été d'or, O'NEIL ijsland",
     'ﾀﾜｰ ｶﾞｷﾞ ｶﾟ ｶ･ｶ｡ ｶ｢ｶ｣ ｶ￥ ﾝｰ　ｶ ﾞ',
     'Ж１ 東！ 東１ Ж　Ж Жａ ᄀﾡ 한ﾡ ﾡ한 αＡ',
+    // Script runs with a neighbour (Han-Latin looks at the letter before)
+    'コードを見る',
+    '한국東京 東京한국 Ж東 東Ж abc東京 東京abc é東 東京 タワー見る東',
 ];
 
 $created = [];

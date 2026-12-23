@@ -13,11 +13,12 @@ kept per thread.
 | `create()`: CLDR transforms by ICU id or alias (`Bulgarian-Latin/BGN`, `de-ASCII`, `tr-Lower`), ICU's fallbacks (exact id; the source's locale parents where ICU 72 has a transliterator bundle on the way, then the source's script; the variant dropped), compound ids (`;`), `None` for an id ICU 72 does not create (`Any-Latin/BGN`, `en-Lower`, `Russian-Latin`) | ICU's `TransliteratorRegistry::find()`, as the oracle answers | `tests/oracle.rs`: 137 ids, all as ext-intl on ICU 72.1 |
 | The built-ins `Any-NFD`, `Any-NFC`, `Any-NFKD`, `Any-NFKC`, `Any-Lower`, `Any-Upper`, `Any-Title`, `Any-Null`, `Any-Remove`, and `Any-BreakInternal` (dictionary word breaks, for Thai-Latin) | ICU's built-in transliterators | the oracle cases below (`el-Title`, `nl-Title`, `Thai-Latin`) |
 | `Any-<script>` (`Any-Latin`): each script run (Common and Inherited characters joined to their neighbours) through `<script>-<target>`, or through Latin | ICU's `AnyTransliterator` | the oracle cases below |
-| `transliterate()` | CLDR 49's rules | `tests/oracle.rs`: 2,607 cases recorded from ext-intl on ICU 72.1, 6 known differences (`tests/data/known_differences.tsv`, PLAN.md decision 28) |
+| `transliterate()` | CLDR 49's rules | `tests/oracle.rs`: 2,765 cases recorded from ext-intl on ICU 72.1, 6 known differences (`tests/data/known_differences.tsv`, PLAN.md decision 28) |
 
 Not supported: filters in an id (`[...]`), reverse (`Transliterator::REVERSE`)
-and `createFromRules()`. A run of `Any-<script>` is transformed without
-the text around it as context.
+and `createFromRules()`. A run of `Any-<script>` gets the letters before it
+as context (at most 16); it does not get the text after it, which ICU's
+rules can also look at.
 
 ## Data
 
