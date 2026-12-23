@@ -452,7 +452,7 @@ fn display_json(io: &mut SymfonyStyle<'_>, files_info: &[FileInfo]) -> Result<i6
 
 /// `SplFileInfo::getExtension()`.
 fn extension(path: &str) -> &str {
-    let name = path.rsplit('/').next().unwrap_or(path);
+    let name = php_value::path::basename_str(path);
     match name.rfind('.') {
         Some(i) => &name[i + 1..],
         None => "",

@@ -120,7 +120,7 @@ impl FileFormField {
 /// the size.
 fn copy_to_tmp(value: &str) -> Option<(String, String, i64)> {
     let size = std::fs::metadata(value).ok()?.len();
-    let name = value.rsplit('/').next().unwrap_or(value).to_owned();
+    let name = php_value::path::basename_str(value).to_owned();
     let extension = name.rfind('.').map(|p| name[p + 1..].to_owned());
     // copy to a tmp location
     let tmp = php::tempnam(&php::sys_get_temp_dir(), name.as_bytes()).value?;

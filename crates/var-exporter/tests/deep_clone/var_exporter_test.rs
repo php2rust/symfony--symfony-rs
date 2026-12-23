@@ -780,7 +780,8 @@ fn testExport(#[case] name: &str) -> TestResult {
 
     let code = String::from_utf8(code)?;
     let dump = format!("<?php\n\nreturn {code};\n").replace(
-        &format!("'{TEST_FILE}'"),
+        // the exported string escapes the separators of a Windows path
+        &format!("'{}'", TEST_FILE.replace('\\', "\\\\")),
         "\\dirname(__DIR__).\\DIRECTORY_SEPARATOR.'VarExporterTest.php'",
     );
     let expected = std::fs::read_to_string(format!("{FIXTURES_DIR}/{name}.php"))?;

@@ -53,8 +53,26 @@ fn shown(path: &[u8]) -> String {
 }
 
 /// The reason PHP's warnings give for a failed system call: the C
-/// library's `strerror()` text.
+/// library's `strerror()` text. On Windows Rust has the system's text for
+/// the error instead, so the C library's is given for the kinds it has.
 pub fn reason(e: &std::io::Error) -> String {
+    use std::io::ErrorKind;
+    if cfg!(windows) {
+        match e.kind() {
+            ErrorKind::NotFound => return "No such file or directory".into(),
+            ErrorKind::PermissionDenied => return "Permission denied".into(),
+            ErrorKind::AlreadyExists => return "File exists".into(),
+            ErrorKind::NotADirectory => return "Not a directory".into(),
+            ErrorKind::IsADirectory => return "Is a directory".into(),
+            ErrorKind::DirectoryNotEmpty => return "Directory not empty".into(),
+            _ => {}
+        }
+    }
+    system_text(e)
+}
+
+/// The system's text for the error, without Rust's `(os error N)`.
+fn system_text(e: &std::io::Error) -> String {
     let text = e.to_string();
     match text.find(" (os error") {
         Some(at) => text[..at].to_string(),
@@ -191,7 +209,7 @@ pub fn tempnam(dir: &[u8], prefix: &[u8]) -> Boxed<Option<Vec<u8>>> {
     let prefix: Vec<u8> = {
         let base = prefix
             .iter()
-            .rposition(|&c| c == b'/')
+            .rposition(|&c| php_value::path::is_separator(c))
             .map_or(prefix, |at| &prefix[at + 1..]);
         base[..base.len().min(63)].to_vec()
     };
@@ -341,8 +359,13 @@ fn set_mode(path: &std::path::Path, mode: u32) -> std::io::Result<()> {
 }
 
 /// `rename($from, $to)` on local files; across file systems the file is
-/// copied (with its mode) and the original removed.
+/// copied (with its mode) and the original removed. The warning on Windows
+/// has the system's own text and code, as PHP's has there.
 pub fn rename(from: &[u8], to: &[u8]) -> Boxed<bool> {
+    let reason = |e: &std::io::Error| match e.raw_os_error() {
+        Some(code) if cfg!(windows) => format!("{} (code: {code})", system_text(e)),
+        _ => reason(e),
+    };
     let failed = |reason: String| Boxed {
         value: false,
         warning: Some(format!("rename({},{}): {reason}", shown(from), shown(to))),

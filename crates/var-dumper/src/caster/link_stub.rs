@@ -10,10 +10,9 @@
 //! Upstream: symfony/var-dumper Caster/LinkStub.php
 
 use std::collections::HashMap;
-use std::path::MAIN_SEPARATOR;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::path::{dirname, from_path, to_path};
+use php_value::path::{dirname, is_separator, realpath, to_path};
 use php_value::{PhpString, Value};
 
 use crate::cloner::stub::{Kind, Stub, StubObject};
@@ -53,16 +52,13 @@ fn build(stub: &mut Stub, label: &[u8], line: i64, href: Option<&[u8]>) {
     if line != 0 {
         stub.attr.insert("line", Value::Int(line));
     }
-    let file = path
-        .canonicalize()
-        .map_or_else(|_| href.clone(), |p| from_path(&p));
+    let file = realpath(&href).unwrap_or_else(|| href.clone());
     stub.attr
         .insert("file", Value::String(PhpString::from(file.as_slice())));
-    if label != file {
+    if !same_path(&label, &file) {
         return;
     }
 
-    let sep = u8::try_from(MAIN_SEPARATOR).unwrap_or(b'/');
     if let Some(root) = composer_root(&href) {
         let ellipsis = href.len() - root.len() + 1;
         stub.attr
@@ -70,7 +66,7 @@ fn build(stub: &mut Stub, label: &[u8], line: i64, href: Option<&[u8]>) {
         stub.attr.insert("ellipsis-type", Value::from("path"));
         stub.attr.insert("ellipsis-tail", Value::Int(1));
     } else {
-        let parts: Vec<&[u8]> = href.split(|b| *b == sep).collect();
+        let parts: Vec<&[u8]> = href.split(|b| is_separator(*b)).collect();
         if parts.len() > 3 {
             let tail: usize = parts[parts.len() - 2..].iter().map(|p| p.len()).sum();
             stub.attr
@@ -79,6 +75,16 @@ fn build(stub: &mut Stub, label: &[u8], line: i64, href: Option<&[u8]>) {
             stub.attr.insert("ellipsis-tail", Value::Int(1));
         }
     }
+}
+
+/// `$label === $file`: on Windows `realpath()` gives `/` here, so both
+/// separators are equal there.
+fn same_path(label: &[u8], file: &[u8]) -> bool {
+    label.len() == file.len()
+        && label
+            .iter()
+            .zip(file)
+            .all(|(a, b)| a == b || (is_separator(*a) && is_separator(*b)))
 }
 
 /// `getComposerRoot()`: the closest directory above `file` holding a
@@ -97,13 +103,13 @@ fn composer_root(file: &[u8]) -> Option<Vec<u8>> {
         let composer = [parent.as_slice(), b"/composer.json"].concat();
         if to_path(&composer).is_some_and(|p| p.is_file()) {
             let mut root = parent;
-            root.push(u8::try_from(MAIN_SEPARATOR).unwrap_or(b'/'));
+            root.push(b'/');
             break Some(root);
         }
         if !to_path(&parent).is_some_and(|p| p.exists()) {
             // open_basedir restriction in effect
             let mut root = parent;
-            root.push(u8::try_from(MAIN_SEPARATOR).unwrap_or(b'/'));
+            root.push(b'/');
             break Some(root);
         }
         let up = dirname(&parent);

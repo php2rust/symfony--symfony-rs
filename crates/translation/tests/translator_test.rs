@@ -471,11 +471,7 @@ fn testFallbackCatalogueResources() {
     // force catalogue loading
     assert_eq!(trans(&t, "foo"), "bar");
 
-    let real = |name: &str| {
-        let path = std::fs::canonicalize(String::from_utf8_lossy(&fixture(name)).as_ref())
-            .expect("fixture");
-        php_value::path::from_path(&path)
-    };
+    let real = |name: &str| php_value::path::realpath(&fixture(name)).expect("fixture");
     let resources = resource_texts(&t.get_catalogue(Some("en")).expect("catalogue"));
     assert_eq!(resources.len(), 1);
     assert!(resources.contains(&real("resources.yml")));

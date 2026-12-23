@@ -64,10 +64,8 @@ fn file_of(recorded: &str) -> String {
     } else {
         tests_dir().join(recorded)
     };
-    std::fs::canonicalize(&path)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .into_owned()
+    let path = php_value::path::from_path(&path);
+    String::from_utf8_lossy(&php_value::path::realpath(&path).unwrap_or(path)).into_owned()
 }
 
 fn text(json: &Json, key: &str) -> String {

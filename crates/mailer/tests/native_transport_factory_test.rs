@@ -2,12 +2,15 @@
 //!
 //! Upstream replaces `ini_get()` in the factory's namespace; here the
 //! factory is given the fake configuration as its `ini_get()`.
-//! `testCreateSendmailWithNoHostOrNoPort` (Windows only) is n/a.
 
 use std::any::Any;
 use std::sync::Arc;
 
 use rstest::rstest;
+#[cfg(windows)]
+use symfony_mailer::transport::smtp::SmtpTransport;
+#[cfg(windows)]
+use symfony_mailer::transport::smtp::stream::{SocketStream, Stream};
 use symfony_mailer::transport::{
     AbstractTransportFactory, Dsn, NativeTransportFactory, SendmailTransport,
     TransportFactoryInterface,
@@ -46,11 +49,67 @@ fn testCreateWithNotSupportedScheme() {
 
 #[test]
 fn testCreateSendmailWithNoSendmailPath() {
+    if cfg!(windows) {
+        // markTestSkipped: This test cannot run on Windows.
+        return;
+    }
     let sut = factory(&[]);
     let Err(error) = sut.create(&Dsn::from_string("native://default").unwrap()) else {
         panic!("an exception");
     };
     assert!(error.message().contains("sendmail_path is not configured"));
+}
+
+#[rstest]
+#[case::no_host_no_port("", "")]
+#[case::no_port("localhost", "")]
+#[case::no_host("", "25")]
+fn testCreateSendmailWithNoHostOrNoPort(#[case] smtp: &str, #[case] smtp_port: &str) {
+    if !cfg!(windows) {
+        // markTestSkipped: This test only run on Windows.
+        return;
+    }
+    let sut = factory(&[
+        ("sendmail_path", ""),
+        ("smtp", smtp),
+        ("smtp_port", smtp_port),
+    ]);
+    let Err(error) = sut.create(&Dsn::from_string("native://default").unwrap()) else {
+        panic!("an exception");
+    };
+    assert!(
+        error
+            .message()
+            .contains("smtp or smtp_port is not configured")
+    );
+}
+
+/// The rows `provideCreate()` adds on Windows.
+#[cfg(windows)]
+#[rstest]
+#[case::smtp("25", false)]
+#[case::smtps("465", true)]
+fn testCreate_on_windows(#[case] smtp_port: &str, #[case] tls: bool) {
+    let mut stream = SocketStream::new()
+        .with_host("myhost.tld")
+        .with_port(smtp_port.parse().unwrap());
+    if !tls {
+        stream.disable_tls();
+    }
+    let expected = SmtpTransport::new(Some(Box::new(stream)), None, None);
+    let sut = factory(&[
+        ("sendmail_path", ""),
+        ("SMTP", "myhost.tld"),
+        ("smtp_port", smtp_port),
+    ]);
+    let transport = sut
+        .create(&Dsn::from_string("native://default").unwrap())
+        .unwrap();
+    let transport: &dyn Any = &*transport;
+    let transport = transport
+        .downcast_ref::<SmtpTransport>()
+        .expect("an SmtpTransport");
+    assert_eq!(format!("{expected:?}"), format!("{transport:?}"));
 }
 
 #[rstest]

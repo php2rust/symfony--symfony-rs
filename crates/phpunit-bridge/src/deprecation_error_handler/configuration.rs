@@ -128,8 +128,16 @@ fn key_string(key: &Key) -> String {
     String::from_utf8_lossy(&key.bytes()).into_owned()
 }
 
-/// What `strerror()` says about `error` (Rust adds the error number).
+/// What `strerror()` says about `error` (Rust adds the error number, and
+/// on Windows has the system's text instead of the C library's).
 fn strerror(error: &io::Error) -> String {
+    if cfg!(windows) {
+        match error.kind() {
+            io::ErrorKind::NotFound => return "No such file or directory".to_owned(),
+            io::ErrorKind::PermissionDenied => return "Permission denied".to_owned(),
+            _ => {}
+        }
+    }
     let text = error.to_string();
     match text.rfind(" (os error ") {
         Some(at) => text[..at].to_owned(),

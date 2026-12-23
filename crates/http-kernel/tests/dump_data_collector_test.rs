@@ -89,7 +89,7 @@ fn without_scripts_and_styles(html: &str) -> String {
 
 /// `basename(__FILE__)`.
 fn this_file_name() -> &'static str {
-    file!().rsplit('/').next().unwrap()
+    file!().rsplit(['/', '\\']).next().unwrap()
 }
 
 #[test]

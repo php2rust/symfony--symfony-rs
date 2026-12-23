@@ -550,7 +550,7 @@ fn value_string(value: &Value) -> String {
 
 /// `SplFileInfo::getExtension()`.
 fn extension(path: &str) -> &str {
-    let name = path.rsplit('/').next().unwrap_or(path);
+    let name = php_value::path::basename_str(path);
     match name.rfind('.') {
         Some(i) => &name[i + 1..],
         None => "",

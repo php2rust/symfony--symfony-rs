@@ -19,6 +19,7 @@
 use std::ops::Deref;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use php_value::path::basename;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_config::resource::ResourceInterface;
 use symfony_config::resource::directory_resource::DirectoryResource;
@@ -66,18 +67,6 @@ fn thrown(error: &Error) -> Thrown {
 
 fn config_thrown(error: &symfony_config::Error) -> Thrown {
     Thrown::new(error.class().name(), error.get_message(), error.get_code())
-}
-
-/// `basename($path)`.
-fn basename(path: &[u8]) -> &[u8] {
-    let trimmed = match path.iter().rposition(|b| *b != b'/') {
-        Some(end) => &path[..=end],
-        None => return &path[..path.len().min(1)],
-    };
-    match trimmed.iter().rposition(|b| *b == b'/') {
-        Some(slash) => &trimmed[slash + 1..],
-        None => trimmed,
-    }
 }
 
 impl Overrides {

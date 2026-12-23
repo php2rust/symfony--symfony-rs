@@ -389,11 +389,7 @@ const CLI_DUMPER_TEST: &str = "Symfony\\Component\\VarDumper\\Tests\\Dumper\\Cli
 fn testDumpWithCommaFlagsAndExceptionCodeExcerpt() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/var-dumper/Tests/Dumper/CliDumperTest.php");
-    let Some(file) = path
-        .canonicalize()
-        .ok()
-        .and_then(|p| p.to_str().map(str::to_owned))
-    else {
+    let Some(file) = php_value::path::realpath(&php_value::path::from_path(&path)) else {
         eprintln!(
             "upstream/ is not fetched: testDumpWithCommaFlagsAndExceptionCodeExcerpt skipped"
         );
@@ -423,7 +419,7 @@ fn testDumpWithCommaFlagsAndExceptionCodeExcerpt() {
     let ex = Value::new_object(
         ExceptionObject::exception("foo")
             .of_class("RuntimeException")
-            .created_at(file.as_bytes(), 155, vec![caller]),
+            .created_at(&file, 155, vec![caller]),
     );
 
     let dump = dumper

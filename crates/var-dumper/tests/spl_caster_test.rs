@@ -32,11 +32,11 @@ fn assert_dump_matches_format(expected: &str, data: &Value) {
 fn this_file() -> Option<String> {
     let file = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/var-dumper/Tests/Caster/SplCasterTest.php");
-    let Ok(file) = file.canonicalize() else {
+    let Some(file) = php_value::path::realpath(&php_value::path::from_path(&file)) else {
         eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
         return None;
     };
-    Some(file.to_string_lossy().replace('\\', "/"))
+    String::from_utf8(file).ok()
 }
 
 const FILE_INFO_DUMP: &str = r#"SplFileInfo {

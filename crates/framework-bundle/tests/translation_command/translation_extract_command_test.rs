@@ -351,12 +351,8 @@ fn testFilterDuplicateTransPaths(dir: TranslationDir) {
 
     let filtered_trans_paths = filter_duplicate_trans_paths(&trans_paths);
 
-    let realpath = |p: String| {
-        std::fs::canonicalize(p)
-            .unwrap()
-            .to_string_lossy()
-            .into_owned()
-    };
+    let realpath =
+        |p: String| String::from_utf8(php_value::path::realpath(p.as_bytes()).unwrap()).unwrap();
     let expected_paths = vec![
         realpath(format!("{path}/a/different/test/folder")),
         realpath(format!("{path}/a/test/folder")),

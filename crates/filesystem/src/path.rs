@@ -5,10 +5,9 @@
 //! `join()` and `makeRelative()` (symfony/asset-mapper), and the
 //! extension, directory and base-path helpers.
 //!
-//! Paths are bytes. `DIRECTORY_SEPARATOR` is `/` on every system, as in
-//! the rest of this workspace (Linux behaviour is canonical), so the
-//! Windows branches upstream takes when it is `\` are not ported:
-//! `normalize()` keeps backslashes and `C:` is not a root.
+//! Paths are bytes. On Windows the branches upstream takes when
+//! `DIRECTORY_SEPARATOR` is `\` are taken: `normalize()` replaces
+//! backslashes, and `\` and `C:` are roots.
 //!
 //! The environment (`getenv('HOME')`, `HOMEDRIVE`, `HOMEPATH`) is read
 //! through an [`Env`]: the process's by default, or given, because Rust
@@ -19,6 +18,8 @@
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/filesystem Path.php
+
+use php_value::path::is_separator;
 
 use crate::{Class, Error, php};
 
@@ -78,9 +79,12 @@ impl Path {
         Ok(out)
     }
 
-    /// `normalize($path)`: unchanged, `DIRECTORY_SEPARATOR` being `/`.
+    /// `normalize($path)`: `\` replaced by `/` on Windows, unchanged on
+    /// other systems.
     pub fn normalize(path: &[u8]) -> Vec<u8> {
-        path.to_vec()
+        path.iter()
+            .map(|&c| if is_separator(c) { b'/' } else { c })
+            .collect()
     }
 
     /// `getHomeDirectory()` from the process environment.
@@ -106,7 +110,8 @@ impl Path {
         ))
     }
 
-    /// `getRoot($path)`: the scheme and `/`, or `""` for a relative path.
+    /// `getRoot($path)`: the scheme and `/` (`C:/` for a drive on
+    /// Windows), or `""` for a relative path.
     pub fn get_root(path: &[u8]) -> Vec<u8> {
         if path.is_empty() {
             return Vec::new();
@@ -117,16 +122,18 @@ impl Path {
         };
         // upstream reads $path[0]; on an empty rest PHP warns and reads
         // "", which is not "/"
-        if rest.first() == Some(&b'/') {
-            let mut root = scheme.to_vec();
-            root.push(b'/');
-            return root;
+        if rest.first().is_some_and(|&c| is_separator(c)) {
+            return [scheme, b"/"].concat();
+        }
+        if starts_with_drive_root(rest) {
+            return [scheme, &rest[..2], b"/"].concat();
         }
         Vec::new()
     }
 
-    /// `isAbsolute($path)`: starts with `/`, or contains `://` and
-    /// `parse_url()` gives a scheme or false (anything but null).
+    /// `isAbsolute($path)`: starts with `/` (or `\`, `C:/` or `C:\` on
+    /// Windows, or is `C:` there), or contains `://` and `parse_url()`
+    /// gives a scheme or false (anything but null).
     pub fn is_absolute(path: &[u8]) -> bool {
         if path.is_empty() {
             return false;
@@ -135,7 +142,7 @@ impl Path {
         {
             return true;
         }
-        path[0] == b'/'
+        is_separator(path[0]) || starts_with_drive_root(path)
     }
 
     /// `isRelative($path)`.
@@ -171,7 +178,10 @@ impl Path {
             None => (&base_path[..0], base_path),
         };
         // rtrim($basePath, '/'.DIRECTORY_SEPARATOR)
-        let end = base.iter().rposition(|&c| c != b'/').map_or(0, |i| i + 1);
+        let end = base
+            .iter()
+            .rposition(|&c| !is_separator(c))
+            .map_or(0, |i| i + 1);
         let mut joined = base[..end].to_vec();
         joined.push(b'/');
         joined.extend_from_slice(path);
@@ -283,7 +293,7 @@ impl Path {
                 was_scheme = find(path, b"://").is_some();
                 continue;
             };
-            if joined.last() != Some(&b'/') {
+            if !joined.last().is_some_and(|&c| is_separator(c)) {
                 joined.push(b'/');
             }
             if was_scheme {
@@ -533,7 +543,17 @@ fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
 
-/// `split($path)`: the root (scheme and `/`) and the rest.
+/// Whether the path is a drive (`C:`) or starts with its root (`C:/`,
+/// `C:\`), which only Windows has.
+fn starts_with_drive_root(path: &[u8]) -> bool {
+    cfg!(windows)
+        && path.first().is_some_and(u8::is_ascii_alphabetic)
+        && path.get(1) == Some(&b':')
+        && path.get(2).is_none_or(|&c| is_separator(c))
+}
+
+/// `split($path)`: the root (scheme and `/`, or `C:/` on Windows) and the
+/// rest.
 fn split(path: &[u8]) -> (Vec<u8>, Vec<u8>) {
     if path.is_empty() {
         return (Vec::new(), Vec::new());
@@ -545,6 +565,12 @@ fn split(path: &[u8]) -> (Vec<u8>, Vec<u8>) {
     if rest.first() == Some(&b'/') {
         root.push(b'/');
         return (root, rest[1..].to_vec());
+    }
+    // "C:" or "C:/"; upstream does not take "C:\", the path is normalized
+    if starts_with_drive_root(rest) && rest.get(2) != Some(&b'\\') {
+        root.extend_from_slice(&rest[..2]);
+        root.push(b'/');
+        return (root, rest.get(3..).unwrap_or_default().to_vec());
     }
     (root, rest.to_vec())
 }

@@ -174,7 +174,10 @@ fn testSharedLockDemote() {
 
 #[test]
 fn testInvalidDriver() {
-    let store = PostgreSqlStore::with_dsn("sqlite:/tmp/foo.db", None, None).unwrap();
+    // upstream's "sqlite:/tmp/foo.db"; Windows has no /tmp
+    let file = std::env::temp_dir().join("foo.db");
+    let dsn = format!("sqlite:{}", file.display());
+    let store = PostgreSqlStore::with_dsn(&dsn, None, None).unwrap();
 
     let e = store.exists(&Key::new("foo")).unwrap_err();
     assert!(

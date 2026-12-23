@@ -40,7 +40,7 @@ fn files(root: &Path, dir: &Path, out: &mut Vec<(String, Vec<u8>)>) {
                 .strip_prefix(root)
                 .unwrap()
                 .to_string_lossy()
-                .into_owned();
+                .replace(std::path::MAIN_SEPARATOR, "/");
             out.push((name, std::fs::read(&path).unwrap()));
         }
     }
