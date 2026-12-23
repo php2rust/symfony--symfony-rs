@@ -70,7 +70,7 @@ fn the_last_tls_cacert_of_the_configuration_counts() {
 #[test]
 fn localhost_has_the_name_of_the_machine() {
     let name = super::expected_name("localhost");
-    assert!(!name.is_empty());
+    assert_ne!("", name);
     assert_ne!("localhost", name);
     assert_eq!("server.test", super::expected_name("server.test"));
 }
