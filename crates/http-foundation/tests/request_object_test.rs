@@ -9,6 +9,7 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
+use std::iter;
 use std::sync::Arc;
 
 use php_value::{Handle, PhpString, Value};
@@ -118,7 +119,7 @@ fn every_method_has_an_implementation() {
 #[test]
 fn a_previous_session_needs_the_session_s_cookie() {
     let with_cookie = |name: &str| {
-        let cookies = [(name, string("id"))].into_iter().collect();
+        let cookies = iter::once((name, string("id"))).collect();
         let mut request = Request::create_with(
             "/",
             Create {
