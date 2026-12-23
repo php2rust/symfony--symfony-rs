@@ -68,6 +68,8 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-filesystem = { path = "../filesystem" }
 # PHP's view of the filesystem (is_file(), realpath(), readdir()).
 symfony-finder = { path = "../finder" }
+# ExecutableFinder and Process (the compressors' commands).
+symfony-process = { path = "../process" }
 # VarExporter::export(), to write importmap.php.
 symfony-var-exporter = { path = "../var-exporter" }
 # ZstandardCompressor's compress.zstd stream wrapper (ext-zstd).

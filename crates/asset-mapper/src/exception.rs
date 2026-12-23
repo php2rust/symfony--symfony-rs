@@ -37,6 +37,12 @@ pub enum Class {
     /// symfony/process's `ProcessFailedException` (a compressor's
     /// command failed).
     ProcessFailed,
+    /// symfony/process's `ProcessSignaledException` (a signal ended a
+    /// compressor's command).
+    ProcessSignaled,
+    /// symfony/process's `ProcessStartFailedException` (a compressor's
+    /// command did not start).
+    ProcessStartFailed,
     /// symfony/process's `ProcessTimedOutException` (a compressor's
     /// command ran past 60 seconds).
     ProcessTimedOut,
@@ -68,6 +74,12 @@ impl Class {
             Self::PhpError => "Error",
             Self::ValueError => "ValueError",
             Self::ProcessFailed => "Symfony\\Component\\Process\\Exception\\ProcessFailedException",
+            Self::ProcessSignaled => {
+                "Symfony\\Component\\Process\\Exception\\ProcessSignaledException"
+            }
+            Self::ProcessStartFailed => {
+                "Symfony\\Component\\Process\\Exception\\ProcessStartFailedException"
+            }
             Self::ProcessTimedOut => {
                 "Symfony\\Component\\Process\\Exception\\ProcessTimedOutException"
             }
@@ -85,6 +97,8 @@ impl Class {
             | Self::CircularAssets
             | Self::PhpRuntime
             | Self::ProcessFailed
+            | Self::ProcessSignaled
+            | Self::ProcessStartFailed
             | Self::ProcessTimedOut => true,
             Self::Asset(class) => class.is_runtime(),
             Self::Filesystem(class) => !matches!(

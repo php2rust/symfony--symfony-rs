@@ -82,8 +82,8 @@ impl ScratchDir {
         let dir = std::env::temp_dir().join(format!("am-compile-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{name}: {e}"));
-        let dir = std::fs::canonicalize(&dir).unwrap_or(dir);
-        Self(php_value::path::from_path(&dir))
+        let dir = php_value::path::from_path(&dir);
+        Self(php_value::path::realpath(&dir).unwrap_or(dir))
     }
 
     fn path(&self, suffix: &str) -> Vec<u8> {
@@ -201,7 +201,7 @@ fn files(dir: &std::path::Path) -> BTreeMap<String, String> {
                 walk(root, &path, out);
             } else if let Ok(relative) = path.strip_prefix(root) {
                 out.insert(
-                    relative.to_string_lossy().into_owned(),
+                    relative.to_string_lossy().replace('\\', "/"),
                     std::fs::read_to_string(&path).unwrap_or_default(),
                 );
             }
