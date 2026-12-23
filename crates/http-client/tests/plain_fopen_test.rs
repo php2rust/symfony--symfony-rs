@@ -9,11 +9,9 @@
 //!
 //! Upstream: none
 
-use std::cell::RefCell;
 use std::io::{Read, Write};
 use std::net::TcpListener;
-use std::rc::Rc;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 
 use php_value::error_handler::{self, E_ALL, Error};
@@ -109,7 +107,7 @@ fn meta_json(array: &PhpArray, skip: &[&str]) -> Json {
 
 /// The errors an installed handler got, until they are taken.
 #[derive(Clone, Default)]
-struct Errors(Rc<RefCell<Vec<Error>>>);
+struct Errors(Arc<Mutex<Vec<Error>>>);
 
 impl Errors {
     /// Runs `f` with the recorder's error handler.
@@ -119,7 +117,11 @@ impl Errors {
         error_handler::with_handler(
             E_ALL,
             move |error| {
-                raised.0.borrow_mut().push(error.clone());
+                raised
+                    .0
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(error.clone());
                 Ok(true)
             },
             || f(&errors),
@@ -127,8 +129,8 @@ impl Errors {
     }
 
     fn take(&self) -> Json {
-        self.0
-            .take()
+        let mut errors = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        std::mem::take(&mut *errors)
             .iter()
             .map(|e| json!([e.level.constant(), e.message.to_string_lossy()]))
             .collect()

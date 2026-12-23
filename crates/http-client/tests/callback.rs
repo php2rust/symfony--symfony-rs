@@ -6,6 +6,7 @@
 use php_value::object::Closure;
 use php_value::{Thrown, Value};
 use symfony_http_client::callback;
+use symfony_http_client::exception::Exception;
 
 #[test]
 fn what_a_closure_throws_is_passed_on() {
@@ -22,6 +23,6 @@ fn what_a_closure_throws_is_passed_on() {
     assert_eq!(5, error.code());
     assert_eq!(
         Some("LogicException".to_owned()),
-        error.previous().map(|previous| previous.class())
+        error.previous().map(Exception::class)
     );
 }

@@ -33,6 +33,9 @@ pub const HOST: &str = "server.test";
 /// What the server does once the client has accepted its certificate.
 pub type Answer = fn(&mut StreamOwned<ServerConnection, TcpStream>);
 
+/// What a certificate's parameters get besides its name and dates.
+type Configure = fn(&mut CertificateParams);
+
 /// The recorded cases of one kind: `stream` or `ldap`.
 pub fn recorded(kind: &str) -> Vec<Json> {
     let data: Json = serde_json::from_str(include_str!("data/tls_trust.json")).unwrap();
@@ -80,7 +83,7 @@ impl Certificates {
     fn make(&self) {
         let ca = self.sign("ca", None, authority);
         self.sign("by-ca", Some(&ca), server);
-        let roots: [(&str, fn(&mut CertificateParams)); 6] = [
+        let roots: [(&str, Configure); 6] = [
             ("other-ca", authority),
             ("expired-ca", |params| {
                 authority(params);
@@ -108,7 +111,7 @@ impl Certificates {
         self.write("chain.key", &leaf.key.serialize_pem());
 
         self.sign("other-name", Some(&ca), |params| {
-            named(params, "other.test")
+            named(params, "other.test");
         });
         self.sign("common-name", Some(&ca), |params| {
             common_name(params, HOST);
@@ -160,7 +163,7 @@ impl Certificates {
 
     /// Writes `name`.crt and `name`.key. Without an issuer the certificate
     /// signs itself.
-    fn sign(&self, name: &str, issuer: Option<&Pair>, make: fn(&mut CertificateParams)) -> Pair {
+    fn sign(&self, name: &str, issuer: Option<&Pair>, make: Configure) -> Pair {
         // Without other dates it is valid from 1975 to 4096.
         let mut params = CertificateParams::default();
         common_name(&mut params, &format!("Test {name}"));
