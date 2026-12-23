@@ -1562,7 +1562,7 @@ dependencies = [
  "encoding_rs",
  "icu_properties",
  "idna",
- "php2rust-doctrine-lexer",
+ "php2rust-doctrine-lexer 0.1.0 (git+https://github.com/php2rust/doctrine--lexer-rs?rev=da127be701f24b33c018fd4b1f97d99d1038dcdc)",
  "php2rust-regex",
  "php2rust-value",
 ]
@@ -4143,33 +4143,42 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-collections"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--collections-rs?rev=c801f9a3a2b7376a025fd31d67c61fd8170a19d3#c801f9a3a2b7376a025fd31d67c61fd8170a19d3"
+source = "git+https://github.com/php2rust/doctrine--collections-rs?rev=bea8a1df7129c6f1821fda3c05712f046f416d47#bea8a1df7129c6f1821fda3c05712f046f416d47"
 dependencies = [
+ "php2rust-doctrine-deprecations",
  "php2rust-value",
 ]
 
 [[package]]
 name = "php2rust-doctrine-dbal"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=c86bbab3a5d5b0c9825f64f3cabc86f0746b44eb#c86bbab3a5d5b0c9825f64f3cabc86f0746b44eb"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=d88932096f4b08076ef15e70a12a270e7a77241b#d88932096f4b08076ef15e70a12a270e7a77241b"
 dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
- "libsqlite3-sys",
  "mysql",
+ "php2rust-doctrine-deprecations",
  "php2rust-regex",
  "php2rust-value",
  "postgres-protocol",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rusqlite",
- "sha1 0.10.7",
- "sha2 0.10.9",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+]
+
+[[package]]
+name = "php2rust-doctrine-deprecations"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--deprecations-rs?rev=4f1442ca18b8619989a8925be4fc1b0390840e46#4f1442ca18b8619989a8925be4fc1b0390840e46"
+dependencies = [
+ "php2rust-value",
 ]
 
 [[package]]
 name = "php2rust-doctrine-event-manager"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--event-manager-rs?rev=24bcc34775482581fe9477f42e8a8ee6363b51a4#24bcc34775482581fe9477f42e8a8ee6363b51a4"
+source = "git+https://github.com/php2rust/doctrine--event-manager-rs?rev=9e9c3d51a3ded3ec573ad39039cb7ea94f27f89e#9e9c3d51a3ded3ec573ad39039cb7ea94f27f89e"
 dependencies = [
  "php2rust-value",
 ]
@@ -4177,7 +4186,16 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-inflector"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--inflector-rs?rev=673c385bb738f2e574cc2307a54b6ed7a28c9ae7#673c385bb738f2e574cc2307a54b6ed7a28c9ae7"
+source = "git+https://github.com/php2rust/doctrine--inflector-rs?rev=3be304e01e81bd9d4479214c0ca328c6aa30639b#3be304e01e81bd9d4479214c0ca328c6aa30639b"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
+name = "php2rust-doctrine-lexer"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--lexer-rs?rev=8681f52d622ee285ca61d52ea7eb44e3a51e4f69#8681f52d622ee285ca61d52ea7eb44e3a51e4f69"
 dependencies = [
  "php2rust-regex",
  "php2rust-value",
@@ -4195,27 +4213,28 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=245bb67c4a24d7031909c7e29679bdb12f61b28c#245bb67c4a24d7031909c7e29679bdb12f61b28c"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=d41782ce9f6edb3b50e39eee83b822513a1ae0e6#d41782ce9f6edb3b50e39eee83b822513a1ae0e6"
 dependencies = [
  "md-5 0.11.0",
  "php2rust-doctrine-collections",
  "php2rust-doctrine-dbal",
+ "php2rust-doctrine-deprecations",
  "php2rust-doctrine-event-manager",
  "php2rust-doctrine-inflector",
- "php2rust-doctrine-lexer",
+ "php2rust-doctrine-lexer 0.1.0 (git+https://github.com/php2rust/doctrine--lexer-rs?rev=8681f52d622ee285ca61d52ea7eb44e3a51e4f69)",
  "php2rust-doctrine-persistence",
  "php2rust-dom",
- "php2rust-regex",
  "php2rust-value",
- "sha1 0.10.7",
+ "sha1 0.11.0",
 ]
 
 [[package]]
 name = "php2rust-doctrine-persistence"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--persistence-rs?rev=edad394f28fac9a430f09593546eccc6056b221c#edad394f28fac9a430f09593546eccc6056b221c"
+source = "git+https://github.com/php2rust/doctrine--persistence-rs?rev=c74589842d023b89cb5765c7e4d77d6d22b33ed3#c74589842d023b89cb5765c7e4d77d6d22b33ed3"
 dependencies = [
  "php2rust-doctrine-collections",
+ "php2rust-doctrine-deprecations",
  "php2rust-doctrine-event-manager",
  "php2rust-value",
 ]
