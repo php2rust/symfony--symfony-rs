@@ -23,7 +23,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
@@ -37,7 +37,9 @@ use symfony_event_dispatcher::{
 };
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 
-use super::collector::{Collector, ProfiledCollector, collector};
+use super::collector::{
+    Collector, ProfiledCollector, collector, collector_value as template_collector,
+};
 use super::file_profiler_storage::{CollectorFactory, FileProfilerStorage};
 use super::profile::ProfileRef;
 use super::profiler::Profiler;
@@ -55,6 +57,7 @@ use crate::data_collector::{
 };
 use crate::debug::services::StopwatchObject;
 use crate::event::ControllerEvent;
+use crate::exception::to_thrown;
 use crate::profiler_listener::ProfilerListener;
 use crate::services::argument;
 
@@ -153,7 +156,8 @@ impl PhpObject for ProfilerStorageObject {
 pub const PROFILE: &str = "Symfony\\Component\\HttpKernel\\Profiler\\Profile";
 
 /// A `Profile` as a PHP object (what `KernelBrowser::getProfile()`
-/// gives).
+/// gives, and the `profile` of the profiler's templates), with the getters
+/// that the templates call.
 #[derive(Clone)]
 pub struct ProfileObject(pub ProfileRef);
 
@@ -182,6 +186,63 @@ impl PhpObject for ProfileObject {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "getToken",
+            "getParent",
+            "getIp",
+            "getMethod",
+            "getUrl",
+            "getTime",
+            "getStatusCode",
+            "getChildren",
+            "getChildByToken",
+            "getCollector",
+            "getCollectors",
+        ]
+        .map(str::to_owned)
+        .into()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let string = |value: Option<PhpString>| value.map_or(Value::Null, Value::String);
+        let profile = |value: ProfileRef| Value::new_object(Self(value));
+        let argument = || {
+            arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .map_or_default(|s| s.to_string_lossy().into_owned())
+        };
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "gettoken" => Value::from(self.0.get_token()),
+            "getparent" => self.0.get_parent().map_or(Value::Null, profile),
+            "getip" => string(self.0.get_ip()),
+            "getmethod" => string(self.0.get_method()),
+            "geturl" => string(self.0.get_url()),
+            "gettime" => Value::Int(self.0.get_time()),
+            "getstatuscode" => self.0.get_status_code().map_or(Value::Null, Value::Int),
+            "getchildren" => Value::Array(PhpArray::list(
+                self.0.get_children().into_iter().map(profile),
+            )),
+            "getchildbytoken" => self
+                .0
+                .get_child_by_token(&argument())
+                .map_or(Value::Null, profile),
+            "getcollector" => match self.0.get_collector(&argument()) {
+                Ok(collector) => template_collector(collector),
+                Err(e) => return Some(Err(to_thrown(&*e))),
+            },
+            "getcollectors" => {
+                let mut collectors = PhpArray::new();
+                for (name, collector) in self.0.get_collectors() {
+                    collectors.insert(name.as_str(), template_collector(collector));
+                }
+                Value::Array(collectors)
+            }
+            _ => return None,
+        }))
     }
 }
 

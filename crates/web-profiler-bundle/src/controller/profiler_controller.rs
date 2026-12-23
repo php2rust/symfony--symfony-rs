@@ -27,8 +27,9 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{DumpDataCollector, ExceptionDataCollector};
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+pub use symfony_http_kernel::profiler::collector::{CollectorObject, collector_value};
 use symfony_http_kernel::profiler::services::ProfileObject;
-use symfony_http_kernel::profiler::{Collector, Find, ProfileRef, Profiler};
+use symfony_http_kernel::profiler::{Find, ProfileRef, Profiler};
 use symfony_routing::url_generator::ReferenceType;
 use symfony_twig_bridge::event_listener::TemplateRenderer;
 
@@ -858,79 +859,6 @@ impl ProfilerCollectors for NoProfiler {
     fn has(&self, _name: &str) -> bool {
         false
     }
-}
-
-/// A collector as a PHP object for the templates: its class, and the
-/// collector itself for the Twig runtime.
-#[derive(Clone)]
-pub struct CollectorObject {
-    class: String,
-    collector: Collector,
-}
-
-impl fmt::Debug for CollectorObject {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("CollectorObject")
-            .field("class", &self.class)
-            .finish_non_exhaustive()
-    }
-}
-
-impl CollectorObject {
-    /// The collector a PHP value holds.
-    pub fn of(value: &Value) -> Option<Collector> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| Arc::clone(&object.collector))
-    }
-}
-
-impl PhpObject for CollectorObject {
-    fn class(&self) -> &str {
-        &self.class
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn methods(&self) -> Vec<String> {
-        let collector = self
-            .collector
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        std::iter::once("getName")
-            .chain(collector.template_methods())
-            .map(str::to_owned)
-            .collect()
-    }
-
-    fn call_method(
-        &self,
-        name: &str,
-        arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
-        let collector = self
-            .collector
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        if name.eq_ignore_ascii_case("getName") {
-            return Some(Ok(Value::from(collector.get_name())));
-        }
-        collector.call_template_method(name, arguments)
-    }
-}
-
-/// `collector` of the panel templates: the collector's class, `getName()`
-/// and the getters it gives the templates.
-pub fn collector_value(collector: Collector) -> Value {
-    let class = collector
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .class()
-        .to_owned();
-    Value::new_object(CollectorObject { class, collector })
 }
 
 /// A profile as the PHP object the templates get.
