@@ -29,8 +29,7 @@ pub fn php_bin() -> &'static str {
 /// `\PHP_EOL`.
 pub const PHP_EOL: &str = if cfg!(windows) { "\r\n" } else { "\n" };
 
-/// `dirname($path)` with the system's separators (`php_value`'s
-/// `dirname()` is Linux PHP's, `/` only).
+/// `dirname($path)` with the system's separators.
 pub fn dirname(path: &str) -> String {
     std::path::Path::new(path)
         .parent()
@@ -53,7 +52,10 @@ pub fn put_php_in_path() {
     let path = symfony_process::env::getenv("PATH")
         .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
     let separator = if cfg!(windows) { ';' } else { ':' };
-    symfony_process::env::putenv("PATH", Some(&format!("{dir}{separator}{path}")));
+    let path = format!("{dir}{separator}{path}");
+    symfony_process::env::putenv("PATH", Some(&path));
+    // PHP's CLI has the variable in $_ENV too, which Process prefers
+    symfony_process::env::set_env("PATH", Some(Value::string(path)));
 }
 
 /// `__DIR__` of the ported tests (this directory).

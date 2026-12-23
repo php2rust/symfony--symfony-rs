@@ -960,10 +960,13 @@ fn testIterateOverProcessWithTimeout() {
     let process = get_process_for_code("sleep(30);");
     process.set_timeout(Some(0.1)).unwrap();
     let start = microtime();
-    process.start().unwrap();
-    let result = process
-        .get_iterator(0)
-        .try_for_each(|item| item.map(|_| ()));
+    // the try block has start() too, which can take longer than the
+    // timeout (cmd.exe on a busy Windows)
+    let result = process.start().and_then(|()| {
+        process
+            .get_iterator(0)
+            .try_for_each(|item| item.map(|_| ()))
+    });
 
     assert!(microtime() - start < 15.0);
 
@@ -1061,9 +1064,16 @@ fn testStartAfterATimeout() {
 
     let result = process.run();
     assert!(!process.is_running());
-    process.start().unwrap();
-    assert!(process.is_running());
-    process.stop(0.0, None);
+    // when starting takes longer than the timeout (cmd.exe on a busy
+    // Windows), start() throws the exception that upstream expects
+    let result = match process.start() {
+        Ok(()) => {
+            assert!(process.is_running());
+            process.stop(0.0, None);
+            result.map(|_| ())
+        }
+        Err(error) => Err(error),
+    };
 
     assert_error(
         result,
