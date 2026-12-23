@@ -2,7 +2,7 @@
 //! and TLS on top (`ldaps://` or `StartTLS`), with the C library's
 //! `LDAP_OPT_X_TLS_*` settings.
 //!
-//! Which servers PHP's libldap (Debian's, with GnuTLS) trusts is recorded in
+//! Which servers PHP's libldap (Debian's, with `GnuTLS`) trusts is recorded in
 //! symfony-mailer's `tests/data/tls_trust.json`. This port trusts no server
 //! that it refuses. It refuses three that it trusts: a certificate that has
 //! the host only as its common name (with or without other names), and one
@@ -284,7 +284,7 @@ impl Trust {
         algorithms: &[&dyn SignatureVerificationAlgorithm],
     ) -> Result<(), rustls::Error> {
         let certificate = ParsedCertificate::try_from(end_entity)?;
-        // GnuTLS trusts a server's certificate that is one of the authorities
+        // `GnuTLS` trusts a server's certificate that is one of the authorities
         if self.authorities.iter().any(|trusted| trusted == end_entity) {
             if !is_valid(end_entity, now) {
                 return Err(CertificateError::Expired.into());
@@ -313,7 +313,7 @@ fn is_valid(certificate: &CertificateDer<'_>, now: UnixTime) -> bool {
     Certificate::parse(certificate).is_some_and(|certificate| certificate.is_valid_at(now))
 }
 
-/// Whether GnuTLS lets the certificate sign others. rustls does not ask: to
+/// Whether `GnuTLS` lets the certificate sign others. rustls does not ask: to
 /// it every root is an authority, at any time.
 fn is_authority(certificate: &CertificateDer<'_>, now: UnixTime) -> bool {
     is_valid(certificate, now)
