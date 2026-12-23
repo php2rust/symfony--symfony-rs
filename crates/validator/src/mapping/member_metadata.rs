@@ -287,9 +287,12 @@ impl MemberMetadata {
                         .unwrap_or(Value::Null));
                 }
                 let has_get_hook = property.hooks.has_get();
-                let initialized = object
-                    .property_store()
-                    .is_some_and(|store| store.contains(&self.name));
+                // An object without a store (a Doctrine entity) keeps its
+                // properties itself.
+                let initialized = object.property_store().map_or_else(
+                    || object.property(self.name.as_bytes()).is_some(),
+                    |store| store.contains(&self.name),
+                );
                 if property.ty.is_some() && !initialized {
                     // There is no way to check if a property has been unset
                     // or if it is uninitialized. Without `__get()` or a get

@@ -37,11 +37,13 @@ impl DoctrineInitializer {
 
 impl ObjectInitializerInterface for DoctrineInitializer {
     fn initialize(&self, object: &Object) -> Result<(), Error> {
-        if let Some(manager) = self
-            .registry
-            .get_manager_for_class(object.class())
-            .map_err(Error::php)?
-        {
+        let manager = match self.registry.get_manager_for_class(object.class()) {
+            // The class of an object always exists in PHP. One that is not
+            // declared to the reflection (a form) is no entity.
+            Err(thrown) if thrown.class == "ReflectionException" => return Ok(()),
+            manager => manager.map_err(Error::php)?,
+        };
+        if let Some(manager) = manager {
             manager.initialize_object(object).map_err(Error::php)?;
         }
         Ok(())
