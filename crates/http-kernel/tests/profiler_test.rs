@@ -13,8 +13,9 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{DataCollectorInterface, RequestDataCollector};
 use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::profiler::collector::collector;
-use symfony_http_kernel::profiler::{Find, ProfiledCollector, Profiler};
+use symfony_http_kernel::profiler::collector::{CollectorObject, collector};
+use symfony_http_kernel::profiler::services::ProfileObject;
+use symfony_http_kernel::profiler::{Find, Profile, ProfiledCollector, Profiler};
 use symfony_var_dumper::Data;
 
 use crate::file_profiler_storage_test::{Storage, storage};
@@ -207,4 +208,73 @@ fn testEnable(storage: Storage) {
     profiler.enable();
 
     assert!(profiler.is_enabled());
+}
+
+/// The profile as the profiler's templates read it (`profile.token`,
+/// `profile.getcollector('request')`). Not upstream's.
+#[test]
+fn a_profile_object_has_the_getters_of_the_templates() {
+    let profile = Profile::new("foo");
+    let object = Value::new_object(ProfileObject(Arc::clone(&profile)));
+    let object = object.as_object().unwrap();
+    let call = |name: &str, arguments: &[Value]| object.call_method(name, arguments).unwrap();
+    let get = |name: &str| call(name, &[]).unwrap();
+
+    for name in ["getIp", "getMethod", "getUrl", "getStatusCode", "getParent"] {
+        assert_eq!(Value::Null, get(name), "{name}");
+    }
+    assert_eq!(Value::Int(0), get("getTime"));
+
+    profile.set_ip(Some("127.0.0.1".into()));
+    profile.set_method("GET");
+    profile.set_url(Some("http://localhost/".into()));
+    profile.set_time(12);
+    profile.set_status_code(200);
+    assert_eq!(Value::string("foo"), get("getToken"));
+    assert_eq!(Value::string("127.0.0.1"), get("getIp"));
+    assert_eq!(Value::string("GET"), get("getMethod"));
+    assert_eq!(Value::string("http://localhost/"), get("getUrl"));
+    assert_eq!(Value::Int(12), get("getTime"));
+    assert_eq!(Value::Int(200), get("getStatusCode"));
+
+    let child = Profile::new("bar");
+    profile.add_child(&child);
+    let token = |value: &Value| ProfileObject::of(value).map(|p| p.get_token());
+    let children = get("getChildren");
+    let children: Vec<_> = children.as_array().unwrap().values().map(token).collect();
+    assert_eq!(vec![Some("bar".to_owned())], children);
+    let found = call("getChildByToken", &[Value::string("bar")]).unwrap();
+    assert_eq!(Some("bar".to_owned()), token(&found));
+    let missing = call("getChildByToken", &[Value::string("baz")]).unwrap();
+    assert_eq!(Value::Null, missing);
+    let child = ProfileObject(child).call_method("getParent", &[]);
+    assert_eq!(Some("foo".to_owned()), token(&child.unwrap().unwrap()));
+
+    let mock = MockCollector {
+        resets: Arc::default(),
+    };
+    profile.add_collector(collector(Box::new(mock)));
+    let collectors = get("getCollectors");
+    let collectors = collectors.as_array().unwrap();
+    assert_eq!(1, collectors.len());
+    assert!(
+        collectors
+            .get(&"mock".into())
+            .is_some_and(|c| CollectorObject::of(c).is_some())
+    );
+    // Twig calls `profile.getcollector(name)` in lower case.
+    let mock = call("getcollector", &[Value::string("mock")]).unwrap();
+    let name = mock.as_object().unwrap().call_method("getName", &[]);
+    assert_eq!(Value::string("mock"), name.unwrap().unwrap());
+    let error = call("getCollector", &[Value::string("none")]).unwrap_err();
+    assert_eq!("InvalidArgumentException", error.class);
+    assert_eq!(
+        "Collector \"none\" does not exist.",
+        error.message.to_string_lossy()
+    );
+
+    for name in object.methods() {
+        assert!(object.call_method(&name, &[]).is_some(), "{name}");
+    }
+    assert!(object.call_method("missing", &[]).is_none());
 }
