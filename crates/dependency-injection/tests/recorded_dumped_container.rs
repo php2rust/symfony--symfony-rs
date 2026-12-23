@@ -400,6 +400,7 @@ fn compiled() -> ContainerBuilder {
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "one step per recorded line")]
 fn loaded_containers_run_as_phps() {
     let globals = Arc::new(Mutex::new(Globals::default()));
     let dsn = |value: &str| {
