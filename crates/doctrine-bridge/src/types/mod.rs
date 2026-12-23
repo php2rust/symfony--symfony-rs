@@ -24,7 +24,8 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 /// TimePointType()`), whose services `DoctrineBundle` registers in the
 /// DBAL type registry. A constructor gives a [`TypeObject`].
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let types: [(&str, fn() -> Arc<dyn Type>); 5] = [
+    type Constructor = fn() -> Arc<dyn Type>;
+    let types: [(&str, Constructor); 5] = [
         (uuid_type::CLASS, || Arc::new(uuid_type::UuidType)),
         (ulid_type::CLASS, || Arc::new(ulid_type::UlidType)),
         (DATE_POINT_TYPE_CLASS, || Arc::new(date_point_type())),
