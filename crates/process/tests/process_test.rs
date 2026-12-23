@@ -1217,6 +1217,22 @@ fn testDisableOutputDisablesTheOutput() {
     assert!(!p.is_output_disabled());
 }
 
+/// Not upstream: a dropped process has ended before another one uses its
+/// output files (`WindowsPipes`).
+#[cfg(windows)]
+#[test]
+fn a_dropped_process_does_not_hold_the_output_files() {
+    for _ in 0..10 {
+        let dropped = get_process_for_code("sleep(39);");
+        dropped.start().unwrap();
+        drop(dropped);
+
+        let process = get_process("echo foo");
+        process.must_run().unwrap();
+        assert_eq!("foo\r\n", process.get_output().unwrap());
+    }
+}
+
 #[test]
 fn testDisableOutputWhileRunningThrowsException() {
     let p = get_process_for_code("sleep(39);");
@@ -1793,9 +1809,14 @@ fn testGetCommandLine() {
 #[case::float("1.1")]
 fn testEscapeArgument(#[case] arg: &str) {
     let p = Process::new([php_bin(), "-r", "echo $argv[1];", arg]);
-    p.run().unwrap();
+    let exit_code = p.run().unwrap();
 
-    assert_eq!(arg, p.get_output().unwrap());
+    let error_output = p.get_error_output().unwrap();
+    assert_eq!(
+        arg,
+        p.get_output().unwrap(),
+        "exit code {exit_code}, error output {error_output:?}"
+    );
 }
 
 #[test]

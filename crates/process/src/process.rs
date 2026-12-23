@@ -268,11 +268,10 @@ struct State {
 }
 
 impl Drop for State {
-    /// `__destruct()`: `stop(0)`.
+    /// `__destruct()`: `stop(0)`. The pipes are closed after it, when they
+    /// are dropped: on Windows this lets another process use the output
+    /// files, which a process that still starts would open.
     fn drop(&mut self) {
-        if let Some(pipes) = &mut self.pipes {
-            pipes.close();
-        }
         if self
             .options
             .create_new_console
