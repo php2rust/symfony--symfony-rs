@@ -36,8 +36,12 @@ fn testSocketErrorBeforeConnectError() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = i64::from(listener.local_addr().unwrap().port());
     let mut ssl = PhpArray::new();
-    // not a CA file :)
-    ssl.insert("cafile", Value::string(file!()));
+    // not a CA file :) (`__FILE__` is absolute in PHP)
+    let file = format!(
+        "{}/tests/smtp/stream/socket_stream_test.rs",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    ssl.insert("cafile", Value::string(file.as_str()));
     let mut options = PhpArray::new();
     options.insert("ssl", Value::Array(ssl));
     let mut s = SocketStream::new().with_host("127.0.0.1").with_port(port);
