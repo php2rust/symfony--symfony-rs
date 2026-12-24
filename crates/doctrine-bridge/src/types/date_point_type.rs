@@ -19,7 +19,7 @@ use php_value::{PhpArray, PhpString, Thrown, Value};
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::{
     ConversionError, DateImmutableType, DateTimeImmutableType, PhpMappingType, TimeImmutableType,
-    Type, TypeClass,
+    Type, TypeClass, TypeConstructor,
 };
 use php2rust_doctrine_dbal::{Exception, ParameterType};
 use symfony_clock::DatePoint;
@@ -75,19 +75,19 @@ pub fn time_point_type() -> DatePointDbalType {
 /// `DatePointType::class` as `Type::addType()` takes it.
 pub const DATE_POINT_TYPE: TypeClass = TypeClass {
     name: DATE_POINT_TYPE_CLASS,
-    construct: || Ok(Arc::new(date_point_type())),
+    constructor: TypeConstructor::New(|| Ok(Arc::new(date_point_type()))),
 };
 
 /// `DayPointType::class` as `Type::addType()` takes it.
 pub const DAY_POINT_TYPE: TypeClass = TypeClass {
     name: DAY_POINT_TYPE_CLASS,
-    construct: || Ok(Arc::new(day_point_type())),
+    constructor: TypeConstructor::New(|| Ok(Arc::new(day_point_type()))),
 };
 
 /// `TimePointType::class` as `Type::addType()` takes it.
 pub const TIME_POINT_TYPE: TypeClass = TypeClass {
     name: TIME_POINT_TYPE_CLASS,
-    construct: || Ok(Arc::new(time_point_type())),
+    constructor: TypeConstructor::New(|| Ok(Arc::new(time_point_type()))),
 };
 
 impl DatePointDbalType {
