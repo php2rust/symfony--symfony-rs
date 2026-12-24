@@ -5376,6 +5376,7 @@ crates/security-core/src/user/user_checker_interface.rs	symfony/security-core	Us
 crates/security-core/src/user/user_interface.rs	symfony/security-core	User/UserInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/user/user_interface.rs	symfony/security-core	User/EquatableInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/user/user_interface.rs	symfony/security-core	User/PasswordAuthenticatedUserInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/user/user_interface.rs	symfony/security-core	User/LegacyPasswordAuthenticatedUserInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/user/user_provider_interface.rs	symfony/security-core	User/UserProviderInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/user/user_provider_interface.rs	symfony/security-core	User/AttributesBasedUserProviderInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/validator/constraints/user_password.rs	symfony/security-core	Validator/Constraints/UserPassword.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
