@@ -43,11 +43,17 @@ pub fn putenv(name: &str, value: Option<&str>) {
     });
 }
 
-/// `$_SERVER[$name] ?? null` for a string entry.
+/// `$_SERVER[$name] ?? null` for a string entry. `PHP_SELF` is the program
+/// as the command line names it, as for a script that PHP's CLI runs.
 pub fn server(name: &str) -> Option<String> {
     OVERLAY
         .with(|o| o.borrow().server.get(name).cloned())
-        .unwrap_or_else(|| std::env::var(name).ok())
+        .unwrap_or_else(|| match name {
+            "PHP_SELF" => std::env::args_os()
+                .next()
+                .map(|program| program.to_string_lossy().into_owned()),
+            _ => std::env::var(name).ok(),
+        })
 }
 
 /// `$_SERVER[$name] = $value`, or `unset($_SERVER[$name])` with `None`.

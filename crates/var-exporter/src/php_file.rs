@@ -13,6 +13,11 @@
 //! octal, `\x` and `\u{}` escapes) without `$` interpolation, and
 //! adjacent literals joined with `.`.
 //!
+//! [`evaluate_file`] reads a file by its path. It also knows `__DIR__`,
+//! `__FILE__`, `dirname(...)` of a string (with a number of levels) and a
+//! `declare(strict_types=1);`, which changes nothing in such a file:
+//! configuration files name other files from their own directory.
+//!
 //! [`Parser`] reads the same syntax piece by piece, for files with a
 //! fixed shape around such values (symfony/cache's `PhpArrayAdapter`),
 //! and the `\deepclone_from_array([...], null, true)` call of a value with
@@ -23,7 +28,10 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
+use std::{fs, io};
+
+use php_value::path::{dirname, realpath, to_path};
+use php_value::{Key, PhpArray, PhpString, Value};
 
 use crate::{Exception, deep_clone, legacy_hydrate};
 
@@ -46,8 +54,31 @@ pub struct Unsupported {
 
 /// Reads a PHP file that returns data.
 pub fn evaluate(source: &[u8]) -> Result<Returned, Unsupported> {
-    let mut parser = Parser::new(source);
+    returned(Parser::new(source))
+}
+
+/// `include $path`, for a PHP file that returns data. Its `__DIR__` and
+/// `__FILE__` are of the file without links, as in PHP.
+///
+/// # Errors
+///
+/// The file cannot be read. The inner error is for PHP code that is not
+/// supported.
+pub fn evaluate_file(path: &[u8]) -> io::Result<Result<Returned, Unsupported>> {
+    let missing = || io::Error::from(io::ErrorKind::NotFound);
+    let file = realpath(path).ok_or_else(missing)?;
+    let source = fs::read(to_path(&file).ok_or_else(missing)?)?;
+    Ok(returned(Parser {
+        file: Some(&file),
+        ..Parser::new(&source)
+    }))
+}
+
+fn returned(mut parser: Parser<'_>) -> Result<Returned, Unsupported> {
     parser.open_tag()?;
+    if parser.file.is_some() {
+        parser.strict_types()?;
+    }
     parser.skip_trivia();
     if parser.at_end() || parser.closing_tag() {
         return Ok(Returned::Nothing);
@@ -111,12 +142,18 @@ pub fn include_exported(source: &[u8]) -> Result<Result<Value, Exception>, Unsup
 pub struct Parser<'a> {
     src: &'a [u8],
     pos: usize,
+    /// `__FILE__`, when the source is a file's.
+    file: Option<&'a [u8]>,
 }
 
 impl<'a> Parser<'a> {
     /// A parser at the start of `src`.
     pub const fn new(src: &'a [u8]) -> Self {
-        Self { src, pos: 0 }
+        Self {
+            src,
+            pos: 0,
+            file: None,
+        }
     }
 
     /// The bytes after the position starts with `text`: moves past it.
@@ -270,6 +307,82 @@ impl<'a> Parser<'a> {
         Ok(payload)
     }
 
+    /// `declare(strict_types=1);`, if it is there.
+    fn strict_types(&mut self) -> Result<(), Unsupported> {
+        self.skip_trivia();
+        if !self.keyword(b"declare") {
+            return Ok(());
+        }
+        for word in [&b"("[..], b"strict_types", b"="] {
+            self.skip_trivia();
+            if !self.eat_bytes(word) {
+                return Err(self.error("only `declare(strict_types=1);` is supported"));
+            }
+        }
+        self.skip_trivia();
+        if !self.eat(b'0') && !self.eat(b'1') {
+            return Err(self.error("strict_types must be 0 or 1"));
+        }
+        for c in *b");" {
+            self.skip_trivia();
+            if !self.eat(c) {
+                return Err(self.error("only `declare(strict_types=1);` is supported"));
+            }
+        }
+        Ok(())
+    }
+
+    /// `__DIR__`, `__FILE__` or a `dirname(...)` call, in a file.
+    fn path(&mut self) -> Option<Result<Value, Unsupported>> {
+        let file = self.file?;
+        if self.keyword(b"__FILE__") {
+            return Some(Ok(Value::from(PhpString::from(file))));
+        }
+        if self.keyword(b"__DIR__") {
+            return Some(Ok(Value::from(PhpString::from(dirname(file)))));
+        }
+        let start = self.pos;
+        self.eat(b'\\');
+        if self.keyword(b"dirname") {
+            return Some(self.dirname());
+        }
+        self.pos = start;
+        None
+    }
+
+    fn dirname(&mut self) -> Result<Value, Unsupported> {
+        self.skip_trivia();
+        if !self.eat(b'(') {
+            return Err(self.error("expected `(` after `dirname`"));
+        }
+        let Value::String(path) = self.expression()? else {
+            return Err(self.error("dirname() takes a string"));
+        };
+        self.skip_trivia();
+        let mut levels = 1;
+        if self.eat(b',') {
+            self.skip_trivia();
+            if self.peek() != Some(b')') {
+                levels = match self.expression()? {
+                    Value::Int(levels) if levels > 0 => {
+                        usize::try_from(levels).unwrap_or(usize::MAX)
+                    }
+                    _ => return Err(self.error("dirname() takes a number of levels from 1")),
+                };
+                self.skip_trivia();
+                self.eat(b',');
+                self.skip_trivia();
+            }
+        }
+        if !self.eat(b')') {
+            return Err(self.error("expected `)`"));
+        }
+        Ok(Value::from(PhpString::from(dirname_levels(
+            path.as_bytes(),
+            levels,
+        ))))
+    }
+
     /// An expression: a literal, an array, or string literals joined with
     /// `.`.
     pub fn expression(&mut self) -> Result<Value, Unsupported> {
@@ -342,7 +455,9 @@ impl<'a> Parser<'a> {
                     }
                     self.array(b')')
                 } else {
-                    Err(self.error("only literals and arrays are supported"))
+                    self.path().unwrap_or_else(|| {
+                        Err(self.error("only literals and arrays are supported"))
+                    })
                 }
             }
         }
@@ -363,8 +478,8 @@ impl<'a> Parser<'a> {
                 let value = self.expression()?;
                 let key = to_key(&first).ok_or_else(|| {
                     Parser {
-                        src: self.src,
                         pos: key_at,
+                        ..self.clone()
                     }
                     .error("an array key must be a string, an integer, a boolean or null")
                 })?;
@@ -421,8 +536,8 @@ impl<'a> Parser<'a> {
         };
         parsed.ok_or_else(|| {
             Parser {
-                src: self.src,
                 pos: start,
+                ..*self
             }
             .error("not a number literal")
         })
@@ -444,8 +559,8 @@ impl<'a> Parser<'a> {
             }
         }
         Err(Parser {
-            src: self.src,
             pos: start,
+            ..*self
         }
         .error("unterminated string"))
     }
@@ -480,8 +595,8 @@ impl<'a> Parser<'a> {
             }
         }
         Err(Parser {
-            src: self.src,
             pos: start,
+            ..*self
         }
         .error("unterminated string"))
     }
@@ -562,6 +677,19 @@ impl<'a> Parser<'a> {
         out.push(b'\\');
         Ok(())
     }
+}
+
+/// PHP's `dirname($path, $levels)`.
+fn dirname_levels(path: &[u8], levels: usize) -> Vec<u8> {
+    let mut path = path.to_vec();
+    for _ in 0..levels {
+        let parent = dirname(&path);
+        if parent == path {
+            break;
+        }
+        path = parent;
+    }
+    path
 }
 
 fn is_name_char(c: u8) -> bool {

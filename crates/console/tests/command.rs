@@ -354,6 +354,19 @@ fn testGetSetHelp() -> R {
     Ok(())
 }
 
+/// Upstream has no such test: `PHP_SELF` is the script that PHP runs.
+#[test]
+fn processed_help_names_the_program() -> R {
+    let program = std::env::args().next().unwrap_or_default();
+    let mut command = test_command()?;
+    command.set_help("%command.full_name%");
+    assert_eq!(
+        format!("{program} namespace:name"),
+        command.get_processed_help()
+    );
+    Ok(())
+}
+
 #[test]
 fn testGetProcessedHelp() -> R {
     set_server("PHP_SELF", Some("bin/console"));
