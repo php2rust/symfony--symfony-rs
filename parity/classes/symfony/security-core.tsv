@@ -92,7 +92,7 @@ User/EquatableInterface.php	EquatableInterface	5	ported	crates/security-core/src
 User/InMemoryUser.php	InMemoryUser	58	ported	crates/security-core/src/user/in_memory_user.rs
 User/InMemoryUserChecker.php	InMemoryUserChecker	20	ported	crates/security-core/src/user/in_memory_user_checker.rs
 User/InMemoryUserProvider.php	InMemoryUserProvider	55	ported	crates/security-core/src/user/in_memory_user_provider.rs
-User/LegacyPasswordAuthenticatedUserInterface.php	LegacyPasswordAuthenticatedUserInterface	5	ported	crates/password-hasher/src/user.rs
+User/LegacyPasswordAuthenticatedUserInterface.php	LegacyPasswordAuthenticatedUserInterface	5	ported	crates/password-hasher/src/user.rs crates/security-core/src/user/user_interface.rs
 User/MissingUserProvider.php	MissingUserProvider	25	ported	crates/security-core/src/user/missing_user_provider.rs
 User/OAuth2User.php	OAuth2User	33	ported	crates/security-core/src/user/oauth2_user.rs
 User/OidcUser.php	OidcUser	127	ported	crates/security-core/src/user/oidc_user.rs
