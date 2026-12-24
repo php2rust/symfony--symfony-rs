@@ -7,7 +7,7 @@
 //! Upstream: none
 
 use php2rs_compatibility_tools::value::base64;
-use php2rs_symfony_string::{EnglishInflector, FrenchInflector, Inflector, SpanishInflector};
+use php2rs_rustfony_string::{EnglishInflector, FrenchInflector, Inflector, SpanishInflector};
 use serde_json::Value as Json;
 
 const DATA: &str = include_str!("data/inflector.json");

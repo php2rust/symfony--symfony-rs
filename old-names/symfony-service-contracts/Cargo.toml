@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The old name of php2rs-symfony-service-contracts; use that crate instead"
+description = "The old name of php2rs-rustfony-service-contracts; use that crate instead"
 
 [dependencies]
-php2rs-symfony-service-contracts = { path = "../../crates/service-contracts" }
+php2rs-rustfony-service-contracts = { path = "../../crates/service-contracts" }
 
 [lints]
 workspace = true

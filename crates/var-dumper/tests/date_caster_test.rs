@@ -24,10 +24,10 @@ use php2rs_compatibility_tools::date::{
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
-use php2rs_symfony_var_dumper::caster::caster::Caster;
-use php2rs_symfony_var_dumper::caster::date_caster;
-use php2rs_symfony_var_dumper::cloner::stub::{Stub, StubObject};
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::caster::caster::Caster;
+use php2rs_rustfony_var_dumper::caster::date_caster;
+use php2rs_rustfony_var_dumper::cloner::stub::{Stub, StubObject};
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use rstest::{fixture, rstest};
 
 const DATE_TIME_CHILD: &str = "Symfony\\Component\\VarDumper\\Tests\\Fixtures\\DateTimeChild";

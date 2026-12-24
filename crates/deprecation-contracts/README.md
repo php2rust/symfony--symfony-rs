@@ -1,4 +1,4 @@
-# php2rs-symfony-deprecation-contracts
+# php2rs-rustfony-deprecation-contracts
 
 A port of `symfony/deprecation-contracts` v3.7.1
 (`f3202fa1`). MIT; Symfony source copyright Fabien Potencier. Unofficial,

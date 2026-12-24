@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/string Tests/Slugger/AsciiSluggerTest.php
 
-use php2rs_symfony_string::slugger::{AsciiSlugger, SluggerInterface, SymbolsMap};
+use php2rs_rustfony_string::slugger::{AsciiSlugger, SluggerInterface, SymbolsMap};
 use symfony_translation_contracts::LocaleAwareInterface;
 
 fn slug(slugger: &AsciiSlugger, string: &str, separator: &str, locale: Option<&str>) -> String {
@@ -141,19 +141,19 @@ fn testHyphenatedLocaleUsesParentEmojiTransliterator() {
     "un-chat-qui-sourit-chat-noir-et-un-tete-de-lion-vont-au-parc-national",
     "un 😺, 🐈‍⬛, et un 🦁 vont au 🏞️",
     Some("fr"),
-    php2rs_symfony_string::slugger::Emoji::SameLocale
+    php2rs_rustfony_string::slugger::Emoji::SameLocale
 )]
 #[case::en(
     "a-grinning-cat-black-cat-and-a-lion-go-to-national-park-smiling-face-with-heart-eyes-party-popper-yellow-heart",
     "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
     Some("en"),
-    php2rs_symfony_string::slugger::Emoji::SameLocale
+    php2rs_rustfony_string::slugger::Emoji::SameLocale
 )]
 #[case::no_locale(
     "a-and-a-go-to",
     "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
     None,
-    php2rs_symfony_string::slugger::Emoji::SameLocale
+    php2rs_rustfony_string::slugger::Emoji::SameLocale
 )]
 #[case::slack(
     "a-smiley-cat-black-cat-and-a-lion-face-go-to-national-park-heart-eyes-tada-yellow-heart",
@@ -177,19 +177,19 @@ fn testHyphenatedLocaleUsesParentEmojiTransliterator() {
     "un-chat-qui-sourit-chat-noir-et-un-tete-de-lion-vont-au-parc-national",
     "un 😺, 🐈‍⬛, et un 🦁 vont au 🏞️",
     Some("fr_XX"), // Fallback on parent locale
-    php2rs_symfony_string::slugger::Emoji::SameLocale
+    php2rs_rustfony_string::slugger::Emoji::SameLocale
 )]
 #[case::undefined_locale(
     "un-et-un-vont-au",
     "un 😺, 🐈‍⬛, et un 🦁 vont au 🏞️",
     Some("undefined_locale"), // Behaves the same as if emoji support is disabled
-    php2rs_symfony_string::slugger::Emoji::SameLocale
+    php2rs_rustfony_string::slugger::Emoji::SameLocale
 )]
 fn testSlugEmoji(
     #[case] expected: &str,
     #[case] string: &str,
     #[case] locale: Option<&str>,
-    #[case] emoji: php2rs_symfony_string::slugger::Emoji,
+    #[case] emoji: php2rs_rustfony_string::slugger::Emoji,
 ) {
     let slugger = AsciiSlugger::default();
     let slugger = slugger.with_emoji(emoji).unwrap();

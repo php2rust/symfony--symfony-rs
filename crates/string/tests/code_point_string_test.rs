@@ -7,7 +7,7 @@
 use crate::common;
 
 ascii_tests!(
-    php2rs_symfony_string::CodePointString,
+    php2rs_rustfony_string::CodePointString,
     include_str!("data/code_point_string_test.json"),
     normalize: |s: &S, form: i64| -> S { common::UnicodeMethods::normalize_form(s, form) }
 );

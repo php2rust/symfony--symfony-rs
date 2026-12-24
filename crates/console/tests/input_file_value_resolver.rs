@@ -8,27 +8,27 @@
 #![expect(clippy::expect_used, reason = "a failed setup step is a test failure")]
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use php2rs_symfony_console::argument_resolver::argument_resolver::{
+use php2rs_rustfony_console::argument_resolver::argument_resolver::{
     ArgumentResolver, ArgumentResolverInterface as _,
 };
-use php2rs_symfony_console::argument_resolver::value_resolver::input_file_value_resolver::InputFileValueResolver;
-use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use php2rs_symfony_console::attribute::argument::Argument;
-use php2rs_symfony_console::attribute::option::Option as OptionAttribute;
-use php2rs_symfony_console::attribute::reflection::reflection_member::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::input_file_value_resolver::InputFileValueResolver;
+use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_rustfony_console::attribute::argument::Argument;
+use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use php2rs_symfony_console::command::command::Code;
-use php2rs_symfony_console::command::invokable_command::Function;
-use php2rs_symfony_console::exception::Result;
-use php2rs_symfony_console::input::file::input_file::{
+use php2rs_rustfony_console::command::command::Code;
+use php2rs_rustfony_console::command::invokable_command::Function;
+use php2rs_rustfony_console::exception::Result;
+use php2rs_rustfony_console::input::file::input_file::{
     INPUT_FILE_CLASS, INVALID_FILE_EXCEPTION_CLASS, InputFile,
 };
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_argument::{InputArgument, OPTIONAL};
-use php2rs_symfony_console::input::input_definition::Item;
-use php2rs_symfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
-use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::{InputArgument, OPTIONAL};
+use php2rs_rustfony_console::input::input_definition::Item;
+use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
+use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use super::input_file::TempDir;
 use super::invokable_fixtures;

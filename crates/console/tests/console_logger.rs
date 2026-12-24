@@ -14,12 +14,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_compatibility_tools::{date as php_date, value as php_value};
-use php2rs_symfony_console::logger::console_logger::ConsoleLogger;
-use php2rs_symfony_console::output::output::{
+use php2rs_rustfony_console::logger::console_logger::ConsoleLogger;
+use php2rs_rustfony_console::output::output::{
     BufferedOutput, VERBOSITY_DEBUG, VERBOSITY_NORMAL, VERBOSITY_QUIET, VERBOSITY_VERBOSE,
     VERBOSITY_VERY_VERBOSE,
 };
-use php2rs_symfony_console::output::shared_output::SharedOutputRef;
+use php2rs_rustfony_console::output::shared_output::SharedOutputRef;
 use psr_log::{ContextValue, LogLevel, LoggerInterface, context};
 use rstest::rstest;
 

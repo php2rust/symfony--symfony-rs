@@ -9,13 +9,13 @@
 
 use std::cmp::Ordering;
 
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::application::Application;
-use php2rs_symfony_console::command::command::Command;
-use php2rs_symfony_console::env::putenv;
-use php2rs_symfony_console::helper::output_wrapper::OutputWrapper;
-use php2rs_symfony_console::input::string_input::{stripcslashes, tokenize};
-use php2rs_symfony_console::php::{compare_strings, levenshtein, strnatcasecmp};
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::application::Application;
+use php2rs_rustfony_console::command::command::Command;
+use php2rs_rustfony_console::env::putenv;
+use php2rs_rustfony_console::helper::output_wrapper::OutputWrapper;
+use php2rs_rustfony_console::input::string_input::{stripcslashes, tokenize};
+use php2rs_rustfony_console::php::{compare_strings, levenshtein, strnatcasecmp};
 use serde_json::Value as Json;
 
 type Failures = Vec<String>;

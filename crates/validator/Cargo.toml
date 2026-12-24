@@ -58,13 +58,13 @@ php-value = { workspace = true }
 # The declared classes: class_exists(), parents, interfaces, members.
 symfony-type-info = { path = "../type-info" }
 # Message translation and the default translator.
-symfony-translation-contracts = { package = "php2rs-symfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 # mb_strlen(), mb_check_encoding() and grapheme_strlen() for Length.
-symfony-string = { package = "php2rs-symfony-string", path = "../string" }
+symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 # Dates under validation and as limits (Range, comparisons).
 php-date = { workspace = true }
 # The clock relative date limits are read against.
-symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 # minPropertyPath / maxPropertyPath and propertyPath options.
 symfony-property-access = { path = "../property-access" }
 # preg_match() for Regex.
@@ -90,15 +90,15 @@ symfony-property-info = { path = "../property-info", optional = true }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-mime = { path = "../mime" }
 # PHP's round() for File's sizes (the stopwatch port's php::round).
-symfony-stopwatch = { package = "php2rs-symfony-stopwatch", path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
 # ContainerConstraintValidatorFactory's container.
 psr-container = { workspace = true, optional = true }
 symfony-http-client = { path = "../http-client", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
 symfony-console = { workspace = true, optional = true }
 symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
-symfony-finder = { package = "php2rs-symfony-finder", path = "../finder", optional = true }
+symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder", optional = true }
 # NotCompromisedPassword: sha1() of the password and mb_convert_encoding()
 # from a single-byte charset.
 # WordCount: IntlBreakIterator's word boundaries (PLAN.md stack row "Word

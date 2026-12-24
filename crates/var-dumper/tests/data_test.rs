@@ -7,9 +7,9 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
-use php2rs_symfony_var_dumper::Data;
-use php2rs_symfony_var_dumper::caster::caster::Caster;
-use php2rs_symfony_var_dumper::caster::class_stub;
+use php2rs_rustfony_var_dumper::Data;
+use php2rs_rustfony_var_dumper::caster::caster::Caster;
+use php2rs_rustfony_var_dumper::caster::class_stub;
 
 use crate::common::{Fixture, assert_string_matches_format, clone_var};
 

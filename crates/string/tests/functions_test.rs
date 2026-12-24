@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/string Tests/FunctionsTest.php
 
-use php2rs_symfony_string::{ByteString, Str, UnicodeString, b, s, u};
+use php2rs_rustfony_string::{ByteString, Str, UnicodeString, b, s, u};
 
 #[test]
 fn testS() {

@@ -3,17 +3,17 @@
 //! Upstream: symfony/console Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use php2rs_symfony_console::argument_resolver::value_resolver::variadic_value_resolver::VariadicValueResolver;
-use php2rs_symfony_console::attribute::argument::Argument;
-use php2rs_symfony_console::attribute::option::Option as OptionAttribute;
-use php2rs_symfony_console::attribute::reflection::reflection_member::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_rustfony_console::argument_resolver::value_resolver::variadic_value_resolver::VariadicValueResolver;
+use php2rs_rustfony_console::attribute::argument::Argument;
+use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use php2rs_symfony_console::exception::Result;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL};
-use php2rs_symfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
+use php2rs_rustfony_console::exception::Result;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL};
+use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
 
 use super::resolver_support::{closure, input, invoke};
 

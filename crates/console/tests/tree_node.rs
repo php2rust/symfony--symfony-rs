@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Helper/TreeNodeTest.php
 
-use php2rs_symfony_console::helper::tree_node::{TreeChild, TreeNode};
+use php2rs_rustfony_console::helper::tree_node::{TreeChild, TreeNode};
 
 #[test]
 fn testNodeInitialization() {

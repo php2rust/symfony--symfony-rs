@@ -7,9 +7,9 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php2rs_symfony_console::formatter::null_output_formatter::NullOutputFormatter;
-use php2rs_symfony_console::formatter::null_output_formatter_style::NullOutputFormatterStyle;
-use php2rs_symfony_console::formatter::output_formatter_style::OutputFormatterStyle;
+use php2rs_rustfony_console::formatter::null_output_formatter::NullOutputFormatter;
+use php2rs_rustfony_console::formatter::null_output_formatter_style::NullOutputFormatterStyle;
+use php2rs_rustfony_console::formatter::output_formatter_style::OutputFormatterStyle;
 
 // NullOutputFormatterTest
 
@@ -39,7 +39,7 @@ fn testGetStyle() {
 /// is dropped (a red style would color the text); `getStyle()` gives the
 /// null style.
 #[test]
-fn testSetStyle() -> Result<(), php2rs_symfony_console::ConsoleError> {
+fn testSetStyle() -> Result<(), php2rs_rustfony_console::ConsoleError> {
     let mut formatter = NullOutputFormatter::new();
     let style = OutputFormatterStyle::new(Some("red"), None, &[])?;
     let applied = style.apply("foo");

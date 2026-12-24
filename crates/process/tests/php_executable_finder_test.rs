@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/process Tests/PhpExecutableFinderTest.php
 
-use php2rs_symfony_process::PhpExecutableFinder;
-use php2rs_symfony_process::env::{getenv, putenv};
+use php2rs_rustfony_process::PhpExecutableFinder;
+use php2rs_rustfony_process::env::{getenv, putenv};
 
 /// `putenv('PHP_BINARY='.$originalPhpBinary)` at the end of a test.
 struct RestorePhpBinary(Option<Vec<u8>>);

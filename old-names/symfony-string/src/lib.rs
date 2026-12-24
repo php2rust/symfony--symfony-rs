@@ -1,4 +1,4 @@
-//! The old name of [`php2rs_symfony_string`], for repositories that still use it. It only
+//! The old name of [`php2rs_rustfony_string`], for repositories that still use it. It only
 //! forwards; it goes away when no repository names it.
 
-pub use php2rs_symfony_string::*;
+pub use php2rs_rustfony_string::*;

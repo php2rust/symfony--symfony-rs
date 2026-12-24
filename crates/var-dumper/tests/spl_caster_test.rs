@@ -16,7 +16,7 @@ use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject, StdClass};
 use php2rs_compatibility_tools::value::spl::{SplDoublyLinkedList, SplObjectStorage, WeakMap};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use rstest::rstest;
 use symfony_finder::spl_file::{FileInfoObject, FileObject};
 

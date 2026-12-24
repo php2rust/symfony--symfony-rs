@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/console Tests/Formatter/OutputFormatterTest.php Tests/Formatter/OutputFormatterStyleTest.php Tests/Formatter/OutputFormatterStyleStackTest.php
 
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::env::{getenv, putenv, server, set_server};
-use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
-use php2rs_symfony_console::formatter::output_formatter_style::OutputFormatterStyle;
-use php2rs_symfony_console::formatter::output_formatter_style_stack::OutputFormatterStyleStack;
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::env::{getenv, putenv, server, set_server};
+use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_rustfony_console::formatter::output_formatter_style::OutputFormatterStyle;
+use php2rs_rustfony_console::formatter::output_formatter_style_stack::OutputFormatterStyleStack;
 
 type R = Result<(), ConsoleError>;
 

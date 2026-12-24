@@ -10,16 +10,16 @@
 
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input::{Input, escapeshellarg};
-use php2rs_symfony_console::input::input_argument::{InputArgument, OPTIONAL, REQUIRED};
-use php2rs_symfony_console::input::input_definition::{InputDefinition, Item};
-use php2rs_symfony_console::input::input_option::{
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input::{Input, escapeshellarg};
+use php2rs_rustfony_console::input::input_argument::{InputArgument, OPTIONAL, REQUIRED};
+use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
+use php2rs_rustfony_console::input::input_option::{
     InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
     VALUE_REQUIRED,
 };
-use php2rs_symfony_console::input::input_stream::InputStream;
+use php2rs_rustfony_console::input::input_stream::InputStream;
 
 type R = Result<(), ConsoleError>;
 

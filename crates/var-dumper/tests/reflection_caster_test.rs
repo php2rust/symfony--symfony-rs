@@ -16,13 +16,13 @@ use php2rs_compatibility_tools::value::reflection::{
 };
 use php2rs_compatibility_tools::value::value::new_object;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
-use php2rs_symfony_var_dumper::caster::caster::Caster;
-use php2rs_symfony_var_dumper::reflection::{ClosureObject, FunctionInfo};
-use php2rs_symfony_var_dumper::reflection_objects::{
+use php2rs_rustfony_var_dumper::caster::caster::Caster;
+use php2rs_rustfony_var_dumper::reflection::{ClosureObject, FunctionInfo};
+use php2rs_rustfony_var_dumper::reflection_objects::{
     AttributeDescription, ClassDescription, ConstantDescription, ReflectionClassObject,
     ReflectionParameterObject, modifiers,
 };
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 const TEST_CLASS: &str = "Symfony\\Component\\VarDumper\\Tests\\Caster\\ReflectionCasterTest";
 const TEST_FILE: &[u8] = b"/upstream/Tests/Caster/ReflectionCasterTest.php";

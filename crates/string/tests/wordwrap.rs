@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php2rs_symfony_string::php::wordwrap;
+use php2rs_rustfony_string::php::wordwrap;
 
 #[test]
 fn native_wordwrap_matches_php() -> Result<(), Box<dyn std::error::Error>> {

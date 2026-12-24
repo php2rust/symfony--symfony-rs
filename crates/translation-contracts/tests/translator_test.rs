@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use php2rs_compatibility_tools::intl::Locale;
 use php2rs_compatibility_tools::test_support::{GlobalLock, global_lock};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_translation_contracts::{
+use php2rs_rustfony_translation_contracts::{
     LocaleAwareInterface, TranslatorInterface, TranslatorTrait,
 };
 

@@ -6,15 +6,15 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::clock::{self, MockClock};
-use php2rs_symfony_console::exception::ConsoleError;
-use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
-use php2rs_symfony_console::helper::progress_indicator::ProgressIndicator;
-use php2rs_symfony_console::output::console_section_output::{
+use php2rs_rustfony_console::exception::ConsoleError;
+use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_rustfony_console::helper::progress_indicator::ProgressIndicator;
+use php2rs_rustfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use php2rs_symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
-use php2rs_symfony_console::output::shared_output::SharedOutput;
-use php2rs_symfony_console::output::test_output::MemoryStream;
+use php2rs_rustfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::output::shared_output::SharedOutput;
+use php2rs_rustfony_console::output::test_output::MemoryStream;
 use rstest::rstest;
 
 /// The `time-sensitive` group's `ClockMock::withClockMock(true)`.

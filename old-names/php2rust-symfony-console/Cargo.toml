@@ -4,16 +4,16 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The old name of php2rs-symfony-console; use that crate instead"
+description = "The old name of php2rs-rustfony-console; use that crate instead"
 
 [lib]
 name = "symfony_console"
 
 [features]
-var-dumper = ["php2rs-symfony-console/var-dumper"]
+var-dumper = ["php2rs-rustfony-console/var-dumper"]
 
 [dependencies]
-php2rs-symfony-console = { path = "../../crates/console" }
+php2rs-rustfony-console = { path = "../../crates/console" }
 
 [lints]
 workspace = true

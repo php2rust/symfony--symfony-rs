@@ -25,8 +25,8 @@ use php2rs_compatibility_tools::value::json::{JsonFlags, encode_string};
 use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject, StdClass};
 use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
-use php2rs_symfony_string::LazyString;
-use php2rs_symfony_string::lazy_string::{
+use php2rs_rustfony_string::LazyString;
+use php2rs_rustfony_string::lazy_string::{
     CLASS, Callable, Invokable, Returned, Stringable, Thrown,
 };
 use serde_json::Value as Json;

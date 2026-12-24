@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/console Tests/Helper/HelperTest.php
 
-use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
-use php2rs_symfony_console::helper::helper::Helper;
+use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_rustfony_console::helper::helper::Helper;
 use rstest::rstest;
 
 #[rstest]

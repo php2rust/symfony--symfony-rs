@@ -28,11 +28,11 @@ use common::fixture::{
     temp_root, touch, upstream_tests,
 };
 use common::{TestResult, provider, strings};
-use php2rs_symfony_finder::fs::{
+use php2rs_rustfony_finder::fs::{
     Stat, StreamWrapper, stream_wrapper_register, stream_wrapper_unregister,
 };
-use php2rs_symfony_finder::php::strcmp;
-use php2rs_symfony_finder::{Appended, Error, Finder, SplFileInfo};
+use php2rs_rustfony_finder::php::strcmp;
+use php2rs_rustfony_finder::{Appended, Error, Finder, SplFileInfo};
 
 use crate::common;
 
@@ -54,7 +54,7 @@ fn fixtures(files: &[&str]) -> Vec<String> {
         .iter()
         .map(|f| {
             let path = format!("{}/Fixtures/{f}", upstream_tests());
-            php2rs_symfony_finder::fs::realpath(path.as_bytes())
+            php2rs_rustfony_finder::fs::realpath(path.as_bytes())
                 .map(|p| String::from_utf8_lossy(&p).into_owned())
                 .unwrap_or(path)
         })
@@ -1869,7 +1869,7 @@ fn testNormalizeDirKeepsTrailingSlashForStreamWrappers() {
 
 fn glob_matches(regex: &[u8]) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {
     let dir = upstream_tests();
-    let regex = php2rs_symfony_finder::pcre::Pcre::new(regex)?;
+    let regex = php2rs_rustfony_finder::pcre::Pcre::new(regex)?;
     let mut finder = Finder::new();
     finder.ignore_dot_files(false);
     let mut matches = Vec::new();
@@ -1885,14 +1885,14 @@ fn glob_matches(regex: &[u8]) -> Result<Vec<String>, Box<dyn std::error::Error +
 
 #[test]
 fn GlobTest_testGlobToRegexDoubleStarStrictDots() -> TestResult {
-    let regex = php2rs_symfony_finder::Glob::to_regex(b"/**/*.neon", true, true, Some(b'#'));
+    let regex = php2rs_rustfony_finder::Glob::to_regex(b"/**/*.neon", true, true, Some(b'#'));
     assert_eq!(vec!["one/b/c.neon", "one/b/d.neon"], glob_matches(&regex)?);
     Ok(())
 }
 
 #[test]
 fn GlobTest_testGlobToRegexDoubleStarNonStrictDots() -> TestResult {
-    let regex = php2rs_symfony_finder::Glob::to_regex(b"/**/*.neon", false, true, Some(b'#'));
+    let regex = php2rs_rustfony_finder::Glob::to_regex(b"/**/*.neon", false, true, Some(b'#'));
     assert_eq!(
         vec![
             ".dot/b/c.neon",
@@ -1907,7 +1907,7 @@ fn GlobTest_testGlobToRegexDoubleStarNonStrictDots() -> TestResult {
 
 #[test]
 fn GlobTest_testGlobToRegexDoubleStarWithoutLeadingSlash() -> TestResult {
-    let regex = php2rs_symfony_finder::Glob::to_regex(b"/Fixtures/one/**", true, true, Some(b'#'));
+    let regex = php2rs_rustfony_finder::Glob::to_regex(b"/Fixtures/one/**", true, true, Some(b'#'));
     assert_eq!(
         vec!["one/a", "one/b", "one/b/c.neon", "one/b/d.neon"],
         glob_matches(&regex)?
@@ -1917,7 +1917,8 @@ fn GlobTest_testGlobToRegexDoubleStarWithoutLeadingSlash() -> TestResult {
 
 #[test]
 fn GlobTest_testGlobToRegexDoubleStarWithoutLeadingSlashNotStrictLeadingDot() -> TestResult {
-    let regex = php2rs_symfony_finder::Glob::to_regex(b"/Fixtures/one/**", false, true, Some(b'#'));
+    let regex =
+        php2rs_rustfony_finder::Glob::to_regex(b"/Fixtures/one/**", false, true, Some(b'#'));
     assert_eq!(
         vec!["one/.dot", "one/a", "one/b", "one/b/c.neon", "one/b/d.neon"],
         glob_matches(&regex)?

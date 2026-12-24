@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/console Tests/Tester/Constraint/CommandIsInvalidTest.php
 
-use php2rs_symfony_console::command::command::{FAILURE, INVALID, SUCCESS};
-use php2rs_symfony_console::tester::constraint::{CommandIsInvalid, Constraint};
+use php2rs_rustfony_console::command::command::{FAILURE, INVALID, SUCCESS};
+use php2rs_rustfony_console::tester::constraint::{CommandIsInvalid, Constraint};
 use rstest::rstest;
 
 use crate::tester_constraint::{R, assert_fails};

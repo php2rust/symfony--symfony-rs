@@ -12,11 +12,11 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::argument_resolver::argument_resolver::ArgumentResolverInterface;
-use php2rs_symfony_console::argument_resolver::traceable_argument_resolver::TraceableArgumentResolver;
-use php2rs_symfony_console::command::invokable_command::Function;
-use php2rs_symfony_console::exception::{ConsoleError, Result};
-use php2rs_symfony_console::input::input::Input;
+use php2rs_rustfony_console::argument_resolver::argument_resolver::ArgumentResolverInterface;
+use php2rs_rustfony_console::argument_resolver::traceable_argument_resolver::TraceableArgumentResolver;
+use php2rs_rustfony_console::command::invokable_command::Function;
+use php2rs_rustfony_console::exception::{ConsoleError, Result};
+use php2rs_rustfony_console::input::input::Input;
 use symfony_stopwatch::Stopwatch;
 
 use crate::resolver_support::bare_input;

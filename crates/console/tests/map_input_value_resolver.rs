@@ -18,25 +18,25 @@ use std::sync::{Arc, Once};
 use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use php2rs_symfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
-use php2rs_symfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
-use php2rs_symfony_console::argument_resolver::value_resolver::date_time_value_resolver::DateTimeValueResolver;
-use php2rs_symfony_console::argument_resolver::value_resolver::map_input_value_resolver::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
+use php2rs_rustfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
+use php2rs_rustfony_console::argument_resolver::value_resolver::date_time_value_resolver::DateTimeValueResolver;
+use php2rs_rustfony_console::argument_resolver::value_resolver::map_input_value_resolver::{
     INPUT_VALIDATION_FAILED_EXCEPTION, InputValidator, MapInputValueResolver,
 };
-use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use php2rs_symfony_console::attribute::argument::Argument;
-use php2rs_symfony_console::attribute::map_input::{MapInput, register_input_class};
-use php2rs_symfony_console::attribute::option::Option as OptionAttribute;
-use php2rs_symfony_console::attribute::reflection::reflection_member::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_rustfony_console::attribute::argument::Argument;
+use php2rs_rustfony_console::attribute::map_input::{MapInput, register_input_class};
+use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     MemberAttribute, Parameter, ReflectionMember,
 };
-use php2rs_symfony_console::exception::{ConsoleError, Result};
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_argument::InputArgument;
-use php2rs_symfony_console::input::input_definition::Item;
-use php2rs_symfony_console::input::input_option::InputOption;
-use php2rs_symfony_console::php::{enum_cases, register_enum};
+use php2rs_rustfony_console::exception::{ConsoleError, Result};
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::InputArgument;
+use php2rs_rustfony_console::input::input_definition::Item;
+use php2rs_rustfony_console::input::input_option::InputOption;
+use php2rs_rustfony_console::php::{enum_cases, register_enum};
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::console_input::InputValidatorAdapter;
 use symfony_validator::php::attribute::{

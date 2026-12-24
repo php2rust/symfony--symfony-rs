@@ -4,13 +4,13 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The old name of php2rs-symfony-string; use that crate instead"
+description = "The old name of php2rs-rustfony-string; use that crate instead"
 
 [features]
-emoji = ["php2rs-symfony-string/emoji"]
+emoji = ["php2rs-rustfony-string/emoji"]
 
 [dependencies]
-php2rs-symfony-string = { path = "../../crates/string" }
+php2rs-rustfony-string = { path = "../../crates/string" }
 
 [lints]
 workspace = true

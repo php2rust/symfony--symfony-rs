@@ -40,7 +40,7 @@ php-date = { workspace = true }
 # ServerLogCommand's --filter.
 symfony-expression-language = { path = "../expression-language" }
 # ConsoleFormatter and VarDumperFormatter clone and dump context data.
-symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
 
 [dev-dependencies]
 php-date = { workspace = true }

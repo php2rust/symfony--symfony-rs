@@ -7,7 +7,7 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php2rs_symfony_string::unicode_string::pcre_graphemes;
+use php2rs_rustfony_string::unicode_string::pcre_graphemes;
 use serde_json::Value as Json;
 use unicode_normalization::UnicodeNormalization;
 use unicode_segmentation::UnicodeSegmentation;

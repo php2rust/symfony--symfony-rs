@@ -15,25 +15,25 @@ use std::sync::{Arc, Once};
 
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
-use php2rs_symfony_console::attribute::argument::Argument;
-use php2rs_symfony_console::attribute::as_command::AsCommand;
-use php2rs_symfony_console::attribute::ask::Ask;
-use php2rs_symfony_console::attribute::ask_choice::AskChoice;
-use php2rs_symfony_console::attribute::interact::ClassMethod;
-use php2rs_symfony_console::attribute::map_input::{MapInput, register_input_class_with_methods};
-use php2rs_symfony_console::attribute::option::Option as OptionAttribute;
-use php2rs_symfony_console::attribute::reflection::reflection_member::{
+use php2rs_rustfony_console::attribute::argument::Argument;
+use php2rs_rustfony_console::attribute::as_command::AsCommand;
+use php2rs_rustfony_console::attribute::ask::Ask;
+use php2rs_rustfony_console::attribute::ask_choice::AskChoice;
+use php2rs_rustfony_console::attribute::interact::ClassMethod;
+use php2rs_rustfony_console::attribute::map_input::{MapInput, register_input_class_with_methods};
+use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     MemberAttribute, Parameter,
 };
-use php2rs_symfony_console::command::command::SUCCESS;
-use php2rs_symfony_console::command::invokable_command::{
+use php2rs_rustfony_console::command::command::SUCCESS;
+use php2rs_rustfony_console::command::invokable_command::{
     Function, Invocation, OUTPUT_INTERFACE, SYMFONY_STYLE,
 };
-use php2rs_symfony_console::exception::{ConsoleError, Result};
-use php2rs_symfony_console::input::file::input_file::{INPUT_FILE_CLASS, InputFile};
-use php2rs_symfony_console::output::output::OutputInterface as _;
-use php2rs_symfony_console::php::{backed_enum_value, register_enum};
-use php2rs_symfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_console::exception::{ConsoleError, Result};
+use php2rs_rustfony_console::input::file::input_file::{INPUT_FILE_CLASS, InputFile};
+use php2rs_rustfony_console::output::output::OutputInterface as _;
+use php2rs_rustfony_console::php::{backed_enum_value, register_enum};
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
 
 /// The fixtures' namespace.
 const NAMESPACE: &str = "Symfony\\Component\\Console\\Tests\\Fixtures\\";
@@ -467,7 +467,7 @@ fn declare_user_dtos() {
             Vec::new(),
         );
         let user = class("UserDto");
-        let unverified = php2rs_symfony_console::php::enum_cases(&status)
+        let unverified = php2rs_rustfony_console::php::enum_cases(&status)
             .and_then(|cases| cases.into_iter().next())
             .map(|case| Value::Object(case.object()))
             .expect("UserStatus::Unverified");

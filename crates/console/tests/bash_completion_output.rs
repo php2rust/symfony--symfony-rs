@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Completion/Output/BashCompletionOutputTest.php
 
-use php2rs_symfony_console::completion::output::bash_completion_output::BashCompletionOutput;
+use php2rs_rustfony_console::completion::output::bash_completion_output::BashCompletionOutput;
 
 use crate::completion_output::{R, options_output, values_output};
 

@@ -10,12 +10,12 @@ is shared; `clone_process()` is PHP's `clone`. Callbacks are Rust
 closures `FnMut(type, data) -> Result<bool>`.
 
 ```rust
-use php2rs_symfony_process::Process;
+use php2rs_rustfony_process::Process;
 
 let process = Process::new(["echo", "foo"]);
 process.run()?;
 assert_eq!("foo\n", process.get_output()?);
-# Ok::<(), php2rs_symfony_process::Error>(())
+# Ok::<(), php2rs_rustfony_process::Error>(())
 ```
 
 | Contract | Source | Evidence |

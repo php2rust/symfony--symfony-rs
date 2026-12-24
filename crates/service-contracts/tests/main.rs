@@ -11,7 +11,7 @@ use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_service_contracts::attribute::{Required, SubscribedService};
+use php2rs_rustfony_service_contracts::attribute::{Required, SubscribedService};
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
 

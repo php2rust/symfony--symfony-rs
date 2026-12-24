@@ -9,9 +9,9 @@
 )]
 
 use php2rs_compatibility_tools::value::PhpArray;
-use php2rs_symfony_console::attribute::reflection::reflection_member::FunctionSource;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_definition::{InputDefinition, Item};
+use php2rs_rustfony_console::attribute::reflection::reflection_member::FunctionSource;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
 
 /// `new ArrayInput($parameters, new InputDefinition($items))`.
 pub fn input(parameters: PhpArray, items: Vec<Item>) -> Input {

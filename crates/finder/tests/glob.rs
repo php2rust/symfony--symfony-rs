@@ -5,8 +5,8 @@
 //! Upstream: symfony/finder Tests/GlobTest.php
 
 use common::TestResult;
-use php2rs_symfony_finder::Glob;
-use php2rs_symfony_finder::pcre::Pcre;
+use php2rs_rustfony_finder::Glob;
+use php2rs_rustfony_finder::pcre::Pcre;
 
 use crate::common;
 

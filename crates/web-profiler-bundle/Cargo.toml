@@ -25,7 +25,7 @@ symfony-event-dispatcher = { path = "../event-dispatcher" }
 # The bundle's extension, its service files and their constructors.
 symfony-dependency-injection = { path = "../dependency-injection" }
 # The embedded service files (`vendor://`).
-symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 # ServiceUrlGenerator: the router service as a URL generator.
 symfony-twig-bundle = { path = "../twig-bundle" }
 symfony-error-handler = { path = "../error-handler" }
@@ -40,7 +40,7 @@ symfony-routing = { path = "../routing", features = ["attribute"] }
 # The `twig` environment the listener and controllers render with.
 symfony-twig-bridge = { path = "../twig-bridge" }
 # HtmlDumper and Data for the profiler_dump functions.
-symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
 
 [build-dependencies]
 # Compiles the templates of the CodeExtension tests and the bundle's views

@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-var-dumper"
+name = "php2rs-rustfony-var-dumper"
 # This crate's own version, then the version of symfony/var-dumper it ports.
 version = "0.1.0+8.1.10"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/var-dumper component: the VarCloner, its Data and Stub model, and the stub casters"
+description = "Unofficial Rust port of symfony/var-dumper: the VarCloner, its Data and Stub model, and the stub casters. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"
@@ -57,7 +57,7 @@ serde_json = "1.0.154"
 php2rs-compatibility-tools = { workspace = true, features = ["test-support"] }
 rstest = "0.26.1"
 # \SplFileInfo and \SplFileObject (SplCasterTest).
-symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 # FlattenException and SilencedErrorContext (ExceptionCasterTest).
 symfony-error-handler = { path = "../error-handler" }
 # Uuid and Ulid objects (SymfonyCasterTest).

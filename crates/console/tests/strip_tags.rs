@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php2rs_symfony_console::php::strip_tags;
+use php2rs_rustfony_console::php::strip_tags;
 
 #[test]
 fn strip_tags_matches_php() -> Result<(), Box<dyn std::error::Error>> {

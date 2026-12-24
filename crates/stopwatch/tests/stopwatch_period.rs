@@ -7,7 +7,7 @@
 #![allow(clippy::approx_constant)]
 
 use Number::{Float, Int};
-use php2rs_symfony_stopwatch::{Number, StopwatchPeriod};
+use php2rs_rustfony_stopwatch::{Number, StopwatchPeriod};
 
 fn provide_time_values() -> [(Number, bool, Number); 6] {
     [

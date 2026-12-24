@@ -9,10 +9,10 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
-use php2rs_symfony_console::helper::debug_formatter_helper::DebugFormatterHelper;
-use php2rs_symfony_console::helper::helper_set::{HelperInterface, HelperSet};
-use php2rs_symfony_console::helper::process_helper::{ProcessCommand, ProcessHelper};
-use php2rs_symfony_console::output::output::{
+use php2rs_rustfony_console::helper::debug_formatter_helper::DebugFormatterHelper;
+use php2rs_rustfony_console::helper::helper_set::{HelperInterface, HelperSet};
+use php2rs_rustfony_console::helper::process_helper::{ProcessCommand, ProcessHelper};
+use php2rs_rustfony_console::output::output::{
     StreamOutput, VERBOSITY_DEBUG, VERBOSITY_NORMAL, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
 use rstest::rstest;

@@ -17,14 +17,14 @@ use std::sync::{Arc, OnceLock};
 use common::fixture::{assert_iterator, infos, real_fixture, symlink, temp_root, to_absolute};
 use common::{TestResult, provider, strings};
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_finder::iterator::{
+use php2rs_rustfony_finder::iterator::{
     CustomFilterIterator, DateRangeFilterIterator, DepthRangeFilterIterator,
     ExcludeDirectoryFilterIterator, Exclusion, FileTypeFilterIterator, FilecontentFilterIterator,
     FilenameFilterIterator, Filter, Flags, LazyIterator, Mode, MultiplePcreFilter,
     PathFilterIterator, RecursiveDirectoryIterator, RecursiveIteratorIterator,
     SizeRangeFilterIterator, files,
 };
-use php2rs_symfony_finder::{DateComparator, Error, FileInfo, NumberComparator, SplFileInfo};
+use php2rs_rustfony_finder::{DateComparator, Error, FileInfo, NumberComparator, SplFileInfo};
 
 use crate::common;
 

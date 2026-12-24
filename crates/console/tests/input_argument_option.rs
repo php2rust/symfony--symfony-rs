@@ -8,12 +8,12 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::GenericObject;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::completion::completion_input::CompletionInput;
-use php2rs_symfony_console::completion::suggestion::CompletionSuggestions;
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
-use php2rs_symfony_console::input::input_option::{
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::completion::completion_input::CompletionInput;
+use php2rs_rustfony_console::completion::suggestion::CompletionSuggestions;
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
+use php2rs_rustfony_console::input::input_option::{
     InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
     VALUE_REQUIRED,
 };
@@ -61,7 +61,7 @@ fn suggested_values(suggestions: &CompletionSuggestions) -> Vec<&str> {
     suggestions
         .get_value_suggestions()
         .iter()
-        .map(php2rs_symfony_console::completion::suggestion::Suggestion::get_value)
+        .map(php2rs_rustfony_console::completion::suggestion::Suggestion::get_value)
         .collect()
 }
 

@@ -9,11 +9,11 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use php2rs_symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
-use php2rs_symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface;
-use php2rs_symfony_var_dumper::functions::dump;
-use php2rs_symfony_var_dumper::var_dumper::{self, Handler};
-use php2rs_symfony_var_dumper::{CliDumper, Output, VarCloner};
+use php2rs_rustfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
+use php2rs_rustfony_var_dumper::dumper::abstract_dumper::DataDumperInterface;
+use php2rs_rustfony_var_dumper::functions::dump;
+use php2rs_rustfony_var_dumper::var_dumper::{self, Handler};
+use php2rs_rustfony_var_dumper::{CliDumper, Output, VarCloner};
 use rstest::{fixture, rstest};
 
 /// `setupVarDumper()`: a `VarCloner` and a `CliDumper('php://output')`;

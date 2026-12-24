@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-service-contracts"
+name = "php2rs-rustfony-service-contracts"
 # This crate's own version, then the version of symfony/service-contracts it ports.
 version = "0.1.0+3.7.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of symfony/service-contracts: ResetInterface, the service subscriber and provider interfaces, ContainerProviderInterface and the Required and SubscribedService attributes"
+description = "Unofficial Rust port of symfony/service-contracts: ResetInterface, the service subscriber and provider interfaces, ContainerProviderInterface and the Required and SubscribedService attributes. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"

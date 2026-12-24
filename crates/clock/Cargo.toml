@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-clock"
+name = "php2rs-rustfony-clock"
 # This crate's own version, then the version of symfony/clock it ports.
 version = "0.1.0+8.1.9"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/clock component"
+description = "Unofficial Rust port of symfony/clock. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"

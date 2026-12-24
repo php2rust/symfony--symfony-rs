@@ -24,7 +24,7 @@ html-to-markdown = ["dep:php2rust-html-to-markdown"]
 
 [dependencies]
 # PHP's view of the filesystem (is_file(), is_readable()).
-symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 # FileinfoMimeTypeGuesser: libmagic in safe Rust and its rule database,
 # both used under their BSD-2-Clause option (PLAN.md decision 18).
 pure-magic = "=0.5.2"

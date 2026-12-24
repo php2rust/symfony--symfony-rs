@@ -2,12 +2,12 @@
 //!
 //! `\PHP_BINARY` is the `php` stand-in this crate builds
 //! (`support::php_bin()`). `putenv()` changes the thread's environment
-//! overlay (`php2rs_symfony_process::env`), so no `tearDown()` is needed.
+//! overlay (`php2rs_rustfony_process::env`), so no `tearDown()` is needed.
 //! testFindWithOpenBaseDir (PHP's `open_basedir`) is n/a; the two
 //! Windows tests run on Windows only, as upstream's.
 
-use php2rs_symfony_process::ExecutableFinder;
-use php2rs_symfony_process::env::putenv;
+use php2rs_rustfony_process::ExecutableFinder;
+use php2rs_rustfony_process::env::putenv;
 
 use crate::support::{basename, dirname, php_bin, upstream_tests_dir};
 

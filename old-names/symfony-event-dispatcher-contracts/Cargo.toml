@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The old name of php2rs-symfony-event-dispatcher-contracts; use that crate instead"
+description = "The old name of php2rs-rustfony-event-dispatcher-contracts; use that crate instead"
 
 [dependencies]
-php2rs-symfony-event-dispatcher-contracts = { path = "../../crates/event-dispatcher-contracts" }
+php2rs-rustfony-event-dispatcher-contracts = { path = "../../crates/event-dispatcher-contracts" }
 
 [lints]
 workspace = true

@@ -14,8 +14,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_symfony_clock::test::ClockSensitiveTrait;
-use php2rs_symfony_clock::{Clock, MockClock, NativeClock, SharedClock};
+use php2rs_rustfony_clock::test::ClockSensitiveTrait;
+use php2rs_rustfony_clock::{Clock, MockClock, NativeClock, SharedClock};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -437,7 +437,7 @@ fn run_script(script: &str, args: &[String]) -> ExitCode {
 /// waits for it with a 0.5 second timeout. The script's `return` value is
 /// not its exit code: it exits with 0.
 fn error_process_initiator(args: &[String]) -> ExitCode {
-    use php2rs_symfony_process::Process;
+    use php2rs_rustfony_process::Process;
 
     let php = match args {
         [flag, php, ..] if flag == "-e" => php.clone(),
@@ -448,7 +448,7 @@ fn error_process_initiator(args: &[String]) -> ExitCode {
         "-r",
         "echo 'ready'; trigger_error('error', E_USER_ERROR);",
     ]);
-    let result = (|| -> php2rs_symfony_process::Result<()> {
+    let result = (|| -> php2rs_rustfony_process::Result<()> {
         process.start()?;
         process.set_timeout(Some(0.5))?;
         while !process.get_output()?.contains("ready") {
@@ -461,7 +461,7 @@ fn error_process_initiator(args: &[String]) -> ExitCode {
         Ok(())
     })();
     if let Err(error) = result
-        && error.class() == &php2rs_symfony_process::exception::Class::ProcessTimedOut
+        && error.class() == &php2rs_rustfony_process::exception::Class::ProcessTimedOut
     {
         echo(format!("{}\n", error.message()).as_bytes());
     }

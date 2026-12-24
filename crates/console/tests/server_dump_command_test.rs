@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Command/ServerDumpCommandTest.php
 
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use php2rs_symfony_console::var_dumper::server_dump_command::ServerDumpCommand;
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::tester::command_completion_tester::CommandCompletionTester;
+use php2rs_rustfony_console::var_dumper::server_dump_command::ServerDumpCommand;
 use rstest::rstest;
 use symfony_var_dumper::server::dump_server::DumpServer;
 

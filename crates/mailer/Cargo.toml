@@ -17,7 +17,7 @@ path = "tests/main.rs"
 # Messages, addresses and headers.
 symfony-mime = { path = "../mime" }
 # MessageEvent, SentMessageEvent and FailedMessageEvent.
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 # The listeners are event subscribers.
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 # The transports' loggers.

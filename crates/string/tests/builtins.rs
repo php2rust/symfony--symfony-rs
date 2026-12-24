@@ -16,9 +16,9 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php2rs_symfony_string::intl::{self, Form};
-use php2rs_symfony_string::mb::{self, CodePage};
-use php2rs_symfony_string::php::{self, PadType};
+use php2rs_rustfony_string::intl::{self, Form};
+use php2rs_rustfony_string::mb::{self, CodePage};
+use php2rs_rustfony_string::php::{self, PadType};
 use serde_json::Value as Json;
 
 fn data() -> Json {

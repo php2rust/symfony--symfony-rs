@@ -7,7 +7,7 @@
 
 use common::TestResult;
 use common::fixture::upstream_tests;
-use php2rs_symfony_finder::iterator::{Flags, RecursiveDirectoryIterator};
+use php2rs_rustfony_finder::iterator::{Flags, RecursiveDirectoryIterator};
 
 use crate::common;
 

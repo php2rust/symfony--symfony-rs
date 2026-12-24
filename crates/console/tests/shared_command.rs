@@ -6,8 +6,8 @@
 //! Upstream: none
 
 use php2rs_compatibility_tools::value::{PhpObject as _, Value, php_array};
-use php2rs_symfony_console::application::SharedCommand;
-use php2rs_symfony_console::command::command::Command;
+use php2rs_rustfony_console::application::SharedCommand;
+use php2rs_rustfony_console::command::command::Command;
 
 #[test]
 fn the_container_setters_change_the_command() {

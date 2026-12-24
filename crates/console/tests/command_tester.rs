@@ -12,24 +12,24 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use php2rs_symfony_console::application::Application;
-use php2rs_symfony_console::attribute::argument::Argument;
-use php2rs_symfony_console::attribute::as_command::AsCommand;
-use php2rs_symfony_console::attribute::ask_choice::AskChoice;
-use php2rs_symfony_console::attribute::reflection::reflection_member::Parameter;
-use php2rs_symfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
-use php2rs_symfony_console::command::invokable_command::Function;
-use php2rs_symfony_console::exception::Result;
-use php2rs_symfony_console::helper::helper_set::HelperSet;
-use php2rs_symfony_console::helper::question_helper::QuestionHelper;
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::output::output::{
+use php2rs_rustfony_console::application::Application;
+use php2rs_rustfony_console::attribute::argument::Argument;
+use php2rs_rustfony_console::attribute::as_command::AsCommand;
+use php2rs_rustfony_console::attribute::ask_choice::AskChoice;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::Parameter;
+use php2rs_rustfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
+use php2rs_rustfony_console::command::invokable_command::Function;
+use php2rs_rustfony_console::exception::Result;
+use php2rs_rustfony_console::helper::helper_set::HelperSet;
+use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::output::{
     BufferedOutput, OutputInterface, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
-use php2rs_symfony_console::question::question::Question;
-use php2rs_symfony_console::style::symfony_style::SymfonyStyle;
-use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions, RunOptions};
+use php2rs_rustfony_console::question::question::Question;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions, RunOptions};
 use rstest::rstest;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 

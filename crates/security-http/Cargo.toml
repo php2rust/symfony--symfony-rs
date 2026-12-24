@@ -33,7 +33,7 @@ symfony-http-client = { path = "../http-client", optional = true }
 # Cas2Handler: the CAS answer (`new \SimpleXMLElement(...)`).
 php-dom = { workspace = true, optional = true }
 # Oauth2TokenHandler: the claims' names in camel case (`u($claim)->camel()`).
-symfony-string = { package = "php2rs-symfony-string", path = "../string", optional = true }
+symfony-string = { package = "php2rs-rustfony-string", path = "../string", optional = true }
 # OIDC's ES256, ES384 and ES512 signatures and the ECDH-ES key agreement of
 # encrypted tokens (PLAN.md rows "OIDC's JOSE" and "OIDC's JWE").
 p256 = { version = "0.14.0", optional = true, default-features = false, features = ["ecdsa", "ecdh", "std"] }
@@ -48,7 +48,7 @@ cbc = { version = "0.2.1", optional = true, features = ["alloc"] }
 psr-cache = { workspace = true, optional = true }
 symfony-cache-contracts = { path = "../cache-contracts", optional = true }
 # OIDC: the clock the token dates are checked against.
-symfony-clock = { package = "php2rs-symfony-clock", path = "../clock", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
 # The `security:oidc:generate-token` command.
 symfony-console = { workspace = true, optional = true }
 # LoginLinkNotification: the notification, its e-mail and SMS messages.
@@ -90,7 +90,7 @@ hmac = "0.13.0"
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # JsonLoginAuthenticator's translated failure messages (strtr() without
 # a translator).
-symfony-translation-contracts = { package = "php2rs-symfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 # Tokens, users, the authorization checker; remember-me tokens and
 # signatures.
 symfony-security-core = { path = "../security-core", features = ["http-foundation", "event-dispatcher", "signature", "password-hasher"] }
@@ -116,7 +116,7 @@ symfony-expression-language = { path = "../expression-language" }
 symfony-security-core = { path = "../security-core", features = ["expression-language"] }
 # The translator of JsonLoginAuthenticatorTest.
 symfony-translation = { path = "../translation" }
-symfony-string = { package = "php2rs-symfony-string", path = "../string" }
+symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 
 [lints]
 workspace = true

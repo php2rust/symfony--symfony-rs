@@ -14,7 +14,7 @@ path = "tests/main.rs"
 [dependencies]
 php-date = { workspace = true }
 php-value = { workspace = true }
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 # Lox24RequestParser's Request and request matchers.
 symfony-http-foundation = { path = "../http-foundation" }

@@ -14,16 +14,16 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::value::Thrown;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use php2rs_symfony_console::application::SharedCommand;
-use php2rs_symfony_console::command::command::Command;
-use php2rs_symfony_console::event::console_error_event::ConsoleErrorEvent;
-use php2rs_symfony_console::event::console_event::ConsoleEvent;
-use php2rs_symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
-use php2rs_symfony_console::event::event_output::EventOutput;
-use php2rs_symfony_console::event_listener::ErrorListener;
-use php2rs_symfony_console::exception::ConsoleError;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::output::null_output::NullOutput;
+use php2rs_rustfony_console::application::SharedCommand;
+use php2rs_rustfony_console::command::command::Command;
+use php2rs_rustfony_console::event::console_error_event::ConsoleErrorEvent;
+use php2rs_rustfony_console::event::console_event::ConsoleEvent;
+use php2rs_rustfony_console::event::console_terminate_event::ConsoleTerminateEvent;
+use php2rs_rustfony_console::event::event_output::EventOutput;
+use php2rs_rustfony_console::event_listener::ErrorListener;
+use php2rs_rustfony_console::exception::ConsoleError;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::null_output::NullOutput;
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 
 type Call = (LogLevel, String, Context);

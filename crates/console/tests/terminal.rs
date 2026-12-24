@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/console Tests/TerminalTest.php
 
-use php2rs_symfony_console::env::putenv;
-use php2rs_symfony_console::output::ansi_color_mode::AnsiColorMode;
-use php2rs_symfony_console::terminal::Terminal;
+use php2rs_rustfony_console::env::putenv;
+use php2rs_rustfony_console::output::ansi_color_mode::AnsiColorMode;
+use php2rs_rustfony_console::terminal::Terminal;
 use rstest::rstest;
 
 #[test]

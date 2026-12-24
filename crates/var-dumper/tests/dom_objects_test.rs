@@ -7,8 +7,8 @@
 use std::collections::HashMap;
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_var_dumper::dom;
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::dom;
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use rstest::{fixture, rstest};
 
 const SIMPLE: &[u8] = b"<foo><bar/></foo>";

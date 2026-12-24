@@ -8,9 +8,11 @@
 use std::cmp::Ordering;
 
 use common::{b64, php_json};
-use php2rs_symfony_finder::NumberComparator;
-use php2rs_symfony_finder::pcre::{Pcre, PcreError};
-use php2rs_symfony_finder::php::{Scalar, compare, loose_eq, strcasecmp, strnatcasecmp, strnatcmp};
+use php2rs_rustfony_finder::NumberComparator;
+use php2rs_rustfony_finder::pcre::{Pcre, PcreError};
+use php2rs_rustfony_finder::php::{
+    Scalar, compare, loose_eq, strcasecmp, strnatcasecmp, strnatcmp,
+};
 use serde_json::Value as Json;
 
 use crate::common;
@@ -168,7 +170,7 @@ fn dates_match_php() {
     let now = json["now"].as_i64().unwrap_or_default();
     for row in json["dates"].as_array().into_iter().flatten() {
         let input = row[0].as_str().unwrap_or_default();
-        let c = php2rs_symfony_finder::DateComparator::new_at(input.as_bytes(), now)
+        let c = php2rs_rustfony_finder::DateComparator::new_at(input.as_bytes(), now)
             .unwrap_or_else(|e| panic!("{input:?}: {e}"));
         assert_eq!(
             String::from_utf8_lossy(c.get_target()),
@@ -185,7 +187,7 @@ fn glob_to_regex_matches_php() {
     for row in json["glob"].as_array().into_iter().flatten() {
         let glob = b64(&row[0]);
         let delimiter = row[3].as_str().unwrap_or_default().bytes().next();
-        let actual = php2rs_symfony_finder::Glob::to_regex(
+        let actual = php2rs_rustfony_finder::Glob::to_regex(
             &glob,
             row[1].as_bool().unwrap_or_default(),
             row[2].as_bool().unwrap_or_default(),
@@ -211,12 +213,12 @@ fn gitignore_to_regex_matches_php() {
         let line = b64(&row[0]);
         let name = String::from_utf8_lossy(&line).into_owned();
         assert_eq!(
-            php2rs_symfony_finder::Gitignore::to_regex(&line).ok(),
+            php2rs_rustfony_finder::Gitignore::to_regex(&line).ok(),
             Some(b64(&row[1])),
             "{name:?}"
         );
         assert_eq!(
-            php2rs_symfony_finder::Gitignore::to_regex_matching_negated_patterns(&line).ok(),
+            php2rs_rustfony_finder::Gitignore::to_regex_matching_negated_patterns(&line).ok(),
             Some(b64(&row[2])),
             "{name:?}"
         );

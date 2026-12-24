@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Helper/DescriptorHelperTest.php
 
-use php2rs_symfony_console::helper::descriptor_helper::DescriptorHelper;
+use php2rs_rustfony_console::helper::descriptor_helper::DescriptorHelper;
 
 #[test]
 fn testGetFormats() {

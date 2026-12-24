@@ -7,7 +7,7 @@
 
 use common::{TestResult, bytes, provider};
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_finder::DateComparator;
+use php2rs_rustfony_finder::DateComparator;
 
 use crate::common;
 

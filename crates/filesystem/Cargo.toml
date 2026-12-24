@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-filesystem"
+name = "php2rs-rustfony-filesystem"
 # This crate's own version, then the version of symfony/filesystem it ports.
 version = "0.1.0+8.1.9"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/filesystem component"
+description = "Unofficial Rust port of symfony/filesystem. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"
@@ -26,7 +26,7 @@ path = "tests/main.rs"
 getrandom = "0.4"
 php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # PHP's view of the filesystem (stat(), is_link(), dirname(), file://).
-symfony-finder = { package = "php2rs-symfony-finder", version = "0.1.0", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # mirror()'s deprecation of the "copy_on_windows" option.
 symfony-deprecation-contracts = { workspace = true }
 
