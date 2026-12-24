@@ -26,6 +26,7 @@ use crate::exception::{Class, Error, Result};
 use crate::php::Reference;
 
 pub mod attribute;
+pub mod classes;
 pub mod flash;
 pub mod flash_bag_aware_session_interface;
 pub mod session_bag_interface;

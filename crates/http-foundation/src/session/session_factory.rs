@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/http-foundation Session/SessionFactory.php
 
+use std::cell::RefCell;
 use std::fmt;
 use std::sync::Arc;
 
@@ -13,7 +14,27 @@ use super::session_interface::SessionInterface;
 use super::storage::session_storage_factory_interface::SessionStorageFactoryInterface;
 use super::{Session, UsageReporter};
 use crate::exception::Result;
-use crate::request_stack::RequestStack;
+use crate::request::Request;
+use crate::request_stack::{RequestHandle, RequestStack};
+
+thread_local! {
+    /// The main request, while its own `getSession()` makes the session.
+    static ASKING: RefCell<Option<RequestHandle>> = const { RefCell::new(None) };
+}
+
+/// Runs what makes a session for `getSession()` of the main request, which
+/// is borrowed meanwhile: the storage factory reads a copy of it, because
+/// the request in the stack cannot be read before `getSession()` returns.
+pub fn for_main_request<R>(request: &Request, make: impl FnOnce() -> R) -> R {
+    struct Restore(Option<RequestHandle>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            ASKING.set(self.0.take());
+        }
+    }
+    let _restore = Restore(ASKING.replace(Some(RequestHandle::new(request.clone()))));
+    make()
+}
 
 /// `new SessionFactory($requestStack, $storageFactory, $usageReporter)`.
 pub struct SessionFactory {
@@ -46,9 +67,10 @@ impl SessionFactory {
 
 impl SessionFactoryInterface for SessionFactory {
     fn create_session(&self) -> Result<Arc<dyn SessionInterface>> {
-        let storage = self
-            .storage_factory
-            .create_storage(self.request_stack.get_main_request().as_ref())?;
+        let request = ASKING
+            .with_borrow(Clone::clone)
+            .or_else(|| self.request_stack.get_main_request());
+        let storage = self.storage_factory.create_storage(request.as_ref())?;
         Ok(Arc::new(Session::new(
             storage,
             None,

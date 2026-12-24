@@ -18,8 +18,9 @@ use symfony_security_core::php::parent_user;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
 use symfony_security_core::user::user_interface::{
-    PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordAuthenticatedUserInterface, USER_INTERFACE,
-    UserInterface, UserRef, register_user_class,
+    LegacyPasswordAuthenticatedUserInterface, PASSWORD_AUTHENTICATED_USER_INTERFACE,
+    PasswordAuthenticatedUserInterface, USER_INTERFACE, UserInterface, UserRef,
+    register_user_class,
 };
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::firewall::context_listener::crc32c_hex;
@@ -154,6 +155,53 @@ impl UserInterface for CustomUser {
 impl PasswordAuthenticatedUserInterface for CustomUser {
     fn get_password(&self) -> Option<String> {
         self.password.clone()
+    }
+}
+
+/// A `LegacyPasswordAuthenticatedUserInterface`.
+#[derive(Debug)]
+pub struct SaltedUser {
+    pub password: String,
+    pub salt: &'static str,
+}
+
+impl PhpObject for SaltedUser {
+    fn class(&self) -> &'static str {
+        "SaltedUser"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+impl UserInterface for SaltedUser {
+    fn get_roles(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    fn get_user_identifier(&self) -> String {
+        "salted".to_owned()
+    }
+
+    fn as_password_authenticated(&self) -> Option<&dyn PasswordAuthenticatedUserInterface> {
+        Some(self)
+    }
+}
+
+impl PasswordAuthenticatedUserInterface for SaltedUser {
+    fn get_password(&self) -> Option<String> {
+        Some(self.password.clone())
+    }
+
+    fn as_legacy(&self) -> Option<&dyn LegacyPasswordAuthenticatedUserInterface> {
+        Some(self)
+    }
+}
+
+impl LegacyPasswordAuthenticatedUserInterface for SaltedUser {
+    fn get_salt(&self) -> Option<String> {
+        Some(self.salt.to_owned())
     }
 }
 

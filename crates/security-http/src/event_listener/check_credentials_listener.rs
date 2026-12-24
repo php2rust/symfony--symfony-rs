@@ -90,7 +90,11 @@ impl CheckCredentialsListener {
                 .get_password_hasher(HasherSubject::Object(&password_user))
                 .map_err(|e| Error::php("RuntimeException", e.to_string()))?;
             let valid = hasher
-                .verify(&password, &presented_password, None)
+                .verify(
+                    &password,
+                    &presented_password,
+                    password_user.get_salt_of_user().as_deref(),
+                )
                 .map_err(|e| Error::php("RuntimeException", e.to_string()))?;
             if !valid {
                 return Err(Error::new(

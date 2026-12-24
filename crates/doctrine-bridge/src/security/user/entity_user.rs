@@ -1,6 +1,7 @@
 //! A user that is a PHP object (an entity, or the object a repository
 //! returns) as a security user ([`UserInterface`]): `getRoles()`,
-//! `getUserIdentifier()` and `getPassword()` are the object's methods.
+//! `getUserIdentifier()`, `getPassword()` and `getSalt()` are the object's
+//! methods.
 //!
 //! Upstream: none
 
@@ -10,12 +11,10 @@ use std::sync::Arc;
 use php_value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::{
-    PasswordAuthenticatedUserInterface, UserInterface, UserRef,
+    LEGACY_PASSWORD_AUTHENTICATED_USER_INTERFACE, LegacyPasswordAuthenticatedUserInterface,
+    PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordAuthenticatedUserInterface, UserInterface,
+    UserRef,
 };
-
-/// `Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface`.
-const PASSWORD_AUTHENTICATED_USER_INTERFACE: &str =
-    "Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface";
 
 /// A user object.
 pub struct EntityUser(Object);
@@ -117,5 +116,17 @@ impl UserInterface for EntityUser {
 impl PasswordAuthenticatedUserInterface for EntityUser {
     fn get_password(&self) -> Option<String> {
         string(&self.call("getPassword"))
+    }
+
+    fn as_legacy(&self) -> Option<&dyn LegacyPasswordAuthenticatedUserInterface> {
+        self.0
+            .instance_of(LEGACY_PASSWORD_AUTHENTICATED_USER_INTERFACE)
+            .then_some(self as &dyn LegacyPasswordAuthenticatedUserInterface)
+    }
+}
+
+impl LegacyPasswordAuthenticatedUserInterface for EntityUser {
+    fn get_salt(&self) -> Option<String> {
+        string(&self.call("getSalt"))
     }
 }

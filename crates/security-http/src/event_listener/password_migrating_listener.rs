@@ -98,7 +98,10 @@ impl PasswordMigratingListener {
         };
 
         let new_hashed_password = password_hasher
-            .hash(&plaintext_password, None)
+            .hash(
+                &plaintext_password,
+                password_user.get_salt_of_user().as_deref(),
+            )
             .map_err(|e| runtime(&e))?;
         match (badge.get_password_upgrader(), &provider) {
             (Some(password_upgrader), _) => {

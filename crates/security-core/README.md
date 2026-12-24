@@ -51,7 +51,7 @@ assert!(!checker.is_granted(&Value::from("ROLE_ADMIN"), &Value::Null, None)?);
 | Remember-me (feature `cache`): `PersistentToken`, `InMemoryTokenProvider`, `CacheTokenVerifier` over any PSR-6 pool | `Authentication/RememberMe/*.php` | CacheTokenVerifierTest, InMemoryTokenProviderTest, PersistentTokenTest |
 | Signatures (feature `signature`): `SignatureHasher` (the same hashes as PHP, checked on recorded vectors) and `ExpiredSignatureStorage` | `Signature/*.php` | SignatureHasherTest, ExpiredSignatureStorageTest, `signature_vectors_test.rs` |
 | `UserPassword` constraint (feature `validator`) | `Validator/Constraints/UserPassword.php` | UserPasswordTest |
-| `UserPasswordValidator` (feature `validator`): the value must be the token user's password, checked by the user's hasher; empty values and users without password are violations; a user that is not a `PasswordAuthenticatedUserInterface` is a `ConstraintDefinitionException`. No salt is passed (no `LegacyPasswordAuthenticatedUserInterface` here). `user::password_user::PasswordUser` (feature `password-hasher`) gives a user to the hasher factory | `Validator/Constraints/UserPasswordValidator.php` | UserPasswordValidatorTestCase (Symfony 8 cases) |
+| `UserPasswordValidator` (feature `validator`): the value must be the token user's password, checked by the user's hasher; empty values and users without password are violations; a user that is not a `PasswordAuthenticatedUserInterface` is a `ConstraintDefinitionException`. The salt of a `LegacyPasswordAuthenticatedUserInterface` is passed on. `user::password_user::PasswordUser` (feature `password-hasher`) gives a user to the hasher factory | `Validator/Constraints/UserPasswordValidator.php` | UserPasswordValidatorTestCase (Symfony 8 cases) |
 | Authentication exceptions as PHP objects ([`exception_object::ExceptionObject`]): `serialize()`/`unserialize()` with upstream's `__serialize()` layout, also for the session's last error; the translation files (`resources/translations`, given by `translations::CATALOGUES`) | `Exception/AuthenticationException.php`, `Resources/translations/*.xlf` | CustomUserMessageAuthenticationExceptionTest, UnserializeTrampolineTest, TranslationFilesTest |
 
 Differences from PHP:
@@ -66,5 +66,4 @@ Differences from PHP:
   exception holds `''` and `0` for them.
 
 Every upstream test is ported. Classes that no test of this crate uses
-are not yet: `Role`, `SwitchUserRole`,
-and `LegacyPasswordAuthenticatedUserInterface`.
+are not yet: `Role` and `SwitchUserRole`.

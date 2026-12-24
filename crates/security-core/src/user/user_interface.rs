@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\Security\Core\User\UserInterface.php: the
 //! user of a token, with the other interfaces a user class may implement
-//! (`EquatableInterface`, `PasswordAuthenticatedUserInterface`).
+//! (`EquatableInterface`, `PasswordAuthenticatedUserInterface`,
+//! `LegacyPasswordAuthenticatedUserInterface`).
 //!
 //! A user is a PHP object ([`PhpObject`]): templates and controllers call
 //! its methods. [`user_of`] gives back the user of an object that a
@@ -8,7 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/security-core User/UserInterface.php User/EquatableInterface.php User/PasswordAuthenticatedUserInterface.php
+//! Upstream: symfony/security-core User/UserInterface.php User/EquatableInterface.php User/PasswordAuthenticatedUserInterface.php User/LegacyPasswordAuthenticatedUserInterface.php
 
 use std::any::Any;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
@@ -23,6 +24,9 @@ pub const EQUATABLE_INTERFACE: &str =
 /// `PasswordAuthenticatedUserInterface::class`.
 pub const PASSWORD_AUTHENTICATED_USER_INTERFACE: &str =
     "Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface";
+/// `LegacyPasswordAuthenticatedUserInterface::class`.
+pub const LEGACY_PASSWORD_AUTHENTICATED_USER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\User\\LegacyPasswordAuthenticatedUserInterface";
 
 /// A user, shared as PHP shares objects.
 pub type UserRef = Arc<dyn UserInterface>;
@@ -51,6 +55,19 @@ pub trait UserInterface: PhpObject {
 pub trait PasswordAuthenticatedUserInterface {
     /// `getPassword()`.
     fn get_password(&self) -> Option<String>;
+
+    /// The user as a `LegacyPasswordAuthenticatedUserInterface`, when its
+    /// class implements it.
+    fn as_legacy(&self) -> Option<&dyn LegacyPasswordAuthenticatedUserInterface> {
+        None
+    }
+}
+
+/// `interface LegacyPasswordAuthenticatedUserInterface`: a user whose
+/// password hash has a salt of its own.
+pub trait LegacyPasswordAuthenticatedUserInterface: PasswordAuthenticatedUserInterface {
+    /// `getSalt()`.
+    fn get_salt(&self) -> Option<String>;
 }
 
 /// `interface EquatableInterface`.

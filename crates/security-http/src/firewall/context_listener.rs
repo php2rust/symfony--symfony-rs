@@ -37,6 +37,7 @@ use symfony_security_core::authentication::token::storage::TokenStorageInterface
 use symfony_security_core::authentication::token::token_interface::is_instance_of;
 use symfony_security_core::authentication::token::{SwitchUserToken, TokenRef};
 use symfony_security_core::user::UserRef;
+use symfony_security_core::user::user_interface::LegacyPasswordAuthenticatedUserInterface;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
 use crate::event::token_deauthenticated_event::TokenDeauthenticatedEvent;
@@ -608,6 +609,18 @@ fn has_user_changed(token: &TokenRef, original_user: &UserRef, refreshed_user: &
                 || crc32c_hex(refreshed_password.as_deref().unwrap_or("").as_bytes())
                     != *original_password)
         {
+            return true;
+        }
+
+        let salts = (
+            original
+                .as_legacy()
+                .map(LegacyPasswordAuthenticatedUserInterface::get_salt),
+            refreshed
+                .as_legacy()
+                .map(LegacyPasswordAuthenticatedUserInterface::get_salt),
+        );
+        if salts.0 != salts.1 {
             return true;
         }
     }
