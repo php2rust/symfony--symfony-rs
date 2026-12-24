@@ -6311,6 +6311,7 @@ dependencies = [
  "symfony-lock",
  "symfony-messenger",
  "symfony-options-resolver",
+ "symfony-php-pdo",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-security-bundle",

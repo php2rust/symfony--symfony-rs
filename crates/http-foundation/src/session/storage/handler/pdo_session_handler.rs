@@ -1175,6 +1175,10 @@ impl Backend for PdoSessionHandler {
 }
 
 impl SessionHandlerInterface for PdoSessionHandler {
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

@@ -16,6 +16,7 @@ mod blocking_store_test_trait;
 mod combined_store_test;
 mod consensus_strategy_test;
 mod database_support;
+mod dependency_injection_test;
 mod doctrine_dbal_postgre_sql_store_test;
 mod doctrine_dbal_store_test;
 mod expiring_store_test_trait;

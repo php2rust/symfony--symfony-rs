@@ -1,22 +1,22 @@
-//! Port of `PdoSessionHandlerSchemaListenerTest`. The session handler is
-//! a mock of `PdoSessionHandler::configureSchema()`; symfony-rs has no
-//! `PdoSessionHandler`, so the last test's handler is a stand-in that
-//! does what its `configureSchema()` does, over its own in-memory
-//! `SQLite` database: the table goes to the schema only when the checker
-//! finds the same database.
+//! Port of `PdoSessionHandlerSchemaListenerTest`. The session handler of
+//! the first two tests is a mock of
+//! `PdoSessionHandler::configureSchema()`.
 //!
 //! Upstream: symfony/doctrine-bridge Tests/SchemaListener/PdoSessionHandlerSchemaListenerTest.php
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown};
+use php_value::{PhpArray, Value};
+use php2rust_doctrine_dbal::DriverManager;
 use php2rust_doctrine_dbal::schema::Schema;
-use php2rust_doctrine_dbal::{Connection, ParameterTypes};
-use php2rust_doctrine_orm::run_now::run_now;
 use rstest::rstest;
 use symfony_doctrine_bridge::schema_listener::{
-    IsSameDatabaseChecker, PdoSessionHandlerSchemaListener, SchemaConfigurable, SchemaConfigurator,
+    PdoSessionHandlerSchemaListener, SchemaConfigurable,
 };
+use symfony_http_foundation::session::storage::handler::pdo_session_handler::{
+    Options, PdoOrDsn, PdoSessionHandler,
+};
+use symfony_php_pdo::Pdo;
 
 use super::{ConfiguratorMock, add_table, connection, event, has_table, new_schema, table};
 use crate::doctrine_test_helper::create_test_entity_manager;
@@ -60,45 +60,6 @@ fn testPostGenerateSchemaRespectsSchemaFilter() {
     assert!(!has_table(&event, "sessions"));
 }
 
-/// `new PdoSessionHandler(new \PDO('sqlite::memory:'))`: its
-/// `configureSchema()` runs `$isSameDatabase($this->pdo->exec(...))` on
-/// its own database.
-struct SessionHandlerStandIn {
-    pdo: Arc<Connection>,
-}
-
-impl SchemaConfigurator for SessionHandlerStandIn {
-    fn configure_schema(
-        &self,
-        schema: Schema,
-        _connection: &Arc<Connection>,
-        is_same_database: &IsSameDatabaseChecker,
-    ) -> Result<Schema, Thrown> {
-        if schema.has_table("sessions") {
-            return Ok(schema);
-        }
-        let exec = |sql: &str| {
-            run_now(async {
-                Ok(self
-                    .pdo
-                    .execute_statement(sql, &PhpArray::new(), &ParameterTypes::new())
-                    .await)
-            })
-            .unwrap()
-        };
-        if !is_same_database.check(&exec)? {
-            return Ok(schema);
-        }
-        Ok(add_sessions(&schema))
-    }
-}
-
-impl SchemaConfigurable for SessionHandlerStandIn {
-    fn schema_configurator(&self) -> Option<&dyn SchemaConfigurator> {
-        Some(self)
-    }
-}
-
 #[rstest]
 fn testPostGenerateSchemaWithDifferentDatabaseDoesNotThrow() {
     let entity_manager = create_test_entity_manager(None);
@@ -107,9 +68,9 @@ fn testPostGenerateSchemaWithDifferentDatabaseDoesNotThrow() {
         new_schema(),
     );
 
-    let session_handler = SessionHandlerStandIn {
-        pdo: connection(&[]),
-    };
+    let session_pdo = Pdo::new("sqlite::memory:", None, None).unwrap();
+    let session_handler =
+        PdoSessionHandler::new(PdoOrDsn::Pdo(Arc::new(session_pdo)), Options::default()).unwrap();
     let subscriber = PdoSessionHandlerSchemaListener::new(Arc::new(session_handler));
 
     // When the session handler uses a different PDO connection than Doctrine's,
@@ -117,4 +78,36 @@ fn testPostGenerateSchemaWithDifferentDatabaseDoesNotThrow() {
     subscriber.post_generate_schema(&event).unwrap();
 
     assert!(!has_table(&event, "sessions"));
+}
+
+/// Not upstream's: the handler on the connection's own database adds its
+/// table.
+#[test]
+fn a_handler_on_the_same_database_adds_its_table() {
+    let dir = std::env::temp_dir().join(format!("sf_bridge_sessions_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("app.sqlite");
+    let path = path.to_str().unwrap();
+    let mut params = PhpArray::new();
+    params.insert("driver", Value::from("pdo_sqlite"));
+    params.insert("path", Value::from(path));
+    let connection = Arc::new(DriverManager::get_connection(params, None).unwrap());
+    let event = event(&connection, new_schema());
+
+    let handler = PdoSessionHandler::new(
+        PdoOrDsn::Dsn(format!("sqlite:{path}")),
+        Options {
+            db_table: "app_sessions".to_owned(),
+            ..Options::default()
+        },
+    )
+    .unwrap();
+    PdoSessionHandlerSchemaListener::new(Arc::new(handler))
+        .post_generate_schema(&event)
+        .unwrap();
+
+    assert!(has_table(&event, "app_sessions"));
+    drop(event);
+    drop(connection);
+    let _ = std::fs::remove_dir_all(&dir);
 }

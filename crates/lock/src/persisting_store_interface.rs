@@ -8,6 +8,7 @@
 //!
 //! Upstream: symfony/lock PersistingStoreInterface.php BlockingStoreInterface.php SharedLockStoreInterface.php BlockingSharedLockStoreInterface.php
 
+use std::any::Any;
 use std::fmt;
 
 use crate::exception::Result;
@@ -48,6 +49,12 @@ pub trait PersistingStoreInterface: Send + Sync + fmt::Debug {
     /// `get_debug_type($store)`, for log contexts.
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Lock\\PersistingStoreInterface".to_owned()
+    }
+
+    /// The store as `Any`, for `$store instanceof <a store class>` (a
+    /// store that gives `None` is of no other class).
+    fn as_any(&self) -> Option<&dyn Any> {
+        None
     }
 }
 

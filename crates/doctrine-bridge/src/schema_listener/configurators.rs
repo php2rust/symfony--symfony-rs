@@ -1,6 +1,8 @@
 //! The `configureSchema()` of the ported classes that the listeners take:
 //! symfony-cache's `DoctrineDbalAdapter` (feature `cache`),
-//! symfony-lock's `DoctrineDbalStore` (feature `lock`), and the bridge's
+//! symfony-lock's `DoctrineDbalStore` (feature `lock`),
+//! symfony-http-foundation's `PdoSessionHandler` (feature `session`), and
+//! the bridge's
 //! `DoctrineTokenProvider` with security-http's
 //! `PersistentRememberMeHandler` (feature `security`).
 //!
@@ -95,6 +97,34 @@ impl SchemaConfigurator for crate::security::remember_me::DoctrineTokenProvider 
             Self::configure_schema(self, schema, connection, |exec| check(exec))
         })?
         .map_err(|e| Thrown::new(e.class(), e.message().clone(), 0))
+    }
+}
+
+/// `PdoSessionHandler::configureSchema()`: `$isSameDatabase` gets
+/// `$this->getConnection()->exec(...)`.
+#[cfg(feature = "session")]
+impl SchemaConfigurator
+    for symfony_http_foundation::session::storage::handler::pdo_session_handler::PdoSessionHandler
+{
+    fn configure_schema(
+        &self,
+        schema: Schema,
+        _connection: &Arc<Connection>,
+        is_same_database: &IsSameDatabaseChecker,
+    ) -> Result<Schema, Thrown> {
+        with_checker(is_same_database, |check| {
+            Self::configure_schema(self, schema, Some(&|exec| check(exec)))
+        })?
+        .map_err(|e| symfony_http_foundation::session::storage::handler::thrown(&e))
+    }
+}
+
+#[cfg(feature = "session")]
+impl SchemaConfigurable
+    for symfony_http_foundation::session::storage::handler::pdo_session_handler::PdoSessionHandler
+{
+    fn schema_configurator(&self) -> Option<&dyn SchemaConfigurator> {
+        Some(self)
     }
 }
 

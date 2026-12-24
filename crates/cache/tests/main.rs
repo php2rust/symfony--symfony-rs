@@ -25,6 +25,7 @@ mod couchbase_collection_adapter_test;
 mod default_marshaller_test;
 mod deflate_marshaller_test;
 mod doctrine_dbal_adapter_test;
+mod doctrine_dbal_services_test;
 mod early_expiration_dispatcher_test;
 mod early_expiration_handler_test;
 mod early_expiration_message_test;

@@ -100,6 +100,30 @@ pub struct Options {
     pub time_col: String,
 }
 
+impl Options {
+    /// The options of a PHP array: its known keys, `??` the defaults.
+    #[must_use]
+    pub fn from_array(options: &PhpArray) -> Self {
+        let mut out = Self::default();
+        for (name, field) in [
+            ("db_table", &mut out.table),
+            ("db_id_col", &mut out.id_col),
+            ("db_data_col", &mut out.data_col),
+            ("db_lifetime_col", &mut out.lifetime_col),
+            ("db_time_col", &mut out.time_col),
+        ] {
+            if let Some(value) = options
+                .get(&Key::from(name))
+                .filter(|value| !value.is_null())
+                .and_then(Value::to_php_string)
+            {
+                *field = value.to_string_lossy().into_owned();
+            }
+        }
+        out
+    }
+}
+
 impl Default for Options {
     fn default() -> Self {
         Self {
@@ -789,5 +813,52 @@ impl PruneableInterface for Dbal {
                 .execute_statement(&delete_sql, &list(params), &types(&param_types)),
         );
         true
+    }
+}
+
+/// What a `DoctrineDbalAdapter` is an instance of.
+const DOCTRINE_DBAL_ADAPTER_TYPES: &[&str] = &[
+    CLASS,
+    crate::abstract_adapter::CLASS,
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Psr\\Log\\LoggerAwareInterface",
+    "Symfony\\Component\\Cache\\PruneableInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// A `DoctrineDbalAdapter` as a PHP object (a container service).
+#[derive(Debug, Clone)]
+pub struct DoctrineDbalAdapterObject(pub Arc<DoctrineDbalAdapter>);
+
+impl php_value::PhpObject for DoctrineDbalAdapterObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        DOCTRINE_DBAL_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        crate::abstract_adapter::object_methods()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }

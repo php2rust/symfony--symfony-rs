@@ -4,8 +4,7 @@
 //! The ported `PersistentToken` has no `getClass()` (as upstream's
 //! security-core of this tree), so the `class` column is written empty.
 //! Every token given to `updateExistingToken()` is taken as a
-//! `PersistentToken`: the token interface gives no class to check. The
-//! schema listener part (`configureSchema()`) is not ported yet.
+//! `PersistentToken`: the token interface gives no class to check.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!

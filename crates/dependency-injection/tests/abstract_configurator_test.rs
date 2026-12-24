@@ -6,9 +6,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/Configurator/AbstractConfiguratorTest.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::loader::configurator::{
     InlineServiceConfigurator, NamedClosure, ReferenceConfigurator, process_value,
+    set_value_pre_processor,
 };
 use symfony_dependency_injection::{Definition, ErrorKind, Reference};
 
@@ -88,4 +91,21 @@ fn testProcessAnonymousClosure() {
     assert!(e.message().contains(
         "Anonymous closure not supported. The closure must be created from a static method or a global function."
     ));
+}
+
+/// Not upstream: two kernels that boot at the same time on two threads
+/// each keep their own `AbstractConfigurator::$valuePreProcessor`.
+#[test]
+fn each_thread_has_its_own_value_pre_processor() {
+    set_value_pre_processor(Some(Arc::new(|_, _| "mine".into())));
+    std::thread::spawn(|| {
+        let value = process_value("other".into(), false).unwrap();
+        assert!(value.identical(&"other".into()));
+        set_value_pre_processor(None);
+    })
+    .join()
+    .unwrap();
+    let value = process_value("value".into(), false).unwrap();
+    assert!(value.identical(&"mine".into()));
+    set_value_pre_processor(None);
 }

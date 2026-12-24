@@ -15,8 +15,9 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php_value::{PhpString, Thrown, Value};
 
+use crate::exception::Error;
 use crate::streamed_response::Throwable;
 
 pub mod abstract_session_handler;
@@ -77,6 +78,23 @@ pub fn max_lifetime(ttl: Option<&Ttl>) -> i64 {
 
 pub type HandlerResult<T> = Result<T, Throwable>;
 
+/// What a handler throws, with its PHP class and message.
+#[must_use]
+pub fn thrown(e: &Throwable) -> Thrown {
+    if let Some(e) = e.downcast_ref::<Error>() {
+        return Thrown::new(e.class().name(), e.message().clone(), 0);
+    }
+    #[cfg(feature = "pdo")]
+    if let Some(e) = e.downcast_ref::<symfony_php_pdo::PdoException>() {
+        return Thrown::new("PDOException", e.message.as_str(), e.code);
+    }
+    #[cfg(feature = "pdo")]
+    if let Some(e) = e.downcast_ref::<php2rust_doctrine_dbal::Exception>() {
+        return Thrown::new(e.class(), e.message().clone(), 0);
+    }
+    Thrown::new("Exception", e.to_string(), 0)
+}
+
 /// `\SessionHandlerInterface`.
 pub trait SessionHandlerInterface: fmt::Debug + Send + Sync {
     /// `get_debug_type($handler)`.
@@ -127,6 +145,12 @@ pub trait SessionHandlerInterface: fmt::Debug + Send + Sync {
     /// `$handler instanceof StrictSessionHandler && $handler->isWrapper()`.
     fn is_strict_wrapper(&self) -> bool {
         false
+    }
+
+    /// The handler as `Any`, for `$handler instanceof <a handler class>` (a
+    /// handler that gives `None` is of no other class).
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
     }
 }
 

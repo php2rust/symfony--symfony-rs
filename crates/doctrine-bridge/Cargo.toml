@@ -20,6 +20,9 @@ path = "tests/uid_main.rs"
 cache = ["dep:symfony-cache", "symfony-cache/doctrine-dbal"]
 # The DoctrineDbalStore schema listener's configurator, on symfony-lock.
 lock = ["dep:symfony-lock", "symfony-lock/doctrine-dbal"]
+# The PdoSessionHandler schema listener's configurator, on
+# symfony-http-foundation.
+session = ["symfony-http-foundation/pdo"]
 # The console entity value resolver (ArgumentResolver/Console/), on
 # symfony-console.
 console = ["dep:symfony-console"]
@@ -72,7 +75,9 @@ symfony-var-dumper = { path = "../var-dumper" }
 php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
 rstest = "0.26.1"
 symfony-console = { workspace = true }
-symfony-doctrine-bridge = { path = ".", features = ["console", "messenger", "security", "security-bundle"] }
+symfony-doctrine-bridge = { path = ".", features = ["console", "messenger", "security", "security-bundle", "session"] }
+# PdoSessionHandlerSchemaListenerTest: `new \PDO(...)`.
+symfony-php-pdo = { path = "../php-pdo" }
 symfony-security-core = { path = "../security-core" }
 symfony-expression-language = { path = "../expression-language" }
 # DoctrineLoaderTest::testFieldMappingsConfiguration: addXmlMappings().

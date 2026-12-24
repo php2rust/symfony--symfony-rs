@@ -2,8 +2,8 @@
 //! container's `session_factory` service and its `createSession()` give,
 //! which Rust code reads with [`SessionObject::session`] and
 //! [`SessionFactoryObject::factory`]. The factory object has the method
-//! `createSession()`; the session object has no methods yet. Not
-//! upstream's.
+//! `createSession()`; the session object has no methods yet. A session
+//! handler is a [`SessionHandlerObject`]. Not upstream's.
 //!
 //! PHP knows every class; here a PHP class that implements
 //! `SessionInterface` (a subclass of `Session` in an application or a
@@ -20,6 +20,7 @@ use php_value::{Object, PhpArray, PhpObject, Value};
 
 use crate::session::session_factory_interface::SessionFactoryInterface;
 use crate::session::session_interface::SessionInterface;
+use crate::session::storage::handler::SessionHandlerInterface;
 
 /// `Symfony\Component\HttpFoundation\Session\SessionInterface`.
 pub const SESSION_INTERFACE: &str = "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface";
@@ -183,5 +184,51 @@ impl PhpObject for SessionFactoryObject {
                 .map(SessionObject::value)
                 .map_err(|e| Thrown::new(e.class().name(), e.message().clone(), 0)),
         )
+    }
+}
+
+/// `\SessionHandlerInterface`.
+pub const SESSION_HANDLER_INTERFACE: &str = "SessionHandlerInterface";
+
+/// A session handler (the `session.handler` service). It has no methods:
+/// Rust code reads the handler with [`SessionHandlerObject::handler`].
+#[derive(Debug)]
+pub struct SessionHandlerObject {
+    class: String,
+    handler: Arc<dyn SessionHandlerInterface>,
+}
+
+impl SessionHandlerObject {
+    /// The object of `handler`, as a value.
+    #[must_use]
+    pub fn value(handler: Arc<dyn SessionHandlerInterface>) -> Value {
+        Value::Object(Arc::new(Self {
+            class: handler.class(),
+            handler,
+        }))
+    }
+
+    /// The handler a value holds, if it holds a `SessionHandlerObject`.
+    #[must_use]
+    pub fn handler(value: &Value) -> Option<Arc<dyn SessionHandlerInterface>> {
+        downcast::<Self>(value).map(|object| Arc::clone(&object.handler))
+    }
+}
+
+impl PhpObject for SessionHandlerObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(&self.class)
+            || class.eq_ignore_ascii_case(SESSION_HANDLER_INTERFACE)
+            || (class.eq_ignore_ascii_case("SessionUpdateTimestampHandlerInterface")
+                && self.handler.as_update_timestamp().is_some())
     }
 }
