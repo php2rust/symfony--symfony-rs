@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::{PhpArray, php_array};
 use symfony_dependency_injection::class_metadata::{ClassRegistry, Implementation};
 use symfony_framework_bundle::run_time_classes;
 use symfony_http_foundation::session::storage::handler::{
@@ -111,7 +111,7 @@ fn pdo_handler_of_the_factory_and_of_its_class() {
     }
 
     let error = constructor(&registry, pdo_session_handler::CLASS)
-        .call(&php_array![Value::Int(1)])
+        .call(&php_array![1])
         .unwrap_err();
     assert_eq!(error.class(), "TypeError");
 }
