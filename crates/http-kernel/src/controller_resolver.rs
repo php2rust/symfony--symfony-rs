@@ -542,7 +542,7 @@ struct Entry {
 }
 
 /// The declared PHP program: classes and functions.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ClassRegistry {
     classes: Vec<Arc<Class>>,
     class_index: HashMap<Vec<u8>, usize>,

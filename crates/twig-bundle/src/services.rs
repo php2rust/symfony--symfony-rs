@@ -113,7 +113,7 @@ pub(crate) fn argument<'a>(
 }
 
 /// A string argument.
-fn string(arguments: &PhpArray, position: i64, name: &str) -> Option<String> {
+pub(crate) fn string(arguments: &PhpArray, position: i64, name: &str) -> Option<String> {
     argument(arguments, position, name)
         .filter(|value| !value.is_null())
         .and_then(Value::to_php_string)

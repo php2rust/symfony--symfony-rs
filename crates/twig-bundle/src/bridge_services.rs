@@ -6,7 +6,8 @@
 //! `twig.runtime.httpkernel` (`HttpKernelRuntime`),
 //! `twig.extension.httpfoundation`, `twig.extension.importmap` (the
 //! `twig.runtime.importmap` runtime waits for a run-time
-//! `asset_mapper.importmap.renderer` service), and the form services
+//! `asset_mapper.importmap.renderer` service), the listener of the
+//! `#[Template]` attribute, and the form services
 //! ([`crate::form_services`]). Each extension service is an
 //! [`ExtensionObject`] that makes the extension for each thread's
 //! environment.
@@ -30,6 +31,7 @@ use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_error_handler::error_renderer::html_error_renderer::Debug;
+use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::url_helper_object::{self, UrlHelperObject};
 use symfony_http_kernel::debug::services::StopwatchObject;
@@ -48,6 +50,7 @@ use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::data_collector::TwigDataCollector;
 use symfony_twig_bridge::error_renderer::{TwigErrorRenderer, twig_error_renderer};
+use symfony_twig_bridge::event_listener::{TemplateAttributeListener, template_attribute_listener};
 use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
     AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HttpFoundationExtension,
@@ -245,6 +248,7 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
 /// services.
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_error_renderer(registry);
+    register_template_listener(registry);
     add(registry, PROFILE, |_| {
         Ok(Value::Object(Arc::new(ProfileObject::default())))
     });
@@ -446,6 +450,18 @@ fn register_serializer(registry: &mut ClassRegistry) {
                 })?);
             Ok(runtime)
         }))
+    });
+}
+
+/// `new TemplateAttributeListener($twig)`.
+fn register_template_listener(registry: &mut ClassRegistry) {
+    let class = template_attribute_listener::CLASS;
+    add(registry, class, move |arguments| {
+        let given = argument(arguments, 0, "twig").cloned().unwrap_or_default();
+        let twig = EnvironmentObject::of(&given)
+            .ok_or_else(|| type_error(class, 0, "twig", "Twig\\Environment", &given))?;
+        let listener = Arc::new(TemplateAttributeListener::new(twig));
+        Ok(CallableObject::subscriber(listener).into_value())
     });
 }
 

@@ -47,6 +47,7 @@ symfony-asset = { path = "../asset" }
 symfony-asset-mapper = { path = "../asset-mapper" }
 # The fragment handler of the HttpKernel extension.
 symfony-http-kernel = { path = "../http-kernel" }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-routing = { path = "../routing" }
 # The SecurityExtension and LogoutUrlExtension.
 symfony-security-core = { path = "../security-core" }

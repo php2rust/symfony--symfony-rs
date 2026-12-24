@@ -16,7 +16,7 @@ use php_value::{Handle, PhpArray, Value, php_array};
 use psr_container::ContainerInterface;
 use rstest::rstest;
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
-use symfony_event_dispatcher::dependency_injection::EventDispatcherObject;
+use symfony_event_dispatcher::dependency_injection::{EventDispatcherObject, callable_of};
 use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface, EventObject, Throwable as DispatchError,
 };
@@ -50,6 +50,7 @@ use symfony_security_http::authentication::{
 use symfony_security_http::authenticator::passport::Passport;
 use symfony_security_http::authenticator::passport::badge::{BadgeRef, UserBadge};
 use symfony_security_http::event::LogoutEvent;
+use symfony_security_http::event_listener::is_csrf_token_valid_attribute_listener;
 
 const FIREWALL_MAP: &str = "Symfony\\Bundle\\SecurityBundle\\Security\\FirewallMap";
 
@@ -965,4 +966,19 @@ fn testLogoutWithoutRequestContext() {
         "\\LogicException",
         "Unable to logout without a request context.",
     );
+}
+
+#[test]
+fn the_container_makes_the_csrf_attribute_listener() {
+    let class = is_csrf_token_valid_attribute_listener::IS_CSRF_TOKEN_VALID_ATTRIBUTE_LISTENER;
+    let registry = symfony_security_bundle::run_time_classes();
+    let metadata = registry.class(class).unwrap();
+    let constructor = metadata.constructor.as_ref().unwrap();
+    let manager = token_manager_value(Arc::new(MockCsrfTokenManager::default()));
+
+    let listener = constructor.call(&php_array![manager]).unwrap();
+    assert_eq!(class, callable_of(&listener).unwrap().class());
+
+    let error = constructor.call(&php_array![1]).unwrap_err();
+    assert_eq!("TypeError", error.class());
 }

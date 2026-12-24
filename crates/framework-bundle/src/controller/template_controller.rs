@@ -13,6 +13,9 @@ use symfony_http_foundation::response::Response;
 
 use super::abstract_controller::{Error, Result};
 
+/// `TemplateController::class`.
+pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController";
+
 /// What `templateAction()` takes after the template.
 #[derive(Debug, Clone)]
 pub struct TemplateOptions {

@@ -11,6 +11,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::object::GenericObject;
 use php_value::{Handle, PhpArray, Value, php_array};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -23,8 +25,9 @@ use symfony_http_kernel::event::ControllerArgumentsEvent;
 use symfony_http_kernel::exception::{Throwable, instance_of};
 use symfony_http_kernel::http_kernel::KernelEvents;
 use symfony_http_kernel::is_signature_valid_attribute_listener::{
-    IsSignatureValid, IsSignatureValidAttributeListener, RequestVerifier,
+    self, IsSignatureValid, IsSignatureValidAttributeListener, RequestVerifier,
 };
+use symfony_http_kernel::services;
 
 use crate::event_fixtures::{MAIN_REQUEST, kernel, request};
 
@@ -258,4 +261,45 @@ fn testValidationSkippedForNonMatchingMethod() {
         &request_with_method("GET"),
     );
     assert_eq!(Vec::<usize>::new(), calls);
+}
+
+/// The listener of a container has the signer of the container.
+#[test]
+fn the_container_makes_the_listener() {
+    let mut registry = ClassRegistry::new();
+    services::register_classes(&mut registry);
+    let construct = |class: &str, arguments: PhpArray| {
+        let class = registry.class(class).unwrap();
+        class
+            .constructor
+            .as_ref()
+            .unwrap()
+            .call(&arguments)
+            .unwrap()
+    };
+    let signer = construct(services::URI_SIGNER, php_array!["secret"]);
+    let address = services::UriSignerObject::of(&signer)
+        .unwrap()
+        .sign(b"http://localhost/signed", None)
+        .unwrap();
+    let listener = construct(
+        is_signature_valid_attribute_listener::CLASS,
+        php_array![signer],
+    );
+    let listener = callable_of(&listener).unwrap();
+    let listener = listener
+        .downcast_ref::<IsSignatureValidAttributeListener>()
+        .unwrap();
+    let verify = |uri: &[u8]| {
+        let request = Handle::new(Request::create(uri).unwrap());
+        listener.on_kernel_controller_arguments(&arguments_event(
+            invokable_controller(),
+            &request,
+            None,
+        ))
+    };
+
+    verify(address.as_bytes()).unwrap();
+    let error = verify(b"http://localhost/unsigned").unwrap_err();
+    assert!(instance_of(error.as_ref(), UNSIGNED_URI_EXCEPTION));
 }

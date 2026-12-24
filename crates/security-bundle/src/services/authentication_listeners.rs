@@ -21,11 +21,12 @@ use symfony_security_core::user::chain_user_checker::ChainUserChecker;
 use symfony_security_core::user::in_memory_user_checker::InMemoryUserChecker;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_csrf::values::token_manager_of;
+use symfony_security_http::event_listener::is_csrf_token_valid_attribute_listener::IS_CSRF_TOKEN_VALID_ATTRIBUTE_LISTENER;
 use symfony_security_http::event_listener::{
-    CheckCredentialsListener, CsrfProtectionListener, PasswordMigratingListener,
-    SessionStrategyListener, UserCheckerListener, UserProviderListener, check_credentials_listener,
-    csrf_protection_listener, password_migrating_listener, session_strategy_listener,
-    user_checker_listener, user_provider_listener,
+    CheckCredentialsListener, CsrfProtectionListener, IsCsrfTokenValidAttributeListener,
+    PasswordMigratingListener, SessionStrategyListener, UserCheckerListener, UserProviderListener,
+    check_credentials_listener, csrf_protection_listener, password_migrating_listener,
+    session_strategy_listener, user_checker_listener, user_provider_listener,
 };
 use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
 use symfony_security_http::http_utils::UrlGenerator;
@@ -170,6 +171,23 @@ fn switch_user_listener(arguments: &PhpArray) -> symfony_dependency_injection::R
     Ok(listener(class, Arc::new(switch_user)))
 }
 
+/// `new IsCsrfTokenValidAttributeListener($csrfTokenManager)`: it makes
+/// its own `ExpressionLanguage`, as PHP does without the argument.
+fn is_csrf_token_valid_attribute_listener(
+    arguments: &PhpArray,
+) -> symfony_dependency_injection::Result<Value> {
+    let manager = required(
+        arguments,
+        IS_CSRF_TOKEN_VALID_ATTRIBUTE_LISTENER,
+        0,
+        "csrfTokenManager",
+        "Symfony\\Component\\Security\\Csrf\\CsrfTokenManagerInterface",
+        token_manager_of,
+    )?;
+    let listener = IsCsrfTokenValidAttributeListener::new(manager, None);
+    Ok(subscriber(Arc::new(listener), &[]))
+}
+
 /// Declares to `registry` the constructors of these services.
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     add(registry, SWITCH_USER_LISTENER, switch_user_listener);
@@ -237,6 +255,11 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             &[],
         ))
     });
+    add(
+        registry,
+        IS_CSRF_TOKEN_VALID_ATTRIBUTE_LISTENER,
+        is_csrf_token_valid_attribute_listener,
+    );
     add(registry, IN_MEMORY_USER_CHECKER, |_| {
         Ok(user_checker_value(
             IN_MEMORY_USER_CHECKER,

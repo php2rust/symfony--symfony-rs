@@ -102,6 +102,7 @@ fn router_listener(arguments: &PhpArray) -> symfony_dependency_injection::Result
 pub fn register_classes(registry: &mut ClassRegistry) {
     symfony_http_kernel::services::register_classes(registry);
     crate::controller::controller_resolver::register_class(registry);
+    crate::controller::services::register_classes(registry);
     add(registry, router_listener::CLASS, router_listener);
     crate::error_handler::register_classes(registry);
 }

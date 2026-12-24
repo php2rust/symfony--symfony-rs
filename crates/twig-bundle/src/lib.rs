@@ -155,6 +155,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     services::register_classes(registry);
     bridge_services::register_classes(registry);
     attribute_extension::register_classes(registry);
+    command::register_classes(registry);
 }
 
 /// A constructor argument, by position or by name.

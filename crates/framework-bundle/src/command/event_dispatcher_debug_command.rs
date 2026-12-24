@@ -26,10 +26,12 @@ use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_NONE, VA
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_dependency_injection::ServiceLocator;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
+use symfony_http_kernel::services::arc_of;
 
-use super::{di_error, text};
+use super::{argument, di_error, text};
 use crate::console::descriptor::descriptor::{Describable, DescribeOptions, DescriptorOutput};
 use crate::console::helper::descriptor_helper::DescriptorHelper;
 
@@ -265,4 +267,22 @@ impl CommandHandler for EventDispatcherDebugCommand {
         }
         Ok(())
     }
+}
+
+/// The constructor of the command for a container's class registry.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    super::add_command(registry, CLASS, |arguments| {
+        let dispatchers = argument(arguments, 0, "dispatchers").unwrap_or_default();
+        let locator = arc_of::<ServiceLocator>(&dispatchers).ok_or_else(|| {
+            ConsoleError::Thrown(Thrown::new(
+                "TypeError",
+                format!(
+                    "{CLASS}::__construct(): Argument #1 ($dispatchers) must be of type Psr\\Container\\ContainerInterface, {} given",
+                    dispatchers.value_name()
+                ),
+                0,
+            ))
+        })?;
+        EventDispatcherDebugCommand::command(locator)
+    });
 }
