@@ -18,6 +18,7 @@ path = "tests/main.rs"
 console = ["dep:symfony-console"]
 
 [dependencies]
+php-date = { workspace = true }
 php-value = { workspace = true }
 regex = "1.13.2"
 symfony-console = { workspace = true, optional = true }

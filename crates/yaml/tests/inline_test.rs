@@ -18,7 +18,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php_value::datetime::{DateTime, DateTimeImmutable, Fields, TimeZone};
 use php_value::object::EnumCase;
 use php_value::serialize::serialize;
 use php_value::vectors::decode;
@@ -537,6 +537,30 @@ fn testParseTimestampAsDateTimeObject() -> TestResult {
             "[{name}]"
         );
         assert_eq!(text(&args[8]), date.format("O"), "[{name}]");
+    }
+    Ok(())
+}
+
+/// `testDumpDateTime` has only immutable dates: the others give the same.
+#[test]
+fn dates_of_all_classes_are_dumped() -> TestResult {
+    let fields = Fields {
+        year: 2001,
+        month: 12,
+        day: 15,
+        microsecond: 120_000,
+        ..Fields::default()
+    };
+    let date = DateTimeImmutable::from_fields(fields, TimeZone::Utc);
+    let other = php_date::object::date_of(&Value::new_object(date.clone())).ok_or("a date")?;
+    let dates = [
+        Value::new_object(date.clone()),
+        DateTime::object(date),
+        Value::new_object(other.clone()),
+        Value::new_object(php_date::object::DateTime::new(other)),
+    ];
+    for date in dates {
+        assert_eq!("2001-12-15T00:00:00.120+00:00", dump(&date, Flags::NONE)?);
     }
     Ok(())
 }
