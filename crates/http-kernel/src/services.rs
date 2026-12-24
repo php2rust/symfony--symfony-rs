@@ -77,6 +77,7 @@ use crate::error_controller::{self, ErrorController};
 use crate::error_listener::{self, ErrorListener, ExceptionMapping};
 use crate::exception::{PhpClass, PhpException, Throwable, class_of};
 use crate::http_kernel::{HttpKernel, Options};
+use crate::is_signature_valid_attribute_listener::{self, IsSignatureValidAttributeListener};
 use crate::kernel::HttpKernelObject;
 use crate::locale_aware_listener::{self, LocaleAwareListener};
 use crate::locale_listener::{self, LocaleListener};
@@ -420,12 +421,12 @@ impl ControllerResolverInterface for ControllerResolverObject {
 ///
 /// The first argument is not a container.
 pub fn controller_resolver(class: &str, arguments: &PhpArray) -> Result<Value> {
-    controller_resolver_with(class, arguments, None)
+    controller_resolver_with(class, arguments, program::current().classes, None)
 }
 
 /// [`controller_resolver`] of a subclass that overrides
 /// `instantiateController()`: `hook` makes the override from the
-/// container argument.
+/// container argument. The controllers are those of `classes`.
 ///
 /// # Errors
 ///
@@ -433,6 +434,7 @@ pub fn controller_resolver(class: &str, arguments: &PhpArray) -> Result<Value> {
 pub fn controller_resolver_with(
     class: &str,
     arguments: &PhpArray,
+    classes: Arc<Program>,
     hook: Option<&dyn Fn(&Value) -> crate::controller_resolver::InstantiateHook>,
 ) -> Result<Value> {
     let container = argument(arguments, 0, "container");
@@ -447,7 +449,7 @@ pub fn controller_resolver_with(
     };
     let mut resolver = ContainerControllerResolver::new(
         ControllerContainer::DependencyInjection(Arc::new(ResolverContainer(protected))),
-        program::current().classes,
+        classes,
         logger(&argument(arguments, 1, "logger")),
     );
     if let Some(hook) = hook {
@@ -1496,7 +1498,8 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 /// `ArgumentMetadataFactory` and the value resolvers, the kernel's event
 /// subscribers (`ResponseListener`, `LocaleListener`, `LocaleAwareListener`, `SessionListener`,
 /// `ValidateRequestListener`, `DisallowRobotsIndexingListener`,
-/// `ErrorListener`, `CacheAttributeListener`, `ControllerAttributesListener`),
+/// `ErrorListener`, `CacheAttributeListener`,
+/// `IsSignatureValidAttributeListener`, `ControllerAttributesListener`),
 /// `ErrorController`,
 /// and `HtmlErrorRenderer` with its two factories.
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
@@ -1732,6 +1735,17 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, cache_attribute_listener::CLASS, |_| {
         Ok(subscriber(CacheAttributeListener::new()))
     });
+    add(
+        registry,
+        is_signature_valid_attribute_listener::CLASS,
+        |arguments| {
+            let class = is_signature_valid_attribute_listener::CLASS;
+            let signer = uri_signer_argument(arguments, class, 0, "uriSigner");
+            Ok(subscriber(IsSignatureValidAttributeListener::new(
+                Arc::new(signer),
+            )))
+        },
+    );
     add(
         registry,
         controller_attributes_listener::CLASS,

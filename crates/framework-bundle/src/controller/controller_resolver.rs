@@ -18,6 +18,8 @@ use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_http_kernel::controller_resolver::InstantiateHook;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 
+use super::services;
+
 /// `ControllerResolver::class`.
 pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Controller\\ControllerResolver";
 
@@ -62,7 +64,8 @@ pub fn instantiate_hook(container: &Value) -> InstantiateHook {
 }
 
 /// `new ControllerResolver($container, $logger)`, a constructor of a
-/// container's class registry, over the thread's declared program.
+/// container's class registry, over the thread's declared program and
+/// the controllers of the bundle.
 ///
 /// # Errors
 ///
@@ -71,6 +74,7 @@ pub fn constructor(arguments: &PhpArray) -> symfony_dependency_injection::Result
     symfony_http_kernel::services::controller_resolver_with(
         CLASS,
         arguments,
+        services::program_classes(),
         Some(&instantiate_hook),
     )
 }

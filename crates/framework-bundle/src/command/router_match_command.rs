@@ -23,13 +23,14 @@ use symfony_console::input::input_argument::{InputArgument, REQUIRED};
 use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_routing::request_context_object::RequestContextObject;
 use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use symfony_routing::traceable_url_matcher::{
     ROUTE_ALMOST_MATCHES, ROUTE_MATCHES, TraceableUrlMatcher,
 };
 
-use super::{call_method, text};
+use super::{argument, call_method, text};
 
 /// `RouterMatchCommand::class`.
 pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\RouterMatchCommand";
@@ -243,4 +244,11 @@ impl CommandHandler for RouterMatchCommand {
 
         Ok(0)
     }
+}
+
+/// The constructor of the command for a container's class registry.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    super::add_command(registry, CLASS, |arguments| {
+        RouterMatchCommand::command(argument(arguments, 0, "router").unwrap_or_default())
+    });
 }

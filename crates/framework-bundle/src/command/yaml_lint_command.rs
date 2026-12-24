@@ -18,6 +18,7 @@ use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::Result;
 use symfony_console::input::input::Input;
 use symfony_console::output::output::OutputInterface;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_yaml::Environment;
 use symfony_yaml::command::lint_command::LintCommand as BaseLintCommand;
 
@@ -129,4 +130,9 @@ impl CommandHandler for YamlLintCommand {
     ) -> Result<()> {
         self.parent.complete(command, input, suggestions)
     }
+}
+
+/// The constructor of the command for a container's class registry.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    super::add_command(registry, CLASS, |_| YamlLintCommand::command());
 }

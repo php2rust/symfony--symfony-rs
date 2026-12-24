@@ -24,6 +24,7 @@ use crate::controller_attribute_event::{AttributeKernelEvent, ControllerAttribut
 use crate::controller_attributes_listener;
 use crate::event::ControllerArgumentsEvent;
 use crate::exception::{PhpClass, PhpException, Throwable};
+use crate::fragment::LazyUriSigner;
 use crate::http_kernel::KernelEvents;
 
 /// `Symfony\Component\HttpKernel\EventListener\IsSignatureValidAttributeListener`.
@@ -104,6 +105,12 @@ pub trait RequestVerifier: Send + Sync {
 impl RequestVerifier for UriSigner {
     fn verify(&self, request: &Request) -> Result<(), Throwable> {
         Self::verify(self, UriOrRequest::Request(request)).map_err(|e| -> Throwable { Arc::new(e) })
+    }
+}
+
+impl RequestVerifier for LazyUriSigner {
+    fn verify(&self, request: &Request) -> Result<(), Throwable> {
+        RequestVerifier::verify(&*self.get()?, request)
     }
 }
 

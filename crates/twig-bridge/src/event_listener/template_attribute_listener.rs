@@ -10,9 +10,12 @@
 //! Upstream: symfony/twig-bridge EventListener/TemplateAttributeListener.php
 
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use php_value::{Handle, Key, PhpArray, Thrown, Value};
+use symfony_event_dispatcher::{
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+};
 use symfony_form::form_interface::form_of;
 use symfony_form::form_view::view_object;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -22,7 +25,7 @@ use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
 use symfony_http_kernel::event::{ControllerArgumentsMetadata, ViewEvent};
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::KernelEvents;
 
 use crate::attribute::template::{CLASS as TEMPLATE, Template, TemplateObject};
@@ -224,6 +227,55 @@ impl TemplateAttributeListener {
         vec![(
             format!("{}.{TEMPLATE}", KernelEvents::VIEW),
             "onKernelControllerAttribute",
+        )]
+    }
+}
+
+/// `KernelEvents::VIEW.'.'.Template::class`.
+static VIEW_EVENT: LazyLock<String> =
+    LazyLock::new(|| format!("{}.{TEMPLATE}", KernelEvents::VIEW));
+
+fn type_error(method: &str, class: &str) -> Throwable {
+    let message = format!("{CLASS}::{method}(): Argument #1 ($event) must be of type {class}");
+    PhpException::new(PhpClass::TypeError, message).throwable()
+}
+
+impl Callable for TemplateAttributeListener {
+    fn class(&self) -> &'static str {
+        CLASS
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), symfony_event_dispatcher::Throwable> {
+        let result = match method {
+            "onKernelControllerAttribute" => match event.downcast_mut::<ControllerAttributeEvent>()
+            {
+                Some(event) => self.on_kernel_controller_attribute(event),
+                None => Err(type_error(method, ControllerAttributeEvent::CLASS)),
+            },
+            "onKernelView" => match event.downcast_mut::<ViewEvent>() {
+                Some(event) => self.on_kernel_view(event),
+                None => Err(type_error(
+                    method,
+                    "Symfony\\Component\\HttpKernel\\Event\\ViewEvent",
+                )),
+            },
+            other => return Err(UndefinedMethod::error(CLASS, other)),
+        };
+        result.map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable)
+    }
+}
+
+impl EventSubscriber for TemplateAttributeListener {
+    fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
+        vec![(
+            VIEW_EVENT.as_str(),
+            Subscription::Method("onKernelControllerAttribute"),
         )]
     }
 }

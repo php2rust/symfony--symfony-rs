@@ -41,10 +41,11 @@ use php_value::array::Key;
 use php_value::reflection::engine::call;
 use php_value::value::Thrown;
 use php_value::{PhpArray, Value};
-use symfony_console::application::ApplicationHandle;
+use symfony_console::application::{ApplicationHandle, SharedCommand};
+use symfony_console::command::command::Command;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::{Error, ErrorKind};
 use symfony_http_kernel::cache_clearer::Psr6CacheClearer;
 use symfony_http_kernel::kernel::KernelInterface;
@@ -67,8 +68,30 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     container_debug_command::register_classes(registry);
     container_lint_command::register_classes(registry);
     debug_autowiring_command::register_classes(registry);
+    event_dispatcher_debug_command::register_classes(registry);
     router_debug_command::register_classes(registry);
+    router_match_command::register_classes(registry);
     translation_debug_command::register_classes(registry);
+    xliff_lint_command::register_classes(registry);
+    yaml_lint_command::register_classes(registry);
+}
+
+/// The constructor of the command `class` for a container's class
+/// registry. The metadata the registry already has (recorded from PHP) is
+/// kept.
+fn add_command(
+    registry: &mut ClassRegistry,
+    class: &str,
+    command: impl Fn(&PhpArray) -> Result<Command> + Send + Sync + 'static,
+) {
+    let metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .with_constructor(move |arguments: &PhpArray| {
+            let command = command(arguments).map_err(|e| constructor_error(&e))?;
+            Ok(SharedCommand::new(command).to_value())
+        });
+    registry.add_implementation(metadata);
 }
 
 /// A secrets vault, as the `secrets:*` commands hold it.

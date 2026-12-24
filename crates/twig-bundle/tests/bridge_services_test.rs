@@ -8,17 +8,23 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use symfony_console::application::SharedCommand;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::url_helper::UrlHelper;
 use symfony_http_foundation::url_helper_object::UrlHelperObject;
+use symfony_twig_bridge::command::debug_command;
+use symfony_twig_bridge::event_listener::template_attribute_listener;
 use symfony_twig_bridge::extension::{
     HttpFoundationExtension, HttpKernelExtension, ProfilerExtension, RoutingExtension,
     TranslationExtension,
 };
 use symfony_twig_bridge::service::EnvironmentObject;
 use symfony_twig_bundle::bridge_services::PROFILE;
+use symfony_twig_bundle::command::lint_command;
 use symfony_twig_bundle::register_classes;
 
 fn registry() -> ClassRegistry {
@@ -279,4 +285,51 @@ fn the_serializer_extension_and_runtime_have_constructors() {
         Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\SerializerRuntime::__construct(): Argument #1 ($serializer) must be of type Symfony\\Component\\Serializer\\SerializerInterface, null given".to_owned()),
         refused
     );
+}
+
+#[test]
+fn the_template_listener_listens_to_the_template_attribute() {
+    let registry = registry();
+    let twig = Value::Object(twig(&registry, Vec::new()));
+    let class = template_attribute_listener::CLASS;
+
+    let listener = construct(&registry, class, &php_array![twig]).unwrap();
+
+    assert_eq!(class, callable_of(&listener).unwrap().class());
+    let error = construct(&registry, class, &php_array![1]).unwrap_err();
+    assert_eq!(
+        format!(
+            "{class}::__construct(): Argument #1 ($twig) must be of type Twig\\Environment, int given"
+        ),
+        error.message()
+    );
+}
+
+#[test]
+fn the_container_makes_the_commands() {
+    let registry = registry();
+    let twig = Value::Object(twig(&registry, Vec::new()));
+    let bundles = php_array!["AppBundle" => php_array!["path" => "/app", "namespace" => "App"]];
+    let arguments = php_array![twig, "/project", bundles, "/project/templates", Value::Null];
+
+    let command = construct(&registry, debug_command::CLASS, &arguments).unwrap();
+    let mut tester = CommandTester::new(SharedCommand::from_value(&command).unwrap());
+    let options = ExecuteOptions {
+        decorated: Some(false),
+        ..ExecuteOptions::default()
+    };
+    let status = tester
+        .execute(php_array!["--filter" => "date"], options)
+        .unwrap();
+    assert_eq!(0, status);
+    let display = tester.get_display(true).unwrap();
+    assert!(display.contains(" * date_modify(modifier)\n"), "{display}");
+
+    let arguments = php_array![
+        arguments.get(&0.into()).unwrap().clone(),
+        php_array!["*.twig"]
+    ];
+    let command = construct(&registry, lint_command::CLASS, &arguments).unwrap();
+    let command = SharedCommand::from_value(&command).unwrap();
+    assert_eq!(Some("lint:twig"), command.lock().get_name());
 }

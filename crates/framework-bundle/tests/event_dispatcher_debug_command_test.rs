@@ -5,12 +5,15 @@
 
 use std::sync::Arc;
 
+use php_value::php_array;
 use rstest::rstest;
+use symfony_console::application::SharedCommand;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_event_dispatcher::dependency_injection::EventDispatcherObject;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_framework_bundle::command::event_dispatcher_debug_command::EventDispatcherDebugCommand;
+use symfony_framework_bundle::run_time_classes;
 
 /// `MessageEvent::class`.
 const MESSAGE_EVENT: &str = "Symfony\\Component\\Mailer\\Event\\MessageEvent";
@@ -61,4 +64,27 @@ fn testComplete(#[case] input: &[&str], #[case] expected_suggestions: &[&str]) {
     let suggestions = tester.complete(input).unwrap();
 
     assert_eq!(expected_suggestions, suggestions.as_slice());
+}
+
+/// The commands that the container makes, and the names they have.
+#[rstest]
+#[case::event_dispatcher("EventDispatcherDebugCommand", "debug:event-dispatcher")]
+#[case::router_match("RouterMatchCommand", "router:match")]
+#[case::yaml_lint("YamlLintCommand", "lint:yaml")]
+#[case::xliff_lint("XliffLintCommand", "lint:xliff")]
+fn the_container_makes_the_command(#[case] class: &str, #[case] name: &str) {
+    let class = format!("Symfony\\Bundle\\FrameworkBundle\\Command\\{class}");
+    let locator = ServiceLocator::new(Vec::new()).into_value();
+    let service = run_time_classes()
+        .class(&class)
+        .unwrap()
+        .constructor
+        .as_ref()
+        .unwrap()
+        .call(&php_array![locator])
+        .unwrap();
+
+    let command = SharedCommand::from_value(&service).unwrap();
+
+    assert_eq!(Some(name), command.lock().get_name());
 }

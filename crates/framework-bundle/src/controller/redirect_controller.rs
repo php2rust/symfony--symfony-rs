@@ -18,6 +18,9 @@ use symfony_http_kernel::exception::{HttpArgs, HttpException};
 
 use super::abstract_controller::{Error, Result};
 
+/// `RedirectController::class`.
+pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController";
+
 /// `UrlGeneratorInterface::ABSOLUTE_URL`.
 const ABSOLUTE_URL: i64 = 0;
 
@@ -39,7 +42,7 @@ impl Default for IgnoreAttributes {
 impl IgnoreAttributes {
     /// `$p['ignoreAttributes'] ?? false`: an array is a list of names;
     /// anything else is a bool.
-    fn of(value: Option<&Value>) -> Self {
+    pub(super) fn of(value: Option<&Value>) -> Self {
         match value {
             Some(Value::Array(names)) => {
                 Self::Names(names.values().filter_map(Value::to_php_string).collect())
