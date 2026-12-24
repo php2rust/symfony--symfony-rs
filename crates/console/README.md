@@ -88,8 +88,8 @@ refer to the symfony-rs plan, where this crate came from.
 - A subclass's `doRun()` is a closure given to `run_using()`. A subclass
   that overrides more (FrameworkBundle's `Application`) is an
   `ApplicationSubclass` set on the application: `doRun()`,
-  `doRunCommand()`, `find()`, `get()`, `all()`, `addCommand()` and
-  `getLongVersion()` go through it, also when the application calls them
+  `doRunCommand()`, `find()`, `get()`, `all()`, `addCommand()`,
+  `getLongVersion()` and `getHelp()` go through it, also when the application calls them
   on itself; `parent_*()` are `Application`'s own.
 - An application and its commands hold each other, which PHP's cycle
   collector frees. Here an application that is dropped gives its commands

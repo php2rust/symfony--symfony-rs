@@ -428,3 +428,34 @@ fn a_held_application_keeps_its_commands() -> R {
     assert!(command.get_helper_set().is_some());
     Ok(())
 }
+
+struct OwnHelp;
+
+impl ApplicationSubclass for OwnHelp {
+    fn get_help(&self, application: &Application) -> String {
+        format!("Own title\n{}", application.parent_get_help())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `list` shows the text of a subclass's `getHelp()`.
+#[test]
+fn help_of_a_subclass() -> R {
+    let mut application = Application::new("foo", "1.0");
+    application.set_subclass(Arc::new(OwnHelp));
+    application.set_auto_exit(false);
+    let mut tester = ApplicationTester::new(application);
+    tester.run(
+        PhpArray::from_iter([("command", Value::from("list"))]),
+        RunOptions::default(),
+    )?;
+    let display = tester.get_display(true)?;
+    assert!(
+        display.starts_with("Own title\nfoo 1.0\n\nUsage:\n"),
+        "{display}"
+    );
+    Ok(())
+}

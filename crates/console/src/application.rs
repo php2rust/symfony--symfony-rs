@@ -796,6 +796,11 @@ pub trait ApplicationSubclass: Send + Sync {
         application.parent_get_long_version()
     }
 
+    /// `getHelp()`.
+    fn get_help(&self, application: &Application) -> String {
+        application.parent_get_help()
+    }
+
     /// `getNamespaces()`.
     fn get_namespaces(&self, application: &mut Application) -> Result<Vec<String>> {
         application.parent_get_namespaces()
@@ -1932,8 +1937,17 @@ impl Application {
         Ok(())
     }
 
-    /// `getHelp()`.
+    /// `getHelp()` (a subclass's override when there is one).
     pub fn get_help(&self) -> String {
+        match self.subclass() {
+            Some(subclass) => subclass.get_help(self),
+            None => self.parent_get_help(),
+        }
+    }
+
+    /// `Application::getHelp()` itself, as a subclass's `parent::getHelp()`
+    /// calls it.
+    pub fn parent_get_help(&self) -> String {
         self.get_long_version()
     }
 
