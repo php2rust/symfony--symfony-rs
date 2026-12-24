@@ -310,7 +310,9 @@ macro_rules! ascii_tests {
                     Arg::Int(i) => php2rs_compatibility_tools::value::Value::Int(*i),
                     Arg::Bool(b) => php2rs_compatibility_tools::value::Value::Bool(*b),
                     Arg::Array(p) => php2rs_compatibility_tools::value::Value::Array(to_array(p)),
-                    Arg::Object(_, _) => php2rs_compatibility_tools::value::Value::string(a.bytes()),
+                    Arg::Object(_, _) => {
+                        php2rs_compatibility_tools::value::Value::string(a.bytes())
+                    }
                     other => panic!("{other:?}"),
                 }
             }
@@ -319,7 +321,9 @@ macro_rules! ascii_tests {
                 for (k, v) in p {
                     let key = match k {
                         Arg::Int(i) => php2rs_compatibility_tools::value::array::Key::Int(*i),
-                        other => php2rs_compatibility_tools::value::array::Key::from_bytes(&other.bytes()),
+                        other => php2rs_compatibility_tools::value::array::Key::from_bytes(
+                            &other.bytes(),
+                        ),
                     };
                     out.insert(key, to_value(v));
                 }
@@ -333,17 +337,22 @@ macro_rules! ascii_tests {
                     (Arg::Array(p), php2rs_symfony_string::Wrapped::Array(a)) => {
                         p.len() == a.len()
                             && p.iter().zip(a).all(|((ek, ev), (ak, av))| {
-                                to_value(ek) == php2rs_compatibility_tools::value::Value::from(ak.clone())
+                                to_value(ek)
+                                    == php2rs_compatibility_tools::value::Value::from(ak.clone())
                                     && is_wrapped(ev, av)
                             })
                     }
                     (
                         Arg::Int(i),
-                        php2rs_symfony_string::Wrapped::Other(php2rs_compatibility_tools::value::Value::Int(j)),
+                        php2rs_symfony_string::Wrapped::Other(
+                            php2rs_compatibility_tools::value::Value::Int(j),
+                        ),
                     ) => i == j,
                     (
                         Arg::Bool(i),
-                        php2rs_symfony_string::Wrapped::Other(php2rs_compatibility_tools::value::Value::Bool(j)),
+                        php2rs_symfony_string::Wrapped::Other(
+                            php2rs_compatibility_tools::value::Value::Bool(j),
+                        ),
                     ) => i == j,
                     _ => false,
                 }
