@@ -15,8 +15,9 @@
 
 use std::cell::RefCell;
 
-use php_value::path::from_os_string;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::path::from_os_string;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 #[derive(Default)]
 struct Overlay {

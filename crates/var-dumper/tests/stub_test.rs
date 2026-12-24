@@ -8,10 +8,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
-use symfony_var_dumper::cloner::stub::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_symfony_var_dumper::cloner::stub::{
     Kind, PropertyDefault, Stub, StubObject, allow_unserialize, serialize_properties,
 };
 

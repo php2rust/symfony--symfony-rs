@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/var-dumper Caster/ResourceCaster.php
 
-use php_value::stream::stream_get_meta_data;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::stream_get_meta_data;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use crate::caster::link_stub;
 use crate::cloner::stub::Stub;

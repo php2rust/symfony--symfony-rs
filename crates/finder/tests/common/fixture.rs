@@ -10,12 +10,12 @@
 use std::fs;
 use std::time::{Duration, SystemTime};
 
-use symfony_finder::{Error, FileInfo, SplFileInfo};
+use php2rs_symfony_finder::{Error, FileInfo, SplFileInfo};
 
 /// `realpath(sys_get_temp_dir())` with `/` separators.
 pub fn temp_root() -> String {
     let dir = std::env::temp_dir();
-    let real = symfony_finder::fs::realpath(dir.to_string_lossy().as_bytes())
+    let real = php2rs_symfony_finder::fs::realpath(dir.to_string_lossy().as_bytes())
         .unwrap_or_else(|| panic!("no temp dir"));
     String::from_utf8_lossy(&real).into_owned()
 }
@@ -26,7 +26,7 @@ pub fn upstream_tests() -> String {
         env!("CARGO_MANIFEST_DIR"),
         "/../../upstream/symfony/finder/Tests"
     );
-    let real = symfony_finder::fs::realpath(dir.as_bytes())
+    let real = php2rs_symfony_finder::fs::realpath(dir.as_bytes())
         .unwrap_or_else(|| panic!("upstream/ is not fetched (scripts/fetch-upstream.sh)"));
     String::from_utf8_lossy(&real).into_owned()
 }

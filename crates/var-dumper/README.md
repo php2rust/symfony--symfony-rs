@@ -1,6 +1,6 @@
 # Symfony VarDumper
 
-Private workspace crate: a port of the cloner and the CLI dumper of
+A port of the cloner and the CLI dumper of
 `symfony/var-dumper` (the commit pinned in
 `parity/symfony/var-dumper.tsv`): `VarCloner`, the `Data` it makes, the
 `Stub` model, `Caster`, the stub casters, `CliDumper`, `HtmlDumper` and
@@ -11,7 +11,7 @@ affiliated with or endorsed by Symfony or PHP.
 
 ```rust
 use php_value::{Key, PhpArray, Value};
-use symfony_var_dumper::VarCloner;
+use php2rs_symfony_var_dumper::VarCloner;
 
 let mut value = PhpArray::new();
 value.insert("count", Value::Int(1));

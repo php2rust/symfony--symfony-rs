@@ -15,22 +15,22 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
-use symfony_console::ConsoleError;
-use symfony_console::command::command::{Code, Command, SUCCESS};
-use symfony_console::env::putenv;
-use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_console::helper::table::Row;
-use symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
-use symfony_console::helper::tree_helper::TreeHelper;
-use symfony_console::input::input::Input;
-use symfony_console::output::console_section_output::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::command::command::{Code, Command, SUCCESS};
+use php2rs_symfony_console::env::putenv;
+use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_symfony_console::helper::table::Row;
+use php2rs_symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
+use php2rs_symfony_console::helper::tree_helper::TreeHelper;
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
-use symfony_console::output::test_output::MemoryStream;
-use symfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use php2rs_symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use php2rs_symfony_console::output::test_output::MemoryStream;
+use php2rs_symfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
+use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use crate::question_helper::{get_input_stream, streamable};
 

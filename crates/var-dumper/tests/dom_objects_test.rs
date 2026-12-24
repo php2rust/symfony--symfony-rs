@@ -6,10 +6,10 @@
 
 use std::collections::HashMap;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_var_dumper::dom;
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use rstest::{fixture, rstest};
-use symfony_var_dumper::dom;
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 const SIMPLE: &[u8] = b"<foo><bar/></foo>";
 const RICH: &[u8] = b"<r xmlns:a=\"urn:a\" id=\"x\" class=\"c d\"><a:b a:at=\"1\">t<i/></a:b><!--c--><?p d?><![CDATA[z]]><e>u</e></r>";

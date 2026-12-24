@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/string CodePointString.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::abstract_string::{self as base, AbstractString, Needle, Replacement};
 use crate::abstract_unicode_string::{self as au, text, utf8};

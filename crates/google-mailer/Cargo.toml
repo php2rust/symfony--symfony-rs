@@ -13,7 +13,7 @@ path = "tests/main.rs"
 
 [dependencies]
 psr-log = { workspace = true }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-mailer = { path = "../mailer" }
 
 [dev-dependencies]

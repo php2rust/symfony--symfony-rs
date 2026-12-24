@@ -25,8 +25,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 
 use fancy_regex::Regex;
-use php_value::clock;
-use php_value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::clock;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
 
 use super::helper::Helper;
 use super::table_style::PadType;

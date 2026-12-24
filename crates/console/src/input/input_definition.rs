@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/console Input/InputDefinition.php
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 
 use super::input_argument::InputArgument;
 use super::input_option::InputOption;

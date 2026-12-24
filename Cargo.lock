@@ -80,6 +80,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -959,7 +960,7 @@ dependencies = [
 name = "compiled-container-fixture"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-deprecation-contracts",
+ "php2rs-symfony-deprecation-contracts",
  "php2rust-value",
  "symfony-config",
  "symfony-dependency-injection",
@@ -1032,8 +1033,8 @@ name = "converter-fixture-app"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "php2rs-php-fig-container",
  "php2rust-value",
- "psr-container",
  "serde_json",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
@@ -1654,7 +1655,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2353,15 +2354,7 @@ dependencies = [
 name = "icu-transliterator"
 version = "0.1.0"
 dependencies = [
- "icu_casemap",
- "icu_experimental",
- "icu_locale",
- "icu_locale_core",
- "icu_normalizer",
- "icu_properties",
- "icu_provider",
- "icu_segmenter",
- "serde_json",
+ "php2rs-icu-transliterator",
 ]
 
 [[package]]
@@ -4110,7 +4103,7 @@ dependencies = [
 name = "php-dumper-fixture"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-deprecation-contracts",
+ "php2rs-symfony-deprecation-contracts",
  "php2rust-value",
  "rstest",
  "serde_json",
@@ -4141,24 +4134,223 @@ dependencies = [
 ]
 
 [[package]]
-name = "php2rust-curl"
+name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
+ "crc32fast",
  "curl",
  "curl-sys",
+ "fancy-regex 0.20.2",
+ "fixed_decimal",
+ "getrandom 0.4.4",
+ "hmac 0.13.0",
+ "icu_calendar",
+ "icu_collator",
+ "icu_datetime",
+ "icu_decimal",
+ "icu_locale",
+ "icu_locale_core",
+ "icu_normalizer",
+ "icu_plurals",
+ "icu_properties",
+ "icu_time",
+ "idna",
+ "jiff 1.0.3",
+ "md-5 0.11.0",
  "openssl-probe 0.1.6",
  "parking_lot",
- "php2rust-value",
+ "serde_json",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+ "subtle",
+ "twox-hash",
+ "writeable",
+]
+
+[[package]]
+name = "php2rs-icu-transliterator"
+version = "0.1.0"
+dependencies = [
+ "icu_casemap",
+ "icu_experimental",
+ "icu_locale",
+ "icu_locale_core",
+ "icu_normalizer",
+ "icu_properties",
+ "icu_provider",
+ "icu_segmenter",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-php-fig-container"
+version = "0.1.0+2.0.2"
+source = "git+https://github.com/php2rust/php-fig--container-rs?branch=main#7419508a81c77b38f04f108d9f82dcda845b7d70"
+dependencies = [
+ "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "php2rs-php-fig-log"
+version = "0.1.0+3.0.2"
+source = "git+https://github.com/php2rust/php-fig--log-rs?branch=main#88c75436c629f7df3f613f9be03acd00ea57a829"
+dependencies = [
+ "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "php2rs-symfony-clock"
+version = "0.1.0+8.1.9"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-symfony-console"
+version = "0.1.0+8.1.9"
+dependencies = [
+ "fancy-regex 0.20.2",
+ "getrandom 0.4.4",
+ "magic-db",
+ "php2rs-compatibility-tools",
+ "php2rs-php-fig-container",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-process",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-string",
+ "php2rs-symfony-var-dumper",
+ "pure-magic",
+ "rstest",
+ "serde_json",
+ "symfony-event-dispatcher",
+ "symfony-type-info",
+ "symfony-validator",
+]
+
+[[package]]
+name = "php2rs-symfony-deprecation-contracts"
+version = "0.1.0+3.7.1"
+
+[[package]]
+name = "php2rs-symfony-emoji"
+version = "0.1.0+8.1.0"
+dependencies = [
+ "rstest",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-symfony-event-dispatcher-contracts"
+version = "0.1.0+3.7.1"
+
+[[package]]
+name = "php2rs-symfony-filesystem"
+version = "0.1.0+8.1.9"
+dependencies = [
+ "getrandom 0.4.4",
+ "php2rs-compatibility-tools",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-finder",
+ "rstest",
+]
+
+[[package]]
+name = "php2rs-symfony-finder"
+version = "0.1.0+8.1.10"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-symfony-process"
+version = "0.1.0+8.1.10"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "rstest",
+ "rustix",
+]
+
+[[package]]
+name = "php2rs-symfony-service-contracts"
+version = "0.1.0+3.7.3"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-php-fig-container",
+ "rstest",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-symfony-stopwatch"
+version = "0.1.0+8.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-symfony-string"
+version = "0.1.0+8.1.10"
+dependencies = [
+ "getrandom 0.4.4",
+ "php2rs-compatibility-tools",
+ "php2rs-icu-transliterator",
+ "php2rs-symfony-emoji",
+ "php2rs-symfony-translation-contracts",
+ "rstest",
+ "serde_json",
+ "unicode-normalization",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "php2rs-symfony-translation-contracts"
+version = "0.1.0+3.7.1"
+dependencies = [
+ "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "php2rs-symfony-var-dumper"
+version = "0.1.0+8.1.10"
+dependencies = [
+ "getrandom 0.4.4",
+ "html5ever",
+ "php2rs-compatibility-tools",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-finder",
+ "rsa",
+ "rstest",
+ "rusqlite",
+ "serde_json",
+ "sha1 0.11.0",
+ "symfony-error-handler",
+ "symfony-uid",
+ "twox-hash",
+ "x509-cert 0.3.2",
+]
+
+[[package]]
+name = "php2rust-curl"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
+dependencies = [
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
- "jiff 1.0.3",
- "php2rust-value",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
@@ -4255,26 +4447,25 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
+dependencies = [
+ "php2rs-compatibility-tools",
+]
 
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
+dependencies = [
+ "php2rs-compatibility-tools",
+]
 
 [[package]]
 name = "php2rust-hash"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
- "crc32fast",
- "hmac 0.13.0",
- "md-5 0.11.0",
- "php2rust-value",
- "sha1 0.11.0",
- "sha2 0.11.3",
- "subtle",
- "twox-hash",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
@@ -4298,84 +4489,47 @@ dependencies = [
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
- "icu_collator",
- "icu_locale_core",
- "icu_normalizer",
- "icu_properties",
- "idna",
- "php2rust-value",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-intl-format"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
- "fixed_decimal",
- "icu_calendar",
- "icu_datetime",
- "icu_decimal",
- "icu_locale",
- "icu_locale_core",
- "icu_plurals",
- "icu_properties",
- "icu_time",
- "jiff 1.0.3",
- "php2rust-date",
- "php2rust-intl",
- "php2rust-value",
- "writeable",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
- "fancy-regex 0.20.2",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-symfony-console"
 version = "0.1.0"
 dependencies = [
- "fancy-regex 0.20.2",
- "getrandom 0.4.4",
- "magic-db",
- "php2rust-date",
- "php2rust-regex",
- "php2rust-symfony-deprecation-contracts",
- "php2rust-value",
- "psr-container",
- "psr-log",
- "pure-magic",
- "rstest",
- "serde_json",
- "symfony-clock",
- "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
- "symfony-filesystem",
- "symfony-finder",
- "symfony-process",
- "symfony-stopwatch",
- "symfony-string",
- "symfony-type-info",
- "symfony-validator",
- "symfony-var-dumper",
+ "php2rs-symfony-console",
 ]
 
 [[package]]
 name = "php2rust-symfony-deprecation-contracts"
 version = "0.1.0"
+dependencies = [
+ "php2rs-symfony-deprecation-contracts",
+]
 
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
@@ -4396,11 +4550,9 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
- "getrandom 0.4.4",
- "jiff 1.0.3",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
@@ -4744,9 +4896,9 @@ dependencies = [
 [[package]]
 name = "psr-container"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--container-rs?branch=main#cde963f21b2534b081657704c39b23069157d0e7"
+source = "git+https://github.com/php2rust/php-fig--container-rs?branch=main#7419508a81c77b38f04f108d9f82dcda845b7d70"
 dependencies = [
- "php2rust-value",
+ "php2rs-php-fig-container",
 ]
 
 [[package]]
@@ -4777,9 +4929,9 @@ dependencies = [
 [[package]]
 name = "psr-log"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--log-rs?branch=main#2e9a33e8a7fc52f05a604d097dce30335be1c88b"
+source = "git+https://github.com/php2rust/php-fig--log-rs?branch=main#88c75436c629f7df3f613f9be03acd00ea57a829"
 dependencies = [
- "php2rust-value",
+ "php2rs-php-fig-log",
 ]
 
 [[package]]
@@ -5204,7 +5356,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5276,7 +5428,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5812,11 +5964,11 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 name = "symfony-aha-send-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -5829,9 +5981,9 @@ dependencies = [
 name = "symfony-all-my-sms-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -5842,8 +5994,8 @@ version = "0.1.0"
 dependencies = [
  "async-aws-core",
  "async-aws-dynamo-db",
+ "php2rs-php-fig-log",
  "php2rust-value",
- "psr-log",
  "symfony-http-client",
  "symfony-lock",
 ]
@@ -5854,11 +6006,11 @@ version = "0.1.0"
 dependencies = [
  "async-aws-core",
  "async-aws-ses",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -5870,9 +6022,9 @@ version = "0.1.0"
 dependencies = [
  "async-aws-core",
  "async-aws-sns",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -5883,8 +6035,8 @@ version = "0.1.0"
 dependencies = [
  "async-aws-core",
  "async-aws-sqs",
+ "php2rs-php-fig-log",
  "php2rust-value",
- "psr-log",
  "rstest",
  "sha1 0.11.0",
  "symfony-error-handler",
@@ -5898,11 +6050,11 @@ name = "symfony-amqp-messenger"
 version = "0.1.0"
 dependencies = [
  "lapin",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
  "symfony-error-handler",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-messenger",
  "symfony-serializer",
  "tokio",
@@ -5913,9 +6065,9 @@ name = "symfony-asset"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
+ "php2rs-symfony-finder",
  "php2rust-value",
  "symfony-config",
- "symfony-finder",
  "symfony-http-client",
  "symfony-http-client-contracts",
  "symfony-http-foundation",
@@ -5928,12 +6080,16 @@ dependencies = [
  "brotli",
  "composer-semver",
  "flate2",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-console",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-process",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-test-support",
  "php2rust-value",
  "psr-cache",
- "psr-log",
  "rstest",
  "serde_json",
  "symfony-asset",
@@ -5941,14 +6097,10 @@ dependencies = [
  "symfony-cache",
  "symfony-config",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
- "symfony-filesystem",
- "symfony-finder",
  "symfony-http-client",
  "symfony-http-client-contracts",
  "symfony-http-foundation",
  "symfony-http-kernel",
- "symfony-process",
  "symfony-var-exporter",
  "zstd",
 ]
@@ -5959,12 +6111,12 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
  "hmac 0.13.0",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
  "sha2 0.11.3",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -5974,10 +6126,10 @@ dependencies = [
 name = "symfony-bandwidth-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -5998,13 +6150,13 @@ dependencies = [
 name = "symfony-bluesky-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-clock",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -6014,11 +6166,11 @@ dependencies = [
 name = "symfony-brevo-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -6031,9 +6183,9 @@ dependencies = [
 name = "symfony-brevo-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6070,12 +6222,17 @@ dependencies = [
  "getrandom 0.4.4",
  "indexmap",
  "md-5 0.11.0",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-doctrine-dbal",
  "php2rust-value",
  "predis",
  "psr-cache",
- "psr-log",
  "psr-simple-cache",
  "redis",
  "rstest",
@@ -6083,15 +6240,10 @@ dependencies = [
  "snap",
  "symfony-cache",
  "symfony-cache-contracts",
- "symfony-clock",
  "symfony-dependency-injection",
  "symfony-di-emitter",
- "symfony-filesystem",
- "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
- "symfony-stopwatch",
- "symfony-var-dumper",
  "symfony-var-exporter",
  "twox-hash",
 ]
@@ -6101,19 +6253,19 @@ name = "symfony-cache-contracts"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "php2rs-php-fig-log",
  "php2rust-date",
  "php2rust-value",
  "psr-cache",
- "psr-log",
 ]
 
 [[package]]
 name = "symfony-chatwork-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6122,9 +6274,9 @@ dependencies = [
 name = "symfony-click-send-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6133,9 +6285,9 @@ dependencies = [
 name = "symfony-clickatell-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6144,24 +6296,22 @@ dependencies = [
 name = "symfony-clock"
 version = "0.1.0"
 dependencies = [
- "php2rust-date",
- "php2rust-value",
- "serde_json",
+ "php2rs-symfony-clock",
 ]
 
 [[package]]
 name = "symfony-config"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-finder",
  "php2rust-dom",
  "php2rust-regex",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
  "symfony-config",
- "symfony-filesystem",
- "symfony-finder",
  "symfony-yaml",
  "twox-hash",
 ]
@@ -6170,17 +6320,17 @@ dependencies = [
 name = "symfony-console-dependency-injection"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-console",
+ "php2rs-php-fig-container",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-stopwatch",
  "php2rust-value",
- "psr-container",
  "serde_json",
- "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
- "symfony-finder",
- "symfony-stopwatch",
  "symfony-uid",
 ]
 
@@ -6188,9 +6338,9 @@ dependencies = [
 name = "symfony-contact-everyone-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6199,9 +6349,9 @@ dependencies = [
 name = "symfony-crowdin-translation-provider"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
  "php2rust-regex",
  "php2rust-value",
- "psr-log",
  "rstest",
  "symfony-http-client",
  "symfony-translation",
@@ -6221,17 +6371,17 @@ dependencies = [
 name = "symfony-debug-bundle"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-console",
+ "php2rs-symfony-console",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-var-dumper",
  "php2rust-value",
  "rstest",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",
- "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
- "symfony-var-dumper",
 ]
 
 [[package]]
@@ -6239,19 +6389,19 @@ name = "symfony-dependency-injection"
 version = "0.1.0"
 dependencies = [
  "opis-json-schema",
+ "php2rs-php-fig-container",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-service-contracts",
  "php2rust-date",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
- "psr-container",
- "psr-log",
  "rstest",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dotenv",
  "symfony-expression-language",
- "symfony-finder",
- "symfony-service-contracts",
  "symfony-yaml",
 ]
 
@@ -6274,9 +6424,9 @@ dependencies = [
 name = "symfony-discord-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6287,18 +6437,20 @@ version = "0.1.0"
 dependencies = [
  "doctrine-bridge-containers-fixture",
  "getrandom 0.4.4",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-var-dumper",
  "php2rust-doctrine-collections",
  "php2rust-doctrine-dbal",
  "php2rust-doctrine-event-manager",
  "php2rust-doctrine-orm",
  "php2rust-doctrine-persistence",
- "php2rust-symfony-console",
  "php2rust-value",
- "psr-log",
  "rstest",
  "serde_json",
  "symfony-cache",
- "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-doctrine-bridge",
@@ -6317,22 +6469,20 @@ dependencies = [
  "symfony-security-bundle",
  "symfony-security-core",
  "symfony-security-http",
- "symfony-stopwatch",
  "symfony-type-info",
  "symfony-uid",
  "symfony-validator",
- "symfony-var-dumper",
 ]
 
 [[package]]
 name = "symfony-doctrine-messenger"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
  "php2rust-doctrine-dbal",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-clock",
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-messenger",
@@ -6345,13 +6495,13 @@ version = "0.1.0"
 dependencies = [
  "encoding_rs",
  "php-dom-xpath",
+ "php2rs-symfony-filesystem",
  "php2rust-dom",
  "php2rust-dom-html",
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
  "symfony-css-selector",
- "symfony-filesystem",
  "symfony-php-html5",
 ]
 
@@ -6359,7 +6509,7 @@ dependencies = [
 name = "symfony-dotenv"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-console",
+ "php2rs-symfony-console",
  "php2rust-value",
  "serde_json",
  "symfony-dotenv",
@@ -6369,17 +6519,16 @@ dependencies = [
 name = "symfony-emoji"
 version = "0.1.0"
 dependencies = [
- "rstest",
- "serde_json",
+ "php2rs-symfony-emoji",
 ]
 
 [[package]]
 name = "symfony-engagespot-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6392,25 +6541,25 @@ dependencies = [
  "mago-database",
  "mago-span",
  "mago-syntax",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-console",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-value",
- "psr-log",
  "rstest",
  "serde_json",
- "symfony-filesystem",
  "symfony-http-foundation",
- "symfony-var-dumper",
 ]
 
 [[package]]
 name = "symfony-esendex-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6419,27 +6568,30 @@ dependencies = [
 name = "symfony-event-dispatcher"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-deprecation-contracts",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-stopwatch",
  "php2rust-value",
- "psr-log",
  "serde_json",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
- "symfony-stopwatch",
 ]
 
 [[package]]
 name = "symfony-event-dispatcher-contracts"
 version = "0.1.0"
+dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
+]
 
 [[package]]
 name = "symfony-expo-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6457,10 +6609,10 @@ dependencies = [
 name = "symfony-fake-chat-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -6471,10 +6623,10 @@ dependencies = [
 name = "symfony-fake-sms-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -6485,30 +6637,23 @@ dependencies = [
 name = "symfony-filesystem"
 version = "0.1.0"
 dependencies = [
- "getrandom 0.4.4",
- "php2rust-symfony-deprecation-contracts",
- "php2rust-value",
- "rstest",
- "symfony-finder",
+ "php2rs-symfony-filesystem",
 ]
 
 [[package]]
 name = "symfony-finder"
 version = "0.1.0"
 dependencies = [
- "php2rust-regex",
- "php2rust-test-support",
- "php2rust-value",
- "serde_json",
+ "php2rs-symfony-finder",
 ]
 
 [[package]]
 name = "symfony-firebase-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6517,16 +6662,18 @@ dependencies = [
 name = "symfony-form"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-translation-contracts",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-doctrine-collections",
  "php2rust-dom",
  "php2rust-intl",
  "php2rust-intl-format",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-value",
  "sha2 0.11.3",
- "symfony-clock",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-form",
@@ -6538,20 +6685,18 @@ dependencies = [
  "symfony-property-access",
  "symfony-security-csrf",
  "symfony-translation",
- "symfony-translation-contracts",
  "symfony-type-info",
  "symfony-uid",
  "symfony-validator",
- "symfony-var-dumper",
 ]
 
 [[package]]
 name = "symfony-forty-six-elks-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6562,22 +6707,28 @@ version = "0.1.0"
 dependencies = [
  "crypto_box",
  "md-5 0.11.0",
+ "php2rs-php-fig-container",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-string",
+ "php2rs-symfony-translation-contracts",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",
  "psr-cache",
- "psr-container",
- "psr-log",
  "rstest",
  "serde_json",
  "sha2 0.11.3",
  "symfony-asset",
  "symfony-browser-kit",
  "symfony-cache",
- "symfony-clock",
  "symfony-config",
  "symfony-console-dependency-injection",
  "symfony-dependency-injection",
@@ -6585,8 +6736,6 @@ dependencies = [
  "symfony-dotenv",
  "symfony-error-handler",
  "symfony-event-dispatcher",
- "symfony-filesystem",
- "symfony-finder",
  "symfony-form",
  "symfony-http-client",
  "symfony-http-foundation",
@@ -6609,15 +6758,11 @@ dependencies = [
  "symfony-security-csrf",
  "symfony-security-http",
  "symfony-serializer",
- "symfony-stopwatch",
- "symfony-string",
  "symfony-translation",
- "symfony-translation-contracts",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
  "symfony-type-info",
  "symfony-validator",
- "symfony-var-dumper",
  "symfony-var-exporter",
  "symfony-web-link",
  "symfony-workflow",
@@ -6629,9 +6774,9 @@ dependencies = [
 name = "symfony-free-mobile-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6640,9 +6785,9 @@ dependencies = [
 name = "symfony-gateway-api-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6651,9 +6796,9 @@ dependencies = [
 name = "symfony-go-ip-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6662,9 +6807,9 @@ dependencies = [
 name = "symfony-google-chat-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6673,9 +6818,9 @@ dependencies = [
 name = "symfony-google-mailer"
 version = "0.1.0"
 dependencies = [
- "psr-log",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-mailer",
 ]
 
@@ -6707,15 +6852,17 @@ dependencies = [
  "nyholm-psr7",
  "php-http-httplug",
  "php-http-promise",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
  "psr-http-client",
  "psr-http-factory",
  "psr-http-message",
- "psr-log",
  "rstest",
  "rustls",
  "rustls-native-certs",
@@ -6732,8 +6879,6 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-mime",
  "symfony-rate-limiter",
- "symfony-stopwatch",
- "symfony-var-dumper",
 ]
 
 [[package]]
@@ -6755,11 +6900,14 @@ dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.4",
  "hmac 0.13.0",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-finder",
  "php2rust-date",
  "php2rust-doctrine-dbal",
  "php2rust-intl",
  "php2rust-regex",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-test-support",
  "php2rust-value",
  "rstest",
@@ -6767,11 +6915,8 @@ dependencies = [
  "serde_json",
  "sha2 0.11.3",
  "subtle",
- "symfony-clock",
  "symfony-dependency-injection",
  "symfony-expression-language",
- "symfony-filesystem",
- "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-mime",
@@ -6790,38 +6935,38 @@ dependencies = [
  "flate2",
  "getrandom 0.4.4",
  "monolog",
+ "php2rs-php-fig-container",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-filesystem",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-translation-contracts",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
- "psr-container",
- "psr-log",
  "regex",
  "rstest",
  "serde_json",
  "sha2 0.11.3",
  "symfony-browser-kit",
- "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dotenv",
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-expression-language",
- "symfony-filesystem",
- "symfony-finder",
  "symfony-http-foundation",
  "symfony-property-info",
  "symfony-rate-limiter",
  "symfony-routing",
  "symfony-serializer",
- "symfony-stopwatch",
- "symfony-translation-contracts",
  "symfony-type-info",
  "symfony-uid",
  "symfony-validator",
- "symfony-var-dumper",
  "tokio",
  "twox-hash",
 ]
@@ -6830,24 +6975,24 @@ dependencies = [
 name = "symfony-infobip-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
- "symfony-var-dumper",
 ]
 
 [[package]]
 name = "symfony-infobip-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6866,9 +7011,9 @@ dependencies = [
 name = "symfony-iqsms-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6877,9 +7022,9 @@ dependencies = [
 name = "symfony-isendpro-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6898,12 +7043,12 @@ dependencies = [
 name = "symfony-json-streamer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-deprecation-contracts",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "phpstan-phpdoc-parser",
- "psr-log",
  "rstest",
  "serde_json",
  "symfony-config",
@@ -6917,10 +7062,10 @@ dependencies = [
 name = "symfony-kaz-info-teh-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-dom",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6947,9 +7092,9 @@ name = "symfony-light-sms-notifier"
 version = "0.1.0"
 dependencies = [
  "md-5 0.11.0",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6958,9 +7103,9 @@ dependencies = [
 name = "symfony-line-bot-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6969,9 +7114,9 @@ dependencies = [
 name = "symfony-line-notify-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6980,9 +7125,9 @@ dependencies = [
 name = "symfony-linked-in-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -6993,12 +7138,12 @@ version = "0.1.0"
 dependencies = [
  "crc32fast",
  "getrandom 0.4.4",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-console",
  "php2rust-doctrine-dbal",
- "php2rust-symfony-console",
  "php2rust-value",
  "predis",
  "psr-cache",
- "psr-log",
  "sha1 0.11.0",
  "sha2 0.11.3",
  "symfony-cache",
@@ -7013,8 +7158,8 @@ dependencies = [
 name = "symfony-loco-translation-provider"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
  "php2rust-value",
- "psr-log",
  "rstest",
  "symfony-http-client",
  "symfony-translation",
@@ -7024,8 +7169,8 @@ dependencies = [
 name = "symfony-lokalise-translation-provider"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
  "php2rust-value",
- "psr-log",
  "rstest",
  "symfony-http-client",
  "symfony-translation",
@@ -7036,10 +7181,10 @@ dependencies = [
 name = "symfony-lox24-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -7051,10 +7196,10 @@ dependencies = [
 name = "symfony-mail-pace-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7064,11 +7209,11 @@ dependencies = [
 name = "symfony-mailchimp-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7083,12 +7228,13 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
  "md-5 0.11.0",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-console",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-twig",
  "php2rust-value",
  "pkcs8",
- "psr-log",
  "rstest",
  "rustls",
  "rustls-native-certs",
@@ -7098,7 +7244,6 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -7112,11 +7257,11 @@ dependencies = [
 name = "symfony-mailer-send-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7129,11 +7274,11 @@ dependencies = [
 name = "symfony-mailgun-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7146,12 +7291,12 @@ dependencies = [
 name = "symfony-mailjet-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7164,9 +7309,9 @@ dependencies = [
 name = "symfony-mailjet-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7175,11 +7320,11 @@ dependencies = [
 name = "symfony-mailomat-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7192,11 +7337,11 @@ dependencies = [
 name = "symfony-mailtrap-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7209,9 +7354,9 @@ dependencies = [
 name = "symfony-mastodon-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -7221,9 +7366,9 @@ dependencies = [
 name = "symfony-matrix-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -7234,9 +7379,9 @@ dependencies = [
 name = "symfony-mattermost-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7245,9 +7390,9 @@ dependencies = [
 name = "symfony-message-bird-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7256,9 +7401,9 @@ dependencies = [
 name = "symfony-message-media-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7271,22 +7416,24 @@ dependencies = [
  "hmac 0.13.0",
  "md-5 0.11.0",
  "memory-stats",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
- "psr-log",
  "serde_json",
  "sha1 0.11.0",
  "sha2 0.11.3",
  "subtle",
- "symfony-clock",
  "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-lock",
@@ -7295,21 +7442,19 @@ dependencies = [
  "symfony-rate-limiter",
  "symfony-routing",
  "symfony-serializer",
- "symfony-stopwatch",
  "symfony-type-info",
  "symfony-validator",
- "symfony-var-dumper",
 ]
 
 [[package]]
 name = "symfony-microsoft-graph-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-clock",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7319,10 +7464,10 @@ dependencies = [
 name = "symfony-microsoft-teams-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7338,6 +7483,7 @@ dependencies = [
  "getrandom 0.4.4",
  "idna",
  "magic-db",
+ "php2rs-symfony-finder",
  "php2rust-date",
  "php2rust-html-to-markdown",
  "php2rust-regex",
@@ -7348,7 +7494,6 @@ dependencies = [
  "serde_json",
  "sha2 0.11.3",
  "symfony-dependency-injection",
- "symfony-finder",
  "symfony-mime",
 ]
 
@@ -7356,9 +7501,9 @@ dependencies = [
 name = "symfony-mobyt-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7368,9 +7513,10 @@ name = "symfony-monolog-bridge"
 version = "0.1.0"
 dependencies = [
  "monolog",
+ "php2rs-symfony-console",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
  "serde_json",
@@ -7383,7 +7529,6 @@ dependencies = [
  "symfony-mime",
  "symfony-notifier",
  "symfony-security-core",
- "symfony-var-dumper",
 ]
 
 [[package]]
@@ -7391,12 +7536,12 @@ name = "symfony-notifier"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-value",
  "rstest",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -7409,9 +7554,9 @@ dependencies = [
 name = "symfony-novu-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7420,12 +7565,12 @@ dependencies = [
 name = "symfony-ntfy-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-clock",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
- "symfony-clock",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7434,8 +7579,8 @@ dependencies = [
 name = "symfony-object-mapper"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-container",
  "php2rust-value",
- "psr-container",
  "serde_json",
  "symfony-dependency-injection",
  "symfony-php-classes",
@@ -7446,9 +7591,9 @@ dependencies = [
 name = "symfony-octopush-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7457,10 +7602,10 @@ dependencies = [
 name = "symfony-one-signal-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7469,7 +7614,7 @@ dependencies = [
 name = "symfony-options-resolver"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-deprecation-contracts",
+ "php2rs-symfony-deprecation-contracts",
  "php2rust-value",
  "serde_json",
 ]
@@ -7478,9 +7623,9 @@ dependencies = [
 name = "symfony-orange-sms-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7489,10 +7634,10 @@ dependencies = [
 name = "symfony-ovh-cloud-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
  "sha1 0.11.0",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7501,10 +7646,10 @@ dependencies = [
 name = "symfony-pager-duty-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7518,7 +7663,7 @@ dependencies = [
  "getrandom 0.4.4",
  "hmac 0.13.0",
  "md-5 0.11.0",
- "php2rust-symfony-console",
+ "php2rs-symfony-console",
  "php2rust-value",
  "rstest",
  "serde_json",
@@ -7570,10 +7715,10 @@ dependencies = [
 name = "symfony-phrase-translation-provider"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
  "php2rust-date",
  "php2rust-value",
  "psr-cache",
- "psr-log",
  "rstest",
  "sha1 0.11.0",
  "symfony-cache",
@@ -7586,9 +7731,9 @@ dependencies = [
 name = "symfony-plivo-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7597,10 +7742,10 @@ dependencies = [
 name = "symfony-postal-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7610,11 +7755,11 @@ dependencies = [
 name = "symfony-postmark-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7627,9 +7772,9 @@ dependencies = [
 name = "symfony-prelude-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7638,9 +7783,9 @@ dependencies = [
 name = "symfony-primotexto-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7649,9 +7794,7 @@ dependencies = [
 name = "symfony-process"
 version = "0.1.0"
 dependencies = [
- "php2rust-value",
- "rstest",
- "rustix",
+ "php2rs-symfony-process",
 ]
 
 [[package]]
@@ -7670,6 +7813,7 @@ dependencies = [
 name = "symfony-property-info"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-string",
  "php2rust-value",
  "phpdocumentor-reflection-docblock",
  "phpdocumentor-type-resolver",
@@ -7681,7 +7825,6 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-property-info",
  "symfony-serializer",
- "symfony-string",
  "symfony-type-info",
 ]
 
@@ -7704,9 +7847,9 @@ dependencies = [
 name = "symfony-pushover-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7715,10 +7858,10 @@ dependencies = [
 name = "symfony-pushy-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7750,9 +7893,9 @@ dependencies = [
 name = "symfony-redlink-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7761,9 +7904,9 @@ dependencies = [
 name = "symfony-remote-event"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-container",
  "php2rust-date",
  "php2rust-value",
- "psr-container",
  "rstest",
  "symfony-error-handler",
  "symfony-messenger",
@@ -7773,11 +7916,11 @@ dependencies = [
 name = "symfony-resend-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -7790,9 +7933,9 @@ dependencies = [
 name = "symfony-ring-central-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7801,9 +7944,9 @@ dependencies = [
 name = "symfony-rocket-chat-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -7813,11 +7956,11 @@ name = "symfony-routing"
 version = "0.1.0"
 dependencies = [
  "opis-json-schema",
+ "php2rs-php-fig-container",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-deprecation-contracts",
  "php2rust-regex",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
- "psr-container",
- "psr-log",
  "rstest",
  "serde_json",
  "symfony-config",
@@ -7834,7 +7977,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "http-body",
- "php2rust-symfony-console",
+ "php2rs-symfony-console",
  "php2rust-value",
  "rstest",
  "serde_json",
@@ -7851,10 +7994,10 @@ dependencies = [
 name = "symfony-scaleway-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
@@ -7866,9 +8009,11 @@ version = "0.1.0"
 dependencies = [
  "croner",
  "jiff 1.0.3",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-value",
  "psr-cache",
  "rand 0.8.8",
@@ -7877,12 +8022,10 @@ dependencies = [
  "sha2 0.11.3",
  "symfony-cache",
  "symfony-cache-contracts",
- "symfony-clock",
  "symfony-console-dependency-injection",
  "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-lock",
  "symfony-messenger",
  "symfony-scheduler",
@@ -7895,26 +8038,27 @@ name = "symfony-security-bundle"
 version = "0.1.0"
 dependencies = [
  "md-5 0.11.0",
+ "php2rs-php-fig-container",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-var-dumper",
  "php2rust-regex",
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",
- "psr-container",
- "psr-log",
  "rstest",
  "serde_json",
  "symfony-browser-kit",
  "symfony-cache",
- "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dom-crawler",
  "symfony-dotenv",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-expression-language",
- "symfony-finder",
  "symfony-form",
  "symfony-framework-bundle",
  "symfony-http-client",
@@ -7933,7 +8077,6 @@ dependencies = [
  "symfony-twig-bridge",
  "symfony-twig-bundle",
  "symfony-validator",
- "symfony-var-dumper",
 ]
 
 [[package]]
@@ -7941,6 +8084,7 @@ name = "symfony-security-core"
 version = "0.1.0"
 dependencies = [
  "hmac 0.13.0",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-value",
@@ -7950,7 +8094,6 @@ dependencies = [
  "sha2 0.11.3",
  "subtle",
  "symfony-cache",
- "symfony-event-dispatcher-contracts",
  "symfony-expression-language",
  "symfony-http-foundation",
  "symfony-password-hasher",
@@ -7965,9 +8108,9 @@ name = "symfony-security-csrf"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
- "php2rust-symfony-deprecation-contracts",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-deprecation-contracts",
  "php2rust-value",
- "psr-log",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "twox-hash",
@@ -7985,21 +8128,23 @@ dependencies = [
  "p256",
  "p384",
  "p521",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-string",
+ "php2rs-symfony-translation-contracts",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-regex",
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
- "psr-log",
  "rstest",
  "serde_json",
  "sha2 0.11.3",
  "subtle",
  "symfony-cache",
  "symfony-cache-contracts",
- "symfony-clock",
  "symfony-event-dispatcher",
  "symfony-expression-language",
  "symfony-http-client",
@@ -8015,9 +8160,7 @@ dependencies = [
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-security-http",
- "symfony-string",
  "symfony-translation",
- "symfony-translation-contracts",
  "twox-hash",
 ]
 
@@ -8026,10 +8169,10 @@ name = "symfony-semaphore"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "php2rs-php-fig-log",
  "php2rust-value",
  "predis",
  "psr-cache",
- "psr-log",
  "rstest",
  "sha1 0.11.0",
  "symfony-cache",
@@ -8042,9 +8185,9 @@ dependencies = [
 name = "symfony-sendberry-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8054,13 +8197,13 @@ name = "symfony-sendgrid-mailer"
 version = "0.1.0"
 dependencies = [
  "p256",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rsa",
  "rstest",
  "sha2 0.11.3",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8076,11 +8219,13 @@ dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.4",
  "num-bigint 0.5.1",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-regex",
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
  "rstest",
@@ -8090,7 +8235,6 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",
- "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-mime",
@@ -8100,7 +8244,6 @@ dependencies = [
  "symfony-type-info",
  "symfony-uid",
  "symfony-validator",
- "symfony-var-dumper",
  "symfony-yaml",
  "twox-hash",
 ]
@@ -8109,19 +8252,16 @@ dependencies = [
 name = "symfony-service-contracts"
 version = "0.1.0"
 dependencies = [
- "php2rust-value",
- "psr-container",
- "rstest",
- "serde_json",
+ "php2rs-symfony-service-contracts",
 ]
 
 [[package]]
 name = "symfony-sevenio-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8130,9 +8270,9 @@ dependencies = [
 name = "symfony-simple-textin-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8141,9 +8281,9 @@ dependencies = [
 name = "symfony-sinch-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8152,9 +8292,9 @@ dependencies = [
 name = "symfony-sipgate-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8163,10 +8303,10 @@ dependencies = [
 name = "symfony-slack-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8175,10 +8315,10 @@ dependencies = [
 name = "symfony-sms-biuras-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8187,9 +8327,9 @@ dependencies = [
 name = "symfony-sms-factor-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8198,10 +8338,10 @@ dependencies = [
 name = "symfony-sms-sluzba-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
  "symfony-serializer",
@@ -8211,9 +8351,9 @@ dependencies = [
 name = "symfony-smsapi-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8222,12 +8362,12 @@ dependencies = [
 name = "symfony-smsbox-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-clock",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-value",
  "rstest",
- "symfony-clock",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-intl",
@@ -8240,9 +8380,9 @@ dependencies = [
 name = "symfony-smsc-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8251,9 +8391,9 @@ dependencies = [
 name = "symfony-smsense-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8262,9 +8402,9 @@ dependencies = [
 name = "symfony-smsmode-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8273,9 +8413,9 @@ dependencies = [
 name = "symfony-spot-hit-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8284,34 +8424,25 @@ dependencies = [
 name = "symfony-stopwatch"
 version = "0.1.0"
 dependencies = [
- "serde_json",
+ "php2rs-symfony-stopwatch",
 ]
 
 [[package]]
 name = "symfony-string"
 version = "0.1.0"
 dependencies = [
- "getrandom 0.4.4",
- "icu-transliterator",
- "php2rust-regex",
- "php2rust-value",
- "rstest",
- "serde_json",
- "symfony-emoji",
- "symfony-translation-contracts",
- "unicode-normalization",
- "unicode-segmentation",
+ "php2rs-symfony-string",
 ]
 
 [[package]]
 name = "symfony-sweego-mailer"
 version = "0.1.0"
 dependencies = [
+ "php2rs-php-fig-log",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-value",
- "psr-log",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-mailer",
@@ -8324,9 +8455,9 @@ dependencies = [
 name = "symfony-sweego-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -8338,10 +8469,10 @@ dependencies = [
 name = "symfony-telegram-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-regex",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8350,9 +8481,9 @@ dependencies = [
 name = "symfony-telnyx-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8361,9 +8492,9 @@ dependencies = [
 name = "symfony-termii-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8376,26 +8507,26 @@ dependencies = [
  "mago-database",
  "mago-span",
  "mago-syntax",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-console",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-translation-contracts",
+ "php2rs-symfony-var-dumper",
  "php2rust-dom",
  "php2rust-dom-html",
  "php2rust-intl",
  "php2rust-intl-format",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-test-support",
  "php2rust-value",
- "psr-log",
  "rstest",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
- "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
  "symfony-translation",
- "symfony-translation-contracts",
- "symfony-var-dumper",
  "symfony-var-exporter",
  "symfony-yaml",
  "twox-hash",
@@ -8405,10 +8536,7 @@ dependencies = [
 name = "symfony-translation-contracts"
 version = "0.1.0"
 dependencies = [
- "php2rust-intl",
- "php2rust-regex",
- "php2rust-test-support",
- "php2rust-value",
+ "php2rs-symfony-translation-contracts",
 ]
 
 [[package]]
@@ -8419,13 +8547,13 @@ dependencies = [
  "flate2",
  "getrandom 0.4.4",
  "indexmap",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-string",
  "php2rust-value",
  "revolt-event-loop",
  "rstest",
  "rustix",
  "serde_json",
- "symfony-event-dispatcher-contracts",
- "symfony-string",
  "syntect",
  "zip",
 ]
@@ -8434,9 +8562,9 @@ dependencies = [
 name = "symfony-turbo-sms-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8446,11 +8574,16 @@ name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
  "encoding_rs",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-emoji",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-translation-contracts",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-intl",
  "php2rust-intl-format",
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",
  "regex",
@@ -8459,10 +8592,8 @@ dependencies = [
  "symfony-asset",
  "symfony-asset-mapper",
  "symfony-dom-crawler",
- "symfony-emoji",
  "symfony-error-handler",
  "symfony-expression-language",
- "symfony-finder",
  "symfony-form",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -8474,13 +8605,10 @@ dependencies = [
  "symfony-security-csrf",
  "symfony-security-http",
  "symfony-serializer",
- "symfony-stopwatch",
  "symfony-translation",
- "symfony-translation-contracts",
  "symfony-twig-bridge",
  "symfony-type-info",
  "symfony-validator",
- "symfony-var-dumper",
  "symfony-web-link",
  "symfony-workflow",
  "symfony-yaml",
@@ -8491,8 +8619,10 @@ dependencies = [
 name = "symfony-twig-bundle"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-console",
- "php2rust-symfony-deprecation-contracts",
+ "php2rs-symfony-console",
+ "php2rs-symfony-deprecation-contracts",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-translation-contracts",
  "php2rust-twig",
  "php2rust-value",
  "serde_json",
@@ -8500,7 +8630,6 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",
- "symfony-finder",
  "symfony-form",
  "symfony-framework-bundle",
  "symfony-http-foundation",
@@ -8509,7 +8638,6 @@ dependencies = [
  "symfony-routing",
  "symfony-security-csrf",
  "symfony-serializer",
- "symfony-translation-contracts",
  "symfony-twig-bridge",
 ]
 
@@ -8517,9 +8645,9 @@ dependencies = [
 name = "symfony-twilio-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -8532,10 +8660,10 @@ name = "symfony-twitter-notifier"
 version = "0.1.0"
 dependencies = [
  "hmac 0.13.0",
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
  "sha1 0.11.0",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-mime",
  "symfony-notifier",
@@ -8558,9 +8686,9 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
  "md-5 0.11.0",
+ "php2rs-symfony-console",
  "php2rust-date",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
  "sha1 0.11.0",
@@ -8573,9 +8701,9 @@ dependencies = [
 name = "symfony-unifonic-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8592,25 +8720,29 @@ dependencies = [
  "icu_properties",
  "icu_segmenter",
  "opis-json-schema",
+ "php2rs-php-fig-container",
+ "php2rs-symfony-clock",
+ "php2rs-symfony-console",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-string",
+ "php2rs-symfony-translation-contracts",
+ "php2rs-symfony-var-dumper",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-intl",
  "php2rust-regex",
- "php2rust-symfony-console",
  "php2rust-test-support",
  "php2rust-value",
  "psr-cache",
- "psr-container",
  "rstest",
  "serde_json",
  "sha1 0.11.0",
  "symfony-cache",
- "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-expression-language",
- "symfony-finder",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -8618,13 +8750,9 @@ dependencies = [
  "symfony-mime",
  "symfony-property-access",
  "symfony-property-info",
- "symfony-stopwatch",
- "symfony-string",
  "symfony-translation",
- "symfony-translation-contracts",
  "symfony-type-info",
  "symfony-validator",
- "symfony-var-dumper",
  "symfony-yaml",
 ]
 
@@ -8632,26 +8760,7 @@ dependencies = [
 name = "symfony-var-dumper"
 version = "0.1.0"
 dependencies = [
- "getrandom 0.4.4",
- "html5ever",
- "php2rust-date",
- "php2rust-dom",
- "php2rust-intl",
- "php2rust-intl-format",
- "php2rust-regex",
- "php2rust-test-support",
- "php2rust-value",
- "psr-log",
- "rsa",
- "rstest",
- "rusqlite",
- "serde_json",
- "sha1 0.11.0",
- "symfony-error-handler",
- "symfony-finder",
- "symfony-uid",
- "twox-hash",
- "x509-cert 0.3.2",
+ "php2rs-symfony-var-dumper",
 ]
 
 [[package]]
@@ -8669,10 +8778,10 @@ dependencies = [
 name = "symfony-vonage-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
  "sha2 0.11.3",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-notifier",
@@ -8697,6 +8806,8 @@ name = "symfony-web-profiler-bundle"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "php2rs-symfony-finder",
+ "php2rs-symfony-var-dumper",
  "php2rust-regex",
  "php2rust-twig",
  "php2rust-value",
@@ -8709,7 +8820,6 @@ dependencies = [
  "symfony-dom-crawler",
  "symfony-error-handler",
  "symfony-event-dispatcher",
- "symfony-finder",
  "symfony-framework-bundle",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -8719,7 +8829,6 @@ dependencies = [
  "symfony-security-core",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
- "symfony-var-dumper",
  "symfony-workflow",
 ]
 
@@ -8749,22 +8858,22 @@ name = "symfony-workflow"
 version = "0.1.0"
 dependencies = [
  "flate2",
- "php2rust-symfony-console",
+ "php2rs-php-fig-log",
+ "php2rs-symfony-console",
+ "php2rs-symfony-event-dispatcher-contracts",
+ "php2rs-symfony-stopwatch",
+ "php2rs-symfony-var-dumper",
  "php2rust-value",
- "psr-log",
  "rstest",
  "serde_json",
  "sha1 0.11.0",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
- "symfony-event-dispatcher-contracts",
  "symfony-expression-language",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-security-core",
- "symfony-stopwatch",
- "symfony-var-dumper",
  "twox-hash",
 ]
 
@@ -8772,7 +8881,7 @@ dependencies = [
 name = "symfony-yaml"
 version = "0.1.0"
 dependencies = [
- "php2rust-symfony-console",
+ "php2rs-symfony-console",
  "php2rust-value",
  "regex",
  "serde_json",
@@ -8783,9 +8892,9 @@ dependencies = [
 name = "symfony-yunpian-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8794,9 +8903,9 @@ dependencies = [
 name = "symfony-zendesk-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -8805,9 +8914,9 @@ dependencies = [
 name = "symfony-zulip-notifier"
 version = "0.1.0"
 dependencies = [
+ "php2rs-symfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
- "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
 ]
@@ -9529,7 +9638,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

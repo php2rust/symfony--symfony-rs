@@ -11,8 +11,9 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 fn internal(name: &str) -> ClassInfo {
     let mut info = ClassInfo::new(name);

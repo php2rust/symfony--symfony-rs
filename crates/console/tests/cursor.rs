@@ -9,9 +9,9 @@
 
 use std::io::IsTerminal;
 
-use symfony_console::cursor::Cursor;
-use symfony_console::exception::Result;
-use symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+use php2rs_symfony_console::cursor::Cursor;
+use php2rs_symfony_console::exception::Result;
+use php2rs_symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
 
 use crate::question_helper::{Output, contents};
 

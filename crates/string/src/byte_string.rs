@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/string ByteString.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::abstract_string::{self as base, AbstractString, Replacement};
 use crate::code_point_string::CodePointString;

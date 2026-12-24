@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/console Helper/FileInputHelper.php
 
-use php_value::string;
+use php2rs_compatibility_tools::value::string;
 
 use super::terminal_input_helper::TerminalInputHelper;
 use crate::exception::{ConsoleError, Result};

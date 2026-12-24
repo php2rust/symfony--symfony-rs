@@ -7,7 +7,7 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use symfony_console::tester::constraint::{Constraint, ExpectationFailed};
+use php2rs_symfony_console::tester::constraint::{Constraint, ExpectationFailed};
 
 pub(crate) type R = Result<(), ExpectationFailed>;
 

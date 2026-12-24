@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Descriptor/ReStructuredTextDescriptorTest.php
 
-use symfony_console::descriptor::re_structured_text_descriptor::ReStructuredTextDescriptor;
+use php2rs_symfony_console::descriptor::re_structured_text_descriptor::ReStructuredTextDescriptor;
 
 use super::{
     application_objects, assert_application_descriptions, assert_descriptions, command_objects,

@@ -6,10 +6,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::ArrayIterator;
-use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_console::exception::ConsoleError;
-use symfony_console::question::question::{AutocompleterCallback, Callback, Question};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::object::ArrayIterator;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_symfony_console::exception::ConsoleError;
+use php2rs_symfony_console::question::question::{AutocompleterCallback, Callback, Question};
 
 fn list(values: &[&str]) -> PhpArray {
     PhpArray::list(values.iter().map(|v| Value::from(*v)))
@@ -302,7 +303,7 @@ fn testGetSetValidator() {
         match (callback, question.get_validator()) {
             (
                 Some(expected),
-                Some(symfony_console::question::question::Validator::Callback(actual)),
+                Some(php2rs_symfony_console::question::question::Validator::Callback(actual)),
             ) => {
                 assert!(Arc::ptr_eq(&expected, actual));
             }

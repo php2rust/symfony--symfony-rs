@@ -4,10 +4,12 @@
 
 use std::collections::BTreeSet;
 
-use php_intl::Locale;
-use php_value::{PhpArray, Value};
-use php2rust_test_support::{GlobalLock, global_lock};
-use symfony_translation_contracts::{LocaleAwareInterface, TranslatorInterface, TranslatorTrait};
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::test_support::{GlobalLock, global_lock};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_translation_contracts::{
+    LocaleAwareInterface, TranslatorInterface, TranslatorTrait,
+};
 
 /// `setUp()`/`tearDown()`: the default locale is `en` during the test.
 struct DefaultLocale {

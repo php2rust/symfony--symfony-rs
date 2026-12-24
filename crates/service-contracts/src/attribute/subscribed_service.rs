@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/service-contracts Attribute/SubscribedService.php
 
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// `SubscribedService::class`.
 pub const SUBSCRIBED_SERVICE: &str = "Symfony\\Contracts\\Service\\Attribute\\SubscribedService";

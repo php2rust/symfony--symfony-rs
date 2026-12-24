@@ -11,26 +11,26 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_console::application::Application;
-use symfony_console::attribute::argument::Argument;
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::attribute::ask_choice::AskChoice;
-use symfony_console::attribute::reflection::reflection_member::Parameter;
-use symfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
-use symfony_console::command::invokable_command::Function;
-use symfony_console::exception::Result;
-use symfony_console::helper::helper_set::HelperSet;
-use symfony_console::helper::question_helper::QuestionHelper;
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input::Input;
-use symfony_console::output::output::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_symfony_console::application::Application;
+use php2rs_symfony_console::attribute::argument::Argument;
+use php2rs_symfony_console::attribute::as_command::AsCommand;
+use php2rs_symfony_console::attribute::ask_choice::AskChoice;
+use php2rs_symfony_console::attribute::reflection::reflection_member::Parameter;
+use php2rs_symfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
+use php2rs_symfony_console::command::invokable_command::Function;
+use php2rs_symfony_console::exception::Result;
+use php2rs_symfony_console::helper::helper_set::HelperSet;
+use php2rs_symfony_console::helper::question_helper::QuestionHelper;
+use php2rs_symfony_console::input::SuggestedValues;
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::output::output::{
     BufferedOutput, OutputInterface, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
-use symfony_console::question::question::Question;
-use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions, RunOptions};
+use php2rs_symfony_console::question::question::Question;
+use php2rs_symfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions, RunOptions};
+use rstest::rstest;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 
 use super::invokable_fixtures;

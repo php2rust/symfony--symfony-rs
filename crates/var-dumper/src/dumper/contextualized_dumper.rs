@@ -6,7 +6,7 @@
 
 use std::panic::Location;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 use super::abstract_dumper::DataDumperInterface;
 use super::context_provider::{ContextProviderInterface, with_dump_location};

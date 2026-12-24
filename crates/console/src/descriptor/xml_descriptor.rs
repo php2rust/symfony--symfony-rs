@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/console Descriptor/XmlDescriptor.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::application_description::ApplicationDescription;
 use super::descriptor::{

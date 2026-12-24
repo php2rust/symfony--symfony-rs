@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/process PhpExecutableFinder.php
 
-use php_value::path::to_path;
+use php2rs_compatibility_tools::value::path::to_path;
 
 use crate::env;
 use crate::executable_finder::{ExecutableFinder, is_executable};

@@ -5,13 +5,13 @@
 //!
 //! Upstream: symfony/console Tests/Command/SingleCommandApplicationTest.php
 
-use php_value::PhpArray;
-use symfony_console::command::command::{Command, CommandHandler};
-use symfony_console::exception::Result;
-use symfony_console::input::input::Input;
-use symfony_console::output::output::OutputInterface;
-use symfony_console::single_command_application::SingleCommandApplication;
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_symfony_console::command::command::{Command, CommandHandler};
+use php2rs_symfony_console::exception::Result;
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::output::output::OutputInterface;
+use php2rs_symfony_console::single_command_application::SingleCommandApplication;
+use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 /// `new class extends SingleCommandApplication { ... }`.
 struct Subclass;

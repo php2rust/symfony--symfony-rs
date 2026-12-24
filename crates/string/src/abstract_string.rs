@@ -17,7 +17,7 @@
 //!
 //! Upstream: symfony/string AbstractString.php TruncateMode.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::byte_string::ByteString;
 use crate::code_point_string::CodePointString;

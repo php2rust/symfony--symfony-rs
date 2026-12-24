@@ -11,11 +11,12 @@
 )]
 
 use common::{rows, set_headers, text};
-use php_value::vectors::decode;
-use php_value::{Key, PhpArray, Value};
-use symfony_console::ConsoleError;
-use symfony_console::helper::table::Table;
-use symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::helper::table::Table;
+use php2rs_symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
 
 use crate::common;
 

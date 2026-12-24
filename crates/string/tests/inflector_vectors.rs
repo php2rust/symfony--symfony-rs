@@ -6,9 +6,9 @@
 //!
 //! Upstream: none
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_symfony_string::{EnglishInflector, FrenchInflector, Inflector, SpanishInflector};
 use serde_json::Value as Json;
-use symfony_string::{EnglishInflector, FrenchInflector, Inflector, SpanishInflector};
 
 const DATA: &str = include_str!("data/inflector.json");
 

@@ -7,9 +7,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::Value;
-use php_value::value::PhpObject;
-use symfony_string::lazy_string::{Callable, LazyString, Returned, Thrown};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_symfony_string::lazy_string::{Callable, LazyString, Returned, Thrown};
 
 #[test]
 fn a_lazy_string_object_casts_once() {

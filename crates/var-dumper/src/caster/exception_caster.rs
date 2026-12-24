@@ -22,10 +22,11 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::path::to_path;
-use php_value::reflection::ParameterKind;
-use php_value::url::rawurlencode;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::path::to_path;
+use php2rs_compatibility_tools::value::reflection::ParameterKind;
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use super::caster::Caster;
 use super::{

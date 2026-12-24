@@ -5,9 +5,9 @@
 //! Upstream: symfony/finder Tests/Comparator/NumberComparatorTest.php
 
 use common::{TestResult, bytes, provider};
-use php_value::Value;
-use symfony_finder::NumberComparator;
-use symfony_finder::php::Scalar;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_finder::NumberComparator;
+use php2rs_symfony_finder::php::Scalar;
 
 use crate::common;
 

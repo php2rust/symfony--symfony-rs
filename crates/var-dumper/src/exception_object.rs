@@ -12,7 +12,8 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// Which of PHP's two base classes an object extends: they keep their
 /// private properties (`string`, `trace`, `previous`) under their own

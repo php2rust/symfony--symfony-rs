@@ -5,8 +5,8 @@
 
 use std::sync::LazyLock;
 
+use php2rs_symfony_emoji::{EmojiTransliterator, TransliterateError};
 use serde_json::Value;
-use symfony_emoji::{EmojiTransliterator, TransliterateError};
 
 static ORACLE: LazyLock<Value> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/oracle.json")).expect("tests/data/oracle.json")

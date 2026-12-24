@@ -12,8 +12,8 @@
 //!
 //! Upstream: symfony/var-dumper Caster/ReflectionCaster.php
 
-use php_value::ops::to_int;
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use super::exception_caster::signature;

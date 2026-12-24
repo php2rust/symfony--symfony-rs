@@ -10,9 +10,9 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
+use php2rs_symfony_console::pcntl::{self, SIGINT, SIGKILL, SIGSYS, SIGTERM, SignalDisposition};
+use php2rs_symfony_console::signal_registry::signal_map::SignalMap;
 use serde_json::Value as Json;
-use symfony_console::pcntl::{self, SIGINT, SIGKILL, SIGSYS, SIGTERM, SignalDisposition};
-use symfony_console::signal_registry::signal_map::SignalMap;
 
 #[test]
 fn testSignalExists() {

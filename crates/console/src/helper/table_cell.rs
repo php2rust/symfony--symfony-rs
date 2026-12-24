@@ -9,8 +9,8 @@
 //!
 //! Upstream: symfony/console Helper/TableCell.php Helper/TableCellStyle.php Helper/TableSeparator.php
 
-use php_value::Value;
-use php_value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
 
 use super::table_style::PadType;
 use crate::exception::{ConsoleError, Result};

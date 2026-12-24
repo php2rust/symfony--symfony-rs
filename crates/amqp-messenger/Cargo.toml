@@ -23,7 +23,7 @@ tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "time"] }
 [dev-dependencies]
 rstest = "0.26.1"
 symfony-event-dispatcher = { path = "../event-dispatcher" }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-messenger = { path = "../messenger", features = ["serializer"] }
 symfony-serializer = { path = "../serializer" }
 

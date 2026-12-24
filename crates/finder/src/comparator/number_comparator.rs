@@ -8,7 +8,9 @@
 use std::ops::Deref;
 use std::sync::LazyLock;
 
-use php_value::numeric::{float_to_string, is_numeric, string_to_float, string_to_int};
+use php2rs_compatibility_tools::value::numeric::{
+    float_to_string, is_numeric, string_to_float, string_to_int,
+};
 
 use super::Comparator;
 use crate::exception::Error;

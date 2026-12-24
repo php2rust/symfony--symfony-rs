@@ -4,8 +4,9 @@
 //!
 //! Upstream: symfony/var-dumper Command/Descriptor/CliDescriptor.php
 
-use php_date::{DateTimeImmutable, date_default_timezone_get};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_var_dumper::{CliDumper, Data, DataDumperInterface as _};
 
 use super::dump_descriptor_interface::DumpDescriptorInterface;

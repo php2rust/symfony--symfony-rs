@@ -9,11 +9,11 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use php_value::Value;
-use symfony_var_dumper::VarCloner;
-use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface as _;
-use symfony_var_dumper::dumper::cli_dumper::CliDumper;
-use symfony_var_dumper::server::dump_server::DumpServer;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_var_dumper::VarCloner;
+use php2rs_symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface as _;
+use php2rs_symfony_var_dumper::dumper::cli_dumper::CliDumper;
+use php2rs_symfony_var_dumper::server::dump_server::DumpServer;
 
 /// Starts the fixture server on a free local port; `send` is called with
 /// its host once it listens (upstream's `READY`), and what the server

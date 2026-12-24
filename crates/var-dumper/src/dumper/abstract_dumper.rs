@@ -15,8 +15,8 @@ use std::fmt;
 use std::io::{self, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use php_value::stream::{Resource, fwrite};
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::stream::{Resource, fwrite};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::cloner::data::Data;
 

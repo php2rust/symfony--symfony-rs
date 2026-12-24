@@ -26,13 +26,13 @@ symfony-error-handler = { path = "../error-handler" }
 # ServerDumpCommand it copies.
 symfony-console = { workspace = true, features = ["var-dumper"] }
 # The embedded service file (vendor://).
-symfony-finder = { path = "../finder" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 # The request stack service.
 symfony-http-foundation = { path = "../http-foundation" }
 # DumpDataCollector, the stopwatch service and RequestContextProvider.
 symfony-http-kernel = { path = "../http-kernel" }
 # The dump server, its connection, the CLI dumper and context providers.
-symfony-var-dumper = { path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
 
 [dev-dependencies]
 # phpunit_equals() for assertEquals on objects.

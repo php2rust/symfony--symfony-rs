@@ -13,18 +13,19 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_symfony_console::application::Application;
+use php2rs_symfony_console::attribute::as_command::AsCommand;
+use php2rs_symfony_console::command::command::{Code, Command, CommandHandler, FAILURE, SUCCESS};
+use php2rs_symfony_console::command::invokable_command::Function;
+use php2rs_symfony_console::command::traceable_command::TraceableCommand;
+use php2rs_symfony_console::exception::Result;
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::output::output::OutputInterface;
+use php2rs_symfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use rstest::{fixture, rstest};
-use symfony_console::application::Application;
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::command::command::{Code, Command, CommandHandler, FAILURE, SUCCESS};
-use symfony_console::command::invokable_command::Function;
-use symfony_console::command::traceable_command::TraceableCommand;
-use symfony_console::exception::Result;
-use symfony_console::input::input::Input;
-use symfony_console::output::output::OutputInterface;
-use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_stopwatch::Stopwatch;
 
 use super::invokable_fixtures::{ask_command, invokable_test_command};

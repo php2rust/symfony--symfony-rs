@@ -11,13 +11,14 @@
 
 use std::path::PathBuf;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::object::{ArrayIterator, ArrayObject, StdClass};
-use php_value::spl::{SplDoublyLinkedList, SplObjectStorage, WeakMap};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::spl::{SplDoublyLinkedList, SplObjectStorage, WeakMap};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use rstest::rstest;
 use symfony_finder::spl_file::{FileInfoObject, FileObject};
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 fn assert_dump_equals(expected: &str, data: &Value) {
     VarDumperTestTrait::new().assert_dump_equals(&Value::from(expected), data, 0, "");

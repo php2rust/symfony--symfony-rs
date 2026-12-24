@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/console Tests/Output/ConsoleOutputTest.php
 
-use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_console::output::console_output::ConsoleOutput;
-use symfony_console::output::output::{OutputInterface, VERBOSITY_QUIET, VERBOSITY_VERBOSE};
+use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_symfony_console::output::console_output::ConsoleOutput;
+use php2rs_symfony_console::output::output::{OutputInterface, VERBOSITY_QUIET, VERBOSITY_VERBOSE};
 
 #[test]
 fn testConstructorWithoutFormatter() {

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/console Event/QuestionAnsweredEvent.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_event_dispatcher_contracts::{Event, EventObject};
 
 use crate::question::question::Constraint;

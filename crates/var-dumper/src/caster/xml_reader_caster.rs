@@ -5,7 +5,8 @@
 //!
 //! Upstream: symfony/var-dumper Caster/XmlReaderCaster.php
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use super::{const_stub, enum_stub, link_stub};

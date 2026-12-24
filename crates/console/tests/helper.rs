@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/console Tests/Helper/HelperTest.php
 
+use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_symfony_console::helper::helper::Helper;
 use rstest::rstest;
-use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_console::helper::helper::Helper;
 
 #[rstest]
 #[case::zero(0.0, "< 1 ms", 1)]

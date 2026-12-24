@@ -2,15 +2,15 @@
 //!
 //! Upstream: symfony/console Tests/Completion/CompletionInputTest.php
 
-use php_value::Value;
-use symfony_console::ConsoleError;
-use symfony_console::completion::completion_input::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_NONE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
 };
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
-use symfony_console::input::input_definition::InputDefinition;
-use symfony_console::input::input_option::{
+use php2rs_symfony_console::input::SuggestedValues;
+use php2rs_symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
+use php2rs_symfony_console::input::input_definition::InputDefinition;
+use php2rs_symfony_console::input::input_option::{
     InputOption, Shortcut, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED,
 };
 

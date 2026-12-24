@@ -7,19 +7,19 @@
     reason = "a helper's failed step is a test failure"
 )]
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value, php_array};
-use symfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
-use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use symfony_console::attribute::argument::Argument;
-use symfony_console::attribute::option::Option as OptionAttribute;
-use symfony_console::attribute::reflection::reflection_member::{
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_symfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
+use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_symfony_console::attribute::argument::Argument;
+use php2rs_symfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_symfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use symfony_console::input::input::Input;
-use symfony_console::input::input_argument::InputArgument;
-use symfony_console::input::input_definition::Item;
-use symfony_console::input::input_option::{
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::input::input_argument::InputArgument;
+use php2rs_symfony_console::input::input_definition::Item;
+use php2rs_symfony_console::input::input_option::{
     InputOption, VALUE_IS_ARRAY, VALUE_OPTIONAL, VALUE_REQUIRED,
 };
 

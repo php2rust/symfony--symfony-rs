@@ -17,7 +17,7 @@
 //!
 //! Upstream: symfony/string UnicodeString.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use unicode_normalization::is_nfc;
 use unicode_segmentation::UnicodeSegmentation;
 

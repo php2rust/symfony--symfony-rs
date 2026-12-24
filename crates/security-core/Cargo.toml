@@ -33,7 +33,7 @@ symfony-validator = { path = "../validator", optional = true }
 # listeners).
 symfony-password-hasher = { path = "../password-hasher", optional = true }
 # The event TraceableVoter dispatches.
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts", optional = true }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts", optional = true }
 
 [features]
 http-foundation = ["dep:symfony-http-foundation"]

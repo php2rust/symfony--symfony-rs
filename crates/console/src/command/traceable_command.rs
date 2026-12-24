@@ -23,7 +23,8 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_stopwatch::Stopwatch;
 use symfony_stopwatch::php::Number;
 

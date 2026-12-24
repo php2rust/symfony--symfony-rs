@@ -11,8 +11,8 @@
 
 use std::sync::Arc;
 
-use php_pcre::{Pcre, PcreError};
-use php_value::Value;
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::Value;
 
 use super::choice_question::to_string;
 use super::question::{Kind, Question};

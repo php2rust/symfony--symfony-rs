@@ -12,8 +12,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use super::{const_stub, exception_caster};
 use crate::cloner::stub::{Kind, StubObject};

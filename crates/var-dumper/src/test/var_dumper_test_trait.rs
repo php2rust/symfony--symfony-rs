@@ -12,8 +12,8 @@
 
 use std::env;
 
-use php_value::array::Key;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::VarCloner;
 use crate::cloner::abstract_cloner::CasterFn;

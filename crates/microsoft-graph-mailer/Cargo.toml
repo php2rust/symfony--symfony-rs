@@ -15,8 +15,8 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 psr-log = { workspace = true }
 # TokenManager's token expiry (DatePoint).
-symfony-clock = { path = "../clock" }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 symfony-mailer = { path = "../mailer", features = ["http-client"] }
 symfony-mime = { path = "../mime" }

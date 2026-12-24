@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::attribute::interact::InteractiveAttribute;
 use crate::attribute::map_input::MapInput;

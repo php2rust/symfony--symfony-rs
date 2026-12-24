@@ -15,7 +15,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::argument_resolver::value_resolver::backed_enum_value_resolver::invalid_argument_enum;
 use crate::attribute::reflection::reflection_member::{

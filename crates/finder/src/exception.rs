@@ -44,7 +44,7 @@ impl Error {
             Self::Logic(_) => "LogicException",
             Self::OutOfRange(_) => "OutOfRangeException",
             Self::Runtime(_) => "RuntimeException",
-            Self::UnsupportedPattern(_) => "symfony_finder::UnsupportedPattern",
+            Self::UnsupportedPattern(_) => "php2rs_symfony_finder::UnsupportedPattern",
         }
     }
 

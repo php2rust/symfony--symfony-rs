@@ -14,6 +14,8 @@ use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value as php_value;
+
 use crate::messenger::RunProcessContext;
 use crate::process::Process;
 

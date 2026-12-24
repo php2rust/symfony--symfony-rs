@@ -31,8 +31,9 @@
 use std::io::Write;
 use std::path::PathBuf;
 
+use php2rs_compatibility_tools::value as php_value;
 /// A path as bytes.
-pub use php_value::path::from_os_string as os_bytes;
+pub use php2rs_compatibility_tools::value::path::from_os_string as os_bytes;
 
 /// The local file a path names: the path itself, or the part after
 /// `file://`. `None` for other stream wrappers and for `""`.

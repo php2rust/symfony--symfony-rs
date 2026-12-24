@@ -19,7 +19,8 @@
 //!
 //! Upstream: symfony/filesystem Path.php
 
-use php_value::path::is_separator;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::path::is_separator;
 
 use crate::{Class, Error, php};
 

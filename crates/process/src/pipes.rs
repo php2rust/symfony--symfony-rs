@@ -35,8 +35,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
 
-use php_value::Value;
-use php_value::stream::{Resource, feof, fread};
+#[cfg(unix)]
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::stream::{Resource, feof, fread};
 
 use crate::exception::{Error, Result};
 use crate::process_utils::{Input, InputIterator};

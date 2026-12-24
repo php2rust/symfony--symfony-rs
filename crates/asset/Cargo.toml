@@ -21,7 +21,7 @@ php-value = { workspace = true }
 # sprintf() for StaticVersionStrategy's format.
 symfony-config = { path = "../config" }
 # is_file() and file_get_contents() for the JSON manifest.
-symfony-finder = { path = "../finder" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 # A remote JSON manifest (JsonManifestVersionStrategy).
 symfony-http-client = { path = "../http-client" }
 # The exception interfaces a remote manifest's errors implement.

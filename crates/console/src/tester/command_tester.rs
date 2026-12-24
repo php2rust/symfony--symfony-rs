@@ -12,7 +12,8 @@
 //!
 //! Upstream: symfony/console Tester/CommandTester.php Tester/TesterTrait.php
 
-use php_value::{Key, PhpArray, Value, stream};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, stream};
 
 use crate::application::SharedCommand;
 use crate::command::command::{Code, Command};

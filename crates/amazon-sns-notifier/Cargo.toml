@@ -15,7 +15,7 @@ path = "tests/main.rs"
 async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
 async-aws-sns = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
 php-value = { workspace = true }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 symfony-notifier = { path = "../notifier", features = ["http-client"] }
 

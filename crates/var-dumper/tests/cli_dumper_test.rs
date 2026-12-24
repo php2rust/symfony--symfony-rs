@@ -4,18 +4,23 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::constants::Registry;
-use php_value::object::StdClass;
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyKind, Visibility};
-use php_value::serialize::{Classes, unserialize};
-use php_value::stream::{fclose, fopen, stream_get_contents, temp_stream};
-use php_value::{Key, PhpArray, Value};
-use symfony_var_dumper::caster::class_dump_stub;
-use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
-use symfony_var_dumper::exception_object::ExceptionObject;
-use symfony_var_dumper::reflection::{self, FunctionInfo};
-use symfony_var_dumper::test::var_dumper_test_trait::{VarDumperTestTrait, string_matches_format};
-use symfony_var_dumper::{
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::stream::{fclose, fopen, stream_get_contents, temp_stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_symfony_var_dumper::caster::class_dump_stub;
+use php2rs_symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
+use php2rs_symfony_var_dumper::exception_object::ExceptionObject;
+use php2rs_symfony_var_dumper::reflection::{self, FunctionInfo};
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::{
+    VarDumperTestTrait, string_matches_format,
+};
+use php2rs_symfony_var_dumper::{
     CliDumper, Data, DataDumperInterface, Kind, Output, Stub, StubObject, VarCloner,
 };
 

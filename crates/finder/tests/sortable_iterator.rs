@@ -22,9 +22,9 @@ use common::fixture::{
     FILES, assert_ordered_iterator, assert_ordered_iterator_for_groups, infos, real_fixture,
     to_absolute, touch,
 };
-use symfony_finder::SplFileInfo;
-use symfony_finder::iterator::{Sort, SortableIterator};
-use symfony_finder::php::strcmp;
+use php2rs_symfony_finder::SplFileInfo;
+use php2rs_symfony_finder::iterator::{Sort, SortableIterator};
+use php2rs_symfony_finder::php::strcmp;
 
 use crate::common;
 

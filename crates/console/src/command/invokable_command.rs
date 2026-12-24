@@ -25,8 +25,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::reflection::types::{Scope, coerce};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::types::{Scope, coerce};
 
 use crate::application::ApplicationHandle;
 use crate::argument_resolver::argument_resolver::{ArgumentResolver, ArgumentResolverInterface};

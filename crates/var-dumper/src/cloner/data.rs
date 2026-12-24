@@ -13,8 +13,9 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use super::cursor::Cursor;
 use super::dumper_interface::DumperInterface;

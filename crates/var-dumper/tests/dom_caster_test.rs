@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/DOMCasterTest.php
 
-use php_value::Value;
-use symfony_var_dumper::dom;
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_var_dumper::dom;
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 fn assert_dump_equals(expected: &str, data: &Value) {
     VarDumperTestTrait::new().assert_dump_equals(&Value::from(expected), data, 0, "");

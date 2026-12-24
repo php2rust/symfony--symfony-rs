@@ -15,9 +15,10 @@ use std::ops::ControlFlow;
 use std::sync::Arc;
 use std::time::Duration;
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, Unserializer};
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use psr_log::{LoggerInterface, context};
 
 use super::connection::with_scheme;

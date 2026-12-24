@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/console Tests/CI/GithubActionReporterTest.php
 
-use symfony_console::ConsoleError;
-use symfony_console::ci::github_action_reporter::GithubActionReporter;
-use symfony_console::env::{getenv, putenv};
-use symfony_console::output::output::BufferedOutput;
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::ci::github_action_reporter::GithubActionReporter;
+use php2rs_symfony_console::env::{getenv, putenv};
+use php2rs_symfony_console::output::output::BufferedOutput;
 
 #[test]
 fn testIsGithubActionEnvironment() {

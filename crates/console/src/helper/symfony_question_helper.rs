@@ -10,7 +10,7 @@
 
 use std::fmt::Write as _;
 
-use php_value::{Key, Value, string};
+use php2rs_compatibility_tools::value::{Key, Value, string};
 
 use super::question_helper::{PromptStyle, QuestionHelper};
 use crate::exception::Result;

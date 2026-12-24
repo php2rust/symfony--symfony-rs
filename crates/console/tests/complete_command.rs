@@ -9,24 +9,24 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_console::ConsoleError;
-use symfony_console::application::{Application, SharedCommand};
-use symfony_console::command::command::{Command, CommandHandler};
-use symfony_console::command::default_commands::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::application::{Application, SharedCommand};
+use php2rs_symfony_console::command::command::{Command, CommandHandler};
+use php2rs_symfony_console::command::default_commands::{
     COMPLETION_API_VERSION, CompleteCommand, CompletionOutputFactory, DumpCompletionCommand,
 };
-use symfony_console::completion::completion_input::CompletionInput;
-use symfony_console::completion::output::bash_completion_output::BashCompletionOutput;
-use symfony_console::completion::suggestion::CompletionSuggestions;
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input_argument::{self};
-use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
-use symfony_console::output::output::VERBOSITY_DEBUG;
-use symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_console::tester::constraint::{CommandIsSuccessful, Constraint};
+use php2rs_symfony_console::completion::completion_input::CompletionInput;
+use php2rs_symfony_console::completion::output::bash_completion_output::BashCompletionOutput;
+use php2rs_symfony_console::completion::suggestion::CompletionSuggestions;
+use php2rs_symfony_console::input::SuggestedValues;
+use php2rs_symfony_console::input::input_argument::{self};
+use php2rs_symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
+use php2rs_symfony_console::output::output::VERBOSITY_DEBUG;
+use php2rs_symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use php2rs_symfony_console::tester::constraint::{CommandIsSuccessful, Constraint};
+use rstest::rstest;
 
 type R = Result<(), ConsoleError>;
 

@@ -17,10 +17,13 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php_date::object::{DateTime, date_of};
-use php_date::{DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse};
-use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
-use php_value::{Thrown, Value, php_array};
+use php2rs_compatibility_tools::date as php_date;
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
+use php2rs_compatibility_tools::date::{
+    DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse,
+};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_INT, filter_var};
+use php2rs_compatibility_tools::value::{Thrown, Value, php_array};
 use symfony_clock::PsrClockInterface;
 
 use super::value_resolver_interface::ValueResolverInterface;

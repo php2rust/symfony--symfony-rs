@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/var-dumper Command/Descriptor/DumpDescriptorInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_var_dumper::Data;
 
 use crate::exception::Result;

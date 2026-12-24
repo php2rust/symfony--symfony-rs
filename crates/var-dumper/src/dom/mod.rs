@@ -17,7 +17,8 @@ use std::sync::{Arc, Mutex};
 
 pub use objects::{DomImplementation, DomList, DomNode, DomXPath, read_property};
 use objects::{lock, node_value, xpath};
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::{dom as php_dom, value as php_value};
 pub use tree::Flavor;
 use tree::{Kind, NodeData, Tree};
 
@@ -131,7 +132,7 @@ pub fn load_xml(source: &[u8]) -> Result<Value, php_dom::LoadError> {
 
 /// Copies the nodes of a `loadXML()` parse below the tree's document.
 fn copy_legacy(parsed: &php_dom::Document, tree: &mut Tree) {
-    use php_dom::NodeType;
+    use php2rs_compatibility_tools::dom::NodeType;
     let (Some(root), Some(document)) = (
         parsed.document_element().and_then(|e| parsed.parent(e)),
         tree.document,
@@ -259,7 +260,7 @@ fn attribute_node(a: &php_dom::Attribute) -> NodeData {
 ///
 /// What `createFromString()` refuses.
 pub fn xml_document_from_string(source: &[u8]) -> Result<Value, php_dom::modern::CreateError> {
-    use php_dom::NodeType;
+    use php2rs_compatibility_tools::dom::NodeType;
     let parsed = php_dom::modern::XmlDocument::create_from_string(
         source,
         php_dom::modern::XmlOptions::default(),

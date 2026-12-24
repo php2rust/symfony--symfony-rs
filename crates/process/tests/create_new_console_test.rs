@@ -7,8 +7,8 @@
 
 use std::time::Instant;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_process::Process;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_symfony_process::Process;
 
 use crate::support::{put_php_in_path, tests_dir};
 

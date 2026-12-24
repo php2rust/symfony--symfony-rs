@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/console ArgumentResolver/ValueResolver/ValueResolverInterface.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::attribute::reflection::reflection_member::ReflectionMember;
 use crate::exception::Result;

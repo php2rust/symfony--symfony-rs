@@ -16,14 +16,15 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::{fclose, fopen, fwrite, rewind};
-use php_value::{PhpArray, Value};
-use rstest::rstest;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::stream::{fclose, fopen, fwrite, rewind};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 #[cfg(unix)]
-use symfony_process::CHUNK_SIZE;
-use symfony_process::exception::Class;
-use symfony_process::process::{ERR, ITER_KEEP_OUTPUT, ITER_NON_BLOCKING, OUT};
-use symfony_process::{Error, Input, InputStream, Process, Status};
+use php2rs_symfony_process::CHUNK_SIZE;
+use php2rs_symfony_process::exception::Class;
+use php2rs_symfony_process::process::{ERR, ITER_KEEP_OUTPUT, ITER_NON_BLOCKING, OUT};
+use php2rs_symfony_process::{Error, Input, InputStream, Process, Status};
+use rstest::rstest;
 
 use crate::support::{
     PHP_EOL, assert_error, callback, env, env_values, php_bin, put_php_in_path, temporary_name,
@@ -1661,8 +1662,8 @@ fn testSetBadEnv() {
 #[test]
 fn testEnvBackupDoesNotDeleteExistingVars() {
     put_php_in_path();
-    symfony_process::env::putenv("existing_var", Some("foo"));
-    symfony_process::env::set_env("existing_var", Some(Value::string("foo")));
+    php2rs_symfony_process::env::putenv("existing_var", Some("foo"));
+    php2rs_symfony_process::env::set_env("existing_var", Some(Value::string("foo")));
     let process = get_process("php -r \"echo getenv('new_test_var');\"");
     process.set_env(env([("existing_var", "bar"), ("new_test_var", "foo")]));
 
@@ -1671,12 +1672,12 @@ fn testEnvBackupDoesNotDeleteExistingVars() {
     assert_eq!("foo", process.get_output().unwrap());
     assert_eq!(
         Some(b"foo".to_vec()),
-        symfony_process::env::getenv("existing_var")
+        php2rs_symfony_process::env::getenv("existing_var")
     );
-    assert_eq!(None, symfony_process::env::getenv("new_test_var"));
+    assert_eq!(None, php2rs_symfony_process::env::getenv("new_test_var"));
 
-    symfony_process::env::putenv("existing_var", None);
-    symfony_process::env::set_env("existing_var", None);
+    php2rs_symfony_process::env::putenv("existing_var", None);
+    php2rs_symfony_process::env::set_env("existing_var", None);
 }
 
 #[test]
@@ -1689,8 +1690,8 @@ fn testEnvIsInherited() {
         Some(60.0),
     );
 
-    symfony_process::env::putenv("FOO", Some("BAR"));
-    symfony_process::env::set_env("FOO", Some(Value::string("BAR")));
+    php2rs_symfony_process::env::putenv("FOO", Some("BAR"));
+    php2rs_symfony_process::env::set_env("FOO", Some(Value::string("BAR")));
 
     process.run().unwrap();
 
@@ -1719,8 +1720,8 @@ fn testEnvIsInherited() {
         env
     );
 
-    symfony_process::env::putenv("FOO", None);
-    symfony_process::env::set_env("FOO", None);
+    php2rs_symfony_process::env::putenv("FOO", None);
+    php2rs_symfony_process::env::set_env("FOO", None);
 }
 
 /// `var_export($value, true)` for a string or `false`.
@@ -1753,8 +1754,8 @@ fn testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars(
     #[case] start_env: PhpArray,
     #[case] expected: Option<&str>,
 ) {
-    symfony_process::env::putenv("SYMFONY_DOTENV_VARS", Some("FOO,BAR,BAZ"));
-    symfony_process::env::set_env("SYMFONY_DOTENV_VARS", Some(Value::string("FOO,BAR,BAZ")));
+    php2rs_symfony_process::env::putenv("SYMFONY_DOTENV_VARS", Some("FOO,BAR,BAZ"));
+    php2rs_symfony_process::env::set_env("SYMFONY_DOTENV_VARS", Some(Value::string("FOO,BAR,BAZ")));
 
     let process = get_process_for_code_with(
         "echo var_export(getenv(\"SYMFONY_DOTENV_VARS\"), true);",
@@ -1773,8 +1774,8 @@ fn testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars(
     );
     assert_eq!(var_export(expected), process.get_output().unwrap());
 
-    symfony_process::env::putenv("SYMFONY_DOTENV_VARS", None);
-    symfony_process::env::set_env("SYMFONY_DOTENV_VARS", None);
+    php2rs_symfony_process::env::putenv("SYMFONY_DOTENV_VARS", None);
+    php2rs_symfony_process::env::set_env("SYMFONY_DOTENV_VARS", None);
 }
 
 #[test]
@@ -1958,14 +1959,14 @@ fn testEnvArgument() {
 
 #[test]
 fn testEnvNonScalarValuesAreIgnored() {
-    symfony_process::env::set_env(
+    php2rs_symfony_process::env::set_env(
         "BAD_ARRAY_ENV",
         Some(Value::Array(PhpArray::list([
             Value::string("foo"),
             Value::string("bar"),
         ]))),
     );
-    symfony_process::env::set_env(
+    php2rs_symfony_process::env::set_env(
         "BAD_OBJECT_ENV",
         Some(Value::new_object(php_value::object::StdClass::default())),
     );
@@ -1975,8 +1976,8 @@ fn testEnvNonScalarValuesAreIgnored() {
 
     assert_eq!("OK", process.get_output().unwrap());
 
-    symfony_process::env::set_env("BAD_ARRAY_ENV", None);
-    symfony_process::env::set_env("BAD_OBJECT_ENV", None);
+    php2rs_symfony_process::env::set_env("BAD_ARRAY_ENV", None);
+    php2rs_symfony_process::env::set_env("BAD_OBJECT_ENV", None);
 }
 
 #[test]

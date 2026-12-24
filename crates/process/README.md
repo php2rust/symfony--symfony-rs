@@ -1,6 +1,6 @@
 # Symfony Process
 
-Private workspace crate: a port of `symfony/process` v8.1.10
+A port of `symfony/process` v8.1.10
 (`08aa69fa`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
@@ -10,12 +10,12 @@ is shared; `clone_process()` is PHP's `clone`. Callbacks are Rust
 closures `FnMut(type, data) -> Result<bool>`.
 
 ```rust
-use symfony_process::Process;
+use php2rs_symfony_process::Process;
 
 let process = Process::new(["echo", "foo"]);
 process.run()?;
 assert_eq!("foo\n", process.get_output()?);
-# Ok::<(), symfony_process::Error>(())
+# Ok::<(), php2rs_symfony_process::Error>(())
 ```
 
 | Contract | Source | Evidence |

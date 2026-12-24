@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use super::value_resolver_interface::ValueResolverInterface;
 use crate::attribute::map_input::{InputClass, MapInput, Spec};

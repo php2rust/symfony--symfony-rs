@@ -13,15 +13,15 @@
 
 use std::sync::Arc;
 
-use symfony_console::ConsoleError;
-use symfony_console::application::{Application, SharedCommand};
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::command::command::{Code, Command, CommandHandler, Method, SUCCESS};
-use symfony_console::env::putenv;
-use symfony_console::helper::formatter_helper::FormatterHelper;
-use symfony_console::helper::helper_set::HelperSet;
-use symfony_console::input::input_definition::InputDefinition;
-use symfony_console::input::input_option::{InputOption, VALUE_NONE};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::application::{Application, SharedCommand};
+use php2rs_symfony_console::attribute::as_command::AsCommand;
+use php2rs_symfony_console::command::command::{Code, Command, CommandHandler, Method, SUCCESS};
+use php2rs_symfony_console::env::putenv;
+use php2rs_symfony_console::helper::formatter_helper::FormatterHelper;
+use php2rs_symfony_console::helper::helper_set::HelperSet;
+use php2rs_symfony_console::input::input_definition::InputDefinition;
+use php2rs_symfony_console::input::input_option::{InputOption, VALUE_NONE};
 
 type R = Result<(), ConsoleError>;
 

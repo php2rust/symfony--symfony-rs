@@ -19,7 +19,7 @@ php-value = { workspace = true }
 # `PostgreSqlConnection` waits on.
 php2rust-doctrine-dbal = { workspace = true, features = ["pgsql"] }
 psr-log = { workspace = true }
-symfony-clock = { path = "../clock" }
+symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
 symfony-error-handler = { path = "../error-handler" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-messenger = { path = "../messenger" }

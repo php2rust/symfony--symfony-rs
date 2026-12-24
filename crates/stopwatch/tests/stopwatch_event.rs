@@ -21,7 +21,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use symfony_stopwatch::{Host, Number, StopwatchEvent, SystemHost};
+use php2rs_symfony_stopwatch::{Host, Number, StopwatchEvent, SystemHost};
 
 const DELTA: f64 = 37.0;
 
@@ -88,7 +88,7 @@ fn testGetPeriods() -> Result<(), Box<dyn std::error::Error>> {
     let clock = ClockMock::new();
     let event = self::event(&clock, None, None);
     assert_eq!(
-        Vec::<symfony_stopwatch::StopwatchPeriod>::new(),
+        Vec::<php2rs_symfony_stopwatch::StopwatchPeriod>::new(),
         event.get_periods()
     );
 

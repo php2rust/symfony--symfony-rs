@@ -12,8 +12,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::path::{dirname, is_separator, realpath, to_path};
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::path::{dirname, is_separator, realpath, to_path};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::cloner::stub::{Kind, Stub, StubObject};
 

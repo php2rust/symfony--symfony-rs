@@ -7,7 +7,8 @@
 
 use std::cmp::Ordering;
 
-use php_value::numeric::{is_numeric, string_to_float, string_to_int};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::numeric::{is_numeric, string_to_float, string_to_int};
 
 /// An operand of a PHP comparison.
 #[derive(Debug, Clone, PartialEq)]
@@ -123,7 +124,7 @@ pub fn strcasecmp(a: &[u8], b: &[u8]) -> Ordering {
 }
 
 /// The sign of `strnatcmp($a, $b)`.
-pub use php_value::string::{strnatcasecmp, strnatcmp};
+pub use php2rs_compatibility_tools::value::string::{strnatcasecmp, strnatcmp};
 
 /// `pathinfo($filename, PATHINFO_FILENAME)` of a base name.
 pub fn filename_without_extension(basename: &[u8]) -> &[u8] {
@@ -134,4 +135,4 @@ pub fn filename_without_extension(basename: &[u8]) -> &[u8] {
 }
 
 /// `SplFileInfo::getExtension()` of a base name.
-pub use php_value::path::basename_extension as extension;
+pub use php2rs_compatibility_tools::value::path::basename_extension as extension;

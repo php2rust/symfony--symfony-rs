@@ -3,15 +3,15 @@
 //!
 //! Upstream: symfony/console Tests/Input/StringInputTest.php Tests/Output/NullOutputTest.php
 
-use php_value::Value;
-use symfony_console::ConsoleError;
-use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input::{Input, escapeshellarg};
-use symfony_console::input::input_definition::InputDefinition;
-use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
-use symfony_console::output::null_output::NullOutput;
-use symfony_console::output::output::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_symfony_console::input::SuggestedValues;
+use php2rs_symfony_console::input::input::{Input, escapeshellarg};
+use php2rs_symfony_console::input::input_definition::InputDefinition;
+use php2rs_symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
+use php2rs_symfony_console::output::null_output::NullOutput;
+use php2rs_symfony_console::output::output::{
     OutputInterface, VERBOSITY_NORMAL, VERBOSITY_SILENT, VERBOSITY_VERBOSE,
 };
 

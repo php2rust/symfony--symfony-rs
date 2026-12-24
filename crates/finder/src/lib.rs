@@ -19,7 +19,7 @@ pub mod fs;
 mod gitignore;
 mod glob;
 pub mod iterator;
-pub use php_pcre as pcre;
+pub use php2rs_compatibility_tools::regex as pcre;
 pub mod php;
 pub mod spl_file;
 mod spl_file_info;

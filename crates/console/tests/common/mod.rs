@@ -9,9 +9,9 @@
     reason = "a recorded table that does not decode is a test failure"
 )]
 
-use php_value::{Key, PhpArray, Value};
-use symfony_console::helper::table::{Arr, Row, Table};
-use symfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_symfony_console::helper::table::{Arr, Row, Table};
+use php2rs_symfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
 
 pub fn text(value: &Value) -> String {
     value

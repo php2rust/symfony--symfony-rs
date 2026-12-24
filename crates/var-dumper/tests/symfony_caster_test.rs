@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/SymfonyCasterTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{Ulid, Uuid, UuidClass};
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 fn assert_dump_equals(expected: &str, data: &Value) {
     VarDumperTestTrait::new().assert_dump_equals(&Value::from(expected), data, 0, "");

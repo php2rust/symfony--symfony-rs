@@ -15,9 +15,9 @@
 
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::ops::to_int;
-use php_value::stream::{self, Resource};
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::fs::{self, Stat};
 

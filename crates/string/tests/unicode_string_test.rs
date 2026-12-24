@@ -8,7 +8,7 @@
 use crate::common;
 
 ascii_tests!(
-    symfony_string::UnicodeString,
+    php2rs_symfony_string::UnicodeString,
     include_str!("data/unicode_string_test.json"),
     normalize: |s: &S, form: i64| -> S { common::UnicodeMethods::normalize_form(s, form) }
 );
@@ -379,7 +379,7 @@ fn testSpliceMultibyte() {
     run_testSpliceMultibyte();
 }
 
-use symfony_string::UnicodeString;
+use php2rs_symfony_string::UnicodeString;
 
 #[test]
 fn testTrimPrefixNormalization() {

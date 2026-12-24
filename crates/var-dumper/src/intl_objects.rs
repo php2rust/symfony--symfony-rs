@@ -9,12 +9,13 @@
 
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php_intl::IntlTimeZone;
-use php_intl_format::{
+use php2rs_compatibility_tools::intl::IntlTimeZone;
+use php2rs_compatibility_tools::intl_format::{
     Error, IntlCalendar, IntlDateFormatter, Number, NumberFormatter, TimeZoneRules,
 };
-use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// ICU's `U_ZERO_ERROR`, the error of an object whose last call worked.
 const NO_ERROR: &str = "U_ZERO_ERROR";

@@ -16,7 +16,7 @@ path = "tests/main.rs"
 php-date = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 # ResendRequestParser's Request and request matchers.
 symfony-http-foundation = { path = "../http-foundation" }

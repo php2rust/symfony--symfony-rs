@@ -13,7 +13,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use psr_container::{CONTAINER_INTERFACE, ContainerInterface};
 
 use super::value_resolver_interface::ValueResolverInterface;

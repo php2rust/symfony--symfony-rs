@@ -78,17 +78,17 @@ psr-cache = { workspace = true }
 psr-simple-cache = { workspace = true, optional = true }
 psr-log = { workspace = true }
 symfony-cache-contracts = { path = "../cache-contracts" }
-symfony-clock = { path = "../clock" }
+symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 # PhpArrayAdapter's file checks and atomic write (is_writable(), tempnam(),
 # rename()) and PHP's view of paths.
-symfony-filesystem = { path = "../filesystem" }
-symfony-finder = { path = "../finder" }
+symfony-filesystem = { package = "php2rs-symfony-filesystem", path = "../filesystem" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 # CacheDataCollector: PHP's round() of the hit/read ratio.
-symfony-stopwatch = { path = "../stopwatch", optional = true }
-symfony-var-dumper = { path = "../var-dumper", optional = true }
+symfony-stopwatch = { package = "php2rs-symfony-stopwatch", path = "../stopwatch", optional = true }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper", optional = true }
 # PhpArrayAdapter: VarExporter::export() of the values, and php_file to read
 # the generated file back.
 symfony-var-exporter = { path = "../var-exporter" }

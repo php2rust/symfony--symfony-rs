@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/filesystem Tests/ExceptionTest.php
 
-use symfony_filesystem::{Class, Error};
+use php2rs_symfony_filesystem::{Class, Error};
 
 #[test]
 fn testGetPath() {

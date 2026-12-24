@@ -1,6 +1,6 @@
 # Symfony Translation Contracts
 
-Private workspace crate: a port of `symfony/translation-contracts` v3.7.1
+A port of `symfony/translation-contracts` v3.7.1
 (`ccb206b9`): the translator interfaces and `TranslatorTrait`, the
 translator that replaces parameters and chooses a plural form. It is
 symfony/validator's default translator. MIT; Symfony source and tests

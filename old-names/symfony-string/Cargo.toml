@@ -1,0 +1,16 @@
+[package]
+name = "symfony-string"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-symfony-string; use that crate instead"
+
+[features]
+emoji = ["php2rs-symfony-string/emoji"]
+
+[dependencies]
+php2rs-symfony-string = { path = "../../crates/string" }
+
+[lints]
+workspace = true

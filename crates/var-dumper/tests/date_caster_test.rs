@@ -16,19 +16,19 @@
 
 use std::sync::LazyLock;
 
-use php_date::object::DateTime;
-use php_date::{
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{
     DatePeriod, DateTimeImmutable, DateTimeZone, PeriodEnd, PeriodInterval, RelativeInterval,
     date_default_timezone_get, date_default_timezone_set,
 };
-use php_value::date_interval::DateInterval;
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_symfony_var_dumper::caster::caster::Caster;
+use php2rs_symfony_var_dumper::caster::date_caster;
+use php2rs_symfony_var_dumper::cloner::stub::{Stub, StubObject};
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use rstest::{fixture, rstest};
-use symfony_var_dumper::caster::caster::Caster;
-use symfony_var_dumper::caster::date_caster;
-use symfony_var_dumper::cloner::stub::{Stub, StubObject};
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 const DATE_TIME_CHILD: &str = "Symfony\\Component\\VarDumper\\Tests\\Fixtures\\DateTimeChild";
 const NO_TIMEZONE_DATE: &str = "Symfony\\Component\\VarDumper\\Tests\\Caster\\NoTimezoneDate";

@@ -15,11 +15,12 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use php_value::reflection::types::Type;
-use php_value::reflection::{
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::types::Type;
+use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, MethodInfo, ParameterKind, PropertyInfo, Visibility,
 };
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::reflection::{ClassLocation, FunctionInfo};
 

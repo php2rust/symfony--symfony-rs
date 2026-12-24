@@ -7,13 +7,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind, Visibility};
-use php_value::stream::{Resource, stream_get_contents, temp_stream};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::stream::{Resource, stream_get_contents, temp_stream};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_var_dumper::caster::img_stub;
+use php2rs_symfony_var_dumper::dumper::html_dumper::Nonce;
+use php2rs_symfony_var_dumper::{DataDumperInterface, HtmlDumper, Output};
 use rstest::rstest;
-use symfony_var_dumper::caster::img_stub;
-use symfony_var_dumper::dumper::html_dumper::Nonce;
-use symfony_var_dumper::{DataDumperInterface, HtmlDumper, Output};
 
 use crate::common::{Fixture, assert_string_matches_format, clone_var};
 

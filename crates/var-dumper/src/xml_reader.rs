@@ -9,8 +9,9 @@
 use std::path::Path;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyKind};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// `XMLReader::LOADDTD`.
 pub const LOADDTD: i64 = 1;

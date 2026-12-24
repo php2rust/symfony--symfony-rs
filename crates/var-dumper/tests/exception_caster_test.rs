@@ -13,18 +13,19 @@
 
 use std::path::{Path, PathBuf};
 
-use php_value::reflection::{MethodInfo, ParameterInfo};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterInfo};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_symfony_var_dumper::HtmlDumper;
+use php2rs_symfony_var_dumper::caster::caster::Caster;
+use php2rs_symfony_var_dumper::caster::{args_stub, exception_caster, frame_stub, trace_stub};
+use php2rs_symfony_var_dumper::cloner::stub::TraceOptions;
+use php2rs_symfony_var_dumper::cloner::var_cloner::VarCloner;
+use php2rs_symfony_var_dumper::exception_object::ExceptionObject;
+use php2rs_symfony_var_dumper::reflection::{self, FunctionInfo};
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use symfony_error_handler::exception::silenced_error_context::SilencedErrorContext;
 use symfony_error_handler::{FlattenException, Throwable};
-use symfony_var_dumper::HtmlDumper;
-use symfony_var_dumper::caster::caster::Caster;
-use symfony_var_dumper::caster::{args_stub, exception_caster, frame_stub, trace_stub};
-use symfony_var_dumper::cloner::stub::TraceOptions;
-use symfony_var_dumper::cloner::var_cloner::VarCloner;
-use symfony_var_dumper::exception_object::ExceptionObject;
-use symfony_var_dumper::reflection::{self, FunctionInfo};
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 use crate::common::assert_string_matches_format;
 

@@ -27,7 +27,7 @@ validator = ["dep:symfony-validator", "dep:regex", "dep:symfony-deprecation-cont
 emoji = ["dep:symfony-emoji"]
 
 [dependencies]
-symfony-emoji = { path = "../emoji", optional = true }
+symfony-emoji = { package = "php2rs-symfony-emoji", path = "../emoji", optional = true }
 # `iconv()` to the environment's charset in `form_encode_currency`.
 encoding_rs = "0.8.44"
 # hash('xxh128') of a template name: TranslationDefaultDomainNodeVisitor's
@@ -38,7 +38,7 @@ twig = { workspace = true }
 symfony-form = { path = "../form" }
 symfony-http-foundation = { path = "../http-foundation" }
 # The `vendor://` directories of the files compiled into the program.
-symfony-finder = { path = "../finder" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 # The ExpressionExtension's Expression.
 symfony-expression-language = { path = "../expression-language" }
 # The AssetExtension's packages.
@@ -56,21 +56,21 @@ symfony-security-csrf = { path = "../security-csrf" }
 # The SerializerExtension's runtime; `mime`: MimeMessageNormalizer reads
 # and writes TemplatedEmail objects.
 symfony-serializer = { path = "../serializer", features = ["mime"] }
-symfony-stopwatch = { path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-symfony-stopwatch", path = "../stopwatch" }
 # Command/*.
 symfony-console = { workspace = true, optional = true }
 regex = { version = "1.13.2", optional = true }
 # The deprecations lint:twig and TwigValidator collect.
 symfony-deprecation-contracts = { workspace = true, optional = true }
 # The DumpExtension's cloner and HTML dumper.
-symfony-var-dumper = { path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
 # The WebLinkExtension's links.
 symfony-web-link = { path = "../web-link" }
 # The WorkflowExtension's registry.
 symfony-workflow = { path = "../workflow" }
 # The TranslationExtension.
 symfony-translation = { path = "../translation" }
-symfony-translation-contracts = { path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-symfony-translation-contracts", path = "../translation-contracts" }
 # The YamlExtension's dumper.
 symfony-yaml = { path = "../yaml" }
 php-value = { workspace = true }

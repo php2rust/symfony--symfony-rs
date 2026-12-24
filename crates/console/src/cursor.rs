@@ -10,7 +10,7 @@
 use std::io::IsTerminal;
 use std::sync::OnceLock;
 
-use php_value::string;
+use php2rs_compatibility_tools::value::string;
 
 use crate::exception::Result;
 use crate::input::input_stream::InputStream;

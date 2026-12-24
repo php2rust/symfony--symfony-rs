@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyKind};
 
 /// One class: its name, its parent, the interfaces it adds, and the
 /// properties it declares (`name`, type) in declaration order.

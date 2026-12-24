@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/var-dumper Caster/StubCaster.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::caster::Caster;
 use crate::cloner::stub::{Kind, Stub, StubObject};

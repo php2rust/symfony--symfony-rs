@@ -12,33 +12,40 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
-use symfony_console::application::Application;
-use symfony_console::argument_resolver::argument_resolver::ArgumentResolver;
-use symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
-use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use symfony_console::attribute::argument::Argument;
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::attribute::ask::Ask;
-use symfony_console::attribute::interact::ClassMethod;
-use symfony_console::attribute::map_date_time::MapDateTime;
-use symfony_console::attribute::option::Option as OptionAttribute;
-use symfony_console::attribute::reflection::reflection_member::{Parameter, ReflectionMember};
-use symfony_console::command::command::{BaseCommand, Code, Command, CommandHandler, SUCCESS};
-use symfony_console::command::invokable_command::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::{date as php_date, value as php_value};
+use php2rs_symfony_console::application::Application;
+use php2rs_symfony_console::argument_resolver::argument_resolver::ArgumentResolver;
+use php2rs_symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
+use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_symfony_console::attribute::argument::Argument;
+use php2rs_symfony_console::attribute::as_command::AsCommand;
+use php2rs_symfony_console::attribute::ask::Ask;
+use php2rs_symfony_console::attribute::interact::ClassMethod;
+use php2rs_symfony_console::attribute::map_date_time::MapDateTime;
+use php2rs_symfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_symfony_console::attribute::reflection::reflection_member::{
+    Parameter, ReflectionMember,
+};
+use php2rs_symfony_console::command::command::{
+    BaseCommand, Code, Command, CommandHandler, SUCCESS,
+};
+use php2rs_symfony_console::command::invokable_command::{
     APPLICATION, Arg, COMMAND, CURSOR, Function, INPUT_INTERFACE, Invocation, InvokableCommand,
     OUTPUT_INTERFACE, SYMFONY_STYLE,
 };
-use symfony_console::completion::completion_input::CompletionInput;
-use symfony_console::completion::suggestion::CompletionSuggestions;
-use symfony_console::exception::ConsoleError;
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input::Input;
-use symfony_console::output::null_output::NullOutput;
-use symfony_console::output::output::OutputInterface;
-use symfony_console::php::{enum_cases, register_enum};
-use symfony_console::tester::application_tester::{ApplicationTester, RunOptions as AppRunOptions};
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use php2rs_symfony_console::completion::completion_input::CompletionInput;
+use php2rs_symfony_console::completion::suggestion::CompletionSuggestions;
+use php2rs_symfony_console::exception::ConsoleError;
+use php2rs_symfony_console::input::SuggestedValues;
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::output::null_output::NullOutput;
+use php2rs_symfony_console::output::output::OutputInterface;
+use php2rs_symfony_console::php::{enum_cases, register_enum};
+use php2rs_symfony_console::tester::application_tester::{
+    ApplicationTester, RunOptions as AppRunOptions,
+};
+use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use super::invokable_fixtures;
 use super::service_value_resolver::{Factory, ServiceLocator, StdClass, returns};
@@ -1593,7 +1600,7 @@ impl PhpObject for SignalableInvokable {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(SIGNALABLE_INVOKABLE)
             || class.eq_ignore_ascii_case(
-                symfony_console::command::signalable_command_interface::SIGNALABLE_COMMAND_INTERFACE,
+                php2rs_symfony_console::command::signalable_command_interface::SIGNALABLE_COMMAND_INTERFACE,
             )
     }
 

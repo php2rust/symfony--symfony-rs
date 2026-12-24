@@ -19,7 +19,8 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::cloner::abstract_cloner::ClonerInterface;
 use crate::dumper::abstract_dumper::DataDumperInterface;

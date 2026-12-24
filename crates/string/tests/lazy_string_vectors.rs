@@ -20,14 +20,16 @@ use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::constants::Registry;
-use php_value::json::{JsonFlags, encode_string};
-use php_value::object::{EnumCase, GenericObject, StdClass};
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::json::{JsonFlags, encode_string};
+use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject, StdClass};
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_symfony_string::LazyString;
+use php2rs_symfony_string::lazy_string::{
+    CLASS, Callable, Invokable, Returned, Stringable, Thrown,
+};
 use serde_json::Value as Json;
-use symfony_string::LazyString;
-use symfony_string::lazy_string::{CLASS, Callable, Invokable, Returned, Stringable, Thrown};
 
 const DATA: &str = include_str!("data/lazy.json");
 

@@ -13,7 +13,7 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 # VonageRequestParser's `hash('sha256')` of the payload.
 sha2 = { version = "0.11.2", default-features = false }
 symfony-http-client = { path = "../http-client" }

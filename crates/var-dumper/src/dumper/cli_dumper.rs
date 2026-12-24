@@ -19,10 +19,11 @@ use std::env;
 use std::io::{self, IsTerminal};
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::numeric::float_to_string;
-use php_value::stream::stream_get_meta_data;
-use php_value::{PhpArray, PhpString, Thrown, Value, vars};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::stream::stream_get_meta_data;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, vars};
 
 use super::abstract_dumper::{AbstractDumper, DataDumperInterface, Output};
 use super::html_dumper::{FileLinkFormatter, HtmlState};

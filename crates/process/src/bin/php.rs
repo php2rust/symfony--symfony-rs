@@ -17,7 +17,8 @@ use std::io::{Read, Write};
 use std::process::ExitCode;
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// PHP's `$argv[0]` for `php -r`.
 const STANDARD_INPUT_CODE: &str = "Standard input code";
@@ -436,7 +437,7 @@ fn run_script(script: &str, args: &[String]) -> ExitCode {
 /// waits for it with a 0.5 second timeout. The script's `return` value is
 /// not its exit code: it exits with 0.
 fn error_process_initiator(args: &[String]) -> ExitCode {
-    use symfony_process::Process;
+    use php2rs_symfony_process::Process;
 
     let php = match args {
         [flag, php, ..] if flag == "-e" => php.clone(),
@@ -447,7 +448,7 @@ fn error_process_initiator(args: &[String]) -> ExitCode {
         "-r",
         "echo 'ready'; trigger_error('error', E_USER_ERROR);",
     ]);
-    let result = (|| -> symfony_process::Result<()> {
+    let result = (|| -> php2rs_symfony_process::Result<()> {
         process.start()?;
         process.set_timeout(Some(0.5))?;
         while !process.get_output()?.contains("ready") {
@@ -460,7 +461,7 @@ fn error_process_initiator(args: &[String]) -> ExitCode {
         Ok(())
     })();
     if let Err(error) = result
-        && error.class() == &symfony_process::exception::Class::ProcessTimedOut
+        && error.class() == &php2rs_symfony_process::exception::Class::ProcessTimedOut
     {
         echo(format!("{}\n", error.message()).as_bytes());
     }

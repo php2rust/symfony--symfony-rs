@@ -5,6 +5,8 @@
 //!
 //! Upstream: symfony/console Descriptor/MarkdownDescriptor.php
 
+use php2rs_compatibility_tools::value as php_value;
+
 use super::application_description::{ApplicationDescription, GLOBAL_NAMESPACE};
 use super::descriptor::{
     Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, replace_line_breaks,

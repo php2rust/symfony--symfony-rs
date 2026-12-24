@@ -17,7 +17,7 @@ async-aws-ses = { git = "https://github.com/php2rust/async-aws--aws-rs", branch 
 php-pcre = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 symfony-mailer = { path = "../mailer", features = ["http-client"] }
 symfony-mime = { path = "../mime" }

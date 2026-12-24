@@ -11,7 +11,8 @@
 //!
 //! Upstream: symfony/console Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/LogicException.php Exception/CommandNotFoundException.php Exception/NamespaceNotFoundException.php Exception/InvalidOptionException.php Exception/MissingInputException.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::Thrown;
 
 /// A console exception: its class and message.
 #[derive(Debug, Clone, PartialEq, Eq)]

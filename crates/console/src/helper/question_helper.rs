@@ -18,7 +18,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, PhpString, Value, string};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, string};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_string::{AbstractString, UnicodeString};
 

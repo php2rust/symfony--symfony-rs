@@ -8,13 +8,13 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
+use php2rs_symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface;
+use php2rs_symfony_var_dumper::functions::dump;
+use php2rs_symfony_var_dumper::var_dumper::{self, Handler};
+use php2rs_symfony_var_dumper::{CliDumper, Output, VarCloner};
 use rstest::{fixture, rstest};
-use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
-use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface;
-use symfony_var_dumper::functions::dump;
-use symfony_var_dumper::var_dumper::{self, Handler};
-use symfony_var_dumper::{CliDumper, Output, VarCloner};
 
 /// `setupVarDumper()`: a `VarCloner` and a `CliDumper('php://output')`;
 /// the previous handler is put back when the test ends.

@@ -1,0 +1,13 @@
+[package]
+name = "icu-transliterator"
+version = "0.1.0"
+edition = "2024"
+license = "MIT AND Unicode-3.0"
+publish = false
+description = "The old name of php2rs-icu-transliterator; use that crate instead"
+
+[dependencies]
+php2rs-icu-transliterator = { path = "../../crates/icu-transliterator" }
+
+[lints]
+workspace = true

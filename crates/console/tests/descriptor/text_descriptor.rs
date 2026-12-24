@@ -4,12 +4,14 @@
 
 #![allow(clippy::unwrap_used, reason = "a panic is a test failure")]
 
-use php_value::Value;
-use symfony_console::descriptor::descriptor::{Describable, DescribeOptions, DescriptorInterface};
-use symfony_console::descriptor::text_descriptor::TextDescriptor;
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input_argument::{self, InputArgument};
-use symfony_console::output::output::BufferedOutput;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_console::descriptor::descriptor::{
+    Describable, DescribeOptions, DescriptorInterface,
+};
+use php2rs_symfony_console::descriptor::text_descriptor::TextDescriptor;
+use php2rs_symfony_console::input::SuggestedValues;
+use php2rs_symfony_console::input::input_argument::{self, InputArgument};
+use php2rs_symfony_console::output::output::BufferedOutput;
 
 use super::{
     Object, application_objects, assert_application_descriptions, assert_descriptions,

@@ -13,9 +13,9 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_symfony_string::{AbstractString, CodePointString, Needle, TruncateMode, UnicodeString};
 use serde_json::Value as Json;
-use symfony_string::{AbstractString, CodePointString, Needle, TruncateMode, UnicodeString};
 
 /// A provider argument.
 #[derive(Debug, Clone, PartialEq)]
@@ -162,7 +162,7 @@ pub fn icu_21661_fixed() -> bool {
 pub trait UnicodeMethods: AbstractString {
     fn normalize_form(&self, form: i64) -> Self;
     fn code_points(&self, offset: i64) -> Vec<u32>;
-    fn ascii_with(&self, rules: &[symfony_string::AsciiRule]) -> Self;
+    fn ascii_with(&self, rules: &[php2rs_symfony_string::AsciiRule]) -> Self;
     fn locale_case(&self, case: &str, locale: &str) -> Self;
 }
 
@@ -174,7 +174,7 @@ impl UnicodeMethods for UnicodeString {
     fn code_points(&self, offset: i64) -> Vec<u32> {
         self.code_points_at(offset)
     }
-    fn ascii_with(&self, rules: &[symfony_string::AsciiRule]) -> Self {
+    fn ascii_with(&self, rules: &[php2rs_symfony_string::AsciiRule]) -> Self {
         self.ascii(rules).unwrap_or_else(|e| panic!("ascii: {e}"))
     }
     fn locale_case(&self, case: &str, locale: &str) -> Self {
@@ -194,7 +194,7 @@ impl UnicodeMethods for CodePointString {
     fn code_points(&self, offset: i64) -> Vec<u32> {
         self.code_points_at(offset)
     }
-    fn ascii_with(&self, rules: &[symfony_string::AsciiRule]) -> Self {
+    fn ascii_with(&self, rules: &[php2rs_symfony_string::AsciiRule]) -> Self {
         self.ascii(rules).unwrap_or_else(|e| panic!("ascii: {e}"))
     }
     fn locale_case(&self, case: &str, locale: &str) -> Self {
@@ -217,7 +217,7 @@ pub fn create<S: AbstractString>(s: impl AsRef<[u8]>) -> S {
 macro_rules! ascii_tests {
     ($S:ty, $json:expr,normalize: $normalize:expr) => {
         use common::{Arg, create, provider};
-        use symfony_string::{AbstractString, Replacement};
+        use php2rs_symfony_string::{AbstractString, Replacement};
 
         type S = $S;
         const JSON: &str = $json;
@@ -286,9 +286,9 @@ macro_rules! ascii_tests {
         }
 
         pub(crate) fn run_testUnwrap() {
-            let mut values = php_value::PhpArray::new();
-            values.insert(0, php_value::Value::string("hello"));
-            values.insert(1, php_value::Value::string("world"));
+            let mut values = php2rs_compatibility_tools::value::PhpArray::new();
+            values.insert(0, php2rs_compatibility_tools::value::Value::string("hello"));
+            values.insert(1, php2rs_compatibility_tools::value::Value::string("world"));
             let wrapped = S::wrap(&values).unwrap_or_else(|e| panic!("{e}"));
             assert_eq!(values, S::unwrap(&wrapped));
         }
@@ -304,45 +304,47 @@ macro_rules! ascii_tests {
         }
 
         pub(crate) fn run_testWrap() {
-            fn to_value(a: &Arg) -> php_value::Value {
+            fn to_value(a: &Arg) -> php2rs_compatibility_tools::value::Value {
                 match a {
-                    Arg::Str(s) => php_value::Value::string(s.clone()),
-                    Arg::Int(i) => php_value::Value::Int(*i),
-                    Arg::Bool(b) => php_value::Value::Bool(*b),
-                    Arg::Array(p) => php_value::Value::Array(to_array(p)),
-                    Arg::Object(_, _) => php_value::Value::string(a.bytes()),
+                    Arg::Str(s) => php2rs_compatibility_tools::value::Value::string(s.clone()),
+                    Arg::Int(i) => php2rs_compatibility_tools::value::Value::Int(*i),
+                    Arg::Bool(b) => php2rs_compatibility_tools::value::Value::Bool(*b),
+                    Arg::Array(p) => php2rs_compatibility_tools::value::Value::Array(to_array(p)),
+                    Arg::Object(_, _) => php2rs_compatibility_tools::value::Value::string(a.bytes()),
                     other => panic!("{other:?}"),
                 }
             }
-            fn to_array(p: &[(Arg, Arg)]) -> php_value::PhpArray {
-                let mut out = php_value::PhpArray::new();
+            fn to_array(p: &[(Arg, Arg)]) -> php2rs_compatibility_tools::value::PhpArray {
+                let mut out = php2rs_compatibility_tools::value::PhpArray::new();
                 for (k, v) in p {
                     let key = match k {
-                        Arg::Int(i) => php_value::array::Key::Int(*i),
-                        other => php_value::array::Key::from_bytes(&other.bytes()),
+                        Arg::Int(i) => php2rs_compatibility_tools::value::array::Key::Int(*i),
+                        other => php2rs_compatibility_tools::value::array::Key::from_bytes(&other.bytes()),
                     };
                     out.insert(key, to_value(v));
                 }
                 out
             }
-            fn is_wrapped(expected: &Arg, actual: &symfony_string::Wrapped<S>) -> bool {
+            fn is_wrapped(expected: &Arg, actual: &php2rs_symfony_string::Wrapped<S>) -> bool {
                 match (expected, actual) {
-                    (Arg::Object(_, _), symfony_string::Wrapped::String(s)) => {
+                    (Arg::Object(_, _), php2rs_symfony_string::Wrapped::String(s)) => {
                         *s == c(expected.bytes())
                     }
-                    (Arg::Array(p), symfony_string::Wrapped::Array(a)) => {
+                    (Arg::Array(p), php2rs_symfony_string::Wrapped::Array(a)) => {
                         p.len() == a.len()
                             && p.iter().zip(a).all(|((ek, ev), (ak, av))| {
-                                to_value(ek) == php_value::Value::from(ak.clone())
+                                to_value(ek) == php2rs_compatibility_tools::value::Value::from(ak.clone())
                                     && is_wrapped(ev, av)
                             })
                     }
-                    (Arg::Int(i), symfony_string::Wrapped::Other(php_value::Value::Int(j))) => {
-                        i == j
-                    }
-                    (Arg::Bool(i), symfony_string::Wrapped::Other(php_value::Value::Bool(j))) => {
-                        i == j
-                    }
+                    (
+                        Arg::Int(i),
+                        php2rs_symfony_string::Wrapped::Other(php2rs_compatibility_tools::value::Value::Int(j)),
+                    ) => i == j,
+                    (
+                        Arg::Bool(i),
+                        php2rs_symfony_string::Wrapped::Other(php2rs_compatibility_tools::value::Value::Bool(j)),
+                    ) => i == j,
                     _ => false,
                 }
             }
@@ -358,7 +360,7 @@ macro_rules! ascii_tests {
                 for ((ek, ev), (ak, av)) in expected.iter().zip(&wrapped) {
                     assert_eq!(
                         to_value(ek),
-                        php_value::Value::from(ak.clone()),
+                        php2rs_compatibility_tools::value::Value::from(ak.clone()),
                         "{name}: key"
                     );
                     assert!(is_wrapped(ev, av), "{name}: {ev:?} vs {av:?}");
@@ -906,7 +908,7 @@ macro_rules! ascii_tests {
             }
         }
 
-        fn pad(test: &str, f: fn(&S, i64, &[u8]) -> symfony_string::exception::Result<S>) {
+        fn pad(test: &str, f: fn(&S, i64, &[u8]) -> php2rs_symfony_string::exception::Result<S>) {
             for (name, a) in rows(test) {
                 let actual = f(&c(a[1].bytes()), a[2].int(), &a[3].bytes())
                     .unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -961,7 +963,7 @@ macro_rules! ascii_tests {
         pub(crate) fn run_testToByteString() {
             for (name, a) in rows("testToByteString") {
                 let encoding = String::from_utf8(a[1].bytes()).unwrap_or_default();
-                let instance: symfony_string::ByteString = c(a[0].bytes())
+                let instance: php2rs_symfony_string::ByteString = c(a[0].bytes())
                     .to_byte_string(Some(&encoding))
                     .unwrap_or_else(|e| panic!("{name}: {e}"));
                 assert!(!instance.as_bytes().is_empty(), "{name}");
@@ -984,14 +986,14 @@ macro_rules! unicode_tests {
             );
             assert_eq!(
                 b"Dieser Wert sollte groesser oder gleich",
-                s.ascii_with(&[symfony_string::AsciiRule::rule("de-ASCII")])
+                s.ascii_with(&[php2rs_symfony_string::AsciiRule::rule("de-ASCII")])
                     .as_bytes()
             );
         }
 
         pub(crate) fn run_testAsciiClosureRule() {
             // upstream's closure replaces the decomposed "o\u{308}"
-            let rule = symfony_string::AsciiRule::closure(|c| c.replace("o\u{308}", "OE"));
+            let rule = php2rs_symfony_string::AsciiRule::closure(|c| c.replace("o\u{308}", "OE"));
             let s = c("Dieser Wert sollte größer oder gleich");
             assert_eq!(
                 b"Dieser Wert sollte grOEsser oder gleich",

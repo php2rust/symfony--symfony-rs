@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Descriptor/XmlDescriptorTest.php
 
-use symfony_console::descriptor::xml_descriptor::XmlDescriptor;
+use php2rs_symfony_console::descriptor::xml_descriptor::XmlDescriptor;
 
 use super::{
     application_objects, assert_application_descriptions, assert_descriptions, command_objects,

@@ -15,18 +15,19 @@
 use std::sync::{Arc, Mutex};
 
 use common::{rows, set_headers, text};
-use php_value::vectors::decode;
-use php_value::{PhpArray, Value};
-use symfony_console::ConsoleError;
-use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_console::helper::table::{Row, Table};
-use symfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
-use symfony_console::helper::table_style::TableStyle;
-use symfony_console::output::console_section_output::{
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_symfony_console::helper::table::{Row, Table};
+use php2rs_symfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
+use php2rs_symfony_console::helper::table_style::TableStyle;
+use php2rs_symfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
-use symfony_console::output::test_output::MemoryStream;
+use php2rs_symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use php2rs_symfony_console::output::test_output::MemoryStream;
 
 use crate::common;
 

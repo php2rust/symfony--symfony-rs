@@ -10,12 +10,13 @@
 
 use std::fmt::Write as _;
 
-use php_value::{Object, Value};
-use symfony_var_dumper::intl_objects::{
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_symfony_var_dumper::intl_objects::{
     IntlCalendarObject, IntlDateFormatterObject, IntlTimeZoneObject, MessageFormatterObject,
     NumberFormatterObject,
 };
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 fn assert_dump_equals(expected: &str, data: &Value) {
     VarDumperTestTrait::new().assert_dump_equals(&Value::from(expected), data, 0, "");

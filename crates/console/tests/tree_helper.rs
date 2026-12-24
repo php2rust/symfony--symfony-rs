@@ -4,13 +4,13 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, php_array};
-use symfony_console::exception::ConsoleError;
-use symfony_console::helper::tree_helper::TreeHelper;
-use symfony_console::helper::tree_node::TreeNode;
-use symfony_console::helper::tree_style::TreeStyle;
-use symfony_console::output::output::BufferedOutput;
-use symfony_console::output::shared_output::SharedOutput;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_symfony_console::exception::ConsoleError;
+use php2rs_symfony_console::helper::tree_helper::TreeHelper;
+use php2rs_symfony_console::helper::tree_node::TreeNode;
+use php2rs_symfony_console::helper::tree_style::TreeStyle;
+use php2rs_symfony_console::output::output::BufferedOutput;
+use php2rs_symfony_console::output::shared_output::SharedOutput;
 
 /// `new BufferedOutput()`, shared with the tree.
 pub(crate) struct Buffered(Arc<Mutex<BufferedOutput>>);
