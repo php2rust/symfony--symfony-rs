@@ -288,6 +288,10 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     if let Some(pool) = object.downcast_ref::<TagAwareAdapterObject>() {
         return Some(pool.adapter.clone());
     }
+    #[cfg(feature = "doctrine-dbal")]
+    if let Some(pool) = super::doctrine_dbal_services::dbal_pool_of(object) {
+        return Some(pool);
+    }
     #[cfg(feature = "redis")]
     if let Some(pool) = super::redis_services::redis_pool_of(object) {
         return Some(pool);
@@ -330,7 +334,7 @@ pub(super) fn add_constructor(
     class: &str,
     parent: Option<&str>,
     interfaces: &[&str],
-    new: fn(&PhpArray) -> Result<Value>,
+    new: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
 ) {
     let metadata = registry
         .class(class)
@@ -471,6 +475,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     ));
 
     register_parents(registry);
+    #[cfg(feature = "doctrine-dbal")]
+    super::doctrine_dbal_services::register_classes(registry, |_| None);
     #[cfg(feature = "redis")]
     super::redis_services::register_classes(registry);
 }

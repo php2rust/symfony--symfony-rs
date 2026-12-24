@@ -2,22 +2,40 @@
 //! (`Resources/config/session.php`): `session.factory` (a
 //! `SessionFactory` whose usage reporter is a `[$object, 'method']`
 //! callable), the `session.storage.factory.mock_file` storage factory and
-//! its inline `MetadataBag`. Not upstream's.
+//! its inline `MetadataBag`, and the session handlers: `SessionHandler`,
+//! `NativeFileSessionHandler`, `StrictSessionHandler`,
+//! `SessionHandlerFactory::createHandler()` (`session.abstract_handler`)
+//! and, with the feature `pdo`, `PdoSessionHandler`. Not upstream's.
 //!
 //! Upstream: none
 
 use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use symfony_cache::dependency_injection::redis_services::RedisConnectionObject;
+use symfony_cache::session::session_handler_factory::Connection;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_http_foundation::php_session::SessionHandler;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::session::UsageReporter;
 use symfony_http_foundation::session::session_factory::SessionFactory;
+use symfony_http_foundation::session::storage::handler::native_file_session_handler::{
+    self, NativeFileSessionHandler,
+};
+#[cfg(feature = "pdo")]
+use symfony_http_foundation::session::storage::handler::pdo_session_handler;
+use symfony_http_foundation::session::storage::handler::strict_session_handler::{
+    self, StrictSessionHandler,
+};
+use symfony_http_foundation::session::storage::handler::{session_handler_factory, thrown};
 use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
 use symfony_http_foundation::session::storage::mock_file_session_storage_factory::MockFileSessionStorageFactory;
 use symfony_http_foundation::session::storage::session_storage_factory_interface::SessionStorageFactoryInterface;
-use symfony_http_foundation::session_object::{SESSION_FACTORY, SessionFactoryObject};
+use symfony_http_foundation::session_object::{
+    SESSION_FACTORY, SessionFactoryObject, SessionHandlerObject,
+};
+use symfony_http_kernel::exception::Throwable;
 
 /// `Symfony\Component\HttpFoundation\Session\Storage\MetadataBag`.
 pub const METADATA_BAG: &str = "Symfony\\Component\\HttpFoundation\\Session\\Storage\\MetadataBag";
@@ -128,9 +146,136 @@ fn usage_reporter(callable: &Value) -> Option<UsageReporter> {
     }))
 }
 
+/// What a session handler or its factory throws as the container's error.
+fn handler_error(e: &Throwable) -> Error {
+    if let Some(e) = symfony_cache::exception::Exception::of(&**e) {
+        return Error::new(ErrorKind::Other(e.class().to_owned()), e.message.clone());
+    }
+    let e = thrown(e);
+    Error::new(
+        ErrorKind::Other(e.class.clone()),
+        e.message.to_string_lossy().into_owned(),
+    )
+}
+
+/// `SessionHandlerFactory::createHandler(object|string $connection, array
+/// $options = [])`: a DSN, or the Redis connection of a
+/// `.cache_connection.*` service.
+fn create_handler(arguments: &PhpArray) -> Result<Value, Error> {
+    let connection = argument(arguments, 0, "connection");
+    let options = match argument(arguments, 1, "options") {
+        Value::Array(options) => options,
+        _ => PhpArray::new(),
+    };
+    let redis = connection
+        .as_object()
+        .and_then(|object| object.downcast_ref::<RedisConnectionObject>());
+    let connection = if let Some(redis) = redis {
+        Connection::Redis(redis.0.clone())
+    } else if connection.as_object().is_some() {
+        Connection::Other(session_handler_factory::Connection::Object(
+            connection.debug_type(),
+        ))
+    } else {
+        let dsn = connection.to_php_string().unwrap_or_default();
+        Connection::Other(session_handler_factory::Connection::Dsn(
+            dsn.to_string_lossy().into_owned(),
+        ))
+    };
+    symfony_cache::session::session_handler_factory::create_handler(connection, &options, None)
+        .map(|handler| SessionHandlerObject::value(handler.into_dyn()))
+        .map_err(|e| handler_error(&e))
+}
+
+/// `new PdoSessionHandler(\PDO|string|null $pdoOrDsn = null, array
+/// $options = [])`: a DSN or `null` (a `\PDO` is no container value here).
+#[cfg(feature = "pdo")]
+fn new_pdo_session_handler(arguments: &PhpArray) -> Result<Value, Error> {
+    use pdo_session_handler::{Options, PdoOrDsn, PdoSessionHandler};
+
+    let pdo_or_dsn = match argument(arguments, 0, "pdoOrDsn") {
+        Value::Null => PdoOrDsn::SavePath,
+        Value::String(dsn) => PdoOrDsn::Dsn(dsn.to_string_lossy().into_owned()),
+        value => {
+            return Err(Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{}::__construct(): Argument #1 ($pdoOrDsn) must be of type PDO|string|null, {} given",
+                    pdo_session_handler::CLASS,
+                    value.debug_type()
+                ),
+            ));
+        }
+    };
+    let options = match argument(arguments, 1, "options") {
+        Value::Array(options) => Options::from_array(&options),
+        _ => Options::default(),
+    };
+    PdoSessionHandler::new(pdo_or_dsn, options)
+        .map(|handler| SessionHandlerObject::value(Arc::new(handler)))
+        .map_err(|e| handler_error(&e))
+}
+
+/// Declares to `registry` the session handlers.
+fn register_handlers(registry: &mut ClassRegistry) {
+    add(registry, "SessionHandler", |_| {
+        Ok(SessionHandlerObject::value(Arc::new(SessionHandler)))
+    });
+    add(registry, native_file_session_handler::CLASS, |arguments| {
+        let save_path = argument(arguments, 0, "savePath");
+        let save_path =
+            (!save_path.is_null()).then(|| save_path.to_php_string().unwrap_or_default());
+        NativeFileSessionHandler::new(save_path.as_ref().map(PhpString::as_bytes))
+            .map(|handler| SessionHandlerObject::value(Arc::new(handler)))
+            .map_err(|e| handler_error(&(Arc::new(e) as Throwable)))
+    });
+    add(registry, strict_session_handler::CLASS, |arguments| {
+        let handler = argument(arguments, 0, "handler");
+        let handler = SessionHandlerObject::handler(&handler).ok_or_else(|| {
+            Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{}::__construct(): Argument #1 ($handler) must be of type SessionHandlerInterface, {} given",
+                    strict_session_handler::CLASS,
+                    handler.debug_type()
+                ),
+            )
+        })?;
+        StrictSessionHandler::new(handler)
+            .map(|handler| SessionHandlerObject::value(Arc::new(handler)))
+            .map_err(|e| handler_error(&(Arc::new(e) as Throwable)))
+    });
+    #[cfg(feature = "pdo")]
+    add(
+        registry,
+        pdo_session_handler::CLASS,
+        new_pdo_session_handler,
+    );
+
+    let mut factory = registry.class(session_handler_factory::CLASS).map_or_else(
+        || ClassMetadata::class(session_handler_factory::CLASS),
+        |c| (*c).clone(),
+    );
+    factory
+        .methods
+        .retain(|method| !method.name.eq_ignore_ascii_case("createHandler"));
+    registry.add_class(
+        factory.with_method(
+            MethodMetadata::public("createHandler")
+                .with_static(true)
+                .with_return_type(
+                    "Symfony\\Component\\HttpFoundation\\Session\\Storage\\Handler\\AbstractSessionHandler",
+                )
+                .with_implementation(create_handler),
+        ),
+    );
+}
+
 /// Declares to `registry` the constructors of `SessionFactory`,
-/// `MockFileSessionStorageFactory` and `MetadataBag`.
+/// `MockFileSessionStorageFactory`, `MetadataBag` and the session
+/// handlers.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    register_handlers(registry);
     add(registry, METADATA_BAG, |arguments| {
         let storage_key = argument(arguments, 0, "storageKey")
             .to_php_string()

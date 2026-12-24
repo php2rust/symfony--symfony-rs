@@ -108,6 +108,7 @@ mod serializer_cache_warmer_test;
 mod serializer_error_renderer_test;
 mod serializer_test;
 mod service_files_recorded;
+mod session_handler_services_test;
 mod session_test;
 mod slugger_locale_aware_test;
 mod sodium_vault_test;

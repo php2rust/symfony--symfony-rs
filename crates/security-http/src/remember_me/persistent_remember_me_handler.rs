@@ -292,6 +292,10 @@ impl PersistentRememberMeHandler {
 }
 
 impl RememberMeHandlerInterface for PersistentRememberMeHandler {
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn create_remember_me_cookie(&self, user: &UserRef) -> Result<(), Error> {
         let series = random_bytes(66)?;
         let mut token_value = url_safe_base64(&series[33..]);

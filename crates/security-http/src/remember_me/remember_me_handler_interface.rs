@@ -38,4 +38,10 @@ pub trait RememberMeHandlerInterface: Send + Sync {
     ///
     /// What the handler's collaborators throw.
     fn clear_remember_me_cookie(&self) -> Result<(), Error>;
+
+    /// The handler as `Any`, for `$handler instanceof <a handler class>` (a
+    /// handler that gives `None` is of no other class).
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
+    }
 }
