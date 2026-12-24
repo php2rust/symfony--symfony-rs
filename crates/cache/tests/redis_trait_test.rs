@@ -6,6 +6,7 @@
 //! Upstream: symfony/cache Tests/Traits/RedisTraitTest.php
 
 use php_value::{PhpArray, Value};
+use predis::connection::Node;
 use symfony_cache::exception::Exception;
 use symfony_cache::php_redis::{self, Auth, Redis};
 use symfony_cache::redis_trait::{self, RedisConnection};
@@ -207,10 +208,7 @@ fn testPredisMasterAuthResolution() {
         }
         let connection = redis_trait::create_connection(dsn, &options(&pairs)).unwrap();
         let client = connection.as_predis().expect("a \\Predis\\Client");
-        let parameters = match client.options().get("parameters") {
-            Some(Value::Array(parameters)) => parameters.clone(),
-            _ => PhpArray::new(),
-        };
+        let parameters = client.options().parameters();
         assert_auth_matches_expected(expected, &parameters);
     }
 }
@@ -279,16 +277,17 @@ fn testPredisSentinelAuthResolution() {
         }
         let connection = redis_trait::create_connection(dsn, &options(&pairs)).unwrap();
         let client = connection.as_predis().expect("a \\Predis\\Client");
-        let parameters = match client.options().get("parameters") {
-            Some(Value::Array(parameters)) => parameters.clone(),
-            _ => PhpArray::new(),
-        };
+        let parameters = client.options().parameters();
         assert_auth_matches_expected(master, &parameters);
-        let predis::Connection::Sentinel(replication) = &**client.connection() else {
-            panic!("a Sentinel replication: {dsn}");
-        };
+        let replication = client
+            .connection()
+            .as_sentinel()
+            .expect("a Sentinel replication");
         let sentinels = replication.sentinels();
-        assert_auth_matches_expected(sentinel, sentinels.first().expect("a Sentinel"));
+        let Some(Node::Description(Value::Array(parameters))) = sentinels.first() else {
+            panic!("the parameters of a Sentinel: {dsn}");
+        };
+        assert_auth_matches_expected(sentinel, parameters);
     }
 }
 

@@ -198,7 +198,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
 | [`psr-cache`](https://github.com/php2rust/php-fig--cache-rs) | `psr/cache` | The PSR-6 interfaces |
 | `symfony-deprecation-contracts` | `symfony/deprecation-contracts` | The [workspace deprecation-contracts crate](crates/deprecation-contracts) provides the shared handler |
-| `php-value`, `php-dom`, `php-pcre` | — (PHP itself) | PHP values and engine rules, the DOM extension subset, `preg_*` patterns; written from PHP's recorded behaviour, no PHP source. Moved on November 26 to [php2rust/compatibility-tools](https://github.com/php2rust/compatibility-tools) (packages `php2rust-value`, `php2rust-dom`, `php2rust-regex`), used here by a git dependency pinned in the root `Cargo.toml` |
+| `php-value`, `php-dom`, `php-pcre` | — (PHP itself) | PHP values and engine rules, the DOM extension subset, `preg_*` patterns; written from PHP's recorded behaviour, no PHP source. Moved on November 26 to [php2rust/compatibility-tools](https://github.com/php2rust/compatibility-tools) (packages `php2rust-value`, `php2rust-dom`, `php2rust-regex`), used here by a git dependency in the root `Cargo.toml` |
 | [`request-lab`](examples/request-lab/README.md) | — | Independent example application on the ported kernel (RouterListener, ControllerResolver, ArgumentResolver, HttpKernel) through the HTTP adapter |
 
 To change a php2rust/compatibility-tools crate and see the result here
@@ -214,7 +214,7 @@ php2rust-regex = { path = "compatibility-tools/crates/php2rust-regex" }
 php2rust-dom = { path = "compatibility-tools/crates/php2rust-dom" }
 ```
 
-When the change is merged there, update `rev` in the root `Cargo.toml`.
+When the change is merged there, run `cargo update` for that crate here.
 
 Upstream pins are each package's exact version and reference from the demo's
 `composer.lock`, recorded in `parity/packages.tsv`; split Symfony packages
@@ -223,41 +223,20 @@ explain why a single monorepo tag is insufficient.
 
 ## Using the crates in an application
 
-The crates are not on crates.io. Take them by git, all with the same `rev`:
+The crates are not on crates.io. Take them by git, from the `main` branch:
 
 ```toml
 [dependencies]
-symfony-string = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "<commit>" }
+symfony-string = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 ```
 
-The php2rust repositories pin their own revisions of each other, and Cargo
-treats two revisions as two different crates. Cargo also ignores the
-`[patch]` tables of a dependency. An application whose dependencies meet
-in the same types (for example through `symfony-validator`) therefore needs
-its own table, or it does not compile:
-
-- Copy the `[patch."https://github.com/php2rust/compatibility-tools"]` table
-  from this repository's `Cargo.toml` at that commit, without
-  `php2rust-test-support`.
-- An application that also uses the Twig, UX or Doctrine ports needs the
-  same for this repository: a
-  `[patch."https://github.com/php2rust/symfony--symfony-rs"]` table with one
-  line for each crate in the build that comes from here.
-- When the application takes Twig at another revision than this repository,
-  the `php2rust-twig*` crates need one as well (old name `Twig-rs`).
-
-Cargo refuses a patch to the URL it replaces, so all tables use the old
-repository names, which GitHub redirects:
-
-```toml
-[patch."https://github.com/php2rust/symfony--symfony-rs"]
-symfony-form = { git = "https://github.com/php2rust/symfony-rs", rev = "<commit>" }
-```
-
-Cargo warns about each line that the build does not use; remove that line.
-`cargo tree --duplicates` shows the crates that are still there twice.
-[symfony--demo-rs](https://github.com/php2rust/symfony--demo-rs) is a
-complete example.
+All php2rust repositories name each other by the same URL and
+`branch = "main"`, so an application needs no `[patch]` table and gets one
+copy of each crate. Use `branch = "main"` for every php2rust crate too: Cargo
+treats a `rev`, or an old repository name, as a different crate, also when it
+is the same commit. The application's `Cargo.lock` records the commits, so its
+builds do not change until you run `cargo update`. Update all php2rust crates
+together; `cargo tree --duplicates` shows a crate that is there twice.
 
 `icu_experimental` keeps the crates on ICU4X 2.3, so the application's own
 `icu_*` crates must accept 2.3 too.

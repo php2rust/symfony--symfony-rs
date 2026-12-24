@@ -23,8 +23,8 @@ indexmap = "2"
 # PHP's float to string and to int, microtime() and its mocked clock.
 php-value = { workspace = true }
 # revolt/event-loop: AdaptativeTicker, Terminal and Tui run on it
-# (php2rust/revolt--event-loop-rs, the revision symfony/tui needs).
-revolt-event-loop = { git = "https://github.com/php2rust/revolt--event-loop-rs", rev = "7e57f1c6eda026648779c47d6b91aadd56ec8309" }
+# (php2rust/revolt--event-loop-rs).
+revolt-event-loop = { git = "https://github.com/php2rust/revolt--event-loop-rs", branch = "main" }
 # FigletFont::load() reads fonts zipped the way FIGlet ships them
 # (ZipArchive in upstream), as Lokalise's provider reads its export.
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }

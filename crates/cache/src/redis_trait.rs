@@ -883,11 +883,9 @@ fn predis_connection(
         }
     }
     let client = predis::Client::new(&hosts, &Value::Array(options)).map_err(predis_error)?;
-    if sentinel && let predis::Connection::Sentinel(replication) = &**client.connection() {
+    if sentinel && let Some(replication) = client.connection().as_sentinel() {
         let timeout = php_value::ops::to_float(get(&params, "timeout").unwrap_or(&Value::Null));
-        replication
-            .set_sentinel_timeout(timeout)
-            .map_err(predis_error)?;
+        replication.set_sentinel_timeout(timeout);
     }
     Ok(RedisConnection::Predis(client))
 }

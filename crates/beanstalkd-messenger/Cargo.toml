@@ -14,7 +14,7 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-pheanstalk = { git = "https://github.com/php2rust/pheanstalk--pheanstalk-rs", rev = "859e78ffc7c3544ce45310a2833250ca654aa194" }
+pheanstalk = { git = "https://github.com/php2rust/pheanstalk--pheanstalk-rs", branch = "main" }
 php-value = { workspace = true }
 symfony-error-handler = { path = "../error-handler" }
 symfony-messenger = { path = "../messenger" }
