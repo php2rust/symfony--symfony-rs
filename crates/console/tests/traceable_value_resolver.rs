@@ -6,14 +6,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_console::argument_resolver::value_resolver::traceable_value_resolver::TraceableValueResolver;
-use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use symfony_console::attribute::reflection::reflection_member::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::argument_resolver::value_resolver::traceable_value_resolver::TraceableValueResolver;
+use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_symfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use symfony_console::exception::Result;
-use symfony_console::input::input::Input;
+use php2rs_symfony_console::exception::Result;
+use php2rs_symfony_console::input::input::Input;
 use symfony_stopwatch::Stopwatch;
 
 use super::resolver_support::bare_input;

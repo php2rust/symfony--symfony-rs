@@ -7,7 +7,8 @@
 //!
 //! Upstream: symfony/var-dumper Caster/SqliteCaster.php
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use crate::cloner::stub::Stub;

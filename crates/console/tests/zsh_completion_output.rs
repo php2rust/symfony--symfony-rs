@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Completion/Output/ZshCompletionOutputTest.php
 
-use symfony_console::completion::output::zsh_completion_output::ZshCompletionOutput;
+use php2rs_symfony_console::completion::output::zsh_completion_output::ZshCompletionOutput;
 
 use crate::completion_output::{R, options_output, values_output};
 

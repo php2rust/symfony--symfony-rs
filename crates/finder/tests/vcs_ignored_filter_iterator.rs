@@ -19,9 +19,9 @@ use common::fixture::{
     assert_iterator, can_symlink, infos, remove_dir, symlink, temp_root, touch, upstream_tests,
 };
 use common::{TestResult, provider, string, strings};
-use php_value::Value;
-use symfony_finder::Finder;
-use symfony_finder::iterator::VcsIgnoredFilterIterator;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_finder::Finder;
+use php2rs_symfony_finder::iterator::VcsIgnoredFilterIterator;
 
 use crate::common;
 
@@ -55,7 +55,7 @@ impl TmpDir {
         touch(&self.path(file), None);
     }
 
-    fn finder(&self, dir: &str) -> Result<Finder, symfony_finder::Error> {
+    fn finder(&self, dir: &str) -> Result<Finder, php2rs_symfony_finder::Error> {
         let mut finder = Finder::create();
         finder.files().r#in(dir)?.ignore_vcs_ignored(true);
         Ok(finder)
@@ -109,7 +109,7 @@ fn testAccept() -> TestResult {
 fn testAcceptAtRootDirectory() -> TestResult {
     // __FILE__: this test's own file (upstream/ is ignored by this
     // repository's .gitignore, so an upstream file would be filtered)
-    let file = symfony_finder::fs::realpath(
+    let file = php2rs_symfony_finder::fs::realpath(
         concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/tests/vcs_ignored_filter_iterator.rs"

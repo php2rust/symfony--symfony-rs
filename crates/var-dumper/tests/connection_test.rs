@@ -8,11 +8,11 @@
 use std::net::TcpListener;
 use std::time::Instant;
 
-use php_value::{PhpArray, Value};
-use symfony_var_dumper::VarCloner;
-use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
-use symfony_var_dumper::dumper::context_provider::ContextProviderInterface;
-use symfony_var_dumper::server::connection::Connection;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_var_dumper::VarCloner;
+use php2rs_symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
+use php2rs_symfony_var_dumper::dumper::context_provider::ContextProviderInterface;
+use php2rs_symfony_var_dumper::server::connection::Connection;
 
 use crate::common::assert_string_matches_format;
 use crate::common::dump_server::dump_through_server;

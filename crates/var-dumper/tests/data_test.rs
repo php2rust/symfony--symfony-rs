@@ -4,11 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{Key, PhpArray, PhpObject, Value};
-use symfony_var_dumper::Data;
-use symfony_var_dumper::caster::caster::Caster;
-use symfony_var_dumper::caster::class_stub;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_symfony_var_dumper::Data;
+use php2rs_symfony_var_dumper::caster::caster::Caster;
+use php2rs_symfony_var_dumper::caster::class_stub;
 
 use crate::common::{Fixture, assert_string_matches_format, clone_var};
 

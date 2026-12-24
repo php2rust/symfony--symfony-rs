@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::reflection::ParameterKind;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::ParameterKind;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::{cut_stub, enum_stub};
 use crate::cloner::stub::{Kind, Stub, StubObject};

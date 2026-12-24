@@ -11,7 +11,7 @@
 use crate::common;
 
 ascii_tests!(
-    symfony_string::ByteString,
+    php2rs_symfony_string::ByteString,
     include_str!("data/byte_string_test.json"),
     normalize: |_: &S, _: i64| -> S { unreachable!("ByteString has no normalize()") }
 );
@@ -331,7 +331,7 @@ fn testToByteString() {
     run_testToByteString();
 }
 
-use symfony_string::ByteString;
+use php2rs_symfony_string::ByteString;
 
 /// A deterministic byte source for `from_random_with()` (`from_random()`
 /// reads the operating system).

@@ -11,7 +11,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use super::caster::Caster;
 use crate::cloner::stub::Stub;

@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_var_dumper::ext::openssl::{KEYTYPE_RSA, OpenSslAsymmetricKey, OpenSslCsr};
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_var_dumper::ext::openssl::{KEYTYPE_RSA, OpenSslAsymmetricKey, OpenSslCsr};
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 fn assert_dump_matches_format(expected: &str, data: &Value) {
     VarDumperTestTrait::new().assert_dump_matches_format(&Value::from(expected), data, 0, "");

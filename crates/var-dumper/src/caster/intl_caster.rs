@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/var-dumper Caster/IntlCaster.php
 
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use super::{cut_stub, enum_stub};

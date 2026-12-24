@@ -1,10 +1,17 @@
 [package]
-name = "symfony-var-dumper"
-version = "0.1.0"
+name = "php2rs-symfony-var-dumper"
+# This crate's own version, then the version of symfony/var-dumper it ports.
+version = "0.1.0+8.1.10"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "Port of the symfony/var-dumper component: the VarCloner, its Data and Stub model, and the stub casters"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "var-dumper"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -17,7 +24,7 @@ name = "default_casters"
 path = "tests/default_casters.rs"
 
 [features]
-intl = ["dep:php-intl", "dep:php-intl-format"]
+intl = ["php2rs-compatibility-tools/intl", "php2rs-compatibility-tools/intl-format"]
 # ext/sqlite3 and pdo_sqlite objects (crate::ext), as upstream's tests
 # require ext-sqlite3 and pdo_sqlite.
 sqlite = ["dep:rusqlite"]
@@ -25,14 +32,7 @@ sqlite = ["dep:rusqlite"]
 openssl = ["dep:rsa", "dep:x509-cert", "dep:sha1", "dep:getrandom"]
 
 [dependencies]
-# The values cloned, objects and their reflection.
-php-value = { workspace = true }
-# DateCaster: the date classes, DatePeriod and their arithmetic.
-php-date = { workspace = true }
-# ClassStub: the anonymous class names of an identifier.
-php-pcre = { workspace = true }
-# DOMCaster: DOMDocument::loadXML() and Dom\XMLDocument::createFromString().
-php-dom = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "dom", "regex", "value"] }
 # DOMCaster: Dom\HTMLDocument::createFromString() (PLAN.md stack row
 # "HTML5 parsing for DomCrawler").
 html5ever = "0.40.1"
@@ -41,10 +41,6 @@ psr-log = { workspace = true }
 # CliContextProvider: hash('xxh128') (PLAN.md stack row of
 # hash('xxh128')).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
-# IntlCaster: the intl objects (feature `intl`, as upstream's tests require
-# ext-intl).
-php-intl = { workspace = true, optional = true }
-php-intl-format = { workspace = true, optional = true }
 # SQLite for the `sqlite` feature's SQLite3 and PDO (PLAN.md row "PHP
 # extension objects for var-dumper's casters").
 rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"], optional = true }
@@ -58,10 +54,10 @@ getrandom = { version = "0.4.3", features = ["sys_rng"], optional = true }
 [dev-dependencies]
 # The recorded dumps (tests/data/*.json).
 serde_json = "1.0.154"
-php2rust-test-support = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["test-support"] }
 rstest = "0.26.1"
 # \SplFileInfo and \SplFileObject (SplCasterTest).
-symfony-finder = { path = "../finder" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 # FlattenException and SilencedErrorContext (ExceptionCasterTest).
 symfony-error-handler = { path = "../error-handler" }
 # Uuid and Ulid objects (SymfonyCasterTest).

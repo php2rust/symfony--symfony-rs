@@ -12,7 +12,7 @@
 use std::thread::sleep;
 use std::time::Duration;
 
-use symfony_stopwatch::Stopwatch;
+use php2rs_symfony_stopwatch::Stopwatch;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -185,6 +185,9 @@ fn testReset() -> TestResult {
 fn testShouldReturnEmptyArrayWhenSectionMissing() {
     assert_eq!(
         Stopwatch::new(false).get_section_events("missing"),
-        [] as [(std::string::String, symfony_stopwatch::StopwatchEvent); 0]
+        [] as [(
+            std::string::String,
+            php2rs_symfony_stopwatch::StopwatchEvent
+        ); 0]
     );
 }

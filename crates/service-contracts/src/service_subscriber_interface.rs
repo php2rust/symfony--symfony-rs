@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/service-contracts ServiceSubscriberInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `ServiceSubscriberInterface::class`.
 pub const SERVICE_SUBSCRIBER_INTERFACE: &str =

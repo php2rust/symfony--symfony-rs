@@ -7,8 +7,8 @@
 use std::thread::sleep;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use symfony_clock::NativeClock;
-use symfony_clock::php::{DateTimeImmutable, DateTimeZone, date_default_timezone_get};
+use php2rs_symfony_clock::NativeClock;
+use php2rs_symfony_clock::php::{DateTimeImmutable, DateTimeZone, date_default_timezone_get};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

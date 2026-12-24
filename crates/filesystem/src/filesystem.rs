@@ -19,6 +19,7 @@
 //!
 //! Upstream: symfony/filesystem Filesystem.php
 
+use php2rs_compatibility_tools::value as php_value;
 use symfony_finder::fs;
 
 use crate::path::Path;

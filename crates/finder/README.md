@@ -1,6 +1,6 @@
 # Symfony Finder
 
-Private workspace crate: a port of `symfony/finder` v8.1.10 (`2f4c0f26`),
+A port of `symfony/finder` v8.1.10 (`2f4c0f26`),
 as installed by symfony/demo. MIT; Symfony source and tests copyright
 Fabien Potencier. No PHP or PCRE source code is used: the PHP built-ins
 (`src/php.rs`, `src/date.rs`, `src/fs.rs`) and the PCRE pattern
@@ -9,7 +9,7 @@ observed behaviour. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
 ```rust
-use symfony_finder::{Finder, NumberComparator};
+use php2rs_symfony_finder::{Finder, NumberComparator};
 
 let size = NumberComparator::new(Some(b"> 10Ki")).unwrap();
 assert!(size.test(10241));

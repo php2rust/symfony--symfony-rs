@@ -11,7 +11,7 @@ pub mod translatable_object;
 pub mod translator_object;
 pub mod translator_trait;
 
-use php_value::{PhpArray, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 pub use translator_trait::{TranslatorTrait, strtr};
 
 /// `TranslatorInterface`.

@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/console Descriptor/JsonDescriptor.php
 
-use php_value::json::{self, EncodeFailure};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::json::{self, EncodeFailure};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::application_description::ApplicationDescription;
 use super::descriptor::{

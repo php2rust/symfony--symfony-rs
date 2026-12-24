@@ -10,8 +10,8 @@
 //!
 //! Upstream: symfony/console Descriptor/ApplicationDescription.php
 
-use php_value::Key;
-use php_value::array::compare_keys;
+use php2rs_compatibility_tools::value::Key;
+use php2rs_compatibility_tools::value::array::compare_keys;
 
 use super::descriptor::truthy_opt;
 use crate::application::{Application, SharedCommand};

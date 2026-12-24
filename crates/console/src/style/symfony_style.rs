@@ -22,7 +22,7 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;

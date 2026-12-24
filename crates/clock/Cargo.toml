@@ -1,10 +1,17 @@
 [package]
-name = "symfony-clock"
-version = "0.1.0"
+name = "php2rs-symfony-clock"
+# This crate's own version, then the version of symfony/clock it ports.
+version = "0.1.0+8.1.9"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "Port of the symfony/clock component"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "clock"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,10 +21,7 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-# PHP's date extension (moved to php2rust/compatibility-tools).
-php-date.workspace = true
-# Clock service objects (src/object.rs).
-php-value.workspace = true
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 
 [dev-dependencies]
 serde_json = "1.0.154"

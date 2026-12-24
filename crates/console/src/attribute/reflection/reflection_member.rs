@@ -15,8 +15,8 @@
 //!
 //! Upstream: symfony/console Attribute/Reflection/ReflectionMember.php
 
-use php_value::Value;
-use php_value::reflection::{ParameterInfo, ParameterKind, Type};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::{ParameterInfo, ParameterKind, Type};
 use symfony_string::{AbstractString, UnicodeString};
 
 use crate::attribute::argument::Argument;

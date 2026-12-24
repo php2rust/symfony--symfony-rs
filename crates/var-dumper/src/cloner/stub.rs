@@ -15,8 +15,9 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Value};
 
 /// The properties of a `Stub`.
 #[derive(Debug, Clone, PartialEq)]

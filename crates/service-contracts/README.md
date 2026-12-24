@@ -1,6 +1,6 @@
 # Symfony Service Contracts
 
-Private workspace crate: a port of `symfony/service-contracts` v3.7.3
+A port of `symfony/service-contracts` v3.7.3
 (`15e6a07e`). MIT; Symfony source copyright Fabien Potencier. Unofficial,
 not affiliated with or endorsed by Symfony.
 

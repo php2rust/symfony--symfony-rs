@@ -7,8 +7,9 @@
 //!
 //! Upstream: symfony/console ArgumentResolver/ValueResolver/BackedEnumValueResolver.php
 
-use php_value::Value;
-use php_value::object::{EnumCase, backed_enum_from};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::{EnumCase, backed_enum_from};
 
 use super::value_resolver_interface::ValueResolverInterface;
 use crate::attribute::argument::Argument;

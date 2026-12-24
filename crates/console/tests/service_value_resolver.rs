@@ -14,16 +14,18 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_symfony_console::argument_resolver::argument_resolver::NEAR_MISS_CLASS;
+use php2rs_symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
+use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_symfony_console::attribute::reflection::reflection_member::{
+    Parameter, ReflectionMember,
+};
+use php2rs_symfony_console::exception::Result;
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::input::input_argument::InputArgument;
 use psr_container::{CONTAINER_INTERFACE, ContainerInterface, Throwable};
 use rstest::rstest;
-use symfony_console::argument_resolver::argument_resolver::NEAR_MISS_CLASS;
-use symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
-use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use symfony_console::attribute::reflection::reflection_member::{Parameter, ReflectionMember};
-use symfony_console::exception::Result;
-use symfony_console::input::input::Input;
-use symfony_console::input::input_argument::InputArgument;
 
 use crate::resolver_support::{closure, input};
 

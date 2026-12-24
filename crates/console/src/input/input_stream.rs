@@ -16,8 +16,9 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 
-use php_value::stream::{self, Resource};
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
 use crate::exception::{ConsoleError, Result};
 

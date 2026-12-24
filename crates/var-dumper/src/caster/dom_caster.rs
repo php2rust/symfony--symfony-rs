@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/var-dumper Caster/DOMCaster.php
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use super::{const_stub, cut_stub, link_stub};

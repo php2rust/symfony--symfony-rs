@@ -21,8 +21,9 @@ use std::collections::BTreeSet;
 use std::io::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 use symfony_filesystem::php as fs;
 
 use crate::exception::{ConsoleError, Result};

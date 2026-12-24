@@ -4,9 +4,9 @@
 
 use std::io::{self, Write};
 
-use symfony_console::ConsoleError;
-use symfony_console::formatter::output_formatter_style::OutputFormatterStyle;
-use symfony_console::output::output::{
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::formatter::output_formatter_style::OutputFormatterStyle;
+use php2rs_symfony_console::output::output::{
     OUTPUT_PLAIN, OUTPUT_RAW, Output, OutputInterface, Sink, StreamOutput, VERBOSITY_DEBUG,
     VERBOSITY_NORMAL, VERBOSITY_QUIET, VERBOSITY_SILENT, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };

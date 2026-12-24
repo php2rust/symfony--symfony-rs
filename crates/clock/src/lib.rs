@@ -19,7 +19,7 @@ mod monotonic_clock;
 mod native_clock;
 mod now;
 pub mod object;
-pub use php_date as php;
+pub use php2rs_compatibility_tools::date as php;
 pub mod test;
 
 pub use clock::{AnyClock, Clock};

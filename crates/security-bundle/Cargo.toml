@@ -40,7 +40,7 @@ symfony-dependency-injection = { path = "../dependency-injection" }
 # routes' ContainerParametersResource (`config`).
 symfony-routing = { path = "../routing", features = ["config"] }
 # The embedded service files (vendor:// URLs).
-symfony-finder = { path = "../finder" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 # AddEventAliasesPass.
 symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
 # Requests and request matchers of the firewall map.
@@ -48,7 +48,7 @@ symfony-http-foundation = { path = "../http-foundation" }
 # Bundle and BundleSubclass; kernel events of the firewall listener.
 symfony-http-kernel = { path = "../http-kernel" }
 # The data collector's ClassStubs and cloned data.
-symfony-var-dumper = { path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
 # ExpressionCacheWarmer: the security expressions parsed ahead.
 symfony-expression-language = { path = "../expression-language" }
 # The commands (debug:firewall, debug:security:role-hierarchy).
@@ -81,7 +81,7 @@ symfony-http-client = { path = "../http-client", optional = true, features = ["d
 # The LDAP services (feature `ldap`).
 symfony-ldap = { path = "../ldap", optional = true, features = ["security"] }
 # The clock of the run-time OidcTokenHandler (feature `oidc`).
-symfony-clock = { path = "../clock", optional = true }
+symfony-clock = { package = "php2rs-symfony-clock", path = "../clock", optional = true }
 
 [build-dependencies]
 # Compiles the templates of the functional tests (tests/fixtures/form_login,
@@ -96,7 +96,7 @@ symfony-security-http = { path = "../security-http" }
 # CsrfFormLoginBundle's UserLoginType::configureOptions().
 symfony-options-resolver = { path = "../options-resolver" }
 # SecurityTest's mock event dispatcher.
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 rstest = "0.26.1"
 # The command tests.
 symfony-security-bundle = { path = ".", features = ["console", "http-client", "ldap", "oidc"] }

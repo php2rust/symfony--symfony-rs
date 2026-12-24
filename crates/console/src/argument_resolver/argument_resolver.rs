@@ -13,7 +13,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use super::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;

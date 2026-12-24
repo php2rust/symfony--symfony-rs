@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::clock;
+use php2rs_compatibility_tools::value::clock;
 
 use super::helper::Helper;
 use super::progress_bar::{memory_get_usage, placeholder_regex};

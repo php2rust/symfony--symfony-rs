@@ -127,10 +127,11 @@ fn find_after(b: &[u8], from: usize, end: &[u8]) -> usize {
 
 use std::cmp::Ordering;
 
-use php_value::numeric::{is_numeric, string_to_float, string_to_int};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::numeric::{is_numeric, string_to_float, string_to_int};
 /// `levenshtein($a, $b)` with insertion, replacement and deletion costs 1,
 /// on bytes.
-pub use php_value::string::levenshtein;
+pub use php2rs_compatibility_tools::value::string::levenshtein;
 
 /// `$a <=> $b` for two strings, as `sort()` orders them by default (PHP
 /// 8): as numbers when both are numeric, else byte by byte.
@@ -166,7 +167,7 @@ pub fn sort_strings(strings: &mut [String]) {
 }
 
 /// The sign of `strnatcasecmp($a, $b)`.
-pub use php_value::string::strnatcasecmp;
+pub use php2rs_compatibility_tools::value::string::strnatcasecmp;
 
 /// `sprintf($format, ...$args)` for the formats Table and `SymfonyStyle`
 /// use: `%s`, `%N$s` and `%%`. Another conversion is refused (PHP would
@@ -311,7 +312,7 @@ fn var_export_string(s: &str, out: &mut String) {
 }
 
 fn var_export_at(value: &php_value::Value, indent: usize, out: &mut String) {
-    use php_value::{Key, Value};
+    use php2rs_compatibility_tools::value::{Key, Value};
     match value {
         // PHP exports a resource as NULL (with a warning).
         Value::Null | Value::Resource(_) => out.push_str("NULL"),
@@ -426,4 +427,4 @@ pub fn backed_enum_from(
 }
 
 /// `version_compare()`, for `CompleteCommand`'s API version check.
-pub use php_value::version::version_compare;
+pub use php2rs_compatibility_tools::value::version::version_compare;

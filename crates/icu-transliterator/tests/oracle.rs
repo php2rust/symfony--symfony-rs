@@ -4,7 +4,7 @@
 //! ICU 72.1 (`tests/data/oracle.json`, recorded by
 //! `oracle/recorders/icu_transliterator.php`).
 
-use icu_transliterator::Transliterator;
+use php2rs_icu_transliterator::Transliterator;
 use serde_json::Value;
 
 #[expect(

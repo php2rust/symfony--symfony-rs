@@ -7,10 +7,12 @@
     reason = "a helper's failed step is a test failure"
 )]
 
-use php_value::{PhpArray, Value};
-use symfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
-use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use symfony_console::attribute::reflection::reflection_member::{Parameter, ReflectionMember};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
+use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_symfony_console::attribute::reflection::reflection_member::{
+    Parameter, ReflectionMember,
+};
 
 use super::resolver_support::{bare_input, closure};
 

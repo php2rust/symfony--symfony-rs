@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/console Tests/Question/FileQuestionTest.php
 
-use symfony_console::exception::ConsoleError;
-use symfony_console::question::question::Question;
+use php2rs_symfony_console::exception::ConsoleError;
+use php2rs_symfony_console::question::question::Question;
 
 #[test]
 fn testGetQuestion() {
@@ -61,7 +61,7 @@ fn testIsNotTrimmableByDefault() {
 fn testSupportsConstraints() {
     use std::sync::Arc;
 
-    use php_value::{PhpArray, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
     use symfony_validator::console_question::constraint;
     use symfony_validator::constraints::file::{File, FileOptions};
 

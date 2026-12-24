@@ -18,7 +18,7 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 php-date = { workspace = true }
 # The clock of MessageGenerator and Scheduler.
-symfony-clock = { path = "../clock" }
+symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
 # Schedule::lock() and the checkpoint's lock.
 symfony-lock = { path = "../lock" }
 # Schedule::stateful(): the checkpoint state in a cache pool.
@@ -27,7 +27,7 @@ symfony-cache-contracts = { path = "../cache-contracts" }
 psr-cache = { workspace = true }
 # The PreRun, PostRun and Failure events.
 symfony-event-dispatcher = { path = "../event-dispatcher" }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 # Cron expressions (dragonmantank/cron-expression upstream; PLAN.md row
 # "Scheduler cron expressions").
 croner = { version = "5.0.2", default-features = false, features = ["std", "jiff"] }

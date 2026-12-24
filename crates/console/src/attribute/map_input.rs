@@ -16,10 +16,11 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore, Visibility,
 };
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::{date as php_date, value as php_value};
 
 use super::argument::Argument;
 use super::ask::{is_empty, property};

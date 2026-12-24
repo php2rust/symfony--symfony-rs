@@ -9,8 +9,10 @@
 
 use std::sync::LazyLock;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore, Visibility};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, PropertyInfo, PropertyStore, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// The class name.
 pub const CLASS: &str = "Symfony\\Component\\VarDumper\\Exception\\ThrowingCasterException";

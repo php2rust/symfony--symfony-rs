@@ -11,7 +11,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use symfony_console::input::file::input_file::{INVALID_FILE_EXCEPTION_CLASS, InputFile};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_symfony_console::input::file::input_file::{INVALID_FILE_EXCEPTION_CLASS, InputFile};
 use symfony_filesystem::php as fs;
 
 static SERIAL: Mutex<()> = Mutex::new(());
@@ -70,7 +71,7 @@ fn exists(path: &[u8]) -> bool {
 /// `$this->expectException(InvalidFileException::class)` and
 /// `$this->expectExceptionMessage($message)`.
 fn assert_invalid_file<T: std::fmt::Debug>(
-    result: symfony_console::exception::Result<T>,
+    result: php2rs_symfony_console::exception::Result<T>,
     message: &str,
 ) {
     let error = result.expect_err("an InvalidFileException");

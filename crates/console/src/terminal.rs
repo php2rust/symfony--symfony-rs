@@ -15,6 +15,8 @@ pub mod image;
 use std::cell::Cell;
 use std::process::{Command, Stdio};
 
+use php2rs_compatibility_tools::value as php_value;
+
 use crate::env::getenv;
 use crate::output::ansi_color_mode::AnsiColorMode;
 

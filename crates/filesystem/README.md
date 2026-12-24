@@ -1,6 +1,6 @@
 # Symfony Filesystem
 
-Private workspace crate: a port of `symfony/filesystem` v8.1.9
+A port of `symfony/filesystem` v8.1.9
 (`43d109c8`), as installed by symfony/demo: `Filesystem` and `Path` on
 local paths and `file://` URLs. MIT; Symfony source and tests copyright Fabien Potencier. No PHP
 source code is used: the PHP built-ins (`src/php.rs`) are written from
@@ -8,7 +8,7 @@ documentation and PHP's recorded answers. Unofficial, not affiliated with
 or endorsed by Symfony or PHP.
 
 ```rust
-use symfony_filesystem::{Filesystem, Path};
+use php2rs_symfony_filesystem::{Filesystem, Path};
 
 assert_eq!(Path::canonicalize(b"/css/../style.css").unwrap(), b"/style.css");
 assert!(Path::is_absolute(b"vfs://root/file.txt"));

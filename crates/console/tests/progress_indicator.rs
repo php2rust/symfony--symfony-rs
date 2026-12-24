@@ -5,17 +5,17 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::clock::{self, MockClock};
-use rstest::rstest;
-use symfony_console::exception::ConsoleError;
-use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_console::helper::progress_indicator::ProgressIndicator;
-use symfony_console::output::console_section_output::{
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+use php2rs_symfony_console::exception::ConsoleError;
+use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_symfony_console::helper::progress_indicator::ProgressIndicator;
+use php2rs_symfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
-use symfony_console::output::shared_output::SharedOutput;
-use symfony_console::output::test_output::MemoryStream;
+use php2rs_symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+use php2rs_symfony_console::output::shared_output::SharedOutput;
+use php2rs_symfony_console::output::test_output::MemoryStream;
+use rstest::rstest;
 
 /// The `time-sensitive` group's `ClockMock::withClockMock(true)`.
 fn time_sensitive() -> MockClock {

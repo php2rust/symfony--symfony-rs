@@ -15,7 +15,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use crate::argument_resolver::argument_resolver::ArgumentResolverInterface;

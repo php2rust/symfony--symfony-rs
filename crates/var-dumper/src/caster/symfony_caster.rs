@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/var-dumper Caster/SymfonyCaster.php
 
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 

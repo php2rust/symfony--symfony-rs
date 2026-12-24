@@ -14,7 +14,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// `callable(): iterable<TreeNode>`.
 pub type ChildrenCallable = Arc<dyn Fn() -> Vec<TreeNode> + Send + Sync>;

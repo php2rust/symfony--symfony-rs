@@ -8,9 +8,9 @@
 //!
 //! Upstream: symfony/var-dumper Caster/SplCaster.php
 
-use php_date::{DateTimeImmutable, date_default_timezone_get};
-use php_value::ops::to_int;
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use super::{class_stub, const_stub, cut_array_stub, enum_stub, link_stub};

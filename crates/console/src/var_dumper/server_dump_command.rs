@@ -8,7 +8,8 @@
 
 use std::ops::ControlFlow;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_var_dumper::server::dump_server::DumpServer;
 use symfony_var_dumper::{CliDumper, HtmlDumper};
 

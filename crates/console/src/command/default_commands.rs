@@ -20,7 +20,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::{date as php_date, value as php_value};
 use symfony_filesystem::php::sys_get_temp_dir;
 
 use super::command::{Command, CommandHandler};
@@ -762,7 +763,7 @@ pub struct DumpCompletionCommand;
 
 const SUPPORTED_SHELLS: [&str; 3] = ["bash", "fish", "zsh"];
 
-use php_value::path::basename_str as basename;
+use php2rs_compatibility_tools::value::path::basename_str as basename;
 
 impl CommandHandler for DumpCompletionCommand {
     fn class(&self) -> &'static str {

@@ -1,13 +1,13 @@
 # Symfony Stopwatch
 
-Private workspace crate: a port of `symfony/stopwatch` v8.1.0 (`21c07b02`),
+A port of `symfony/stopwatch` v8.1.0 (`21c07b02`),
 as installed by symfony/demo. MIT; Symfony source and tests copyright
 Fabien Potencier. No PHP source code is used: the PHP built-ins in
 `src/php.rs` are written from PHP's observed behaviour. Unofficial, not
 affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use symfony_stopwatch::Stopwatch;
+use php2rs_symfony_stopwatch::Stopwatch;
 
 let stopwatch = Stopwatch::new(false);
 stopwatch.open_section(None).unwrap();

@@ -13,8 +13,8 @@
 
 use std::fmt::Write as _;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::output::output::OutputInterface;
 

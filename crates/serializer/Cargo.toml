@@ -84,7 +84,7 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 # PHP's \SplFileInfo and \SplFileObject (DataUriNormalizer).
-symfony-finder = { path = "../finder" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 symfony-mime = { path = "../mime", optional = true }
 symfony-deprecation-contracts = { workspace = true }
 psr-cache = { workspace = true }
@@ -109,7 +109,7 @@ symfony-dependency-injection = { path = "../dependency-injection" }
 # `LateDataCollectorInterface` for the DataCollector and Debug tests.
 symfony-http-kernel = { path = "../http-kernel" }
 # The cloned `Data` of SerializerDataCollectorTest.
-symfony-var-dumper = { path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
 # `FlattenException` for ProblemNormalizerTest.
 symfony-error-handler = { path = "../error-handler" }
 symfony-serializer = { path = ".", features = ["console", "data-collector", "dependency-injection", "http-foundation", "mime", "uid", "xml-mapping", "yaml"] }

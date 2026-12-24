@@ -16,10 +16,10 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
+use php2rs_symfony_string::intl::{self, Form};
+use php2rs_symfony_string::mb::{self, CodePage};
+use php2rs_symfony_string::php::{self, PadType};
 use serde_json::Value as Json;
-use symfony_string::intl::{self, Form};
-use symfony_string::mb::{self, CodePage};
-use symfony_string::php::{self, PadType};
 
 fn data() -> Json {
     serde_json::from_str(include_str!("data/builtins.json"))

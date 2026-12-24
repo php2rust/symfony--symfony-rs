@@ -16,11 +16,13 @@
 
 use std::fmt::Write as _;
 
-use php_date::object::{date_of, thrown, zone_of};
-use php_date::{DateDiff, DatePeriod, DateTimeImmutable, DateTimeZone, PeriodInterval};
-use php_value::date_interval::DateInterval;
-use php_value::numeric::float_to_string;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::object::{date_of, thrown, zone_of};
+use php2rs_compatibility_tools::date::{
+    DateDiff, DatePeriod, DateTimeImmutable, DateTimeZone, PeriodInterval,
+};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use super::const_stub;

@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 
 use super::abstract_cloner::{AbstractCloner, CasterFn, ClonerInterface};
 use super::data::Data;

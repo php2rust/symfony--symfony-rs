@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/var-dumper Resources/functions/dump.php
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use crate::caster::scalar_stub;
 use crate::var_dumper;

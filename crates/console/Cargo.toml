@@ -1,10 +1,17 @@
 [package]
-name = "php2rust-symfony-console"
-version = "0.1.0"
+name = "php2rs-symfony-console"
+# This crate's own version, then the version of symfony/console it ports.
+version = "0.1.0+8.1.9"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "Port of symfony/console (a subset: formatter, input, output, commands, application registry, tables, SymfonyStyle, testers)"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "console"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,25 +21,22 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-value = { workspace = true }
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 psr-container = { workspace = true }
-symfony-string = { path = "../string" }
+symfony-string = { package = "php2rs-symfony-string", version = "0.1.0", path = "../string" }
 symfony-deprecation-contracts = { workspace = true }
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
 # ErrorListener's logger.
 psr-log = { workspace = true }
 fancy-regex = "0.20.2"
-# DateTimeValueResolver: PHP's date extension and the PSR-20 clock.
-php-date = { workspace = true }
-symfony-clock = { path = "../clock" }
+symfony-clock = { package = "php2rs-symfony-clock", version = "0.1.0", path = "../clock" }
 # The Traceable argument and value resolvers.
-symfony-stopwatch = { path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-symfony-stopwatch", version = "0.1.0", path = "../stopwatch" }
 # InputFile: PHP's file functions (umask(), chmod(), rename(), mkdir()),
 # its view of the filesystem, and the random temporary file names
 # (getrandom, PLAN.md decision 15).
-symfony-filesystem = { path = "../filesystem" }
-symfony-finder = { path = "../finder" }
+symfony-filesystem = { package = "php2rs-symfony-filesystem", version = "0.1.0", path = "../filesystem" }
+symfony-finder = { package = "php2rs-symfony-finder", version = "0.1.0", path = "../finder" }
 getrandom = "0.4"
 # InputFile::getMimeType() without symfony/mime: finfo's libmagic rules,
 # as symfony-mime's FileinfoMimeTypeGuesser (PLAN.md decision 18).
@@ -41,18 +45,18 @@ getrandom = "0.4"
 pure-magic = "=0.5.2"
 magic-db = "=0.7.2"
 # ProcessHelper runs programs with symfony/process.
-symfony-process = { path = "../process" }
+symfony-process = { package = "php2rs-symfony-process", version = "0.1.0", path = "../process" }
 # Helper\Dumper's CliDumper, when symfony/var-dumper is installed.
-symfony-var-dumper = { path = "../var-dumper", optional = true }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 
 [features]
 var-dumper = ["dep:symfony-var-dumper"]
 
 [dev-dependencies]
 # DumperTest's VarDumperTestTrait.
-symfony-var-dumper = { path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
 rstest = "0.26.1"
 # MapInputValueResolverTest's validator: its InputValidator, and the class
@@ -60,8 +64,6 @@ rstest = "0.26.1"
 symfony-validator = { path = "../validator", features = ["console"] }
 symfony-type-info = { path = "../type-info" }
 
-[lib]
-name = "symfony_console"
 
 [lints]
 workspace = true

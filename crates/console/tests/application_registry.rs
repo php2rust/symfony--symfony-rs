@@ -16,20 +16,20 @@ use std::any::Any;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use symfony_console::ConsoleError;
-use symfony_console::application::{Application, ApplicationSubclass, SharedCommand};
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
-use symfony_console::command::invokable_command::Function;
-use symfony_console::command_loader::factory_command_loader::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::application::{Application, ApplicationSubclass, SharedCommand};
+use php2rs_symfony_console::attribute::as_command::AsCommand;
+use php2rs_symfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
+use php2rs_symfony_console::command::invokable_command::Function;
+use php2rs_symfony_console::command_loader::factory_command_loader::{
     CommandFactory, FactoryCommandLoader,
 };
-use symfony_console::helper::formatter_helper::FormatterHelper;
-use symfony_console::helper::helper_set::HelperSet;
-use symfony_console::input::input_definition::InputDefinition;
-use symfony_console::input::input_option::{InputOption, VALUE_NONE};
-use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use php2rs_symfony_console::helper::formatter_helper::FormatterHelper;
+use php2rs_symfony_console::helper::helper_set::HelperSet;
+use php2rs_symfony_console::input::input_definition::InputDefinition;
+use php2rs_symfony_console::input::input_option::{InputOption, VALUE_NONE};
+use php2rs_symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 
 type R = Result<(), ConsoleError>;
 

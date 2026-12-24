@@ -15,7 +15,8 @@
 use std::collections::HashMap;
 use std::sync::{PoisonError, RwLock};
 
-use php_value::reflection::MethodInfo;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::MethodInfo;
 
 /// A class's declaring file and start line.
 #[derive(Debug, Clone, PartialEq, Eq)]

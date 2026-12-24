@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::completion::completion_input::CompletionInput;
 use crate::exception::{ConsoleError, Result};

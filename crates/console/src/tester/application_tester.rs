@@ -16,7 +16,7 @@
 use std::io::Write;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::command_tester::CommandTester;
 use crate::application::Application;

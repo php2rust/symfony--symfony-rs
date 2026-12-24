@@ -5,7 +5,7 @@
 //! Upstream: symfony/string Tests/Inflector/SpanishInflectorTest.php
 
 use common::{Arg, provider};
-use symfony_string::{Inflector, SpanishInflector};
+use php2rs_symfony_string::{Inflector, SpanishInflector};
 
 use crate::common;
 

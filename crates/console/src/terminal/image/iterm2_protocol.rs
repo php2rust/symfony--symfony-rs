@@ -6,6 +6,8 @@
 //!
 //! Upstream: symfony/console Terminal/Image/ITerm2Protocol.php
 
+use php2rs_compatibility_tools::value as php_value;
+
 use super::image_protocol_interface::{Decoded, ImageProtocolInterface, detect_image_format, find};
 
 /// `ITerm2Protocol`.

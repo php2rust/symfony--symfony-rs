@@ -7,13 +7,13 @@
 
 #![allow(clippy::unwrap_used, reason = "test code: a panic is a test failure")]
 
-use php_value::array::Key;
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_service_contracts::attribute::{Required, SubscribedService};
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
-use symfony_service_contracts::attribute::{Required, SubscribedService};
 
 /// A recorded case: its arguments and `serialize()` of the object PHP
 /// built.

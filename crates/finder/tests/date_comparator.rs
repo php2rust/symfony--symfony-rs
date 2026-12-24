@@ -6,8 +6,8 @@
 //! Upstream: symfony/finder Tests/Comparator/DateComparatorTest.php
 
 use common::{TestResult, bytes, provider};
-use php_value::Value;
-use symfony_finder::DateComparator;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_finder::DateComparator;
 
 use crate::common;
 

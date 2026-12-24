@@ -17,18 +17,18 @@ php-value = { workspace = true }
 # `Response::$statusTexts`, `RequestStack` (`FileLinkFormatter`, `isDebug()`).
 symfony-http-foundation = { path = "../http-foundation" }
 # `$_ENV` and `$_SERVER` (`SYMFONY_IDE`).
-symfony-console = { package = "php2rust-symfony-console", path = "../console" }
+symfony-console = { package = "php2rs-symfony-console", path = "../console" }
 # `formatFileFromText()`'s pattern (a back reference).
 php-pcre = { workspace = true }
 # `date('m-d')` for the ghost; `error_log()`'s date.
 php-date = { workspace = true }
 # `error:dump` writes the pages.
-symfony-filesystem = { path = "../filesystem" }
+symfony-filesystem = { package = "php2rs-symfony-filesystem", path = "../filesystem" }
 # PSR-3 loggers (`ErrorHandler`, `BufferingLogger`).
 psr-log = { workspace = true }
 # `CliErrorRenderer`: the CLI dump of the exception; var-dumper's
 # `CliDumper` takes `FileLinkFormatter` once installed.
-symfony-var-dumper = { path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
 
 [dev-dependencies]
 rstest = "0.26.1"

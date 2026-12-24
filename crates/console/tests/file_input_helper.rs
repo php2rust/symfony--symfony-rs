@@ -7,16 +7,17 @@
 
 #![expect(clippy::expect_used, reason = "a failed setup step is a test failure")]
 
-use php_value::stream;
-use symfony_console::exception::{ConsoleError, Result};
-use symfony_console::helper::file_input_helper::FileInputHelper;
-use symfony_console::helper::terminal_input_helper::TerminalInputHelper;
-use symfony_console::input::file::input_file::{INVALID_FILE_EXCEPTION_CLASS, InputFile};
-use symfony_console::input::input_stream::InputStream;
-use symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
-use symfony_console::question::question::Question;
-use symfony_console::terminal::image::image_protocol_interface::ImageProtocolInterface;
-use symfony_console::terminal::image::kitty_graphics_protocol::KittyGraphicsProtocol;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::stream;
+use php2rs_symfony_console::exception::{ConsoleError, Result};
+use php2rs_symfony_console::helper::file_input_helper::FileInputHelper;
+use php2rs_symfony_console::helper::terminal_input_helper::TerminalInputHelper;
+use php2rs_symfony_console::input::file::input_file::{INVALID_FILE_EXCEPTION_CLASS, InputFile};
+use php2rs_symfony_console::input::input_stream::InputStream;
+use php2rs_symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
+use php2rs_symfony_console::question::question::Question;
+use php2rs_symfony_console::terminal::image::image_protocol_interface::ImageProtocolInterface;
+use php2rs_symfony_console::terminal::image::kitty_graphics_protocol::KittyGraphicsProtocol;
 use symfony_filesystem::php as fs;
 
 /// `tearDown()`: the files a test made, removed afterwards.

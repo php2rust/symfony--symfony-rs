@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/console ArgumentResolver/ValueResolver/InputFileValueResolver.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::value_resolver_interface::ValueResolverInterface;
 use crate::attribute::argument::Argument;

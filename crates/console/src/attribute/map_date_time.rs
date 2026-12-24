@@ -8,7 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 
 use super::reflection::reflection_member::MemberAttribute;
 use crate::exception::{ConsoleError, Result};

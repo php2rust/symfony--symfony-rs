@@ -5,8 +5,9 @@
 //!
 //! Upstream: symfony/console Attribute/Option.php
 
-use php_value::Value;
-use php_value::reflection::Type;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::Type;
 
 use crate::attribute::argument::bind_suggested_values;
 use crate::attribute::reflection::reflection_member::{ReflectionMember, named_type};

@@ -11,6 +11,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value as php_value;
 use psr_log::{ContextValue, LoggerInterface};
 
 use crate::console_events;

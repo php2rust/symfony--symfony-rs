@@ -7,6 +7,8 @@
 
 use std::cell::Cell;
 
+use php2rs_compatibility_tools::value as php_value;
+
 use crate::color::Color;
 use crate::env::{getenv, server};
 use crate::exception::Result;

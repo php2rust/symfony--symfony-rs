@@ -11,8 +11,8 @@ use std::fmt;
 use std::io::Read;
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use php_value::stream::Resource;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::stream::Resource;
 
 use crate::exception::{Error, Result};
 use crate::input_stream::InputStream;

@@ -6,6 +6,8 @@
 //!
 //! Upstream: symfony/console Terminal/Image/KittyGraphicsProtocol.php
 
+use php2rs_compatibility_tools::value as php_value;
+
 use super::image_protocol_interface::{Decoded, ImageProtocolInterface, detect_image_format, find};
 
 /// `KittyGraphicsProtocol`.

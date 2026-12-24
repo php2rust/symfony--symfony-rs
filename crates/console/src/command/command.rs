@@ -29,6 +29,8 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value as php_value;
+
 use crate::application::ApplicationHandle;
 use crate::attribute::as_command::AsCommand;
 use crate::command::invokable_command::{Function, InvokableCommand};

@@ -16,7 +16,7 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::tree_node::TreeNode;
 use super::tree_style::TreeStyle;

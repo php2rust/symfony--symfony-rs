@@ -11,10 +11,13 @@
 
 use std::sync::LazyLock;
 
-use php_pcre::Pcre;
-use php_value::compare::loose_equals;
-use php_value::numeric::{float_cast, float_to_int, is_numeric, string_to_float};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, ops};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::numeric::{
+    float_cast, float_to_int, is_numeric, string_to_float,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, ops};
+use php2rs_compatibility_tools::{intl as php_intl, regex as php_pcre, value as php_value};
 
 use crate::{LocaleAwareInterface, TranslatorInterface};
 

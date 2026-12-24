@@ -7,10 +7,11 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
-use symfony_var_dumper::caster::caster::Caster;
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_symfony_var_dumper::caster::caster::Caster;
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 use crate::common::Fixture;
 

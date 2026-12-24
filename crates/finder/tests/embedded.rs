@@ -2,8 +2,8 @@
 //!
 //! Upstream: none
 
-use symfony_finder::embedded::embed;
-use symfony_finder::fs;
+use php2rs_symfony_finder::embedded::embed;
+use php2rs_symfony_finder::fs;
 
 #[test]
 fn embeddedFilesAreFilesAndTheirParentsDirectories() {
@@ -44,10 +44,12 @@ fn embeddedPathsResolveDotSegments() {
     );
     assert_eq!(
         url,
-        symfony_finder::embedded::resolve("vendor://acme/embedded-dots/src/../config/services.php")
+        php2rs_symfony_finder::embedded::resolve(
+            "vendor://acme/embedded-dots/src/../config/services.php"
+        )
     );
     assert_eq!(
         "/srv/a/../b.php",
-        symfony_finder::embedded::resolve("/srv/a/../b.php")
+        php2rs_symfony_finder::embedded::resolve("/srv/a/../b.php")
     );
 }

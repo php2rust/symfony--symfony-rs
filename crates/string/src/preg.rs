@@ -12,8 +12,8 @@
 //!
 //! Upstream: none
 
-use php_pcre::{Groups, Pcre, PcreError};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::regex::{Groups, Pcre, PcreError};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::{Error, Result};
 

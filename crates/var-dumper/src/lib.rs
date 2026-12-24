@@ -32,6 +32,7 @@ pub use cloner::var_cloner::VarCloner;
 pub use dumper::abstract_dumper::{DataDumperInterface, Output};
 pub use dumper::cli_dumper::CliDumper;
 pub use dumper::html_dumper::HtmlDumper;
+use php2rs_compatibility_tools::value as php_value;
 
 /// `(string) $value`; an object that cannot be a string gives `""`.
 pub(crate) fn string(value: &php_value::Value) -> php_value::PhpString {

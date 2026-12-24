@@ -8,15 +8,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_console::ConsoleError;
-use symfony_console::application::Application;
-use symfony_console::command::command::Code;
-use symfony_console::helper::helper_set::{HelperInterface, HelperSet};
-use symfony_console::helper::input_aware_helper::InputAwareHelper;
-use symfony_console::input::SuggestedValues;
-use symfony_console::input::input_aware_interface::InputAwareInterface;
-use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::application::Application;
+use php2rs_symfony_console::command::command::Code;
+use php2rs_symfony_console::helper::helper_set::{HelperInterface, HelperSet};
+use php2rs_symfony_console::helper::input_aware_helper::InputAwareHelper;
+use php2rs_symfony_console::input::SuggestedValues;
+use php2rs_symfony_console::input::input_aware_interface::InputAwareInterface;
+use php2rs_symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 
 /// A helper that extends `InputAwareHelper`.
 #[derive(Default)]

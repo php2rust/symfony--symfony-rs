@@ -17,7 +17,7 @@
 use std::fmt;
 use std::panic::Location;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{ContextProviderInterface, dump_location};
 

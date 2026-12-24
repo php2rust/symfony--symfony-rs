@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/var-dumper Dumper/ServerDumper.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use super::abstract_dumper::DataDumperInterface;
 use super::context_provider::ContextProviderInterface;

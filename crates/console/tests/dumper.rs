@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/console Tests/Helper/DumperTest.php Tests/Helper/DumperNativeFallbackTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_console::helper::dumper::Dumper;
-use symfony_console::output::null_output::NullOutput;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::helper::dumper::Dumper;
+use php2rs_symfony_console::output::null_output::NullOutput;
 
 /// `provideVariables()`.
 fn variables() -> Vec<Value> {

@@ -29,9 +29,9 @@ symfony-security-core = { path = "../security-core" }
 # Declares TestBrowserToken to SecurityTokenValueResolver.
 symfony-security-http = { path = "../security-http" }
 # The `clock` service (clock_services.rs).
-symfony-clock = { path = "../clock" }
+symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
 # Console\Application and the console event listeners.
-symfony-console = { package = "php2rust-symfony-console", path = "../console", features = ["var-dumper"] }
+symfony-console = { package = "php2rs-symfony-console", path = "../console", features = ["var-dumper"] }
 # The command loader that Console\Application takes from the container;
 # also ConsoleBundle, which FrameworkBundle requires (MicroKernelTraitTest).
 symfony-console-dependency-injection = { path = "../console-dependency-injection" }
@@ -42,8 +42,8 @@ symfony-cache = { path = "../cache", features = ["data-collector", "dependency-i
 symfony-config = { path = "../config", features = ["yaml"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
-symfony-filesystem = { path = "../filesystem" }
-symfony-finder = { path = "../finder" }
+symfony-filesystem = { package = "php2rs-symfony-filesystem", path = "../filesystem" }
+symfony-finder = { package = "php2rs-symfony-finder", path = "../finder" }
 # assets:install reads composer.json's "extra.public-dir".
 serde_json = "1.0.154"
 symfony-http-foundation = { path = "../http-foundation" }
@@ -99,12 +99,12 @@ symfony-security-csrf = { path = "../security-csrf" }
 # AbstractController::addLink() and sendEarlyHints().
 symfony-web-link = { path = "../web-link" }
 # LazyString, the secrets' env var values.
-symfony-string = { path = "../string" }
+symfony-string = { package = "php2rs-symfony-string", path = "../string" }
 # ConsoleProfilerListener and the TraceableCommand of `--profile`.
-symfony-stopwatch = { path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-symfony-stopwatch", path = "../stopwatch" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
 symfony-translation = { path = "../translation", features = ["dependency-injection", "console", "php-ast"] }
-symfony-translation-contracts = { path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-symfony-translation-contracts", path = "../translation-contracts" }
 # The http-client services (HttpClientPass, the clients and the
 # data_collector.http_client collector) of http_client.php.
 symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
@@ -134,7 +134,7 @@ symfony-notifier = { path = "../notifier", features = ["dependency-injection", "
 # The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
 # are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
 # tests/container_debug_command_test.rs.
-symfony-var-dumper = { path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper" }
 
 [build-dependencies]
 # Compiles the templates of TemplateControllerTest (tests/fixtures/template_controller).

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use symfony_string::slugger::{AsciiSlugger, SluggerInterface, SymbolsMap};
+use php2rs_symfony_string::slugger::{AsciiSlugger, SluggerInterface, SymbolsMap};
 
 fn slug(slugger: &AsciiSlugger, string: &str, separator: &str, locale: Option<&str>) -> String {
     slugger

@@ -7,11 +7,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpString, Thrown, Value};
-use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
-use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface;
-use symfony_var_dumper::dumper::server_dumper::ServerDumper;
-use symfony_var_dumper::{Data, VarCloner};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
+use php2rs_symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
+use php2rs_symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface;
+use php2rs_symfony_var_dumper::dumper::server_dumper::ServerDumper;
+use php2rs_symfony_var_dumper::{Data, VarCloner};
 
 use crate::common::assert_string_matches_format;
 use crate::common::dump_server::dump_through_server;

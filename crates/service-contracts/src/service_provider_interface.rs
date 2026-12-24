@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/service-contracts ServiceProviderInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use psr_container::ContainerInterface;
 
 /// `ServiceProviderInterface::class`.

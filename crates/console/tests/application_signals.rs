@@ -1,6 +1,6 @@
 //! `ApplicationTest`'s tests of signals and alarms, with upstream's names
 //! and assertions, on this port's pcntl emulation
-//! (`symfony_console::pcntl`).
+//! (`php2rs_symfony_console::pcntl`).
 //!
 //! The fixture commands (`BaseSignableCommand` and its subclasses,
 //! `TerminatableWithEventCommand`) keep their public properties in a
@@ -26,25 +26,25 @@
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
-use rstest::rstest;
-use symfony_console::ConsoleError;
-use symfony_console::application::{Application, CommandFactory, SharedCommand};
-use symfony_console::attribute::as_command::AsCommand;
-use symfony_console::command::command::{Code, Command, CommandHandler};
-use symfony_console::command::invokable_command::Function;
-use symfony_console::command::signalable_command_interface::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::application::{Application, CommandFactory, SharedCommand};
+use php2rs_symfony_console::attribute::as_command::AsCommand;
+use php2rs_symfony_console::command::command::{Code, Command, CommandHandler};
+use php2rs_symfony_console::command::invokable_command::Function;
+use php2rs_symfony_console::command::signalable_command_interface::{
     SIGNALABLE_COMMAND_INTERFACE, SignalableCommandInterface,
 };
-use symfony_console::event::console_alarm_event::ConsoleAlarmEvent;
-use symfony_console::event::console_signal_event::ConsoleSignalEvent;
-use symfony_console::input::input::Input;
-use symfony_console::output::output::{BufferedOutput, OutputInterface};
-use symfony_console::pcntl::{
+use php2rs_symfony_console::event::console_alarm_event::ConsoleAlarmEvent;
+use php2rs_symfony_console::event::console_signal_event::ConsoleSignalEvent;
+use php2rs_symfony_console::input::input::Input;
+use php2rs_symfony_console::output::output::{BufferedOutput, OutputInterface};
+use php2rs_symfony_console::pcntl::{
     self, SIGALRM, SIGINT, SIGTERM, SIGUSR1, SIGUSR2, SignalDisposition, posix_getpid, posix_kill,
 };
-use symfony_console::signal_registry::signal_registry::{SignalHandler, SignalRegistry};
-use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use php2rs_symfony_console::signal_registry::signal_registry::{SignalHandler, SignalRegistry};
+use php2rs_symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use rstest::rstest;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface, EventObject, Listener, Throwable,
 };

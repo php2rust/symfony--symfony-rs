@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/process ExecutableFinder.php
 
-use php_value::path::{basename, pathinfo_extension, to_path};
+use php2rs_compatibility_tools::value::path::{basename, pathinfo_extension, to_path};
 
 use crate::env;
 

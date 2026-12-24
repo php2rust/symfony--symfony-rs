@@ -6,12 +6,16 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/StubCasterTest.php
 
-use php_value::reflection::{MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, Visibility};
-use php_value::{PhpArray, Value};
-use symfony_var_dumper::HtmlDumper;
-use symfony_var_dumper::caster::{args_stub, class_stub, link_stub, scalar_stub, virtual_stub};
-use symfony_var_dumper::reflection::{self, FunctionInfo};
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_compatibility_tools::value::reflection::{
+    MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_var_dumper::HtmlDumper;
+use php2rs_symfony_var_dumper::caster::{
+    args_stub, class_stub, link_stub, scalar_stub, virtual_stub,
+};
+use php2rs_symfony_var_dumper::reflection::{self, FunctionInfo};
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 use crate::common::{assert_string_matches_format, clone_var};
 

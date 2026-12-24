@@ -18,7 +18,8 @@
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use super::input_definition::InputDefinition;
 use super::input_stream::InputStream;
@@ -991,7 +992,7 @@ pub(crate) fn truthy(value: &Value) -> bool {
     reason = "PHP's int and float conversions, offsets and lengths, as upstream"
 )]
 pub(crate) fn loose_equals_str(value: &Value, string: &str) -> bool {
-    use php_value::numeric::{is_numeric, string_to_float};
+    use php2rs_compatibility_tools::value::numeric::{is_numeric, string_to_float};
     let s = string.as_bytes();
     match value {
         Value::Null => s.is_empty(),

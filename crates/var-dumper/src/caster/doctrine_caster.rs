@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/var-dumper Caster/DoctrineCaster.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::cut_stub;
 use crate::cloner::stub::Stub;

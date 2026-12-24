@@ -12,8 +12,8 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, Visibility};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use super::uninitialized_stub;
 use crate::cloner::stub::{Kind, Stub, StubObject};

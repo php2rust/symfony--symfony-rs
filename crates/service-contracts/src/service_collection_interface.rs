@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/service-contracts ServiceCollectionInterface.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::ServiceProviderInterface;
 

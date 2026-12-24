@@ -5,7 +5,8 @@
 //!
 //! Upstream: symfony/console Completion/CompletionInput.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, Value};
 
 use crate::exception::{ConsoleError, Result};
 use crate::input::input::{Input, php_text};

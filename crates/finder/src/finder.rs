@@ -13,6 +13,8 @@
 use std::cmp::Ordering;
 use std::sync::{Arc, LazyLock, RwLock};
 
+use php2rs_compatibility_tools::value as php_value;
+
 use crate::comparator::{DateComparator, NumberComparator, Operator};
 use crate::exception::Error;
 use crate::iterator::{

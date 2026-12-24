@@ -11,7 +11,8 @@
 
 use std::fmt::Write as _;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_var_dumper::{Data, HtmlDumper};
 
 use super::cli_descriptor::date;

@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/var-dumper Caster/PdoCaster.php
 
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
 use super::{args_stub, class_stub, const_stub, enum_stub};

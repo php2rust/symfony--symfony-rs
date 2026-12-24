@@ -13,7 +13,7 @@
 use std::cell::Cell;
 use std::panic::Location;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 pub mod cli_context_provider;
 pub mod source_context_provider;

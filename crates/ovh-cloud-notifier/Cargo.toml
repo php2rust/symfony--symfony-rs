@@ -14,7 +14,7 @@ path = "tests/main.rs"
 [dependencies]
 php-value = { workspace = true }
 sha1 = "0.11.0"
-symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 symfony-notifier = { path = "../notifier", features = ["http-client"] }
 

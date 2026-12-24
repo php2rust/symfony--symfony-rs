@@ -8,13 +8,13 @@
     reason = "a panic is a test failure"
 )]
 
-use php_value::{PhpArray, Value};
-use symfony_console::ConsoleError;
-use symfony_console::application::{Application, SharedCommand};
-use symfony_console::command::command::Command;
-use symfony_console::command::default_commands::{HelpCommand, ListCommand};
-use symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::application::{Application, SharedCommand};
+use php2rs_symfony_console::command::command::Command;
+use php2rs_symfony_console::command::default_commands::{HelpCommand, ListCommand};
+use php2rs_symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 type R = Result<(), ConsoleError>;
 

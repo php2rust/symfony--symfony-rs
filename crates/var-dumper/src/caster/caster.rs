@@ -11,9 +11,12 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::object::EnumCase;
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind, Visibility};
-use php_value::{Key, Object, PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
 
 use super::{uninitialized_stub, virtual_stub};
 use crate::cloner::stub::{Kind, Stub, StubObject};

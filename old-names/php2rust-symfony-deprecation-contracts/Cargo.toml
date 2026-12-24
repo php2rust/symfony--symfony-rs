@@ -1,0 +1,13 @@
+[package]
+name = "php2rust-symfony-deprecation-contracts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-symfony-deprecation-contracts; use that crate instead"
+
+[dependencies]
+php2rs-symfony-deprecation-contracts = { path = "../../crates/deprecation-contracts" }
+
+[lints]
+workspace = true

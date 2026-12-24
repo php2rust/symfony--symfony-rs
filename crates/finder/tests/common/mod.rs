@@ -7,9 +7,10 @@
 
 pub mod fixture;
 
-use php_value::Value;
-use php_value::vectors::decode;
-use php2rust_test_support::vectors;
+use php2rs_compatibility_tools::test_support::vectors;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::{test_support as php2rust_test_support, value as php_value};
 use serde_json::Value as Json;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;

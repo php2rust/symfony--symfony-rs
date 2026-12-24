@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/console Tests/Output/AnsiColorModeTest.php
 
+use php2rs_symfony_console::ConsoleError;
+use php2rs_symfony_console::output::ansi_color_mode::AnsiColorMode;
 use rstest::rstest;
-use symfony_console::ConsoleError;
-use symfony_console::output::ansi_color_mode::AnsiColorMode;
 
 type R = Result<(), ConsoleError>;
 

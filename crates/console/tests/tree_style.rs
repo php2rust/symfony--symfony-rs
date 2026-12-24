@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/console Tests/Helper/TreeStyleTest.php
 
-use php_value::PhpArray;
-use symfony_console::helper::tree_helper::TreeHelper;
-use symfony_console::helper::tree_node::TreeNode;
-use symfony_console::helper::tree_style::TreeStyle;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_symfony_console::helper::tree_helper::TreeHelper;
+use php2rs_symfony_console::helper::tree_node::TreeNode;
+use php2rs_symfony_console::helper::tree_style::TreeStyle;
 
 use crate::tree_helper::Buffered;
 

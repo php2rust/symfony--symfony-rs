@@ -8,6 +8,8 @@
 //!
 //! Upstream: symfony/console Question/FileQuestion.php
 
+use php2rs_compatibility_tools::value as php_value;
+
 use super::question::{Kind, Question};
 use crate::exception::{ConsoleError, Result};
 

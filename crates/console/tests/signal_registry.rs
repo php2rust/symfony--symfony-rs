@@ -1,5 +1,5 @@
 //! Port of SignalRegistryTest.php, with upstream's names and assertions,
-//! on this port's pcntl emulation (`symfony_console::pcntl`).
+//! on this port's pcntl emulation (`php2rs_symfony_console::pcntl`).
 //!
 //! PHPUnit's `tearDown()` is [`TearDown`], dropped at the end of each
 //! test. A PHP closure that sets a variable by reference is a closure
@@ -17,10 +17,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use symfony_console::pcntl::{
+use php2rs_symfony_console::pcntl::{
     self, SIGALRM, SIGINT, SIGTERM, SIGUSR1, SIGUSR2, SignalDisposition, posix_getpid, posix_kill,
 };
-use symfony_console::signal_registry::signal_registry::{SignalHandler, SignalRegistry};
+use php2rs_symfony_console::signal_registry::signal_registry::{SignalHandler, SignalRegistry};
 
 /// `tearDown()`.
 struct TearDown;

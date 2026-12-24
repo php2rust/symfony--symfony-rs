@@ -7,11 +7,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_var_dumper::caster::pdo_caster::cast_pdo;
-use symfony_var_dumper::ext::pdo::{ERRMODE_EXCEPTION, PdoObject, attr};
-use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
-use symfony_var_dumper::{Kind, Stub, StubObject};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_symfony_var_dumper::caster::pdo_caster::cast_pdo;
+use php2rs_symfony_var_dumper::ext::pdo::{ERRMODE_EXCEPTION, PdoObject, attr};
+use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_symfony_var_dumper::{Kind, Stub, StubObject};
 
 /// The kind and properties of a `ConstStub` or `EnumStub` value.
 fn stub_of(value: &Value) -> (Kind, Stub) {

@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/filesystem Tests/PathTest.php
 
+use php2rs_symfony_filesystem::{Class, Env, Path};
 use rstest::rstest;
-use symfony_filesystem::{Class, Env, Path};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -504,7 +504,7 @@ const JOIN: &[(&[&str], &str)] = &[
     ),
 ];
 
-fn join(paths: &[&str]) -> Result<Vec<u8>, symfony_filesystem::Error> {
+fn join(paths: &[&str]) -> Result<Vec<u8>, php2rs_symfony_filesystem::Error> {
     let paths: Vec<&[u8]> = paths.iter().map(|p| p.as_bytes()).collect();
     Path::join_in(&paths, &env())
 }
@@ -753,7 +753,7 @@ fn testIsBasePath(#[case] path: &[u8], #[case] of_path: &[u8], #[case] result: b
 /// `\`.
 #[cfg(windows)]
 mod windows {
-    use symfony_filesystem::{Class, Path};
+    use php2rs_symfony_filesystem::{Class, Path};
 
     use super::{TestResult, env};
 

@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::reflection::PropertyInfo;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::PropertyInfo;
 
 use super::const_stub;
 use crate::cloner::stub::{Kind, StubObject};

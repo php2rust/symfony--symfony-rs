@@ -12,7 +12,8 @@
 use std::sync::PoisonError;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::Value;
+use php2rs_compatibility_tools::date as php_date;
+use php2rs_compatibility_tools::value::Value;
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 
 use crate::output::output::{

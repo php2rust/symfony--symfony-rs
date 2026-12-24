@@ -5,8 +5,10 @@
 //!
 //! Upstream: symfony/console Descriptor/TextDescriptor.php
 
-use php_value::json::{self, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::json::{
+    self, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::application_description::{ApplicationDescription, GLOBAL_NAMESPACE};
 use super::descriptor::{

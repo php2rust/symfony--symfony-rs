@@ -29,7 +29,7 @@ encoding_rs = "0.8.44"
 # filter() and the other CSS selector methods.
 symfony-css-selector = { path = "../css-selector" }
 # tempnam() and sys_get_temp_dir() for FileFormField.
-symfony-filesystem = { path = "../filesystem" }
+symfony-filesystem = { package = "php2rs-symfony-filesystem", path = "../filesystem" }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }

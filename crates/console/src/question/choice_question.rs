@@ -9,8 +9,8 @@
 //!
 //! Upstream: symfony/console Question/ChoiceQuestion.php
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, PhpString, Value, ops, string};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, ops, string};
 
 use super::question::{Kind, Question, Validator, is_assoc};
 use crate::exception::{ConsoleError, Result};

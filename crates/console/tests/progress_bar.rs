@@ -5,21 +5,21 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::clock::{self, MockClock};
-use rstest::rstest;
-use symfony_console::env::putenv;
-use symfony_console::exception::{ConsoleError, Result};
-use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_console::helper::helper::Helper;
-use symfony_console::helper::progress_bar::{self, PlaceholderFormatter, ProgressBar};
-use symfony_console::output::console_section_output::{
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+use php2rs_symfony_console::env::putenv;
+use php2rs_symfony_console::exception::{ConsoleError, Result};
+use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_symfony_console::helper::helper::Helper;
+use php2rs_symfony_console::helper::progress_bar::{self, PlaceholderFormatter, ProgressBar};
+use php2rs_symfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use symfony_console::output::output::{
+use php2rs_symfony_console::output::output::{
     OutputInterface, StreamOutput, VERBOSITY_NORMAL, VERBOSITY_QUIET,
 };
-use symfony_console::output::shared_output::SharedOutput;
-use symfony_console::output::test_output::MemoryStream;
+use php2rs_symfony_console::output::shared_output::SharedOutput;
+use php2rs_symfony_console::output::test_output::MemoryStream;
+use rstest::rstest;
 
 const DEFAULT: f64 = ProgressBar::DEFAULT_MIN_SECONDS_BETWEEN_REDRAWS;
 

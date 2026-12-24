@@ -5,13 +5,13 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Dumper/ContextualizedDumperTest.php
 
-use php_value::Value;
-use symfony_var_dumper::VarCloner;
-use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
-use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface as _;
-use symfony_var_dumper::dumper::cli_dumper::CliDumper;
-use symfony_var_dumper::dumper::context_provider::source_context_provider::SourceContextProvider;
-use symfony_var_dumper::dumper::contextualized_dumper::ContextualizedDumper;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_symfony_var_dumper::VarCloner;
+use php2rs_symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
+use php2rs_symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface as _;
+use php2rs_symfony_var_dumper::dumper::cli_dumper::CliDumper;
+use php2rs_symfony_var_dumper::dumper::context_provider::source_context_provider::SourceContextProvider;
+use php2rs_symfony_var_dumper::dumper::contextualized_dumper::ContextualizedDumper;
 
 #[test]
 fn testContextualizedCliDumper() {

@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/service-contracts Attribute/Required.php
 
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// `Required::class`.
 pub const REQUIRED: &str = "Symfony\\Contracts\\Service\\Attribute\\Required";

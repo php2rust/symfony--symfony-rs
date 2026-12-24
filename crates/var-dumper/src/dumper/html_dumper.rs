@@ -21,10 +21,11 @@ use std::hash::{BuildHasher, RandomState};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use php_value::array::Key;
-use php_value::html::htmlspecialchars;
-use php_value::json::{JSON_FORCE_OBJECT, encode};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::html::htmlspecialchars;
+use php2rs_compatibility_tools::value::json::{JSON_FORCE_OBJECT, encode};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 use super::abstract_dumper::{DataDumperInterface, Output, OutputKey};
 use super::cli_dumper::{CliDumper, Styles, is_invisible, substr};

@@ -11,7 +11,8 @@ pub mod dump_descriptor_interface;
 pub mod html_descriptor;
 pub mod server_dump_command;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `$array[$key]`, `None` when it is not set (`isset()`: missing or null).
 fn isset<'a>(array: &'a PhpArray, key: &str) -> Option<&'a Value> {

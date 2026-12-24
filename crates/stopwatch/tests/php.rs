@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
+use php2rs_symfony_stopwatch::php::{Decimal, Fixed2, round, to_int};
+use php2rs_symfony_stopwatch::{Host, Number, Stopwatch};
 use serde_json::Value;
-use symfony_stopwatch::php::{Decimal, Fixed2, round, to_int};
-use symfony_stopwatch::{Host, Number, Stopwatch};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -100,7 +100,7 @@ fn percent_two_f_matches_php() -> TestResult {
 #[test]
 fn logic_exception_messages_match_php() -> TestResult {
     let vectors = vectors()?;
-    let error = |result: Result<(), symfony_stopwatch::LogicException>| {
+    let error = |result: Result<(), php2rs_symfony_stopwatch::LogicException>| {
         result
             .err()
             .map(|e| format!("LogicException: {}", e.message))
@@ -150,14 +150,14 @@ fn event_and_section_order_matches_php() -> TestResult {
     s.start("d", None);
     s.stop_section("one")?;
 
-    let names = |events: Vec<(String, symfony_stopwatch::StopwatchEvent)>| -> Value {
+    let names = |events: Vec<(String, php2rs_symfony_stopwatch::StopwatchEvent)>| -> Value {
         events
             .into_iter()
             .map(|(name, _)| Value::from(name))
             .collect()
     };
-    let map = |events: Vec<(String, symfony_stopwatch::StopwatchEvent)>,
-               f: &dyn Fn(&symfony_stopwatch::StopwatchEvent) -> Value|
+    let map = |events: Vec<(String, php2rs_symfony_stopwatch::StopwatchEvent)>,
+               f: &dyn Fn(&php2rs_symfony_stopwatch::StopwatchEvent) -> Value|
      -> Value {
         Value::Object(
             events

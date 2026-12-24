@@ -15,6 +15,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock, RwLock};
 
+use php2rs_compatibility_tools::value as php_value;
+
 /// What `url_stat()` / `stat()` report.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Stat {
@@ -152,7 +154,7 @@ fn local_path(path: &[u8]) -> Option<PathBuf> {
     php_value::path::to_path(path)
 }
 
-use php_value::path::from_os_string as os_bytes;
+use php2rs_compatibility_tools::value::path::from_os_string as os_bytes;
 
 #[cfg(not(unix))]
 fn secs(t: &std::io::Result<std::time::SystemTime>) -> i64 {
@@ -364,7 +366,7 @@ pub fn realpath(path: &[u8]) -> Option<Vec<u8>> {
 }
 
 /// PHP's `dirname($path)` (one level, `/` separators).
-pub use php_value::path::dirname;
+pub use php2rs_compatibility_tools::value::path::dirname;
 
 /// `glob($pattern, GLOB_BRACE | GLOB_ONLYDIR | GLOB_NOSORT)` on local
 /// paths (glibc's rules: `*`, `?`, `[...]` with `!`/`^`, `\` escapes, a
