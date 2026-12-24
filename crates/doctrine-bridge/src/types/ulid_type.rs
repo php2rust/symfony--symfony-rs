@@ -10,7 +10,7 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpString, Thrown, Value};
 use php2rust_doctrine_dbal::Exception;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
-use php2rust_doctrine_dbal::types::{ConversionError, Type, TypeClass};
+use php2rust_doctrine_dbal::types::{ConversionError, Type, TypeClass, TypeConstructor};
 
 use super::abstract_uid_type::{AbstractUidType, UidClass, UidDbalType};
 
@@ -29,12 +29,12 @@ pub const fn ulid_type() -> UidDbalType {
 /// `UlidType::class` as `Type::addType()` takes it.
 pub const ULID_TYPE: TypeClass = TypeClass {
     name: CLASS,
-    construct,
+    constructor: TypeConstructor::New(construct),
 };
 
 #[expect(
     clippy::unnecessary_wraps,
-    reason = "the signature of `TypeClass::construct`"
+    reason = "the signature of `TypeConstructor::New`"
 )]
 fn construct() -> Result<Arc<dyn Type>, Thrown> {
     Ok(Arc::new(ulid_type()))
