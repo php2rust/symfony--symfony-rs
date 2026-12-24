@@ -6,3 +6,4 @@
 
 mod export_objects;
 mod export_recorded;
+mod php_file_test;
