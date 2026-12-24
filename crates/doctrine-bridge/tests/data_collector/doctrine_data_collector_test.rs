@@ -11,8 +11,9 @@
 use std::sync::Arc;
 
 use php_value::clock::MockClock;
-use php_value::{Key, PhpArray, Thrown, Value};
-use php2rust_doctrine_dbal::ParameterType;
+use php_value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rust_doctrine_dbal::types::{IntegerType, TypeArgument, TypeRegistry};
+use php2rust_doctrine_dbal::{Configuration, DriverManager, ParameterType};
 use php2rust_doctrine_persistence::{
     Connection, ConnectionRegistry, ManagerRegistry, ObjectManager, ObjectRepository,
 };
@@ -26,8 +27,11 @@ use symfony_http_kernel::profiler::ProfiledCollector;
 use symfony_var_dumper::Data;
 
 /// `createStub(ManagerRegistry::class)` with the connection and manager
-/// names of the test.
-struct StubRegistry;
+/// names of the test, and a connection when the test has one.
+#[derive(Default)]
+struct StubRegistry {
+    connection: Option<Connection>,
+}
 
 impl ConnectionRegistry for StubRegistry {
     fn get_default_connection_name(&self) -> String {
@@ -35,7 +39,9 @@ impl ConnectionRegistry for StubRegistry {
     }
 
     fn get_connection(&self, _name: Option<&str>) -> Result<Connection, Thrown> {
-        Err(Thrown::new("LogicException", "no connection", 0))
+        self.connection
+            .clone()
+            .ok_or_else(|| Thrown::new("LogicException", "no connection", 0))
     }
 
     fn get_connections(&self) -> Result<Vec<(String, Connection)>, Thrown> {
@@ -120,7 +126,7 @@ fn collected(queries: &[QueryData]) -> DoctrineDataCollector {
 
 fn round_trip(c: &DoctrineDataCollector) -> DoctrineDataCollector {
     DoctrineDataCollector::from_serialized(
-        Arc::new(StubRegistry),
+        Arc::new(StubRegistry::default()),
         Arc::new(DebugDataHolder::new()),
         &c.serialize(),
     )
@@ -129,8 +135,10 @@ fn round_trip(c: &DoctrineDataCollector) -> DoctrineDataCollector {
 /// `createCollector($queries)`.
 fn create_collector(queries: &[QueryData]) -> (DoctrineDataCollector, Arc<DebugDataHolder>) {
     let debug_data_holder = Arc::new(DebugDataHolder::new());
-    let collector =
-        DoctrineDataCollector::new(Arc::new(StubRegistry), Arc::clone(&debug_data_holder));
+    let collector = DoctrineDataCollector::new(
+        Arc::new(StubRegistry::default()),
+        Arc::clone(&debug_data_holder),
+    );
     for query_data in queries {
         let mut query = Query::new(query_data.sql);
         if let Value::Array(params) = &query_data.params {
@@ -357,5 +365,40 @@ fn testSerialization(#[case] name: &str, #[case] expected: Value) {
     assert_eq!(
         (expected, Value::Bool(true), Value::Bool(true)),
         collected_param(name)
+    );
+}
+
+/// Not upstream's: the type of a parameter comes from the type provider of
+/// the connection.
+#[test]
+fn reads_the_types_of_the_connection() {
+    let _clock = set_up();
+    let types = [(
+        "only_here".to_owned(),
+        TypeArgument::Instance(Arc::new(IntegerType)),
+    )];
+    let mut config = Configuration::new();
+    config.set_type_provider(Arc::new(TypeRegistry::with_types(types).unwrap()));
+    let connection =
+        DriverManager::get_connection(php_array!["driver" => "pdo_sqlite"], Some(config)).unwrap();
+    let registry = StubRegistry {
+        connection: Some(Arc::new(connection)),
+    };
+    let debug_data_holder = Arc::new(DebugDataHolder::new());
+    let mut c = DoctrineDataCollector::new(Arc::new(registry), Arc::clone(&debug_data_holder));
+    let mut query = Query::new("SELECT * FROM table1 WHERE field1 = ?1");
+    query.set_value(&Key::Int(1), Value::Int(1), Value::from("only_here"));
+    query.start();
+    debug_data_holder.add_query("default", &query);
+    query.stop();
+
+    c.collect(&Request::default(), &Response::default(), None);
+
+    assert_eq!(
+        php_array![parameter_type(ParameterType::Integer)],
+        *collected_query(&c, 0)
+            .get(&Key::from("types"))
+            .and_then(Value::as_array)
+            .unwrap()
     );
 }

@@ -303,6 +303,9 @@ php2rust-symfony-deprecation-contracts = { path = "crates/deprecation-contracts"
 # this repository by git: build it from the path, so both share one copy of
 # the client types.
 symfony-http-client = { path = "crates/http-client" }
+# php2rust-doctrine-dbal (php2rust/doctrine--dbal-rs) takes the service
+# provider of a `TypeRegistry` from this repository.
+symfony-service-contracts = { path = "crates/service-contracts" }
 
 # Lints for every member that sets `[lints] workspace = true`. Members opt in
 # one at a time, once they pass with `-D warnings`; see PLAN.md

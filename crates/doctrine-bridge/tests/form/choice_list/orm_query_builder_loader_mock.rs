@@ -57,7 +57,14 @@ impl EntityQuery for RecordingQuery {
 /// `$qb->select('e')->from($classname, 'e')` on a mocked builder, and the
 /// loader over it.
 pub fn loader(class: &str) -> (OrmQueryBuilderLoader, Arc<Mutex<Calls>>) {
-    let em: Arc<dyn EntityManagerInterface> = create_test_entity_manager(None);
+    loader_of(create_test_entity_manager(None), class)
+}
+
+/// [`loader()`], on this entity manager.
+pub fn loader_of(
+    em: Arc<dyn EntityManagerInterface>,
+    class: &str,
+) -> (OrmQueryBuilderLoader, Arc<Mutex<Calls>>) {
     let class = class.to_owned();
     let calls = Arc::new(Mutex::new(Calls::default()));
     let recorded = Arc::clone(&calls);

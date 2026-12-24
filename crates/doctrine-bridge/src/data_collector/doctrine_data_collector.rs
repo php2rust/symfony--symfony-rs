@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
-use php2rust_doctrine_dbal::{Connection, types};
+use php2rust_doctrine_dbal::{Configuration, Connection};
 use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_persistence::ManagerRegistry;
 use symfony_http_foundation::request::Request;
@@ -265,11 +265,17 @@ impl DoctrineDataCollector {
             })
         });
 
+        // doctrine/dbal deprecates the static registry for a provider on the configuration
+        let type_provider = connection.map_or_else(
+            || Configuration::new().get_type_provider(),
+            |connection| connection.get_configuration().get_type_provider(),
+        );
+
         let mut sanitized = PhpArray::new();
         for (j, param) in params.iter() {
             let mut param = param.clone();
             if let Some(Value::String(name)) = types.get(j)
-                && let Ok(r#type) = types::get_type(&name.to_string_lossy())
+                && let Ok(r#type) = type_provider.get(&name.to_string_lossy())
             {
                 types.insert(j.clone(), parameter_type(r#type.get_binding_type()));
                 if let Some(platform) = connection.and_then(platform)

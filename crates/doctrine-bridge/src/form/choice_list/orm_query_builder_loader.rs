@@ -17,8 +17,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Thrown, Value};
-use php2rust_doctrine_dbal::types::get_type_registry;
-use php2rust_doctrine_dbal::{ArrayParameterType, WrapperParameterType};
+use php2rust_doctrine_dbal::types::TypeProvider;
+use php2rust_doctrine_dbal::{ArrayParameterType, Configuration, WrapperParameterType};
 use php2rust_doctrine_orm::query::Query;
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
 use php2rust_doctrine_orm::run_now::run_now;
@@ -27,6 +27,18 @@ use symfony_form::exception::Error;
 
 use super::entity_loader_interface::EntityLoaderInterface;
 use crate::types::abstract_uid_type;
+
+/// `$qb->getEntityManager()->getConnection()->getConfiguration()->getTypeProvider()`:
+/// doctrine/dbal deprecates the static registry for a provider on the
+/// configuration.
+fn type_provider(qb: &QueryBuilder) -> Arc<dyn TypeProvider> {
+    Arc::clone(qb.get_entity_manager())
+        .as_entity_manager()
+        .map_or_else(
+            || Configuration::new().get_type_provider(),
+            |em| em.get_connection().get_configuration().get_type_provider(),
+        )
+}
 
 /// The part of `Doctrine\ORM\Query` the loader uses.
 pub trait EntityQuery {
@@ -226,7 +238,7 @@ impl EntityLoaderInterface for OrmQueryBuilderLoader {
             .get_entity_manager()
             .get_class_metadata(&entity)
             .map_err(php)?;
-        let types = get_type_registry();
+        let types = type_provider(&qb);
         let r#type = metadata.get_type_of_field(identifier).map_err(php)?;
         let mut values: Vec<Value> = values.values().cloned().collect();
         let parameter_type = match r#type.as_deref() {
