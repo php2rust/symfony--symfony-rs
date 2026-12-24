@@ -35,7 +35,8 @@
 //!
 //! Upstream: symfony/dependency-injection Loader/Configurator/AbstractConfigurator.php
 
-use std::sync::{Arc, PoisonError, RwLock};
+use std::cell::RefCell;
+use std::sync::Arc;
 
 use php_value::object::EnumCase;
 use php_value::{PhpArray, Value};
@@ -95,21 +96,22 @@ const NS: &str = "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\
 /// `AbstractConfigurator::$valuePreProcessor`.
 pub type ValuePreProcessor = dyn Fn(Value, bool) -> Value + Send + Sync;
 
-static VALUE_PRE_PROCESSOR: RwLock<Option<Arc<ValuePreProcessor>>> = RwLock::new(None);
+thread_local! {
+    /// PHP's static property belongs to one request. Here a thread stands
+    /// for it, so that kernels that boot at the same time do not remove
+    /// each other's processor.
+    static VALUE_PRE_PROCESSOR: RefCell<Option<Arc<ValuePreProcessor>>> =
+        const { RefCell::new(None) };
+}
 
 /// `AbstractConfigurator::$valuePreProcessor = $closure` (`None`:
-/// `null`).
+/// `null`), for the current thread.
 pub fn set_value_pre_processor(processor: Option<Arc<ValuePreProcessor>>) {
-    *VALUE_PRE_PROCESSOR
-        .write()
-        .unwrap_or_else(PoisonError::into_inner) = processor;
+    VALUE_PRE_PROCESSOR.set(processor);
 }
 
 fn value_pre_processor() -> Option<Arc<ValuePreProcessor>> {
-    VALUE_PRE_PROCESSOR
-        .read()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clone()
+    VALUE_PRE_PROCESSOR.with_borrow(Clone::clone)
 }
 
 fn invalid(message: impl Into<String>) -> Error {
