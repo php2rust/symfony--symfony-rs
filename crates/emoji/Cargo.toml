@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-emoji"
+name = "php2rs-rustfony-emoji"
 # This crate's own version, then the version of symfony/emoji it ports.
 version = "0.1.0+8.1.0"
 edition = "2024"
 license = "MIT AND Unicode-3.0"
 # Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/emoji component: EmojiTransliterator on symfony/emoji's CLDR emoji maps"
+description = "Unofficial Rust port of symfony/emoji: EmojiTransliterator on symfony/emoji's CLDR emoji maps. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"

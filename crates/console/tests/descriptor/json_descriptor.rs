@@ -9,8 +9,8 @@
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::json::decode_assoc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::descriptor::descriptor::DescribeOptions;
-use php2rs_symfony_console::descriptor::json_descriptor::JsonDescriptor;
+use php2rs_rustfony_console::descriptor::descriptor::DescribeOptions;
+use php2rs_rustfony_console::descriptor::json_descriptor::JsonDescriptor;
 
 use super::{
     Object, application_objects, command_objects, describe, fixture, input_argument_objects,

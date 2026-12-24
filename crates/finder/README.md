@@ -9,7 +9,7 @@ observed behaviour. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
 ```rust
-use php2rs_symfony_finder::{Finder, NumberComparator};
+use php2rs_rustfony_finder::{Finder, NumberComparator};
 
 let size = NumberComparator::new(Some(b"> 10Ki")).unwrap();
 assert!(size.test(10241));

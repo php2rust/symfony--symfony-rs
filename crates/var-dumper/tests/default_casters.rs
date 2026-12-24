@@ -20,11 +20,11 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
-use php2rs_symfony_var_dumper::caster::date_caster;
-use php2rs_symfony_var_dumper::cloner::abstract_cloner::{add_default_casters, caster};
-use php2rs_symfony_var_dumper::cloner::var_cloner::VarCloner;
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
-use php2rs_symfony_var_dumper::{CliDumper, ClonerInterface, DataDumperInterface};
+use php2rs_rustfony_var_dumper::caster::date_caster;
+use php2rs_rustfony_var_dumper::cloner::abstract_cloner::{add_default_casters, caster};
+use php2rs_rustfony_var_dumper::cloner::var_cloner::VarCloner;
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
+use php2rs_rustfony_var_dumper::{CliDumper, ClonerInterface, DataDumperInterface};
 
 /// `new class { public string $p1 = 'p1'; }` (and `$p2`).
 #[derive(Debug)]

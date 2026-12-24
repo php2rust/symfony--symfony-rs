@@ -8,12 +8,12 @@
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rs_compatibility_tools::{date as php_date, value as php_value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::output::output::BufferedOutput;
-use php2rs_symfony_console::style::symfony_style::SymfonyStyle;
-use php2rs_symfony_console::var_dumper::dump_descriptor_interface::DumpDescriptorInterface as _;
-use php2rs_symfony_console::var_dumper::html_descriptor::{HtmlDescriptor, HtmlDescriptorDumper};
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::output::BufferedOutput;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_console::var_dumper::dump_descriptor_interface::DumpDescriptorInterface as _;
+use php2rs_rustfony_console::var_dumper::html_descriptor::{HtmlDescriptor, HtmlDescriptorDumper};
 use rstest::rstest;
 use symfony_var_dumper::Data;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;

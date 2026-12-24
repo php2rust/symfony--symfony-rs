@@ -275,7 +275,7 @@ php2rust-html-to-markdown = { git = "https://github.com/php2rust/thephpleague--h
 # phpstan/phpdoc-parser (php2rust/phpstan--phpdoc-parser-rs; library name
 # `phpdoc_parser`), for symfony/type-info's string and PHPDoc resolvers.
 phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", branch = "main" }
-symfony-console = { package = "php2rs-symfony-console", version = "0.1.0", path = "crates/console" }
+symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path = "crates/console" }
 php2rs-compatibility-tools = { version = "0.1.0", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
@@ -292,7 +292,7 @@ php-intl-format = { package = "php2rust-intl-format", git = "https://github.com/
 # dev-dependency only.
 php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 # symfony/deprecation-contracts: local workspace crate.
-symfony-deprecation-contracts = { package = "php2rs-symfony-deprecation-contracts", version = "0.1.0", path = "crates/deprecation-contracts" }
+symfony-deprecation-contracts = { package = "php2rs-rustfony-deprecation-contracts", version = "0.1.0", path = "crates/deprecation-contracts" }
 # twig/twig (php2rust/twigphp--Twig-rs; library name `twig`), for
 # symfony/twig-bridge. It depends on this repository's
 # deprecation-contracts by git: the patch below makes it this workspace's

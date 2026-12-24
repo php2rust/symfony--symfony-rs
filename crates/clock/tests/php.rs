@@ -12,10 +12,10 @@
 //! Upstream: none
 #![allow(clippy::expect_used)]
 
-use php2rs_symfony_clock::php::{
+use php2rs_rustfony_clock::php::{
     DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse,
 };
-use php2rs_symfony_clock::{DatePoint, MockClock, Seconds};
+use php2rs_rustfony_clock::{DatePoint, MockClock, Seconds};
 use serde_json::{Value, json};
 
 const F: &str = "Y-m-d H:i:s.u P e T I";
@@ -108,7 +108,7 @@ fn default_timezone() {
     let d = data();
     assert_eq!(
         d["default_timezone"],
-        json!(php2rs_symfony_clock::php::date_default_timezone_get().get_name())
+        json!(php2rs_rustfony_clock::php::date_default_timezone_get().get_name())
     );
 }
 

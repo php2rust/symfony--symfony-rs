@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/console Tests/Question/FileQuestionTest.php
 
-use php2rs_symfony_console::exception::ConsoleError;
-use php2rs_symfony_console::question::question::Question;
+use php2rs_rustfony_console::exception::ConsoleError;
+use php2rs_rustfony_console::question::question::Question;
 
 #[test]
 fn testGetQuestion() {

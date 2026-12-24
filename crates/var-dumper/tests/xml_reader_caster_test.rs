@@ -8,8 +8,8 @@
 use std::path::Path;
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
-use php2rs_symfony_var_dumper::xml_reader::{SUBST_ENTITIES, XmlReader};
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::xml_reader::{SUBST_ENTITIES, XmlReader};
 use rstest::{fixture, rstest};
 
 fn assert_dump_matches_format(expected: &str, data: &Value) {

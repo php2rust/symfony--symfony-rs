@@ -18,7 +18,7 @@ php-date = { workspace = true }
 php-pcre = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 # MailjetRequestParser's Request and request matchers.
 symfony-http-foundation = { path = "../http-foundation" }

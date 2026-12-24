@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-string"
+name = "php2rs-rustfony-string"
 # This crate's own version, then the version of symfony/string it ports.
 version = "0.1.0+8.1.10"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/string component"
+description = "Unofficial Rust port of symfony/string. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"
@@ -29,9 +29,9 @@ php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 icu-transliterator = { package = "php2rs-icu-transliterator", version = "0.1.0", path = "../icu-transliterator" }
 # AsciiSlugger::withEmoji() (symfony/emoji is in upstream's require-dev
 # only).
-symfony-emoji = { package = "php2rs-symfony-emoji", version = "0.1.0", path = "../emoji", optional = true }
+symfony-emoji = { package = "php2rs-rustfony-emoji", version = "0.1.0", path = "../emoji", optional = true }
 # AsciiSlugger implements LocaleAwareInterface.
-symfony-translation-contracts = { package = "php2rs-symfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 
 [features]
 # AsciiSlugger::withEmoji().

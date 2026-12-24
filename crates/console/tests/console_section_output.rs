@@ -4,14 +4,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
-use php2rs_symfony_console::helper::question_helper::QuestionHelper;
-use php2rs_symfony_console::output::console_section_output::{
+use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
+use php2rs_rustfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use php2rs_symfony_console::output::output::{OUTPUT_NORMAL, OutputInterface, VERBOSITY_NORMAL};
-use php2rs_symfony_console::output::test_output::MemoryStream;
-use php2rs_symfony_console::question::question::Question;
+use php2rs_rustfony_console::output::output::{OUTPUT_NORMAL, OutputInterface, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::output::test_output::MemoryStream;
+use php2rs_rustfony_console::question::question::Question;
 use rstest::{fixture, rstest};
 
 use crate::question_helper::{get_input_stream, streamable};

@@ -12,15 +12,15 @@
 )]
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::application::Application;
-use php2rs_symfony_console::command::command::Code;
-use php2rs_symfony_console::env::{putenv, set_env, set_server};
-use php2rs_symfony_console::helper::question_helper::QuestionHelper;
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::output::output::VERBOSITY_VERBOSE;
-use php2rs_symfony_console::question::question::Question;
-use php2rs_symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::application::Application;
+use php2rs_rustfony_console::command::command::Code;
+use php2rs_rustfony_console::env::{putenv, set_env, set_server};
+use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::output::output::VERBOSITY_VERBOSE;
+use php2rs_rustfony_console::question::question::Question;
+use php2rs_rustfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 
 type R = Result<(), ConsoleError>;
 

@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use php2rs_symfony_emoji::{EmojiTransliterator, TransliterateError};
+use php2rs_rustfony_emoji::{EmojiTransliterator, TransliterateError};
 use rstest::rstest;
 
 const SPECIAL_ARROW_INPUT: &str = "↔ - ↔️"; // The first arrow is particularly problematic!

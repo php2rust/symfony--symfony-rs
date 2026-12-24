@@ -13,7 +13,7 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 # MastodonOptions' media files and the media upload form.
 symfony-mime = { path = "../mime" }

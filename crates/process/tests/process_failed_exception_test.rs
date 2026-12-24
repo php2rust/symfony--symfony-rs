@@ -6,8 +6,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php2rs_symfony_process::process::ProcessOverrides;
-use php2rs_symfony_process::{Error, Process};
+use php2rs_rustfony_process::process::ProcessOverrides;
+use php2rs_rustfony_process::{Error, Process};
 
 #[expect(clippy::struct_excessive_bools, reason = "the mocked answers")]
 #[derive(Default)]

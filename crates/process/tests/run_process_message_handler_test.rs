@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/process Tests/Messenger/RunProcessMessageHandlerTest.php
 
-use php2rs_symfony_process::exception::Class;
-use php2rs_symfony_process::messenger::{RunProcessMessage, RunProcessMessageHandler};
+use php2rs_rustfony_process::exception::Class;
+use php2rs_rustfony_process::messenger::{RunProcessMessage, RunProcessMessageHandler};
 
 /// `__DIR__` of upstream's test: the directory of this file.
 fn dir() -> String {

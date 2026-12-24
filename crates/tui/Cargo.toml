@@ -15,9 +15,9 @@ path = "tests/main.rs"
 
 [dependencies]
 # Grapheme clusters (`grapheme_str_split()`) and CodePointString::width().
-symfony-string = { package = "php2rs-symfony-string", path = "../string" }
+symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 # The events extend Symfony\Contracts\EventDispatcher\Event.
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 # PHP's ordered arrays: ScreenBuffer's cells, the renderer's CSS map.
 indexmap = "2"
 # PHP's float to string and to int, microtime() and its mocked clock.

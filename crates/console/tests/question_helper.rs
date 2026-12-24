@@ -21,16 +21,16 @@ use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::object::ArrayIterator;
 use php2rs_compatibility_tools::value::{PhpArray, Value, stream};
-use php2rs_symfony_console::exception::{ConsoleError, Result};
-use php2rs_symfony_console::formatter::output_formatter::OutputFormatter;
-use php2rs_symfony_console::helper::formatter_helper::FormatterHelper;
-use php2rs_symfony_console::helper::helper_set::{HelperInterface, HelperSet};
-use php2rs_symfony_console::helper::question_helper::QuestionHelper;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_stream::InputStream;
-use php2rs_symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
-use php2rs_symfony_console::question::question::{Callback, Question};
-use php2rs_symfony_console::terminal::Terminal;
+use php2rs_rustfony_console::exception::{ConsoleError, Result};
+use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_rustfony_console::helper::formatter_helper::FormatterHelper;
+use php2rs_rustfony_console::helper::helper_set::{HelperInterface, HelperSet};
+use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_stream::InputStream;
+use php2rs_rustfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::question::question::{Callback, Question};
+use php2rs_rustfony_console::terminal::Terminal;
 
 /// `getInputStream($input)`.
 pub(crate) fn get_input_stream(input: &str) -> InputStream {
@@ -1497,9 +1497,9 @@ fn testAutocompleteMoveCursorBackwards() {
 fn testQuestionValidatorRepeatsThePrompt() -> Result<()> {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use php2rs_symfony_console::application::Application;
-    use php2rs_symfony_console::command::command::Code;
-    use php2rs_symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+    use php2rs_rustfony_console::application::Application;
+    use php2rs_rustfony_console::command::command::Code;
+    use php2rs_rustfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 
     let tries = Arc::new(AtomicUsize::new(0));
     let mut application = Application::default();

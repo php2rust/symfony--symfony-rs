@@ -5,13 +5,13 @@
 
 use php2rs_compatibility_tools::date as php_date;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::env::putenv;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::output::output::BufferedOutput;
-use php2rs_symfony_console::style::symfony_style::SymfonyStyle;
-use php2rs_symfony_console::var_dumper::cli_descriptor::CliDescriptor;
-use php2rs_symfony_console::var_dumper::dump_descriptor_interface::DumpDescriptorInterface as _;
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::env::putenv;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::output::BufferedOutput;
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_console::var_dumper::cli_descriptor::CliDescriptor;
+use php2rs_rustfony_console::var_dumper::dump_descriptor_interface::DumpDescriptorInterface as _;
 use rstest::rstest;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 use symfony_var_dumper::{CliDumper, Data, Output};

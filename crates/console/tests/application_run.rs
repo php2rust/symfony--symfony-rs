@@ -20,31 +20,31 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::application::{Application, SharedCommand};
-use php2rs_symfony_console::command::command::{Code, Command, CommandHandler, FAILURE};
-use php2rs_symfony_console::command::default_commands::HelpCommand;
-use php2rs_symfony_console::command_loader::command_loader_interface::CommandLoaderInterface;
-use php2rs_symfony_console::command_loader::factory_command_loader::{
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::application::{Application, SharedCommand};
+use php2rs_rustfony_console::command::command::{Code, Command, CommandHandler, FAILURE};
+use php2rs_rustfony_console::command::default_commands::HelpCommand;
+use php2rs_rustfony_console::command_loader::command_loader_interface::CommandLoaderInterface;
+use php2rs_rustfony_console::command_loader::factory_command_loader::{
     CommandFactory, FactoryCommandLoader,
 };
-use php2rs_symfony_console::env::{getenv, putenv, server, set_env, set_server};
-use php2rs_symfony_console::event::console_command_event::{
+use php2rs_rustfony_console::env::{getenv, putenv, server, set_env, set_server};
+use php2rs_rustfony_console::event::console_command_event::{
     ConsoleCommandEvent, RETURN_CODE_DISABLED,
 };
-use php2rs_symfony_console::event::console_error_event::ConsoleErrorEvent;
-use php2rs_symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_argument::{self, InputArgument};
-use php2rs_symfony_console::input::input_definition::Item;
-use php2rs_symfony_console::input::input_option::{self, InputOption, Shortcut};
-use php2rs_symfony_console::output::null_output::NullOutput;
-use php2rs_symfony_console::output::output::{
+use php2rs_rustfony_console::event::console_error_event::ConsoleErrorEvent;
+use php2rs_rustfony_console::event::console_terminate_event::ConsoleTerminateEvent;
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::{self, InputArgument};
+use php2rs_rustfony_console::input::input_definition::Item;
+use php2rs_rustfony_console::input::input_option::{self, InputOption, Shortcut};
+use php2rs_rustfony_console::output::null_output::NullOutput;
+use php2rs_rustfony_console::output::output::{
     BufferedOutput, OutputInterface, StreamOutput, VERBOSITY_NORMAL, VERBOSITY_QUIET,
     VERBOSITY_SILENT, VERBOSITY_VERBOSE,
 };
-use php2rs_symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use php2rs_rustfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface, EventObject, Listener, Throwable,
 };
@@ -1454,7 +1454,7 @@ fn write_shell_verbosity(
 
 /// `$_ENV['SHELL_VERBOSITY'] ?? null`.
 fn env_shell_verbosity() -> Option<String> {
-    php2rs_symfony_console::env::env("SHELL_VERBOSITY")
+    php2rs_rustfony_console::env::env("SHELL_VERBOSITY")
 }
 
 #[test]
@@ -2035,8 +2035,8 @@ fn testHasGet() -> R {
 #[test]
 #[expect(clippy::too_many_lines, reason = "one test, as upstream's")]
 fn testRun() -> R {
-    use php2rs_symfony_console::env::set_server_argv;
-    use php2rs_symfony_console::output::output::{VERBOSITY_DEBUG, VERBOSITY_VERY_VERBOSE};
+    use php2rs_rustfony_console::env::set_server_argv;
+    use php2rs_rustfony_console::output::output::{VERBOSITY_DEBUG, VERBOSITY_VERY_VERBOSE};
 
     // what Foo1Command keeps: whether its input is an ArgvInput and its
     // output a ConsoleOutput

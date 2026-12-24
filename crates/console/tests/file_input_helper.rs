@@ -9,15 +9,15 @@
 
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::stream;
-use php2rs_symfony_console::exception::{ConsoleError, Result};
-use php2rs_symfony_console::helper::file_input_helper::FileInputHelper;
-use php2rs_symfony_console::helper::terminal_input_helper::TerminalInputHelper;
-use php2rs_symfony_console::input::file::input_file::{INVALID_FILE_EXCEPTION_CLASS, InputFile};
-use php2rs_symfony_console::input::input_stream::InputStream;
-use php2rs_symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
-use php2rs_symfony_console::question::question::Question;
-use php2rs_symfony_console::terminal::image::image_protocol_interface::ImageProtocolInterface;
-use php2rs_symfony_console::terminal::image::kitty_graphics_protocol::KittyGraphicsProtocol;
+use php2rs_rustfony_console::exception::{ConsoleError, Result};
+use php2rs_rustfony_console::helper::file_input_helper::FileInputHelper;
+use php2rs_rustfony_console::helper::terminal_input_helper::TerminalInputHelper;
+use php2rs_rustfony_console::input::file::input_file::{INVALID_FILE_EXCEPTION_CLASS, InputFile};
+use php2rs_rustfony_console::input::input_stream::InputStream;
+use php2rs_rustfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::question::question::Question;
+use php2rs_rustfony_console::terminal::image::image_protocol_interface::ImageProtocolInterface;
+use php2rs_rustfony_console::terminal::image::kitty_graphics_protocol::KittyGraphicsProtocol;
 use symfony_filesystem::php as fs;
 
 /// `tearDown()`: the files a test made, removed afterwards.

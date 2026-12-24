@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-process"
+name = "php2rs-rustfony-process"
 # This crate's own version, then the version of symfony/process it ports.
 version = "0.1.0+8.1.10"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/process component"
+description = "Unofficial Rust port of symfony/process. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"

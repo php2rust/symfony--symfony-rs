@@ -9,8 +9,8 @@
 
 use common::{TestResult, bytes, provider};
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_finder::Gitignore;
-use php2rs_symfony_finder::pcre::Pcre;
+use php2rs_rustfony_finder::Gitignore;
+use php2rs_rustfony_finder::pcre::Pcre;
 
 use crate::common;
 
@@ -26,7 +26,7 @@ fn implode(glue: &[u8], lines: &[Vec<u8>]) -> Vec<u8> {
 }
 
 fn check(
-    to_regex: fn(&[u8]) -> Result<Vec<u8>, php2rs_symfony_finder::Error>,
+    to_regex: fn(&[u8]) -> Result<Vec<u8>, php2rs_rustfony_finder::Error>,
     rows: Vec<(String, Vec<Value>)>,
 ) -> TestResult {
     for (name, args) in rows {

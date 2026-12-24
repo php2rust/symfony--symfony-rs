@@ -7,10 +7,10 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::color::Color;
-use php2rs_symfony_console::output::ansi_color_mode::AnsiColorMode;
-use php2rs_symfony_console::terminal::Terminal;
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::color::Color;
+use php2rs_rustfony_console::output::ansi_color_mode::AnsiColorMode;
+use php2rs_rustfony_console::terminal::Terminal;
 
 type R = Result<(), ConsoleError>;
 

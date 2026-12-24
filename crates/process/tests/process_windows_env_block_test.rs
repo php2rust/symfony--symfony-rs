@@ -5,8 +5,8 @@
 //! (`Process::validate_windows_env_block_size()`).
 
 use php2rs_compatibility_tools::value as php_value;
-use php2rs_symfony_process::Process;
-use php2rs_symfony_process::exception::Class;
+use php2rs_rustfony_process::Process;
+use php2rs_rustfony_process::exception::Class;
 
 use crate::support::{assert_error, env, php_bin};
 

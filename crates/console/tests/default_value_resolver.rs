@@ -8,9 +8,9 @@
 )]
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
-use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use php2rs_symfony_console::attribute::reflection::reflection_member::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
+use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     Parameter, ReflectionMember,
 };
 

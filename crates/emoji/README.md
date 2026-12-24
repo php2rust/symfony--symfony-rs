@@ -6,7 +6,7 @@ code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
 
 ```rust
-use php2rs_symfony_emoji::EmojiTransliterator;
+use php2rs_rustfony_emoji::EmojiTransliterator;
 
 let tr = EmojiTransliterator::create("en", EmojiTransliterator::FORWARD).unwrap();
 assert_eq!("a grinning cat", tr.transliterate_str("a 😺"));

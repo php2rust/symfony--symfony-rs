@@ -9,14 +9,14 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::application::Application;
-use php2rs_symfony_console::command::command::Code;
-use php2rs_symfony_console::helper::helper_set::{HelperInterface, HelperSet};
-use php2rs_symfony_console::helper::input_aware_helper::InputAwareHelper;
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input_aware_interface::InputAwareInterface;
-use php2rs_symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::application::Application;
+use php2rs_rustfony_console::command::command::Code;
+use php2rs_rustfony_console::helper::helper_set::{HelperInterface, HelperSet};
+use php2rs_rustfony_console::helper::input_aware_helper::InputAwareHelper;
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input_aware_interface::InputAwareInterface;
+use php2rs_rustfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 
 /// A helper that extends `InputAwareHelper`.
 #[derive(Default)]

@@ -3,13 +3,13 @@
 A port of `symfony/clock` v8.1.9 (`945ea3b6`), as
 installed by symfony/demo. MIT; Symfony source and tests copyright Fabien
 Potencier. No PHP source code is used: the PHP date layer
-(`php2rs_symfony_clock::php`, now the php2rust-date crate of
+(`php2rs_rustfony_clock::php`, now the php2rust-date crate of
 [php2rust/compatibility-tools](https://github.com/php2rust/compatibility-tools)) is written from the PHP manual and from
 recorded PHP answers. Unofficial, not
 affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use php2rs_symfony_clock::{DatePoint, MockClock, php::DateTimeZone};
+use php2rs_rustfony_clock::{DatePoint, MockClock, php::DateTimeZone};
 
 let clock = MockClock::new("2024-01-01 00:00:00", Some("Europe/Paris".into())).unwrap();
 clock.sleep(1.5).unwrap();

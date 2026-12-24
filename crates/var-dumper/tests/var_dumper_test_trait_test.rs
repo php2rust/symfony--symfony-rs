@@ -9,8 +9,8 @@ use php2rs_compatibility_tools::value::date_create::date_create;
 use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 use php2rs_compatibility_tools::value::object::ArrayObject;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
-use php2rs_symfony_var_dumper::{CliDumper, caster};
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::{CliDumper, caster};
 
 #[test]
 fn testItComparesLargeData() {

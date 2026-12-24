@@ -8,8 +8,8 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_var_dumper::ext::sqlite3::Sqlite3Object;
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::ext::sqlite3::Sqlite3Object;
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 #[test]
 fn testSqlite3Result() {

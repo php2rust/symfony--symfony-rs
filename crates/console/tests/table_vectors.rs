@@ -14,9 +14,9 @@ use common::{rows, set_headers, text};
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::vectors::decode;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::helper::table::Table;
-use php2rs_symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::helper::table::Table;
+use php2rs_rustfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
 
 use crate::common;
 

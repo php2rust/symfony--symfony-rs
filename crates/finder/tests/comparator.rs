@@ -5,7 +5,7 @@
 //! Upstream: symfony/finder Tests/Comparator/ComparatorTest.php
 
 use common::{TestResult, provider, string};
-use php2rs_symfony_finder::Comparator;
+use php2rs_rustfony_finder::Comparator;
 
 use crate::common;
 

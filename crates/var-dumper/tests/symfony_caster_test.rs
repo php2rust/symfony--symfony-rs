@@ -4,7 +4,7 @@
 //! Upstream: symfony/var-dumper Tests/Caster/SymfonyCasterTest.php
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{Ulid, Uuid, UuidClass};
 

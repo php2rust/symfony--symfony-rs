@@ -8,8 +8,8 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyStore};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
-use php2rs_symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
-use php2rs_symfony_var_dumper::{Data, VarCloner};
+use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
+use php2rs_rustfony_var_dumper::{Data, VarCloner};
 
 pub mod dump_server;
 

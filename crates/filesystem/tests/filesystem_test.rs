@@ -21,11 +21,11 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php2rs_symfony_filesystem::{
+use php2rs_rustfony_filesystem::{
     Class, Error, Filesystem, MirrorOptions, RecursiveDirectoryIterator, php,
 };
 #[cfg(unix)]
-use php2rs_symfony_filesystem::{Owner, Path};
+use php2rs_rustfony_filesystem::{Owner, Path};
 use rstest::{fixture, rstest};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -284,7 +284,7 @@ fn testTempnamTrimsTrailingWhitespaceFromTruncatedPrefix() -> TestResult {
     let prefix = format!("{} suffix", "a".repeat(62));
     let filename = Filesystem::new().tempnam(&ws.real, prefix.as_bytes())?;
     assert!(os(&filename).exists());
-    let base = php2rs_symfony_filesystem::filesystem::basename(&filename);
+    let base = php2rs_rustfony_filesystem::filesystem::basename(&filename);
     assert!(!base.contains(&b' '));
     Ok(())
 }

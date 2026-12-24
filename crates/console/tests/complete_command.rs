@@ -10,22 +10,22 @@
 )]
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::application::{Application, SharedCommand};
-use php2rs_symfony_console::command::command::{Command, CommandHandler};
-use php2rs_symfony_console::command::default_commands::{
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::application::{Application, SharedCommand};
+use php2rs_rustfony_console::command::command::{Command, CommandHandler};
+use php2rs_rustfony_console::command::default_commands::{
     COMPLETION_API_VERSION, CompleteCommand, CompletionOutputFactory, DumpCompletionCommand,
 };
-use php2rs_symfony_console::completion::completion_input::CompletionInput;
-use php2rs_symfony_console::completion::output::bash_completion_output::BashCompletionOutput;
-use php2rs_symfony_console::completion::suggestion::CompletionSuggestions;
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input_argument::{self};
-use php2rs_symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
-use php2rs_symfony_console::output::output::VERBOSITY_DEBUG;
-use php2rs_symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use php2rs_symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use php2rs_symfony_console::tester::constraint::{CommandIsSuccessful, Constraint};
+use php2rs_rustfony_console::completion::completion_input::CompletionInput;
+use php2rs_rustfony_console::completion::output::bash_completion_output::BashCompletionOutput;
+use php2rs_rustfony_console::completion::suggestion::CompletionSuggestions;
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input_argument::{self};
+use php2rs_rustfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
+use php2rs_rustfony_console::output::output::VERBOSITY_DEBUG;
+use php2rs_rustfony_console::tester::command_completion_tester::CommandCompletionTester;
+use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use php2rs_rustfony_console::tester::constraint::{CommandIsSuccessful, Constraint};
 use rstest::rstest;
 
 type R = Result<(), ConsoleError>;

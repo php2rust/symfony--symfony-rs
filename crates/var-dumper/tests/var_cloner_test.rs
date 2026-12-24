@@ -11,7 +11,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
-use php2rs_symfony_var_dumper::{VarCloner, caster, reflection};
+use php2rs_rustfony_var_dumper::{VarCloner, caster, reflection};
 
 use crate::common::{Fixture, assert_string_matches_format, print_r};
 

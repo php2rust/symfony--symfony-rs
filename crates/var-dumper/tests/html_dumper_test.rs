@@ -13,9 +13,9 @@ use php2rs_compatibility_tools::value::reflection::{
 };
 use php2rs_compatibility_tools::value::stream::{Resource, stream_get_contents, temp_stream};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_var_dumper::caster::img_stub;
-use php2rs_symfony_var_dumper::dumper::html_dumper::Nonce;
-use php2rs_symfony_var_dumper::{DataDumperInterface, HtmlDumper, Output};
+use php2rs_rustfony_var_dumper::caster::img_stub;
+use php2rs_rustfony_var_dumper::dumper::html_dumper::Nonce;
+use php2rs_rustfony_var_dumper::{DataDumperInterface, HtmlDumper, Output};
 use rstest::rstest;
 
 use crate::common::{Fixture, assert_string_matches_format, clone_var};

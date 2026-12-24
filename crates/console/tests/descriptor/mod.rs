@@ -21,17 +21,17 @@ mod text_descriptor;
 mod xml_descriptor;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::application::{Application, SharedCommand};
-use php2rs_symfony_console::command::command::Command;
-use php2rs_symfony_console::descriptor::descriptor::{
+use php2rs_rustfony_console::application::{Application, SharedCommand};
+use php2rs_rustfony_console::command::command::Command;
+use php2rs_rustfony_console::descriptor::descriptor::{
     Describable, DescribeOptions, DescriptorInterface,
 };
-use php2rs_symfony_console::env::{server, set_server};
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input_argument::{self, InputArgument};
-use php2rs_symfony_console::input::input_definition::{InputDefinition, Item};
-use php2rs_symfony_console::input::input_option::{self, InputOption, Shortcut};
-use php2rs_symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::env::{server, set_server};
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input_argument::{self, InputArgument};
+use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
+use php2rs_rustfony_console::input::input_option::{self, InputOption, Shortcut};
+use php2rs_rustfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
 
 /// An object `ObjectsProvider` gives.
 #[expect(clippy::large_enum_variant, reason = "a few test objects")]

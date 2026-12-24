@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Descriptor/MarkdownDescriptorTest.php
 
-use php2rs_symfony_console::descriptor::markdown_descriptor::MarkdownDescriptor;
+use php2rs_rustfony_console::descriptor::markdown_descriptor::MarkdownDescriptor;
 
 use super::{
     application_objects, assert_application_descriptions, assert_descriptions, command_objects,

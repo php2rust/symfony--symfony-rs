@@ -16,8 +16,8 @@ php-date = { workspace = true }
 php-pcre = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
-symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 symfony-mime = { path = "../mime" }
 symfony-notifier = { path = "../notifier", features = ["http-client"] }

@@ -9,14 +9,14 @@
 )]
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::completion::output::completion_output_interface::CompletionOutputInterface;
-use php2rs_symfony_console::completion::suggestion::{CompletionSuggestions, Suggestion};
-use php2rs_symfony_console::input::SuggestedValues;
-use php2rs_symfony_console::input::input_option::{
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::completion::output::completion_output_interface::CompletionOutputInterface;
+use php2rs_rustfony_console::completion::suggestion::{CompletionSuggestions, Suggestion};
+use php2rs_rustfony_console::input::SuggestedValues;
+use php2rs_rustfony_console::input::input_option::{
     InputOption, Shortcut, VALUE_NEGATABLE, VALUE_NONE,
 };
-use php2rs_symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
 
 pub(crate) type R = Result<(), ConsoleError>;
 

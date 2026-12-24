@@ -8,7 +8,7 @@ documentation and PHP's recorded answers. Unofficial, not affiliated with
 or endorsed by Symfony or PHP.
 
 ```rust
-use php2rs_symfony_filesystem::{Filesystem, Path};
+use php2rs_rustfony_filesystem::{Filesystem, Path};
 
 assert_eq!(Path::canonicalize(b"/css/../style.css").unwrap(), b"/style.css");
 assert!(Path::is_absolute(b"vfs://root/file.txt"));

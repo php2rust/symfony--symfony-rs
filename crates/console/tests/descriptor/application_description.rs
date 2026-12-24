@@ -4,9 +4,9 @@
 
 #![allow(clippy::unwrap_used, reason = "a panic is a test failure")]
 
-use php2rs_symfony_console::application::{Application, SharedCommand};
-use php2rs_symfony_console::command::command::Command;
-use php2rs_symfony_console::descriptor::application_description::ApplicationDescription;
+use php2rs_rustfony_console::application::{Application, SharedCommand};
+use php2rs_rustfony_console::command::command::Command;
+use php2rs_rustfony_console::descriptor::application_description::ApplicationDescription;
 
 /// `getNamespacesProvider()`: the expected keys (PHP's int keys as their
 /// decimal text) and the command names.

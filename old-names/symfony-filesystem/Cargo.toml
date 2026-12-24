@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The old name of php2rs-symfony-filesystem; use that crate instead"
+description = "The old name of php2rs-rustfony-filesystem; use that crate instead"
 
 [dependencies]
-php2rs-symfony-filesystem = { path = "../../crates/filesystem" }
+php2rs-rustfony-filesystem = { path = "../../crates/filesystem" }
 
 [lints]
 workspace = true

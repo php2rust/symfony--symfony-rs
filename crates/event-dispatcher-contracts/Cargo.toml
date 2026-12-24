@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-event-dispatcher-contracts"
+name = "php2rs-rustfony-event-dispatcher-contracts"
 # This crate's own version, then the version of symfony/event-dispatcher-contracts it ports.
 version = "0.1.0+3.7.1"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of symfony/event-dispatcher-contracts: the base Event and the dispatch interface"
+description = "Unofficial Rust port of symfony/event-dispatcher-contracts: the base Event and the dispatch interface. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"

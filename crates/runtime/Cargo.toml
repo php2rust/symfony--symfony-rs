@@ -14,7 +14,7 @@ http-body = "1.1.0"
 php-value = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }
 # `ArgvInput` (`--env`, `--no-debug`, `InputInterface` arguments).
-symfony-console = { package = "php2rs-symfony-console", path = "../console" }
+symfony-console = { package = "php2rs-rustfony-console", path = "../console" }
 # `.env` files, and `$_SERVER` / `$_ENV` (`Globals`).
 symfony-dotenv = { path = "../dotenv" }
 # The error handlers the runtimes register.

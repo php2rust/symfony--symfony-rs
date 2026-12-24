@@ -21,7 +21,7 @@ php-value = { workspace = true }
 # TransportTestCase's assertMatchesRegularExpression().
 php-pcre = { workspace = true }
 # MessageEvent, SentMessageEvent and FailedMessageEvent.
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 # The listeners are event subscribers.
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 # random_int() of RoundRobinTransport.

@@ -17,7 +17,7 @@ hmac = "0.13.0"
 php-date = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
-symfony-event-dispatcher-contracts = { package = "php2rs-symfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-http-client = { path = "../http-client" }
 symfony-mailer = { path = "../mailer", features = ["http-client"] }
 symfony-mime = { path = "../mime" }

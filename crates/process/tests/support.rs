@@ -7,8 +7,8 @@ use std::fmt::Debug;
 use std::path::PathBuf;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
-use php2rs_symfony_process::exception::Class;
-use php2rs_symfony_process::{Callback, Error};
+use php2rs_rustfony_process::exception::Class;
+use php2rs_rustfony_process::{Callback, Error};
 
 /// `self::$phpBin`: the stand-in for PHP that this crate builds
 /// (`src/bin/php.rs`).
@@ -49,13 +49,13 @@ pub fn basename(path: &str) -> &str {
 /// test run has `php` in `PATH`.
 pub fn put_php_in_path() {
     let dir = dirname(php_bin());
-    let path = php2rs_symfony_process::env::getenv("PATH")
+    let path = php2rs_rustfony_process::env::getenv("PATH")
         .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
     let separator = if cfg!(windows) { ';' } else { ':' };
     let path = format!("{dir}{separator}{path}");
-    php2rs_symfony_process::env::putenv("PATH", Some(&path));
+    php2rs_rustfony_process::env::putenv("PATH", Some(&path));
     // PHP's CLI has the variable in $_ENV too, which Process prefers
-    php2rs_symfony_process::env::set_env("PATH", Some(Value::string(path)));
+    php2rs_rustfony_process::env::set_env("PATH", Some(Value::string(path)));
 }
 
 /// `__DIR__` of the ported tests (this directory).
@@ -82,7 +82,7 @@ pub fn upstream_tests_dir() -> Option<PathBuf> {
     reason = "the callback argument is an Option"
 )]
 pub fn callback(
-    f: impl FnMut(&str, &[u8]) -> php2rs_symfony_process::Result<bool> + Send + 'static,
+    f: impl FnMut(&str, &[u8]) -> php2rs_rustfony_process::Result<bool> + Send + 'static,
 ) -> Option<Callback> {
     Some(Box::new(f))
 }
@@ -109,7 +109,7 @@ pub fn env_values<const N: usize>(pairs: [(&str, Value); N]) -> PhpArray {
 )]
 #[track_caller]
 pub fn assert_error<T: Debug>(
-    result: php2rs_symfony_process::Result<T>,
+    result: php2rs_rustfony_process::Result<T>,
     class: Class,
     message: &str,
 ) -> Error {

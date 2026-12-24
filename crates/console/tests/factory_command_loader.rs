@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php2rs_symfony_console::ConsoleError;
-use php2rs_symfony_console::application::SharedCommand;
-use php2rs_symfony_console::command::command::Command;
-use php2rs_symfony_console::command_loader::command_loader_interface::CommandLoaderInterface;
-use php2rs_symfony_console::command_loader::factory_command_loader::{
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::application::SharedCommand;
+use php2rs_rustfony_console::command::command::Command;
+use php2rs_rustfony_console::command_loader::command_loader_interface::CommandLoaderInterface;
+use php2rs_rustfony_console::command_loader::factory_command_loader::{
     CommandFactory, FactoryCommandLoader,
 };
 

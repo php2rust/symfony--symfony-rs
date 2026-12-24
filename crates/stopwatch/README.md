@@ -7,7 +7,7 @@ Fabien Potencier. No PHP source code is used: the PHP built-ins in
 affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use php2rs_symfony_stopwatch::Stopwatch;
+use php2rs_rustfony_stopwatch::Stopwatch;
 
 let stopwatch = Stopwatch::new(false);
 stopwatch.open_section(None).unwrap();

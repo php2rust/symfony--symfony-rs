@@ -6,8 +6,8 @@
 
 use common::{TestResult, bytes, provider};
 use php2rs_compatibility_tools::value::Value;
-use php2rs_symfony_finder::NumberComparator;
-use php2rs_symfony_finder::php::Scalar;
+use php2rs_rustfony_finder::NumberComparator;
+use php2rs_rustfony_finder::php::Scalar;
 
 use crate::common;
 

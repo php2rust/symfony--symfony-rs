@@ -47,7 +47,7 @@ sha2 = { version = "0.11.2", default-features = false }
 # Property paths in the choice options (PropertyAccessDecorator).
 symfony-property-access = { path = "../property-access" }
 # The translator of the transformation failure messages.
-symfony-translation-contracts = { package = "php2rs-symfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 # The countries, currencies, languages, locales and time zones of the
 # intl choice types.
 symfony-intl = { path = "../intl" }
@@ -72,13 +72,13 @@ symfony-password-hasher = { path = "../password-hasher" }
 # The Uuid and Ulid objects of UuidType and UlidType.
 symfony-uid = { path = "../uid" }
 # DatePoint for DateType/DateTimeType/TimeType input "date_point".
-symfony-clock = { package = "php2rs-symfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 # The container FormPass changes.
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 # The data collector extension: DataCollector and the profiler.
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 # The data collector extension: cloneVar() and its casters.
-symfony-var-dumper = { package = "php2rs-symfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
 # debug:form: the command, SymfonyStyle and the Dumper.
 symfony-console = { workspace = true, optional = true }
 

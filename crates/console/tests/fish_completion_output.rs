@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/console Tests/Completion/Output/FishCompletionOutputTest.php
 
-use php2rs_symfony_console::completion::output::fish_completion_output::FishCompletionOutput;
+use php2rs_rustfony_console::completion::output::fish_completion_output::FishCompletionOutput;
 
 use crate::completion_output::{R, options_output, values_output};
 

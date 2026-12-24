@@ -1,12 +1,12 @@
 [package]
-name = "php2rs-symfony-translation-contracts"
+name = "php2rs-rustfony-translation-contracts"
 # This crate's own version, then the version of symfony/translation-contracts it ports.
 version = "0.1.0+3.7.1"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of symfony/translation-contracts: the translator interfaces and TranslatorTrait"
+description = "Unofficial Rust port of symfony/translation-contracts: the translator interfaces and TranslatorTrait. Not affiliated with or endorsed by Symfony SAS"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"

@@ -9,9 +9,9 @@
 
 use std::sync::Arc;
 
-use php2rs_symfony_clock::php::{DateError, DateTimeImmutable, DateTimeZone, Timestamp};
-use php2rs_symfony_clock::test::ClockSensitiveTrait;
-use php2rs_symfony_clock::{Clock, DatePoint, NativeClock};
+use php2rs_rustfony_clock::php::{DateError, DateTimeImmutable, DateTimeZone, Timestamp};
+use php2rs_rustfony_clock::test::ClockSensitiveTrait;
+use php2rs_rustfony_clock::{Clock, DatePoint, NativeClock};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

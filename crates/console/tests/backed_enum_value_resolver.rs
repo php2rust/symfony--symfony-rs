@@ -12,19 +12,19 @@
 )]
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
-use php2rs_symfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
-use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use php2rs_symfony_console::attribute::argument::Argument;
-use php2rs_symfony_console::attribute::option::Option as OptionAttribute;
-use php2rs_symfony_console::attribute::reflection::reflection_member::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
+use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_rustfony_console::attribute::argument::Argument;
+use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use php2rs_symfony_console::exception::{ConsoleError, Result};
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_argument::{IS_ARRAY, InputArgument};
-use php2rs_symfony_console::input::input_definition::{InputDefinition, Item};
-use php2rs_symfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
-use php2rs_symfony_console::php::register_enum;
+use php2rs_rustfony_console::exception::{ConsoleError, Result};
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument};
+use php2rs_rustfony_console::input::input_definition::{InputDefinition, Item};
+use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
+use php2rs_rustfony_console::php::register_enum;
 
 /// `BackedEnumTestStatus::class`.
 const STATUS: &str =
@@ -157,7 +157,7 @@ fn testResolveBackedEnumOption() {
 /// `BackedEnumTestStatus::Pending`.
 fn pending() -> Value {
     declare_enums();
-    php2rs_symfony_console::php::enum_cases(STATUS)
+    php2rs_rustfony_console::php::enum_cases(STATUS)
         .and_then(|cases| cases.into_iter().next())
         .map(|case| Value::Object(case.object()))
         .expect("Pending")

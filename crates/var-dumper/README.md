@@ -11,7 +11,7 @@ affiliated with or endorsed by Symfony or PHP.
 
 ```rust
 use php_value::{Key, PhpArray, Value};
-use php2rs_symfony_var_dumper::VarCloner;
+use php2rs_rustfony_var_dumper::VarCloner;
 
 let mut value = PhpArray::new();
 value.insert("count", Value::Int(1));

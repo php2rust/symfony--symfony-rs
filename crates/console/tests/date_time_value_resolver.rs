@@ -19,19 +19,19 @@ use php2rs_compatibility_tools::date::{
     DateTimeImmutable, date_default_timezone_get, date_default_timezone_set,
 };
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, php_array};
-use php2rs_symfony_console::argument_resolver::value_resolver::date_time_value_resolver::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::date_time_value_resolver::{
     DateTimeValueResolver, ResolverClock,
 };
-use php2rs_symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
-use php2rs_symfony_console::attribute::map_date_time::MapDateTime;
-use php2rs_symfony_console::attribute::reflection::reflection_member::{
+use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_rustfony_console::attribute::map_date_time::MapDateTime;
+use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use php2rs_symfony_console::exception::Result;
-use php2rs_symfony_console::input::input::Input;
-use php2rs_symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL};
-use php2rs_symfony_console::input::input_definition::Item;
-use php2rs_symfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
+use php2rs_rustfony_console::exception::Result;
+use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL};
+use php2rs_rustfony_console::input::input_definition::Item;
+use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
 use rstest::{fixture, rstest};
 use symfony_clock::{MockClock, TimeZoneInput};
 

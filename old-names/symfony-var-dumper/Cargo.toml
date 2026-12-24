@@ -4,15 +4,15 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The old name of php2rs-symfony-var-dumper; use that crate instead"
+description = "The old name of php2rs-rustfony-var-dumper; use that crate instead"
 
 [features]
-intl = ["php2rs-symfony-var-dumper/intl"]
-sqlite = ["php2rs-symfony-var-dumper/sqlite"]
-openssl = ["php2rs-symfony-var-dumper/openssl"]
+intl = ["php2rs-rustfony-var-dumper/intl"]
+sqlite = ["php2rs-rustfony-var-dumper/sqlite"]
+openssl = ["php2rs-rustfony-var-dumper/openssl"]
 
 [dependencies]
-php2rs-symfony-var-dumper = { path = "../../crates/var-dumper" }
+php2rs-rustfony-var-dumper = { path = "../../crates/var-dumper" }
 
 [lints]
 workspace = true

@@ -5,12 +5,12 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_symfony_console::helper::formatter_helper::FormatterHelper;
-use php2rs_symfony_console::helper::helper_set::{HelperInterface, HelperSet};
-use php2rs_symfony_console::helper::question_helper::QuestionHelper;
-use php2rs_symfony_console::helper::symfony_question_helper::SymfonyQuestionHelper;
-use php2rs_symfony_console::output::output::OutputInterface;
-use php2rs_symfony_console::question::question::Question;
+use php2rs_rustfony_console::helper::formatter_helper::FormatterHelper;
+use php2rs_rustfony_console::helper::helper_set::{HelperInterface, HelperSet};
+use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
+use php2rs_rustfony_console::helper::symfony_question_helper::SymfonyQuestionHelper;
+use php2rs_rustfony_console::output::output::OutputInterface;
+use php2rs_rustfony_console::question::question::Question;
 
 use crate::question_helper::{
     Output, assert_equals, assert_same, choice, contents, create_output_interface,

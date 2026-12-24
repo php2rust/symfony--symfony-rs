@@ -3,10 +3,10 @@
 //! Upstream: symfony/console Tests/Terminal/Image/ITerm2ProtocolTest.php
 
 use php2rs_compatibility_tools::value::base64::encode as base64_encode;
-use php2rs_symfony_console::terminal::image::image_protocol_interface::{
+use php2rs_rustfony_console::terminal::image::image_protocol_interface::{
     Decoded, ImageProtocolInterface as _,
 };
-use php2rs_symfony_console::terminal::image::iterm2_protocol::ITerm2Protocol;
+use php2rs_rustfony_console::terminal::image::iterm2_protocol::ITerm2Protocol;
 
 fn bytes(parts: &[&[u8]]) -> Vec<u8> {
     parts.concat()

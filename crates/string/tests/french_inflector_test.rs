@@ -5,7 +5,7 @@
 //! Upstream: symfony/string Tests/Inflector/FrenchInflectorTest.php
 
 use common::provider;
-use php2rs_symfony_string::{FrenchInflector, Inflector};
+use php2rs_rustfony_string::{FrenchInflector, Inflector};
 
 use crate::common;
 

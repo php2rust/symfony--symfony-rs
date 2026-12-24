@@ -14,8 +14,8 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
-use php2rs_symfony_string::LazyString;
-use php2rs_symfony_string::lazy_string::{Callable, Invokable, Returned, Stringable, Thrown};
+use php2rs_rustfony_string::LazyString;
+use php2rs_rustfony_string::lazy_string::{Callable, Invokable, Returned, Stringable, Thrown};
 
 /// `new \Exception($message)` as a Stringable: `(string) $e` is
 /// "Exception: message in <file:line>" and the trace.
