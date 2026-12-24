@@ -47,7 +47,10 @@ fn controller(class: &str, method: &str, arguments: &PhpArray) -> (Controller, R
     request.with_mut(|request| {
         let attributes = request.attributes_mut();
         attributes.set("_controller", Value::from(callable));
-        attributes.set("_route_params", Value::from(php_array!["path" => "/invoked"]));
+        attributes.set(
+            "_route_params",
+            Value::from(php_array!["path" => "/invoked"]),
+        );
     });
     (resolver.get_controller(&request).unwrap().unwrap(), request)
 }
