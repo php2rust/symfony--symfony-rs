@@ -14,8 +14,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "86973d406b42dd863ff125fe0780f18145f2ec45" }
-async-aws-dynamo-db = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "86973d406b42dd863ff125fe0780f18145f2ec45" }
+async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
+async-aws-dynamo-db = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
 php-value = { workspace = true }
 symfony-lock = { path = "../lock" }
 

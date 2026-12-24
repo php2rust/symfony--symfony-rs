@@ -20,7 +20,7 @@ monolog = ["dep:monolog"]
 [dependencies]
 # DebugLoggerConfigurator (feature "monolog"): Monolog loggers and
 # processors.
-monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", rev = "2becb3b", optional = true }
+monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", branch = "main", optional = true }
 axum = "0.8.9"
 php-value = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
