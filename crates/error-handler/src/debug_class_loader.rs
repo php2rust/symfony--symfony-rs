@@ -354,7 +354,7 @@ impl DebugClassLoader {
     pub fn load_class(&self, class: &str) -> Result<(), Thrown> {
         let level = engine::error_reporting();
         engine::set_error_reporting(level | E_PARSE | E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR);
-        let loaded = (|| {
+        let loaded: Result<Option<String>, Thrown> = (|| {
             if self.is_finder && !self.loaded().contains(class) {
                 self.loaded().insert(class.to_owned());
                 let file = self.find_file(class)?.unwrap_or_default();
