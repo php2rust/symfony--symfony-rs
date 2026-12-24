@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 
 use php_value::constants::Registry;
-use php_value::datetime::DateTimeImmutable;
+use php_value::datetime::{DateTime, DateTimeImmutable};
 use php_value::numeric::{
     Number, float_to_string, hexdec, is_numeric, octdec, string_to_float, string_to_int,
 };
@@ -1427,15 +1427,16 @@ impl Inline {
         object: &php_value::Object,
         flags: Flags,
     ) -> Result<PhpString, DumpException> {
-        if let Some(time) = object.downcast_ref::<DateTimeImmutable>() {
-            let fraction = time.format("u");
+        // `$value instanceof \DateTimeInterface`
+        if let Some(fraction) = format_date(object, "u") {
             let length = fraction.trim_end_matches('0').len();
             let format = match length {
                 0 => "c",
                 1..=3 => "Y-m-d\\TH:i:s.vP",
                 _ => "Y-m-d\\TH:i:s.uP",
             };
-            return Ok(PhpString::from(time.format(format)));
+            let date = format_date(object, format).unwrap_or_default();
+            return Ok(PhpString::from(date));
         }
         if let Some(case) = object.downcast_ref::<EnumCase>() {
             return Ok(PhpString::from(format!(
@@ -1614,6 +1615,18 @@ fn find_delimiter(s: &[u8], delimiters: &[Delimiter]) -> Option<usize> {
         }
     }
     None
+}
+
+/// `$object->format($format)` for a `\DateTimeInterface`.
+fn format_date(object: &php_value::Object, format: &str) -> Option<String> {
+    if let Some(date) = object.downcast_ref::<DateTimeImmutable>() {
+        return Some(date.format(format));
+    }
+    if let Some(date) = object.downcast_ref::<DateTime>() {
+        return Some(date.format(format));
+    }
+    let date = php_date::object::date_of(&Value::Object(object.clone()))?;
+    Some(date.format(format))
 }
 
 fn dump_null(flags: Flags, root_level: bool) -> PhpString {
