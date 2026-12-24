@@ -276,7 +276,7 @@ dependencies = [
 [[package]]
 name = "async-aws-core"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#334118bd6fa143d0c2f9aa7eba5ba9308ee40b45"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#ca67f37961361edcda3968bb746b9399f41cdf10"
 dependencies = [
  "hmac 0.13.0",
  "php2rust-date",
@@ -290,7 +290,7 @@ dependencies = [
 [[package]]
 name = "async-aws-dynamo-db"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#334118bd6fa143d0c2f9aa7eba5ba9308ee40b45"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#ca67f37961361edcda3968bb746b9399f41cdf10"
 dependencies = [
  "async-aws-core",
  "php2rust-date",
@@ -300,7 +300,7 @@ dependencies = [
 [[package]]
 name = "async-aws-ses"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#334118bd6fa143d0c2f9aa7eba5ba9308ee40b45"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#ca67f37961361edcda3968bb746b9399f41cdf10"
 dependencies = [
  "async-aws-core",
  "php2rust-value",
@@ -309,7 +309,7 @@ dependencies = [
 [[package]]
 name = "async-aws-sns"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#334118bd6fa143d0c2f9aa7eba5ba9308ee40b45"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#ca67f37961361edcda3968bb746b9399f41cdf10"
 dependencies = [
  "async-aws-core",
  "php2rust-value",
@@ -318,7 +318,7 @@ dependencies = [
 [[package]]
 name = "async-aws-sqs"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#334118bd6fa143d0c2f9aa7eba5ba9308ee40b45"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?branch=main#ca67f37961361edcda3968bb746b9399f41cdf10"
 dependencies = [
  "async-aws-core",
  "php2rust-value",
@@ -969,7 +969,7 @@ dependencies = [
 [[package]]
 name = "composer-semver"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/composer--semver-rs?branch=main#f46c81ecf908edfb07978dfc84dfeb8d035ffe97"
+source = "git+https://github.com/php2rust/composer--semver-rs?branch=main#7d730045cc84b4a39b18d9945574e7938c1219b7"
 dependencies = [
  "php2rust-regex",
 ]
@@ -1556,7 +1556,7 @@ dependencies = [
 [[package]]
 name = "egulias-email-validator"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/egulias--email-validator-rs?branch=main#9ce054052564207f4be4023868cf9736f00fda5a"
+source = "git+https://github.com/php2rust/egulias--email-validator-rs?branch=main#5070f8583e563ad97e878d7ef93bdb4cf5694c96"
 dependencies = [
  "encoding_rs",
  "icu_properties",
@@ -1654,7 +1654,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2054,7 +2054,7 @@ dependencies = [
 [[package]]
 name = "graylog-gelf"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#1eed1bebb866563ad323d04c5c96dd894c5f293e"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#90086b6a10e9207802a370140d13bdca0ccbb048"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -2083,7 +2083,7 @@ dependencies = [
 [[package]]
 name = "guzzle"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/guzzle--guzzle-rs?branch=main#11dad029bf3320770c11dde588bf3687da4b40dd"
+source = "git+https://github.com/php2rust/guzzle--guzzle-rs?branch=main#36af03fa9b30df3998380fbc92ea852daebf7db1"
 dependencies = [
  "flate2",
  "gethostname",
@@ -2103,7 +2103,7 @@ dependencies = [
 [[package]]
 name = "guzzle-promises"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/guzzle--promises-rs?branch=main#7ca887b9b532fc4fae408aa67157356b7878974f"
+source = "git+https://github.com/php2rust/guzzle--promises-rs?branch=main#6cca6cfd20e1d33582bebf5cbbc7ca2a209b3e5e"
 dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
@@ -2112,7 +2112,7 @@ dependencies = [
 [[package]]
 name = "guzzle-psr7"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/guzzle--psr7-rs?branch=main#63b69931c7a54d08ad4be6e4ff2cc7f3bf0e739d"
+source = "git+https://github.com/php2rust/guzzle--psr7-rs?branch=main#f2bbce6b0afcdec02d8e8a8c6de5adc5db61c1f3"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -3439,7 +3439,7 @@ dependencies = [
 [[package]]
 name = "monolog"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#1eed1bebb866563ad323d04c5c96dd894c5f293e"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#90086b6a10e9207802a370140d13bdca0ccbb048"
 dependencies = [
  "backtrace",
  "base64 0.23.1",
@@ -3665,7 +3665,7 @@ dependencies = [
 [[package]]
 name = "nyholm-psr7"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/nyholm--psr7-rs?branch=main#313e2c5c14e3d3711b9ef01bf9dae29ee566a6de"
+source = "git+https://github.com/php2rust/nyholm--psr7-rs?branch=main#8245819ab6660afb20facf664b6870b20533b7e9"
 dependencies = [
  "php2rust-value",
  "psr-http-factory",
@@ -3771,7 +3771,7 @@ dependencies = [
 [[package]]
 name = "opis-json-schema"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#ea002d82dd1120e1cf09e5e37db19dfe713c85bc"
+source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#3fbe7fc3121b0fca2734bbee3834df0be950d283"
 dependencies = [
  "idna",
  "idna_adapter",
@@ -3786,7 +3786,7 @@ dependencies = [
 [[package]]
 name = "opis-string"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#ea002d82dd1120e1cf09e5e37db19dfe713c85bc"
+source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#3fbe7fc3121b0fca2734bbee3834df0be950d283"
 dependencies = [
  "encoding_rs",
 ]
@@ -3794,7 +3794,7 @@ dependencies = [
 [[package]]
 name = "opis-uri"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#ea002d82dd1120e1cf09e5e37db19dfe713c85bc"
+source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#3fbe7fc3121b0fca2734bbee3834df0be950d283"
 dependencies = [
  "opis-string",
  "php2rust-regex",
@@ -4087,7 +4087,7 @@ dependencies = [
 [[package]]
 name = "php-console"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#1eed1bebb866563ad323d04c5c96dd894c5f293e"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#90086b6a10e9207802a370140d13bdca0ccbb048"
 dependencies = [
  "base64 0.23.1",
  "encoding_rs",
@@ -4124,7 +4124,7 @@ dependencies = [
 [[package]]
 name = "php-http-httplug"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-http--httplug-rs?branch=main#dcad2f4c1c6dc93c6bf2ff87be76663dd3e7eef8"
+source = "git+https://github.com/php2rust/php-http--httplug-rs?branch=main#56253750aa697ecbbdaca9ff916c5d4cf30c2487"
 dependencies = [
  "php-http-promise",
  "php2rust-value",
@@ -4135,7 +4135,7 @@ dependencies = [
 [[package]]
 name = "php-http-promise"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-http--promise-rs?branch=main#51e7ec308d026cff9ea67737dce65a6f3651b579"
+source = "git+https://github.com/php2rust/php-http--promise-rs?branch=main#1bef71dd18c94854109d43634fe6d8b67616bebe"
 dependencies = [
  "php2rust-value",
 ]
@@ -4143,7 +4143,7 @@ dependencies = [
 [[package]]
 name = "php2rust-curl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
 dependencies = [
  "curl",
  "curl-sys",
@@ -4155,7 +4155,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
 dependencies = [
  "jiff 1.0.3",
  "php2rust-value",
@@ -4260,12 +4260,12 @@ source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
 
 [[package]]
 name = "php2rust-hash"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
 dependencies = [
  "crc32fast",
  "hmac 0.13.0",
@@ -4280,7 +4280,7 @@ dependencies = [
 [[package]]
 name = "php2rust-html-to-markdown"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/thephpleague--html-to-markdown-rs?branch=main#321ca65a32901e46b8fbf0409913ff16e00bb750"
+source = "git+https://github.com/php2rust/thephpleague--html-to-markdown-rs?branch=main#9e3d3a80c086736cff0ca70287246e97c90029f6"
 dependencies = [
  "php2rust-dom-html",
  "php2rust-regex",
@@ -4290,7 +4290,7 @@ dependencies = [
 [[package]]
 name = "php2rust-iconv"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#781d0b30adfa9bf284902428ddc3c2c8f1aaa894"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d479419b4074b7fa498bd060fbc3aeef42081cb3"
 dependencies = [
  "encoding_rs",
 ]
@@ -4298,7 +4298,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
 dependencies = [
  "icu_collator",
  "icu_locale_core",
@@ -4311,7 +4311,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl-format"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -4373,7 +4373,7 @@ version = "0.1.0"
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#3aebaafd6b981097909dd89b073db0b40e090801"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#4dcfa4a5dea6deb735edb331e3dd06ea6981c317"
 dependencies = [
  "serde_json",
 ]
@@ -4381,7 +4381,7 @@ dependencies = [
 [[package]]
 name = "php2rust-twig"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#781d0b30adfa9bf284902428ddc3c2c8f1aaa894"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d479419b4074b7fa498bd060fbc3aeef42081cb3"
 dependencies = [
  "dunce",
  "php2rust-date",
@@ -4406,7 +4406,7 @@ dependencies = [
 [[package]]
 name = "phpdocumentor-reflection-common"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#dd46c96c38c525ff22d28fe08774f2b2e61d04ac"
+source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#57f6172a354a1c531ce4cd14476bebe48941ce85"
 dependencies = [
  "php2rust-regex",
  "php2rust-value",
@@ -4415,7 +4415,7 @@ dependencies = [
 [[package]]
 name = "phpdocumentor-reflection-docblock"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#dd46c96c38c525ff22d28fe08774f2b2e61d04ac"
+source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#57f6172a354a1c531ce4cd14476bebe48941ce85"
 dependencies = [
  "php2rust-regex",
  "php2rust-value",
@@ -4427,7 +4427,7 @@ dependencies = [
 [[package]]
 name = "phpdocumentor-type-resolver"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#dd46c96c38c525ff22d28fe08774f2b2e61d04ac"
+source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#57f6172a354a1c531ce4cd14476bebe48941ce85"
 dependencies = [
  "mago-database",
  "mago-syntax",
@@ -4441,7 +4441,7 @@ dependencies = [
 [[package]]
 name = "phpstan-phpdoc-parser"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/phpstan--phpdoc-parser-rs?branch=main#a037fce8a7765b796a7c6a14a9fd35f6169401e9"
+source = "git+https://github.com/php2rust/phpstan--phpdoc-parser-rs?branch=main#2d59aba12f079cdae5f078c305551dc7c23573e1"
 dependencies = [
  "php2rust-regex",
  "php2rust-value",
@@ -4641,7 +4641,7 @@ checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 [[package]]
 name = "predis"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/predis--predis-rs?branch=main#985d6f4e695336c834f9f4f13fdbc1621fc3d1ff"
+source = "git+https://github.com/php2rust/predis--predis-rs?branch=main#2fa11018c7bc63ea54d604fda818ef6b8a990929"
 dependencies = [
  "crc32fast",
  "md-5 0.11.0",
@@ -4735,7 +4735,7 @@ dependencies = [
 [[package]]
 name = "psr-cache"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--cache-rs?branch=main#75cb6cbac188f3342f7022d72adc7c1b9467597f"
+source = "git+https://github.com/php2rust/php-fig--cache-rs?branch=main#de2a47e3ec844a506cf8b456bca36593b7cab0eb"
 dependencies = [
  "php2rust-date",
  "php2rust-value",
@@ -4752,7 +4752,7 @@ dependencies = [
 [[package]]
 name = "psr-http-client"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--http-client-rs?branch=main#2c9d72a37dc44aefa1a30de1d7b87ed61ddcead2"
+source = "git+https://github.com/php2rust/php-fig--http-client-rs?branch=main#b22f9ab1563cc90696623615895dc3957ad8206b"
 dependencies = [
  "psr-http-message",
 ]
@@ -4760,7 +4760,7 @@ dependencies = [
 [[package]]
 name = "psr-http-factory"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--http-factory-rs?branch=main#9e662a1fc8d0ff1e9c89b2ae2372d4d1aa6170bd"
+source = "git+https://github.com/php2rust/php-fig--http-factory-rs?branch=main#653b9bb05042ac26fecb9f8f5a72f8b71a9b698f"
 dependencies = [
  "php2rust-value",
  "psr-http-message",
@@ -4769,7 +4769,7 @@ dependencies = [
 [[package]]
 name = "psr-http-message"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--http-message-rs?branch=main#0b672e63dfb00ea48ae44a4d0bda418a49286055"
+source = "git+https://github.com/php2rust/php-fig--http-message-rs?branch=main#5997a24c59624120d9f21252654da7ca62ddbc7f"
 dependencies = [
  "php2rust-value",
 ]
@@ -4785,7 +4785,7 @@ dependencies = [
 [[package]]
 name = "psr-simple-cache"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/php-fig--simple-cache-rs?branch=main#33ee6b8377c83b1d77eda1d9c9a6793772d9d238"
+source = "git+https://github.com/php2rust/php-fig--simple-cache-rs?branch=main#abb655f53cd9be1e0f97823a07a868043992eadb"
 dependencies = [
  "php2rust-value",
 ]
@@ -5068,7 +5068,7 @@ checksum = "1e061d1b48cb8d38042de4ae0a7a6401009d6143dc80d2e2d6f31f0bdd6470c7"
 [[package]]
 name = "revolt-event-loop"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/revolt--event-loop-rs?branch=main#c1924aed0dd48f71a8b3c60a9cf0b498c7261896"
+source = "git+https://github.com/php2rust/revolt--event-loop-rs?branch=main#d04ca36091752791df92988cdb3ed913ac349d8f"
 dependencies = [
  "indexmap",
  "php2rust-value",
@@ -5204,7 +5204,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5276,7 +5276,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5443,7 +5443,7 @@ dependencies = [
 [[package]]
 name = "seld-jsonlint"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/seld--jsonlint-rs?branch=main#da1f05be831c8f425c14e21068147d7587cd4d5d"
+source = "git+https://github.com/php2rust/seld--jsonlint-rs?branch=main#a6cf30fd9ecd9d8602d4136a64a0959e66370266"
 dependencies = [
  "php2rust-value",
 ]
@@ -9529,7 +9529,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
