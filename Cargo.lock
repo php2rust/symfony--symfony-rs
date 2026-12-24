@@ -3472,7 +3472,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 [[package]]
 name = "mysql"
 version = "28.0.4"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#33ef8af2ab6acca187561d72352a025ab8703ab7"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#c428840b4bf0388b1fcc0dcd8e1442e75a9e3544"
 dependencies = [
  "arc-swap",
  "bufstream",
@@ -4173,7 +4173,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-dbal"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#33ef8af2ab6acca187561d72352a025ab8703ab7"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#c428840b4bf0388b1fcc0dcd8e1442e75a9e3544"
 dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
@@ -4226,7 +4226,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#9b219fc632435c2e8ff23292705912646d0ab72a"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#9ca99f498b9c0a1686442c87154ef3a468799aa1"
 dependencies = [
  "md-5 0.11.0",
  "php2rust-doctrine-collections",
