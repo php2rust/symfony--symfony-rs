@@ -19,6 +19,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use std::thread;
 
 use php_value::datetime::gmdate;
 use php_value::path::from_path;
@@ -458,6 +459,35 @@ fn native_factory() -> Arc<dyn SessionStorageFactoryInterface> {
         None,
         false,
     ))
+}
+
+/// With `cookie_secure: auto`, the storage factory reads the main request
+/// while the `getSession()` of that request runs.
+#[test]
+fn secure_cookie_of_a_secure_main_request() {
+    for (https, secure) in [("on", true), ("off", false)] {
+        thread::spawn(move || {
+            let request = request_with_server(php_array!["HTTPS" => https]);
+            let storage_factory =
+                NativeSessionStorageFactory::new(PhpArray::new(), None, None, true);
+            let factory = SessionFactory::new(
+                RequestStack::new([request.clone()]),
+                Arc::new(storage_factory),
+                None,
+            );
+            let container = container(vec![(
+                "session_factory",
+                session_factory(Arc::new(factory)),
+            )]);
+            listener(&container, false).on_kernel_request(&request_event(&request, MAIN_REQUEST));
+
+            get_session(&request);
+            let params = php_session::session_get_cookie_params();
+            assert_eq!(Some(&Value::from(secure)), params.get(&Key::from("secure")));
+        })
+        .join()
+        .unwrap();
+    }
 }
 
 /// `$_SESSION[$key] = $value`.

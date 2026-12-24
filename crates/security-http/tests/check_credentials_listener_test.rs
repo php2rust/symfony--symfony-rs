@@ -10,7 +10,9 @@ use rstest::{fixture, rstest};
 use symfony_password_hasher::hasher::password_hasher_factory_interface::{
     HasherSubject, PasswordHasherFactoryInterface,
 };
-use symfony_password_hasher::{HasherConfig, PasswordHasherFactory, PasswordHasherInterface};
+use symfony_password_hasher::{
+    HasherConfig, MessageDigestPasswordHasher, PasswordHasherFactory, PasswordHasherInterface,
+};
 use symfony_security_core::user::in_memory_user::IN_MEMORY_USER;
 use symfony_security_core::user::{InMemoryUser, UserRef};
 use symfony_security_http::authenticator::passport::Passport;
@@ -23,7 +25,7 @@ use symfony_security_http::authenticator::passport::credentials::{
 use symfony_security_http::event::CheckPassportEvent;
 use symfony_security_http::event_listener::CheckCredentialsListener;
 
-use crate::fixtures::DummyAuthenticator;
+use crate::fixtures::{DummyAuthenticator, SaltedUser};
 
 #[fixture]
 fn user() -> UserRef {
@@ -271,4 +273,23 @@ fn testAddsNoPasswordUpgradeBadgeIfPasswordIsInvalid() {
             .into_passport()
             .has_badge(password_upgrade_badge::CLASS)
     );
+}
+
+/// The salt of a `LegacyPasswordAuthenticatedUserInterface` goes to the
+/// hasher.
+#[rstest]
+#[case::salt_of_the_hash("salt", true)]
+#[case::other_salt("other", false)]
+fn password_of_a_user_with_a_salt(#[case] salt: &'static str, #[case] valid: bool) {
+    let hasher: Arc<dyn PasswordHasherInterface> =
+        Arc::new(MessageDigestPasswordHasher::new("sha512", true, 2));
+    let password = hasher.hash("ThePa$$word", Some("salt")).unwrap();
+    let user: UserRef = Arc::new(SaltedUser { password, salt });
+    let factory = PasswordHasherFactory::new([("SaltedUser", HasherConfig::Hasher(hasher))]);
+    let mut passport = Passport::self_validating(user_badge(&user), Vec::new());
+    passport.add_badge(Arc::new(PasswordCredentials::new("ThePa$$word")), None);
+
+    let outcome = CheckCredentialsListener::new(Arc::new(factory))
+        .check_passport(&mut create_event(passport));
+    assert_eq!(valid, outcome.is_ok());
 }

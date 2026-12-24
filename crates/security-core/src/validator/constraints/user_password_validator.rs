@@ -1,11 +1,6 @@
 //! Port of Symfony\Component\Security\Core\Validator\Constraints\UserPasswordValidator.php:
 //! a value is valid when it is the current user's password.
 //!
-//! The user's salt: PHP passes `getSalt()` for a
-//! `LegacyPasswordAuthenticatedUserInterface`. Security Core's users here
-//! have no such interface, so no salt is passed, as the
-//! `CheckCredentialsListener` port does.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/security-core Validator/Constraints/UserPasswordValidator.php
@@ -109,7 +104,11 @@ impl ConstraintValidatorInterface for UserPasswordValidator {
         let valid = match user.get_password_of_user() {
             None => false,
             Some(user_password) => hasher
-                .verify(&user_password, &password, None)
+                .verify(
+                    &user_password,
+                    &password,
+                    user.get_salt_of_user().as_deref(),
+                )
                 .map_err(|e| thrown("RuntimeException", e.to_string()))?,
         };
         if !valid {

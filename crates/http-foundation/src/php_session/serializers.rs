@@ -19,10 +19,11 @@
 //! Upstream: none
 
 use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::serialize::{serialize, unserialize};
 use php_value::{Key, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
+use crate::session::classes::classes;
 
 /// A `session.serialize_handler` PHP has.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,14 +50,6 @@ fn not_ported(what: &str) -> Error {
         Class::NotPorted,
         format!("session data {what} is not ported"),
     )
-}
-
-/// The classes `unserialize()` may create here: `stdClass`; any other
-/// object is a `__PHP_Incomplete_Class`.
-fn classes() -> Classes {
-    let mut classes = Classes::new();
-    classes.allow("stdClass");
-    classes
 }
 
 /// PHP's `unserialize()` nests at most this deep (`unserialize_max_depth`).
@@ -291,6 +284,7 @@ pub fn decode(serializer: Serializer, data: &[u8]) -> Result<Option<Decoded>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::session::classes::register_classes;
 
     fn decoded(data: &str) -> Option<Vec<(Key, Value)>> {
         match decode(Serializer::Php, data.as_bytes()).ok()? {
@@ -317,5 +311,22 @@ mod tests {
     #[test]
     fn back_references_are_refused() {
         assert!(decode(Serializer::Php, b"a|a:2:{i:0;i:1;i:1;R:2;}").is_err());
+    }
+
+    #[test]
+    fn a_registered_class_comes_back_as_its_object() {
+        let data = "a|O:17:\"RegisteredInTests\":0:{}b|O:7:\"Unknown\":0:{}";
+        register_classes(|classes| {
+            classes.allow("RegisteredInTests");
+        });
+        let classes: Vec<_> = decoded(data)
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|(_, value)| match value {
+                Value::Object(object) => Some(object.class().to_owned()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(["RegisteredInTests", "__PHP_Incomplete_Class"], classes[..]);
     }
 }

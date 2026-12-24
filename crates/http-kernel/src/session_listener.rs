@@ -39,6 +39,7 @@ use symfony_http_foundation::php_session::{self, Status};
 use symfony_http_foundation::request::{Request, SessionFactory};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_http_foundation::session::session_factory::for_main_request;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::session::session_utils;
 use symfony_http_foundation::session_object::{SessionFactoryObject, SessionObject};
@@ -193,13 +194,18 @@ impl<S: SessionSource> AbstractSessionListener<S> {
             if made.is_none() {
                 // PHP keeps the id of the previous request when it cannot be reset, e.g. once some output has been sent
                 let previous_session_id = php_session::session_id();
-                let session = listener
-                    .get_session()
-                    .map_err(symfony_http_foundation::exception::Error::from_throwable)?;
+                let is_captured = std::ptr::from_ref(request) as usize == captured_at;
+                let session = if is_captured {
+                    for_main_request(request, || listener.get_session())
+                } else {
+                    listener.get_session()
+                };
+                let session =
+                    session.map_err(symfony_http_foundation::exception::Error::from_throwable)?;
                 // `$request->setSession($sess)`: the request that asks
                 // gets it from `getSession()`.
                 if let Some(session) = &session
-                    && std::ptr::from_ref(request) as usize != captured_at
+                    && !is_captured
                 {
                     captured.with_mut(|r| r.set_session(Arc::clone(session)));
                 }

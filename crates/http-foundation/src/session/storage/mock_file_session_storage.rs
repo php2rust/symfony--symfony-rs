@@ -18,10 +18,10 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/MockFileSessionStorage.php
 
-use std::sync::{Arc, LazyLock, PoisonError, RwLock};
+use std::sync::Arc;
 
 use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::serialize::{serialize, unserialize};
 use php_value::{Key, Value};
 use symfony_filesystem::php as fs_php;
 use symfony_finder::fs;
@@ -31,23 +31,9 @@ use super::mock_array_session_storage::{MockArraySessionStorage, random_hex};
 use super::session_storage_interface::SessionStorageInterface;
 use crate::exception::{Class, Error, Result};
 use crate::session::Data;
+use crate::session::classes::classes;
+pub use crate::session::classes::{AddClasses, register_classes};
 use crate::session::session_bag_interface::SessionBagInterface;
-
-/// What adds classes to the table a session file is unserialized with.
-pub type AddClasses = fn(&mut Classes);
-
-/// The classes of other crates that `read()` can create.
-static MORE_CLASSES: LazyLock<RwLock<Vec<AddClasses>>> = LazyLock::new(|| RwLock::new(Vec::new()));
-
-/// Lets a session file hold objects of the classes `add` adds (a
-/// security exception that a login failure stores, as PHP's autoloader
-/// finds every class).
-pub fn register_classes(add: AddClasses) {
-    let mut more = MORE_CLASSES.write().unwrap_or_else(PoisonError::into_inner);
-    if !more.iter().any(|a| std::ptr::fn_addr_eq(*a, add)) {
-        more.push(add);
-    }
-}
 
 /// `new MockFileSessionStorage($savePath, $name, $metaBag)`.
 #[derive(Debug)]
@@ -117,16 +103,7 @@ impl MockFileSessionStorage {
     fn read(&self) -> Result<()> {
         let contents = fs_php::file_get_contents(&self.get_file_path()).unwrap_or_default();
         let data = if Value::String(contents.clone().into()).is_truthy() {
-            let mut classes = Classes::new();
-            classes.allow("stdClass");
-            for add in MORE_CLASSES
-                .read()
-                .unwrap_or_else(PoisonError::into_inner)
-                .iter()
-            {
-                add(&mut classes);
-            }
-            match unserialize(&contents, &classes, &Registry::default()) {
+            match unserialize(&contents, &classes(), &Registry::default()) {
                 Some(Value::Array(array)) => Data::from_array(&array),
                 other => {
                     let given = other.map_or_else(|| "bool".to_owned(), |v| v.debug_type());
