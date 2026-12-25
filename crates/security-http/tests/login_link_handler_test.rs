@@ -605,3 +605,43 @@ fn testConsumeLoginLinkWithArrayExpiration(case: Case) {
         Some("Invalid \"expires\" parameter."),
     );
 }
+
+#[rstest]
+fn testConsumeLoginLinkWithOverflowingExpiration(case: Case) {
+    assert_invalid_expiration(&case, "99999999999999999999");
+}
+
+#[rstest]
+fn testConsumeLoginLinkWithExpirationAboveIntegerRange(case: Case) {
+    assert_invalid_expiration(&case, "9223372036854775808");
+}
+
+fn assert_invalid_expiration(case: &Case, expires: &str) {
+    let request = create(&format!(
+        "/login/verify?user=weaverryan&hash=thehash&expires={expires}"
+    ));
+
+    let linker = case.create_linker(None, None, None, &PROPERTIES);
+    assert_error(
+        linker.consume_login_link(&request),
+        INVALID_LOGIN_LINK_EXCEPTION,
+        Some("Invalid \"expires\" parameter."),
+    );
+}
+
+#[rstest]
+fn testConsumeLoginLinkWithTrailingNewlineInExpiration(case: Case) {
+    let expires = time() + 500;
+    let signature = create_signature_hash("weaverryan", expires, &EXTRA_FIELDS);
+    let request = create(&format!(
+        "/login/verify?user=weaverryan&hash={signature}&expires={expires}%0A"
+    ));
+    case.user_provider.create_user(&weaverryan());
+
+    let linker = case.create_linker(None, None, None, &PROPERTIES);
+    assert_error(
+        linker.consume_login_link(&request),
+        INVALID_LOGIN_LINK_EXCEPTION,
+        Some("Invalid \"expires\" parameter."),
+    );
+}

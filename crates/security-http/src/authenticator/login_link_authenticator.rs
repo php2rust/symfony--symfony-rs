@@ -107,15 +107,19 @@ impl AuthenticatorInterface for LoginLinkAuthenticator {
             }
             r.request().get("user", Value::Null).map_err(boxed)
         })?;
-        if !username.is_truthy() {
+        if username.is_null() || username.identical(&Value::from("")) {
             return Err(security(invalid_login_link_authentication(
                 "Missing user from link.",
                 None,
             )));
         }
-        let username = username
-            .to_php_string()
-            .map_or_default(|username| username.to_string_lossy().into_owned());
+        let Value::String(username) = username else {
+            return Err(security(invalid_login_link_authentication(
+                "Invalid user from link.",
+                None,
+            )));
+        };
+        let username = username.to_string_lossy().into_owned();
 
         let handler = Arc::clone(&self.login_link_handler);
         let request = request.clone();

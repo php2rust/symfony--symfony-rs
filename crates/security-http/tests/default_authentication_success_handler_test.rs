@@ -45,6 +45,19 @@ fn create(uri: &str, server: PhpArray) -> Request {
     .unwrap()
 }
 
+/// `Request::create($uri, 'POST', [], [], [], $server)`.
+fn post(uri: &str, server: PhpArray) -> Request {
+    Request::create_with(
+        uri,
+        Create {
+            method: Some("POST".into()),
+            server,
+            ..Create::default()
+        },
+    )
+    .unwrap()
+}
+
 fn referer(referer: &str) -> PhpArray {
     php_array!["HTTP_REFERER" => referer]
 }
@@ -115,6 +128,28 @@ fn target_url(handler: &DefaultAuthenticationSuccessHandler, request: &RequestHa
     create("/", referer("http://localhost/login?t=1&p=2")),
     php_array!["use_referer" => true, "login_path" => "login_route"],
     "/"
+)]
+#[case::target_path_should_be_different_than_the_current_url(
+    post("/login_check", referer("http://localhost/login_check")),
+    php_array!["use_referer" => true],
+    "/"
+)]
+#[case::target_path_should_be_different_than_the_current_url_query_string_does_not_matter(
+    post("/login_check?a=1", referer("http://localhost/login_check?t=1&p=2")),
+    php_array!["use_referer" => true],
+    "/"
+)]
+#[case::target_path_should_be_different_than_the_current_url_base_url_is_taken_into_account(
+    post(
+        "/app/login_check",
+        php_array![
+            "SCRIPT_FILENAME" => "/var/www/app/index.php",
+            "SCRIPT_NAME" => "/app/index.php",
+            "HTTP_REFERER" => "http://localhost/app/login_check",
+        ],
+    ),
+    php_array!["use_referer" => true],
+    "/app/"
 )]
 fn testRequestRedirections(
     #[case] request: Request,
@@ -238,4 +273,60 @@ fn testTargetPathWithAbsoluteUrlFromRequest() {
         "https://localhost/some-path",
         target_url(&handler, &Handle::new(request))
     );
+}
+
+#[test]
+fn testTargetPathFromRequestWithoutHostIsIgnored() {
+    for target_path in [
+        "http",
+        "httpx",
+        "https:",
+        "http:///some-path",
+        "http:80",
+        "httpx:8080",
+    ] {
+        let mut request = create("/", PhpArray::new());
+        request
+            .attributes_mut()
+            .set("_target_path", Value::from(target_path));
+
+        // a request to the generator would give this URL
+        let handler = DefaultAuthenticationSuccessHandler::new(
+            Arc::new(HttpUtils::new(
+                get_url_generator("/generated"),
+                None,
+                None,
+                None,
+            )),
+            &PhpArray::new(),
+            None,
+        );
+
+        assert_eq!(
+            "http://localhost/",
+            target_url(&handler, &Handle::new(request))
+        );
+    }
+}
+
+#[test]
+fn testTargetPathWithCustomHttpSchemeFromRequest() {
+    for target_path in [
+        "http+app://client/return",
+        "httpx://localhost/some-path",
+        "https+app://client/return",
+    ] {
+        let mut request = create("/", PhpArray::new());
+        request
+            .attributes_mut()
+            .set("_target_path", Value::from(target_path));
+
+        let handler = DefaultAuthenticationSuccessHandler::new(
+            Arc::new(HttpUtils::default()),
+            &PhpArray::new(),
+            None,
+        );
+
+        assert_eq!(target_path, target_url(&handler, &Handle::new(request)));
+    }
 }

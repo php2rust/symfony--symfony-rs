@@ -404,3 +404,46 @@ fn testConfiguredFailurePathIsHonoredOnForward(set_up: SetUp) {
 
     assert_eq!("/auth/login", path_of(&kernel.sub_request()));
 }
+
+#[rstest]
+fn testFailurePathFromRequestWithoutHostIsIgnored(set_up: SetUp) {
+    for failure_path in [
+        "http",
+        "httpx",
+        "https:",
+        "http:///some-path",
+        "http:80",
+        "httpx:8080",
+    ] {
+        set_up.request.with_mut(|r| {
+            r.attributes_mut()
+                .set("_failure_path", Value::from(failure_path));
+        });
+
+        let result = handler(kernel(), &PhpArray::new(), None)
+            .on_authentication_failure(&set_up.request, &set_up.exception)
+            .unwrap();
+
+        assert_eq!("https://localhost/login", target_url(&result));
+    }
+}
+
+#[rstest]
+fn testCustomHttpSchemeRedirectionFromRequest(set_up: SetUp) {
+    for failure_path in [
+        "http+app://client/return",
+        "httpx://localhost/some-path",
+        "https+app://client/return",
+    ] {
+        set_up.request.with_mut(|r| {
+            r.attributes_mut()
+                .set("_failure_path", Value::from(failure_path));
+        });
+
+        let result = handler(kernel(), &PhpArray::new(), None)
+            .on_authentication_failure(&set_up.request, &set_up.exception)
+            .unwrap();
+
+        assert_eq!(failure_path, target_url(&result));
+    }
+}

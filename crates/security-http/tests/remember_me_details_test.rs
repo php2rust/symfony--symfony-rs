@@ -5,6 +5,7 @@
 
 use php_value::base64;
 use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use symfony_security_core::Error;
 use symfony_security_core::authentication::remember_me::PersistentToken;
 use symfony_security_http::remember_me::RememberMeDetails;
 
@@ -137,4 +138,53 @@ fn testFromPersistentTokenChildClassWithoutConstructor() {
         RememberMeDetails::from_persistent_token_as(&persistent_token(), 360);
 
     assert_details(&remember_me_details.0);
+}
+
+/// `RememberMeDetails::fromRawCookie("App.User:dXNlcg~~:$expires:value")`.
+fn from_raw_cookie(expires: &str) -> Result<RememberMeDetails, Error> {
+    RememberMeDetails::from_raw_cookie(&format!("App.User:dXNlcg~~:{expires}:value"))
+}
+
+fn assert_invalid_data(expires: &str) {
+    let e = from_raw_cookie(expires).unwrap_err();
+    assert!(e.is_a("AuthenticationException"), "{e:?}");
+    assert_eq!("The cookie contains invalid data.", e.message);
+}
+
+#[test]
+fn testFromRawCookieWithZeroExpires() {
+    assert_eq!(0, from_raw_cookie("0").unwrap().get_expires());
+}
+
+#[test]
+fn testFromRawCookieWithMaximumExpires() {
+    let raw_cookie = base64::encode(format!("App.User:dXNlcg~~:{}:value", i64::MAX).as_bytes());
+    let details = RememberMeDetails::from_raw_cookie(&raw_cookie).unwrap();
+
+    assert_eq!(i64::MAX, details.get_expires());
+}
+
+#[test]
+fn testFromRawCookieWithEmptyExpires() {
+    assert_invalid_data("");
+}
+
+#[test]
+fn testFromRawCookieWithNonNumericExpires() {
+    assert_invalid_data("abc");
+}
+
+#[test]
+fn testFromRawCookieWithFloatExpires() {
+    assert_invalid_data("1.5");
+}
+
+#[test]
+fn testFromRawCookieWithNegativeExpires() {
+    assert_invalid_data("-1");
+}
+
+#[test]
+fn testFromRawCookieWithOverflowingExpires() {
+    assert_invalid_data("99999999999999999999");
 }

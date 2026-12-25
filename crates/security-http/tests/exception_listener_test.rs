@@ -9,7 +9,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpString};
+use php_value::{Handle, PhpString, Value};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -31,7 +31,7 @@ use symfony_security_http::firewall::{ExceptionListener, ExceptionListenerOption
 use symfony_security_http::firewall_map::RegisteredListener;
 use symfony_security_http::http_utils::HttpUtils;
 
-use crate::common::kernel;
+use crate::common::{kernel, mock_session};
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 
@@ -449,4 +449,47 @@ fn testUnregister() {
 
     listener.unregister(&dispatcher).unwrap();
     assert!(!dispatcher.has_listeners(None));
+}
+
+#[rstest]
+#[case::no_fetch_metadata(&[], Some("http://localhost/protected"))]
+#[case::navigation(&[("Sec-Fetch-Mode", "navigate")], Some("http://localhost/protected"))]
+#[case::fetch_as_used_by_turbo(&[("Sec-Fetch-Mode", "cors")], Some("http://localhost/protected"))]
+#[case::image(&[("Sec-Fetch-Mode", "no-cors"), ("Sec-Fetch-Dest", "image")], None)]
+#[case::script(&[("Sec-Fetch-Mode", "no-cors"), ("Sec-Fetch-Dest", "script")], None)]
+#[case::xml_http_request(&[("X-Requested-With", "XMLHttpRequest")], None)]
+fn testTargetPathIsNotSavedForSubresources(
+    #[case] headers: &[(&str, &str)],
+    #[case] target_path: Option<&str>,
+) {
+    let mut request = Request::create("/protected").unwrap();
+    for (name, value) in headers {
+        request
+            .headers_mut()
+            .set(name.as_bytes(), *value, true)
+            .unwrap();
+    }
+    let session = mock_session();
+    request.set_session(session.clone());
+    let mut event = ExceptionEvent::new(
+        kernel(),
+        Handle::new(request),
+        MAIN_REQUEST,
+        shared(authentication_exception("")),
+        false,
+        None,
+    );
+
+    let listener = create_exception_listener(Arguments {
+        authentication_entry_point: Some(create_entry_point(None)),
+        ..Arguments::default()
+    });
+    listener.on_kernel_exception(&mut event).unwrap();
+
+    assert_eq!(
+        target_path.map_or(Value::Null, Value::from),
+        session
+            .get("_security.key.target_path", Value::Null)
+            .unwrap()
+    );
 }

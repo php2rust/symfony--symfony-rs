@@ -17,9 +17,10 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
+use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::Error;
-use symfony_security_http::http_utils::{UrlGenerator, UrlMatcher};
+use symfony_security_http::http_utils::{RouterInterface, UrlGenerator, UrlMatcher};
 use symfony_security_http::login_link::login_link_handler::LoginLinkUrlGenerator;
 
 /// A router service.
@@ -92,6 +93,67 @@ impl UrlGenerator for Router {
 
     fn set_context_base_url(&self, base_url: &[u8]) {
         let _ = self.context("setBaseUrl", &[Value::String(PhpString::from(base_url))]);
+    }
+
+    fn as_router(&self) -> Option<&dyn RouterInterface> {
+        self.0
+            .as_object()
+            .is_some_and(|router| {
+                router.instance_of("Symfony\\Component\\Routing\\RouterInterface")
+            })
+            .then_some(self)
+    }
+}
+
+impl RouterInterface for Router {
+    fn generate_strictly(
+        &self,
+        name: &[u8],
+        parameters: PhpArray,
+    ) -> Result<PhpString, RoutingError> {
+        // `$router instanceof Router ? $router->getGenerator() : $router`
+        let generator = match self.call("getGenerator", &[]) {
+            Some(Ok(generator)) => generator,
+            Some(Err(thrown)) => return Err(routing_error(&thrown)),
+            None => self.0.clone(),
+        };
+        let configurable = generator.as_object().filter(|generator| {
+            generator.instance_of(
+                "Symfony\\Component\\Routing\\Generator\\ConfigurableRequirementsInterface",
+            )
+        });
+        let set = |strict: Value| {
+            if let Some(configurable) = configurable {
+                let _ = configurable.call_method("setStrictRequirements", &[strict]);
+            }
+        };
+        let strict = configurable
+            .and_then(|configurable| configurable.call_method("isStrictRequirements", &[])?.ok())
+            .unwrap_or_default();
+
+        set(Value::Bool(true));
+        let url = UrlGenerator::generate(self, name, parameters, ReferenceType::AbsolutePath);
+        set(strict);
+        url
+    }
+
+    fn context_parameter(&self, name: &[u8]) -> Option<Value> {
+        self.context("getParameter", &[Value::String(PhpString::from(name))])
+    }
+
+    fn with_route_collection(
+        &self,
+        read: &mut dyn FnMut(&RouteCollection),
+    ) -> Result<(), Throwable> {
+        let routes = match self.call("getRouteCollection", &[]) {
+            Some(Ok(routes)) => RouteCollectionObject::of(&routes),
+            Some(Err(thrown)) => return Err(Arc::new(Error::thrown(thrown))),
+            None => None,
+        };
+        if let Some(routes) = routes {
+            read(&routes.lock());
+        }
+        Ok(())
     }
 }
 

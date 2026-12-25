@@ -9,6 +9,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_value::url::parse_url;
 use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use psr_log::LoggerInterface;
 use symfony_http_foundation::request::Request;
@@ -67,9 +68,24 @@ pub(crate) fn string_option(options: &PhpArray, key: &str) -> PhpString {
     option(options, key).to_php_string().unwrap_or_default()
 }
 
-/// `str_starts_with($url, '/') || str_starts_with($url, 'http')`.
+/// Whether `$url` is a path, or a URL with a scheme that starts with `http`
+/// and a host.
 pub(crate) fn is_url(url: &[u8]) -> bool {
-    url.starts_with(b"/") || url.starts_with(b"http")
+    url.starts_with(b"/")
+        || (url.starts_with(b"http")
+            && parse_url(url).is_some_and(|url| url.scheme.is_some() && url.host.is_some()))
+}
+
+/// `$request->getSchemeAndHttpHost().$request->getBaseUrl().$request->getPathInfo()`.
+fn current_url(request: &mut Request) -> Result<Vec<u8>, Throwable> {
+    let mut url = request
+        .get_scheme_and_http_host()
+        .map_err(boxed)?
+        .as_bytes()
+        .to_vec();
+    url.extend_from_slice(request.get_base_url().map_err(boxed)?.as_bytes());
+    url.extend_from_slice(request.get_path_info().map_err(boxed)?.as_bytes());
+    Ok(url)
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -171,6 +187,7 @@ impl DefaultAuthenticationSuccessHandler {
                     .generate_uri(request, login_path.as_bytes())?
                     .as_bytes()
                     != target_url.as_slice()
+                && current_url(request)? != target_url
             {
                 return Ok(PhpString::from(target_url));
             }

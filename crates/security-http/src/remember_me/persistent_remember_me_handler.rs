@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
-use php_value::{Value, base64};
+use php_value::{Key, Value, base64};
 use psr_log::LoggerInterface;
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
@@ -31,6 +31,12 @@ use super::{
 /// A shared property accessor.
 pub type PropertyAccessorRef = Arc<dyn PropertyAccessorInterface + Send + Sync>;
 
+/// Separates the random part of a token value from the digest of its realm
+/// and of the signature properties of the user.
+///
+/// Token values are base64 encoded, so they never contain this character: a
+/// stored value without it was written before the realm and the properties
+/// were bound to the token.
 const DIGEST_SEPARATOR: char = '.';
 
 /// Where the handler finds its token verifier.
@@ -49,6 +55,7 @@ pub struct PersistentRememberMeHandler {
     token_verifier: Verifier,
     signature_properties: Option<Vec<String>>,
     property_accessor: PropertyAccessorRef,
+    realm: Option<String>,
 }
 
 /// `random_bytes($length)`.
@@ -76,6 +83,29 @@ fn url_safe_base64(bytes: &[u8]) -> String {
         .collect()
 }
 
+/// `strtr(base64_encode(substr($digest, 0, 24)), '+/', '-_')`: 24 bytes keep
+/// the token value within the 88 characters of the documented
+/// `rememberme_token.value` column.
+fn short_digest(digest: Sha256) -> String {
+    base64::encode(&digest.finalize()[..24])
+        .chars()
+        .map(|c| match c {
+            '+' => '-',
+            '/' => '_',
+            c => c,
+        })
+        .collect()
+}
+
+/// `hashRealm()`.
+fn hash_realm(realm: &str) -> String {
+    short_digest(
+        Sha256::new()
+            .chain_update(b"realm:")
+            .chain_update(base64::encode(realm.as_bytes())),
+    )
+}
+
 /// `hash_equals($known, $user)`.
 fn hash_equals(known: &str, user: &str) -> bool {
     known.len() == user.len() && bool::from(known.as_bytes().ct_eq(user.as_bytes()))
@@ -99,8 +129,10 @@ fn property_error(e: &symfony_property_access::exception::Error) -> Error {
 impl PersistentRememberMeHandler {
     /// `new PersistentRememberMeHandler($tokenProvider, $userProvider,
     /// $requestStack, $options, $logger, $tokenVerifier,
-    /// $signatureProperties, $propertyAccessor)`; without a verifier, a
-    /// provider that is one verifies.
+    /// $signatureProperties, $propertyAccessor, $realm)`; without a verifier,
+    /// a provider that is one verifies. The realm names the users the user
+    /// provider loads, like its service id; tokens stored for another realm or
+    /// without one are refused.
     #[expect(
         clippy::too_many_arguments,
         reason = "the arguments of upstream's constructor"
@@ -114,6 +146,7 @@ impl PersistentRememberMeHandler {
         token_verifier: Option<Arc<dyn TokenVerifierInterface>>,
         signature_properties: Option<Vec<String>>,
         property_accessor: Option<PropertyAccessorRef>,
+        realm: Option<String>,
     ) -> Self {
         let token_verifier = match token_verifier {
             Some(verifier) => Verifier::Own(verifier),
@@ -127,6 +160,7 @@ impl PersistentRememberMeHandler {
             signature_properties,
             property_accessor: property_accessor
                 .unwrap_or_else(|| Arc::new(PropertyAccess::create_property_accessor())),
+            realm,
         }
     }
 
@@ -172,16 +206,26 @@ impl PersistentRememberMeHandler {
             &last_used,
         )?;
 
-        let digest = self.hash_signature_properties(user)?;
+        let digest = self.hash_token_signature(user)?;
         let stored_digest = token_value
             .find(DIGEST_SEPARATOR)
             .map(|i| &token_value[i + 1..]);
 
-        if let Some(stored_digest) = stored_digest
-            && digest
+        let matches_digest = |stored_digest: &str| {
+            digest
                 .as_deref()
-                .is_none_or(|digest| !hash_equals(stored_digest, digest))
-        {
+                .is_some_and(|digest| hash_equals(stored_digest, digest))
+        };
+        let is_accepted = match (&self.realm, stored_digest) {
+            // a token bound to the realm before its user had signature
+            // properties is still valid
+            (Some(realm), Some(stored_digest)) => {
+                matches_digest(stored_digest) || hash_equals(stored_digest, &hash_realm(realm))
+            }
+            (Some(_), None) => false,
+            (None, stored_digest) => stored_digest.is_none_or(matches_digest),
+        };
+        if !is_accepted {
             return Err(Error::new(
                 Class::Authentication,
                 "The cookie's hash is invalid.",
@@ -192,7 +236,9 @@ impl PersistentRememberMeHandler {
         // need to regenerate it; if multiple concurrent requests
         // reauthenticate a user we do not want to update the token several
         // times
-        if last_used.timestamp() + 60 >= php_value::clock::time() {
+        if last_used.timestamp() + 60 >= php_value::clock::time()
+            && (self.realm.is_none() || stored_digest.is_some_and(matches_digest))
+        {
             return Ok(());
         }
 
@@ -211,6 +257,27 @@ impl PersistentRememberMeHandler {
         self.parent.create_cookie(Some(
             &remember_me_details.with_value(&format!("{series}:{token_value}")),
         ))
+    }
+
+    /// `hashTokenSignature($this->hashSignatureProperties($user))`.
+    fn hash_token_signature(&self, user: &UserRef) -> Result<Option<String>, Error> {
+        let properties = self.hash_signature_properties(user)?;
+        let Some(realm) = &self.realm else {
+            return Ok(properties);
+        };
+
+        let realm = hash_realm(realm);
+        let Some(properties) = properties else {
+            return Ok(Some(realm));
+        };
+
+        Ok(Some(short_digest(
+            Sha256::new()
+                .chain_update(b"realm-properties:")
+                .chain_update(realm)
+                .chain_update(b":")
+                .chain_update(properties),
+        )))
     }
 
     /// `hashSignatureProperties($user)`: the digest of the user's
@@ -276,18 +343,7 @@ impl PersistentRememberMeHandler {
             return Ok(None);
         }
 
-        // 24 bytes keep the token value within the 88 characters of the
-        // documented "rememberme_token.value" column
-        Ok(Some(
-            base64::encode(&digest.finalize()[..24])
-                .chars()
-                .map(|c| match c {
-                    '+' => '-',
-                    '/' => '_',
-                    c => c,
-                })
-                .collect(),
-        ))
+        Ok(Some(short_digest(digest)))
     }
 }
 
@@ -300,7 +356,7 @@ impl RememberMeHandlerInterface for PersistentRememberMeHandler {
         let series = random_bytes(66)?;
         let mut token_value = url_safe_base64(&series[33..]);
         let series = url_safe_base64(&series[..33]);
-        if let Some(digest) = self.hash_signature_properties(user)? {
+        if let Some(digest) = self.hash_token_signature(user)? {
             token_value.push(DIGEST_SEPARATOR);
             token_value.push_str(&digest);
         }
@@ -377,11 +433,9 @@ impl RememberMeHandlerInterface for PersistentRememberMeHandler {
                 "Call to a member function cookies() on null",
             ));
         };
-        let cookie = request.with(|r| r.cookies().get(&self.parent.options().name, Value::Null));
-        let Ok(cookie) = cookie else {
-            return Ok(());
-        };
-        let Some(cookie) = cookie.to_php_string() else {
+        let name = Key::from_bytes(self.parent.options().name.as_bytes());
+        let cookie = request.with(|r| r.cookies().all().get(&name).cloned());
+        let Some(Value::String(cookie)) = cookie else {
             return Ok(());
         };
 

@@ -12,17 +12,20 @@ use std::sync::{Arc, Mutex};
 use php_value::object::Closure;
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value, php_array};
 use rstest::rstest;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
 use symfony_expression_language::expression::Expression;
-use symfony_http_foundation::request::{Content, Parameters, Request};
+use symfony_http_foundation::request::{Content, Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::argument_resolver::ArgumentResolver;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
+use symfony_http_kernel::controller_resolver::{ClassRegistry, ClosureObject, ControllerResolver};
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator, ResponseEvent};
 use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, Options};
 use symfony_security_csrf::csrf_token::CsrfToken;
 use symfony_security_http::attribute::IsCsrfTokenValid;
 use symfony_security_http::event_listener::IsCsrfTokenValidAttributeListener;
@@ -561,4 +564,68 @@ fn testonKernelControllerAttributeIgnoresResponseEvent() {
         ))
         .unwrap();
     assert_checked(&csrf_token_manager, &[]);
+}
+
+/// PHPUnit runs it in a process of its own: no other test of this one makes
+/// a `ControllerAttributesListener`.
+#[test]
+fn testKernelWithoutControllerAttributesListenerChecksToken() {
+    let csrf_token_manager = MockCsrfTokenManager::returning(false);
+
+    let dispatcher = Arc::new(EventDispatcher::new());
+    dispatcher
+        .add_subscriber(Arc::new(IsCsrfTokenValidAttributeListener::new(
+            csrf_token_manager.clone(),
+            None,
+        )))
+        .unwrap();
+    let kernel = HttpKernel::new(
+        dispatcher,
+        Arc::new(ControllerResolver::new(
+            Arc::new(ClassRegistry::new()),
+            None,
+        )),
+        Options {
+            request_stack: None,
+            argument_resolver: Arc::new(ArgumentResolver::default()),
+            handle_all_throwables: false,
+        },
+    );
+
+    let mut request = Request::create_with(
+        "/",
+        Create {
+            method: Some("POST".into()),
+            parameters: php_array!["_token" => "bar"],
+            ..Create::default()
+        },
+    )
+    .unwrap();
+    let controller =
+        Controller::new(|_| Ok(ControllerResult::Response(Handle::new(Response::default()))))
+            .with_attributes([IsCsrfTokenValid::new("foo").object()]);
+    request.attributes_mut().set(
+        "_controller",
+        Value::new_object(ClosureObject::anonymous(controller, Vec::<String>::new())),
+    );
+
+    let Err(e) = kernel.handle(
+        &Handle::new(request),
+        <dyn HttpKernelInterface>::MAIN_REQUEST,
+        false,
+    ) else {
+        panic!("InvalidCsrfTokenException expected");
+    };
+
+    assert!(
+        instance_of(
+            &*e,
+            "Symfony\\Component\\Security\\Core\\Exception\\InvalidCsrfTokenException"
+        ),
+        "{e}"
+    );
+    assert_eq!(
+        vec![CsrfToken::new("foo", Some("bar"))],
+        *csrf_token_manager.checked.lock().unwrap()
+    );
 }

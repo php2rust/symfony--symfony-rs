@@ -9,20 +9,31 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::Handle;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_event_dispatcher::{
+    ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface,
+};
+use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::Throwable as MatcherThrowable;
-use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::event::{ExceptionEvent, RequestEvent};
 use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_security_core::Error;
+use symfony_security_core::authentication::authentication_trust_resolver::AuthenticationTrustResolver;
+use symfony_security_core::authentication::token::storage::TokenStorage;
+use symfony_security_core::exception::Class;
 use symfony_security_http::Firewall;
-use symfony_security_http::firewall::FirewallListenerInterface;
+use symfony_security_http::entry_point::AuthenticationEntryPointInterface;
+use symfony_security_http::firewall::{
+    ExceptionListener, ExceptionListenerOptions, FirewallListenerInterface,
+};
 use symfony_security_http::firewall_map::{
     FirewallListeners, FirewallMap, FirewallMapInterface, RegisteredListener,
 };
+use symfony_security_http::http_utils::HttpUtils;
 
 use crate::common::{kernel, request};
 
@@ -282,4 +293,64 @@ fn testGetListenersWithNoMatchingEntry() {
     assert_eq!(actual.authentication.len(), 0);
     assert!(actual.exception.is_none());
     assert_eq!(not_matching.calls(), 1);
+}
+
+/// `createStub(AuthenticationEntryPointInterface::class)`: `start()` gives
+/// `new RedirectResponse('/login')`.
+struct LoginEntryPoint;
+
+impl AuthenticationEntryPointInterface for LoginEntryPoint {
+    fn start(&self, _: &RequestHandle, _: Option<&Error>) -> Result<Response, Throwable> {
+        Ok(
+            RedirectResponse::new("/login", 302, Vec::<(&str, &str)>::new())
+                .unwrap()
+                .into(),
+        )
+    }
+}
+
+#[test]
+fn testExceptionListenerOfAnUnfinishedRequestIsRemovedOnReset() {
+    let exception_listener = ExceptionListener::new(
+        Arc::new(TokenStorage::new()),
+        Arc::new(AuthenticationTrustResolver),
+        Arc::new(HttpUtils::default()),
+        "main",
+        ExceptionListenerOptions {
+            authentication_entry_point: Some(Arc::new(LoginEntryPoint)),
+            ..ExceptionListenerOptions::default()
+        },
+    );
+
+    let map = MockMap::new(FirewallListeners {
+        exception: Some(exception_listener),
+        ..FirewallListeners::default()
+    });
+
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let firewall = Arc::new(Firewall::new(map, dispatcher.clone()));
+    dispatcher.add_subscriber(firewall.clone()).unwrap();
+
+    dispatcher
+        .dispatch(&mut main_request_event(), Some(KernelEvents::REQUEST))
+        .unwrap();
+    assert!(dispatcher.has_listeners(Some(KernelEvents::EXCEPTION)));
+    firewall.reset().unwrap();
+
+    let mut event = ExceptionEvent::new(
+        kernel(),
+        request(),
+        <dyn HttpKernelInterface>::MAIN_REQUEST,
+        Arc::new(Error::new(
+            Class::AccessDenied(Box::default()),
+            "Access Denied.",
+        )),
+        false,
+        None,
+    );
+    dispatcher
+        .dispatch(&mut event, Some(KernelEvents::EXCEPTION))
+        .unwrap();
+
+    assert!(!event.has_response());
 }

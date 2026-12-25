@@ -318,6 +318,9 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             verifier,
             properties,
             accessor,
+            argument(arguments, 8, "realm")
+                .to_php_string()
+                .map(|realm| realm.to_string_lossy().into_owned()),
         );
         Ok(handler_value(class, Arc::new(handler)))
     });

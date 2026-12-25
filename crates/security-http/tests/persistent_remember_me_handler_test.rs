@@ -7,8 +7,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
-use php_value::{Handle, PhpArray, PhpObject, Value};
+use php_value::{Handle, PhpArray, PhpObject, Value, base64};
 use rstest::{fixture, rstest};
+use sha2::{Digest, Sha256};
 use symfony_cache::array_adapter::ArrayAdapter;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
@@ -274,6 +275,7 @@ impl Setup {
             None,
             None,
             None,
+            None,
         )
     }
 
@@ -294,6 +296,27 @@ impl Setup {
             token_verifier,
             signature_properties.map(|p| p.iter().map(|&p| p.to_owned()).collect()),
             property_accessor,
+            None,
+        )
+    }
+
+    /// `createHandler(null, $userProvider, $tokenVerifier, null, $realm)`.
+    fn create_realm_handler(
+        &self,
+        user_provider: Arc<dyn UserProviderInterface>,
+        token_verifier: Option<Arc<dyn TokenVerifierInterface>>,
+        realm: &str,
+    ) -> PersistentRememberMeHandler {
+        PersistentRememberMeHandler::new(
+            self.token_provider.clone(),
+            user_provider,
+            self.request_stack.clone(),
+            RememberMeOptions::default(),
+            None,
+            token_verifier,
+            None,
+            None,
+            Some(realm.to_owned()),
         )
     }
 
@@ -507,6 +530,7 @@ fn testConsumeRememberMeCookieValidByValidatorWithoutUpdate(setup: Setup) {
         RememberMeOptions::default(),
         None,
         Some(verifier.clone()),
+        None,
         None,
         None,
     );
@@ -972,4 +996,176 @@ fn testConsumeRememberMeCookieAcceptsOutdatedTokenValue(setup: Setup) {
         .unwrap();
 
     assert_eq!("wouter", user.get_user_identifier());
+}
+
+#[rstest]
+fn testClearRememberMeCookieSentAsAnArray(setup: Setup) {
+    let token_provider = Arc::new(MockTokenProvider::default());
+
+    setup.request.with_mut(|r| {
+        r.cookies_mut()
+            .set(
+                "REMEMBERME",
+                Value::Array(PhpArray::list([Value::from("malformed")])),
+            )
+            .unwrap();
+    });
+
+    setup
+        .handler_with(token_provider.clone())
+        .clear_remember_me_cookie()
+        .unwrap();
+
+    assert_eq!(0, token_provider.deleted.lock().unwrap().len());
+
+    let cookie = remember_me_cookie(&setup.request).expect("the cookie attribute");
+    assert_eq!(None, cookie.value());
+}
+
+/// `new RememberMeDetails('wouter', 360, $series.':'.$tokenValue)`.
+fn details(series: &str, token_value: &str) -> RememberMeDetails {
+    RememberMeDetails::new("wouter", 360, &format!("{series}:{token_value}"))
+}
+
+/// The handler refuses the cookie of the series: "The cookie's hash is
+/// invalid."
+fn assert_invalid_hash(handler: &PersistentRememberMeHandler, details: &RememberMeDetails) {
+    let Err(e) = handler.consume_remember_me_cookie(details) else {
+        panic!("AuthenticationException expected");
+    };
+    assert_authentication_error(&e, "The cookie's hash is invalid.");
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieOfTheSameRealm(setup: Setup) {
+    let handler =
+        setup.create_realm_handler(setup.create_passwordless_user_provider(), None, "customers");
+    handler
+        .create_remember_me_cookie(&PasswordlessUser::shared("wouter", ""))
+        .unwrap();
+
+    let (series, token_value) = setup.read_cookie_value();
+
+    assert!(setup.stored_token_value(&series).len() <= 88);
+    let user = handler
+        .consume_remember_me_cookie(&details(&series, &token_value))
+        .unwrap();
+    assert_eq!("wouter", user.get_user_identifier());
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieOfAnotherRealm(setup: Setup) {
+    setup
+        .create_realm_handler(setup.create_passwordless_user_provider(), None, "customers")
+        .create_remember_me_cookie(&PasswordlessUser::shared("wouter", ""))
+        .unwrap();
+
+    let (series, token_value) = setup.read_cookie_value();
+
+    assert_invalid_hash(
+        &setup.create_realm_handler(setup.create_passwordless_user_provider(), None, "admins"),
+        &details(&series, &token_value),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieOfAnotherRealmWithTheSameSignatureProperties(setup: Setup) {
+    setup
+        .create_realm_handler(setup.create_changing_user_provider(), None, "customers")
+        .create_remember_me_cookie(&setup.password_user())
+        .unwrap();
+
+    let (series, token_value) = setup.read_cookie_value();
+
+    assert_invalid_hash(
+        &setup.create_realm_handler(setup.create_changing_user_provider(), None, "admins"),
+        &details(&series, &token_value),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieWithThePreviousValueOfATokenOfAnotherRealm(setup: Setup) {
+    setup
+        .create_realm_handler(setup.create_passwordless_user_provider(), None, "customers")
+        .create_remember_me_cookie(&PasswordlessUser::shared("wouter", ""))
+        .unwrap();
+
+    let (series, _) = setup.read_cookie_value();
+
+    assert_invalid_hash(
+        &setup.create_realm_handler(
+            setup.create_passwordless_user_provider(),
+            Some(Arc::new(MockTokenVerifier::default())),
+            "admins",
+        ),
+        &details(&series, "previousvalue"),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieStoredWithoutRealm(setup: Setup) {
+    setup
+        .token_provider
+        .create_new_token(create_persistent_token(
+            "wouter",
+            "series1",
+            "tokenvalue",
+            &date(-600),
+        ))
+        .unwrap();
+
+    assert_invalid_hash(
+        &setup.create_realm_handler(setup.create_passwordless_user_provider(), None, "customers"),
+        &details("series1", "tokenvalue"),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieBoundToTheSignaturePropertiesOnly(setup: Setup) {
+    setup
+        .create_handler(None, setup.create_changing_user_provider(), None, None)
+        .create_remember_me_cookie(&setup.password_user())
+        .unwrap();
+
+    let (series, token_value) = setup.read_cookie_value();
+    setup
+        .token_provider
+        .create_new_token(create_persistent_token(
+            "wouter",
+            &series,
+            &token_value,
+            &date(-600),
+        ))
+        .unwrap();
+
+    assert_invalid_hash(
+        &setup.create_realm_handler(setup.create_changing_user_provider(), None, "customers"),
+        &details(&series, &token_value),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieBoundToTheRealmOnly(setup: Setup) {
+    let hash = Sha256::digest(format!("realm:{}", base64::encode(b"customers")));
+    let realm_digest = base64::encode(&hash[..24])
+        .replace('+', "-")
+        .replace('/', "_");
+    let value = format!("tokenvalue.{realm_digest}");
+    setup
+        .token_provider
+        .create_new_token(create_persistent_token(
+            "wouter",
+            "series1",
+            &value,
+            &date(0),
+        ))
+        .unwrap();
+
+    let user = setup
+        .create_realm_handler(setup.create_changing_user_provider(), None, "customers")
+        .consume_remember_me_cookie(&details("series1", &value))
+        .unwrap();
+
+    assert_eq!("wouter", user.get_user_identifier());
+    assert_ne!(value, setup.stored_token_value("series1"));
 }

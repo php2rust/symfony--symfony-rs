@@ -15,9 +15,11 @@ use php_pcre::Pcre;
 use php_value::url::parse_url;
 use php_value::{PhpArray, PhpString, Value, url};
 use symfony_http_foundation::redirect_response::RedirectResponse;
-use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};
+use symfony_routing::route::Route;
+use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 
 use crate::security_request_attributes::SecurityRequestAttributes;
@@ -41,6 +43,42 @@ pub trait UrlGenerator: Send + Sync {
 
     /// `getContext()->setBaseUrl($baseUrl)`.
     fn set_context_base_url(&self, base_url: &[u8]);
+
+    /// `$urlGenerator instanceof RouterInterface`: the router, if it is one.
+    /// `checkRequestPath()` knows the aliases of a route from a router only.
+    fn as_router(&self) -> Option<&dyn RouterInterface> {
+        None
+    }
+}
+
+/// `RouterInterface`, as `HttpUtils` uses it.
+pub trait RouterInterface: Send + Sync {
+    /// `generate($name, $parameters)`, with strict requirements on while it
+    /// runs when the generator is a `ConfigurableRequirementsInterface`: a
+    /// parameter that doesn't match the requirements of the route should
+    /// fail the check instead of logging an error.
+    ///
+    /// # Errors
+    ///
+    /// The routing exception of a route that cannot be generated.
+    fn generate_strictly(
+        &self,
+        name: &[u8],
+        parameters: PhpArray,
+    ) -> Result<PhpString, RoutingError>;
+
+    /// `getContext()->getParameter($name)`.
+    fn context_parameter(&self, name: &[u8]) -> Option<Value>;
+
+    /// `getRouteCollection()`, given to `read`.
+    ///
+    /// # Errors
+    ///
+    /// What loading the routes throws.
+    fn with_route_collection(
+        &self,
+        read: &mut dyn FnMut(&RouteCollection),
+    ) -> Result<(), Throwable>;
 }
 
 impl<G: UrlGeneratorInterface + Send> UrlGenerator for Mutex<G> {
@@ -141,7 +179,13 @@ fn sprintf(format: &str, value: &[u8]) -> Vec<u8> {
     out
 }
 
-const HOST_PATTERN: &[u8] = b"#^https?:[/\\\\]{2,}+[^/]++#i";
+/// The host ends at the first `/`, `\`, `?` or `#`, as in browsers. A `\`
+/// right after the host fails the check, because other URL parsers don't end
+/// the host there.
+const HOST_PATTERN: &[u8] = b"#^https?:[/\\\\]{2,}+[^/\\\\?\\#]*+\\\\?#i";
+
+/// The server parameter that keeps the trusted header set of a sub-request.
+const TRUSTED_HEADER_SET: &str = "SYMFONY_SUB_REQUEST_TRUSTED_HEADER_SET";
 
 impl HttpUtils {
     /// `new HttpUtils($urlGenerator, $urlMatcher, $domainRegexp,
@@ -211,6 +255,12 @@ impl HttpUtils {
     ///
     /// What generating the URI or creating the request throws.
     pub fn create_request(&self, request: &mut Request, path: &[u8]) -> Result<Request, Throwable> {
+        let server = request.server().all().clone();
+        let trusted_header_set = server
+            .get(&TRUSTED_HEADER_SET.into())
+            .filter(|set| !set.is_null())
+            .cloned();
+
         let trusted_proxies = Request::get_trusted_proxies();
         if !trusted_proxies.is_empty() {
             Request::set_trusted_proxies(
@@ -219,6 +269,7 @@ impl HttpUtils {
             )
             .map_err(boxed)?;
         }
+        request.server_mut().remove(TRUSTED_HEADER_SET);
 
         // Trusted proxies are disabled above, so getBaseUrl() now returns only the
         // webserver-derived portion of the base URL (e.g. an Apache "Alias /myapp …"
@@ -243,7 +294,9 @@ impl HttpUtils {
                     Create {
                         method: Some(PhpString::from("get")),
                         cookies: request.cookies().all().clone(),
-                        server: request.server().all().clone(),
+                        server: server.clone(),
+                        // an empty content keeps the sub-request from reading the body of the main request from php://input
+                        content: Content::String(PhpString::from("")),
                         ..Create::default()
                     },
                 )
@@ -259,6 +312,9 @@ impl HttpUtils {
         if !trusted_proxies.is_empty() {
             Request::set_trusted_proxies(trusted_proxies, Request::get_trusted_header_set())
                 .map_err(boxed)?;
+        }
+        if let Some(set) = trusted_header_set {
+            request.server_mut().set(TRUSTED_HEADER_SET, set);
         }
         let mut new_request = created?;
 
@@ -308,7 +364,7 @@ impl HttpUtils {
                     Value::Array(parameters) => parameters,
                     _ => PhpArray::new(),
                 };
-                return self.generates_request_path(request, path, parameters);
+                return self.targets_matched_route(request, path, &route, parameters);
             }
 
             let Some(url_matcher) = &self.url_matcher else {
@@ -351,7 +407,8 @@ impl HttpUtils {
             if route.identical(&Value::String(PhpString::from(path))) {
                 return Ok(true);
             }
-            return self.generates_request_path(request, path, parameters);
+            let route = route.clone();
+            return self.targets_matched_route(request, path, &route, parameters);
         }
 
         let path_info = request.get_path_info().map_err(boxed)?;
@@ -431,29 +488,85 @@ impl HttpUtils {
         Ok(url)
     }
 
-    /// `generatesRequestPath($request, $route, $parameters)`: whether
-    /// generating the route leads to the path of the current request,
-    /// which makes route aliases work, since matching a request always
-    /// yields the canonical route name.
-    fn generates_request_path(
+    /// `targetsMatchedRoute($request, $route, $matchedRoute,
+    /// $parameters)`: whether the route name designates the route that
+    /// matched the current request, which makes route aliases work, since
+    /// matching a request always yields the canonical route name.
+    fn targets_matched_route(
         &self,
         request: &mut Request,
         route: &[u8],
+        matched_route: &Value,
         mut parameters: PhpArray,
     ) -> Result<bool, Throwable> {
-        let Some(generator) = &self.url_generator else {
+        let Some(router) = self
+            .url_generator
+            .as_deref()
+            .and_then(UrlGenerator::as_router)
+        else {
+            return Ok(false);
+        };
+        let Value::String(matched_route) = matched_route else {
             return Ok(false);
         };
 
         parameters.remove(&"_route".into());
         parameters.remove(&"_controller".into());
+        let locale = parameters
+            .get(&"_locale".into())
+            .filter(|locale| !locale.is_null())
+            .cloned();
 
-        let Ok(url) = generator.generate(route, parameters, ReferenceType::AbsolutePath) else {
+        let Ok(url) = router.generate_strictly(route, parameters) else {
             return Ok(false);
         };
 
         let mut request_path = request.get_base_url().map_err(boxed)?.as_bytes().to_vec();
         request_path.extend_from_slice(request.get_path_info().map_err(boxed)?.as_bytes());
-        Ok(url.as_bytes() == request_path.as_slice())
+        if url.as_bytes() != request_path.as_slice() {
+            return Ok(false);
+        }
+
+        // another route can have the same path, with other methods or conditions: generating a URL ignores them
+        let locale = match locale.or_else(|| router.context_parameter(b"_locale")) {
+            Some(Value::String(locale)) => locale,
+            _ => PhpString::from(""),
+        };
+        let mut same = Ok(false);
+        router.with_route_collection(&mut |routes| {
+            same =
+                get_route(routes, matched_route.as_bytes(), locale.as_bytes()).and_then(|target| {
+                    let route = get_route(routes, route, locale.as_bytes())?;
+                    Ok(target
+                        .zip(route)
+                        .is_some_and(|(target, route)| std::ptr::eq(target, route)))
+                });
+        })?;
+        same.map_err(routing)
     }
+}
+
+/// `getRoute($routes, $name, $locale)`: the route that the URL generator uses
+/// for the given name.
+fn get_route<'a>(
+    routes: &'a RouteCollection,
+    name: &[u8],
+    locale: &[u8],
+) -> Result<Option<&'a Route>, RoutingError> {
+    let mut locale = locale;
+    while !locale.is_empty() {
+        if let Some(route) = routes.get(&[name, b".", locale].concat())?
+            && route
+                .default_value(b"_canonical_route")
+                .is_some_and(|canonical| canonical.identical(&Value::string(name)))
+        {
+            return Ok(Some(route));
+        }
+        let Some(end) = locale.iter().position(|&b| b == b'_') else {
+            break;
+        };
+        locale = &locale[..end];
+    }
+
+    routes.get(name)
 }

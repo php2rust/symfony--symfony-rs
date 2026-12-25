@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/security-http Tests/RememberMe/ResponseListenerTest.php
 
-use php_value::Handle;
+use php_value::{Handle, PhpArray, Value};
 use symfony_event_dispatcher::Subscription;
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::cookie_object::CookieObject;
@@ -14,14 +14,18 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
 use symfony_security_http::remember_me::ResponseListener;
-use symfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
+use symfony_security_http::remember_me::response_listener::{COOKIE_ATTR_NAME, COOKIES_ATTR_NAME};
 
 use crate::common::{kernel, request};
 
 /// `new Cookie('rememberme', null, 0, '/', null, false, true, false, null)`.
 fn remember_me_cookie() -> Cookie {
+    cookie("rememberme")
+}
+
+fn cookie(name: &str) -> Cookie {
     Cookie::new(
-        "rememberme",
+        name,
         Options {
             value: None,
             expire: 0.into(),
@@ -128,4 +132,33 @@ fn testItSubscribesToTheOnKernelResponseEvent() {
         )],
         ResponseListener::get_subscribed_events()
     );
+}
+
+#[test]
+fn testRememberMeCookiesOfSeveralHandlersAreSentWithResponse() {
+    let cookie = remember_me_cookie();
+    let other_cookie = self::cookie("other_rememberme");
+
+    let request = get_request(Some(cookie.clone()));
+    request.with_mut(|r| {
+        r.attributes_mut().set(
+            COOKIES_ATTR_NAME,
+            Value::Array(PhpArray::list([
+                CookieObject::value(other_cookie.clone()),
+                CookieObject::value(cookie.clone()),
+            ])),
+        );
+    });
+
+    let response = Handle::new(Response::default());
+
+    ResponseListener
+        .on_kernel_response(&get_event(
+            request,
+            response.clone(),
+            <dyn HttpKernelInterface>::MAIN_REQUEST,
+        ))
+        .unwrap();
+
+    assert_eq!(vec![other_cookie, cookie], set_cookies(&response));
 }

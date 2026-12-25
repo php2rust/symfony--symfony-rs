@@ -43,6 +43,9 @@ foreach ([30, 59, 60, 61, 119, 600, 3599, 3600, 3601, 7199, 7200, 86400, -30, -9
     $sms[] = ['seconds' => $seconds, 'phone' => $message->getPhone(), 'subject' => $message->getSubject()];
 }
 
+// Load the classes first: a second that passes meanwhile takes a minute off.
+(new LoginLinkNotification(new LoginLinkDetails($url, new \DateTimeImmutable()), 'Sign in!'))->asEmailMessage($recipient);
+
 $email = [];
 foreach (['' => 600, 'Hello there' => 600] as $content => $seconds) {
     $details = new LoginLinkDetails($url, new \DateTimeImmutable('@'.(time() + $seconds)));

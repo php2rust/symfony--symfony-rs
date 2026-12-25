@@ -144,6 +144,26 @@ impl Firewall {
         }
     }
 
+    /// `reset()` of `ResetInterface`: unregisters the exception listeners
+    /// of the requests that did not finish.
+    ///
+    /// # Errors
+    ///
+    /// What an exception listener throws.
+    pub fn reset(&self) -> Result<(), Throwable> {
+        let listeners = std::mem::take(
+            &mut *self
+                .exception_listeners
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner),
+        );
+        for (_, listener) in listeners {
+            listener.unregister(&*self.dispatcher)?;
+        }
+
+        Ok(())
+    }
+
     /// `getSubscribedEvents()`.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
         vec![

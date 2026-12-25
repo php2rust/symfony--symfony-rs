@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php_value::{PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::cookie_object::CookieObject;
@@ -19,7 +19,7 @@ use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
 use super::RememberMeDetails;
-use super::response_listener::COOKIE_ATTR_NAME;
+use super::response_listener::{COOKIE_ATTR_NAME, COOKIES_ATTR_NAME};
 
 /// The handlers' `$options`, with upstream's defaults.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -165,8 +165,6 @@ impl AbstractRememberMeHandler {
             None => request.with_mut(Request::is_secure).map_err(|e| http(&e))?,
         };
 
-        // the ResponseListener configures the cookie saved in this
-        // attribute on the final response object
         let cookie = Cookie::new(
             self.options.name.as_str(),
             Options {
@@ -184,9 +182,19 @@ impl AbstractRememberMeHandler {
             },
         )
         .map_err(|e| http(&e))?;
+        let cookie = CookieObject::value(cookie);
+
+        // the ResponseListener configures the cookies saved in these
+        // attributes on the final response object
         request.with_mut(|r| {
-            r.attributes_mut()
-                .set(COOKIE_ATTR_NAME, CookieObject::value(cookie));
+            let attributes = r.attributes_mut();
+            attributes.set(COOKIE_ATTR_NAME, cookie.clone());
+            let mut cookies = match attributes.get(COOKIES_ATTR_NAME, Value::Null) {
+                Value::Array(cookies) => cookies,
+                _ => PhpArray::new(),
+            };
+            let _ = cookies.push(cookie);
+            attributes.set(COOKIES_ATTR_NAME, Value::Array(cookies));
         });
 
         Ok(())

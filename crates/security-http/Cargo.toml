@@ -15,7 +15,7 @@ path = "tests/main.rs"
 # AccessToken/Cas and AccessToken/OAuth2: the token handlers that ask a CAS
 # or an authorization server (symfony/http-client is a dev requirement
 # upstream).
-http-client = ["dep:symfony-http-client", "dep:php-dom", "dep:symfony-string"]
+http-client = ["dep:symfony-http-client", "dep:php-dom"]
 # AccessToken/Oidc: the OIDC token handlers and generator, with the JOSE
 # subset of web-token/jwt-library they use (JWK, compact JWS, ES256 to
 # ES512, compact JWE with ECDH-ES and AES).
@@ -32,8 +32,9 @@ notifier = ["dep:symfony-notifier", "dep:symfony-mailer", "dep:symfony-mime"]
 symfony-http-client = { path = "../http-client", optional = true }
 # Cas2Handler: the CAS answer (`new \SimpleXMLElement(...)`).
 php-dom = { workspace = true, optional = true }
+# DefaultLoginRateLimiter: the usernames normalized and case-folded.
 # Oauth2TokenHandler: the claims' names in camel case (`u($claim)->camel()`).
-symfony-string = { package = "php2rs-rustfony-string", path = "../string", optional = true }
+symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 # OIDC's ES256, ES384 and ES512 signatures and the ECDH-ES key agreement of
 # encrypted tokens (PLAN.md rows "OIDC's JOSE" and "OIDC's JWE").
 p256 = { version = "0.14.0", optional = true, default-features = false, features = ["ecdsa", "ecdh", "std"] }

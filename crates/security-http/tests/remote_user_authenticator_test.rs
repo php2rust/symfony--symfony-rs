@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, php_array};
+use php_value::{Handle, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -15,6 +15,8 @@ use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_interface::{EquatableInterface, UserRef};
 use symfony_security_http::authentication::AuthenticatorInterface;
 use symfony_security_http::authenticator::RemoteUserAuthenticator;
+
+use crate::common::mock_session;
 
 /// `new Request([], [], [], [], [], $server)`.
 fn create_request(server: PhpArray) -> RequestHandle {
@@ -130,4 +132,91 @@ fn testAuthenticate(#[case] key: Option<&str>, #[case] parameter_name: &str) {
         .downcast_ref::<InMemoryUser>()
         .unwrap();
     assert!(user.is_equal_to(&*passport.get_user().unwrap()));
+}
+
+/// `new RemoteUserAuthenticator(new InMemoryUserProvider(), $tokenStorage,
+/// 'main')`.
+fn with_token_storage(token_storage: &Arc<TokenStorage>) -> RemoteUserAuthenticator {
+    RemoteUserAuthenticator::new(
+        Arc::new(InMemoryUserProvider::default()),
+        token_storage.clone(),
+        "main",
+        None,
+        None,
+    )
+}
+
+/// `new PreAuthenticatedToken(new InMemoryUser('username', null), 'main')`
+/// in the storage.
+fn set_token(token_storage: &TokenStorage) {
+    let token = PreAuthenticatedToken::new(user("username"), "main", Vec::new()).unwrap();
+    token_storage.set_token(Some(Arc::new(token))).unwrap();
+}
+
+/// `createRequest([])` with a mock session and its cookie.
+fn request_with_previous_session() -> RequestHandle {
+    let request = create_request(PhpArray::new());
+    request.with_mut(|r| {
+        let session = mock_session();
+        let name = session.get_name();
+        r.set_session(session);
+        r.cookies_mut()
+            .set(&name, Value::from("session-id"))
+            .unwrap();
+    });
+    request
+}
+
+#[test]
+fn testSupportNoUserClearsToken() {
+    let token_storage = Arc::new(TokenStorage::new());
+    let authenticator = with_token_storage(&token_storage);
+
+    for server in [PhpArray::new(), php_array!["REMOTE_USER" => ""]] {
+        set_token(&token_storage);
+        assert_eq!(
+            Some(false),
+            authenticator.supports(&create_request(server)).unwrap()
+        );
+        assert!(token_storage.get_token().unwrap().is_none());
+    }
+}
+
+#[test]
+fn testSupportUserNamedZero() {
+    let (_, authenticator) = authenticator(None);
+
+    assert_eq!(
+        Some(true),
+        authenticator
+            .supports(&create_request(php_array!["REMOTE_USER" => "0"]))
+            .unwrap()
+    );
+}
+
+#[test]
+fn testSupportNoUserClearsTokenLoadedLaterFromSession() {
+    let token_storage = Arc::new(TokenStorage::new());
+    let authenticator = with_token_storage(&token_storage);
+
+    let request = request_with_previous_session();
+
+    assert_eq!(None, authenticator.supports(&request).unwrap());
+
+    set_token(&token_storage);
+    assert_eq!(Some(false), authenticator.supports(&request).unwrap());
+    assert!(token_storage.get_token().unwrap().is_none());
+}
+
+#[test]
+fn testSupportNoUserWhenAnotherPreAuthenticatedUserIsFound() {
+    let (_, authenticator) = authenticator(None);
+
+    let request = request_with_previous_session();
+    request.with_mut(|r| {
+        r.attributes_mut()
+            .set("_pre_authenticated_username", Value::from("username"));
+    });
+
+    assert_eq!(Some(false), authenticator.supports(&request).unwrap());
 }

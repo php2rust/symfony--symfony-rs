@@ -2,10 +2,12 @@
 //!
 //! Upstream: symfony/security-http Tests/EventListener/SessionLogoutListenerTest.php
 
+use php_value::Value;
 use symfony_security_http::event::LogoutEvent;
 use symfony_security_http::event_listener::SessionLogoutListener;
 
-use crate::common::{RecordingSession, request, request_with_session};
+use crate::common::{RecordingSession, native_session, request, request_with_session};
+use crate::native_session::SavePath;
 
 #[test]
 fn testOnLogoutIfHasNoSession() {
@@ -28,4 +30,36 @@ fn testOnLogoutIfHasSession() {
         .unwrap();
 
     assert_eq!(1, *session.invalidations.lock().unwrap());
+}
+
+/// PHPUnit runs it in a process of its own; here a session belongs to the
+/// thread of its test.
+#[test]
+fn testOnLogoutDestroysASessionThatWasSaved() {
+    let save_path = SavePath::set_up();
+
+    let session = native_session();
+    session.set("foo", Value::from("bar")).unwrap();
+    session.save().unwrap();
+    let id = session.get_id();
+
+    let session = native_session();
+    session.set_id(&id).unwrap();
+    session.start().unwrap();
+    session.save().unwrap();
+
+    let request = request_with_session(session.clone());
+    request.with_mut(|r| {
+        let name = session.get_name();
+        r.cookies_mut()
+            .set(&name, Value::from(id.as_str()))
+            .unwrap();
+    });
+
+    SessionLogoutListener
+        .on_logout(&LogoutEvent::new(request, None))
+        .unwrap();
+
+    let file = format!("sess_{id}");
+    assert!(!save_path.dir.join(file).exists());
 }

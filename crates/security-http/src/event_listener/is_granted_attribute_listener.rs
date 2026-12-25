@@ -19,8 +19,10 @@ use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
+use symfony_http_kernel::controller_attributes_listener;
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator};
 use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+use symfony_http_kernel::http_kernel::KernelEvents;
 use symfony_security_core::Error;
 use symfony_security_core::authorization::{AccessDecision, AuthorizationCheckerInterface};
 use symfony_security_core::exception::Class;
@@ -185,8 +187,16 @@ impl IsGrantedAttributeListener {
     }
 
     /// `getSubscribedEvents()`: the `IsGranted` attribute event of
-    /// `kernel.controller_arguments`.
+    /// `kernel.controller_arguments`, or that event itself without a
+    /// `ControllerAttributesListener` to dispatch the attribute's own.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
+        if !controller_attributes_listener::is_loaded() {
+            return vec![(
+                KernelEvents::CONTROLLER_ARGUMENTS,
+                Subscription::Prioritized("onKernelControllerArguments", 20),
+            )];
+        }
+
         vec![(
             CONTROLLER_ARGUMENTS_IS_GRANTED,
             Subscription::Method("onKernelControllerAttribute"),

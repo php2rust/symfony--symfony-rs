@@ -23,6 +23,8 @@ use super::passport::badge::{PreAuthenticatedUserBadge, UserBadge};
 
 /// The request attribute that keeps the extracted username.
 const PRE_AUTHENTICATED_USERNAME: &str = "_pre_authenticated_username";
+/// The request attribute set when `supports()` asked to be called again.
+const PRE_AUTHENTICATED_DEFERRED: &str = "_pre_authenticated_deferred";
 
 /// `abstract class AbstractPreAuthenticatedAuthenticator implements
 /// InteractiveAuthenticatorInterface`: the shared part, which the
@@ -37,6 +39,10 @@ pub struct AbstractPreAuthenticatedAuthenticator {
 }
 
 fn security(e: Error) -> Throwable {
+    Arc::new(e)
+}
+
+fn boxed(e: symfony_http_foundation::exception::Error) -> Throwable {
     Arc::new(e)
 }
 
@@ -106,6 +112,22 @@ impl AbstractPreAuthenticatedAuthenticator {
                     "Skipping pre-authenticated authenticator as a BadCredentialsException is thrown.",
                     Some(&e),
                 );
+
+                // lazy firewalls call this method before loading the token
+                // from the session, so ask to be called again after that
+                let deferred = request.with_mut(|r| {
+                    let deferred = r.has_previous_session()?
+                        && !r.attributes().has(PRE_AUTHENTICATED_USERNAME)
+                        && !r.attributes().has(PRE_AUTHENTICATED_DEFERRED);
+                    if deferred {
+                        r.attributes_mut()
+                            .set(PRE_AUTHENTICATED_DEFERRED, Value::Bool(true));
+                    }
+                    Ok(deferred)
+                });
+                if deferred.map_err(boxed)? {
+                    return Ok(None);
+                }
 
                 return Ok(Some(false));
             }
