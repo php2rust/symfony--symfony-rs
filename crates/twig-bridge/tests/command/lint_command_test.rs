@@ -41,7 +41,7 @@ struct Files(Vec<PathBuf>);
 impl Files {
     /// `createFile($content)`: a new file in the temporary directory
     /// (`tempnam(sys_get_temp_dir(), 'sf-')`).
-    fn create_file(&mut self, content: &str) -> String {
+    fn create_file(&mut self, content: impl AsRef<[u8]>) -> String {
         static COUNTER: AtomicUsize = AtomicUsize::new(0);
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!("sf-twig-lint-{}-{n}", std::process::id()));
@@ -278,6 +278,105 @@ fn testLintDefaultPaths() -> R {
 
     assert_eq!(0, ret, "Returns 0 in case of success");
     assert!(tester.get_display(false)?.trim().contains("OK in"));
+    Ok(())
+}
+
+#[rstest]
+fn testLintIncorrectFileWithMarkup(mut files: Files) -> R {
+    let mut tester = create_command_tester()?;
+    let filename = files.create_file("{{ 'a' '</info>b' }}");
+
+    let ret = tester.execute(input(vec![filename_argument(&filename)]), undecorated())?;
+
+    assert_eq!(1, ret);
+    let display = tester.get_display(false)?;
+    assert!(
+        display.contains(">>  1      {{ 'a' '</info>b' }}"),
+        "{display}"
+    );
+    assert!(
+        display.contains(">> Unexpected token \"string\" of value \"</info>b\""),
+        "{display}"
+    );
+    Ok(())
+}
+
+/// The names are absolute here (upstream changes the current directory,
+/// which the tests of this binary share).
+#[rstest]
+fn testLintFilesWithMarkupInTheirName(mut files: Files) -> R {
+    let path = |name: &str| std::env::temp_dir().join(format!("sf-{name}<comment>.twig"));
+    let (valid, invalid) = (path("a"), path("b"));
+    if std::fs::write(&valid, "{{ foo|deprecated_filter }}").is_err()
+        || std::fs::write(&invalid, "{{ foo").is_err()
+    {
+        eprintln!("The filesystem does not support \"<\" and \">\" in file names.");
+        return Ok(());
+    }
+    let names = [&valid, &invalid].map(|path| path.to_string_lossy().into_owned());
+    files.0.extend([valid, invalid]);
+
+    let mut tester = create_command_tester()?;
+    let filenames = PhpArray::list(names.iter().map(|name| Value::string(name.as_str())));
+    tester.execute(
+        input(vec![
+            ("filename", Value::Array(filenames)),
+            ("--show-deprecations", Value::Bool(true)),
+        ]),
+        verbose(),
+    )?;
+
+    let display = tester.get_display(false)?;
+    let [valid, invalid] = names;
+    for expected in [
+        format!("DEPRECATION  in {valid} (line 1)"),
+        format!("is deprecated in {valid} at line 1."),
+        format!("// OK in {valid}"),
+        format!("ERROR  in {invalid} (line 1)"),
+    ] {
+        assert!(display.contains(&expected), "{expected} in:\n{display}");
+    }
+    Ok(())
+}
+
+/// `['filename' => [$filename], '--format' => 'json']`: the message of the
+/// file's error.
+fn json_message(filename: &str, decorated: bool) -> Result<String, ConsoleError> {
+    let mut tester = create_command_tester()?;
+    let ret = tester.execute(
+        input(vec![
+            filename_argument(filename),
+            ("--format", Value::string("json")),
+        ]),
+        ExecuteOptions {
+            decorated: Some(decorated),
+            ..ExecuteOptions::default()
+        },
+    )?;
+    assert_eq!(1, ret);
+    let json: serde_json::Value = serde_json::from_str(&tester.get_display(false)?).unwrap();
+    Ok(json[0]["message"].as_str().unwrap().to_owned())
+}
+
+#[rstest]
+fn testLintIncorrectFileWithJsonFormat(mut files: Files) -> R {
+    let filename = files.create_file("{{ 'a' '<comment>b' }}");
+    let message = json_message(&filename, true)?;
+    assert!(
+        message.contains("Unexpected token \"string\" of value \"<comment>b\""),
+        "{message}"
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testLintIncorrectFileWithInvalidUtf8WithJsonFormat(mut files: Files) -> R {
+    let filename = files.create_file(b"{{ 'a' 'b\xFF' }}");
+    let message = json_message(&filename, false)?;
+    assert!(
+        message.contains("Unexpected token \"string\" of value \"b\u{FFFD}\""),
+        "{message}"
+    );
     Ok(())
 }
 

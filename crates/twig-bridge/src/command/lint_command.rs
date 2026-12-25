@@ -15,7 +15,9 @@ use std::io::Read;
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode};
+use php_value::json::{
+    JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode,
+};
 use php_value::{PhpArray, PhpString, Value};
 use regex::bytes::Regex;
 use symfony_console::ConsoleError;
@@ -24,11 +26,12 @@ use symfony_console::ci::github_action_reporter::GithubActionReporter;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::IS_ARRAY;
 use symfony_console::input::input_option::{Shortcut, VALUE_IS_ARRAY, VALUE_NONE, VALUE_REQUIRED};
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_finder::{Args, Finder};
 use twig::Source;
@@ -436,7 +439,7 @@ fn display_txt(
                 let in_file = if info.file.is_empty() {
                     String::new()
                 } else {
-                    format!(" in {}", info.file)
+                    format!(" in {}", OutputFormatter::escape(&info.file))
                 };
                 SymfonyStyle::new(input, output)?
                     .comment(&[&format!("<info>OK</info>{in_file}")])?;
@@ -508,13 +511,13 @@ fn display_json(output: &mut dyn OutputInterface, files_info: &[FileInfo]) -> Re
 
     let json = encode(
         &Value::Array(PhpArray::list(list)),
-        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE,
         512,
     )
     .ok()
     .and_then(|encoded| encoded.json)
     .unwrap_or_default();
-    output.writeln(&json)?;
+    output.write_messages(&[&json], true, OUTPUT_RAW)?;
 
     Ok(errors.min(1))
 }
@@ -531,11 +534,15 @@ fn render_deprecation(
         io.text(&[&format!("<info> DEPRECATION </info> (line {line})")])?;
     } else {
         io.text(&[&format!(
-            "<info> DEPRECATION </info> in {file} (line {line})"
+            "<info> DEPRECATION </info> in {} (line {line})",
+            OutputFormatter::escape(file)
         )])?;
     }
 
-    io.text(&[&format!("<info> >> {message}</info> ")])
+    io.text(&[&format!(
+        "<info> >> {}</info> ",
+        OutputFormatter::escape(message)
+    )])
 }
 
 /// `renderException($output, $template, $exception, $file,
@@ -551,8 +558,13 @@ fn render_exception(
     if file.is_empty() {
         io.text(&[&format!("<error> ERROR </error> (line {line})")])?;
     } else {
-        io.text(&[&format!("<error> ERROR </error> in {file} (line {line})")])?;
+        io.text(&[&format!(
+            "<error> ERROR </error> in {} (line {line})",
+            OutputFormatter::escape(file)
+        )])?;
     }
+
+    let raw_message = OutputFormatter::escape(raw_message);
 
     // If the line is not known (this might happen for deprecations if we fail at detecting the line for instance),
     // we render the message without context, to ensure the message is displayed.
@@ -569,7 +581,7 @@ fn render_exception(
                 "    "
             },
             line_number,
-            String::from_utf8_lossy(code)
+            OutputFormatter::escape(&String::from_utf8_lossy(code))
         )])?;
         if line_number == line {
             io.text(&[&format!("<error> >> {raw_message}</error> ")])?;

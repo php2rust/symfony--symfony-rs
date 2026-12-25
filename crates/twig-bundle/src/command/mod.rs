@@ -12,8 +12,10 @@ use php_value::{Key, PhpArray, Value};
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_console::exception::ConsoleError;
+use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::object::downcast;
 use symfony_http_kernel::services::FileLinkFormatterObject;
 use symfony_twig_bridge::command::debug_command::{self, DebugCommand};
 use symfony_twig_bridge::service::EnvironmentObject;
@@ -58,6 +60,19 @@ fn bundle_paths(metadata: &PhpArray) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The values of an iterable argument (a `RewindableGenerator` or an
+/// array).
+fn iterable(value: &Value) -> Result<Vec<Value>, Error> {
+    if let Some(generator) = downcast::<RewindableGenerator>(value) {
+        return generator
+            .get_iterator()
+            .map(|pair| pair.map(|(_, value)| value))
+            .collect();
+    }
+    let array = value.as_array();
+    Ok(array.map_or_default(|array| array.values().cloned().collect()))
+}
+
 /// Declares to `registry` the constructors of `debug:twig` and
 /// `lint:twig`.
 pub fn register_classes(registry: &mut ClassRegistry) {
@@ -74,6 +89,10 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             string(arguments, 3, "twigDefaultPath"),
             formatter,
         );
+        let command = match argument(arguments, 5, "loaders") {
+            None | Some(Value::Null) => command,
+            Some(loaders) => command.with_loaders(iterable(loaders)?),
+        };
         service(DebugCommand::command(None, command))
     });
     add(registry, lint_command::CLASS, |arguments| {

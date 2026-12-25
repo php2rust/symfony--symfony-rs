@@ -8682,6 +8682,7 @@ dependencies = [
  "php2rs-rustfony-translation-contracts",
  "php2rust-twig",
  "php2rust-value",
+ "rstest",
  "serde_json",
  "symfony-asset",
  "symfony-config",

@@ -17,7 +17,7 @@ use std::cmp::Ordering;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::json::{JSON_PRETTY_PRINT, encode};
+use php_value::json::{JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, encode};
 use php_value::string::{levenshtein, strnatcasecmp};
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
@@ -32,7 +32,7 @@ use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::OPTIONAL;
 use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
 use symfony_finder::Finder;
@@ -66,6 +66,8 @@ pub struct DebugCommand {
     bundles_metadata: Vec<(String, String)>,
     twig_default_path: Option<String>,
     file_link_formatter: Option<FileLinkFormatter>,
+    /// `$loaders`: the loaders to look in, or the environment's loader.
+    loaders: Option<Vec<Value>>,
     filesystem_loaders: Option<Vec<Arc<FilesystemLoaderObject>>>,
 }
 
@@ -96,8 +98,17 @@ impl DebugCommand {
             bundles_metadata,
             twig_default_path,
             file_link_formatter,
+            loaders: None,
             filesystem_loaders: None,
         }
+    }
+
+    /// The `$loaders` argument: the loader services to look in, in place
+    /// of the environment's loader (which may be decorated).
+    #[must_use]
+    pub fn with_loaders(mut self, loaders: Vec<Value>) -> Self {
+        self.loaders = Some(loaders);
+        self
     }
 
     /// `displayPathsText($io, $name)`.
@@ -124,6 +135,7 @@ impl DebugCommand {
             if !overridden.is_empty() {
                 io.section("Overridden Files")?;
                 for (file, current) in overridden {
+                    let current = OutputFormatter::escape(current);
                     match self.get_file_link(file) {
                         Some(file_link) => {
                             io.text(&[&format!("* <href={file_link}>{current}</>")])?;
@@ -236,7 +248,10 @@ impl DebugCommand {
         }
         data.insert("loader_paths", paths_value(&paths));
 
-        io.writeln(&json(&Value::Array(data), 0))
+        io.writeln_all(
+            &[json(&Value::Array(data), JSON_INVALID_UTF8_SUBSTITUTE)],
+            OUTPUT_RAW,
+        )
     }
 
     /// `displayGeneralText($io, $filter)`.
@@ -245,7 +260,6 @@ impl DebugCommand {
         io: &mut SymfonyStyle<'_>,
         filter: Option<&str>,
     ) -> Result<()> {
-        let decorated = io.is_decorated();
         for kind in TYPES {
             let mut items: Vec<(Vec<u8>, String)> = Vec::new();
             for (name, entity) in self.entities(kind)? {
@@ -253,7 +267,7 @@ impl DebugCommand {
                     let item = format!(
                         "{}{}",
                         String::from_utf8_lossy(&name),
-                        get_pretty_metadata(kind, &entity, decorated)
+                        get_pretty_metadata(kind, &entity)
                     );
                     items.push((name, item));
                 }
@@ -294,7 +308,6 @@ impl DebugCommand {
         io: &mut SymfonyStyle<'_>,
         filter: Option<&str>,
     ) -> Result<()> {
-        let decorated = io.is_decorated();
         let mut data = PhpArray::new();
         for kind in TYPES {
             let mut items = PhpArray::new();
@@ -333,12 +346,13 @@ impl DebugCommand {
             );
         }
 
-        let data = json(&Value::Array(data), JSON_PRETTY_PRINT);
-        io.writeln(&if decorated {
-            OutputFormatter::escape(&data)
-        } else {
-            data
-        })
+        io.writeln_all(
+            &[json(
+                &Value::Array(data),
+                JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE,
+            )],
+            OUTPUT_RAW,
+        )
     }
 
     /// The functions, filters, tests or globals of the environment
@@ -517,25 +531,25 @@ impl DebugCommand {
         }
     }
 
-    /// `getFilesystemLoaders()`: the loader, or the filesystem loaders of
-    /// a chain loader.
+    /// `getFilesystemLoaders()`: the filesystem loaders of the given
+    /// loaders (or of the environment's loader), and of the chain loaders
+    /// among them.
     fn get_filesystem_loaders(&mut self) -> Vec<Arc<FilesystemLoaderObject>> {
         if let Some(loaders) = &self.filesystem_loaders {
             return loaders.clone();
         }
 
-        let mut loaders = Vec::new();
-        let loader = self.twig.loader();
-        if let Some(loader) = FilesystemLoaderObject::of(&loader) {
-            loaders.push(loader);
-        } else if let Some(chain) = ChainLoaderObject::of(&loader) {
-            loaders.extend(
-                chain
-                    .loaders()
-                    .iter()
-                    .filter_map(FilesystemLoaderObject::of),
-            );
-        }
+        let loaders: Vec<Arc<FilesystemLoaderObject>> = self
+            .loaders
+            .clone()
+            .unwrap_or_else(|| vec![self.twig.loader()])
+            .into_iter()
+            .flat_map(|loader| match ChainLoaderObject::of(&loader) {
+                Some(chain) => chain.loaders(),
+                None => vec![loader],
+            })
+            .filter_map(|loader| FilesystemLoaderObject::of(&loader))
+            .collect();
 
         self.filesystem_loaders = Some(loaders.clone());
         loaders
@@ -748,8 +762,8 @@ fn attr_value(attr: &Attr) -> Value {
     }
 }
 
-/// `getPrettyMetadata($type, $entity, $decorated)`.
-fn get_pretty_metadata(kind: &str, entity: &Entity, decorated: bool) -> String {
+/// `getPrettyMetadata($type, $entity)`.
+fn get_pretty_metadata(kind: &str, entity: &Entity) -> String {
     if kind == "tests" {
         return String::new();
     }
@@ -766,26 +780,15 @@ fn get_pretty_metadata(kind: &str, entity: &Entity, decorated: bool) -> String {
 
         let description: String = json(&meta, 0).chars().take(50).collect();
 
-        return format!(
-            " = {}",
-            if decorated {
-                OutputFormatter::escape(&description)
-            } else {
-                description
-            }
-        );
+        return format!(" = {}", OutputFormatter::escape(&description));
     }
 
     let Value::Array(meta) = meta else {
         return String::new();
     };
     let meta: Vec<String> = meta.values().map(value_string).collect();
-    if kind == "functions" {
-        return format!("({})", meta.join(", "));
-    }
-
-    if kind == "filters" && !meta.is_empty() {
-        return format!("({})", meta.join(", "));
+    if kind == "functions" || (kind == "filters" && !meta.is_empty()) {
+        return format!("({})", OutputFormatter::escape(&meta.join(", ")));
     }
 
     String::new()
@@ -852,9 +855,12 @@ fn build_table_rows(loader_paths: &LoaderPaths) -> Vec<Row> {
             rows.push(Row::cells(["", ""]));
         }
         first_namespace = false;
-        let mut namespace = namespace.clone();
+        let mut namespace = OutputFormatter::escape(namespace);
         for path in paths {
-            rows.push(Row::cells([namespace.clone(), format!("{path}/")]));
+            rows.push(Row::cells([
+                namespace.clone(),
+                OutputFormatter::escape(&format!("{path}/")),
+            ]));
             namespace = String::new();
         }
         if paths.len() > 1 {
