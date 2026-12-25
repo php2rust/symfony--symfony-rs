@@ -1,5 +1,5 @@
 //! Tests/Loader/YamlFileLoaderTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's; a data provider's rows
+//! 351e4d1b. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. Fixture classes are class metadata
 //! (`loader_support::registry()` plus the few this file adds);
 //! `ProjectExtension` is a Rust extension. `FooUnitEnum` is an enum of

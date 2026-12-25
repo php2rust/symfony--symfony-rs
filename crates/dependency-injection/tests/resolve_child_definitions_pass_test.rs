@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveChildDefinitionsPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's; `$x::class` is the definition's object class.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveChildDefinitionsPassTest.php
@@ -565,5 +565,24 @@ fn missing_parent_is_prefixed_with_the_service_id() {
     assert_eq!(
         "Service \"child\": Parent definition \"missing\" does not exist.",
         e.message()
+    );
+}
+
+#[test]
+fn testProcessWithNumericLookingParentIds() {
+    let mut container = ContainerBuilder::new();
+    container
+        .set_definition("child", Definition::child("01"))
+        .unwrap();
+    container
+        .set_definition("01", Definition::child("001"))
+        .unwrap();
+    container.register("001", Some("stdClass")).unwrap();
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        Some("stdClass".to_string()),
+        container.get_definition("child").unwrap().class()
     );
 }

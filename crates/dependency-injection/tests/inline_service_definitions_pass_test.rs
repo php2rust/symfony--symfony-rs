@@ -1,5 +1,5 @@
 //! Tests/Compiler/InlineServiceDefinitionsPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's; `assertEquals()` is PHP's `==` (`loose_equals`),
 //! `assertSame()` on definitions is object identity and on references
 //! equality (a `Reference` is an immutable value here).
@@ -455,5 +455,32 @@ fn testDoNotInline() {
     assert_eq!(
         Some("decorated1".to_string()),
         container.get_definition("s1.inner").unwrap().class()
+    );
+}
+
+#[test]
+fn testProcessThrowsOnNonSharedLoopsWithNumericLookingIds() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("entry", None)
+        .unwrap()
+        .set_public(true)
+        .add_argument(Reference::new("01"));
+    container
+        .register("01", None)
+        .unwrap()
+        .set_shared(false)
+        .add_argument(Reference::new("1"));
+    container
+        .register("1", None)
+        .unwrap()
+        .set_shared(false)
+        .add_argument(Reference::new("1"));
+
+    let e = process(&mut container).unwrap_err();
+    assert!(e.is(&ErrorKind::ServiceCircularReference));
+    assert_eq!(
+        "Circular reference detected for service \"1\", path: \"1 -> 1\".",
+        e.message()
     );
 }

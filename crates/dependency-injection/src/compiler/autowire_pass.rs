@@ -1464,6 +1464,15 @@ impl AutowirePass {
                         )?;
                         value = self.do_process_value(container, definition.to_value(), false)?;
                     } else if lazy.is_truthy() {
+                        if matches!(lazy, Value::Bool(true)) && matches!(type_.as_str(), "" | "0") {
+                            return Err(Error::autowiring_failed(
+                                current_id.clone(),
+                                format!(
+                                    "Cannot use #[Autowire] with option \"lazy: true\" on untyped argument \"${}\" for service \"{current_id}\"; set the option to the interface(s) that should be proxied instead.",
+                                    parameter.name
+                                ),
+                            ));
+                        }
                         if matches!(lazy, Value::Bool(true)) && type_.contains('|') {
                             return Err(Error::autowiring_failed(
                                 current_id.clone(),

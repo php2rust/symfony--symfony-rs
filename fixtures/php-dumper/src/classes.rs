@@ -5,7 +5,7 @@
 //! Upstream: none
 
 use std::cell::Cell;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::object::{EnumCase, StdClass};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
@@ -889,6 +889,47 @@ fn tagged_iterator_wrapper(tagged_services: Value) -> Value {
         .into_value()
 }
 
+/// The entries of an `\ArrayObject`.
+fn locked(entries: &Mutex<PhpArray>) -> MutexGuard<'_, PhpArray> {
+    entries.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// `new \ArrayObject($array)`.
+fn array_object(array: &Value) -> Value {
+    let entries = Arc::new(Mutex::new(array.as_array().cloned().unwrap_or_default()));
+    let (copied, counted, read) = (entries.clone(), entries.clone(), entries.clone());
+    ServiceObject::new("ArrayObject")
+        .method("getArrayCopy", move |_, _| {
+            Ok(Value::Array(locked(&copied).clone()))
+        })
+        .method("count", move |_, _| {
+            let count = locked(&counted).len();
+            Ok(Value::Int(i64::try_from(count).unwrap_or(i64::MAX)))
+        })
+        // `$object[$key] = $value`
+        .method("offsetSet", move |_, arguments| {
+            let value = arg(arguments, 1);
+            match arguments.first() {
+                Some(Value::Int(i)) => locked(&entries).insert(Key::Int(*i), value),
+                Some(Value::String(k)) => locked(&entries).insert(Key::Str(k.clone()), value),
+                _ => {
+                    let _ = locked(&entries).push(value);
+                }
+            }
+            Ok(Value::Null)
+        })
+        // `$object[$key]`
+        .method("offsetGet", move |_, arguments| {
+            Ok(match arguments.first() {
+                Some(Value::Int(i)) => locked(&read).get(&Key::Int(*i)).cloned(),
+                Some(Value::String(k)) => locked(&read).get(&Key::Str(k.clone())).cloned(),
+                _ => None,
+            }
+            .unwrap_or_default())
+        })
+        .into_value()
+}
+
 /// `\ArrayObject`, `BarTagClass`, `Foo`, `PhpDumperTest_CircularWither`
 /// and the tagged iterator classes.
 fn others(registry: &mut ClassRegistry) {
@@ -901,25 +942,11 @@ fn others(registry: &mut ClassRegistry) {
                     MethodMetadata::public("offsetGet")
                         .with_parameters(vec![ParameterMetadata::new("key", Some("mixed"))]),
                 )
-                .with_constructor(|arguments| {
-                    let array = constructor_arg(arguments, 0);
-                    let entries = array.as_array().cloned().unwrap_or_default();
-                    let count = i64::try_from(entries.len()).unwrap_or(i64::MAX);
-                    Ok(ServiceObject::new("ArrayObject")
-                        .method("getArrayCopy", move |_, _| Ok(array.clone()))
-                        .method("count", move |_, _| Ok(Value::Int(count)))
-                        // `$object[$key]`
-                        .method("offsetGet", move |_, arguments| {
-                            Ok(match arguments.first() {
-                                Some(Value::Int(i)) => entries.get(&Key::Int(*i)),
-                                Some(Value::String(k)) => entries.get(&Key::Str(k.clone())),
-                                _ => None,
-                            }
-                            .cloned()
-                            .unwrap_or_default())
-                        })
-                        .into_value())
-                }),
+                .with_method(MethodMetadata::public("offsetSet").with_parameters(vec![
+                    ParameterMetadata::new("key", Some("mixed")),
+                    ParameterMetadata::new("value", Some("mixed")),
+                ]))
+                .with_constructor(|arguments| Ok(array_object(&constructor_arg(arguments, 0)))),
         )
         .add_class(
             ClassMetadata::class(BAR_TAG_CLASS).with_method(

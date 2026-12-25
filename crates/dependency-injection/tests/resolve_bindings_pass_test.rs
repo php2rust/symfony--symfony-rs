@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveBindingsPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's (`expectExceptionMessage()` is a substring check); the data
 //! provider is a loop. Fixture classes, with their `#[Target]`
 //! attributes, are class metadata; `FooUnitEnum::BAR` is an enum case

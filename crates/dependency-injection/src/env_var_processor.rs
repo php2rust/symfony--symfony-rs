@@ -7,8 +7,9 @@
 //! - `$_ENV`, `$_SERVER` and `getenv()` are a symfony-dotenv
 //!   [`Globals`], shared behind a lock (the CLI's own superglobals by
 //!   default, [`Globals::from_process`]). The lookup order is upstream's:
-//!   `$_ENV`, then `$_SERVER` (not for `HTTP_*` names), then `getenv()`,
-//!   then the loaders, then the container's `env(NAME)` parameter.
+//!   `$_ENV`, then `$_SERVER`, then `getenv()`, then the loaders, then
+//!   the container's `env(NAME)` parameter. For an `HTTP_*` name, `$_ENV`
+//!   counts only when Dotenv set the value, and `$_SERVER` never.
 //! - The constants and enums that `const:` and `enum:` read are a php-value
 //!   [`Registry`] ([`Registry::with_core`] by default).
 //! - The loaders (`\Traversable<EnvVarLoaderInterface>`) are an
@@ -34,9 +35,10 @@ use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
 use php_value::constants::Registry;
 use php_value::filter::{FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var};
+use php_value::numeric::{Number, numeric_value};
 use php_value::object::{EnumFromError, backed_enum_from};
 use php_value::{Key, PhpArray, PhpString, Value, base64, json, url, vars};
-use symfony_dotenv::Globals;
+use symfony_dotenv::{Dotenv, Globals};
 
 use crate::container_interface::ContainerInterface;
 use crate::env_var_loader_interface::EnvVarLoaderInterface;
@@ -186,6 +188,40 @@ fn strcspn(subject: &[u8], chars: &[u8]) -> usize {
         .unwrap_or(subject.len())
 }
 
+/// `\PHP_INT_MIN <= $float && $float < \PHP_INT_MAX`.
+fn in_int_range(float: f64) -> bool {
+    const TWO_POW_63: f64 = 9_223_372_036_854_775_808.0;
+    (-TWO_POW_63..TWO_POW_63).contains(&float)
+}
+
+/// The integer a numeric string holds, `9.0` and `90e-1` included.
+fn int_of_numeric_string(string: &[u8]) -> Option<i64> {
+    match numeric_value(string)? {
+        Number::Int(int) => Some(int),
+        Number::Float(float) if in_int_range(float) && float.fract() == 0.0 => {
+            Some(builtins::float_to_int(float))
+        }
+        Number::Float(_) => None,
+    }
+}
+
+/// `isLoadedByDotenv($name)`: `SYMFONY_DOTENV_VARS` can come from the env
+/// of the process, so it is trusted only for the vars that Dotenv checked
+/// in this process.
+fn is_loaded_by_dotenv(globals: &Globals, name: &str) -> bool {
+    let vars = Key::from("SYMFONY_DOTENV_VARS");
+    let vars = get_set(&globals.server, &vars)
+        .or_else(|| get_set(&globals.env, &vars))
+        .map_or_default(|vars| string_of(&vars));
+    Dotenv::get_checked_vars(globals)
+        .iter()
+        .any(|checked| checked == name.as_bytes())
+        && vars
+            .as_bytes()
+            .split(|b| *b == b',')
+            .any(|var| var == name.as_bytes())
+}
+
 impl EnvVarProcessor {
     /// `new EnvVarProcessor($container, $loaders)`.
     pub fn new(
@@ -230,15 +266,16 @@ impl EnvVarProcessor {
         let key = Key::from(name);
         let mut env = {
             let globals = self.globals.read().unwrap_or_else(PoisonError::into_inner);
-            get_set(&globals.env, &key)
-                .or_else(|| {
-                    if name.starts_with("HTTP_") {
-                        None
-                    } else {
-                        get_set(&globals.server, &key)
-                    }
-                })
-                .unwrap_or(Value::Null)
+            // web servers pass request headers as HTTP_* vars, which some
+            // SAPIs also expose in $_ENV and getenv()
+            let found = if name.starts_with("HTTP_") {
+                is_loaded_by_dotenv(&globals, name)
+                    .then(|| get_set(&globals.env, &key))
+                    .flatten()
+            } else {
+                get_set(&globals.env, &key).or_else(|| get_set(&globals.server, &key))
+            };
+            found.unwrap_or(Value::Null)
         };
         let missing = if is_empty_string(&env) {
             true
@@ -390,7 +427,22 @@ impl EnvVarProcessor {
         }
         let cases = self.constants.cases(class).unwrap_or_default();
         let not_backed = || runtime(format!("\"{class}\" is not a \"BackedEnum\"."));
-        match backed_enum_from(class, cases, &value).ok_or_else(not_backed)? {
+        let int_backed = cases
+            .first()
+            .and_then(|case| case.properties().get(&Key::from("value")).cloned())
+            .is_some_and(|value| matches!(value, Value::Int(_)));
+        let backing = if int_backed && let Value::String(string) = &value {
+            let Some(int) = int_of_numeric_string(string.as_bytes()) else {
+                return Err(runtime(format!(
+                    "Enum value \"{}\" is not backed by \"{class}\".",
+                    text(&value)
+                )));
+            };
+            Value::Int(int)
+        } else {
+            value.clone()
+        };
+        match backed_enum_from(class, cases, &backing).ok_or_else(not_backed)? {
             Ok(case) => Ok(Value::Object(case)),
             Err(EnumFromError::ValueError(_)) => Err(runtime(format!(
                 "Enum value \"{}\" is not backed by \"{class}\".",
@@ -560,17 +612,14 @@ impl EnvVarProcessor {
     fn query_string(env: &[u8]) -> Value {
         let parsed = url::parse_url(env);
         let query = parsed.as_ref().and_then(|u| u.query.clone());
-        let query = match query {
-            Some(query) if php_value::string::truthy(&query) => query,
-            _ => {
-                let scheme = parsed.and_then(|u| u.scheme);
-                if scheme.is_some_and(|s| php_value::string::truthy(&s)) {
-                    Vec::new()
-                } else {
-                    env.to_vec()
-                }
+        let query = query.unwrap_or_else(|| {
+            let scheme = parsed.and_then(|u| u.scheme);
+            if scheme.is_some_and(|s| php_value::string::truthy(&s)) {
+                Vec::new()
+            } else {
+                env.to_vec()
             }
-        };
+        });
         Value::Array(vars::parse_str(&query))
     }
 
@@ -661,8 +710,10 @@ impl EnvVarProcessor {
                     return Ok(Value::Int(int));
                 }
                 return match builtins::validate_float(&env) {
-                    Some(float) => Ok(Value::Int(builtins::float_to_int(float))),
-                    None => Err(runtime(format!(
+                    Some(float) if in_int_range(float) => {
+                        Ok(Value::Int(builtins::float_to_int(float)))
+                    }
+                    _ => Err(runtime(format!(
                         "Non-numeric env var \"{name}\" cannot be cast to int."
                     ))),
                 };

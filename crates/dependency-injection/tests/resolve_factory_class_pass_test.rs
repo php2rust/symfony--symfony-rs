@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveFactoryClassPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's; the data provider is a loop.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveFactoryClassPassTest.php

@@ -12,7 +12,6 @@
 use std::fmt::Write as _;
 
 use php_value::array::Key;
-use php_value::compare::loose_equals;
 use php_value::{PhpArray, PhpString, Value};
 
 use super::{Dumper, DumperInterface, to_php_string};
@@ -364,7 +363,7 @@ impl<'a> GraphvizDumper<'a> {
     fn get_aliases(&self, id: &str) -> Vec<String> {
         let mut aliases = Vec::new();
         for (alias, origin) in self.base.container().get_aliases().iter() {
-            if loose_equals(&Value::from(id), &Value::from(origin.id())) {
+            if id == origin.id() {
                 aliases.push(alias.to_string());
             }
         }
@@ -393,9 +392,8 @@ fn call_parts(call: &Value) -> (String, PhpArray) {
     (method, arguments)
 }
 
-/// `preg_match('/^%([^%]+)%$/', $argument, $match) ? $match[1] : null`.
+/// `preg_match('/^%([^%]+)%$/D', $argument, $match) ? $match[1] : null`.
 fn whole_placeholder(bytes: &[u8]) -> Option<String> {
-    let bytes = bytes.trim_suffix(b"\n");
     let inner = bytes.strip_prefix(b"%")?.strip_suffix(b"%")?;
     if inner.is_empty() || inner.contains(&b'%') {
         return None;

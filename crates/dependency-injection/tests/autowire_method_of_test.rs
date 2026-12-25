@@ -1,5 +1,5 @@
 //! Tests/Attribute/AutowireMethodOfTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's. The reflected parameter
+//! 351e4d1b. Names and assertions are PHPUnit's. The reflected parameter
 //! is the test method's `?\Closure $dummy`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireMethodOfTest.php

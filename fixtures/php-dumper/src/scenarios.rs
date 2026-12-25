@@ -1197,7 +1197,76 @@ pub fn almost_circular(public: bool) -> Result<ContainerBuilder> {
         false,
     )?;
 
+    // loop reached a second time through an already visited service
+    let refs = |ids: &[&str]| {
+        let mut array = PhpArray::new();
+        for id in ids {
+            array.insert(*id, Value::from(Reference::new(*id)));
+        }
+        Value::Array(array)
+    };
+    let set = |id: &str| PhpArray::list([Value::from(id), Value::from(Reference::new(id))]);
+    service!(c, "loop1", "ArrayObject")
+        .set_public(public)
+        .add_argument(refs(&["loop4"]))
+        .add_method_call("offsetSet", set("loop6"), false)?;
+    service!(c, "loop2", "ArrayObject")
+        .set_public(public)
+        .add_method_call("offsetSet", set("loop3"), false)?;
+    service!(c, "loop3", "ArrayObject")
+        .set_public(public)
+        .add_argument(refs(&["loop1", "loop2"]));
+    service!(c, "loop4", "ArrayObject")
+        .set_public(public)
+        .add_method_call("offsetSet", set("loop5"), false)?;
+    service!(c, "loop5", "ArrayObject")
+        .set_public(public)
+        .add_argument(refs(&["loop1", "loop3"]));
+    service!(c, "loop6", "ArrayObject")
+        .set_public(true)
+        .add_argument(refs(&["loop2"]));
+
     Ok(c)
+}
+
+/// testCircularReferencesWithIntegerLikeIds
+fn circular_integer_like_ids() -> Result<ContainerBuilder> {
+    let mut c = builder();
+    let r = Reference::new;
+    service!(c, "1", "stdClass")
+        .set_public(true)
+        .set_property("two", r("2"))
+        .set_property("three", r("3"));
+    service!(c, "2", "stdClass")
+        .set_public(true)
+        .set_property("one", r("1"));
+    service!(c, "3", "stdClass")
+        .set_public(true)
+        .set_property("two", r("2"));
+    compiled(c)
+}
+
+/// The parameters of `provideMultilineAndConcatenatedEnvParameters()`,
+/// which upstream dumps in a container each.
+const ENV_EXPORT_PARAMETERS: [(&str, &str); 9] = [
+    ("leading_newline", "\n%env(FOO)%"),
+    ("surrounding_newlines", "\n%env(FOO)%\n"),
+    ("text", "\nhello world foo bar baz qux\n%env(FOO)%"),
+    ("trailing_newline", "%env(FOO)%\n"),
+    ("nul_byte", "\0%env(FOO)%"),
+    ("adjacent", "%env(FOO)%%env(BAR)%"),
+    ("non_scalar", "%env(json:JSON_ENV)%"),
+    ("non_scalar_newline", "%env(json:JSON_ENV)%\n"),
+    ("non_scalar_concatenated", "%env(json:JSON_ENV)%-%env(FOO)%"),
+];
+
+/// testExportMultilineAndConcatenatedEnvParameters
+fn env_export() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    for (name, value) in ENV_EXPORT_PARAMETERS {
+        container.set_parameter(name, value)?;
+    }
+    compiled(container)
 }
 
 /// testAlmostCircular ('public'), dumped with the `NullDumper`.
@@ -1799,6 +1868,16 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "env_parameters",
         class: "Symfony_DI_PhpDumper_Test_EnvParameters",
         build: env_parameters,
+    },
+    Scenario {
+        name: "circular_integer_like_ids",
+        class: "Symfony_DI_PhpDumper_Test_Circular_Integer_Like_Ids",
+        build: circular_integer_like_ids,
+    },
+    Scenario {
+        name: "env_export",
+        class: "Symfony_DI_PhpDumper_Test_Env_Export",
+        build: env_export,
     },
     Scenario {
         name: "lazy_argument_provide_generator",

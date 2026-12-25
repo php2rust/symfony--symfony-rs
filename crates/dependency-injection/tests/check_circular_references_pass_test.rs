@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckCircularReferencesPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckCircularReferencesPassTest.php
@@ -232,6 +232,36 @@ fn circular_reference_message() {
 
     assert_eq!(
         "Circular reference detected for service \"a\", path: \"a -> b -> a\".",
+        process(&mut container).unwrap_err().message()
+    );
+}
+
+#[test]
+fn testProcessWithNumericLookingIds() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("01", None)
+        .unwrap()
+        .add_argument(Reference::new("001"));
+    container.register("001", None).unwrap();
+
+    process(&mut container).unwrap();
+}
+
+#[test]
+fn testProcessDetectsCircularReferenceWithIntegerLikeId() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("1", None)
+        .unwrap()
+        .add_argument(Reference::new("01"));
+    container
+        .register("01", None)
+        .unwrap()
+        .add_argument(Reference::new("1"));
+
+    assert_eq!(
+        "Circular reference detected for service \"1\", path: \"1 -> 01 -> 1\".",
         process(&mut container).unwrap_err().message()
     );
 }

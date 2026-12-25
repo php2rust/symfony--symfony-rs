@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveNoPreloadPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveNoPreloadPassTest.php
@@ -51,4 +51,38 @@ fn testProcess() {
     assert!(!has("common_dep"));
     assert!(has("not_preloaded"));
     assert!(has("not_preloaded_dep"));
+}
+
+/// Upstream counts the frames of `debug_backtrace()` in `getDefinition()`;
+/// here the chain is walked on a stack too small for a frame per service.
+#[test]
+fn testProcessLongChainOfPrivateServices() {
+    const LENGTH: usize = 1000;
+
+    let walk = std::thread::Builder::new()
+        .stack_size(512 * 1024)
+        .spawn(|| {
+            let mut container = ContainerBuilder::new();
+            container
+                .register("entry_point", None)
+                .unwrap()
+                .set_public(true)
+                .add_argument(Reference::new("dep_1"));
+            for i in 1..LENGTH {
+                container
+                    .register(&format!("dep_{i}"), None)
+                    .unwrap()
+                    .add_argument(Reference::new(format!("dep_{}", i + 1)));
+            }
+            container.register("dep_1000", None).unwrap();
+
+            ResolveNoPreloadPass::new().process(&mut container).unwrap();
+
+            container
+                .get_definition("dep_1000")
+                .unwrap()
+                .has_tag("container.no_preload")
+        })
+        .unwrap();
+    assert!(!walk.join().unwrap());
 }

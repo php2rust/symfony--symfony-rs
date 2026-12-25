@@ -1,5 +1,5 @@
 //! Tests/Loader/Configurator/ContainerConfiguratorTest.php at
-//! symfony/dependency-injection 9b34cad8. The functions' positional
+//! symfony/dependency-injection 351e4d1b. The functions' positional
 //! arguments after `$indexAttribute` are what
 //! [`tagged_iterator_with`] takes.
 //!

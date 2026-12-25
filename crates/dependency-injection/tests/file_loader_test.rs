@@ -1,5 +1,5 @@
 //! Tests/Loader/FileLoaderTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's; a data provider's rows
+//! 351e4d1b. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. `TestFileLoader` is a Rust loader embedding
 //! `FileLoader`. Fixture classes are class metadata
 //! (`loader_support::registry()`, plus `PrototypeTaggedPriority` and
@@ -27,6 +27,7 @@ use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::loader::{
     FileLoader as BaseFileLoader, LoaderInterface, LoaderResolver, LoaderResolverInterface,
 };
+use symfony_config::resource::{GlobResource, ResourceInterface};
 use symfony_config::{Error as ConfigError, FileLocator};
 use symfony_dependency_injection::argument::{BoundArgument, IteratorArgument};
 use symfony_dependency_injection::class_metadata::{
@@ -1210,4 +1211,54 @@ fn testImportWithGlobPattern() {
             Value::from(String::from_utf8_lossy(&k.bytes()).into_owned())
         }))),
     );
+    assert!(has_glob_resource(
+        &container,
+        &fixtures_path,
+        "/{F}ixtures/{php,yaml}/services2.{php,yml}"
+    ));
+}
+
+/// Whether the container has `new GlobResource($prefix, $pattern, false)`.
+fn has_glob_resource(container: &SharedContainer, prefix: &str, pattern: &str) -> bool {
+    let glob = GlobResource::new(
+        prefix.as_bytes(),
+        pattern.as_bytes(),
+        false,
+        false,
+        PhpArray::new(),
+    )
+    .unwrap();
+    container
+        .lock()
+        .unwrap()
+        .get_resources()
+        .iter()
+        .any(|resource| resource.to_string() == ResourceInterface::to_string(&glob))
+}
+
+#[test]
+fn testImportGlobMatchingNoFilesTracksTheGlob() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let container = shared(ContainerBuilder::new());
+    let loader = TestFileLoader::new(container.clone(), &fixtures, None);
+
+    loader
+        .file
+        .import(
+            &Value::from(format!("{fixtures}/yaml/*.missing")),
+            None,
+            IgnoreErrors::Bool(false),
+            None,
+            &Value::Null,
+        )
+        .unwrap();
+
+    assert_eq!(1, container.lock().unwrap().get_resources().len());
+    assert!(has_glob_resource(
+        &container,
+        &format!("{fixtures}/yaml"),
+        "/*.missing"
+    ));
 }

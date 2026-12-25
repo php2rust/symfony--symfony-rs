@@ -1,5 +1,5 @@
 //! Tests/Compiler/RegisterReverseContainerPassTest.php at
-//! symfony/dependency-injection 9b34cad8.
+//! symfony/dependency-injection 351e4d1b.
 //!
 //! `compile()` is `support::compile()` (nothing is autowired).
 //!

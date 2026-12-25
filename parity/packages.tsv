@@ -1,10 +1,10 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
-# moved: symfony/http-foundation symfony/http-kernel symfony/routing (v8.1.11)
-# moved: symfony/config symfony/filesystem symfony/http-client symfony/property-info symfony/security-http symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/http-foundation symfony/http-kernel (v8.1.11)
+# moved: symfony/config symfony/dependency-injection symfony/filesystem symfony/http-client symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
-# moved: symfony/css-selector symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
+# moved: symfony/css-selector symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
 # moved: symfony/asset symfony/browser-kit symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/finder symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/security-core symfony/string symfony/var-exporter (v8.1.15)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
@@ -37,7 +37,7 @@ symfony/contact-everyone-notifier	v8.1.14	05538d5ebdb1281255f8f1b1098f53ad149393
 symfony/crowdin-translation-provider	v8.1.11	17dbae0d89c8a3ebee13aee2e9ad6750dd308bc7	https://github.com/symfony/crowdin-translation-provider.git
 symfony/css-selector	v8.1.14	8eac8b05530c233c73fd63e939dcab1e60a028fc	https://github.com/symfony/css-selector.git
 symfony/debug-bundle	v8.1.0	2da1f202b38f646dbee032529cfd8e727cd12cd1	https://github.com/symfony/debug-bundle.git
-symfony/dependency-injection	v8.1.10	9b34cad844bcbc878a05056e3ffac5377e0e140a	https://github.com/symfony/dependency-injection.git
+symfony/dependency-injection	v8.1.15	351e4d1b5688aa08b4dad69b237240306f0ce6f6	https://github.com/symfony/dependency-injection.git
 symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
 symfony/discord-notifier	v8.1.15	9e403b81fbcb3b6954e0e03d138198834b7fc3df	https://github.com/symfony/discord-notifier.git
 symfony/doctrine-bridge	v8.1.9	1ada49a9fd7484e39b6831472a62a2c3d61000dc	https://github.com/symfony/doctrine-bridge.git
@@ -76,7 +76,7 @@ symfony/intl	v8.1.15	36bda08732b400e68e5aa156c7b1e8b95feba39d	https://github.com
 symfony/iqsms-notifier	v8.1.0	1aa6be98d86902b93e235f830155fe36d81bbb8b	https://github.com/symfony/iqsms-notifier.git
 symfony/isendpro-notifier	v8.1.0	add146419769b1f0ef1b1c044780d3d0e5041b60	https://github.com/symfony/isendpro-notifier.git
 symfony/json-path	v8.1.15	a2319855fc504656e4c7999520735f92524359d8	https://github.com/symfony/json-path.git
-symfony/json-streamer	v8.1.12	20acdd40b0e2f1703b522a045488e9a494c7601d	https://github.com/symfony/json-streamer.git
+symfony/json-streamer	v8.1.14	a7400341df0e57f42c2d9f14ddb415876d98128b	https://github.com/symfony/json-streamer.git
 symfony/kaz-info-teh-notifier	v8.1.14	01629858b27b8a0fa44d89f23c4aaa14c6dc7c0f	https://github.com/symfony/kaz-info-teh-notifier.git
 symfony/ldap	v8.1.14	8529f30e8728c0f5cca38f8183e95b65f19527db	https://github.com/symfony/ldap.git
 symfony/light-sms-notifier	v8.1.14	d296ceaca08a2c73b2b3a49ef573d463b5c171b1	https://github.com/symfony/light-sms-notifier.git
@@ -137,7 +137,7 @@ symfony/remote-event	v8.1.0	64741d6d76941cc1d28b8d388bab77c5090be0cf	https://git
 symfony/resend-mailer	v8.1.15	bf71d85a69ba8653b6cb9b66c7f166d3845564a2	https://github.com/symfony/resend-mailer.git
 symfony/ring-central-notifier	v8.1.0	e1305395a56b9ebc69470e59cfb83e77a5ce0f6c	https://github.com/symfony/ring-central-notifier.git
 symfony/rocket-chat-notifier	v8.1.14	98157bf7dcb5d88ee0532118c633e6ac0fb2925b	https://github.com/symfony/rocket-chat-notifier.git
-symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git
+symfony/routing	v8.1.15	dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643	https://github.com/symfony/routing.git
 symfony/runtime	v8.1.14	69d33cad1a1388cb64ff06bfdd00151a932eca07	https://github.com/symfony/runtime.git
 symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
 symfony/scheduler	v8.1.15	79e7835b45dc8001125fffb820cc50f000366d32	https://github.com/symfony/scheduler.git
@@ -148,7 +148,7 @@ symfony/security-http	v8.1.15	6bdf337c95ed16ea24e1ba47ae7c156ba80c0cc3	https://g
 symfony/semaphore	v8.1.15	9af3febc3696f6a30adf39cc4766da06697c9086	https://github.com/symfony/semaphore.git
 symfony/sendberry-notifier	v8.1.0	432cd2588734043ceea7ba7eff10bb15a9002268	https://github.com/symfony/sendberry-notifier.git
 symfony/sendgrid-mailer	v8.1.7	a0d04df46e6ce07aec5e9533c9a00b846f843c01	https://github.com/symfony/sendgrid-mailer.git
-symfony/serializer	v8.1.13	64876a1e359955e31b7de07d795249e49bc4e7d0	https://github.com/symfony/serializer.git
+symfony/serializer	v8.1.15	d3c6a59688ad81cf4d5e3837b7111adb3e9563e4	https://github.com/symfony/serializer.git
 symfony/service-contracts	v3.7.3	15e6a07ec2a2c75ceb1b21dd98105ee8456d2257	https://github.com/symfony/service-contracts.git
 symfony/sevenio-notifier	v8.1.10	d9594e8cfecf45e71b4812b0bb772b782de1e66e	https://github.com/symfony/sevenio-notifier.git
 symfony/simple-textin-notifier	v8.1.0	d8c5f7817960e649168bd2920a8bb863fe290614	https://github.com/symfony/simple-textin-notifier.git

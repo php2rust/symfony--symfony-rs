@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResettableServicePassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's.
 //!
 //! `$container->compile()` is `support::compile()` (nothing is

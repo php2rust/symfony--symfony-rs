@@ -83,6 +83,23 @@ struct Emitter<'a> {
     function: Vec<Ident>,
     /// The `get{Camelized}Service` name of each definition.
     names: Vec<String>,
+    /// The inline definitions set up after the service that gets them is
+    /// shared: see [`Emitter::deferred_inlines`].
+    deferred: HashSet<usize>,
+}
+
+/// The variable of a deferred inline definition.
+fn inline_ident(i: usize) -> Ident {
+    Ident::new(&format!("inline_{i}"), Span::call_site())
+}
+
+/// The inline definitions of an argument, those in its arrays too.
+fn inlines(argument: &ArgDef) -> Vec<usize> {
+    match argument {
+        ArgDef::Inline(i) => vec![*i],
+        ArgDef::Collection(items) => items.iter().flat_map(|(_, a)| inlines(a)).collect(),
+        _ => Vec::new(),
+    }
 }
 
 fn refuse(d: &Definition, message: impl Into<String>) -> Error {
@@ -107,7 +124,8 @@ fn env_tokens(parts: &[StrPart]) -> TokenStream {
             quote! { s.extend_from_slice(#b); }
         }
         StrPart::Env(name) => {
-            let name = lit(name);
+            // `PhpDumper` writes `getEnv('string:NAME')`.
+            let name = lit(&format!("string:{name}"));
             quote! {
                 s.extend_from_slice(
                     c.get_env(#name)?
@@ -241,6 +259,11 @@ impl Emitter<'_> {
                 }}
             }
             ArgDef::Ref { id, on_invalid, .. } => self.reference(id, *on_invalid),
+            // Created by `arguments()`, before the service that gets it.
+            ArgDef::Inline(i) if self.deferred.contains(i) => {
+                let name = inline_ident(*i);
+                quote! { #name.clone() }
+            }
             ArgDef::Inline(i) => {
                 let f = &self.function[*i];
                 quote! { #f(c, rt)? }
@@ -928,8 +951,8 @@ impl Emitter<'_> {
         self.setup_with_store(d, None, None)
     }
 
-    /// The inline constructor arguments of service `i` that are set up
-    /// after `i` is shared: of `new Class(...)` (not of a factory) of a
+    /// The inline constructor arguments of service `i` (also those in an
+    /// array) that are set up after `i` is shared: of `new Class(...)` (not of a factory) of a
     /// shared, not lazy service without withers, whose setup gets `i`
     /// again ([`Self::defers_setup`]), as `PhpDumper`'s dumps of
     /// `container_almost_circular.php` do. They have no function of
@@ -946,10 +969,8 @@ impl Emitter<'_> {
         }
         d.arguments
             .iter()
-            .filter_map(|a| match a {
-                ArgDef::Inline(j) if self.defers_setup(*j, i) => Some(*j),
-                _ => None,
-            })
+            .flat_map(inlines)
+            .filter(|j| self.defers_setup(*j, i))
             .collect()
     }
 
@@ -1019,19 +1040,10 @@ impl Emitter<'_> {
     /// up once the service is shared (`setups`).
     fn arguments(&self, i: usize) -> Result<Arguments, Error> {
         let d = &self.graph.services[i];
-        let deferred = self.deferred_inlines(i);
         let mut out = Arguments::default();
-        for a in &d.arguments {
-            let ArgDef::Inline(j) = a else {
-                out.values.push(self.argument(a, d)?);
-                continue;
-            };
-            if !deferred.contains(j) {
-                out.values.push(self.argument(a, d)?);
-                continue;
-            }
-            let inline = &self.graph.services[*j];
-            let name = Ident::new(&format!("inline_{j}"), Span::call_site());
+        for j in self.deferred_inlines(i) {
+            let inline = &self.graph.services[j];
+            let name = inline_ident(j);
             let inline_arguments = inline
                 .arguments
                 .iter()
@@ -1053,8 +1065,12 @@ impl Emitter<'_> {
                     #inline_setup
                 }
             });
-            out.values.push(quote! { #name.clone() });
         }
+        out.values = d
+            .arguments
+            .iter()
+            .map(|a| self.argument(a, d))
+            .collect::<Result<_, Error>>()?;
         Ok(out)
     }
 
@@ -1286,12 +1302,17 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         .map(|i| Ident::new(&format!("service_{i}"), Span::call_site()))
         .collect();
     let names = method_names(graph);
-    let e = Emitter {
+    let mut e = Emitter {
         graph,
         an,
         function,
         names: names.clone(),
+        deferred: HashSet::new(),
     };
+    e.deferred = (0..graph.services.len())
+        .flat_map(|i| e.deferred_inlines(i))
+        .collect();
+    let e = e;
 
     let mut parameters = Vec::new();
     let mut dynamic = Vec::new();
@@ -1343,11 +1364,8 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
     let mut synthetic_ids = Vec::new();
     // getService()'s `$this->{$method}($this)`, by method name.
     let mut located = Vec::new();
-    let deferred: HashSet<usize> = (0..graph.services.len())
-        .flat_map(|i| e.deferred_inlines(i))
-        .collect();
     for (i, d) in graph.services.iter().enumerate() {
-        if d.id == CONTAINER_ID || deferred.contains(&i) {
+        if d.id == CONTAINER_ID || e.deferred.contains(&i) {
             continue;
         }
         let name = lit(&names[i]);

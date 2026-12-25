@@ -1,5 +1,5 @@
 //! Tests/Compiler/AttributeAutoconfigurationPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's.
 //!
 //! A configurator's third parameter, which upstream reflects, is given at
@@ -12,6 +12,7 @@
 
 use std::sync::{Arc, Mutex};
 
+use php_value::object::StdClass;
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{
@@ -262,4 +263,34 @@ fn configurators_see_the_container_classes_as_the_current_registry() {
         *seen.lock().unwrap()
     );
     assert!(current_class_registry().is_none());
+}
+
+/// The container owns a service object: it is gone (upstream's
+/// `\WeakReference`) with the container, while the pass lives on.
+#[test]
+fn testProcessDoesNotKeepTheContainer() {
+    let mut container = container();
+    container.register_attribute_for_autoconfiguration(
+        AS_TAGGED_ITEM,
+        Arc::new(|_: &Definition, _: &AttributeMetadata, _: &Reflector| Ok(())),
+    );
+    container
+        .register("foo", Some(TEST_SERVICE))
+        .unwrap()
+        .set_autoconfigured(true);
+    let tracked = StdClass::object(PhpArray::new());
+    let Value::Object(object) = &tracked else {
+        unreachable!()
+    };
+    let reference = Arc::downgrade(object);
+    container.set("tracked", Some(tracked)).unwrap();
+
+    let mut pass = AttributeAutoconfigurationPass::new();
+    pass.process(&mut container).unwrap();
+    assert!(reference.upgrade().is_some());
+
+    drop(container);
+
+    assert!(reference.upgrade().is_none());
+    drop(pass);
 }

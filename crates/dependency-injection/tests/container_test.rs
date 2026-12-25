@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\DependencyInjection\Tests\ContainerTest from
-//! Tests/ContainerTest.php at symfony/dependency-injection 9b34cad8.
+//! Tests/ContainerTest.php at symfony/dependency-injection 351e4d1b.
 //! Names and assertions are PHPUnit's; data providers are loops.
 //!
 //! The `ProjectServiceContainer` fixture is a [`ContainerClass`] whose

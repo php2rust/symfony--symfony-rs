@@ -9,9 +9,6 @@
 
 use std::collections::HashSet;
 
-use php_value::Value;
-use php_value::compare::loose_equals;
-
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::service_reference_graph::{EdgeId, ServiceReferenceGraph};
 use crate::container_builder::ContainerBuilder;
@@ -54,12 +51,7 @@ impl CheckCircularReferencesPass {
 
             // Process concrete references, otherwise defer check circular references for lazy edges.
             if !is_leaf || is_concrete {
-                // array_search() compares loosely.
-                let needle = Value::from(id.as_str());
-                let search_key = self
-                    .current_path
-                    .iter()
-                    .position(|p| loose_equals(&needle, &Value::from(p.as_str())));
+                let search_key = self.current_path.iter().position(|p| *p == id);
                 self.current_path.push(id.clone());
 
                 if let Some(at) = search_key {

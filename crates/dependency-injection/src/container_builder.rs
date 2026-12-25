@@ -2030,10 +2030,7 @@ impl ContainerBuilder {
         }
 
         if parsed_name != target {
-            self.set_alias(
-                &format!(".{type_} ${target}"),
-                format!("{type_} ${parsed_name}"),
-            )?;
+            self.set_alias(&format!(".{type_} ${target}"), id)?;
         }
         self.set_alias(&format!("{type_} ${parsed_name}"), id)
     }

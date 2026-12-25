@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveTaggedIteratorArgumentPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's; `assertEquals()` on two `TaggedIteratorArgument`s compares
 //! their tag data and their values (keys, ids, types).
 //!

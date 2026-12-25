@@ -1,5 +1,5 @@
 //! Tests/Loader/LoaderResolverTest.php at symfony/dependency-injection
-//! 9b34cad8. The data provider's rows run in a loop; `assertInstanceOf()`
+//! 351e4d1b. The data provider's rows run in a loop; `assertInstanceOf()`
 //! compares the resolved loader's class name. Skips, with a note, when
 //! `upstream/` is not fetched.
 //!

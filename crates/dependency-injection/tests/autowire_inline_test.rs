@@ -1,5 +1,5 @@
 //! Tests/Attribute/AutowireInlineTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's; data providers are
+//! 351e4d1b. Names and assertions are PHPUnit's; data providers are
 //! `#[case]`s. `createReflectionParameter()` is the constructor parameter
 //! of an anonymous class: its declaring class is `class@anonymous` in the
 //! test file.
