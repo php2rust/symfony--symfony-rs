@@ -9,6 +9,7 @@ use std::io::Read;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, base64};
+use rstest::rstest;
 use symfony_mime::Class;
 use symfony_mime::encoder::{ContentEncoderInterface, EncoderInterface};
 use symfony_mime::part::{File, Part, TextPart};
@@ -259,4 +260,41 @@ fn testUnserializeRejectsNonStringValue() {
         let e = unserialize_part(&serialize_payload(TextPart::CLASS, &template)).unwrap_err();
         assert_eq!(Class::BadMethodCall, e.class(), "{name}");
     }
+}
+
+#[rstest]
+#[case::empty(b"")]
+#[case::zero(b"0")]
+#[case::multiple_zeros(b"00")]
+#[case::non_empty(b"content")]
+fn testResourceBody(#[case] body: &[u8]) {
+    let f = Stream::memory(body);
+    f.rewind().unwrap();
+    let p = TextPart::plain(f.clone()).unwrap();
+
+    assert_eq!(body, p.get_body().unwrap());
+    assert_eq!(body, p.body_to_string().unwrap());
+    assert_eq!(body, join(p.body_to_iterable().unwrap()));
+    let serialized = serialize_part(&mut Part::Text(p)).unwrap();
+    let Some(Part::Text(p)) = unserialize_part(&serialized).unwrap() else {
+        panic!("a text part");
+    };
+    assert_eq!(body, p.get_body().unwrap());
+    f.close();
+}
+
+#[test]
+fn testZeroName() {
+    let mut p = TextPart::plain("content").unwrap();
+    let names = |p: &TextPart| {
+        let headers = p.get_prepared_headers().unwrap();
+        ["Content-Type", "Content-Disposition"]
+            .map(|header| headers.get_header_parameter(header, "name").unwrap())
+    };
+
+    p.set_name("0").set_disposition("attachment");
+    assert_eq!([Some(b"0".to_vec()), Some(b"0".to_vec())], names(&p));
+
+    p.set_disposition("form-data");
+    assert_eq!([Some(Vec::new()), Some(b"0".to_vec())], names(&p));
 }

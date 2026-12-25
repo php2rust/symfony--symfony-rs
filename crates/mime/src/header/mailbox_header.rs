@@ -63,7 +63,7 @@ impl MailboxHeader {
     pub fn get_body_as_string(&self) -> Result<Vec<u8>> {
         let address = self.address.get_encoded_address()?;
         let name = self.address.get_name();
-        if name.is_empty() || name == b"0" {
+        if name.is_empty() {
             return Ok(address);
         }
         let mut out = self

@@ -30,7 +30,7 @@ impl NeedsEncoding {
             .any(|&b| matches!(b, 0x00..=0x08 | 0x0A..=0x1F | 0x7F..=0xFF));
         match self {
             Self::Text => text,
-            Self::Address => text || token.iter().any(|b| b"()<>[]:;@,.\"".contains(b)),
+            Self::Address => text || token.iter().any(|b| b"()<>[]:;@\\,.\"".contains(b)),
         }
     }
 }
@@ -278,22 +278,31 @@ pub(crate) fn encodable_word_tokens(needs: NeedsEncoding, string: &[u8]) -> Vec<
     }
 
     let blank = |t: &[u8]| !t.is_empty() && t.iter().all(|&b| b == b' ' || b == b'\t');
-    let mut i = 1;
-    while i + 1 < tokens.len() {
-        // whitespace-only token(s) between 2 encoded tokens
-        let mut j = i;
-        while tokens.get(j).is_some_and(|t| blank(t)) {
-            j += 1;
+    let mut merged = vec![tokens[0].clone()];
+    let (mut i, mut j) = (1, 1);
+    let mut run_ends_encoded = false;
+    while i < tokens.len() {
+        if j <= i {
+            // whitespace-only token(s) between 2 encoded tokens; a gap of N spaces yields N - 1 of them
+            j = i;
+            while tokens.get(j).is_some_and(|t| blank(t)) {
+                j += 1;
+            }
+            run_ends_encoded = j > i && tokens.get(j).is_some_and(|t| needs.test(t));
         }
-        if j > i && j < tokens.len() && needs.test(&tokens[i - 1]) && needs.test(&tokens[j]) {
-            let joined: Vec<u8> = tokens[i..=j].concat();
-            tokens[i - 1].extend_from_slice(&joined);
-            tokens.drain(i..=j);
+
+        if run_ends_encoded
+            && needs.test(&tokens[i - 1])
+            && let Some(last) = merged.last_mut()
+        {
+            last.extend(tokens[i..=j].iter().flatten());
+            i = j + 1;
         } else {
+            merged.push(tokens[i].clone());
             i += 1;
         }
     }
-    tokens
+    merged
 }
 
 /// `generateTokenLines($token)`: the token split at CRLF, each CRLF a

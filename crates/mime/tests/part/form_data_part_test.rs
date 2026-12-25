@@ -279,3 +279,33 @@ fn testUnserializeNativePayload() {
             .starts_with(b"--native-boundary\r\n")
     );
 }
+
+#[test]
+fn testReusedDataPartKeepsBothFieldNames() {
+    let file = DataPart::new("contents", Some(b"scan.pdf"), None, None).unwrap();
+    let form = MultipartPart::form_data([
+        (FormKey::from("front"), FormValue::from(file.clone())),
+        (FormKey::from("back"), FormValue::from(file)),
+    ]);
+
+    let body = String::from_utf8(form.body_to_string().unwrap()).unwrap();
+
+    for name in ["front", "back"] {
+        let part = format!(
+            "Content-Disposition: form-data; name=\"{name}\"; filename=\"scan.pdf\"\r\n\r\ncontents\r\n"
+        );
+        assert!(body.contains(&part), "{body}");
+    }
+}
+
+#[test]
+fn testGivenPartsAreNotModified() {
+    let file = DataPart::new(&b"\x00\xff"[..], Some(b"scan.bin"), None, None).unwrap();
+    let expected = file.to_string().unwrap();
+
+    MultipartPart::form_data([(FormKey::from("front"), FormValue::from(file.clone()))])
+        .body_to_string()
+        .unwrap();
+
+    assert_eq!(expected, file.to_string().unwrap());
+}

@@ -76,7 +76,7 @@ impl MailboxListHeader {
         for address in &self.addresses {
             let encoded = address.get_encoded_address()?;
             let name = address.get_name();
-            let string = if name.is_empty() || name == b"0" {
+            let string = if name.is_empty() {
                 encoded
             } else {
                 let mut out =

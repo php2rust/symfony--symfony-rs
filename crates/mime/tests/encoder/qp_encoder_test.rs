@@ -102,3 +102,10 @@ fn testTextIsPreWrapped() {
     let input = format!("{line}\r\n{line}\r\n{line}");
     assert_eq!(input.as_bytes(), encode(input.as_bytes()));
 }
+
+#[test]
+fn testInvalidUtf8IsEncodedOnce() {
+    let encoded = encode(&[&[0xe9; 100][..], b"ab"].concat());
+    let encoded = String::from_utf8(encoded).unwrap().replace("=\r\n", "");
+    assert_eq!(format!("{}ab", "?".repeat(100)), encoded);
+}

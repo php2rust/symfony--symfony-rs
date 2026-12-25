@@ -1,4 +1,4 @@
-//! `AbstractHeader::PHRASE_PATTERN` (matched by hand: php-pcre has no
+//! `AbstractHeader::PHRASE_REGEX` (matched by hand: php-pcre has no
 //! `(?1)` recursion) against PHP 8.4's `preg_match()` answers
 //! (`tests/data/phrase.json`, recorded with `scripts/record.sh
 //! mime-phrase`). Where PHP's `preg_match()` fails (backtrack limit),
