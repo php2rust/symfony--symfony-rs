@@ -1,4 +1,4 @@
-# symfony/rate-limiter at 737874c97a621c546661f060357b96a33d2bf367: upstream file	classes	code lines	status	rust files
+# symfony/rate-limiter at f8bcb7db46e42e7e46fd2f160e98824ea97ff796: upstream file	classes	code lines	status	rust files
 CompoundLimiter.php	CompoundLimiter	46	ported	crates/rate-limiter/src/compound_limiter.rs
 CompoundRateLimiterFactory.php	CompoundRateLimiterFactory	15	ported	crates/rate-limiter/src/compound_rate_limiter_factory.rs
 Exception/InvalidIntervalException.php	InvalidIntervalException	4	ported	crates/rate-limiter/src/exception.rs
@@ -13,7 +13,7 @@ Policy/NoLimiter.php	NoLimiter	18	ported	crates/rate-limiter/src/policy/no_limit
 Policy/Rate.php	Rate	70	ported	crates/rate-limiter/src/policy/rate.rs
 Policy/ResetLimiterTrait.php	ResetLimiterTrait	18	ported	crates/rate-limiter/src/policy/reset_limiter_trait.rs
 Policy/SlidingWindow.php	SlidingWindow	113	ported	crates/rate-limiter/src/policy/sliding_window.rs
-Policy/SlidingWindowLimiter.php	SlidingWindowLimiter	86	ported	crates/rate-limiter/src/policy/sliding_window_limiter.rs
+Policy/SlidingWindowLimiter.php	SlidingWindowLimiter	90	ported	crates/rate-limiter/src/policy/sliding_window_limiter.rs
 Policy/TokenBucket.php	TokenBucket	84	ported	crates/rate-limiter/src/policy/token_bucket.rs
 Policy/TokenBucketLimiter.php	TokenBucketLimiter	73	ported	crates/rate-limiter/src/policy/token_bucket_limiter.rs
 Policy/Window.php	Window	93	ported	crates/rate-limiter/src/policy/window.rs

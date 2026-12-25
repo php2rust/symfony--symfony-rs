@@ -2,15 +2,15 @@
     "versions": {
         "symfony/twig-bundle": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.14.0"
         },
         "symfony/asset": {
             "dev_requirement": true,
-            "version": "8.1.0.0"
+            "version": "8.1.15.0"
         },
         "symfony/stopwatch": {
             "dev_requirement": true,
-            "version": "8.1.0.0"
+            "version": "8.1.13.0"
         },
         "symfony/expression-language": {
             "dev_requirement": true,
@@ -22,7 +22,7 @@
         },
         "symfony/finder": {
             "dev_requirement": true,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/form": {
             "dev_requirement": true,
@@ -34,7 +34,7 @@
         },
         "symfony/runtime": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.14.0"
         },
         "symfony/translation": {
             "dev_requirement": true,
@@ -50,7 +50,7 @@
         },
         "symfony/web-link": {
             "dev_requirement": true,
-            "version": "8.1.0.0"
+            "version": "8.1.15.0"
         },
         "psr/link-implementation": {
             "dev_requirement": true,
@@ -74,7 +74,7 @@
         },
         "symfony/twig-bridge": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.14.0"
         },
         "symfony/http-foundation": {
             "dev_requirement": false,
@@ -114,7 +114,7 @@
         },
         "symfony/error-handler": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/event-dispatcher": {
             "dev_requirement": false,
@@ -146,11 +146,11 @@
         },
         "symfony/var-exporter": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/options-resolver": {
             "dev_requirement": true,
-            "version": "8.1.0.0"
+            "version": "8.1.10.0"
         },
         "symfony/property-access": {
             "dev_requirement": true,
@@ -186,7 +186,7 @@
         },
         "symfony/var-dumper": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.14.0"
         },
         "symfony/event-dispatcher-contracts": {
             "dev_requirement": false,
@@ -210,7 +210,7 @@
         },
         "symfony/string": {
             "dev_requirement": true,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/type-info": {
             "dev_requirement": true,
@@ -115053,6 +115053,27 @@
                     ],
                     "return": "?string",
                     "doc": "/**\n     * Builds the value of the \"Link\" HTTP header.\n     *\n     * @param LinkInterface[]|\\Traversable $links\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "escape",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Escapes the quotes and the backslashes of a quoted-string value.\n     */",
                     "attributes": []
                 }
             ],

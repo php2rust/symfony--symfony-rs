@@ -1,4 +1,4 @@
-# symfony/runtime at 8670c7b20dacb5b1bcc07891dc35546376685af1: upstream file	classes	code lines	status	rust files
+# symfony/runtime at 69d33cad1a1388cb64ff06bfdd00151a932eca07: upstream file	classes	code lines	status	rust files
 GenericRuntime.php	GenericRuntime	141	ported	crates/runtime/src/generic_runtime.rs
 Internal/BasicErrorHandler.php	BasicErrorHandler	29	ported	crates/runtime/src/error_handler.rs
 Internal/ComposerPlugin.php	ComposerPlugin	82	n/a: Composer plugin that writes autoload_runtime.php; Cargo has no equivalent	
@@ -15,7 +15,7 @@ Resolver/ClosureResolver.php	ClosureResolver	14	ported	crates/runtime/src/resolv
 Resolver/DebugClosureResolver.php	DebugClosureResolver	18	ported	crates/runtime/src/resolver.rs
 ResolverInterface.php	ResolverInterface	5	ported	crates/runtime/src/runtime_interface.rs
 Runner/ClosureRunner.php	ClosureRunner	22	ported	crates/runtime/src/closure_runner.rs
-Runner/FrankenPhpWorkerRunner.php	FrankenPhpWorkerRunner	46	ported	crates/runtime/src/frankenphp_worker_runner.rs
+Runner/FrankenPhpWorkerRunner.php	FrankenPhpWorkerRunner	59	ported	crates/runtime/src/frankenphp_worker_runner.rs
 Runner/Symfony/ConsoleApplicationRunner.php	ConsoleApplicationRunner	30	ported	crates/runtime/src/console_application_runner.rs
 Runner/Symfony/HttpKernelRunner.php	HttpKernelRunner	32	ported	crates/runtime/src/http_kernel_runner.rs
 Runner/Symfony/ResponseRunner.php	ResponseRunner	15	ported	crates/runtime/src/response_runner.rs

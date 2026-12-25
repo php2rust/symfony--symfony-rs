@@ -192,7 +192,7 @@ impl Worker {
             Err(e) => state
                 .reported_exceptions
                 .as_mut()
-                .ok_or(Arc::clone(&e))?
+                .ok_or_else(|| Arc::clone(&e))?
                 .push(e),
         }
         Ok(true)

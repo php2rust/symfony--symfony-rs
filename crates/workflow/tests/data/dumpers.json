@@ -181,6 +181,12 @@
             "graph LR\nplace0([\"a\"])\nplace1((\"b\"))\nplace2((\"c\"))\nstyle place2 fill:DeepSkyBlue\ntransition0[\"My custom transition label 2\"]\nplace0-->transition0\nlinkStyle 0 stroke:Grey\ntransition0-->place1\nlinkStyle 1 stroke:Grey\ntransition1[\"t2\"]\nplace1-->transition1\ntransition1-->place2"
         ]
     ],
+    "MermaidDumperTest::testDumpWithoutMarking#3": [
+        [
+            "equals",
+            "graph LR\nplace0([\"a\"])\nplace1((\"b\"))\nplace2((\"c\"))\ntransition0[\"t1\"]\nplace0-->transition0\nlinkStyle 0 stroke:Red\ntransition0-->place1\nlinkStyle 1 stroke:Red\ntransition0-->place2\nlinkStyle 2 stroke:Red\ntransition1[\"t2\"]\nplace1-->transition1\ntransition1-->place2"
+        ]
+    ],
     "MermaidDumperTest::testDumpWorkflowWithMarking#0": [
         [
             "equals",

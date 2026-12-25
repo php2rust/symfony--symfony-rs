@@ -1,6 +1,6 @@
 # Symfony Intl
 
-Private workspace crate: a port of `symfony/intl` v8.1.5 (`9a8ba3a0`), as
+Private workspace crate: a port of `symfony/intl` v8.1.15 (`36bda087`), as
 installed by symfony/demo. MIT; Symfony source, tests and data copyright
 Fabien Potencier, the data from the Unicode CLDR via ICU 78.3. No PHP
 source code is used. Unofficial, not affiliated with or endorsed by
@@ -25,10 +25,10 @@ assert!(Countries::get_name("ZZ", None).unwrap_err().is_missing_resource());
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `Countries`: alpha-2, alpha-3 and numeric codes, names, the user-assigned codes (`XK`) by `withUserAssigned()` or `SYMFONY_INTL_WITH_USER_ASSIGNED` | `Countries.php` | CountriesTest (22), CountriesWithUserAssignedTest (20), CountriesEnvVarTest (3); oracle calls |
+| `Countries`: alpha-2, alpha-3 and numeric codes, names, the user-assigned codes (`XK`) by `withUserAssigned()` or `SYMFONY_INTL_WITH_USER_ASSIGNED` | `Countries.php` | CountriesTest (23), CountriesWithUserAssignedTest (20), CountriesEnvVarTest (3); oracle calls |
 | `Currencies`: names, symbols, fraction digits, rounding, numeric codes, `forCountry()` and `isValidIn*()` with legal tender, active and date filters | `Currencies.php` | CurrenciesTest (36); oracle calls (forCountry: 252) |
 | `Languages`, `Scripts`, `Locales`: codes, names, alpha-3 codes, aliases | `Languages.php`, `Scripts.php`, `Locales.php` | LanguagesTest (18), ScriptsTest (8), LocalesTest (10); oracle calls |
-| `Timezones`: ids, names, raw and GMT offsets, countries | `Timezones.php` | TimezonesTest (21); oracle calls (offsets: 264) |
+| `Timezones`: ids, names, raw and GMT offsets, countries | `Timezones.php` | TimezonesTest (24); oracle calls (offsets: 264) |
 | `Locale`: the fallback chain and the default fallback | `Locale.php` | LocaleTest (4); oracle `Locale::getFallback` (68) |
 | `Intl`: the ICU versions (78.3) and the data directory | `Intl.php` | IntlTest (5) |
 | The readers: `PhpBundleReader` (on the JSON data, messages naming the `.php` file), `JsonBundleReader`, `BufferedBundleReader`, `BundleEntryReader` (aliases, parents, fallbacks, merged multi-valued entries), `RingBuffer`, `RecursiveArrayAccess` | `Data/Bundle/Reader/`, `Data/Util/` | BundleEntryReaderTest (17), PhpBundleReaderTest (5), JsonBundleReaderTest (6), RingBufferTest (8) |

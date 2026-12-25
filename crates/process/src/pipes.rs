@@ -21,7 +21,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/process Pipes/PipesInterface.php Pipes/AbstractPipes.php Pipes/UnixPipes.php
+//! Upstream: symfony/process Pipes/PipesInterface.php Pipes/AbstractPipes.php Pipes/UnixPipes.php Tests/Pipes/UnixPipesTest.php
 
 use std::collections::BTreeMap;
 use std::fs::{File, OpenOptions};

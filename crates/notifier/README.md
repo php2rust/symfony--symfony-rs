@@ -1,7 +1,7 @@
 # Symfony Notifier
 
-Private workspace crate: a port of `symfony/notifier` v8.1.11
-(`056e5c8e`). MIT; Symfony source and tests copyright Fabien Potencier. No
+Private workspace crate: a port of `symfony/notifier` v8.1.15
+(`494c9fbc`). MIT; Symfony source and tests copyright Fabien Potencier. No
 PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

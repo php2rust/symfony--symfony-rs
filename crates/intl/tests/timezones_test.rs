@@ -1,7 +1,7 @@
 //! Upstream: symfony/intl Tests/TimezonesTest.php
 #![allow(clippy::expect_used)]
 
-use php_date::{DateTimeImmutable, DateTimeZone};
+use php_date::{DateTimeImmutable, DateTimeZone, date_default_timezone_set};
 use symfony_intl::{Error, Timezones};
 
 use crate::resource_bundle_test_case::{
@@ -98,6 +98,13 @@ fn testExists() {
     assert!(Timezones::exists("Europe/Amsterdam").expect("exists"));
     assert!(Timezones::exists("US/Pacific").expect("exists")); // alias in icu (not compiled), identifier available in php
     assert!(!Timezones::exists("Etc/Unknown").expect("exists"));
+}
+
+#[test]
+fn testExistsWithNullByte() {
+    set_up();
+    assert!(!Timezones::exists("Europe/Paris\0").expect("exists"));
+    assert!(!Timezones::exists("\0").expect("exists"));
 }
 
 #[test]
@@ -256,5 +263,49 @@ fn testGetRawOffsetChangeTimeCountry() {
         3600,
         Timezones::get_raw_offset("Europe/Paris", Some(at("2022-02-16 00:00:00+00:00")))
             .expect("offset")
+    );
+}
+
+#[test]
+fn testGetRawOffsetAroundTransitionsDoesNotDependOnDefaultTimezone() {
+    for default_timezone in ["UTC", "Asia/Tokyo", "America/New_York"] {
+        set_up();
+        date_default_timezone_set(default_timezone);
+        let at = |text: &str| {
+            Some(
+                DateTimeImmutable::new(text, None)
+                    .expect("a date")
+                    .get_timestamp(),
+            )
+        };
+        for (time, offset) in [
+            ("2022-03-27 00:30:00+00:00", 3600),
+            ("2022-03-27 01:30:00+00:00", 7200),
+            ("2022-10-30 00:30:00+00:00", 7200),
+            ("2022-10-30 01:30:00+00:00", 3600),
+        ] {
+            assert_eq!(
+                offset,
+                Timezones::get_raw_offset("Europe/Paris", at(time)).expect("offset"),
+                "{time} with {default_timezone}"
+            );
+        }
+        assert_eq!(
+            "GMT+02:00",
+            Timezones::get_gmt_offset("Europe/Paris", at("2022-03-27 01:30:00+00:00"), None)
+                .expect("offset")
+        );
+    }
+}
+
+#[test]
+fn testGetGmtOffsetWithSecondsInTheOffset() {
+    set_up();
+    let timestamp = DateTimeImmutable::new("1880-01-01 00:00:00+00:00", None)
+        .expect("a date")
+        .get_timestamp();
+    assert_eq!(
+        "GMT-04:56",
+        Timezones::get_gmt_offset("America/New_York", Some(timestamp), None).expect("offset")
     );
 }

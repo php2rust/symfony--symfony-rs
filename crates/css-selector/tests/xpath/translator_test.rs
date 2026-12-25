@@ -1,4 +1,4 @@
-//! TranslatorTest.php at symfony/css-selector v8.1.6, on upstream's
+//! TranslatorTest.php at symfony/css-selector v8.1.14, on upstream's
 //! provider rows (tests/data/php.json).
 //!
 //! testXmlLang, testHtmlIds, testHtmlShakespear,
@@ -12,7 +12,13 @@
 //!
 //! Upstream: symfony/css-selector Tests/XPath/TranslatorTest.php
 
-use symfony_css_selector::node::{ElementNode, FunctionNode};
+use std::time::{Duration, Instant};
+
+use rstest::rstest;
+use symfony_css_selector::node::{
+    ClassNode, CombinedSelectorNode, ElementNode, FunctionNode, MatchingNode, NegationNode, Node,
+    PseudoNode, SelectorNode,
+};
 use symfony_css_selector::parser::{Parser, ParserInterface};
 use symfony_css_selector::xpath::extension::HtmlExtension;
 use symfony_css_selector::xpath::{DEFAULT_PREFIX, Translator, TranslatorInterface, XPathExpr};
@@ -133,5 +139,63 @@ fn dom_rows_translate_as_php_did() {
             rows += 1;
         }
     }
-    assert_eq!(9 + 129 + 50 + 1 + 2, rows);
+    assert_eq!(9 + 201 + 50 + 1 + 2, rows);
+}
+
+#[test]
+fn testOfTypeWithoutType() {
+    for (name, args) in provider(CLASS, "testOfTypeWithoutType") {
+        let error = Translator::default()
+            .css_to_xpath(&args[0].bytes(), DEFAULT_PREFIX)
+            .unwrap_err();
+        assert_eq!(Kind::ExpressionError, error.kind(), "row {name}");
+        assert_eq!(show(&args[1].bytes()), show(error.message()), "row {name}");
+    }
+}
+
+/// Upstream's trees have 20000 classes and more, which PHP walks on the
+/// heap. A Rust caller gets trees from the parser, which allows 512 parts.
+#[rstest]
+#[case::nested_matching(|classes| {
+    let b = || ClassNode::new(ElementNode::default(), b"b");
+    let mut tree = Node::from(b());
+    for _ in 1..classes {
+        tree = CombinedSelectorNode::new(tree, b" ", b()).into();
+    }
+    let selector = CombinedSelectorNode::new(tree, b" ", ElementNode::new(None, Some(b"c")));
+    MatchingNode::new(
+        ElementNode::new(None, Some(b"a")),
+        vec![SelectorNode::new(selector, None).into()],
+    )
+    .into()
+})]
+#[case::classes(|classes| chain(classes, |tree| ClassNode::new(tree, b"b").into()))]
+#[case::descendants(|classes| chain(classes, |tree| {
+    let class = ClassNode::new(ElementNode::new(None, Some(b"a")), b"b");
+    CombinedSelectorNode::new(tree, b" ", class).into()
+}))]
+#[case::negations(|classes| chain(classes, |tree| {
+    NegationNode::new(tree, ClassNode::new(ElementNode::default(), b"b")).into()
+}))]
+#[case::negated_of_type(|classes| chain(classes, |tree| {
+    let of_type = PseudoNode::new(ElementNode::default(), b"first-of-type");
+    NegationNode::new(ClassNode::new(tree, b"b"), of_type).into()
+}))]
+fn testTranslateLongChain(#[case] build_tree: fn(usize) -> Node) {
+    let classes = 500;
+    let selector = SelectorNode::new(build_tree(classes), None);
+
+    let start = Instant::now();
+    let xpath = html_translator()
+        .selector_to_xpath(&selector, DEFAULT_PREFIX)
+        .unwrap();
+
+    assert!(start.elapsed() < Duration::from_secs(4));
+    assert_eq!(classes, show(&xpath).matches("' b '").count());
+}
+
+fn chain(classes: usize, add: impl Fn(Node) -> Node) -> Node {
+    (0..classes).fold(ElementNode::new(None, Some(b"a")).into(), |tree, _| {
+        add(tree)
+    })
 }

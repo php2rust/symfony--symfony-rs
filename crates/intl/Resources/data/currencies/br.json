@@ -216,10 +216,6 @@
    "CNH",
    "yuan Sina (diavaez)"
   ],
-  "CNX": [
-   "CNX",
-   "dollar Bank poblel Sina"
-  ],
   "CNY": [
    "CNY",
    "yuan Sina"
@@ -964,6 +960,10 @@
    "XCD",
    "dollar Karib ar reter"
   ],
+  "XCG": [
+   "Cg.",
+   "florin karibean"
+  ],
   "XEU": [
    "XEU",
    "unanenn jediñ europat"
@@ -1019,6 +1019,10 @@
   "ZWD": [
    "ZWD",
    "dollar Zimbabwe (1980–2008)"
+  ],
+  "ZWG": [
+   "ZWG",
+   "aour Zimbabwe"
   ],
   "ZWL": [
    "ZWL",

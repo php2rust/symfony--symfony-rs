@@ -4,7 +4,7 @@
 
 use std::fmt::Write;
 
-use php_date::{DateTimeImmutable, DateTimeZone, date_default_timezone_get};
+use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::PhpArray;
 
 use crate::Error;
@@ -111,8 +111,7 @@ impl Timezones {
     }
 
     /// `getRawOffset($timezone, $timestamp)`: the zone's offset at the
-    /// wall-clock time the timestamp has in the default zone (`null`:
-    /// now).
+    /// timestamp (`null`: now).
     ///
     /// # Errors
     ///
@@ -122,11 +121,7 @@ impl Timezones {
             Some(t) => DateTimeImmutable::create_from_timestamp(t)?,
             None => DateTimeImmutable::now(),
         };
-        let local = at
-            .set_timezone(&date_default_timezone_get())
-            .format("Y-m-d H:i:s");
-        let zone = DateTimeZone::new(timezone)?;
-        Ok(DateTimeImmutable::new(&local, Some(&zone))?.get_offset())
+        Ok(at.set_timezone(&DateTimeZone::new(timezone)?).get_offset())
     }
 
     /// `getGmtOffset($timezone, $timestamp, $displayLocale)`: the offset in

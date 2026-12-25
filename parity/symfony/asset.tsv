@@ -1,4 +1,4 @@
-# symfony/asset at 4bd4d143b7e53f40d45877df52eb2b18282bdac4: upstream test	method	status	rust test
+# symfony/asset at fddef155e687ec4ce4e8a83bb3747343252b5f30: upstream test	method	status	rust test
 Tests/Context/NullContextTest.php	NullContextTest::testGetBasePath	ported	crates/asset/tests/null_context_test.rs::testGetBasePath
 Tests/Context/NullContextTest.php	NullContextTest::testIsSecure	ported	crates/asset/tests/null_context_test.rs::testIsSecure
 Tests/Context/RequestStackContextTest.php	RequestStackContextTest::testDefaultContext	ported	crates/asset/tests/request_stack_context_test.rs::testDefaultContext

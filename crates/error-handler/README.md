@@ -1,7 +1,7 @@
 # Symfony ErrorHandler
 
-Private workspace crate: a port of `symfony/error-handler` v8.1.10
-(`84c6d73f`). MIT; Symfony source, tests and assets (CSS, JavaScript,
+Private workspace crate: a port of `symfony/error-handler` v8.1.15
+(`364e9cf1`). MIT; Symfony source, tests and assets (CSS, JavaScript,
 SVG icons in `resources/`) copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -22,7 +22,7 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 | `SilencedErrorContext`: the severity, file, line, trace and public `count`, `jsonSerialize()`, the getters as PHP methods, its properties in PHP's order (`count`, then the private ones) and their declarations | `Exception/SilencedErrorContext.php` | http-kernel LoggerDataCollectorTest (`Deprecations.log` entries, silenced errors) |
 | `FileLinkFormatter`: IDE names, raw formats, `&guest>host` path mappings, `SYMFONY_IDE`, the request-based format | `ErrorRenderer/FileLinkFormatter.php` | FileLinkFormatterTest; recorded links (`tests/data/html_renderer.json`) |
 | `engine`: PHP's error functions for one thread (`set_error_handler()` / `restore_error_handler()` stacks, `set_exception_handler()`, `error_reporting()`, `@` (`silence()`), `trigger_error()`, `error_get_last()`, `log_errors`, `error_log`, `error_log()`), the class table that `class_exists()`, `get_parent_class()`, `get_class_methods()` and `is_a()` read, defined functions, Composer `ClassLoader` (class map, PSR-4 and PSR-0 lookup), `spl_autoload_register()` / `spl_autoload_functions()` / `spl_autoload_call()`, `class_alias()`, `class_implements()`, `class_uses()`, methods, constants and properties with their doc comments | PHP's engine (no PHP source used) | the ErrorHandler, enhancer and DebugClassLoader tests |
-| `ErrorHandler`: `register()` (with and without `replace`), `call()`, loggers (`setDefaultLogger()`, `setLoggers()` with bootstrapping flush), `throwAt()`, `scopeAt()`, `traceAt()`, `screamAt()`, `handleError()` (silenced errors cache, deprecations, `\ErrorException` thrown at the throw level), `handleException()` (logging, enhancement, handler chain, `renderException()` with the `PHP Fatal error:  Uncaught` error log line), `handleFatalError()` (`OutOfMemoryError`, `MaxExecutionTimeError`), the exit code | `ErrorHandler.php` | ErrorHandlerTest (34 tests) |
+| `ErrorHandler`: `register()` (with and without `replace`), `call()`, loggers (`setDefaultLogger()`, `setLoggers()` with bootstrapping flush), `throwAt()`, `scopeAt()`, `traceAt()`, `screamAt()`, `handleError()` (silenced errors cache, deprecations, `\ErrorException` thrown at the throw level), `handleException()` (logging, enhancement, handler chain, `renderException()` with the `PHP Fatal error:  Uncaught` error log line), `handleFatalError()` (`OutOfMemoryError`, `MaxExecutionTimeError`), the exit code | `ErrorHandler.php` | ErrorHandlerTest (37 of 43 tests) |
 | `BufferingLogger`: records until `cleanLogs()`; the rest go to `error_log()` on drop, dated, placeholders replaced | `BufferingLogger.php` | ErrorHandlerTest (bootstrapping logger) |
 | `error`: `FatalError` (trace without arguments, `getError()` without `trace`), `OutOfMemoryError`, `MaxExecutionTimeError`, `ClassNotFoundError`, `UndefinedFunctionError`, `UndefinedMethodError`, `ThrowableUtils::getSeverity()`, `(string)` and `getTraceAsString()` | `Error/*.php`, `ThrowableUtils.php` | FatalErrorTest |
 | Error enhancers: class not found (candidates from the Composer loaders' PSR-0 and PSR-4 directories), undefined function, undefined method (`levenshtein()`) | `ErrorEnhancer/*.php` | ClassNotFoundErrorEnhancerTest, UndefinedFunctionErrorEnhancerTest, UndefinedMethodErrorEnhancerTest |

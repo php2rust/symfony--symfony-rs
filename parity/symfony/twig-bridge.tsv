@@ -1,4 +1,4 @@
-# symfony/twig-bridge at 934f61e24587a2028ea920b651257faf293ccb11: upstream test	method	status	rust test
+# symfony/twig-bridge at 9b7a2d4004001e9a5192b6b21cf8c3a22d5b2f04: upstream test	method	status	rust test
 Tests/AppVariableTest.php	AppVariableTest::testDebug	ported	crates/twig-bridge/tests/app_variable_test.rs::testDebug
 Tests/AppVariableTest.php	AppVariableTest::testDebugNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testDebugNotSet
 Tests/AppVariableTest.php	AppVariableTest::testEnvironment	ported	crates/twig-bridge/tests/app_variable_test.rs::testEnvironment
@@ -32,12 +32,19 @@ Tests/Command/DebugCommandTest.php	DebugCommandTest::testComplete	ported	crates/
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugCommand	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testDebugCommand
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateName	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testDebugTemplateName
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateNameWithChainLoader	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testDebugTemplateNameWithChainLoader
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateNameWithExplicitLoaders	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testDebugTemplateNameWithExplicitLoaders
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testFilterAndJsonFormatOptions	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testFilterAndJsonFormatOptions
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testMalformedTemplateName	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testMalformedTemplateName
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testPathsJsonWithDecoratedOutput	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testPathsJsonWithDecoratedOutput
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testPathsJsonWithInvalidUtf8	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testPathsJsonWithInvalidUtf8
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testPathsTextWithMarkup	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testPathsTextWithMarkup
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testPathsTextWithMarkupInAnUnknownNamespace	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testPathsTextWithMarkupInAnUnknownNamespace
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testPathsTextWithMarkupInTheMatchedAndOverriddenFiles	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testPathsTextWithMarkupInTheMatchedAndOverriddenFiles
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testWarningsWrongBundleOverriding	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWarningsWrongBundleOverriding
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithFilter	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWithFilter
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobals	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWithGlobals
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobalsJson	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWithGlobalsJson
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithMarkupInDefaultValues	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWithMarkupInDefaultValues
 Tests/Command/LintCommandTest.php	LintCommandTest::testComplete	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testComplete
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintAutodetectsGithubActionEnvironment	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintAutodetectsGithubActionEnvironment
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintCorrectFile	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintCorrectFile
@@ -47,8 +54,12 @@ Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileNotReadable	porte
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithMultipleReportedDeprecation	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileWithMultipleReportedDeprecation
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithNotReportedDeprecation	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileWithNotReportedDeprecation
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithReportedDeprecation	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileWithReportedDeprecation
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintFilesWithMarkupInTheirName	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFilesWithMarkupInTheirName
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFile	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFile
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithGithubFormat	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFileWithGithubFormat
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithInvalidUtf8WithJsonFormat	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFileWithInvalidUtf8WithJsonFormat
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithJsonFormat	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFileWithJsonFormat
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithMarkup	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFileWithMarkup
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testFallbackToNativeRendererIfCustomTemplateNotFound	ported	crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs::testFallbackToNativeRendererIfCustomTemplateNotFound
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testFallbackToNativeRendererIfDebugOn	ported	crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs::testFallbackToNativeRendererIfDebugOn
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testRenderCustomErrorTemplate	ported	crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs::testRenderCustomErrorTemplate
@@ -1130,6 +1141,8 @@ Tests/Extension/FormExtensionBootstrap5LayoutTest.php	FormExtensionBootstrap5Lay
 Tests/Extension/FormExtensionBootstrap5LayoutTest.php	FormExtensionBootstrap5LayoutTest::testWidgetAttributeNameRepeatedIfTrue	ported	crates/twig-bridge/tests/form/form_extension_bootstrap_5_layout_test.rs::testWidgetAttributeNameRepeatedIfTrue
 Tests/Extension/FormExtensionBootstrap5LayoutTest.php	FormExtensionBootstrap5LayoutTest::testWidgetAttributes	ported	crates/twig-bridge/tests/form/form_extension_bootstrap_5_layout_test.rs::testWidgetAttributes
 Tests/Extension/FormExtensionBootstrap5LayoutTest.php	FormExtensionBootstrap5LayoutTest::testWidgetContainerAttributeHiddenIfFalse	ported	crates/twig-bridge/tests/form/form_extension_bootstrap_5_layout_test.rs::testWidgetContainerAttributeHiddenIfFalse
+Tests/Extension/FormExtensionChoiceLabelTest.php	FormExtensionChoiceLabelTest::testExpandedChoiceLabels	ported	crates/twig-bridge/tests/form/form_extension_choice_label_test.rs::testExpandedChoiceLabels
+Tests/Extension/FormExtensionChoiceLabelTest.php	FormExtensionChoiceLabelTest::testRequiredRadioAndCheckboxLabels	ported	crates/twig-bridge/tests/form/form_extension_choice_label_test.rs::testRequiredRadioAndCheckboxLabels
 Tests/Extension/FormExtensionDaisyUi5LayoutTest.php	FormExtensionDaisyUi5LayoutTest::testAttributesNotTranslatedWhenTranslationDomainIsFalse	ported	crates/twig-bridge/tests/form/form_extension_daisyui_5_layout_test.rs::testAttributesNotTranslatedWhenTranslationDomainIsFalse
 Tests/Extension/FormExtensionDaisyUi5LayoutTest.php	FormExtensionDaisyUi5LayoutTest::testAttributesWithTranslationParameters	ported	crates/twig-bridge/tests/form/form_extension_daisyui_5_layout_test.rs::testAttributesWithTranslationParameters
 Tests/Extension/FormExtensionDaisyUi5LayoutTest.php	FormExtensionDaisyUi5LayoutTest::testBirthDay	ported	crates/twig-bridge/tests/form/form_extension_daisyui_5_layout_test.rs::testBirthDay

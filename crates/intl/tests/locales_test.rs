@@ -102,7 +102,11 @@ fn testGetNameWithInvalidLocale() {
 fn testGetNameWithAliasLocale() {
     set_up();
     assert_eq!(
-        Locales::get_name("tl_PH", None).expect("name"),
+        "Tagalog (Philippines)",
+        Locales::get_name("tl_PH", None).expect("name")
+    );
+    assert_eq!(
+        "Filipino (Philippines)",
         Locales::get_name("fil_PH", None).expect("name")
     );
 }
@@ -114,5 +118,7 @@ fn testExists() {
     assert!(Locales::exists("tl_PH").expect("exists"));
     assert!(Locales::exists("fil_PH").expect("exists")); // alias for "tl_PH"
     assert!(Locales::exists("es_419").expect("exists"));
+    assert!(Locales::exists("ckb").expect("exists"));
+    assert!(Locales::exists("yue_Hant_HK").expect("exists"));
     assert!(!Locales::exists("zxx_ZZ").expect("exists"));
 }

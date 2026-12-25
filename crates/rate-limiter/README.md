@@ -1,7 +1,7 @@
 # Symfony RateLimiter
 
-Private workspace crate: a port of `symfony/rate-limiter` v8.1.12
-(`737874c9`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/rate-limiter` v8.1.14
+(`f8bcb7db`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used: the PHP built-ins in `src/php.rs` and the
 date arithmetic of php-date are written from PHP's documented and
 observed behaviour. Unofficial, not affiliated with or endorsed by Symfony
@@ -27,7 +27,7 @@ assert!(!limiter.consume(1).unwrap().is_accepted());
 | Contract | Source | Evidence |
 |---|---|---|
 | Fixed window (with debt carried to later windows, lowered and raised limits, changed intervals), calendar-aligned windows (`anchor_at`: successive periods, DST, month ends, future anchors, reservations across periods) | `Policy/FixedWindowLimiter.php`, `Policy/Window.php`, `Policy/CalendarAlignedWindow.php` | FixedWindowLimiterTest (45), WindowTest |
-| Sliding window (fading hits of the previous window, reservations in the window where they fit) | `Policy/SlidingWindowLimiter.php`, `Policy/SlidingWindow.php` | SlidingWindowLimiterTest (20), SlidingWindowTest |
+| Sliding window (fading hits of the previous window, reservations in the window where they fit) | `Policy/SlidingWindowLimiter.php`, `Policy/SlidingWindow.php` | SlidingWindowLimiterTest (23), SlidingWindowTest |
 | Token bucket, `Rate` (`per_second()` .. `per_year()`, `fromString()`, `__toString()`), burst size capped at what serialization stores | `Policy/TokenBucketLimiter.php`, `Policy/TokenBucket.php`, `Policy/Rate.php` | TokenBucketLimiterTest, TokenBucketTest, RateTest |
 | Compound limiters and factories, `NoLimiter`, `RateLimit`, `Reservation`, `wait()` | `CompoundLimiter.php`, `CompoundRateLimiterFactory.php`, `Policy/NoLimiter.php`, `RateLimit.php`, `Reservation.php` | CompoundLimiterTest, CompoundRateLimiterFactoryTest, RateLimitTest, NoLimiterTest |
 | Factory options (OptionsResolver): `interval` as `modify('+...')` text, `rate`, `anchor_at` (UTC unless the text names a zone), PHP's messages | `RateLimiterFactory.php` | RateLimiterFactoryTest, LimiterTest |
@@ -35,7 +35,7 @@ assert!(!limiter.consume(1).unwrap().is_accepted());
 | States' `__serialize()` / `__unserialize()` formats, including the BC format of `__sleep()` | `Policy/*.php` | the `testUnserialize*` tests, round trips |
 | Exceptions and their classes (`Error::class`, `Error::is_a`) | `Exception/*.php` | the tests above |
 
-All 139 upstream tests are ported (`time-sensitive` tests run on
+All 142 upstream tests are ported (`time-sensitive` tests run on
 php-value's mocked clock, as phpunit-bridge's `ClockMock` does).
 
 ## Differences

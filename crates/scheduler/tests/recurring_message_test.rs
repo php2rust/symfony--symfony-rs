@@ -152,7 +152,7 @@ fn testPeriodicMessageIdDoesNotDependOnTheDefaultTimezone() {
     let expected = id();
     date_default_timezone_set("Europe/Paris");
     let actual = id();
-    date_default_timezone_set(&timezone);
+    date_default_timezone_set(&timezone.get_name());
 
     assert_eq!(expected, actual);
 }

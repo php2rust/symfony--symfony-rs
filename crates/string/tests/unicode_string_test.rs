@@ -536,7 +536,7 @@ fn testReplaceAndSplitWithManyMatches() {
 #[test]
 fn testEnsureStartOnNfdString() {
     let string = UnicodeString::new(&("\u{AC00}".repeat(3) + "x"))
-        .normalize(<UnicodeString as AbstractString>::NFD)
+        .normalize(4) // Normalizer::NFD
         .unwrap();
 
     assert_eq!(

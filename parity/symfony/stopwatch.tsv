@@ -1,4 +1,4 @@
-# symfony/stopwatch at 21c07b026905d596e8379caeb115d87aa479499d: upstream test	method	status	rust test
+# symfony/stopwatch at 68b2fb16c40f6f4b103966aaa7c5c52c033a4620: upstream test	method	status	rust test
 Tests/StopwatchEventTest.php	StopwatchEventTest::testDuration	ported	crates/stopwatch/tests/stopwatch_event.rs::testDuration
 Tests/StopwatchEventTest.php	StopwatchEventTest::testDurationBeforeStop	ported	crates/stopwatch/tests/stopwatch_event.rs::testDurationBeforeStop
 Tests/StopwatchEventTest.php	StopwatchEventTest::testDurationWithMultipleStarts	ported	crates/stopwatch/tests/stopwatch_event.rs::testDurationWithMultipleStarts
@@ -13,6 +13,7 @@ Tests/StopwatchEventTest.php	StopwatchEventTest::testIsStarted	ported	crates/sto
 Tests/StopwatchEventTest.php	StopwatchEventTest::testLap	ported	crates/stopwatch/tests/stopwatch_event.rs::testLap
 Tests/StopwatchEventTest.php	StopwatchEventTest::testStartTime	ported	crates/stopwatch/tests/stopwatch_event.rs::testStartTime
 Tests/StopwatchEventTest.php	StopwatchEventTest::testStartTimeWhenStartedLater	ported	crates/stopwatch/tests/stopwatch_event.rs::testStartTimeWhenStartedLater
+Tests/StopwatchEventTest.php	StopwatchEventTest::testStartTimeWithNestedPeriods	ported	crates/stopwatch/tests/stopwatch_event.rs::testStartTimeWithNestedPeriods
 Tests/StopwatchEventTest.php	StopwatchEventTest::testStopWithoutStart	ported	crates/stopwatch/tests/stopwatch_event.rs::testStopWithoutStart
 Tests/StopwatchPeriodTest.php	StopwatchPeriodTest::testGetDuration	ported	crates/stopwatch/tests/stopwatch_period.rs::testGetDuration
 Tests/StopwatchPeriodTest.php	StopwatchPeriodTest::testGetEndTime	ported	crates/stopwatch/tests/stopwatch_period.rs::testGetEndTime
@@ -26,6 +27,9 @@ Tests/StopwatchTest.php	StopwatchTest::testReopenANewSectionShouldThrowAnExcepti
 Tests/StopwatchTest.php	StopwatchTest::testReopenASection	ported	crates/stopwatch/tests/stopwatch.rs::testReopenASection
 Tests/StopwatchTest.php	StopwatchTest::testReset	ported	crates/stopwatch/tests/stopwatch.rs::testReset
 Tests/StopwatchTest.php	StopwatchTest::testSection	ported	crates/stopwatch/tests/stopwatch.rs::testSection
+Tests/StopwatchTest.php	StopwatchTest::testSectionWithExplicitOrigin	ported	crates/stopwatch/tests/stopwatch.rs::testSectionWithExplicitOrigin
+Tests/StopwatchTest.php	StopwatchTest::testSectionWithZeroOrigin	ported	crates/stopwatch/tests/stopwatch.rs::testSectionWithZeroOrigin
+Tests/StopwatchTest.php	StopwatchTest::testSectionWithoutOrigin	ported	crates/stopwatch/tests/stopwatch.rs::testSectionWithoutOrigin
 Tests/StopwatchTest.php	StopwatchTest::testShouldReturnEmptyArrayWhenSectionMissing	ported	crates/stopwatch/tests/stopwatch.rs::testShouldReturnEmptyArrayWhenSectionMissing
 Tests/StopwatchTest.php	StopwatchTest::testStart	ported	crates/stopwatch/tests/stopwatch.rs::testStart
 Tests/StopwatchTest.php	StopwatchTest::testStartWithoutCategory	ported	crates/stopwatch/tests/stopwatch.rs::testStartWithoutCategory

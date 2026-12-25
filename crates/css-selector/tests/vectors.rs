@@ -1,5 +1,5 @@
 //! Cases upstream's tests leave open, recorded from PHP 8.4.27 with
-//! symfony/css-selector v8.1.6 (`scripts/record.sh css-selector`):
+//! symfony/css-selector v8.1.14 (`scripts/record.sh css-selector`):
 //! `CssSelectorConverter::toXPath()` with and without the HTML extension
 //! and with an empty prefix, or the exception each throws. They pin PHP's
 //! truthiness (`"0"`), byte-wise patterns, unicode escapes, series

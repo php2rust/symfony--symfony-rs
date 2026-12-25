@@ -38,7 +38,7 @@ fn ints(v: &Value) -> Vec<i64> {
 #[test]
 fn testTest() -> TestResult {
     let rows = provider("DateComparatorTest", "testTest");
-    assert_eq!(rows.len(), 8);
+    assert_eq!(rows.len(), 14);
     for (_, args) in rows {
         let c = DateComparator::new(&bytes(&args[0]))?;
         for m in ints(&args[1]) {

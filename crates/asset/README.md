@@ -1,6 +1,6 @@
 # Symfony Asset
 
-Private workspace crate: a port of `symfony/asset` v8.1.0 (`4bd4d143`), as
+Private workspace crate: a port of `symfony/asset` v8.1.15 (`fddef155`), as
 installed by symfony/demo: asset packages (plain, path and URL), the
 named-package registry, the version strategies (none, static, JSON
 manifest) and the request contexts. MIT; Symfony source and tests

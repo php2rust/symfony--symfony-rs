@@ -159,10 +159,10 @@ impl AttributeMatchingExtension {
         value: Option<&[u8]>,
     ) -> Result<XPathExpr, Exception> {
         let literal = literal(value)?;
-        let condition = if value != Some(b"") {
-            cat(&[b"not(", attribute, b") or ", attribute, b" != ", &literal])
-        } else {
+        let condition = if value == Some(b"") {
             cat(&[attribute, b" != ", &literal])
+        } else {
+            cat(&[b"not(", attribute, b") or ", attribute, b" != ", &literal])
         };
         Ok(with_condition(xpath, &condition))
     }

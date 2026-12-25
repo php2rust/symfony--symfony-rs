@@ -1,9 +1,12 @@
-# symfony/monolog-bridge at 90747e82447b92c0fc701bfaf99bac0d54127039: upstream test	method	status	rust test
+# symfony/monolog-bridge at fcef95457becede1c0cefc17b9fbc1f2344a13fc: upstream test	method	status	rust test
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testFormat	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testFormat
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testItEscapesTheDumpedContext	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testItEscapesTheDumpedContext
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testItEscapesTheRecordFields	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testItEscapesTheRecordFields
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testItKeepsTheMarkupAroundReplacedPlaceholders	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testItKeepsTheMarkupAroundReplacedPlaceholders
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testPlaceholderInMessageWithDataContext	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testPlaceholderInMessageWithDataContext
+Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testPlaceholderKeepsTheQuotesOfTheValue	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testPlaceholderKeepsTheQuotesOfTheValue
+Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testPlaceholderWithManyContextKeys	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testPlaceholderWithManyContextKeys
+Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testRemovingControlCharactersDoesNotCreatePlaceholders	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testRemovingControlCharactersDoesNotCreatePlaceholders
 Tests/Handler/ChromePhpHandlerTest.php	ChromePhpHandlerTest::testOnKernelResponseShouldNotTriggerDeprecation	ported	crates/monolog-bridge/tests/chrome_php_handler_test.rs::testOnKernelResponseShouldNotTriggerDeprecation
 Tests/Handler/ConsoleHandlerTest.php	ConsoleHandlerTest::testConstructor	ported	crates/monolog-bridge/tests/console_handler_test.rs::testConstructor
 Tests/Handler/ConsoleHandlerTest.php	ConsoleHandlerTest::testGetFormatter	ported	crates/monolog-bridge/tests/console_handler_test.rs::testGetFormatter
@@ -43,6 +46,7 @@ Tests/Handler/MailerHandlerTest.php	MailerHandlerTest::testSubjectTruncatedJustP
 Tests/Handler/NotifierHandlerTest.php	NotifierHandlerTest::testHandleBatchWithoutAdminRecipients	ported	crates/monolog-bridge/tests/notifier_handler_test.rs::testHandleBatchWithoutAdminRecipients
 Tests/Handler/NotifierHandlerTest.php	NotifierHandlerTest::testHandleSendsToAdminRecipients	ported	crates/monolog-bridge/tests/notifier_handler_test.rs::testHandleSendsToAdminRecipients
 Tests/Handler/NotifierHandlerTest.php	NotifierHandlerTest::testHandleWithoutAdminRecipients	ported	crates/monolog-bridge/tests/notifier_handler_test.rs::testHandleWithoutAdminRecipients
+Tests/Handler/NotifierHandlerTest.php	NotifierHandlerTest::testLevelBelowErrorIsRaisedToError	ported	crates/monolog-bridge/tests/notifier_handler_test.rs::testLevelBelowErrorIsRaisedToError
 Tests/Handler/ServerLogHandlerTest.php	ServerLogHandlerTest::testFormatter	ported	crates/monolog-bridge/tests/server_log_handler_test.rs::testFormatter
 Tests/Handler/ServerLogHandlerTest.php	ServerLogHandlerTest::testGetFormatter	ported	crates/monolog-bridge/tests/server_log_handler_test.rs::testGetFormatter
 Tests/Handler/ServerLogHandlerTest.php	ServerLogHandlerTest::testIsHandling	ported	crates/monolog-bridge/tests/server_log_handler_test.rs::testIsHandling

@@ -348,12 +348,12 @@ fn testCheCurrencyIsValidInSwitzerland() {
 }
 
 #[test]
-fn testInactiveCurrenciesOfChinaIn2025() {
+fn testInactiveCurrenciesOfFranceIn2025() {
     set_up();
     let date = date("2025-01-01");
     assert_eq!(
-        vec!["CNX"],
-        Currencies::for_country("CN", &validity(None, Some(false), Some(&date)))
+        vec!["FRF"],
+        Currencies::for_country("FR", &validity(None, Some(false), Some(&date)))
             .expect("currencies")
     );
 }

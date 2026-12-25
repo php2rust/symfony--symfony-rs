@@ -1,4 +1,4 @@
-# symfony/web-link at 87ca04297acf837a1de25d3f6c31b9551235dcbd: upstream test	method	status	rust test
+# symfony/web-link at 4677a556da23186b7d5fa03a9a4127342b0f5689: upstream test	method	status	rust test
 Tests/EventListener/AddLinkHeaderListenerTest.php	AddLinkHeaderListenerTest::testOnKernelResponse	ported	crates/web-link/tests/event_listener/add_link_header_listener_test.rs::testOnKernelResponse
 Tests/EventListener/AddLinkHeaderListenerTest.php	AddLinkHeaderListenerTest::testSubscribedEvents	ported	crates/web-link/tests/event_listener/add_link_header_listener_test.rs::testSubscribedEvents
 Tests/GenericLinkProviderTest.php	GenericLinkProviderTest::testCanAddLinksByConstructor	ported	crates/web-link/tests/generic_link_provider_test.rs::testCanAddLinksByConstructor
@@ -6,11 +6,17 @@ Tests/GenericLinkProviderTest.php	GenericLinkProviderTest::testCanAddLinksByMeth
 Tests/GenericLinkProviderTest.php	GenericLinkProviderTest::testCanGetLinksByRel	ported	crates/web-link/tests/generic_link_provider_test.rs::testCanGetLinksByRel
 Tests/GenericLinkProviderTest.php	GenericLinkProviderTest::testCanRemoveLinks	ported	crates/web-link/tests/generic_link_provider_test.rs::testCanRemoveLinks
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParse	ported	crates/web-link/tests/http_header_parser_test.rs::testParse
+Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseDoesNotCarryRelsOverToTheNextLink	ported	crates/web-link/tests/http_header_parser_test.rs::testParseDoesNotCarryRelsOverToTheNextLink
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseEmpty	ported	crates/web-link/tests/http_header_parser_test.rs::testParseEmpty
+Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseMemoryGrowsLinearly	n/a: compares PHP's memory_get_usage() for two header sizes; a Rust program has no such count	
+Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseTimeGrowsLinearly	ported	crates/web-link/tests/http_header_parser_test.rs::testParseTimeGrowsLinearly
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseVariousAttributes	ported	crates/web-link/tests/http_header_parser_test.rs::testParseVariousAttributes
+Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParsedLinksAndProviderCanEvolve	ported	crates/web-link/tests/http_header_parser_test.rs::testParsedLinksAndProviderCanEvolve
 Tests/HttpHeaderSerializerTest.php	HttpHeaderSerializerTest::testSerialize	ported	crates/web-link/tests/http_header_serializer_test.rs::testSerialize
 Tests/HttpHeaderSerializerTest.php	HttpHeaderSerializerTest::testSerializeDoubleQuotesInAttributeValue	ported	crates/web-link/tests/http_header_serializer_test.rs::testSerializeDoubleQuotesInAttributeValue
 Tests/HttpHeaderSerializerTest.php	HttpHeaderSerializerTest::testSerializeEmpty	ported	crates/web-link/tests/http_header_serializer_test.rs::testSerializeEmpty
+Tests/HttpHeaderSerializerTest.php	HttpHeaderSerializerTest::testSerializeEncodesAngleBracketsInHref	ported	crates/web-link/tests/http_header_serializer_test.rs::testSerializeEncodesAngleBracketsInHref
+Tests/HttpHeaderSerializerTest.php	HttpHeaderSerializerTest::testSerializeEscapesRelsAndAttributeValues	ported	crates/web-link/tests/http_header_serializer_test.rs::testSerializeEscapesRelsAndAttributeValues
 Tests/LinkTest.php	LinkTest::testCanRemoveValues	ported	crates/web-link/tests/link_test.rs::testCanRemoveValues
 Tests/LinkTest.php	LinkTest::testCanSetAndRetrieveValues	ported	crates/web-link/tests/link_test.rs::testCanSetAndRetrieveValues
 Tests/LinkTest.php	LinkTest::testConstructor	ported	crates/web-link/tests/link_test.rs::testConstructor

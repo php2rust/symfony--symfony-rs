@@ -1,4 +1,4 @@
-//! TokenStreamTest.php at symfony/css-selector v8.1.6. `assertSame` on
+//! TokenStreamTest.php at symfony/css-selector v8.1.14. `assertSame` on
 //! tokens becomes equality: the stream hands out copies, and the tokens
 //! compared differ in value or position.
 //!
@@ -89,6 +89,19 @@ fn testSkipWhitespace() {
 
     stream.skip_whitespace().unwrap();
     assert_eq!(Ok(t1), stream.get_next());
+
+    stream.skip_whitespace().unwrap();
+    assert_eq!(Ok(t3), stream.get_next());
+}
+
+#[test]
+fn testSkipConsecutiveWhitespace() {
+    let mut stream = TokenStream::new();
+    let t3 = t(TokenType::Identifier, b"h1", 6);
+    stream
+        .push(t(TokenType::Whitespace, b" ", 0))
+        .push(t(TokenType::Whitespace, b" ", 5))
+        .push(t3.clone());
 
     stream.skip_whitespace().unwrap();
     assert_eq!(Ok(t3), stream.get_next());

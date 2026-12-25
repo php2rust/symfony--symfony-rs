@@ -1,8 +1,10 @@
-//! ReaderTest.php at symfony/css-selector v8.1.6. Upstream sets the
+//! ReaderTest.php at symfony/css-selector v8.1.14. Upstream sets the
 //! position by reflection; `set_position` stands in. Patterns are
 //! `regex::bytes` ones, with upstream's text.
 //!
 //! Upstream: symfony/css-selector Tests/Parser/ReaderTest.php
+
+use std::time::{Duration, Instant};
 
 use regex::bytes::Regex;
 use symfony_css_selector::parser::Reader;
@@ -91,5 +93,21 @@ fn testMoveForward() {
 fn testToEnd() {
     let mut reader = Reader::new(b"hello");
     reader.move_to_end();
+    assert!(reader.is_eof());
+}
+
+#[test]
+fn testFindPatternInLongSource() {
+    let source = b"abc, ".repeat(200_000);
+    let mut reader = Reader::new(&source);
+    let pattern = re(r"^\w+, ");
+    let start = Instant::now();
+
+    while let Some(found) = reader.find_pattern(&pattern) {
+        reader.move_forward(found[0].len());
+    }
+
+    // upstream allows one second, for an optimized build
+    assert!(start.elapsed() < Duration::from_secs(10));
     assert!(reader.is_eof());
 }

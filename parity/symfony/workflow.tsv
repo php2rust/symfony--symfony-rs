@@ -1,4 +1,4 @@
-# symfony/workflow at cac1ee8e28edb771d63a913e1d73b5145c0f7795: upstream test	method	status	rust test
+# symfony/workflow at de689143d2514c995b1df045a019345b286b2395: upstream test	method	status	rust test
 Tests/ArcTest.php	ArcTest::testConstructorWithInvalidPlaceName	ported	crates/workflow/tests/arc_test.rs::testConstructorWithInvalidPlaceName
 Tests/ArcTest.php	ArcTest::testConstructorWithInvalidWeight	ported	crates/workflow/tests/arc_test.rs::testConstructorWithInvalidWeight
 Tests/ArcTest.php	ArcTest::testConstructorWithZeroPlaceName	ported	crates/workflow/tests/arc_test.rs::testConstructorWithZeroPlaceName
@@ -11,6 +11,7 @@ Tests/Command/WorkflowDumpCommandTest.php	WorkflowDumpCommandTest::testWithListe
 Tests/Command/WorkflowDumpCommandTest.php	WorkflowDumpCommandTest::testWithListenersWithoutFlagDoesNotInvokeExtractor	ported	crates/workflow/tests/command/workflow_dump_command_test.rs::testWithListenersWithoutFlagDoesNotInvokeExtractor
 Tests/DataCollector/WorkflowDataCollectorTest.php	WorkflowDataCollectorTest::test	ported	crates/workflow/tests/data_collector/workflow_data_collector_test.rs::test
 Tests/Debug/ListenerExtractorTest.php	ListenerExtractorTest::test	ported	crates/workflow/tests/debug/listener_extractor_test.rs::test
+Tests/Debug/TraceableWorkflowTest.php	TraceableWorkflowTest::testApplyPassesTheContextToGetMarking	ported	crates/workflow/tests/debug/traceable_workflow_test.rs::testApplyPassesTheContextToGetMarking
 Tests/Debug/TraceableWorkflowTest.php	TraceableWorkflowTest::testCallsInner	ported	crates/workflow/tests/debug/traceable_workflow_test.rs::testCallsInner
 Tests/Debug/TraceableWorkflowTest.php	TraceableWorkflowTest::testCallsInnerCatchesException	ported	crates/workflow/tests/debug/traceable_workflow_test.rs::testCallsInnerCatchesException
 Tests/Debug/TraceableWorkflowTest.php	TraceableWorkflowTest::testReset	ported	crates/workflow/tests/debug/traceable_workflow_test.rs::testReset
@@ -56,6 +57,7 @@ Tests/Event/EventNameTraitTest.php	EventNameTraitTest::testEventNames	ported	cra
 Tests/Event/EventNameTraitTest.php	EventNameTraitTest::testInvalidArgumentExceptionIsThrownIfWorkflowNameIsMissing	ported	crates/workflow/tests/event/event_name_trait_test.rs::testInvalidArgumentExceptionIsThrownIfWorkflowNameIsMissing
 Tests/EventListener/AuditTrailListenerTest.php	AuditTrailListenerTest::testItWorks	ported	crates/workflow/tests/event_listener/audit_trail_listener_test.rs::testItWorks
 Tests/EventListener/GuardListenerTest.php	GuardListenerTest::testGuardExpressionBlocks	ported	crates/workflow/tests/event_listener/guard_listener_test.rs::testGuardExpressionBlocks
+Tests/EventListener/GuardListenerTest.php	GuardListenerTest::testRoleNamesWithoutRoleHierarchy	ported	crates/workflow/tests/event_listener/guard_listener_test.rs::testRoleNamesWithoutRoleHierarchy
 Tests/EventListener/GuardListenerTest.php	GuardListenerTest::testWithGuardExpressionWithNotSupportedTransition	ported	crates/workflow/tests/event_listener/guard_listener_test.rs::testWithGuardExpressionWithNotSupportedTransition
 Tests/EventListener/GuardListenerTest.php	GuardListenerTest::testWithGuardExpressionWithSupportedTransition	ported	crates/workflow/tests/event_listener/guard_listener_test.rs::testWithGuardExpressionWithSupportedTransition
 Tests/EventListener/GuardListenerTest.php	GuardListenerTest::testWithNotSupportedEvent	ported	crates/workflow/tests/event_listener/guard_listener_test.rs::testWithNotSupportedEvent

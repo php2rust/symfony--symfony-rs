@@ -1,4 +1,4 @@
-# symfony/var-exporter at e94442cdefc1df995528d26acb40d25c2d50504d: upstream file	classes	code lines	status	rust files
+# symfony/var-exporter at b46ac404b583dff14b422810d5e824ac3077e925: upstream file	classes	code lines	status	rust files
 DeepCloner.php	DeepCloner	88	ported	crates/var-exporter/src/deep_cloner.rs
 Exception/ClassNotFoundException.php	ClassNotFoundException	12	ported	crates/var-exporter/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/var-exporter/src/exception.rs

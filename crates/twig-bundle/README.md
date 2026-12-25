@@ -1,7 +1,7 @@
 # Symfony TwigBundle
 
-Private workspace crate: a port of `symfony/twig-bundle` v8.1.9
-(`127b678d`), grown one part at a time: so far `TwigBundle`, the bundle's
+Private workspace crate: a port of `symfony/twig-bundle` v8.1.14
+(`bfcb50ab`), grown one part at a time: so far `TwigBundle`, the bundle's
 service files, its `twig` configuration tree, `TwigExtension`, the
 compiler passes, `TemplateIterator` and `TemplateCacheWarmer`.
 MIT; Symfony source and tests copyright Fabien Potencier. Unofficial, not
@@ -60,7 +60,7 @@ after them.
 | `SafeClassPass`: an `addSafeClass` call per `twig.safe_class` resource tag, with upstream's strategy validation and messages | `DependencyInjection/Compiler/SafeClassPass.php` | SafeClassPassTest (11 of 11); TwigExtensionTest::testRuntimeLoader |
 | `RuntimeLoaderPass`: the runtime loader's service locator, by class (a `null` class is the key `""`) | `DependencyInjection/Compiler/RuntimeLoaderPass.php` | TwigExtensionTest::testRuntimeLoader |
 | `TwigEnvironmentPass`: `addExtension` calls by priority, the Twig bridge's extensions first, before the existing calls | `DependencyInjection/Compiler/TwigEnvironmentPass.php` | TwigEnvironmentPassTest (2 of 2) |
-| `TwigLoaderPass`: one tagged loader is aliased, more are added to the chain loader by priority (`krsort`); none is upstream's `LogicException`, a non-scalar priority PHP's `TypeError` | `DependencyInjection/Compiler/TwigLoaderPass.php` | TwigLoaderPassTest (4 of 4) |
+| `TwigLoaderPass`: one tagged loader is aliased, more are added to the chain loader by priority (`krsort`); none is upstream's `LogicException`, a non-scalar priority PHP's `TypeError` | `DependencyInjection/Compiler/TwigLoaderPass.php` | TwigLoaderPassTest (5 of 5) |
 | `TwigBundle`: `build()` adds the six passes with upstream's types and priorities; its container extension is `TwigExtension` | `TwigBundle.php` | Rust tests (no upstream test) |
 
 ## The template iterator and the cache warmer

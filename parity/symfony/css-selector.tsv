@@ -1,4 +1,4 @@
-# symfony/css-selector at 08e2905152a39cf3fd1745d83f8c483e258887d9: upstream test	method	status	rust test
+# symfony/css-selector at 8eac8b05530c233c73fd63e939dcab1e60a028fc: upstream test	method	status	rust test
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testCssToXPath	ported	crates/css-selector/tests/css_selector_converter_test.rs::testCssToXPath
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testCssToXPathWithoutPrefix	ported	crates/css-selector/tests/css_selector_converter_test.rs::testCssToXPathWithoutPrefix
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testCssToXPathXml	ported	crates/css-selector/tests/css_selector_converter_test.rs::testCssToXPathXml
@@ -46,6 +46,9 @@ Tests/Parser/ParserTest.php	ParserTest::testHasNestingDepthLimit	ported	crates/c
 Tests/Parser/ParserTest.php	ParserTest::testHasNestingWithinLimitIsAccepted	ported	crates/css-selector/tests/parser/parser_test.rs::testHasNestingWithinLimitIsAccepted
 Tests/Parser/ParserTest.php	ParserTest::testMatchingNestingDepthLimit	ported	crates/css-selector/tests/parser/parser_test.rs::testMatchingNestingDepthLimit
 Tests/Parser/ParserTest.php	ParserTest::testMatchingNestingWithinLimitIsAccepted	ported	crates/css-selector/tests/parser/parser_test.rs::testMatchingNestingWithinLimitIsAccepted
+Tests/Parser/ParserTest.php	ParserTest::testParseLongChainOfPseudoClasses	ported	crates/css-selector/tests/parser/parser_test.rs::testParseLongChainOfPseudoClasses
+Tests/Parser/ParserTest.php	ParserTest::testParseSelectorsAtThePartLimit	ported	crates/css-selector/tests/parser/parser_test.rs::testParseSelectorsAtThePartLimit
+Tests/Parser/ParserTest.php	ParserTest::testParseSelectorsOverThePartLimit	ported	crates/css-selector/tests/parser/parser_test.rs::testParseSelectorsOverThePartLimit
 Tests/Parser/ParserTest.php	ParserTest::testParseSeries	ported	crates/css-selector/tests/parser/parser_test.rs::testParseSeries
 Tests/Parser/ParserTest.php	ParserTest::testParseSeriesException	ported	crates/css-selector/tests/parser/parser_test.rs::testParseSeriesException
 Tests/Parser/ParserTest.php	ParserTest::testParser	ported	crates/css-selector/tests/parser/parser_test.rs::testParser
@@ -53,6 +56,7 @@ Tests/Parser/ParserTest.php	ParserTest::testParserException	ported	crates/css-se
 Tests/Parser/ParserTest.php	ParserTest::testPseudoElements	ported	crates/css-selector/tests/parser/parser_test.rs::testPseudoElements
 Tests/Parser/ParserTest.php	ParserTest::testSpecificity	ported	crates/css-selector/tests/parser/parser_test.rs::testSpecificity
 Tests/Parser/ReaderTest.php	ReaderTest::testFindPattern	ported	crates/css-selector/tests/parser/reader_test.rs::testFindPattern
+Tests/Parser/ReaderTest.php	ReaderTest::testFindPatternInLongSource	ported	crates/css-selector/tests/parser/reader_test.rs::testFindPatternInLongSource
 Tests/Parser/ReaderTest.php	ReaderTest::testGetOffset	ported	crates/css-selector/tests/parser/reader_test.rs::testGetOffset
 Tests/Parser/ReaderTest.php	ReaderTest::testGetRemainingLength	ported	crates/css-selector/tests/parser/reader_test.rs::testGetRemainingLength
 Tests/Parser/ReaderTest.php	ReaderTest::testGetSubstring	ported	crates/css-selector/tests/parser/reader_test.rs::testGetSubstring
@@ -69,11 +73,13 @@ Tests/Parser/TokenStreamTest.php	TokenStreamTest::testGetNext	ported	crates/css-
 Tests/Parser/TokenStreamTest.php	TokenStreamTest::testGetNextIdentifier	ported	crates/css-selector/tests/parser/token_stream_test.rs::testGetNextIdentifier
 Tests/Parser/TokenStreamTest.php	TokenStreamTest::testGetNextIdentifierOrStar	ported	crates/css-selector/tests/parser/token_stream_test.rs::testGetNextIdentifierOrStar
 Tests/Parser/TokenStreamTest.php	TokenStreamTest::testGetPeek	ported	crates/css-selector/tests/parser/token_stream_test.rs::testGetPeek
+Tests/Parser/TokenStreamTest.php	TokenStreamTest::testSkipConsecutiveWhitespace	ported	crates/css-selector/tests/parser/token_stream_test.rs::testSkipConsecutiveWhitespace
 Tests/Parser/TokenStreamTest.php	TokenStreamTest::testSkipWhitespace	ported	crates/css-selector/tests/parser/token_stream_test.rs::testSkipWhitespace
 Tests/XPath/TranslatorTest.php	TranslatorTest::testAddAttributeMatchingClassNotExistsClass	ported	crates/css-selector/tests/xpath/translator_test.rs::testAddAttributeMatchingClassNotExistsClass
 Tests/XPath/TranslatorTest.php	TranslatorTest::testAddCombinationNotExistsExtension	ported	crates/css-selector/tests/xpath/translator_test.rs::testAddCombinationNotExistsExtension
 Tests/XPath/TranslatorTest.php	TranslatorTest::testAddFunctionNotExistsFunction	ported	crates/css-selector/tests/xpath/translator_test.rs::testAddFunctionNotExistsFunction
 Tests/XPath/TranslatorTest.php	TranslatorTest::testAddPseudoClassNotExistsClass	ported	crates/css-selector/tests/xpath/translator_test.rs::testAddPseudoClassNotExistsClass
+Tests/XPath/TranslatorTest.php	TranslatorTest::testCheckedMatchesSelectedOptions	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). The XPath string is pinned against PHP's by dom_rows_translate_as_php_did	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testCssToXPath	ported	crates/css-selector/tests/xpath/translator_test.rs::testCssToXPath
 Tests/XPath/TranslatorTest.php	TranslatorTest::testCssToXPathPseudoElement	ported	crates/css-selector/tests/xpath/translator_test.rs::testCssToXPathPseudoElement
 Tests/XPath/TranslatorTest.php	TranslatorTest::testDisabledAndEnabledInsideFieldsets	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
@@ -81,6 +87,9 @@ Tests/XPath/TranslatorTest.php	TranslatorTest::testGetExtensionNotExistsExtensio
 Tests/XPath/TranslatorTest.php	TranslatorTest::testHasUnsupportedSelector	ported	crates/css-selector/tests/xpath/translator_test.rs::testHasUnsupportedSelector
 Tests/XPath/TranslatorTest.php	TranslatorTest::testHtmlIds	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testHtmlShakespear	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
+Tests/XPath/TranslatorTest.php	TranslatorTest::testNamespacedElementWithStructuralPseudoClass	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). testCssToXPath pins the XPath strings of the same selector kinds	
+Tests/XPath/TranslatorTest.php	TranslatorTest::testOfTypeWithoutType	ported	crates/css-selector/tests/xpath/translator_test.rs::testOfTypeWithoutType
 Tests/XPath/TranslatorTest.php	TranslatorTest::testOnlyOfTypeFindsSingleChildrenOfGivenType	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
+Tests/XPath/TranslatorTest.php	TranslatorTest::testTranslateLongChain	ported	crates/css-selector/tests/xpath/translator_test.rs::testTranslateLongChain
 Tests/XPath/TranslatorTest.php	TranslatorTest::testXmlLang	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testXpathLiteral	ported	crates/css-selector/tests/xpath/translator_test.rs::testXpathLiteral

@@ -1,4 +1,4 @@
-//! The Parser tests at symfony/css-selector v8.1.6, one module per
+//! The Parser tests at symfony/css-selector v8.1.14, one module per
 //! upstream test class; `AbstractHandlerTestCase`'s tests and assertions
 //! are the helpers below.
 //!

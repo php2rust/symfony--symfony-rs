@@ -1,13 +1,13 @@
 # Symfony Dotenv
 
-Private workspace crate: a port of `symfony/dotenv` v8.1.6 (`4ea87b35`), as
+Private workspace crate: a port of `symfony/dotenv` v8.1.15 (`583119f8`), as
 installed by symfony/demo. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |
 |---|---|---|
 | .env syntax: names (`export`), unquoted, single- and double-quoted and concatenated values, escapes, comments, line breaks; `$VAR`, `${VAR}`, `${VAR:-default}`, `${VAR:=default}` and their escaping; `$(...)` commands; every error message with its context lines | `Dotenv.php`, `Exception/*` | DotenvTest on upstream's provider rows (`testParse`: 93, `testParseWithFormatError`: 19); 231 generated inputs recorded from PHP |
-| `load()`, `overload()`, `loadEnv()` (`.env`, `.env.dist`, `.env.local`, `.env.$env`, `.env.$env.local`, test envs), `bootEnv()` (`.env.local.php`, the debug var), `populate()`, `SYMFONY_DOTENV_VARS` / `SYMFONY_DOTENV_PATH`, deferred resolution across files, self-references, external vars from `$_ENV`, `$_SERVER` or only `getenv()`, `usePutenv()` | `Dotenv.php` | DotenvTest (38 of 38) |
+| `load()`, `overload()`, `loadEnv()` (`.env`, `.env.dist`, `.env.local`, `.env.$env`, `.env.$env.local`, test envs), `bootEnv()` (`.env.local.php`, the debug var), `populate()`, `SYMFONY_DOTENV_VARS` / `SYMFONY_DOTENV_PATH`, deferred resolution across files, self-references, external vars from `$_ENV`, `$_SERVER` or only `getenv()`, `usePutenv()` | `Dotenv.php` | DotenvTest (43 of 45) |
 
 Vectors: `scripts/record.sh dotenv` records upstream's provider rows
 (`oracle/recorders/test_providers.php`) and `parse()` on generated inputs

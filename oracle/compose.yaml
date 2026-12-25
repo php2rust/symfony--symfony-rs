@@ -23,6 +23,22 @@ services:
       - ../upstream/symfony/security-http:/demo/vendor/symfony/security-http:ro
       - ../upstream/symfony/validator:/demo/vendor/symfony/validator:ro
       - ../upstream/symfony/yaml:/demo/vendor/symfony/yaml:ro
+      - ../upstream/symfony/asset:/demo/vendor/symfony/asset:ro
+      - ../upstream/symfony/css-selector:/demo/vendor/symfony/css-selector:ro
+      - ../upstream/symfony/dotenv:/demo/vendor/symfony/dotenv:ro
+      - ../upstream/symfony/error-handler:/demo/vendor/symfony/error-handler:ro
+      - ../upstream/symfony/finder:/demo/vendor/symfony/finder:ro
+      - ../upstream/symfony/intl:/demo/vendor/symfony/intl:ro
+      - ../upstream/symfony/monolog-bridge:/demo/vendor/symfony/monolog-bridge:ro
+      - ../upstream/symfony/options-resolver:/demo/vendor/symfony/options-resolver:ro
+      - ../upstream/symfony/process:/demo/vendor/symfony/process:ro
+      - ../upstream/symfony/runtime:/demo/vendor/symfony/runtime:ro
+      - ../upstream/symfony/stopwatch:/demo/vendor/symfony/stopwatch:ro
+      - ../upstream/symfony/string:/demo/vendor/symfony/string:ro
+      - ../upstream/symfony/twig-bridge:/demo/vendor/symfony/twig-bridge:ro
+      - ../upstream/symfony/twig-bundle:/demo/vendor/symfony/twig-bundle:ro
+      - ../upstream/symfony/var-dumper:/demo/vendor/symfony/var-dumper:ro
+      - ../upstream/symfony/var-exporter:/demo/vendor/symfony/var-exporter:ro
   # Recorders that boot the demo's kernel (di_container.php): /demo stays
   # read-only and the kernel writes its cache to a tmpfs on /demo/var.
   # `docker compose run` has no --tmpfs flag, so the service declares it.

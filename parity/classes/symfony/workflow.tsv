@@ -1,4 +1,4 @@
-# symfony/workflow at cac1ee8e28edb771d63a913e1d73b5145c0f7795: upstream file	classes	code lines	status	rust files
+# symfony/workflow at de689143d2514c995b1df045a019345b286b2395: upstream file	classes	code lines	status	rust files
 Arc.php	Arc	15	ported	crates/workflow/src/arc.rs
 Attribute/AsAnnounceListener.php	AsAnnounceListener	16	ported	crates/workflow/src/attribute.rs
 Attribute/AsCompletedListener.php	AsCompletedListener	16	ported	crates/workflow/src/attribute.rs
@@ -19,7 +19,7 @@ DependencyInjection/WorkflowGuardListenerPass.php	WorkflowGuardListenerPass	25	p
 DependencyInjection/WorkflowValidatorPass.php	WorkflowValidatorPass	19	ported	crates/workflow/src/dependency_injection/workflow_validator_pass.rs
 Dumper/DumperInterface.php	DumperInterface	7	ported	crates/workflow/src/dumper/dumper_interface.rs
 Dumper/GraphvizDumper.php	GraphvizDumper	257	ported	crates/workflow/src/dumper/graphviz_dumper.rs
-Dumper/MermaidDumper.php	MermaidDumper	188	ported	crates/workflow/src/dumper/mermaid_dumper.rs
+Dumper/MermaidDumper.php	MermaidDumper	180	ported	crates/workflow/src/dumper/mermaid_dumper.rs
 Dumper/PlantUmlDumper.php	PlantUmlDumper	185	ported	crates/workflow/src/dumper/plant_uml_dumper.rs
 Dumper/StateMachineGraphvizDumper.php	StateMachineGraphvizDumper	63	ported	crates/workflow/src/dumper/state_machine_graphviz_dumper.rs
 Event/AnnounceEvent.php	AnnounceEvent	16	ported	crates/workflow/src/event/events.rs
@@ -35,7 +35,7 @@ Event/TransitionEvent.php	TransitionEvent	20	ported	crates/workflow/src/event/ev
 EventListener/AuditTrailListener.php	AuditTrailListener	35	ported	crates/workflow/src/event_listener/audit_trail_listener.rs
 EventListener/ExpressionLanguage.php	ExpressionLanguage	19	ported	crates/workflow/src/event_listener/expression_language.rs
 EventListener/GuardExpression.php	GuardExpression	18	ported	crates/workflow/src/event_listener/guard_expression.rs
-EventListener/GuardListener.php	GuardListener	67	ported	crates/workflow/src/event_listener/guard_listener.rs
+EventListener/GuardListener.php	GuardListener	71	ported	crates/workflow/src/event_listener/guard_listener.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/workflow/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/workflow/src/exception.rs
 Exception/InvalidDefinitionException.php	InvalidDefinitionException	4	ported	crates/workflow/src/exception.rs

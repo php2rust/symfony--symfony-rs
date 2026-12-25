@@ -1,4 +1,4 @@
-# symfony/lock at 2af660644c6a52d5fbb65b459b55f63c13c37066: upstream test	method	status	rust test
+# symfony/lock at c2a10d210f53572dc5b7685ff028529af1d33848: upstream test	method	status	rust test
 Tests/KeyTest.php	KeyTest::testLegacyPayloadCanBeUnserialized	ported	crates/lock/tests/key_test.rs::testLegacyPayloadCanBeUnserialized
 Tests/KeyTest.php	KeyTest::testSerialize	ported	crates/lock/tests/key_test.rs::testSerialize
 Tests/KeyTest.php	KeyTest::testUnserialize	ported	crates/lock/tests/key_test.rs::testUnserialize
@@ -47,6 +47,7 @@ Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExistsDontAskToEveryBod
 Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExistsDontStopOnFailure	ported	crates/lock/tests/combined_store_test.rs::testExistsDontStopOnFailure
 Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExpiration	ported	crates/lock/tests/combined_store_test.rs::testExpiration
 Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/combined_store_test.rs::testExpiredLockCleaned
+Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testPutOffExpirationDoesNotPassATtlBelowOneSecond	ported	crates/lock/tests/combined_store_test.rs::testPutOffExpirationDoesNotPassATtlBelowOneSecond
 Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testPutOffExpirationIgnoreNonExpiringStorage	ported	crates/lock/tests/combined_store_test.rs::testPutOffExpirationIgnoreNonExpiringStorage
 Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testRefreshLock	ported	crates/lock/tests/combined_store_test.rs::testRefreshLock
 Tests/Store/CombinedStoreTest.php	CombinedStoreTest::testSave	ported	crates/lock/tests/combined_store_test.rs::testSave
@@ -101,9 +102,12 @@ Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnIsNotExposed
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithPostgreSQL	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testDsnWithPostgreSQL
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithSQLite	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testDsnWithSQLite
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiration	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testExpiration
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpirationIsRoundedUpToTheNextSecond	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testExpirationIsRoundedUpToTheNextSecond
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testExpiredLockCleaned
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testMysqlLockSurvivesDaylightSavingTimeChange
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testOracleClockCountsTheTimeOfDayOnce	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testOracleClockCountsTheTimeOfDayOnce
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testPostgreSqlClockIsTheTimeOfTheStatement	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testPostgreSqlClockIsTheTimeOfTheStatement
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testPutOffExpirationKeepsTheFractionalPartOfTheTtl	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testPutOffExpirationKeepsTheFractionalPartOfTheTtl
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testRefreshLock	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testRefreshLock
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSave	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSave
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention
@@ -192,11 +196,13 @@ Tests/Store/PdoStoreTest.php	PdoStoreTest::testDeleteIsolated	ported	crates/lock
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithPostgreSQL	ported	crates/lock/tests/pdo_store_test.rs::testDsnWithPostgreSQL
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithSQLite	ported	crates/lock/tests/pdo_store_test.rs::testDsnWithSQLite
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiration	ported	crates/lock/tests/pdo_store_test.rs::testExpiration
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpirationIsRoundedUpToTheNextSecond	ported	crates/lock/tests/pdo_store_test.rs::testExpirationIsRoundedUpToTheNextSecond
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/pdo_store_test.rs::testExpiredLockCleaned
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtl	ported	crates/lock/tests/pdo_store_test.rs::testInvalidTtl
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtlConstruct	ported	crates/lock/tests/pdo_store_test.rs::testInvalidTtlConstruct
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	ported	crates/lock/tests/pdo_store_test.rs::testMysqlLockSurvivesDaylightSavingTimeChange
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testOracleClockCountsTheTimeOfDayOnce	ported	crates/lock/tests/pdo_store_test.rs::testOracleClockCountsTheTimeOfDayOnce
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testPostgreSqlClockIsTheTimeOfTheStatement	ported	crates/lock/tests/pdo_store_test.rs::testPostgreSqlClockIsTheTimeOfTheStatement
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testRefreshLock	ported	crates/lock/tests/pdo_store_test.rs::testRefreshLock
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testSave	ported	crates/lock/tests/pdo_store_test.rs::testSave
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	ported	crates/lock/tests/pdo_store_test.rs::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention

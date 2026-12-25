@@ -120,6 +120,16 @@ fn testLocaleAliasesAreLoaded() {
 }
 
 #[test]
+fn testGetNameInAThreeLetterLocale() {
+    set_up();
+    let name =
+        |country: &str, locale: &str| Countries::get_name(country, Some(locale)).expect("name");
+    assert_ne!(name("IQ", "en"), name("IQ", "ckb"));
+    assert_ne!(name("KP", "en"), name("KP", "fil"));
+    assert_eq!(name("KP", "fil"), name("KP", "tl"));
+}
+
+#[test]
 fn testGetNameUsesTheParentLocale() {
     set_up();
     let name =
