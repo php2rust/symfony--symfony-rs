@@ -5,8 +5,10 @@ use std::sync::Arc;
 
 use php_value::reflection::{ClassInfo, Visibility, engine};
 use php_value::value::same_object;
-use php_value::{Object, PhpArray, Thrown, Value};
+use php_value::{Key, Object, PhpArray, Thrown, Value};
 use psr_container::{ContainerInterface, Throwable};
+use rstest::rstest;
+use symfony_object_mapper::attribute::map;
 use symfony_object_mapper::condition::{ClassRule, ClassRuleList};
 use symfony_object_mapper::exception::{Error, Result};
 use symfony_object_mapper::metadata::{
@@ -15,13 +17,14 @@ use symfony_object_mapper::metadata::{
 };
 use symfony_object_mapper::object_mapper::{Config, PropertyAccessor};
 use symfony_object_mapper::object_mapper_interface::mapper_value;
-use symfony_object_mapper::php::{self, Body, UserClass};
+use symfony_object_mapper::php::{self, Attribute, Attributes, Body, Callback, UserClass};
 use symfony_object_mapper::{ObjectMapper, ObjectMapperInterface, Target};
 use symfony_property_access::PropertyAccess;
 
+use crate::bodies::{READS, TRANSFORMS, date, date_text};
 use crate::declared::{
-    anonymous, assert_equals, call, define, fixture, get, get_value, method_info, new, new_named,
-    parameter_info, property_info, set, std_object, value,
+    anonymous, assert_equals, call, declare, define, fixture, get, get_value, method_info, new,
+    new_named, parameter_info, property_info, set, std_object, value,
 };
 
 // --- Helpers ---
@@ -2361,4 +2364,1456 @@ fn testDirectionlessTransformIsAppliedWhenItsOwnClassIsTheSource() {
         class_target(&fixture("DirectionlessTargetTransform\\ProductInput")),
     );
     assert_same(&s("SF-1"), &get(&input, "reference"));
+}
+
+// --- The tests of 8.1.10 to 8.1.15 ---
+
+/// `new $name(...$arguments)` for a fixture class.
+#[track_caller]
+fn fx(name: &str, arguments: &[Value]) -> Object {
+    new(&fixture(name), arguments)
+}
+
+/// `$name::class` as the target.
+fn to(name: &str) -> Target {
+    declare();
+    class_target(&fixture(name))
+}
+
+/// `$this->assertSame($expected, $object->$name)`.
+#[track_caller]
+fn assert_property(expected: impl Into<Value>, object: &Object, name: &str) {
+    assert_same(&expected.into(), &get(object, name));
+}
+
+/// The object in `$object->$name`.
+#[track_caller]
+fn child(object: &Object, name: &str) -> Object {
+    obj(&get(object, name))
+}
+
+fn is_same(a: &Object, b: &Object) -> bool {
+    same_object(a, b)
+}
+
+/// A property of an anonymous class: name, type, default and the arguments
+/// of its `#[Map]`.
+type MappedProperty<'a> = (&'a str, &'a str, Option<Value>, &'a [(&'a str, Value)]);
+
+/// `new class { ... }` at `line` of the test file, with public properties.
+fn anonymous_object(line: u32, properties: &[MappedProperty<'_>]) -> Object {
+    let name = anonymous(line);
+    new(&declare_mapped(&name, &[], properties), &[])
+}
+
+/// Declares a class whose class and public properties have `#[Map]`
+/// attributes.
+fn declare_mapped(
+    name: &str,
+    class_map: &[(&str, Value)],
+    properties: &[MappedProperty<'_>],
+) -> String {
+    let attributes = |arguments: &[(&str, Value)]| {
+        if arguments.is_empty() {
+            return Vec::new();
+        }
+        let mut array = PhpArray::new();
+        for (key, value) in arguments {
+            array.insert(*key, value.clone());
+        }
+        vec![Attribute::new(map::CLASS, array)]
+    };
+    let mut info = ClassInfo::new(name);
+    info.properties = properties
+        .iter()
+        .map(|(p, ty, default, _)| {
+            property_info(name, p, Visibility::Public, Some(ty), default.clone())
+        })
+        .collect();
+    define(
+        UserClass::new(info).attributes(Attributes {
+            class: attributes(class_map),
+            properties: properties
+                .iter()
+                .map(|(p, _, _, arguments)| ((*p).to_owned(), attributes(arguments)))
+                .collect(),
+            methods: Vec::new(),
+        }),
+    );
+    name.to_owned()
+}
+
+fn strings(values: &[&str]) -> Value {
+    Value::Array(PhpArray::list(values.iter().map(|v| Value::string(*v))))
+}
+
+const VARIADIC: &str = "InitializedConstructor\\VariadicTarget";
+
+#[test]
+fn testMissingVariadicConstructorArgument() {
+    let source = std_object(&[("name", s("first"))]);
+    let target = map(&*ObjectMapper::new(), &source, to(VARIADIC));
+    assert_property("first", &target, "name");
+    assert_property(PhpArray::new(), &target, "values");
+}
+
+#[test]
+fn testExplicitMappingToVariadicConstructorArgument() {
+    let source = anonymous_object(
+        567,
+        &[
+            ("name", "string", Some(s("first")), &[]),
+            (
+                "category",
+                "string",
+                Some(s("ignored")),
+                &[("if", Value::Bool(false))],
+            ),
+            (
+                "labels",
+                "array",
+                Some(strings(&["a", "b"])),
+                &[("target", s("tags"))],
+            ),
+        ],
+    );
+    let target = map(&*ObjectMapper::new(), &source, to(VARIADIC));
+    assert_property("default", &target, "category");
+    assert_property(strings(&["a", "b"]), &target, "values");
+}
+
+#[test]
+fn testMappedVariadicConstructorArgumentPreservesNamedArguments() {
+    let mut tags = PhpArray::list([s("a")]);
+    tags.insert("second", s("b"));
+    let source = std_object(&[("name", s("first")), ("tags", Value::Array(tags.clone()))]);
+    let target = map(&*ObjectMapper::new(), &source, to(VARIADIC));
+    assert_property("first", &target, "name");
+    assert_property(tags, &target, "values");
+}
+
+#[rstest]
+#[case(s("a"), "string")]
+#[case(Value::Null, "null")]
+fn testNonArrayVariadicConstructorArgument(#[case] tags: Value, #[case] debug_type: &str) {
+    let source = std_object(&[("name", s("first")), ("tags", tags)]);
+    expect_error(
+        ObjectMapper::new().map(&source, to(VARIADIC)),
+        MAPPING_EXCEPTION,
+        &format!(
+            "The variadic parameter \"$tags\" of \"{}::__construct()\" expects an array, \"{debug_type}\" given.",
+            fixture(VARIADIC)
+        ),
+    );
+}
+
+#[test]
+fn testVariadicConstructorArgumentsCannotFillASkippedRequiredParameter() {
+    let source = anonymous_object(
+        608,
+        &[
+            (
+                "name",
+                "string",
+                Some(s("ignored")),
+                &[("if", Value::Bool(false))],
+            ),
+            ("tags", "array", Some(strings(&["a", "b"])), &[]),
+        ],
+    );
+    expect_error(
+        ObjectMapper::new().map(&source, to(VARIADIC)),
+        MAPPING_EXCEPTION,
+        &format!(
+            "Cannot pass variadic arguments to \"{}::__construct()\" because the required parameter \"$name\" is missing.",
+            fixture(VARIADIC)
+        ),
+    );
+}
+
+#[rstest]
+fn testPromotedPropertiesAreMappedOnATargetCreatedByAClassTransform(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let class = "PromotedPropertiesWithInstanceHook\\Target";
+    let source = fx("PromotedPropertiesWithInstanceHook\\Source", &[]);
+    let target = map(&*reflection_mapper(accessor), &source, to(class));
+    assert_instance_of(&target, &fixture(class));
+    assert_property("factory-id", &target, "id");
+    assert_property("Ana", &target, "name");
+    assert_property("ana@example.com", &target, "email");
+}
+
+#[rstest]
+fn testPromotedPropertiesAreMappedOnATargetCreatedByItsOwnClassTransform(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let target = map(
+        &*reflection_mapper(accessor),
+        &fx("PromotedPropertiesWithInstanceHook\\PlainSource", &[]),
+        to("PromotedPropertiesWithInstanceHook\\TargetWithOwnTransform"),
+    );
+    assert_property("Ana", &target, "name");
+    assert_property("ana@example.com", &target, "email");
+}
+
+#[rstest]
+fn testPromotedPropertyRejectedByTheSourceKeepsTheValueOfTheClassTransform(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let target = map(
+        &*reflection_mapper(accessor),
+        &fx("PromotedPropertiesWithInstanceHook\\Source", &[]),
+        to("PromotedPropertiesWithInstanceHook\\Target"),
+    );
+    assert_property("factory-role", &target, "role");
+}
+
+#[rstest]
+fn testConstructorParameterThatIsNotPromotedIsLeftToTheClassTransform(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = fx("PromotedPropertiesWithInstanceHook\\EventSource", &[]);
+    let event = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_instance_of(
+        &event,
+        &fixture("PromotedPropertiesWithInstanceHook\\Event"),
+    );
+    assert_eq!("2026-01-01", date_text(&get(&event, "startsAt")));
+    assert_property("Launch", &event, "title");
+}
+
+#[test]
+fn testPromotedPropertyWithASetterIsMappedOnATargetCreatedByAClassTransform() {
+    let target = map(
+        &*mapper_with_accessor(),
+        &fx("PromotedPropertiesWithInstanceHook\\Source", &[]),
+        to("PromotedPropertiesWithInstanceHook\\TargetWithSetter"),
+    );
+    assert_same(&s("ana"), &call(&target, "getNickname", &[]));
+}
+
+#[test]
+fn testPromotedPropertyGetsAGetterValueOfTheSourceOnATargetCreatedByAClassTransform() {
+    let source = fx("GetterOnlySource\\Person", &[]);
+    let contact = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_property("Ana Novak", &contact, "fullName");
+}
+
+#[test]
+fn testPrivatePromotedPropertyOfAParentClassGetsAGetterValueOfTheSourceOnATargetCreatedByAClassTransform()
+ {
+    let source = fx("GetterOnlySource\\ChildPerson", &[]);
+    let contact = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_same(&s("Ana Novak"), &call(&contact, "getFullName", &[]));
+}
+
+#[test]
+fn testPromotedPropertyGetsAGetterValueOfAnUninitializedPropertyOfTheSourceOnATargetCreatedByAClassTransform()
+ {
+    let source = fx("GetterOnlySource\\UninitializedPerson", &[]);
+    let contact = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_property("Ana Novak", &contact, "fullName");
+}
+
+#[test]
+fn testGetterOfTheSourceIsNotReadWithoutAPropertyAccessorOnATargetCreatedByAClassTransform() {
+    let source = fx("GetterOnlySource\\Person", &[]);
+    let contact = map(&*reflection_mapper(None), &source, Target::None);
+    assert_property("unknown", &contact, "fullName");
+}
+
+#[test]
+fn testMappingOfAPromotedPropertyWinsOverAGetterValueOfTheSourceOnATargetCreatedByAClassTransform()
+{
+    let mapper = mapper_with_accessor();
+    for (source, target, expected) in [
+        ("NamedPerson", Target::None, "Ana Smith"),
+        ("AnonymousPerson", Target::None, "unknown"),
+        (
+            "SecretPerson",
+            to("GetterOnlySource\\SecretContact"),
+            "unknown",
+        ),
+    ] {
+        let source = fx(&format!("GetterOnlySource\\{source}"), &[]);
+        assert_property(expected, &map(&*mapper, &source, target), "fullName");
+    }
+}
+
+#[test]
+fn testGetterOfTheSourceIsNotCalledForAPromotedPropertyThatCannotBeWrittenOnATargetCreatedByAClassTransform()
+ {
+    let source = fx("GetterOnlySource\\UnsavedAccount", &[]);
+    let account = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_property(42, &account, "id");
+    assert_same(&s("ACC-42"), &call(&account, "getReference", &[]));
+    assert_property("Ana", &account, "name");
+}
+
+#[test]
+fn testMagicPropertyOfTheSourceIsNotReadForAPromotedPropertyThatCannotBeWrittenWithoutAPropertyAccessor()
+ {
+    let source = fx("GetterOnlySource\\MagicAccount", &[]);
+    let account = map(&*reflection_mapper(None), &source, Target::None);
+    assert_same(&s("ACC-42"), &call(&account, "getReference", &[]));
+    assert_property("Ana", &account, "name");
+}
+
+#[test]
+fn testNestedGetterValueOfTheSourceKeepsItsMappingOnATargetDeclaringAClassTransform() {
+    let card = map(
+        &*mapper_with_accessor(),
+        &fx("GetterOnlySource\\Owner", &[]),
+        to("GetterOnlySource\\Card"),
+    );
+    assert_instance_of(
+        &child(&card, "contact"),
+        &fixture("GetterOnlySource\\Contact"),
+    );
+}
+
+#[rstest]
+fn testPromotedPropertiesAreMappedOnTheInstanceAClassTransformReturnsAsIs(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let target = map(
+        &*reflection_mapper(accessor),
+        &fx("PromotedPropertiesWithInstanceHook\\Source", &[]),
+        to("PromotedPropertiesWithInstanceHook\\TargetReturnedAsIs"),
+    );
+    assert_property("Ana", &target, "name");
+}
+
+#[rstest]
+fn testPromotedPropertiesGetTheirConstructorValuesWhenAClassTransformReturnsTheTargetAsIs(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let mapper = reflection_mapper(accessor);
+    let order = "PassThroughTransform\\Order";
+    for (source, target) in [("OrderInput", Target::None), ("PlainOrderInput", to(order))] {
+        let source = fx(&format!("PassThroughTransform\\{source}"), &[]);
+        let mapped = map(&*mapper, &source, target);
+        assert_instance_of(&mapped, &fixture(order));
+        assert_property("Ana", &mapped, "customer");
+        assert_property(1, &mapped, "quantity");
+        assert_property("new", &mapped, "status");
+        assert_property("FR", &mapped, "country");
+    }
+}
+
+#[rstest]
+fn testConstructorRunsWhenAClassTransformReturnsTheTargetAsIs(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = fx("PassThroughTransform\\EventInput", &[]);
+    let event = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_instance_of(&event, &fixture("PassThroughTransform\\Event"));
+    assert_eq!("2026-12-24", date_text(&get(&event, "startsAt")));
+}
+
+#[rstest]
+fn testConstructorIsNotCalledWhenAClassTransformChangesTheTargetItReceives(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = fx("PassThroughTransform\\PreparedOrderInput", &[]);
+    let order = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("Ana", &order, "customer");
+    assert_property(5, &order, "quantity");
+}
+
+#[rstest]
+fn testPrivateConstructorIsNotCalledWhenAClassTransformReturnsTheTargetAsIs(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = fx("PassThroughTransform\\InvoiceInput", &[]);
+    let invoice = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("INV-1", &invoice, "number");
+    assert_property(false, &invoice, "paid");
+}
+
+#[test]
+fn testInvokableWithoutTransformCallableInterfaceIsRejected() {
+    let name = anonymous(915);
+    let mut info = ClassInfo::new(&name);
+    let value_parameter = parameter_info("value", Some("mixed"));
+    info.methods = vec![method_info(&name, "__invoke", vec![value_parameter])];
+    define(UserClass::new(info).body("__invoke", Body::rust(|_, args| Ok(args[0].clone()))));
+    let mapper = ObjectMapper::with_config(Config {
+        metadata_factory: Some(Arc::new(StubFactory(vec![Mapping::new(
+            Some("stdClass"),
+            None,
+            Value::Null,
+            value(&name, &[]),
+            None,
+        )]))),
+        ..Config::default()
+    });
+    expect_error(
+        mapper.map(&std_object(&[]), Target::None),
+        NO_SUCH_CALLABLE_EXCEPTION,
+        "\"class@anonymous\" is not a valid callable. Make sure it implements \"Symfony\\Component\\ObjectMapper\\TransformCallableInterface\".",
+    );
+}
+
+/// The two `ClosureCallable` fixtures: PHP 8.4, which records the others,
+/// cannot read closures in attributes.
+#[test]
+fn testClosuresCanBeUsedAsConditionsAndTransforms() {
+    let target_class = declare_mapped(
+        &fixture("ClosureCallable\\Target"),
+        &[],
+        &[
+            ("name", "string", Some(s("")), &[]),
+            ("nickname", "?string", Some(s("unchanged")), &[]),
+        ],
+    );
+    let source_class = declare_mapped(
+        &fixture("ClosureCallable\\Source"),
+        &[
+            ("target", s(&target_class)),
+            ("if", Callback::value(|_| Ok(Value::Bool(true)))),
+            ("transform", Callback::value(|args| Ok(args[0].clone()))),
+        ],
+        &[
+            (
+                "name",
+                "string",
+                Some(s("alice")),
+                &[(
+                    "transform",
+                    Callback::value(|args| php::call(&s("strtoupper"), &args[..1])),
+                )],
+            ),
+            (
+                "nickname",
+                "?string",
+                Some(Value::Null),
+                &[(
+                    "if",
+                    Callback::value(|args| Ok(Value::Bool(!args[0].is_null()))),
+                )],
+            ),
+        ],
+    );
+    let target = map(
+        &*ObjectMapper::new(),
+        &new(&source_class, &[]),
+        Target::None,
+    );
+    assert_instance_of(&target, &target_class);
+    assert_property("ALICE", &target, "name");
+    assert_property("unchanged", &target, "nickname");
+}
+
+#[test]
+fn testMapReadsClassMetadataOfTheProxiedClass() {
+    let mapper = ObjectMapper::new();
+    let proxy = || fx("ProxiedSource\\CountryDoctrineProxy", &[]);
+    let country = map(&*mapper, &proxy(), Target::None);
+    assert_instance_of(&country, &fixture("ProxiedSource\\CountryDto"));
+
+    let source = fx("ProxiedSource\\Address", &[Value::Object(proxy())]);
+    let address = map(&*mapper, &source, Target::None);
+    assert_instance_of(&address, &fixture("ProxiedSource\\AddressDto"));
+    let country = child(&address, "country");
+    assert_instance_of(&country, &fixture("ProxiedSource\\CountryDto"));
+    assert_property("France", &country, "name");
+}
+
+#[test]
+fn testReverseClassMapAppliesToDoctrineProxies() {
+    let dto = "ReverseProxiedSource\\CountryDto";
+    let mapper = class_map_mapper(&[("ReverseProxiedSource\\Country", &[dto])], None);
+    let source = fx("ReverseProxiedSource\\CountryDoctrineProxy", &[]);
+    let country = map(&*mapper, &source, Target::None);
+    assert_instance_of(&country, &fixture(dto));
+    assert_property("France", &country, "label");
+}
+
+#[test]
+fn testMapVirtualProxyToAnExplicitTarget() {
+    let country = map(
+        &*ObjectMapper::new(),
+        &fx("ProxiedSource\\CountryVirtualProxy", &[]),
+        to("ProxiedSource\\CountryDto"),
+    );
+    assert_property("France", &country, "name");
+}
+
+#[rstest]
+fn testMapVirtualProxyCopiesSameNameProperties(
+    #[values(ObjectMapper::new(), mapper_with_accessor())] mapper: Arc<ObjectMapper>,
+) {
+    let country = map(
+        &*mapper,
+        &fx("VirtualProxySource\\CountryProxy", &[]),
+        to("VirtualProxySource\\CountryDto"),
+    );
+    assert_property("France", &country, "label");
+    assert_property("FR", &country, "code");
+    assert_property("Europe", &country, "region");
+}
+
+#[test]
+fn testMapDoesNotReadClassMetadataOfTheParentClass() {
+    let class = "ProxiedSource\\CountrySubclass";
+    expect_error(
+        ObjectMapper::new().map(&fx(class, &[]), Target::None),
+        MAPPING_EXCEPTION,
+        &format!(
+            "Mapping target not found for source \"{}\".",
+            fixture(class)
+        ),
+    );
+}
+
+#[rstest]
+#[case::property_path("ExplicitSource\\NestedTarget")]
+#[case::nullsafe_property_path("ExplicitSource\\NullsafeNestedTarget")]
+fn testClassMapWithSourcePropertyPath(#[case] target_class: &str) {
+    let source = "ExplicitSource\\NestedSource";
+    let mapper = class_map_mapper(&[(source, &[target_class])], Some(accessor()));
+    let target = map(&*mapper, &fx(source, &[]), Target::None);
+    assert_instance_of(&target, &fixture(target_class));
+    assert_property("from-nested-description", &target, "reason");
+}
+
+#[rstest]
+#[case::target_transform_without_source("ClassMap\\EventView")]
+#[case::target_transform_with_explicit_source("ClassMap\\EventWithSourceView")]
+fn testClassMapAppliesOnlyTheSourceTransformWhenBothSidesDeclareOne(#[case] view_class: &str) {
+    let event_class = "ClassMap\\Event";
+    let mapper = class_map_mapper(
+        &[(event_class, &[view_class]), (view_class, &[event_class])],
+        None,
+    );
+    let event = fx(event_class, &[]);
+    set(&event, "date", date("2024-01-15"));
+    let view = map(&*mapper, &event, to(view_class));
+    assert_property("2024-01-15", &view, "date");
+    let event = map(&*mapper, &view, to(event_class));
+    assert_eq!("2024-01-15", date_text(&get(&event, "date")));
+}
+
+#[test]
+fn testClassMapGivesPrecedenceToTheSourceMappingOfTheSameTargetProperty() {
+    let article = "ClassMap\\Article";
+    let (view, teaser) = ("ClassMap\\ArticleView", "ClassMap\\ArticleTeaser");
+    let mapper = class_map_mapper(&[(article, &[view, teaser])], Some(accessor()));
+    let view = map(&*mapper, &fx(article, &[]), to(view));
+    assert_property("HELLO", &view, "headline");
+    assert_property("PARIS", &view, "city");
+    assert_property(Value::Null, &view, "note");
+    assert_property("news", &view, "slug");
+    assert_property("NEWS", &view, "name");
+    assert_property("lorem ipsum", &view, "excerpt");
+    let teaser = map(&*mapper, &fx(article, &[]), to(teaser));
+    assert_property("LOREM IPSUM", &teaser, "excerpt");
+}
+
+#[test]
+fn testStaticSourcePropertyFallsBackToConstructorDefaultWithoutAPropertyAccessor() {
+    let source = fx("StaticProperty\\LabelInput", &[]);
+    let label = map(&*reflection_mapper(None), &source, Target::None);
+    assert_instance_of(&label, &fixture("StaticProperty\\Label"));
+    assert_property("none", &label, "prefix");
+}
+
+#[test]
+fn testStaticSourcePropertyIsIgnoredByAMappingOfTheTargetWithoutAPropertyAccessor() {
+    let tag = map(
+        &*reflection_mapper(None),
+        &fx("StaticProperty\\TagInput", &[]),
+        to("StaticProperty\\Tag"),
+    );
+    assert_property("none", &tag, "name");
+}
+
+#[test]
+fn testStaticSourcePropertyExposedByMagicGetIsMappedWithoutAPropertyAccessor() {
+    let source = fx("StaticProperty\\MagicLabelInput", &[]);
+    let label = map(&*reflection_mapper(None), &source, Target::None);
+    assert_property("from-magic", &label, "prefix");
+}
+
+/// The class runtime keeps no static property values: the object must not
+/// get one of its own.
+#[test]
+fn testStaticTargetPropertyIsNotWrittenWithoutAPropertyAccessor() {
+    let source = fx("StaticProperty\\SettingsInput", &[]);
+    let settings = map(&*reflection_mapper(None), &source, Target::None);
+    assert_property("app", &settings, "name");
+    assert_eq!(None, php::raw_value(&settings, "version"));
+}
+
+/// `provideBankAccountMappers()`.
+fn bank_account_class_map() -> Arc<ObjectMapper> {
+    class_map_mapper(
+        &[
+            ("ClassMap\\BankAccountInput", &["ClassMap\\BankAccount"]),
+            ("ClassMap\\BankAccount", &["ClassMap\\BankAccountView"]),
+        ],
+        None,
+    )
+}
+
+fn bank_account_input(arguments: &[&str]) -> Object {
+    let arguments: Vec<Value> = arguments.iter().map(|a| s(a)).collect();
+    fx("ClassMap\\BankAccountInput", &arguments)
+}
+
+#[rstest]
+fn testTargetPropertyMapWithoutSourceIsNotAppliedWhenTheSourceDeclaresTheMapping(
+    #[values(ObjectMapper::new(), bank_account_class_map())] mapper: Arc<ObjectMapper>,
+) {
+    let source = bank_account_input(&["DE89370400440532013000"]);
+    let account = map(&*mapper, &source, Target::None);
+    assert_instance_of(&account, &fixture("ClassMap\\BankAccount"));
+    assert_property("DE89370400440532013000", &account, "iban");
+    let view = map(&*mapper, &account, to("ClassMap\\BankAccountView"));
+    assert_property("******************3000", &view, "iban");
+}
+
+#[rstest]
+fn testTargetPropertyMapWithoutSourceDoesNotDropTheValueWhenTheSourceDeclaresTheMapping(
+    #[values(ObjectMapper::new(), bank_account_class_map())] mapper: Arc<ObjectMapper>,
+) {
+    let source = bank_account_input(&["DE89370400440532013000", "", "Alice"]);
+    let account = map(&*mapper, &source, Target::None);
+    assert_property("Alice", &account, "holder");
+    let view = map(&*mapper, &account, to("ClassMap\\BankAccountView"));
+    assert_property("ALICE", &view, "holder");
+}
+
+#[rstest]
+fn testTargetPropertyMapWithSourceIsAppliedWhenTheSourceDeclaresTheMapping(
+    #[values(ObjectMapper::new(), bank_account_class_map())] mapper: Arc<ObjectMapper>,
+) {
+    let source = bank_account_input(&["DE89370400440532013000", "cobadeffxxx"]);
+    let account = map(&*mapper, &source, Target::None);
+    assert_property("COBADEFFXXX", &account, "bic");
+}
+
+#[test]
+fn testTargetPropertyMapWithoutSourceIsAppliedWhenTheTargetDeclaresTheMapping() {
+    let view = "ClassMap\\AuthorView";
+    let mapper = class_map_mapper(&[("ClassMap\\Author", &[view])], None);
+    let author = fx("ClassMap\\Author", &[s("Alice")]);
+    assert_property("ALICE", &map(&*mapper, &author, to(view)), "name");
+}
+
+#[test]
+fn testTargetPropertyMapThatRenamesThePropertyIsNotAppliedWhenMappingToItsClass() {
+    let profile_class = "ClassMap\\Profile";
+    let mapper = class_map_mapper(&[("ClassMap\\ProfileInput", &[profile_class])], None);
+    let source = fx("ClassMap\\ProfileInput", &[s("john")]);
+    let profile = map(&*mapper, &source, Target::None);
+    assert_instance_of(&profile, &fixture(profile_class));
+    assert_property("john", &profile, "firstName");
+}
+
+#[test]
+fn testClassMappingWithFalseConditionIsSkipped() {
+    let source = fx("FalseCondition\\Source", &[]);
+    let target = map(&*ObjectMapper::new(), &source, Target::None);
+    assert_instance_of(&target, &fixture("FalseCondition\\OtherTarget"));
+    assert_property("test", &target, "name");
+}
+
+#[test]
+fn testClassMappingWithFalseConditionIsNotATarget() {
+    let class = "FalseCondition\\DisabledSource";
+    expect_error(
+        ObjectMapper::new().map(&fx(class, &[]), Target::None),
+        MAPPING_EXCEPTION,
+        &format!(
+            "Mapping target not found for source \"{}\".",
+            fixture(class)
+        ),
+    );
+}
+
+#[test]
+fn testTargetIsNotMappedWithTheTransformOfAnotherSource() {
+    let mapper = ObjectMapper::new();
+    for (source, origin) in [
+        ("ApiSource", "api"),
+        ("LegacyApiSource", "api"),
+        ("FormSource", "form"),
+    ] {
+        let source = fx(&format!("MultipleSourcesWithTransform\\{source}"), &[]);
+        let target = map(
+            &*mapper,
+            &source,
+            to("MultipleSourcesWithTransform\\Target"),
+        );
+        assert_property(origin, &target, "origin");
+    }
+}
+
+#[test]
+fn testTargetIsNotMappedWithTheTransformOfItsOwnMappingToAnotherClass() {
+    let class = "OutgoingTransform\\Target";
+    let source = fx("OutgoingTransform\\Source", &[]);
+    let target = map(&*ObjectMapper::new(), &source, to(class));
+    assert_instance_of(&target, &fixture(class));
+    assert_property("test", &target, "name");
+    assert_property("constructed", &target, "label");
+}
+
+/// `new RelatedSource($name)` of `SelfTypedProperty`.
+fn related_source(name: &str) -> Value {
+    value(&fixture("SelfTypedProperty\\RelatedSource"), &[s(name)])
+}
+
+#[test]
+fn testNestedPropertyTypedWithSelfIsMappedToTheDeclaringClass() {
+    let (source, class) = ("SelfTypedProperty\\Source", "SelfTypedProperty\\Target");
+    let original = fx(source, &[s("original")]);
+    let copy = fx(source, &[s("copy"), Value::Object(original)]);
+    let target = map(&*ObjectMapper::new(), &copy, to(class));
+    let derived_from = child(&target, "derivedFrom");
+    assert_instance_of(&derived_from, &fixture(class));
+    assert_property("original", &derived_from, "name");
+}
+
+#[test]
+fn testNestedPropertyTypedWithParentIsMappedToTheParentClass() {
+    let source = fx(
+        "SelfTypedProperty\\ChildSource",
+        &[s("child"), related_source("related")],
+    );
+    let target = map(
+        &*ObjectMapper::new(),
+        &source,
+        to("SelfTypedProperty\\ChildTarget"),
+    );
+    let related = child(&target, "related");
+    assert_instance_of(&related, &fixture("SelfTypedProperty\\ParentTarget"));
+    assert_property("related", &related, "name");
+}
+
+#[test]
+fn testInheritedNestedPropertyTypedWithSelfIsMappedToTheDeclaringClass() {
+    let source = fx(
+        "SelfTypedProperty\\ChildSource",
+        &[s("child"), Value::Null, related_source("original")],
+    );
+    let target = map(
+        &*ObjectMapper::new(),
+        &source,
+        to("SelfTypedProperty\\ChildTarget"),
+    );
+    let derived_from = child(&target, "derivedFrom");
+    assert_instance_of(&derived_from, &fixture("SelfTypedProperty\\ParentTarget"));
+    assert_property("original", &derived_from, "name");
+}
+
+#[test]
+fn testNestedPropertyTypedWithParentInAClassWithoutParentIsWrittenAsIs() {
+    let source = fx(
+        "SelfTypedProperty\\ChildSource",
+        &[s("child"), related_source("related")],
+    );
+    expect_error(
+        ObjectMapper::new().map(&source, to("SelfTypedProperty\\ParentlessTarget")),
+        "TypeError",
+        "of type ?parent",
+    );
+}
+
+#[rstest]
+#[case::source_property_mapped_to_another_name("Source", "OptionalArgumentsTarget")]
+#[case::target_property_mapped_from_another_name(
+    "SourceWithoutMetadata",
+    "MappedFromAnotherPropertyTarget"
+)]
+fn testPropertyWithMappingsDoesNotProvideTheOptionalConstructorArgumentOfItsName(
+    #[case] source: &str,
+    #[case] target_class: &str,
+) {
+    let target = map(
+        &*ObjectMapper::new(),
+        &fx(&format!("RenamedConstructorArgument\\{source}"), &[]),
+        to(&format!("RenamedConstructorArgument\\{target_class}")),
+    );
+    assert_property("default", &target, "secret");
+}
+
+#[test]
+fn testPropertyWithMappingsStillProvidesTheRequiredConstructorArgumentOfItsName() {
+    let target = map(
+        &*ObjectMapper::new(),
+        &fx("RenamedConstructorArgument\\Source", &[]),
+        to("RenamedConstructorArgument\\RequiredArgumentsTarget"),
+    );
+    assert_property("source", &target, "alias");
+    assert_property("source", &target, "secret");
+}
+
+#[test]
+fn testMappingDeclaredByTheTargetClassDoesNotRemoveTheOptionalConstructorArgumentOfItsSource() {
+    let source = "RenamedConstructorArgument\\SourceWithoutMetadata";
+    let class = "RenamedConstructorArgument\\CopiedPropertyTarget";
+    let mapper = class_map_mapper(&[(source, &[class])], None);
+    let target = map(&*mapper, &fx(source, &[]), to(class));
+    assert_property("source", &target, "secret");
+    assert_property("source", &target, "copy");
+}
+
+const DECLARED_SOURCE: &str = "TargetDeclaredMapping\\Source";
+
+#[rstest]
+fn testMappingDeclaredByTheTargetClassDoesNotPreventCopyingItsSourcePropertyByName(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let class = "TargetDeclaredMapping\\CopiedPropertyTarget";
+    let mapper = class_map_mapper(&[(DECLARED_SOURCE, &[class])], accessor);
+    let target = map(&*mapper, &fx(DECLARED_SOURCE, &[]), to(class));
+    assert_property("source", &target, "value");
+    assert_property("source", &target, "copy");
+}
+
+#[rstest]
+#[case::mapped_from_an_unreadable_property("MappedFromAnotherPropertyTarget")]
+#[case::promoted_mapped_from_an_unreadable_property("MappedFromAnotherPropertyConstructorTarget")]
+#[case::mapped_from_an_unreadable_property_another_property_reads_its_source(
+    "MappedFromAnotherPropertyAndCopiedTarget"
+)]
+#[case::skipped_another_property_reads_its_source("SkippedAndCopiedTarget")]
+fn testTargetPropertyWithMappingsIsNotCopiedByNameWithTheReverseClassMap(
+    #[case] target_class: &str,
+) {
+    let class = format!("TargetDeclaredMapping\\{target_class}");
+    let mapper = class_map_mapper(&[(DECLARED_SOURCE, &[&class])], None);
+    let target = map(&*mapper, &fx(DECLARED_SOURCE, &[]), to(&class));
+    assert_property("default", &target, "value");
+}
+
+#[test]
+fn testMappingDeclaredByTheTargetClassForAPropertyOfTheSameNameTransformsOnce() {
+    TRANSFORMS.set(0);
+    let class = "TargetDeclaredMapping\\TransformedTarget";
+    let mapper = class_map_mapper(&[(DECLARED_SOURCE, &[class])], None);
+    let target = map(&*mapper, &fx(DECLARED_SOURCE, &[]), to(class));
+    assert_property("SOURCE", &target, "value");
+    assert_eq!(1, TRANSFORMS.get());
+}
+
+#[rstest]
+#[case::if_false("MappedThenSkippedTarget")]
+#[case::failing_condition("MappedThenRejectedTarget")]
+fn testSkippedMapKeepsTheValueOfAnEarlierMapOfAPromotedProperty(#[case] target_class: &str) {
+    let target = map(
+        &*ObjectMapper::new(),
+        &fx("SkippedPromotedMap\\Source", &[]),
+        to(&format!("SkippedPromotedMap\\{target_class}")),
+    );
+    assert_property("one", &target, "value");
+}
+
+#[test]
+fn testSkippedMapOfAPromotedPropertyFallsBackToTheConstructorDefault() {
+    let target = map(
+        &*ObjectMapper::new(),
+        &fx("SkippedPromotedMap\\Source", &[]),
+        to("SkippedPromotedMap\\SkippedTarget"),
+    );
+    assert_property("default", &target, "one");
+}
+
+#[rstest]
+#[case::if_false("Source", "SkippedThenMappedReadonlyTarget")]
+#[case::failing_condition("Source", "RejectedThenMappedReadonlyTarget")]
+#[case::same_name_property("SkippedThenSameNameSource", "ReadonlyTarget")]
+fn testSkippedMapKeepsTheValueOfALaterMapOfAReadonlyPromotedProperty(
+    #[case] source: &str,
+    #[case] target_class: &str,
+) {
+    let target = map(
+        &*ObjectMapper::new(),
+        &fx(&format!("SkippedPromotedMap\\{source}"), &[]),
+        to(&format!("SkippedPromotedMap\\{target_class}")),
+    );
+    assert_property("one", &target, "value");
+}
+
+const GUARDED: &str = "TargetClassConstructorArgument\\GuardedTarget";
+const ALLOWED: &str = "TargetClassConstructorArgument\\AllowedTarget";
+
+#[rstest]
+fn testTargetClassConditionAppliedToConstructorArguments(
+    #[values(ObjectMapper::new(), mapper_with_accessor())] mapper: Arc<ObjectMapper>,
+) {
+    let source = || fx("TargetClassConstructorArgument\\Source", &[]);
+    assert_property("default", &map(&*mapper, &source(), to(GUARDED)), "value");
+    assert_property("source", &map(&*mapper, &source(), to(ALLOWED)), "value");
+}
+
+#[rstest]
+fn testTargetClassConditionKeepsTheConstructorArgumentOfAnotherMapping(
+    #[values(ObjectMapper::new(), mapper_with_accessor())] mapper: Arc<ObjectMapper>,
+) {
+    let source = || fx("TargetClassConstructorArgument\\PerTargetSource", &[]);
+    assert_property("source", &map(&*mapper, &source(), to(ALLOWED)), "value");
+    assert_property("SOURCE", &map(&*mapper, &source(), to(GUARDED)), "value");
+}
+
+#[rstest]
+fn testUnmappedSourcePropertiesAreNotRead(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    READS.set(0);
+    let source = fx("NestedMergeRead\\ExpensiveSource", &[]);
+    let mapped = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_instance_of(&mapped, &fixture("NestedMergeRead\\Target"));
+    assert_property("foo", &mapped, "label");
+    assert_eq!(0, READS.get());
+}
+
+/// `new $class()` of `NestedMergeRead`.
+fn merge_read(class: &str) -> Object {
+    fx(&format!("NestedMergeRead\\{class}"), &[])
+}
+
+#[rstest]
+fn testNestedMergeStillReadsPropertiesHoldingAMappedObject(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+    #[values("nullable", "union", "iface", "untyped")] property: &str,
+) {
+    let source = merge_read("NestedSource");
+    set(&source, property, Value::Object(merge_read("Address")));
+    let mapped = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("Dublin", &mapped, "city");
+}
+
+#[rstest]
+fn testNestedMergeThroughSelfTypedProperty(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let nested = merge_read("NestedSource");
+    set(&nested, "nullable", Value::Object(merge_read("Address")));
+    let source = merge_read("ParentTypedSource");
+    set(&source, "child", Value::Object(nested));
+    let mapped = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("Dublin", &mapped, "city");
+}
+
+#[rstest]
+#[case::object("object", "Address")]
+#[case::mixed("mixed", "Address")]
+#[case::concrete_class_holding_a_mapped_subclass("base", "SubAddress")]
+#[case::mapped_to_an_interface_of_the_target("viaInterface", "InterfaceMapped")]
+#[case::abstract_class("abstract", "DublinAddress")]
+#[case::intersection("intersection", "Address")]
+fn testNestedMergeThroughObjectMixedAbstractAndIntersectionTypes(
+    #[case] property: &str,
+    #[case] class: &str,
+) {
+    let source = merge_read("NestedSource");
+    set(&source, property, Value::Object(merge_read(class)));
+    let mapped = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_property("Dublin", &mapped, "city");
+}
+
+#[test]
+fn testNestedMergeThroughParentTypedProperty() {
+    let inner = merge_read("NestedSource");
+    set(&inner, "nullable", Value::Object(merge_read("Address")));
+    let source = merge_read("ParentTypedSource");
+    set(&source, "parentValue", Value::Object(inner));
+    let mapped = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_property("Dublin", &mapped, "city");
+}
+
+#[rstest]
+fn testNestedMergeWithReverseClassMapOnUnattributedClasses(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = merge_read("ReverseSource");
+    set(&source, "nested", Value::Object(merge_read("Plain")));
+    let mapper = class_map_mapper(
+        &[
+            (
+                "NestedMergeRead\\ReverseSource",
+                &["NestedMergeRead\\Target"],
+            ),
+            ("NestedMergeRead\\Plain", &["NestedMergeRead\\Target"]),
+        ],
+        accessor,
+    );
+    assert_property("Paris", &map(&*mapper, &source, Target::None), "city");
+}
+
+#[test]
+fn testUnmappedSourcePropertiesAreReadOnlyForTheMatchingTarget() {
+    READS.set(0);
+    let mapper = mapper_with_accessor();
+    map(&*mapper, &merge_read("ExpensiveSource"), Target::None);
+    map(&*mapper, &merge_read("ExpensiveSource"), Target::None);
+    assert_eq!(0, READS.get());
+
+    let other = to("NestedMergeRead\\Other");
+    map(&*mapper, &merge_read("ExpensiveSource"), other);
+    assert!(READS.get() > 0);
+
+    READS.set(0);
+    map(&*mapper, &merge_read("ExpensiveSource"), Target::None);
+    assert_eq!(0, READS.get());
+}
+
+#[rstest]
+fn testNestedMergeThroughHookedProperty(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = merge_read("HookSource");
+    let mapped = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("Dublin", &mapped, "city");
+}
+
+#[test]
+fn testNestedMergeOfAnObjectThatAPreviousPropertyMapsToAnotherClass() {
+    let source = fx("NestedMergeMultiTarget\\OrderSource", &[]);
+    let address = Value::Object(fx("NestedMergeMultiTarget\\AddressSource", &[]));
+    set(&source, "billing", address.clone());
+    set(&source, "details", address);
+    let order = map(&*ObjectMapper::new(), &source, Target::None);
+    assert_property("Paris", &child(&order, "billing"), "city");
+    assert_property("Paris", &order, "city");
+}
+
+#[test]
+fn testNestedMergeOfAnObjectReferencingTheSourceIntoALazyTarget() {
+    let source = fx("NestedMergeMultiTarget\\OrderSource", &[]);
+    let details = fx("NestedMergeMultiTarget\\AddressSource", &[]);
+    set(&details, "order", Value::Object(source.clone()));
+    set(&source, "details", Value::Object(details));
+    let class = fixture("NestedMergeMultiTarget\\Order");
+    let target = php::new_lazy_ghost(&class, Box::new(|_| Ok(()))).unwrap();
+    let order = map(&*ObjectMapper::new(), &source, Target::Object(target));
+    assert_property("Paris", &order, "city");
+}
+
+/// `new $class()` of `NestedMergeConstructor`.
+fn merge_constructor(class: &str) -> Object {
+    fx(&format!("NestedMergeConstructor\\{class}"), &[])
+}
+
+#[rstest]
+fn testNestedMergeKeepsTheConstructorPropertiesTheSourceDoesNotGive(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let mapper = reflection_mapper(accessor);
+    let delivery = map(&*mapper, &merge_constructor("DeliverySource"), Target::None);
+    assert_property("42", &delivery, "number");
+    assert_property("Paris", &delivery, "city");
+    assert_property("75001", &delivery, "zip");
+    assert_property("FR", &delivery, "country");
+    for source in ["DeliveryWithCitySource", "RenamedCityDeliverySource"] {
+        let delivery = map(&*mapper, &merge_constructor(source), Target::None);
+        assert_property("Lyon", &delivery, "city");
+    }
+}
+
+#[rstest]
+fn testNestedMergeIntoALazyTargetKeepsTheConstructorPropertiesTheSourceDoesNotGive(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = merge_constructor("DeliveryWrapperSource");
+    let wrapper = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("Paris", &child(&wrapper, "delivery"), "city");
+}
+
+#[rstest]
+fn testNestedMergeGivesItsValueToARequiredConstructorParameter(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = merge_constructor("RequiredCityDeliverySource");
+    let delivery = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("42", &delivery, "number");
+    assert_property("Paris", &delivery, "city");
+}
+
+#[rstest]
+fn testNestedMergeGivesItsValueToAConstructorPropertyThatTheSourceRejects(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = merge_constructor("RejectedCityDeliverySource");
+    let delivery = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("Paris", &delivery, "city");
+}
+
+#[test]
+fn testNestedMergeKeepsAPrivateConstructorPropertyOfAParentClass() {
+    let source = merge_constructor("ChildDeliverySource");
+    let delivery = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_same(&s("Paris"), &call(&delivery, "getCity", &[]));
+    assert_property("75001", &delivery, "zip");
+}
+
+#[rstest]
+fn testNestedMergeKeepsAPromotedPropertyWithAGetHook(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = merge_constructor("GetHookDeliverySource");
+    let delivery = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("City of Paris", &delivery, "city");
+}
+
+#[rstest]
+fn testNestedMergeLeavesTheConstructorParametersThatAreNotPromotedToTheConstructor(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = merge_constructor("ScheduleSource");
+    let schedule = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_eq!("2026-01-01", date_text(&get(&schedule, "startsAt")));
+}
+
+#[rstest]
+fn testNestedMergeLeavesAPromotedPropertyWithASetHookToTheConstructor(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let mapper = reflection_mapper(accessor);
+    for (source, target) in [
+        ("SetHookDeliverySource", Target::None),
+        (
+            "DeliverySource",
+            to("NestedMergeConstructor\\RedeclaredSetHookDelivery"),
+        ),
+    ] {
+        let delivery = map(&*mapper, &merge_constructor(source), target);
+        assert_property("", &delivery, "city");
+        assert_property("75001", &delivery, "zip");
+    }
+}
+
+#[rstest]
+fn testUnattributedSourceIgnoresPrivatePropertiesOfTheTargetParent(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    declare();
+    let name = anonymous(2471);
+    let parent = fixture("NestedMergeRead\\WithPrivateProperty");
+    let mut info = ClassInfo::new(&name);
+    info.parent_private_properties = php::class(&parent)
+        .expect("a fixture")
+        .info
+        .properties
+        .clone();
+    info.parents = vec![parent];
+    info.properties = vec![property_info(
+        &name,
+        "city",
+        Visibility::Public,
+        Some("string"),
+        None,
+    )];
+    define(UserClass::new(info));
+    let mapped = map(
+        &*reflection_mapper(accessor),
+        &merge_read("Plain"),
+        Target::Object(new(&name, &[])),
+    );
+    assert_property("Paris", &mapped, "city");
+}
+
+#[test]
+fn testTrueConditionMapsUnconditionally() {
+    let source = fx("TrueCondition\\Source", &[]);
+    let target = map(&*ObjectMapper::new(), &source, Target::None);
+    assert_instance_of(&target, &fixture("TrueCondition\\Target"));
+    assert_property("test", &target, "name");
+}
+
+const SETTER_CHILD: &str = "PrivateParentProperty\\SetterChildEntity";
+
+#[test]
+fn testMapsToPrivatePropertyOfParentClassWithPropertyAccessor() {
+    let mapper = mapper_with_accessor();
+    for (source, target) in [
+        ("StatusSource", to(SETTER_CHILD)),
+        ("MappedStatusSource", Target::None),
+    ] {
+        let source = fx(&format!("PrivateParentProperty\\{source}"), &[]);
+        let entity = map(&*mapper, &source, target);
+        assert_same(&s("inactive"), &call(&entity, "getStatus", &[]));
+    }
+}
+
+#[test]
+fn testPrivatePropertyOfParentClassIsNotWrittenWithoutPropertyAccessor() {
+    let source = fx("PrivateParentProperty\\StatusSource", &[]);
+    let target = map(&*ObjectMapper::new(), &source, to(SETTER_CHILD));
+    // The stored value is the parent's: no dynamic property replaced it.
+    assert_same(&s("default"), &call(&target, "getStatus", &[]));
+}
+
+#[test]
+fn testMapsNestedObjectToPrivatePromotedPropertyOfParentConstructor() {
+    let entity = new_named(
+        &fixture("PrivateParentProperty\\ChildEntity"),
+        &[("id", Value::Int(42)), ("name", s("Test"))],
+    );
+    let source = fx(
+        "PrivateParentProperty\\PromotedEntitySource",
+        &[Value::Object(entity)],
+    );
+    let target = map(
+        &*ObjectMapper::new(),
+        &source,
+        to("PrivateParentProperty\\PromotedChildEntity"),
+    );
+    let entity = obj(&call(&target, "getEntity", &[]));
+    assert_instance_of(&entity, &fixture("PrivateParentProperty\\ChildEntityDto"));
+    assert_property("Test", &entity, "name");
+}
+
+const PARCEL: &str = "ClassMap\\Parcel";
+
+#[test]
+fn testClassMapDoesNotApplyToAnotherTargetOfItsSource() {
+    let mapper = class_map_mapper(&[(PARCEL, &["ClassMap\\ParcelView"])], None);
+    let view = map(&*mapper, &fx(PARCEL, &[]), Target::None);
+    assert_property("fragile", &view, "name");
+
+    let summary = map(&*mapper, &fx(PARCEL, &[]), to("ClassMap\\ParcelSummary"));
+    assert_property(true, &summary, "created");
+    assert_property("fragile", &summary, "title");
+}
+
+#[test]
+fn testClassMapDoesNotApplyWhenItsSourceIsTheTarget() {
+    let mapper = class_map_mapper(&[(PARCEL, &["ClassMap\\ParcelView"])], None);
+    let data = std_object(&[("label", s("urgent"))]);
+    let parcel = map(&*mapper, &data, to(PARCEL));
+    assert_instance_of(&parcel, &fixture(PARCEL));
+    assert_property("urgent", &parcel, "label");
+}
+
+#[test]
+fn testAlreadyMappedObjectIsReusedAfterAPropertyMappedItToAnotherClass() {
+    let source = fx("RecursionCacheMultiTarget\\NodeSource", &[]);
+    let node = fx("RecursionCacheMultiTarget\\NodeChildSource", &[]);
+    set(&node, "parentSummary", Value::Object(source.clone()));
+    set(&node, "parent", Value::Object(source.clone()));
+    set(&source, "child", Value::Object(node));
+    let mapped = map(
+        &*ObjectMapper::new(),
+        &source,
+        to("RecursionCacheMultiTarget\\NodeTarget"),
+    );
+    let node = child(&mapped, "child");
+    assert_property("root", &child(&node, "parentSummary"), "name");
+    assert!(is_same(&mapped, &child(&node, "parent")));
+}
+
+#[test]
+fn testTargetPropertyMapThatRenamesThePropertyDoesNotDropTheValueMappedToIt() {
+    let mapper = ObjectMapper::new();
+    let target = map(
+        &*mapper,
+        &fx("OutgoingRename\\Source", &[]),
+        to("OutgoingRename\\Target"),
+    );
+    assert_property("john", &target, "firstName");
+    assert_property("john", &map(&*mapper, &target, Target::None), "name");
+}
+
+#[test]
+fn testPropertyMetadataDoesNotLeakIntoAClassWhoseNameStartsWithTheSameClass() {
+    let mapper = ObjectMapper::new();
+    let foo = fx("CacheKeyCollision\\Foo", &[]);
+    let target = map(&*mapper, &foo, to("CacheKeyCollision\\Target"));
+    assert_property("foo", &target, "name");
+    let foobar = fx("CacheKeyCollision\\Foobar", &[]);
+    assert_property("foobar", &map(&*mapper, &foobar, Target::None), "name");
+}
+
+#[rstest]
+fn testReadonlyTargetPropertiesAreSkipped(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let mapper = reflection_mapper(accessor);
+    let class = "UnwritableTargetProperty\\ReadonlyPropertyTarget";
+    let source = std_object(&[
+        ("uninitialized", s("source")),
+        ("initialized", s("source")),
+        ("name", s("source")),
+    ]);
+    let target = map(&*mapper, &source, to(class));
+    assert!(!php::is_initialized(&target, "uninitialized"));
+    assert_property("target", &target, "initialized");
+    assert_property("source", &target, "name");
+
+    let target = map(&*mapper, &source, Target::Object(fx(class, &[])));
+    assert_property("target", &target, "initialized");
+    assert_property("source", &target, "name");
+}
+
+#[test]
+fn testSetVisibilityOfTargetPropertiesIsHonored() {
+    let names = [
+        "privateSet",
+        "protectedSet",
+        "uninitialized",
+        "initialized",
+        "virtual",
+    ];
+    let source = std_object(&names.map(|name| (name, s("source"))));
+    let target = map(
+        &*ObjectMapper::new(),
+        &source,
+        to("UnwritableTargetProperty\\AsymmetricVisibilityTarget"),
+    );
+    for name in names {
+        let expected = if name == "uninitialized" {
+            "source"
+        } else {
+            "target"
+        };
+        assert_property(expected, &target, name);
+    }
+}
+
+#[rstest]
+#[case(Target::None)]
+#[case(to("WriteOnlyVirtualProperty\\ConstructorTarget"))]
+fn testWriteOnlyVirtualSourcePropertyIsSkippedWithoutPropertyAccessor(#[case] target: Target) {
+    let source = fx("WriteOnlyVirtualProperty\\Source", &[]);
+    let mapped = map(&*ObjectMapper::new(), &source, target);
+    assert_property("none", &mapped, "nickname");
+}
+
+#[test]
+fn testNestedTargetExtendingAnInternalClassIsMappedEagerly() {
+    let source = fx("NestedLazyGhost\\ParentSource", &[]);
+    let target = map(&*ObjectMapper::new(), &source, Target::None);
+    let array_object = child(&target, "arrayObject");
+    assert_instance_of(
+        &array_object,
+        &fixture("NestedLazyGhost\\ArrayObjectTarget"),
+    );
+    assert!(!php::is_uninitialized_lazy_object(&array_object));
+    assert_property("array object", &array_object, "name");
+    let std_class = child(&target, "stdClass");
+    assert!(php::is_uninitialized_lazy_object(&std_class));
+    assert_property("std class", &std_class, "name");
+}
+
+/// `new MemberSource($name)`.
+fn member_source(name: &str) -> Object {
+    fx("SharedReferences\\MemberSource", &[s(name)])
+}
+
+/// `new TeamSource('Admins')`.
+fn team_source() -> Object {
+    fx("SharedReferences\\TeamSource", &[s("Admins")])
+}
+
+fn objects(objects: &[&Object]) -> Value {
+    Value::Array(PhpArray::list(
+        objects.iter().map(|o| Value::Object((*o).clone())),
+    ))
+}
+
+/// `$object->$name[$index]`.
+#[track_caller]
+fn item(object: &Object, name: &str, index: i64) -> Object {
+    match get(object, name) {
+        Value::Array(list) => obj(list.get(&Key::Int(index)).expect("an item")),
+        other => panic!("{name} is an array: {other:?}"),
+    }
+}
+
+#[test]
+fn testNestedObjectReferencedTwiceIsMappedOnce() {
+    let source = member_source("Ann");
+    let team = Value::Object(team_source());
+    set(&source, "mainTeam", team.clone());
+    set(&source, "otherTeam", team);
+    let member = map(&*ObjectMapper::new(), &source, Target::None);
+    let team = child(&member, "mainTeam");
+    assert!(is_same(&team, &child(&member, "otherTeam")));
+    assert_property("Admins", &team, "name");
+}
+
+/// The source and the target of the two next tests, whose properties `$a`
+/// and `$b` hold the same `InnerSource`.
+fn shared_inner(lines: [u32; 2], b_map: &[(&str, Value)]) -> (Object, Target) {
+    let class = |name: &str| fixture(&format!("NestedMultiTarget\\{name}"));
+    let source = anonymous_object(
+        lines[0],
+        &[
+            ("a", &class("InnerSource"), None, &[]),
+            ("b", &class("InnerSource"), None, b_map),
+        ],
+    );
+    let inner = value(&class("InnerSource"), &[]);
+    set(&source, "a", inner.clone());
+    set(&source, "b", inner);
+    let target = anonymous_object(
+        lines[1],
+        &[
+            ("a", &class("InnerTargetA"), None, &[]),
+            ("b", &class("InnerTargetB"), None, &[]),
+        ],
+    );
+    (source, Target::Object(target))
+}
+
+#[test]
+fn testNestedObjectIsNotReusedForAPropertyOfAnotherClass() {
+    let (source, target) = shared_inner([2982, 2988], &[]);
+    let mapped = map(&*ObjectMapper::new(), &source, target);
+    assert_property("inner-value", &child(&mapped, "a"), "value");
+    assert_property("inner-value", &child(&mapped, "b"), "value");
+}
+
+#[test]
+fn testTransformMappingAnAlreadyMappedObjectToAnotherClassGetsANewObject() {
+    let transform = value(&fixture("NestedMultiTarget\\MapToInnerTargetB"), &[]);
+    let (source, target) = shared_inner([3001, 3008], &[("transform", transform)]);
+    let mapped = map(&*ObjectMapper::new(), &source, target);
+    assert_property("inner-value", &child(&mapped, "a"), "value");
+    assert_property("inner-value", &child(&mapped, "b"), "value");
+}
+
+#[test]
+fn testCollectionReusesTheObjectsThatAreAlreadyMapped() {
+    let source = member_source("Ann");
+    let main_team = team_source();
+    set(&source, "mainTeam", Value::Object(main_team.clone()));
+    let teams = objects(&[&main_team, &team_source(), &main_team]);
+    set(&source, "teams", teams);
+    let member = map(&*ObjectMapper::new(), &source, Target::None);
+    let main_team = child(&member, "mainTeam");
+    assert!(is_same(&main_team, &item(&member, "teams", 0)));
+    assert!(is_same(&main_team, &item(&member, "teams", 2)));
+    assert!(!is_same(&main_team, &item(&member, "teams", 1)));
+    assert_property("Admins", &item(&member, "teams", 1), "name");
+}
+
+#[test]
+fn testCollectionsCanReferenceEachOther() {
+    let (ann, bob) = (member_source("Ann"), member_source("Bob"));
+    let team = team_source();
+    set(&ann, "teams", objects(&[&team]));
+    set(&bob, "teams", objects(&[&team]));
+    set(&team, "members", objects(&[&ann, &bob]));
+    let member = map(&*ObjectMapper::new(), &ann, Target::None);
+    let team = item(&member, "teams", 0);
+    assert_property("Admins", &team, "name");
+    assert!(is_same(&member, &item(&team, "members", 0)));
+    let bob = item(&team, "members", 1);
+    assert_property("Bob", &bob, "name");
+    assert!(is_same(&team, &item(&bob, "teams", 0)));
+}
+
+#[test]
+fn testMappingTheSameSourceTwiceReturnsDifferentObjects() {
+    let mapper = ObjectMapper::new();
+    let source = member_source("Ann");
+    let first = map(&*mapper, &source, Target::None);
+    assert!(!is_same(&first, &map(&*mapper, &source, Target::None)));
 }

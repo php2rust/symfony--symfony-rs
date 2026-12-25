@@ -17,6 +17,10 @@ use crate::exception::Result;
 use crate::metadata::{Mapping, ObjectMapperMetadataFactoryInterface};
 use crate::php::{self, Attribute};
 
+/// `Doctrine\Persistence\Proxy`: the class of a proxy extends the class it
+/// stands for, which declares the attributes.
+pub(crate) const DOCTRINE_PROXY: &str = "Doctrine\\Persistence\\Proxy";
+
 /// `getAttributes(Map::class, \ReflectionAttribute::IS_INSTANCEOF)`, each
 /// attribute instantiated.
 pub(crate) fn map_attributes(attributes: &[Attribute]) -> Result<Vec<Map>> {
@@ -30,7 +34,8 @@ pub(crate) fn map_attributes(attributes: &[Attribute]) -> Result<Vec<Map>> {
 /// `final class ReflectionObjectMapperMetadataFactory`.
 #[derive(Debug, Default)]
 pub struct ReflectionObjectMapperMetadataFactory {
-    attributes_cache: Mutex<HashMap<String, Vec<Mapping>>>,
+    /// By class and property (empty for the class itself).
+    attributes_cache: Mutex<HashMap<(String, String), Vec<Mapping>>>,
 }
 
 impl ReflectionObjectMapperMetadataFactory {
@@ -46,7 +51,10 @@ impl ObjectMapperMetadataFactoryInterface for ReflectionObjectMapperMetadataFact
         property: Option<&str>,
         _context: &PhpArray,
     ) -> Result<Vec<Mapping>> {
-        let key = format!("{}{}", object.class(), property.unwrap_or(""));
+        let key = (
+            object.class().to_owned(),
+            property.unwrap_or_default().to_owned(),
+        );
         if let Some(cached) = self
             .attributes_cache
             .lock()
@@ -63,10 +71,15 @@ impl ObjectMapperMetadataFactoryInterface for ReflectionObjectMapperMetadataFact
             },
             None => php::class_attributes(&refl.name),
         };
-        let mappings: Vec<Mapping> = map_attributes(&attributes)?
-            .into_iter()
-            .map(Mapping::from_map)
-            .collect();
+        let mut maps = map_attributes(&attributes)?;
+        if maps.is_empty()
+            && property.is_none_or(str::is_empty)
+            && php::instance_of(object, DOCTRINE_PROXY)
+            && let Some(parent) = refl.parent()
+        {
+            maps = map_attributes(&php::class_attributes(parent))?;
+        }
+        let mappings: Vec<Mapping> = maps.into_iter().map(Mapping::from_map).collect();
         self.attributes_cache
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

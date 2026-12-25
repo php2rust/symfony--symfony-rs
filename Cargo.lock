@@ -7644,6 +7644,7 @@ version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-container",
  "php2rust-value",
+ "rstest",
  "serde_json",
  "symfony-dependency-injection",
  "symfony-php-classes",

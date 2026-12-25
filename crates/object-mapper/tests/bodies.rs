@@ -3,15 +3,17 @@
 //!
 //! Upstream: none
 
+use std::cell::Cell;
 use std::collections::HashMap;
 
+use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
 use php_value::reflection::engine;
-use php_value::{Object, Thrown, Value};
+use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_object_mapper::Target;
 use symfony_object_mapper::object_mapper_interface::mapper_of;
 use symfony_object_mapper::php::{self, Body, This};
 
-use crate::declared::{FIXTURES, try_new};
+use crate::declared::{FIXTURES, std_object, try_new};
 
 fn object_arg(arguments: &[Value], index: usize) -> Result<Object, Thrown> {
     match arguments.get(index) {
@@ -46,6 +48,17 @@ fn construct_with(this: &This<'_>, pairs: &[(&str, &str)]) -> Result<Value, Thro
     Ok(Value::Null)
 }
 
+/// `withObjectMapper()`: a clone whose `$objectMapper` is the argument.
+fn with_object_mapper() -> Body {
+    Body::rust(|this, args| {
+        let clone = php::clone_object(&this.object()?)?;
+        if let Some(store) = clone.property_store() {
+            store.set("objectMapper", args[0].clone());
+        }
+        Ok(Value::Object(clone))
+    })
+}
+
 #[expect(
     clippy::cast_possible_truncation,
     reason = "PHP's (int) cast truncates"
@@ -58,8 +71,8 @@ fn int(value: &Value) -> i64 {
     }
 }
 
-/// The Rust bodies, by lower-case `class::method`.
-#[expect(clippy::too_many_lines, reason = "one entry per fixture method")]
+/// The Rust bodies, by lower-case `class::method`; a property hook is
+/// `class::$property::get` or `::set`.
 pub fn bodies() -> HashMap<String, Body> {
     let mut map: HashMap<String, Body> = HashMap::new();
     let mut add = |class: &str, method: &str, body: Body| {
@@ -68,7 +81,19 @@ pub fn bodies() -> HashMap<String, Body> {
             body,
         );
     };
+    general(&mut add);
+    class_map(&mut add);
+    class_transforms(&mut add);
+    getter_only_source(&mut add);
+    nested_merge(&mut add);
+    proxies(&mut add);
+    map
+}
 
+type Add<'a> = &'a mut dyn FnMut(&str, &str, Body);
+
+#[expect(clippy::too_many_lines, reason = "one entry per fixture method")]
+fn general(add: Add<'_>) {
     add(
         "A",
         "concatFn",
@@ -150,7 +175,7 @@ pub fn bodies() -> HashMap<String, Body> {
                     .collect(),
                 _ => Vec::new(),
             };
-            Ok(Value::Array(php_value::PhpArray::list(items)))
+            Ok(Value::Array(PhpArray::list(items)))
         }),
     );
     add(
@@ -219,13 +244,7 @@ pub fn bodies() -> HashMap<String, Body> {
     add(
         "MapExistingObject\\NestedExistingTagTransformer",
         "withObjectMapper",
-        Body::rust(|this, args| {
-            let clone = php::clone_object(&this.object()?)?;
-            if let Some(store) = clone.property_store() {
-                store.set("objectMapper", args[0].clone());
-            }
-            Ok(Value::Object(clone))
-        }),
+        with_object_mapper(),
     );
     add(
         "MapExistingObject\\NestedExistingTagTransformer",
@@ -420,7 +439,7 @@ pub fn bodies() -> HashMap<String, Body> {
                 .clone();
             let value = object_arg(args, 0)?;
             let metadata = factory
-                .create(&value, None, &php_value::PhpArray::new())
+                .create(&value, None, &PhpArray::new())
                 .map_err(Thrown::from)?;
             if metadata.len() != 1 {
                 return Err(Thrown::new(
@@ -506,5 +525,450 @@ pub fn bodies() -> HashMap<String, Body> {
             }),
         );
     }
-    map
+}
+
+thread_local! {
+    /// `NestedMergeRead\ExpensiveSource::$reads`.
+    pub static READS: Cell<u32> = const { Cell::new(0) };
+    /// `TargetDeclaredMapping\TransformedTarget::$transforms`.
+    pub static TRANSFORMS: Cell<u32> = const { Cell::new(0) };
+}
+
+/// `new \DateTimeImmutable($text)` for a `Y-m-d` text.
+pub fn date(text: &str) -> Value {
+    let mut parts = text.split('-').map(|p| p.parse().expect("a number"));
+    let mut next = || parts.next().expect("a date");
+    DateTimeImmutable::from_fields(
+        Fields {
+            year: next(),
+            month: next(),
+            day: next(),
+            ..Fields::default()
+        },
+        TimeZone::Utc,
+    )
+    .object()
+}
+
+/// `$date->format('Y-m-d')`.
+pub fn date_text(date: &Value) -> String {
+    let object = date.as_object().expect("a date");
+    (&**object as &dyn PhpObject)
+        .downcast_ref::<DateTimeImmutable>()
+        .expect("a DateTimeImmutable")
+        .format("Y-m-d")
+}
+
+/// A static factory: `return new $class(...$arguments);`.
+fn factory(class: &str, arguments: Vec<Value>) -> Body {
+    let class = class.to_owned();
+    Body::rust(move |_, _| new_value(&class, &arguments))
+}
+
+fn throws(message: &'static str) -> Body {
+    Body::rust(move |_, _| Err(Thrown::new("LogicException", message, 0)))
+}
+
+/// A constructor that sets properties to new objects.
+fn constructor(pairs: &'static [(&'static str, &'static str)]) -> Body {
+    Body::rust(move |this, _| construct_with(this, pairs))
+}
+
+fn class_map(add: Add<'_>) {
+    add(
+        "ClassMap\\Article",
+        "__construct",
+        Body::rust(|this, _| {
+            let address = std_object(&[("city", Value::string("Paris"))]);
+            this.set("address", Value::Object(address))?;
+            Ok(Value::Null)
+        }),
+    );
+    add(
+        "ClassMap\\Article",
+        "cityName",
+        Body::rust(|_, args| {
+            let city = read(&object_arg(args, 0)?, "city")?;
+            Ok(Value::string(text(&city).to_ascii_uppercase()))
+        }),
+    );
+    add(
+        "ClassMap\\BankAccount",
+        "mask",
+        Body::rust(|_, args| {
+            let iban = text(&args[0]);
+            let hidden = iban.len().saturating_sub(4);
+            Ok(Value::string(format!(
+                "{}{}",
+                "*".repeat(hidden),
+                &iban[hidden..]
+            )))
+        }),
+    );
+    add(
+        "ClassMap\\Event",
+        "formatDate",
+        Body::rust(|_, args| {
+            Ok(match &args[0] {
+                Value::Null => Value::Null,
+                value => Value::string(date_text(value)),
+            })
+        }),
+    );
+    for class in ["ClassMap\\EventView", "ClassMap\\EventWithSourceView"] {
+        add(
+            class,
+            "toDate",
+            Body::rust(|_, args| {
+                Ok(match &args[0] {
+                    Value::Null => Value::Null,
+                    value => date(&text(value)),
+                })
+            }),
+        );
+    }
+    add(
+        "ClassMap\\ParcelSummary",
+        "create",
+        Body::rust(|_, _| {
+            let summary = try_new(&format!("{FIXTURES}ClassMap\\ParcelSummary"), &[])?;
+            engine::write_property(&summary, "created", Value::Bool(true))?;
+            Ok(Value::Object(summary))
+        }),
+    );
+    add(
+        "ClassMap\\ParcelView",
+        "create",
+        factory("ClassMap\\ParcelView", vec![]),
+    );
+    add(
+        "TargetDeclaredMapping\\TransformedTarget",
+        "transform",
+        Body::rust(|_, args| {
+            TRANSFORMS.set(TRANSFORMS.get() + 1);
+            Ok(Value::string(text(&args[0]).to_ascii_uppercase()))
+        }),
+    );
+}
+
+fn class_transforms(add: Add<'_>) {
+    for (method, origin) in [("fromApi", "api"), ("fromForm", "form")] {
+        add(
+            "MultipleSourcesWithTransform\\Target",
+            method,
+            Body::rust(move |_, args| {
+                engine::write_property(&object_arg(args, 0)?, "origin", Value::string(origin))?;
+                Ok(args[0].clone())
+            }),
+        );
+    }
+    add(
+        "OutgoingTransform\\View",
+        "create",
+        factory("OutgoingTransform\\View", vec![]),
+    );
+    for class in [
+        "PassThroughTransform\\Event",
+        "PromotedPropertiesWithInstanceHook\\Event",
+        "NestedMergeConstructor\\Schedule",
+    ] {
+        add(
+            class,
+            "__construct",
+            Body::rust(|this, args| {
+                this.set("startsAt", date(&text(&args[0])))?;
+                Ok(Value::Null)
+            }),
+        );
+    }
+    add(
+        "PassThroughTransform\\PreparedOrder",
+        "prepare",
+        Body::rust(|_, args| {
+            engine::write_property(&object_arg(args, 0)?, "quantity", Value::Int(5))?;
+            Ok(args[0].clone())
+        }),
+    );
+    for (class, arguments) in [
+        ("Event", &["2026-01-01"][..]),
+        ("Target", &["factory-id", "factory-name", "factory-role"]),
+        ("TargetWithOwnTransform", &["guest"]),
+        ("TargetWithSetter", &["factory-nickname"]),
+    ] {
+        let class = format!("PromotedPropertiesWithInstanceHook\\{class}");
+        let arguments = arguments.iter().map(|a| Value::string(*a)).collect();
+        add(&class, "create", factory(&class, arguments));
+    }
+    add(
+        "NestedMultiTarget\\MapToInnerTargetB",
+        "withObjectMapper",
+        with_object_mapper(),
+    );
+    add(
+        "NestedMultiTarget\\MapToInnerTargetB",
+        "__invoke",
+        Body::rust(|this, args| {
+            let mapper = mapper_of(&this.get("objectMapper")?).ok_or_else(|| {
+                Thrown::new("Error", "Call to a member function map() on null", 0)
+            })?;
+            let target = Target::Class(format!("{FIXTURES}NestedMultiTarget\\InnerTargetB"));
+            mapper
+                .map(&object_arg(args, 0)?, target)
+                .map(Value::Object)
+                .map_err(Into::into)
+        }),
+    );
+}
+
+fn getter_only_source(add: Add<'_>) {
+    let mut add = |class: &str, method: &str, body: Body| {
+        add(&format!("GetterOnlySource\\{class}"), method, body);
+    };
+    let unknown = || vec![Value::string("unknown")];
+    add(
+        "Account",
+        "create",
+        factory(
+            "GetterOnlySource\\Account",
+            vec![Value::Int(42), Value::string(""), Value::string("ACC-42")],
+        ),
+    );
+    add("Card", "create", factory("GetterOnlySource\\Card", vec![]));
+    for class in ["ChildContact", "Contact", "SecretContact"] {
+        add(
+            class,
+            "create",
+            factory(&format!("GetterOnlySource\\{class}"), unknown()),
+        );
+    }
+    for class in ["AnonymousPerson", "NamedPerson", "SecretPerson"] {
+        add(class, "getFullName", throws("The getter is not used."));
+    }
+    for (class, method) in [
+        ("MagicAccount", "__get"),
+        ("UnsavedAccount", "getId"),
+        ("UnsavedAccount", "getReference"),
+    ] {
+        add(class, method, throws("The account is not saved yet."));
+    }
+    add(
+        "MagicAccount",
+        "__isset",
+        Body::rust(|_, args| Ok(Value::Bool(text(&args[0]) == "reference"))),
+    );
+    add(
+        "Owner",
+        "getContact",
+        factory("GetterOnlySource\\Person", vec![]),
+    );
+    add(
+        "UninitializedPerson",
+        "getFullName",
+        Body::rust(|this, _| {
+            Ok(if this.isset("fullName")? {
+                this.get("fullName")?
+            } else {
+                Value::string("Ana Novak")
+            })
+        }),
+    );
+}
+
+/// `return '' === $value ? '' : 'City of '.$value;`.
+fn city_set_hook() -> Body {
+    Body::rust(|this, args| {
+        let city = match text(&args[0]) {
+            city if city.is_empty() => city,
+            city => format!("City of {city}"),
+        };
+        this.set("city", Value::string(city))?;
+        Ok(Value::Null)
+    })
+}
+
+fn nested_merge(add: Add<'_>) {
+    nested_merge_constructor(add);
+    hooks_and_reads(add);
+}
+
+fn nested_merge_constructor(add: Add<'_>) {
+    for class in [
+        "ChildDeliverySource",
+        "DeliverySource",
+        "DeliveryWithCitySource",
+        "GetHookDeliverySource",
+        "RejectedCityDeliverySource",
+        "RenamedCityDeliverySource",
+        "RequiredCityDeliverySource",
+        "SetHookDeliverySource",
+    ] {
+        add(
+            &format!("NestedMergeConstructor\\{class}"),
+            "__construct",
+            constructor(&[("address", "NestedMergeConstructor\\DeliveryAddress")]),
+        );
+    }
+    add(
+        "NestedMergeConstructor\\DeliveryWrapperSource",
+        "__construct",
+        constructor(&[("delivery", "NestedMergeConstructor\\DeliverySource")]),
+    );
+    add(
+        "NestedMergeConstructor\\ScheduleSource",
+        "__construct",
+        constructor(&[("dates", "NestedMergeConstructor\\ScheduleDates")]),
+    );
+    add(
+        "NestedMergeConstructor\\ScheduleDates",
+        "__construct",
+        Body::rust(|this, _| {
+            this.set("startsAt", date("2026-12-24"))?;
+            Ok(Value::Null)
+        }),
+    );
+    add(
+        "NestedMergeConstructor\\GetHookDelivery",
+        "$city::get",
+        Body::rust(|this, _| {
+            Ok(Value::string(format!(
+                "City of {}",
+                text(&this.get("city")?)
+            )))
+        }),
+    );
+    for class in ["RedeclaredSetHookDelivery", "SetHookDelivery"] {
+        add(
+            &format!("NestedMergeConstructor\\{class}"),
+            "$city::set",
+            city_set_hook(),
+        );
+    }
+}
+
+fn hooks_and_reads(add: Add<'_>) {
+    add(
+        "NestedLazyGhost\\ParentSource",
+        "__construct",
+        constructor(&[
+            ("arrayObject", "NestedLazyGhost\\ArrayObjectSource"),
+            ("stdClass", "NestedLazyGhost\\StdClassSource"),
+        ]),
+    );
+    add(
+        "NestedMergeRead\\HookSource",
+        "$address::get",
+        Body::rust(|this, _| {
+            if !this.isset("address")? {
+                construct_with(this, &[("address", "NestedMergeRead\\Address")])?;
+            }
+            this.get("address")
+        }),
+    );
+    add(
+        "NestedMergeRead\\ExpensiveSource",
+        "__construct",
+        constructor(&[
+            ("plain", "NestedMergeRead\\Plain"),
+            ("other", "NestedMergeRead\\OtherMapped"),
+            ("timestamp", "NestedMergeRead\\Timestamp"),
+            ("collection", "NestedMergeRead\\Plain"),
+        ]),
+    );
+    for property in [
+        "suit",
+        "report",
+        "note",
+        "plain",
+        "other",
+        "timestamp",
+        "collection",
+        "unset",
+    ] {
+        add(
+            "NestedMergeRead\\ExpensiveSource",
+            &format!("get{property}"),
+            Body::rust(move |this, _| {
+                READS.set(READS.get() + 1);
+                if property == "report" && !this.isset("report")? {
+                    let report = PhpArray::list([Value::string("expensive")]);
+                    this.set("report", Value::Array(report))?;
+                }
+                this.get(property)
+            }),
+        );
+    }
+    add(
+        "UnwritableTargetProperty\\AsymmetricVisibilityTarget",
+        "$virtual::get",
+        Body::rust(|_, _| Ok(Value::string("target"))),
+    );
+    add(
+        "WriteOnlyVirtualProperty\\Source",
+        "$nickname::set",
+        Body::rust(|this, args| {
+            this.set("backing", Value::string(text(&args[0])))?;
+            Ok(Value::Null)
+        }),
+    );
+}
+
+/// The virtual proxies: `unset()` properties read from the real instance.
+fn proxies(add: Add<'_>) {
+    fn real(this: &This<'_>) -> Result<Object, Thrown> {
+        object_arg(&[this.call("initializeLazyObject", &[])?], 0)
+    }
+    for (class, country, unset) in [
+        (
+            "ProxiedSource\\CountryVirtualProxy",
+            "ProxiedSource\\Country",
+            &["name"][..],
+        ),
+        (
+            "VirtualProxySource\\CountryProxy",
+            "VirtualProxySource\\Country",
+            &["name", "code", "region"],
+        ),
+    ] {
+        add(
+            class,
+            "__construct",
+            Body::rust(move |this, _| {
+                let object = this.object()?;
+                let store = object
+                    .property_store()
+                    .ok_or_else(|| Thrown::new("Error", "properties", 0))?;
+                for name in unset {
+                    store.unset(name);
+                }
+                Ok(Value::Null)
+            }),
+        );
+        add(
+            class,
+            "__get",
+            Body::rust(|this, args| read(&real(this)?, &text(&args[0]))),
+        );
+        add(
+            class,
+            "__isset",
+            Body::rust(|this, args| {
+                engine::isset_property(&real(this)?, &text(&args[0])).map(Value::Bool)
+            }),
+        );
+        add(
+            class,
+            "isLazyObjectInitialized",
+            Body::rust(|this, _| Ok(Value::Bool(this.isset("realInstance")?))),
+        );
+        add(
+            class,
+            "initializeLazyObject",
+            Body::rust(move |this, _| {
+                if !this.isset("realInstance")? {
+                    construct_with(this, &[("realInstance", country)])?;
+                }
+                this.get("realInstance")
+            }),
+        );
+    }
 }

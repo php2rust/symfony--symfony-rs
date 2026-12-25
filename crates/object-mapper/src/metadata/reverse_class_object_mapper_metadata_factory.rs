@@ -7,14 +7,14 @@
 //!
 //! Upstream: symfony/object-mapper Metadata/ReverseClassObjectMapperMetadataFactory.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Object, PhpArray, Thrown, Value};
 
 use crate::exception::Result;
 use crate::metadata::reflection_object_mapper_metadata_factory::{
-    get_all_properties, map_attributes,
+    DOCTRINE_PROXY, get_all_properties, map_attributes,
 };
 use crate::metadata::{Mapping, ObjectMapperMetadataFactoryInterface};
 use crate::php;
@@ -43,6 +43,63 @@ impl ReverseClassObjectMapperMetadataFactory {
     /// The class map.
     pub fn class_map(&self) -> &[(String, Vec<String>)] {
         &self.class_map
+    }
+
+    /// Adds the mappings that the properties of the target classes declare
+    /// for the source property `property`.
+    fn add_property_mappings(
+        &self,
+        mappings: &mut Vec<Mapping>,
+        object: &Object,
+        property: &str,
+        target_classes: &[String],
+    ) -> Result<()> {
+        let has_source_mappings = !mappings.is_empty();
+        // skip the target's mapping of a target property that the
+        // source already maps, unless the source's mapping depends
+        // on a condition
+        let source_mapped_targets: HashSet<String> = mappings
+            .iter()
+            .filter(|m| !m.if_.is_truthy())
+            .map(|m| m.target.as_deref().unwrap_or(property).to_owned())
+            .collect();
+        let source_class_mappings =
+            self.object_mapper_metadata_factory
+                .create(object, None, &PhpArray::new())?;
+        for target_class in target_classes {
+            let source_declares_target = source_class_mappings
+                .iter()
+                .any(|m| m.target.as_deref() == Some(target_class.as_str()));
+            let refl = reflection_class(target_class)?;
+            for refl_property in get_all_properties(&refl) {
+                let name = refl_property.name.as_str();
+                for map in map_attributes(&php::property_attributes(&refl_property))? {
+                    let applies = match map.source.as_deref() {
+                        None => {
+                            !has_source_mappings
+                                && !source_declares_target
+                                && name == property
+                                && map.target.as_deref().unwrap_or(property) == property
+                        }
+                        Some(source) => {
+                            !source_mapped_targets.contains(name)
+                                && source.split(['.', '[', '?']).next() == Some(property)
+                        }
+                    };
+                    if !applies {
+                        continue;
+                    }
+                    mappings.push(Mapping::new(
+                        Some(name),
+                        Some(map.source.as_deref().unwrap_or(property)),
+                        map.if_,
+                        map.transform,
+                        Some(target_class),
+                    ));
+                }
+            }
+        }
+        Ok(())
     }
 }
 
@@ -81,11 +138,20 @@ impl ObjectMapperMetadataFactoryInterface for ReverseClassObjectMapperMetadataFa
         let mut mappings = self
             .object_mapper_metadata_factory
             .create(object, property, context)?;
-        let target_classes = self
-            .class_map
-            .iter()
-            .find(|(source, _)| source == class)
-            .map_or_else(Vec::new, |(_, targets)| targets.clone());
+        let targets_of = |class: &str| {
+            self.class_map
+                .iter()
+                .find(|(source, _)| source == class)
+                .map(|(_, targets)| targets.clone())
+        };
+        let target_classes = targets_of(class)
+            .or_else(|| {
+                if !php::instance_of(object, DOCTRINE_PROXY) {
+                    return None;
+                }
+                targets_of(php::object_info(object).parent()?)
+            })
+            .unwrap_or_default();
         if target_classes.is_empty() {
             return Ok(mappings);
         }
@@ -112,33 +178,20 @@ impl ObjectMapperMetadataFactoryInterface for ReverseClassObjectMapperMetadataFa
                                 None,
                                 map.if_,
                                 map.transform,
-                                None,
-                            ));
-                        }
-                    }
-                    if !matched {
-                        mappings.push(Mapping::target(target_class));
-                    }
-                }
-            }
-            Some(property) => {
-                for target_class in &target_classes {
-                    let refl = reflection_class(target_class)?;
-                    for refl_property in get_all_properties(&refl) {
-                        for map in map_attributes(&php::property_attributes(&refl_property))? {
-                            if map.source.as_deref().unwrap_or(&refl_property.name) != property {
-                                continue;
-                            }
-                            mappings.push(Mapping::new(
-                                Some(&refl_property.name),
-                                Some(property),
-                                map.if_,
-                                map.transform,
                                 Some(target_class),
                             ));
                         }
                     }
+                    if !matched {
+                        mappings.push(Mapping {
+                            target_class: Some(target_class.clone()),
+                            ..Mapping::target(target_class)
+                        });
+                    }
                 }
+            }
+            Some(property) => {
+                self.add_property_mappings(&mut mappings, object, property, &target_classes)?;
             }
         }
         self.attributes_cache

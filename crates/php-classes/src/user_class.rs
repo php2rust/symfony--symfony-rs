@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 use php_value::reflection::types::{self, Scope};
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterKind, display_class_name};
-use php_value::{Object, PhpArray, Thrown, Value};
+use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::user_object::UserObject;
 
@@ -201,6 +201,12 @@ impl UserClass {
         self.bodies.contains_key(&method.to_ascii_lowercase())
     }
 
+    /// Whether the constructor the class declares promotes its parameter
+    /// `name` to a property (`ReflectionParameter::isPromoted()`).
+    pub fn promotes(&self, name: &str) -> bool {
+        self.promoted.iter().any(|p| p == name)
+    }
+
     /// The body of `method` and the class that declares it.
     pub(crate) fn find_body(self: &Arc<Self>, method: &str) -> Option<(Arc<Self>, Body)> {
         let info = self.info.get_method(method)?;
@@ -378,7 +384,7 @@ impl This<'_> {
             .get_method(name)
             .cloned()
             .unwrap_or_else(|| MethodInfo::new(name));
-        run_body(self.object, &declaring, &body, &method, arguments)
+        run_body(self.object, &declaring, &body, &method, arguments, &[])
     }
 }
 
@@ -394,14 +400,19 @@ pub(crate) fn undefined(class: &str, method: &str) -> Thrown {
 }
 
 /// The arguments with the defaults of the parameters they leave out, a
-/// variadic parameter's rest as one list.
-fn bind(method: &MethodInfo, arguments: &[Value]) -> Vec<Value> {
+/// variadic parameter's rest as one array. The last arguments are the named
+/// ones a variadic parameter collects, `names` their names.
+fn bind(method: &MethodInfo, arguments: &[Value], names: &[String]) -> Vec<Value> {
     let mut bound = Vec::with_capacity(method.parameters.len());
     for (index, parameter) in method.parameters.iter().enumerate() {
         if parameter.kind == ParameterKind::Variadic {
-            bound.push(Value::Array(PhpArray::list(
-                arguments.iter().skip(index).cloned(),
-            )));
+            let rest = arguments.get(index..).unwrap_or(&[]);
+            let (positional, keyed) = rest.split_at(rest.len().saturating_sub(names.len()));
+            let mut values = PhpArray::list(positional.iter().cloned());
+            for (name, value) in names.iter().zip(keyed) {
+                values.insert(name.as_str(), value.clone());
+            }
+            bound.push(Value::Array(values));
             break;
         }
         bound.push(
@@ -422,13 +433,19 @@ pub(crate) fn run_body(
     body: &Body,
     method: &MethodInfo,
     arguments: &[Value],
+    names: &[String],
 ) -> Result<Value, Thrown> {
     let this = This { object, class };
-    let bound = bind(method, arguments);
+    let bound = bind(method, arguments, names);
     if method.name.eq_ignore_ascii_case("__construct") {
         for (parameter, value) in method.parameters.iter().zip(&bound) {
             if class.promoted.contains(&parameter.name) {
-                this.set(&parameter.name, value.clone())?;
+                // The assignment runs the property's set hook, if any.
+                let hooked = object.and_then(|o| o.hook(&parameter.name, Some(value.clone())));
+                match hooked {
+                    Some(result) => drop(result?),
+                    None => this.set(&parameter.name, value.clone())?,
+                }
             }
         }
     }
