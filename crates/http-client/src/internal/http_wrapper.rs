@@ -737,6 +737,30 @@ impl HttpStream {
         }
     }
 
+    /// Whether the peer has closed the connection and nothing is left to
+    /// read, found without waiting: what PHP's `feof($h)` finds when the
+    /// close came after the last read.
+    pub fn closed(&mut self) -> bool {
+        if self.eof || !self.pending.is_empty() {
+            return self.eof();
+        }
+        if let Conn::Tls(tls) = &mut self.conn
+            && tls
+                .conn
+                .process_new_packets()
+                .is_ok_and(|state| state.plaintext_bytes_to_read() > 0)
+        {
+            return false;
+        }
+        let tcp = self.conn.tcp();
+        drop(tcp.set_nonblocking(true));
+        // No byte and no error is the peer's close. Bytes are data or,
+        // with TLS, a record that the next read decodes.
+        let mut byte = [0];
+        self.eof = matches!(tcp.peek(&mut byte), Ok(0));
+        self.eof
+    }
+
     /// `fclose($h)`.
     pub fn close(&self) {
         drop(self.conn.tcp().shutdown(Shutdown::Both));
