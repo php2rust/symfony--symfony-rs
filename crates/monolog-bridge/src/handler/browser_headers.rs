@@ -9,13 +9,19 @@
 //!
 //! Upstream: none
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::cell::Cell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::thread::LocalKey;
 
 use monolog::handler::web_request::WebRequest;
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ResponseEvent;
+
+/// The bridge's `self::$sendHeaders` of a handler class. PHP keeps it for
+/// one request; a request has its own thread here, so a client without the
+/// extension does not turn the headers off for the others.
+pub type SendHeaders = LocalKey<Cell<bool>>;
 
 /// The headers kept until the response, and the response.
 #[derive(Debug, Default)]
@@ -30,8 +36,7 @@ struct Pending {
 #[derive(Debug)]
 pub struct ResponseRequest {
     pending: Mutex<Pending>,
-    /// The bridge's `self::$sendHeaders` of the handler class.
-    send_headers: &'static AtomicBool,
+    send_headers: &'static SendHeaders,
     /// `isWebRequest()`.
     is_web_request: bool,
     /// A user agent Monolog's `headersAccepted()` accepts.
@@ -42,7 +47,7 @@ impl ResponseRequest {
     /// A request for a handler class whose `self::$sendHeaders` is
     /// `send_headers`.
     pub fn new(
-        send_headers: &'static AtomicBool,
+        send_headers: &'static SendHeaders,
         is_web_request: bool,
         accepted_user_agent: &'static str,
     ) -> Arc<Self> {
@@ -72,7 +77,7 @@ impl ResponseRequest {
 
         let mut pending = self.pending();
         if !event.get_request().with(accepts) {
-            self.send_headers.store(false, Ordering::SeqCst);
+            self.send_headers.set(false);
             pending.headers.clear();
             return;
         }
@@ -86,7 +91,7 @@ impl ResponseRequest {
 
     /// `sendHeader($header, $content)`.
     fn send_header(&self, header: &str, content: &str) {
-        if !self.send_headers.load(Ordering::SeqCst) {
+        if !self.send_headers.get() {
             return;
         }
 
