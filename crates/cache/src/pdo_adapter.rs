@@ -16,13 +16,11 @@
 //! Upstream: symfony/cache Adapter/PdoAdapter.php
 
 use std::future::Future;
-use std::pin::pin;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::task::{Context, Poll, Waker};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::ParameterType;
-use php2rust_doctrine_dbal::driver::{Connection as DriverConnection, Driver as _};
+use php2rust_doctrine_dbal::driver::{Connection as DriverConnection, Driver as _, poll_now};
 use psr_cache::Throwable;
 
 use crate::PruneableInterface;
@@ -49,12 +47,11 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 /// Runs a call of the DBAL driver, which finishes when it is first polled.
 fn now<F: Future>(future: F) -> Result<F::Output, Throwable> {
-    match pin!(future)
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(output) => Ok(output),
-        Poll::Pending => Err(pdo_error("the PDO driver did not answer at once")),
+    match poll_now(future) {
+        Some(output) => Ok(output),
+        None => Err(pdo_error(
+            "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
+        )),
     }
 }
 

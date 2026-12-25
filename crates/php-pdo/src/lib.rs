@@ -17,16 +17,14 @@
 
 use std::fmt;
 use std::future::Future;
-use std::pin::pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
-use std::task::{Context, Poll, Waker};
 
 use php_value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::ParameterType;
 use php2rust_doctrine_dbal::driver::{
     Connection as DriverConnection, Driver as _, Result as DriverResult,
-    Statement as DriverStatement,
+    Statement as DriverStatement, poll_now,
 };
 
 /// `PDO::ERRMODE_EXCEPTION`.
@@ -227,12 +225,11 @@ pub trait PdoInterface: Send + Sync + fmt::Debug {
 
 /// Runs a call of the DBAL driver, which finishes when it is first polled.
 fn now<F: Future>(future: F) -> PdoResult<F::Output> {
-    match pin!(future)
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(output) => Ok(output),
-        Poll::Pending => Err(PdoException::new("the PDO driver did not answer at once")),
+    match poll_now(future) {
+        Some(output) => Ok(output),
+        None => Err(PdoException::new(
+            "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
+        )),
     }
 }
 

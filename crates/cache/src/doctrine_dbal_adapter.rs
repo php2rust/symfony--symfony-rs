@@ -14,12 +14,11 @@
 //! Upstream: symfony/cache Adapter/DoctrineDbalAdapter.php
 
 use std::future::Future;
-use std::pin::pin;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
-use std::task::{Context, Poll, Waker};
 
 use php_value::{Key, PhpArray, PhpString, Value};
+use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{
@@ -58,14 +57,11 @@ pub type DoctrineDbalAdapter = AbstractAdapter<Dbal>;
 
 /// Runs a call of the DBAL port, which finishes when it is first polled.
 fn poll<F: Future>(future: F) -> Result<F::Output, Throwable> {
-    match pin!(future)
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(output) => Ok(output),
-        Poll::Pending => Err(PhpException::thrown(
+    match poll_now(future) {
+        Some(output) => Ok(output),
+        None => Err(PhpException::thrown(
             DBAL_EXCEPTION,
-            "the DBAL connection did not answer at once",
+            "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
         )),
     }
 }
