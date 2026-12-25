@@ -22,6 +22,12 @@ pub trait AccessDecisionStrategyInterface: Send + Sync {
     /// `(string) $strategy` for a `\Stringable` strategy, else
     /// `get_debug_type($strategy)`.
     fn name(&self) -> String;
+
+    /// `$strategy instanceof UnanimousStrategy`: whether the manager asks
+    /// the voters about each attribute separately.
+    fn is_unanimous(&self) -> bool {
+        false
+    }
 }
 
 /// Whether a strategy grants access when every voter abstained
@@ -209,5 +215,9 @@ impl AccessDecisionStrategyInterface for UnanimousStrategy {
 
     fn name(&self) -> String {
         "unanimous".to_owned()
+    }
+
+    fn is_unanimous(&self) -> bool {
+        true
     }
 }

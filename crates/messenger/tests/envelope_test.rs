@@ -294,3 +294,48 @@ fn testUnserializeRejectsObjectsThatAreNotStamps() {
         e.message.to_string_lossy()
     );
 }
+
+/// Upstream also asserts that the two envelopes hold one `DelayStamp`
+/// object: a stamp here is a value, rebuilt for each envelope.
+#[test]
+fn testUnserializeKeepsEnvelopesThatShareObjects() {
+    load_fixtures();
+    let delay = stamp(DelayStamp::new(5));
+    let message = dummy_message("dummy");
+    let envelope = Envelope::new(Arc::clone(&message), vec![Arc::clone(&delay)])
+        .with([stamp(ReceivedStamp::new("a"))]);
+    let envelopes = [
+        envelope.clone(),
+        envelope.clone(),
+        envelope.with([stamp(ReceivedStamp::new("b"))]),
+        Envelope::new(message, vec![delay]),
+    ];
+    let serialized = serialize(&Value::Array(PhpArray::list(
+        envelopes
+            .iter()
+            .map(|envelope| Value::Object(envelope.clone().into_object())),
+    )));
+
+    let Value::Array(unserialized) = classes::unserialize(serialized.as_bytes())
+        .unwrap()
+        .unwrap()
+    else {
+        panic!("not an array");
+    };
+    let unserialized: Vec<Envelope> = unserialized
+        .iter()
+        .map(|(_, value)| {
+            let object = value.as_object().unwrap();
+            object.downcast_ref::<Envelope>().unwrap().clone()
+        })
+        .collect();
+
+    assert_eq!(envelopes.len(), unserialized.len());
+    for (expected, actual) in envelopes.iter().zip(&unserialized) {
+        assert!(envelopes_equal(expected, actual));
+    }
+    assert!(Arc::ptr_eq(
+        unserialized[0].get_message(),
+        unserialized[3].get_message()
+    ));
+}

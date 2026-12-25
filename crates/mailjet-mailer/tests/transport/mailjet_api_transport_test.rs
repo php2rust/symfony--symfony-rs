@@ -192,7 +192,7 @@ fn testSendSuccess() {
         .expect("sent")
         .expect("a SentMessage");
 
-    assert_eq!(Some("576460756513665525"), sent_message.get_message_id());
+    assert_eq!("576460756513665525", sent_message.get_message_id());
 }
 
 #[test]

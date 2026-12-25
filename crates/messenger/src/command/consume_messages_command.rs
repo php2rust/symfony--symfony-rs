@@ -259,8 +259,8 @@ impl ConsumeMessagesCommand {
     }
 
     /// The receiver names the arguments give: the configured names
-    /// matching each pattern (`preg_grep('{^...$}')`), else the
-    /// arguments themselves.
+    /// matching each pattern (`preg_grep('{^...$}')`); an argument that
+    /// matches none stands for itself.
     fn receiver_names_of(&self, receivers: &[Value]) -> Result<Vec<String>> {
         let mut receiver_names = Vec::new();
         for receiver in receivers {
@@ -275,14 +275,15 @@ impl ConsumeMessagesCommand {
                     0,
                 )));
             };
+            let before = receiver_names.len();
             for name in &self.options.receiver_names {
                 if pcre.is_match(name.as_bytes()).unwrap_or(false) {
                     receiver_names.push(name.clone());
                 }
             }
-        }
-        if receiver_names.is_empty() {
-            receiver_names = receivers.iter().map(lossy).collect();
+            if receiver_names.len() == before {
+                receiver_names.push(lossy(receiver));
+            }
         }
         let mut unique: Vec<String> = Vec::new();
         for name in receiver_names {

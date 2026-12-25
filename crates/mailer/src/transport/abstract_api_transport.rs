@@ -3,10 +3,12 @@
 //!
 //! A subclass holds an [`AbstractApiTransport`] and sends with
 //! [`AbstractApiTransport::send`], whose closure is its `doSendApi()`.
-//! `getRecipients()` filters the envelope's recipients by value: PHP
-//! compares the `Address` objects by identity (`in_array(..., true)`),
-//! which the `Address` values of this port do not have. The two differ
-//! only for an address given twice as two objects.
+//! `getRecipients()` compares the `Address` objects by identity
+//! (`in_array(..., true)`) and by value. The `Address` values of this port
+//! have no identity: [`Envelope::recipients_from_message`] says when the
+//! recipients are the email's own objects.
+//!
+//! [`Envelope::recipients_from_message`]: crate::Envelope::recipients_from_message
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -112,15 +114,25 @@ impl AbstractApiTransport {
     }
 
     /// `getRecipients($email, $envelope)`: the envelope's recipients that
-    /// are not in the email's `Cc` and `Bcc`.
+    /// are not in the email's `Cc` and `Bcc`. An address that is also in
+    /// `To` stays.
     #[must_use]
     pub fn get_recipients(email: &Email, envelope: &EnvelopeRef) -> Vec<Address> {
+        let to = email.get_to();
+        let envelope = envelope.lock();
+        if envelope.recipients_from_message() {
+            // the objects of To, Cc and Bcc: only those of To stay
+            return to;
+        }
+        let is_in = |list: &[Address], address: &Address| {
+            list.iter()
+                .any(|other| other.get_address() == address.get_address())
+        };
         let copies: Vec<Address> = email.get_cc().into_iter().chain(email.get_bcc()).collect();
         envelope
-            .lock()
             .get_recipients()
             .into_iter()
-            .filter(|address| !copies.contains(address))
+            .filter(|address| is_in(&to, address) || !is_in(&copies, address))
             .collect()
     }
 

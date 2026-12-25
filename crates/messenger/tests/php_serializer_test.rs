@@ -583,6 +583,34 @@ fn testDecodingFailsWhenThePayloadIsNotAnEnvelope(serializer: &PhpSerializer) {
     );
 }
 
+/// The body of an envelope whose message is an object of the class
+/// `__PHP_Incomplete_Class` that names itself a `DummyMessage`.
+fn body_with_an_incomplete_message() -> Vec<u8> {
+    let header = format!("O:{}:\"{DUMMY_MESSAGE}\":1:{{", DUMMY_MESSAGE.len());
+    let name = serialize(&Value::from(DUMMY_MESSAGE));
+    let mut incomplete =
+        b"O:22:\"__PHP_Incomplete_Class\":2:{s:27:\"__PHP_Incomplete_Class_Name\";".to_vec();
+    incomplete.extend_from_slice(name.as_bytes());
+    let envelope = Envelope::new(dummy_message("Hello"), vec![]);
+    replace(&serialized(envelope), header.as_bytes(), &incomplete)
+}
+
+#[test]
+fn testDecodingFailsWhenTheBodyWritesTheMessageAsAnIncompleteObject() {
+    load_fixtures();
+    let serializer = PhpSerializer::new();
+
+    let envelope = serializer
+        .decode(&body(addslashes(&body_with_an_incomplete_message())))
+        .unwrap();
+
+    assert!(decoding_failure(&envelope).is_some());
+    assert_eq!(
+        "Could not decode Envelope: The message cannot be an instance of \"__PHP_Incomplete_Class\".",
+        message_of(&envelope)
+    );
+}
+
 fn testNonUtf8IsBase64Encoded(serializer: &PhpSerializer) {
     let envelope = Envelope::new(dummy_message(&b"\xE9"[..]), vec![]);
     let encoded = serializer.encode(&envelope).unwrap();

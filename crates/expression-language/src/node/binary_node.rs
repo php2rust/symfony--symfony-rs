@@ -14,7 +14,7 @@ use crate::php;
 use crate::syntax_error::{Class, Error};
 
 /// The PHP code `matches` compiles to, before its two arguments.
-pub const MATCHES_FUNCTION: &str = "(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \\Symfony\\Component\\ExpressionLanguage\\SyntaxError(sprintf('Regexp \"%s\" passed to \"matches\" is not valid', $regexp).substr($m, 12))); try { return preg_match($regexp, (string) $str); } finally { restore_error_handler(); } })(";
+pub const MATCHES_FUNCTION: &str = "(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \\Symfony\\Component\\ExpressionLanguage\\SyntaxError(sprintf('Regexp \"%s\" passed to \"matches\" is not valid', $regexp).substr($m, 12))); try { if (false === $match = preg_match($regexp, (string) $str)) { throw new \\RuntimeException(sprintf('Regexp \"%s\" passed to \"matches\" failed: %s.', $regexp, preg_last_error_msg())); } return $match; } finally { restore_error_handler(); } })(";
 
 /// A binary operation.
 #[derive(Debug, Clone, PartialEq)]
@@ -223,9 +223,14 @@ pub(crate) fn evaluate_matches(regexp: &Value, str: &Value) -> Result<Value, Err
             return Err(Error::new(Class::Unsupported, message));
         }
     };
-    // preg_match() returns false on a matching error, which the int
-    // return type turns into 0
-    Ok(Value::Int(i64::from(
-        pcre.is_match(subject.as_bytes()).unwrap_or(false),
-    )))
+    // PCRE gives up on invalid UTF-8 and on too long subjects, and that must not read as "no match"
+    match pcre.is_match(subject.as_bytes()) {
+        Ok(matches) => Ok(Value::Int(i64::from(matches))),
+        Err(error) => {
+            let mut text = b"Regexp \"".to_vec();
+            text.extend_from_slice(regexp.as_bytes());
+            text.extend_from_slice(format!("\" passed to \"matches\" failed: {error}.").as_bytes());
+            Err(Error::runtime(text))
+        }
+    }
 }

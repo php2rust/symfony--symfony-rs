@@ -22,9 +22,10 @@ use std::time::Duration;
 use php_pcre::Pcre;
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_mime::Address;
 
 use super::esmtp_transport::{Esmtp, EsmtpClient};
-use super::stream::{ProcessStream, SocketStream, Stream, replace};
+use super::stream::{ProcessStream, SocketStream, Stream};
 use crate::exception::{Class, Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
@@ -159,11 +160,12 @@ pub(crate) fn trim(bytes: &[u8]) -> &[u8] {
     &bytes[start..end]
 }
 
-/// `parseMessageId($mtaResult)`.
-fn parse_message_id(result: &[u8]) -> String {
-    let Ok(pattern) =
-        Pcre::new(br"/^250 (?:\S+ )?Ok:?+ (?:queued as |id=)?+(?P<id>[A-Z0-9._-]++)/im")
-    else {
+/// `parseMessageId($mtaResult)`. An id without a prefix must contain a
+/// digit, so that a word like "queued" is not taken as the id.
+pub fn parse_message_id(result: &[u8]) -> String {
+    let Ok(pattern) = Pcre::new(
+        br"/^250 (?:\S+ )?Ok:?+ (?:queued as |ids?=|(?=[A-Z._-]*+\d))(?P<id>[A-Z0-9._-]++)/im",
+    ) else {
         return String::new();
     };
     match pattern.captures_from(result, 0) {
@@ -176,6 +178,37 @@ fn parse_message_id(result: &[u8]) -> String {
             }),
         _ => String::new(),
     }
+}
+
+/// `encodeData($chunks)`: the data with CRLF line ends and with a dot
+/// added to each line that starts with a dot.
+fn encode_data(chunks: impl IntoIterator<Item = Vec<u8>>) -> Vec<Vec<u8>> {
+    let mut out = Vec::new();
+    let mut at_line_start = true;
+    let mut after_cr = false;
+    for chunk in chunks {
+        let mut encoded = Vec::with_capacity(chunk.len());
+        for byte in chunk {
+            // a "\n" after a "\r" ends the line that the "\r" ended
+            if std::mem::replace(&mut after_cr, byte == b'\r') && byte == b'\n' {
+                continue;
+            }
+            if matches!(byte, b'\r' | b'\n') {
+                encoded.extend_from_slice(b"\r\n");
+                at_line_start = true;
+                continue;
+            }
+            if at_line_start && byte == b'.' {
+                encoded.push(b'.');
+            }
+            encoded.push(byte);
+            at_line_start = false;
+        }
+        if !encoded.is_empty() {
+            out.push(encoded);
+        }
+    }
+    out
 }
 
 impl SmtpState {
@@ -265,13 +298,17 @@ impl SmtpState {
                 envelope.any_address_has_unicode_localpart()?,
             )
         };
+        let recipients = recipients
+            .iter()
+            .map(Address::get_encoded_address)
+            .collect::<std::result::Result<Vec<_>, _>>()?;
         self.do_mail_from_command(&sender.get_encoded_address()?, smtputf8)?;
         for recipient in recipients {
-            self.do_rcpt_to_command(&recipient.get_encoded_address()?)?;
+            self.do_rcpt_to_command(&recipient)?;
         }
         self.execute(b"DATA\r\n", &[354])?;
         let written = message.to_iterable().and_then(|chunks| {
-            for chunk in replace(b"\r\n.", b"\r\n..", chunks) {
+            for chunk in encode_data(chunks) {
                 self.stream.write(&chunk, false)?;
             }
             self.stream.flush()

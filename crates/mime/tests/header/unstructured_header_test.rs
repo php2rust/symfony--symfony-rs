@@ -2,6 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Header/UnstructuredHeaderTest.php
 
+use std::time::{Duration, Instant};
+
 use php_pcre::Pcre;
 use symfony_mime::header::{HeaderBody, UnstructuredHeader};
 
@@ -223,4 +225,33 @@ fn testValidNamesAreAccepted() {
     ] {
         assert_eq!(name, header(name, "value").get_name());
     }
+}
+
+/// The body of a `Subject`, which takes less than a second.
+fn quick_body(value: &str) -> Vec<u8> {
+    let header = header("Subject", value);
+    let start = Instant::now();
+    let body = header.get_body_as_string().unwrap();
+    assert!(start.elapsed() < Duration::from_secs(1));
+    body
+}
+
+#[test]
+fn testManyEncodedWordsSeparatedByWhitespaceAreMerged() {
+    let encoded_word = "=?utf-8?Q?=C3=A9__=C3=A9?=";
+    let body = quick_body(&format!("é  é{}", " a é  é".repeat(16383)));
+    assert_eq!(
+        format!(
+            "{encoded_word}{}",
+            format!(" a {encoded_word}").repeat(16383)
+        )
+        .into_bytes(),
+        body
+    );
+}
+
+#[test]
+fn testLongWhitespaceRunsAreKept() {
+    let value = format!("a{}b", " ".repeat(20_000));
+    assert_eq!(value.as_bytes(), quick_body(&value));
 }

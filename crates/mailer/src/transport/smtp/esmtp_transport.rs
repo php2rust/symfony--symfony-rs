@@ -208,10 +208,17 @@ impl SmtpState {
     }
 
     fn do_ehlo_command(&mut self) -> Result<Vec<u8>> {
+        self.esmtp_mut().capabilities = Some(Vec::new());
         let ehlo = format!("EHLO {}\r\n", self.local_domain());
         let mut response = match self.execute(ehlo.as_bytes(), &[250]) {
             Ok(response) => response,
             Err(error) if error.is_transport_exception() => {
+                if self.esmtp_mut().require_tls && !self.stream.is_tls() {
+                    return Err(Error::transport(
+                        "TLS required but neither TLS or STARTTLS are in use.",
+                    )
+                    .with_previous(Arc::new(error)));
+                }
                 let helo = format!("HELO {}\r\n", self.local_domain());
                 return match self.execute_smtp(helo.as_bytes(), &[250]) {
                     Ok(response) => Ok(response),
@@ -237,6 +244,11 @@ impl SmtpState {
         // WARNING: !$stream->isTLS() is right, 100% sure :)
         if auto_tls && !self.stream.is_tls() && starttls {
             self.execute(b"STARTTLS\r\n", &[220])?;
+            if self.stream.has_pending_data() {
+                return Err(Error::transport(
+                    "Unable to connect with STARTTLS: the server sent unexpected data before the TLS handshake.",
+                ));
+            }
             if !self.stream.start_tls()? {
                 return Err(Error::transport("Unable to connect with STARTTLS."));
             }

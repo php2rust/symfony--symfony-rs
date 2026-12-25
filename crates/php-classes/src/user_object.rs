@@ -43,6 +43,9 @@ pub struct UserObject {
     real: OnceLock<Object>,
     /// What the last initializer threw.
     failure: Mutex<Option<Thrown>>,
+    /// The names of the last arguments of the call that comes next
+    /// ([`Self::name_arguments`]).
+    argument_names: Mutex<Vec<String>>,
 }
 
 impl fmt::Debug for UserObject {
@@ -64,6 +67,7 @@ impl UserObject {
             lazy: Mutex::new(lazy),
             real: OnceLock::new(),
             failure: Mutex::new(None),
+            argument_names: Mutex::new(Vec::new()),
         })
     }
 
@@ -74,7 +78,19 @@ impl UserObject {
     }
 
     /// `newLazyGhost($initializer)`.
+    ///
+    /// As in PHP, an object without properties to initialize is not lazy:
+    /// the initializer never runs.
     pub fn ghost(class: &Arc<UserClass>, initializer: GhostInitializer) -> Object {
+        let info = &class.info;
+        if !info
+            .properties
+            .iter()
+            .chain(&info.parent_private_properties)
+            .any(|p| !p.is_static() && !p.is_virtual())
+        {
+            return Self::instantiate(class);
+        }
         Self::with_lazy(class, Lazy::Ghost(initializer))
     }
 
@@ -174,6 +190,15 @@ impl UserObject {
             .unwrap_or(&self.store)
     }
 
+    /// Gives the last arguments of the next method call names: a variadic
+    /// parameter collects them under these keys.
+    pub(crate) fn name_arguments(&self, names: Vec<String>) {
+        *self
+            .argument_names
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = names;
+    }
+
     /// The property `name` as declared in the class or a parent (private
     /// ones of parents included).
     pub(crate) fn declared_property(&self, name: &str) -> Option<&PropertyInfo> {
@@ -193,7 +218,20 @@ impl UserObject {
         }
         let (declaring, body) = self.class.find_body(method)?;
         let info = self.class.info.get_method(method)?;
-        Some(run_body(Some(self), &declaring, &body, info, arguments))
+        let names = std::mem::take(
+            &mut *self
+                .argument_names
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner),
+        );
+        Some(run_body(
+            Some(self),
+            &declaring,
+            &body,
+            info,
+            arguments,
+            &names,
+        ))
     }
 }
 
@@ -258,7 +296,14 @@ impl PhpObject for UserObject {
         if !arguments.is_empty() {
             method = method.parameter(php_value::reflection::ParameterInfo::new("value"));
         }
-        Some(run_body(Some(self), &declaring, &body, &method, &arguments))
+        Some(run_body(
+            Some(self),
+            &declaring,
+            &body,
+            &method,
+            &arguments,
+            &[],
+        ))
     }
 
     fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {

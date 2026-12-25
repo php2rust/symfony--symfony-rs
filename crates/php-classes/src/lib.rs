@@ -60,6 +60,11 @@ fn std_class() -> ClassInfo {
     info
 }
 
+fn is_std_class(name: &str) -> bool {
+    name.trim_start_matches('\\')
+        .eq_ignore_ascii_case(StdClass::CLASS)
+}
+
 /// `new \ReflectionClass($name)` of a declared class or `stdClass`.
 pub fn class_info(name: &str) -> Option<ClassInfo> {
     if name
@@ -173,6 +178,10 @@ fn declared(name: &str) -> Result<Arc<UserClass>, Thrown> {
 ///
 /// As [`new_instance_without_constructor`].
 pub fn new_lazy_ghost(name: &str, initializer: GhostInitializer) -> Result<Object, Thrown> {
+    if is_std_class(name) {
+        // `stdClass` has no properties to initialize: it is not lazy.
+        return new_instance_without_constructor(name);
+    }
     Ok(UserObject::ghost(&declared(name)?, initializer))
 }
 
@@ -225,11 +234,25 @@ pub fn clone_object(object: &Object) -> Result<Object, Thrown> {
     ))
 }
 
+/// Whether PHP can make objects of the class lazy: neither the class nor
+/// one of its parents is internal, `stdClass` aside. A parent that is not
+/// declared is taken as internal, as a program declares its own classes.
+pub fn can_be_lazy(info: &ClassInfo) -> bool {
+    std::iter::once(info.name.as_str())
+        .chain(info.parents.iter().map(String::as_str))
+        .all(|name| is_std_class(name) || class_info(name).is_some_and(|i| !i.internal))
+}
+
 /// `$property->isInitialized($object)`, without initializing a lazy
-/// object.
+/// object. A virtual property always is.
 pub fn is_initialized(object: &Object, property: &str) -> bool {
     if let Some(user) = object.downcast_ref::<UserObject>() {
-        return user.raw_store().contains(property);
+        return user.raw_store().contains(property)
+            || user
+                .class()
+                .info
+                .get_property(property)
+                .is_some_and(PropertyInfo::is_virtual);
     }
     object.property_store().map_or_else(
         || {
@@ -239,6 +262,73 @@ pub fn is_initialized(object: &Object, property: &str) -> bool {
         },
         |s| s.contains(property),
     )
+}
+
+/// `get_mangled_object_vars($object)` for comparisons: the values of the
+/// initialized properties of any visibility, without running hooks or
+/// initializing a lazy object.
+pub fn object_vars(object: &Object) -> PhpArray {
+    if let Some(user) = object.downcast_ref::<UserObject>() {
+        return user.raw_store().to_array();
+    }
+    object.property_store().map_or_else(
+        || object.properties(),
+        php_value::reflection::PropertyStore::to_array,
+    )
+}
+
+/// `ReflectionProperty::getRawValue()`: the stored value of a property of
+/// any visibility, without running its hooks. `None` when it is not
+/// initialized.
+pub fn raw_value(object: &Object, property: &str) -> Option<Value> {
+    if let Some(user) = object.downcast_ref::<UserObject>() {
+        return user.raw_store().get(property);
+    }
+    object_vars(object)
+        .get(&php_value::Key::from(property))
+        .cloned()
+}
+
+/// `ReflectionParameter::isPromoted()` for the parameter `name` of the
+/// constructor that `class` declares.
+pub fn is_promoted(class: &str, name: &str) -> bool {
+    self::class(class).is_some_and(|c| c.promotes(name))
+}
+
+/// `$object->$method(...$arguments, ...$named)` where a variadic parameter
+/// collects the named arguments.
+///
+/// # Errors
+///
+/// What the method throws, and PHP's `Error` when the object's methods are
+/// not of a declared class (its named arguments have no parameter).
+pub fn call_with_names(
+    object: &Object,
+    method: &str,
+    arguments: &[Value],
+    named: &[(String, Value)],
+) -> Result<Value, Thrown> {
+    if let Some((name, _)) = named.first() {
+        let Some(user) = object.downcast_ref::<UserObject>() else {
+            return Err(Thrown::new(
+                "Error",
+                format!("Unknown named parameter ${name}"),
+                0,
+            ));
+        };
+        user.name_arguments(named.iter().map(|(n, _)| n.clone()).collect());
+    }
+    let arguments: Vec<Value> = arguments
+        .iter()
+        .chain(named.iter().map(|(_, value)| value))
+        .cloned()
+        .collect();
+    let result = php_value::reflection::engine::call(object, method, &arguments);
+    if let Some(user) = object.downcast_ref::<UserObject>() {
+        // The call can fail before the method takes the names.
+        user.name_arguments(Vec::new());
+    }
+    result
 }
 
 /// `method_exists($object, $method)`.

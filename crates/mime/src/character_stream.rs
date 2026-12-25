@@ -113,6 +113,7 @@ impl CharacterStream {
                 ret.extend_from_slice(self.slice(start, to));
                 ret.push(b'?');
                 start = self.positions[self.current_pos];
+                to = start;
             } else {
                 to = self.positions[self.current_pos];
             }

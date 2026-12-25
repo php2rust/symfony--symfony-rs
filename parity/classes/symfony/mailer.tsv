@@ -1,6 +1,6 @@
-# symfony/mailer at 8783380ecdafa23d36fc90c5873fd44b635c6e10: upstream file	classes	code lines	status	rust files
+# symfony/mailer at ea806921effd40ebd06303d16c7a237567e61424: upstream file	classes	code lines	status	rust files
 Command/MailerTestCommand.php	MailerTestCommand	53	ported	crates/mailer/src/command/mailer_test_command.rs
-DataCollector/MessageDataCollector.php	MessageDataCollector	34	ported	crates/mailer/src/data_collector/message_data_collector.rs
+DataCollector/MessageDataCollector.php	MessageDataCollector	33	ported	crates/mailer/src/data_collector/message_data_collector.rs
 DelayedEnvelope.php	DelayedEnvelope	63	ported	crates/mailer/src/envelope.rs
 Envelope.php	Envelope	62	ported	crates/mailer/src/envelope.rs
 Event/FailedMessageEvent.php	FailedMessageEvent	19	ported	crates/mailer/src/event/failed_message_event.rs
@@ -11,9 +11,9 @@ EventListener/DkimSignedMessageListener.php	DkimSignedMessageListener	26	ported	
 EventListener/EnvelopeListener.php	EnvelopeListener	60	ported	crates/mailer/src/event_listener/envelope_listener.rs
 EventListener/MessageListener.php	MessageListener	96	ported	crates/mailer/src/event_listener/message_listener.rs
 EventListener/MessageLoggerListener.php	MessageLoggerListener	35	ported	crates/mailer/src/event_listener/message_logger_listener.rs
-EventListener/MessengerTransportListener.php	MessengerTransportListener	28	ported	crates/mailer/src/event_listener/messenger_transport_listener.rs
+EventListener/MessengerTransportListener.php	MessengerTransportListener	29	ported	crates/mailer/src/event_listener/messenger_transport_listener.rs
 EventListener/SmimeCertificateRepositoryInterface.php	SmimeCertificateRepositoryInterface	5	ported	crates/mailer/src/event_listener/smime_certificate_repository_interface.rs
-EventListener/SmimeEncryptedMessageListener.php	SmimeEncryptedMessageListener	43	ported	crates/mailer/src/event_listener/smime_encrypted_message_listener.rs
+EventListener/SmimeEncryptedMessageListener.php	SmimeEncryptedMessageListener	81	ported	crates/mailer/src/event_listener/smime_encrypted_message_listener.rs
 EventListener/SmimeSignedMessageListener.php	SmimeSignedMessageListener	26	ported	crates/mailer/src/event_listener/smime_signed_message_listener.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/mailer/src/exception.rs
 Exception/HttpTransportException.php	HttpTransportException	17	ported	crates/mailer/src/exception.rs
@@ -37,7 +37,7 @@ Test/Constraint/EmailCount.php	EmailCount	37	ported	crates/mailer/src/test/const
 Test/Constraint/EmailIsQueued.php	EmailIsQueued	18	ported	crates/mailer/src/test/constraint/email_is_queued.rs
 Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	15	ported	crates/mailer/src/test/incomplete_dsn_test_trait.rs
 Transport.php	Transport	156	ported	crates/mailer/src/transport_factory.rs
-Transport/AbstractApiTransport.php	AbstractApiTransport	30	ported	crates/mailer/src/transport/abstract_api_transport.rs
+Transport/AbstractApiTransport.php	AbstractApiTransport	33	ported	crates/mailer/src/transport/abstract_api_transport.rs
 Transport/AbstractHttpTransport.php	AbstractHttpTransport	47	ported	crates/mailer/src/transport/abstract_http_transport.rs
 Transport/AbstractTransport.php	AbstractTransport	90	ported	crates/mailer/src/transport/abstract_transport.rs
 Transport/AbstractTransportFactory.php	AbstractTransportFactory	27	ported	crates/mailer/src/transport/abstract_transport_factory.rs
@@ -54,11 +54,11 @@ Transport/Smtp/Auth/CramMd5Authenticator.php	CramMd5Authenticator	33	ported	crat
 Transport/Smtp/Auth/LoginAuthenticator.php	LoginAuthenticator	15	ported	crates/mailer/src/transport/smtp/auth/login_authenticator.rs
 Transport/Smtp/Auth/PlainAuthenticator.php	PlainAuthenticator	13	ported	crates/mailer/src/transport/smtp/auth/plain_authenticator.rs
 Transport/Smtp/Auth/XOAuth2Authenticator.php	XOAuth2Authenticator	13	ported	crates/mailer/src/transport/smtp/auth/xoauth2_authenticator.rs
-Transport/Smtp/EsmtpTransport.php	EsmtpTransport	189	ported	crates/mailer/src/transport/smtp/esmtp_transport.rs
+Transport/Smtp/EsmtpTransport.php	EsmtpTransport	197	ported	crates/mailer/src/transport/smtp/esmtp_transport.rs
 Transport/Smtp/EsmtpTransportFactory.php	EsmtpTransportFactory	58	ported	crates/mailer/src/transport/smtp/esmtp_transport_factory.rs
-Transport/Smtp/SmtpTransport.php	SmtpTransport	264	ported	crates/mailer/src/transport/smtp/smtp_transport.rs
+Transport/Smtp/SmtpTransport.php	SmtpTransport	292	ported	crates/mailer/src/transport/smtp/smtp_transport.rs
 Transport/Smtp/Stream/AbstractStream.php	AbstractStream	104	ported	crates/mailer/src/transport/smtp/stream/abstract_stream.rs
-Transport/Smtp/Stream/ProcessStream.php	ProcessStream	53	ported	crates/mailer/src/transport/smtp/stream/process_stream.rs
+Transport/Smtp/Stream/ProcessStream.php	ProcessStream	56	ported	crates/mailer/src/transport/smtp/stream/process_stream.rs
 Transport/Smtp/Stream/SocketStream.php	SocketStream	117	ported	crates/mailer/src/transport/smtp/stream/socket_stream.rs
 Transport/TransportFactoryInterface.php	TransportFactoryInterface	8	ported	crates/mailer/src/transport/transport_factory_interface.rs
 Transport/TransportInterface.php	TransportInterface	9	ported	crates/mailer/src/transport/transport_interface.rs

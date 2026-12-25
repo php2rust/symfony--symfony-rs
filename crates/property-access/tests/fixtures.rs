@@ -2,13 +2,13 @@
 //! [`ClassDef`], a class description ([`ClassInfo`], what PHP's reflection
 //! sees) with a Rust body for each method that does something.
 //!
-//! Upstream: symfony/property-access Tests/Fixtures/AsymmetricVisibility.php Tests/Fixtures/CustomPropertyPath.php Tests/Fixtures/ExtendedUninitializedProperty.php Tests/Fixtures/NonTraversableArrayObject.php Tests/Fixtures/ReturnTyped.php Tests/Fixtures/TestAdderRemoverInvalidArgumentLength.php Tests/Fixtures/TestAdderRemoverInvalidMethods.php Tests/Fixtures/TestClass.php Tests/Fixtures/TestClassIsWritable.php Tests/Fixtures/TestClassMagicCall.php Tests/Fixtures/TestClassMagicGet.php Tests/Fixtures/TestClassSetValue.php Tests/Fixtures/TestClassTypeErrorInsideCall.php Tests/Fixtures/TestClassTypedProperty.php Tests/Fixtures/TestIgnoreVoidAccessor.php Tests/Fixtures/TestPublicPropertyDynamicallyCreated.php Tests/Fixtures/TestPublicPropertyGetterOnObject.php Tests/Fixtures/TestPublicPropertyGetterOnObjectMagicGet.php Tests/Fixtures/TestSingularAndPluralProps.php Tests/Fixtures/Ticket5775Object.php Tests/Fixtures/TraversableArrayObject.php Tests/Fixtures/TypeHinted.php Tests/Fixtures/UninitializedObjectProperty.php Tests/Fixtures/UninitializedPrivateProperty.php Tests/Fixtures/UninitializedProperty.php Tests/TestPluralAdderRemoverAndSetter.php Tests/TestPluralAdderRemoverAndSetterSameSingularAndPlural.php
+//! Upstream: symfony/property-access Tests/Fixtures/AsymmetricVisibility.php Tests/Fixtures/CustomPropertyPath.php Tests/Fixtures/ExtendedUninitializedProperty.php Tests/Fixtures/NonTraversableArrayObject.php Tests/Fixtures/ReadonlyPublicSet.php Tests/Fixtures/ReturnTyped.php Tests/Fixtures/TestAdderRemoverInvalidArgumentLength.php Tests/Fixtures/TestAdderRemoverInvalidMethods.php Tests/Fixtures/TestClass.php Tests/Fixtures/TestClassIsWritable.php Tests/Fixtures/TestClassMagicCall.php Tests/Fixtures/TestClassMagicGet.php Tests/Fixtures/TestClassSetValue.php Tests/Fixtures/TestClassStaticProperty.php Tests/Fixtures/TestClassStaticPropertyArrayObject.php Tests/Fixtures/TestClassStaticPropertyWithAccessors.php Tests/Fixtures/TestClassStaticPropertyWithMagicMethods.php Tests/Fixtures/TestClassTypeErrorInsideCall.php Tests/Fixtures/TestClassTypedProperty.php Tests/Fixtures/TestIgnoreVoidAccessor.php Tests/Fixtures/TestPublicPropertyDynamicallyCreated.php Tests/Fixtures/TestPublicPropertyGetterOnObject.php Tests/Fixtures/TestPublicPropertyGetterOnObjectMagicGet.php Tests/Fixtures/TestSingularAndPluralProps.php Tests/Fixtures/Ticket5775Object.php Tests/Fixtures/TraversableArrayObject.php Tests/Fixtures/TypeHinted.php Tests/Fixtures/UninitializedObjectProperty.php Tests/Fixtures/UninitializedPrivateProperty.php Tests/Fixtures/UninitializedProperty.php Tests/Fixtures/UntypedVirtualProperty.php Tests/TestPluralAdderRemoverAndSetter.php Tests/TestPluralAdderRemoverAndSetterSameSingularAndPlural.php
 
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Weak};
 
-use php_value::object::ArrayIterator;
+use php_value::object::{ArrayIterator, ArrayObject};
 use php_value::reflection::{
     ClassInfo, Hooks, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore,
     Visibility, engine,
@@ -388,6 +388,12 @@ pub fn asymmetric_visibility() -> ClassDef {
                 .typed("bool")
                 .kind(PropertyKind::Virtual)
                 .hooks(Hooks::Get),
+        )
+        .property(
+            property("virtualNoGetHook", Public)
+                .typed("bool")
+                .kind(PropertyKind::Virtual)
+                .hooks(Hooks::Set),
         );
     ClassDef::new(info).get_hook("virtualNoSetHook", |_, _| Ok(Value::Bool(true)))
 }
@@ -1053,4 +1059,88 @@ pub fn array(entries: &[(&str, Value)]) -> Value {
 /// A list.
 pub fn list(values: &[Value]) -> Value {
     Value::Array(PhpArray::list(values.iter().cloned()))
+}
+
+/// `ReadonlyPublicSet`: `public(set) readonly ?string $publicSet`.
+pub fn readonly_public_set() -> ClassDef {
+    ClassDef::new(
+        class("ReadonlyPublicSet").property(
+            property("publicSet", Public)
+                .set_visibility(Public)
+                .typed("?string")
+                .kind(PropertyKind::Readonly),
+        ),
+    )
+}
+
+/// `UntypedVirtualProperty`: `public $virtualNull { get => null; }`.
+pub fn untyped_virtual_property() -> ClassDef {
+    let info = class("UntypedVirtualProperty").property(
+        property("virtualNull", Public)
+            .kind(PropertyKind::Virtual)
+            .hooks(Hooks::Get),
+    );
+    ClassDef::new(info).get_hook("virtualNull", |_, _| Ok(Value::Null))
+}
+
+/// `public static string $staticProperty = 'static'`. An object holds no
+/// static property, so a write to it would show in its store.
+fn static_property() -> PropertyInfo {
+    property("staticProperty", Public)
+        .kind(PropertyKind::Static)
+        .typed("string")
+        .default_value(s("static"))
+}
+
+pub fn test_class_static_property() -> ClassDef {
+    ClassDef::new(class("TestClassStaticProperty").property(static_property()))
+}
+
+fn static_property_and_written(short: &str) -> ClassInfo {
+    class(short).property(static_property()).property(
+        property("written", Public)
+            .typed("array")
+            .default_value(Value::Array(PhpArray::new())),
+    )
+}
+
+pub fn test_class_static_property_with_accessors() -> ClassDef {
+    let info = static_property_and_written("TestClassStaticPropertyWithAccessors")
+        .method(method("getStaticProperty(): string"))
+        .method(method("setStaticProperty(string value): void"));
+    ClassDef::new(info)
+        .body("getStaticProperty", |_, _| Ok(s("from-getter")))
+        .body("setStaticProperty", |this, args| {
+            this.push("written", first(args))?;
+            Ok(Value::Null)
+        })
+}
+
+pub fn test_class_static_property_with_magic_methods() -> ClassDef {
+    let info = static_property_and_written("TestClassStaticPropertyWithMagicMethods")
+        .method(method("__get(string name): mixed"))
+        .method(method("__set(string name, mixed value): void"));
+    ClassDef::new(info)
+        .body("__get", |_, _| Ok(s("from-magic")))
+        .body("__set", |this, args| {
+            this.push("written", args.get(1).cloned().unwrap_or_default())?;
+            Ok(Value::Null)
+        })
+}
+
+/// `new TestClassStaticPropertyArrayObject($array,
+/// \ArrayObject::ARRAY_AS_PROPS)`: an `\ArrayObject` over a private
+/// `$array`.
+pub fn test_class_static_property_array_object(entries: PhpArray) -> Object {
+    let mut def = traversable_array_object();
+    def.info.name = format!("{NS}TestClassStaticPropertyArrayObject");
+    def.info = def
+        .info
+        .implements("ArrayObject")
+        .property(static_property())
+        .method(method("getFlags(): int"));
+    def.body("getFlags", |_, _| {
+        Ok(Value::Int(ArrayObject::ARRAY_AS_PROPS))
+    })
+    .new_object(&[Value::Array(entries)])
 }

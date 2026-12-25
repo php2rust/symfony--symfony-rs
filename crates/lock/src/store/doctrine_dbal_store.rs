@@ -10,11 +10,10 @@
 //! Upstream: symfony/lock Store/DoctrineDbalStore.php
 
 use std::future::Future;
-use std::pin::pin;
 use std::sync::Arc;
-use std::task::{Context, Poll, Waker};
 
 use php_value::{Key as PhpKey, PhpArray, Value};
+use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{
@@ -42,14 +41,11 @@ const DBAL_EXCEPTION: &str = "Doctrine\\DBAL\\Exception";
 
 /// Runs a call of the DBAL port, which finishes when it is first polled.
 pub(crate) fn poll<F: Future>(future: F) -> Result<F::Output> {
-    match pin!(future)
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(output) => Ok(output),
-        Poll::Pending => Err(dbal_exception(&php2rust_doctrine_dbal::Exception::new(
+    match poll_now(future) {
+        Some(output) => Ok(output),
+        None => Err(dbal_exception(&php2rust_doctrine_dbal::Exception::new(
             "Doctrine\\DBAL\\Exception",
-            "the DBAL connection did not answer at once",
+            "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
         ))),
     }
 }
@@ -252,14 +248,11 @@ impl DoctrineDbalStore {
         params: &PhpArray,
         types: &ParameterTypes,
     ) -> std::result::Result<i64, php2rust_doctrine_dbal::Exception> {
-        match pin!(self.conn.execute_statement(sql, params, types))
-            .as_mut()
-            .poll(&mut Context::from_waker(Waker::noop()))
-        {
-            Poll::Ready(result) => result,
-            Poll::Pending => Err(php2rust_doctrine_dbal::Exception::new(
+        match poll_now(self.conn.execute_statement(sql, params, types)) {
+            Some(result) => result,
+            None => Err(php2rust_doctrine_dbal::Exception::new(
                 DBAL_EXCEPTION,
-                "the DBAL connection did not answer at once",
+                "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
             )),
         }
     }

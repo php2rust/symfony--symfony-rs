@@ -5,11 +5,13 @@
 //! Upstream: symfony/dom-crawler Field/ChoiceFormField.php
 
 use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 
-use crate::dom::DomNode;
+use crate::crawler::normalize;
+use crate::dom::{DomNode, NodeType};
 use crate::error::Error;
 use crate::field::FormFieldState;
+use crate::field::form_field::is_in_disabled_fieldset;
 
 /// An option: its value and whether it is disabled.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,6 +31,9 @@ pub struct ChoiceFormField {
     r#type: String,
     multiple: bool,
     options: Vec<ChoiceOption>,
+    selected_option: Option<usize>,
+    selected_options: Vec<(Key, usize)>,
+    checked_radio: Option<usize>,
     validation_disabled: bool,
 }
 
@@ -40,6 +45,39 @@ fn display(value: &Value) -> String {
             .to_php_string()
             .map_or_default(|s| String::from_utf8_lossy(s.as_bytes()).into_owned()),
     }
+}
+
+/// `/^[\t\n\f\r ]*\+?([0-9]+)/`: whether a select's size is above 1, so
+/// that none of its options is selected by default.
+fn is_listbox(size: &str) -> bool {
+    let size = size.trim_start_matches(['\t', '\n', '\x0C', '\r', ' ']);
+    let size = size.strip_prefix('+').unwrap_or(size);
+    let digits = &size[..size.bytes().take_while(u8::is_ascii_digit).count()];
+    !matches!(digits.trim_start_matches('0'), "" | "1")
+}
+
+/// The text of an option, without the text of its HTML and SVG scripts.
+fn text_without_scripts(node: &DomNode) -> String {
+    const SCRIPTS: [&str; 2] = ["http://www.w3.org/1999/xhtml", "http://www.w3.org/2000/svg"];
+    let is_script = |node: &DomNode| {
+        node.local_name().is_some_and(|(name, namespace)| {
+            name == "script" && namespace.is_none_or(|uri| SCRIPTS.contains(&uri.as_str()))
+        })
+    };
+    let mut text = String::new();
+    let mut stack = vec![node.clone()];
+    while let Some(node) = stack.pop() {
+        match node.node_type() {
+            NodeType::Element if !is_script(&node) => {
+                stack.extend(node.child_nodes().into_iter().rev());
+            }
+            NodeType::Text | NodeType::CdataSection => {
+                text.push_str(&node.node_value().unwrap_or_default());
+            }
+            _ => {}
+        }
+    }
+    text
 }
 
 impl ChoiceFormField {
@@ -67,6 +105,9 @@ impl ChoiceFormField {
             r#type: String::new(),
             multiple: false,
             options: Vec::new(),
+            selected_option: None,
+            selected_options: Vec::new(),
+            checked_radio: None,
             validation_disabled: false,
         };
         field.initialize();
@@ -81,6 +122,7 @@ impl ChoiceFormField {
             let option = self.build_option_value(&node);
             if node.has_attribute("checked") {
                 self.state.value = Value::from(option.value.clone());
+                self.checked_radio = (self.r#type == "radio").then_some(0);
             }
             self.options.push(option);
         } else {
@@ -97,42 +139,79 @@ impl ChoiceFormField {
                 .unwrap_or_default();
             for option in options {
                 let option_value = self.build_option_value(&option);
+                let value = option_value.value.clone();
+                self.options.push(option_value);
                 if option.has_attribute("selected") {
                     found = true;
-                    self.select_value(&option_value.value);
+                    self.select_last_option(&value);
                 }
-                self.options.push(option_value);
             }
             // if no option is selected and if it is a simple select box, take the first option as the value
             if !found
                 && !self.multiple
-                && let Some(first) = self.options.first()
+                && !is_listbox(&node.get_attribute("size"))
+                && let Some(first) = self
+                    .options
+                    .iter()
+                    .position(|option| !option.disabled)
+                    .or_else(|| (!self.options.is_empty()).then_some(0))
             {
-                self.state.value = Value::from(first.value.clone());
+                self.state.value = Value::from(self.options[first].value.clone());
+                self.selected_option = Some(first);
             }
         }
     }
 
     /// `$this->value[] = $value` when multiple, else `$this->value =
-    /// $value`.
-    fn select_value(&mut self, value: &str) {
+    /// $value`, for the last option.
+    fn select_last_option(&mut self, value: &str) {
+        let option = self.options.len().checked_sub(1);
         if self.multiple {
             let mut values = match std::mem::take(&mut self.state.value) {
                 Value::Array(a) => a,
                 _ => PhpArray::new(),
             };
             let _ = values.push(Value::from(value));
+            if let (Some((key, _)), Some(option)) = (values.last(), option) {
+                self.selected_options.push((key.clone(), option));
+            }
             self.state.value = Value::from(values);
         } else {
             self.state.value = Value::from(value);
+            if self.r#type == "radio" {
+                self.checked_radio = option;
+            } else {
+                self.selected_option = option;
+            }
         }
     }
 
-    /// `hasValue()`: an unchecked checkbox or radio sends nothing.
+    /// `getSubmittedValue()`: the value to submit, without the values of
+    /// the selected options that are disabled.
+    #[must_use]
+    pub fn get_submitted_value(&self) -> Value {
+        let Value::Array(values) = &self.state.value else {
+            return self.state.value.clone();
+        };
+        let kept = values.iter().filter(|(key, _)| {
+            !self
+                .selected_options
+                .iter()
+                .any(|(k, i)| k == *key && self.options[*i].disabled)
+        });
+        Value::from(if values.is_list() {
+            PhpArray::list(kept.map(|(_, value)| value.clone()))
+        } else {
+            kept.map(|(key, value)| (key.clone(), value.clone()))
+                .collect()
+        })
+    }
+
+    /// `hasValue()`: an unchecked checkbox or radio, or a list box without
+    /// a selected option, sends nothing.
     #[must_use]
     pub fn has_value(&self) -> bool {
-        // don't send a value for unchecked checkboxes
-        !(["checkbox", "radio"].contains(&self.r#type.as_str())
+        !(["checkbox", "radio", "select"].contains(&self.r#type.as_str())
             && matches!(self.state.value, Value::Null))
     }
 
@@ -144,6 +223,15 @@ impl ChoiceFormField {
         }
         if self.state.is_disabled() && self.r#type == "select" {
             return true;
+        }
+        // radios may share their value, so look at the checked one only
+        if self.r#type == "radio" {
+            return self.checked_radio.is_some_and(|i| self.options[i].disabled);
+        }
+        if self.r#type == "select" && !self.multiple {
+            return self
+                .selected_option
+                .is_some_and(|i| self.options[i].disabled);
         }
         self.options.iter().any(|option| {
             option.disabled && loose_equals(&Value::from(option.value.as_str()), &self.state.value)
@@ -227,13 +315,48 @@ impl ChoiceFormField {
                 v if self.multiple => Value::from(PhpArray::list([v.clone()])),
                 v => v.clone(),
             };
-            if matches!(value, Value::Array(_)) {
+            if let Value::Array(values) = &value {
+                self.selected_options.clear();
+                for (key, v) in values.iter() {
+                    let option = self.options.iter().enumerate().position(|(i, option)| {
+                        loose_equals(&Value::from(option.value.as_str()), v)
+                            && !self.selected_options.iter().any(|(_, s)| *s == i)
+                    });
+                    if let Some(option) = option {
+                        self.selected_options.push((key.clone(), option));
+                    }
+                }
                 self.state.value = value;
             } else {
                 self.state.set_value(&value, "FormField")?;
+                if self.r#type == "radio" {
+                    self.checked_radio = self.radio_to_check();
+                } else if self.r#type == "select" {
+                    let option = self.options_with_value().next();
+                    self.selected_option = option;
+                }
             }
         }
         Ok(())
+    }
+
+    /// The options that have the field's value (`==`).
+    fn options_with_value(&self) -> impl Iterator<Item = usize> {
+        self.options
+            .iter()
+            .enumerate()
+            .filter(|(_, option)| {
+                loose_equals(&Value::from(option.value.as_str()), &self.state.value)
+            })
+            .map(|(i, _)| i)
+    }
+
+    /// `checkRadio()`: the first enabled radio with the field's value, or
+    /// the first one with that value if all are disabled.
+    fn radio_to_check(&self) -> Option<usize> {
+        self.options_with_value()
+            .find(|&i| !self.options[i].disabled)
+            .or_else(|| self.options_with_value().next())
     }
 
     fn not_an_option(&self, value: &Value) -> Error {
@@ -278,7 +401,7 @@ impl ChoiceFormField {
         } else {
             "checked"
         }) {
-            self.select_value(&value);
+            self.select_last_option(&value);
         }
         Ok(())
     }
@@ -313,11 +436,18 @@ impl ChoiceFormField {
         } else {
             "on"
         };
-        let node_value = node.node_value().unwrap_or_default();
-        let default_value = if !node_value.is_empty() && node_value != "0" {
-            node_value
+        let is_option = node.node_name() == "option";
+        let text = if is_option && !node.has_attribute("value") {
+            text_without_scripts(node)
         } else {
+            node.node_value().unwrap_or_default()
+        };
+        // like browsers, use the option text with ASCII whitespace stripped and collapsed
+        let text = normalize(&text);
+        let default_value = if text.is_empty() {
             default_default_value.to_owned()
+        } else {
+            text
         };
         ChoiceOption {
             value: if node.has_attribute("value") {
@@ -325,7 +455,12 @@ impl ChoiceFormField {
             } else {
                 default_value
             },
-            disabled: node.has_attribute("disabled"),
+            disabled: node.has_attribute("disabled")
+                || is_option
+                    && node.parent_node().is_some_and(|parent| {
+                        parent.node_name() == "optgroup" && parent.has_attribute("disabled")
+                    })
+                || node.node_name() == "input" && is_in_disabled_fieldset(node),
         }
     }
 

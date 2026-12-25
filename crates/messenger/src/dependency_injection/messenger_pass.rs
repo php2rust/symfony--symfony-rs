@@ -18,7 +18,7 @@ use std::collections::HashSet;
 use php_value::array::Key;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::IteratorArgument;
-use symfony_dependency_injection::class_metadata::ClassMetadata;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
 use symfony_dependency_injection::exception::Error;
 use symfony_dependency_injection::{
@@ -415,41 +415,62 @@ impl Collector {
             let mut messages = Vec::new();
             for (message, mut by_priority) in by_message {
                 by_priority.sort_by(|(a, _), (b, _)| php_value::ops::compare(b, a));
-                let mut handlers: Vec<Handler> =
-                    by_priority.into_iter().flat_map(|(_, h)| h).collect();
-                self.alias(container, &mut handlers)?;
+                let handlers: Vec<Handler> = by_priority.into_iter().flat_map(|(_, h)| h).collect();
                 messages.push((message, handlers));
             }
+            self.alias(container, &mut messages)?;
             merged.push((bus, messages));
         }
         Ok(merged)
     }
 
     /// Several services sharing a name cannot be told apart at runtime:
-    /// names them after their service id.
-    fn alias(&self, container: &ContainerBuilder, handlers: &mut [Handler]) -> Result<()> {
-        let mut ids_by_name: Vec<(String, Vec<(usize, String)>)> = Vec::new();
-        for (index, handler) in handlers.iter().enumerate() {
-            let service_id = self.original(&handler.definition_id);
-            let method =
-                option_string(&handler.options, "method").unwrap_or_else(|| "__invoke".to_owned());
-            let name = format!(
-                "{}::{method}",
-                get_service_class(container, &service_id)?.unwrap_or_default()
-            );
-            entry(&mut ids_by_name, name).push((index, service_id));
+    /// names them after their service id. A message also gets the handlers
+    /// of its parents, interfaces and wildcards, deduplicated by name.
+    fn alias(
+        &self,
+        container: &ContainerBuilder,
+        messages: &mut [(PhpString, Vec<Handler>)],
+    ) -> Result<()> {
+        // $messagesByName[$name][$serviceId][] = $message
+        let mut by_name: Vec<(String, MessagesByService)> = Vec::new();
+        let mut handler_names = Vec::new();
+        for (message, handlers) in &*messages {
+            for handler in handlers {
+                let service_id = self.original(&handler.definition_id);
+                let method = option_string(&handler.options, "method")
+                    .unwrap_or_else(|| "__invoke".to_owned());
+                let name = format!(
+                    "{}::{method}",
+                    get_service_class(container, &service_id)?.unwrap_or_default()
+                );
+                entry(entry(&mut by_name, name.clone()), service_id.clone())
+                    .push(message.to_string_lossy().into_owned());
+                handler_names.push((name, service_id));
+            }
         }
 
-        for (_, service_ids) in &ids_by_name {
-            let unique: HashSet<&String> = service_ids.iter().map(|(_, id)| id).collect();
-            if unique.len() == 1 {
-                continue;
-            }
-            for (index, service_id) in service_ids {
-                let options = &mut handlers[*index].options;
-                if !isset(options, "alias") {
-                    options.insert(Key::from("alias"), Value::from(service_id.as_str()));
+        let registry = container.class_registry();
+        let mut aliased: HashSet<(&str, &str)> = HashSet::new();
+        for (name, by_service) in &by_name {
+            for (service_id, handled) in by_service {
+                if by_service.iter().any(|(other_id, others)| {
+                    service_id != other_id
+                        && can_handle_the_same_message(&registry, handled, others)
+                }) {
+                    aliased.insert((name, service_id));
                 }
+            }
+        }
+
+        let handlers = messages.iter_mut().flat_map(|(_, handlers)| handlers);
+        for (handler, (name, service_id)) in handlers.zip(&handler_names) {
+            if aliased.contains(&(name.as_str(), service_id.as_str()))
+                && !isset(&handler.options, "alias")
+            {
+                handler
+                    .options
+                    .insert(Key::from("alias"), Value::from(service_id.as_str()));
             }
         }
         Ok(())
@@ -493,6 +514,29 @@ impl Collector {
 
 /// The handlers of each bus and message, priorities merged.
 type Merged = Vec<(String, Vec<(PhpString, Vec<Handler>)>)>;
+
+/// The messages that each service handles.
+type MessagesByService = Vec<(String, Vec<String>)>;
+
+/// `canHandleTheSameMessage($messages, $otherMessages)`: an object is an
+/// instance of two classes only when one extends the other, while
+/// interfaces and wildcards can always meet.
+fn can_handle_the_same_message(
+    registry: &ClassRegistry,
+    messages: &[String],
+    other_messages: &[String],
+) -> bool {
+    // class_exists()
+    let is_class = |name: &str| registry.class(name).is_some_and(|c| !c.is_interface());
+    messages.iter().any(|message| {
+        other_messages.iter().any(|other| {
+            !is_class(message)
+                || !is_class(other)
+                || registry.is_a(message, other)
+                || registry.is_a(other, message)
+        })
+    })
+}
 
 fn option_string(array: &PhpArray, key: &str) -> Option<String> {
     get(array, key).filter(|v| !v.is_null()).map(|v| string(&v))
@@ -714,6 +758,12 @@ fn guess_handled_classes(
         }
     };
 
+    if declared.contains('&') {
+        return Err(runtime(format!(
+            "Invalid handler service \"{service_id}\": type-hint of argument \"${name}\" in method \"{class}::{method_name}()\" cannot be or contain an intersection type, \"{declared}\" given. Use the \"handles\" tag attribute to define the handled message class instead."
+        )));
+    }
+
     if declared.contains('|') {
         let (types, invalid): (Vec<String>, Vec<String>) = declared
             .split('|')
@@ -723,7 +773,7 @@ fn guess_handled_classes(
             return Ok(as_result(types));
         }
         return Err(runtime(format!(
-            "Invalid handler service \"{service_id}\": type-hint of argument \"${name}\" in method \"{class}::__invoke()\" must be a class , \"{}\" given.",
+            "Invalid handler service \"{service_id}\": type-hint of argument \"${name}\" in method \"{class}::{method_name}()\" must be a class , \"{}\" given.",
             invalid.join("|")
         )));
     }

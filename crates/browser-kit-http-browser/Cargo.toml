@@ -24,6 +24,8 @@ symfony-browser-kit = { path = "../browser-kit" }
 # HttpClientInterface, HttpClient::create(), the BodyCallback of a
 # streamed body.
 symfony-http-client = { path = "../http-client" }
+# UploadedFile
+symfony-http-foundation = { path = "../http-foundation" }
 # TextPart, DataPart and FormDataPart for request bodies.
 symfony-mime = { path = "../mime" }
 

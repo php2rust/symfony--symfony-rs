@@ -124,3 +124,12 @@ fn testEncodingAndDecodingSamples() {
     }
     assert!(checked > 0, "no sample in {}", dir.display());
 }
+
+#[test]
+fn testInvalidUtf8IsEncodedOnce() {
+    let encoded = Rfc2231Encoder
+        .encode_string(&[&[0xe9; 100][..], b"ab"].concat(), Some("utf-8"), 0, 0)
+        .unwrap();
+    let encoded = String::from_utf8(encoded).unwrap().replace("\r\n", "");
+    assert_eq!(format!("{}ab", "%3F".repeat(100)), encoded);
+}

@@ -344,7 +344,43 @@ fn UriResolverTest_testResolver() {
             "http://localhost/foo/bar:1/baz",
         ),
     ];
-    for (uri, base_uri, expected) in GET_URI_TESTS.iter().chain(extra.iter()) {
+    let fixed = [
+        ("", "http://localhost/bar#foo", "http://localhost/bar"),
+        (
+            "",
+            "http://localhost/bar?a=b#foo",
+            "http://localhost/bar?a=b",
+        ),
+        ("0", "http://a/b/c/d;p?q", "http://a/b/c/0"),
+        (" 0 ", "http://a/b/c/d;p?q", "http://a/b/c/0"),
+        ("/./g", "http://a/b/c/d;p?q", "http://a/g"),
+        ("/../g", "http://a/b/c/d;p?q", "http://a/g"),
+        ("/..//g", "http://a/b/c/d;p?q", "http://a//g"),
+        ("../../..//g", "http://a/b/c/d;p?q", "http://a//g"),
+        ("g.", "http://a/b/c/d;p?q", "http://a/b/c/g."),
+        ("g..", "http://a/b/c/d;p?q", "http://a/b/c/g.."),
+        ("g?y/./x", "http://a/b/c/d;p?q", "http://a/b/c/g?y/./x"),
+        ("g?y/../x", "http://a/b/c/d;p?q", "http://a/b/c/g?y/../x"),
+        ("g#s/./x", "http://a/b/c/d;p?q", "http://a/b/c/g#s/./x"),
+        ("g#s/../x", "http://a/b/c/d;p?q", "http://a/b/c/g#s/../x"),
+        (
+            "download?file=docs/../readme.txt",
+            "http://localhost/foo/bar",
+            "http://localhost/foo/download?file=docs/../readme.txt",
+        ),
+        (
+            "foo",
+            "http://localhost/bar/baz\n",
+            "http://localhost/bar/foo",
+        ),
+        ("/foo", "http://localhost/bar\n", "http://localhost/foo"),
+        (
+            "//login.foo.com/foo",
+            "http://localhost/bar\n",
+            "http://login.foo.com/foo",
+        ),
+    ];
+    for (uri, base_uri, expected) in GET_URI_TESTS.iter().chain(&extra).chain(&fixed) {
         assert_eq!(
             UriResolver::resolve(uri, Some(base_uri)).unwrap(),
             *expected,

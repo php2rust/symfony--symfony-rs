@@ -87,10 +87,7 @@ pub(crate) fn convert_message_to_smime_part(
             "S/MIME output without a Content-Type header",
         ));
     };
-    let body = output[headers_pos_end + separator_len..]
-        .chunks(16372)
-        .map(crlf)
-        .collect::<Vec<_>>();
+    let body = stream_chunks(&output[headers_pos_end + separator_len..]);
     let parameters = get_parameters_from_header(&content_type)?;
     Ok(SMimePart::from_chunks(
         body,
@@ -98,6 +95,22 @@ pub(crate) fn convert_message_to_smime_part(
         subtype,
         parameters.into_iter().map(|(k, v)| (k, Some(v))),
     ))
+}
+
+/// `getStreamIterator()`: the output as `fread()` reads it, with CRLF line
+/// ends. A CRLF is not split across two chunks, or normalizing each chunk
+/// turns it into `\r\r\n`.
+fn stream_chunks(output: &[u8]) -> Vec<Vec<u8>> {
+    let mut chunks = Vec::with_capacity(output.len() / 16372 + 1);
+    let (mut start, mut read) = (0, 0);
+    while start < output.len() {
+        read = (read + 16372).min(output.len());
+        let carry = read < output.len() && output[read - 1] == b'\r';
+        let end = read - usize::from(carry);
+        chunks.push(crlf(&output[start..end]));
+        start = end;
+    }
+    chunks
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {

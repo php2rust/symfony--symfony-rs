@@ -92,3 +92,50 @@ fn testHeaders(
         event.get_message().with_headers(Clone::clone)
     );
 }
+
+#[test]
+fn testDefaultHeadersAreNotSharedBetweenMessages() {
+    let listener = MessageListener::new(
+        Some(headers(vec![
+            mailboxes("bcc", &["bcc-default@example.com"]),
+            text("foo", "default"),
+            text("bar", "default"),
+        ])),
+        None,
+        &[
+            ("foo", MessageListener::HEADER_REPLACE),
+            ("bar", MessageListener::HEADER_ADD),
+        ],
+    )
+    .expect("listener");
+    let send = || {
+        let initial = headers(vec![text("foo", "initial"), text("bar", "initial")]);
+        let message = SharedMessage::from(Message::new(Some(initial), None));
+        let envelope = envelope("sender@example.com", "recipient@example.com");
+        let mut event = MessageEvent::new(message.clone(), envelope, "smtp", false);
+        listener.on_message(&mut event).expect("listener");
+        message
+    };
+
+    send().with_headers_mut(|headers| {
+        for name in ["bcc", "foo", "bar"] {
+            match headers.get_mut(name).expect("header") {
+                Header::MailboxList(list) => {
+                    list.add_address(address("bcc-first-message@example.com"));
+                }
+                Header::Unstructured(header) => header.set_value("changed"),
+                other => panic!("{other:?}"),
+            }
+        }
+    });
+
+    assert_eq!(
+        Some(headers(vec![
+            text("bar", "initial"),
+            mailboxes("bcc", &["bcc-default@example.com"]),
+            text("foo", "default"),
+            text("bar", "default"),
+        ])),
+        send().with_headers(Clone::clone)
+    );
+}

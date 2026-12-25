@@ -75,6 +75,8 @@ php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql", "pdo_mysql
 # The Redis store tests make their connections with these clients.
 predis = { workspace = true }
 symfony-cache = { path = "../cache", features = ["memcached", "redis"] }
+# The runtime that a DBAL connection with the parameter `async` needs.
+tokio = { version = "1.54.1", features = ["rt"] }
 symfony-lock = { path = ".", features = ["console", "doctrine-dbal", "memcached", "mongodb", "pdo", "redis", "serializer", "zookeeper"] }
 
 [lints]

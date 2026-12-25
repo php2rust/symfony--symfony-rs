@@ -1,4 +1,4 @@
-//! LexerTest.php at symfony/expression-language v8.1.9. Names and
+//! LexerTest.php at symfony/expression-language v8.1.15. Names and
 //! assertions are PHPUnit's; `assertEquals` on tokens compares numbers as
 //! PHPUnit does (`phpunit_equals`).
 //!
@@ -221,6 +221,54 @@ fn testTokenizeUnterminatedStringIsLinear() {
 
 /// The regex `Resources/bin/generate_operator_regex.php` prints is in
 /// upstream's Lexer.php; the lexer here matches the same alternation.
+#[test]
+fn testTokenizeQuotedWhitespace() {
+    for (expression, value) in [
+        ("\"a\tb\"", "a\tb"),
+        ("'a\nb'", "a\nb"),
+        ("\"a\r\nb\"", "a\r\nb"),
+        ("'a\x0Bb'", "a\x0Bb"),
+        ("\"a\x0Cb\"", "a\x0Cb"),
+        (r#""a\nb""#, "a\nb"),
+        ("\"a\\\"\tb\"", "a\"\tb"),
+    ] {
+        let mut stream = Lexer::new().tokenize(expression).unwrap();
+        assert_eq!(stream.current(), &token("string", value, 1), "{expression}");
+        stream.next().unwrap();
+        assert!(stream.is_eof(), "{expression}");
+    }
+}
+
+#[test]
+fn testTokenizeMultipleStringsWithWhitespace() {
+    let expression = "'a\nb' ~\t\"c\td\"";
+    let tokens = vec![
+        token("string", "a\nb", 1),
+        token("operator", "~", 7),
+        token("string", "c\td", 9),
+        token("end of expression", Value::Null, expression.len() + 1),
+    ];
+    assert_stream_equals(
+        &TokenStream::new(tokens, expression.replace(['\n', '\t'], " ")),
+        &Lexer::new().tokenize(expression).unwrap(),
+    );
+}
+
+#[test]
+fn testTokenizeThrowsErrorOnUnclosedComment() {
+    for (expression, position) in [
+        ("1 /* 2 * 3".to_owned(), 2),
+        ("1 /* 2 */ + 3 /* 4".to_owned(), 14),
+        ("/* ".repeat(10000), 0),
+    ] {
+        let error = Lexer::new().tokenize(&expression).unwrap_err();
+        assert_eq!(error.class(), &Class::SyntaxError);
+        assert!(error.message().to_string_lossy().starts_with(&format!(
+            "Unclosed comment around position {position} for expression `"
+        )));
+    }
+}
+
 #[test]
 fn testOperatorRegexWasGeneratedWithScript() {
     let path = concat!(

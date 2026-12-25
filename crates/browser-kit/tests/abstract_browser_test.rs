@@ -338,6 +338,7 @@ fn testRequestHttpHeaders() {
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "one test, as upstream's")]
 fn testRequestURIConversion() {
     let mut client = get_browser();
     get(&mut client, "/foo");
@@ -442,6 +443,38 @@ fn testRequestURIConversion() {
         "http://www.example.com/foo?foo=bar",
         "->request() uses the previous request for ?"
     );
+
+    for (first, second, expected, message) in [
+        (
+            "http://www.example.com",
+            "bar",
+            "http://www.example.com/bar",
+            "->request() uses the previous request without path for relative URLs",
+        ),
+        (
+            "http://www.example.com:8080?foo=bar",
+            "bar",
+            "http://www.example.com:8080/bar",
+            "->request() uses the previous request without path for relative URLs",
+        ),
+        (
+            "http://www.example.com#foo",
+            "/bar",
+            "http://www.example.com/bar",
+            "->request() uses the previous request without path for absolute paths",
+        ),
+        (
+            "http://www.example.com/foo/",
+            "HTTPS://www.example.org/bar",
+            "https://www.example.org/bar",
+            "->request() lowercases the scheme of absolute URIs",
+        ),
+    ] {
+        let mut client = get_browser();
+        get(&mut client, first);
+        get(&mut client, second);
+        assert_eq!(uri(&client), expected, "{message}");
+    }
 }
 
 #[test]
@@ -471,6 +504,78 @@ fn testRequestRefererCanBeOverridden() {
         server_text(&client, "HTTP_REFERER").as_deref(),
         Some("xyz"),
         "->request() allows referer to be overridden"
+    );
+}
+
+/// `provideRefererUris()`.
+#[test]
+fn testRequestRefererHasNoUserinfoOrFragment() {
+    for (name, first, referer) in [
+        (
+            "user and password",
+            "http://user:pass@www.example.com/foo",
+            "http://www.example.com/foo",
+        ),
+        (
+            "user",
+            "http://user@www.example.com/foo",
+            "http://www.example.com/foo",
+        ),
+        (
+            "@ in the password",
+            "http://user:p@ss@www.example.com/foo",
+            "http://www.example.com/foo",
+        ),
+        (
+            "fragment",
+            "http://www.example.com/foo?bar#baz",
+            "http://www.example.com/foo?bar",
+        ),
+        (
+            "@ in the path and the query",
+            "http://www.example.com/@foo?bar@baz",
+            "http://www.example.com/@foo?bar@baz",
+        ),
+    ] {
+        let mut client = get_browser();
+        get(&mut client, first);
+        get(&mut client, "http://www.example.org/");
+        assert_eq!(
+            server_text(&client, "HTTP_REFERER").as_deref(),
+            Some(referer),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn testFollowRedirectRefererHasNoUserinfo() {
+    let mut client = get_browser();
+    client.set_next_response(redirect(302, "http://www.example.org/"));
+    get(&mut client, "http://user:pass@www.example.com/foo");
+    assert_eq!(
+        server_text(&client, "HTTP_REFERER").as_deref(),
+        Some("http://www.example.com/foo")
+    );
+}
+
+#[test]
+fn testHistoryRefererHasNoUserinfo() {
+    let mut client = get_browser();
+    get(&mut client, "http://user:pass@www.example.com/foo");
+    get(&mut client, "http://www.example.org/");
+    get(&mut client, "http://www.example.org/bar");
+
+    client.back().unwrap();
+    assert_eq!(
+        server_text(&client, "HTTP_REFERER").as_deref(),
+        Some("http://www.example.com/foo")
+    );
+
+    client.reload().unwrap();
+    assert_eq!(
+        server_text(&client, "HTTP_REFERER").as_deref(),
+        Some("http://www.example.com/foo")
     );
 }
 
@@ -1073,6 +1178,59 @@ fn testFollowRedirectDropPostMethod() {
 }
 
 #[test]
+fn testFollowRedirectWithMixedCaseScheme() {
+    let mut client = get_browser();
+    client.set_next_response(redirect(301, "Https://www.example.org/"));
+    get(&mut client, "http://www.example.com/");
+    assert_eq!(uri(&client), "https://www.example.org/");
+    assert_eq!(
+        request(&client).get_server().get(&"HTTPS".into()),
+        Some(&Value::Bool(true))
+    );
+}
+
+/// `provideRedirectsAndCredentials()`.
+#[test]
+fn testFollowRedirectDropsCredentialsWhenTheOriginChanges() {
+    for (name, location, keeps_credentials) in [
+        ("same origin", "http://www.example.com/redirected", true),
+        ("relative path", "redirected", true),
+        ("absolute path", "/redirected", true),
+        ("other host", "http://www.example.org/redirected", false),
+        ("other scheme", "https://www.example.com/redirected", false),
+        (
+            "other port",
+            "http://www.example.com:8080/redirected",
+            false,
+        ),
+        ("protocol-relative", "//www.example.org/redirected", false),
+    ] {
+        let mut client = get_browser();
+        client.set_next_response(redirect(302, location));
+        client
+            .request(
+                "GET",
+                "http://www.example.com/foo/",
+                with_server(
+                    php_array!["HTTP_Authorization" => "Bearer foo", "HTTP_COOKIE" => "foo=bar"],
+                ),
+            )
+            .unwrap();
+        for (key, value) in [
+            ("HTTP_Authorization", "Bearer foo"),
+            ("HTTP_COOKIE", "foo=bar"),
+        ] {
+            assert_eq!(
+                server_text(&client, key).as_deref(),
+                keeps_credentials.then_some(value),
+                "{name}: {key}"
+            );
+        }
+    }
+}
+
+#[test]
+#[expect(clippy::too_many_lines, reason = "upstream's provider rows")]
 fn testFollowMetaRefresh() {
     for (content, expected_ending_url, follow_meta_refresh) in [
         (
@@ -1137,6 +1295,105 @@ fn testFollowMetaRefresh() {
             "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=http://www.example.com/redirected\"/></head></html>",
             "http://www.example.com/foo/foobar",
             false,
+        ),
+        // The URL parser removes tabs and newlines, and trims C0 controls and spaces.
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=http://www.example.com/redi\trected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=http://www.example.com/redi\nrected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL='http://www.example.com/redi\nrected'\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL='http://www.example.com/\r\n\tredirected'\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=' http://www.example.com/redirected'\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=http://www.example.com/redirected\x0C\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0,URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0 URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;'http://www.example.com/redirected'\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"00;URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0.5;URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\".5;URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        // A javascript: URL is never followed.
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=JavaScript:alert(1)\"/></head></html>",
+            "http://www.example.com/foo/foobar",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=javascript:alert(1)\"/><meta http-equiv=\"refresh\" content=\"0;URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/redirected",
+            true,
+        ),
+        // Vertical tabs are not ASCII whitespace.
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"\x0B0;URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/foo/foobar",
+            true,
+        ),
+        // A refresh without URL reloads the page, which is not followed.
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0\"/></head></html>",
+            "http://www.example.com/foo/foobar",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"0; URL=\"/></head></html>",
+            "http://www.example.com/foo/foobar",
+            true,
+        ),
+        (
+            "<html><head><meta http-equiv=\"refresh\" content=\"4; URL=http://www.example.com/foo\"/><meta http-equiv=\"refresh\" content=\"0; URL=http://www.example.com/redirected\"/></head></html>",
+            "http://www.example.com/foo/foobar",
+            true,
         ),
     ] {
         let mut client = get_browser();

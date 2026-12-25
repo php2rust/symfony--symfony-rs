@@ -379,7 +379,7 @@ impl TextPart {
         {
             headers.set_header_parameter("Content-Type", "charset", Some(charset.as_bytes()))?;
         }
-        let name = self.name.as_deref().filter(|n| !n.is_empty() && *n != b"0");
+        let name = self.name.as_deref().filter(|n| !n.is_empty());
         if let Some(name) = name
             && self.disposition.as_deref() != Some("form-data")
         {

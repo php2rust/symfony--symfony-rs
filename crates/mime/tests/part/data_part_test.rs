@@ -309,3 +309,24 @@ fn testUnserializeRejectsNonStringValue() {
         assert_eq!(Class::BadMethodCall, e.class(), "{name}");
     }
 }
+
+#[test]
+fn testExplicitZeroFilename() {
+    let part =
+        |name| DataPart::from_path(fixture("content.txt"), name, Some("text/plain")).unwrap();
+    let p = part(Some(&b"0"[..]));
+
+    assert_eq!(Some(&b"0"[..]), p.get_filename());
+    assert_eq!(
+        Some(b"0".to_vec()),
+        p.get_prepared_headers()
+            .unwrap()
+            .get_header_parameter("Content-Disposition", "filename")
+            .unwrap()
+    );
+    assert_eq!(
+        Some(&b"content.txt"[..]),
+        part(Some(&b""[..])).get_filename()
+    );
+    assert_eq!(Some(&b"content.txt"[..]), part(None).get_filename());
+}

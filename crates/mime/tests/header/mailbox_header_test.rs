@@ -2,6 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Header/MailboxHeaderTest.php
 
+use std::time::{Duration, Instant};
+
 use symfony_mime::Address;
 use symfony_mime::header::{HeaderBody, MailboxHeader};
 
@@ -146,5 +148,38 @@ fn testToString() {
     assert_eq!(
         "Sender: Fabien Potencier <fabien@symfony.com>",
         to_string(h.to_string())
+    );
+}
+
+#[test]
+fn testZeroDisplayName() {
+    let header = header("Sender", address("fabien@symfony.com", "0"));
+    assert_eq!(
+        b"0 <fabien@symfony.com>".to_vec(),
+        header.get_body_as_string().unwrap()
+    );
+}
+
+#[test]
+fn testBackslashIsEncodedInNonAsciiName() {
+    let header = header("Sender", address("jorg@example.com", "Jörg CORP\\schmidt"));
+    assert_eq!(
+        b"=?utf-8?Q?J=C3=B6rg_CORP=5Cschmidt?= <jorg@example.com>".to_vec(),
+        header.get_body_as_string().unwrap()
+    );
+}
+
+#[test]
+fn testLongDisplayNameThatIsNotAPhraseIsQuoted() {
+    let name = format!("{}{}@", "a".repeat(30), " ".repeat(50_000));
+    let header = header("Sender", address("fabien@symfony.com", &name));
+
+    let start = Instant::now();
+    let body = header.get_body_as_string().unwrap();
+
+    assert!(start.elapsed() < Duration::from_secs(1));
+    assert_eq!(
+        format!("\"{name}\" <fabien@symfony.com>").into_bytes(),
+        body
     );
 }

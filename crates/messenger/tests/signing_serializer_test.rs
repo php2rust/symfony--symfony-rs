@@ -863,6 +863,33 @@ fn decode_verdicts_match_php() {
 
 // The tests that use messenger's `Serializer` (symfony/serializer).
 
+#[test]
+fn testDecodeRejectsUnsignedIncompleteObjectNamedAfterASignedType() {
+    load();
+    let serializer = create_serializer(&[DUMMY_MESSAGE]);
+    let message = format!(
+        "O:22:\"__PHP_Incomplete_Class\":1:{{s:27:\"__PHP_Incomplete_Class_Name\";{}}}",
+        serialize(&Value::from(DUMMY_MESSAGE)).to_string_lossy()
+    );
+    let envelope = Envelope::new(crate::support::std_class(), vec![]);
+    let body = replace(
+        &serialized(envelope),
+        b"O:8:\"stdClass\":0:{}",
+        message.as_bytes(),
+    );
+    let mut encoded = PhpArray::new();
+    encoded.insert("body", Value::String(addslashes(&body).into()));
+    encoded.insert("headers", Value::Array(PhpArray::new()));
+
+    let envelope = serializer.decode(&encoded).unwrap();
+
+    let failure = decoding_failure(&envelope).expect("a MessageDecodingFailedException");
+    assert_eq!(
+        "Could not decode Envelope: The message cannot be an instance of \"__PHP_Incomplete_Class\".",
+        failure.message.to_string_lossy()
+    );
+}
+
 mod with_symfony_serializer {
     use std::sync::{Arc, LazyLock};
 

@@ -6,6 +6,11 @@
 
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::base64;
+use rsa::PrivateKey;
+use rsa::pkcs1::DecodeRsaPrivateKey;
+use rsa::pkcs1v15::{Signature, VerifyingKey};
+use rsa::signature::Verifier;
+use rstest::rstest;
 use sha2::{Digest, Sha256};
 use symfony_mime::crypto::{DkimOptions, DkimSigner};
 use symfony_mime::header::HeaderBody;
@@ -51,28 +56,28 @@ const SIGN_DATA: [(&str, i64, &str, &str, &str); 4] = [
         1_591_597_074,
         DkimSigner::CANON_SIMPLE,
         DkimSigner::CANON_SIMPLE,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version; i=@testdkim.symfony.net; s=sf; t=1591597074; c=simple/simple; b=Z+KvV7QwQ7gdTy49sOzT1c+UDZbT8nFUClbiW8cCKtj4HVuIxGUgWMSN46CX8GoYd0rIsoutF +Cgc4rcp/AU9tgLswliYh66Gk5gR6tA0h13FBVFuWeWz7PiMK5s8nLymMmiKDM0GNjshy4cdD VnQdREINJOD7yycmRDPT0Q828=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597074; c=simple/simple; b=XCIqHw49/65DYpQFcZEPuZg+wLnZXCM1coa42GTy3VQcwmBUU0+bG2yZf6VwvN7zW3rv8FK1I QPx3LBqkoNYrPcVoqTQyXZW77IdWRO63X31YeTfAVydUp1bNVp9DR+yAAAfv6g5Mkv4hTvIyB yxQfLBBbWul+uOVEAvJYUcty8=",
     ),
     (
         "relaxed/simple",
         1_591_597_424,
         DkimSigner::CANON_RELAXED,
         DkimSigner::CANON_SIMPLE,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version; i=@testdkim.symfony.net; s=sf; t=1591597424; c=simple/relaxed; b=F52zm1Pg6VKb0g6ySZ6KcFxC2jlnUVkXb2OjptChUXsJBM83n1Gk48D2ipbP2L+UkKXvKl6YI BdMxkde0Tpw0hTxDJdM5xekacqWZbyC0y8wE5Ks635aDagdV+WfJ3m6l3grb+Ng+qqetEWZpP 3vRRBd8qDn9IUgoPxDJ6MpIMs=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597424; c=simple/relaxed; b=JjnOoA/d/35gr8ZTTs+aVEjuez/2q3DTg+f6WbwRm2WlwVk9Vz3VzcyziR6i89zZoZ4pasyQS qJIzOq73ABj7AYZwTkJ/sj4XhyurSUsS8+jMns1hbxnZVVqFikrOYs26pBPgVIRM6BQBjH3Bd qhS148t2hHok1kpKx1nU6RpYY=",
     ),
     (
         "relaxed/relaxed",
         1_591_597_493,
         DkimSigner::CANON_RELAXED,
         DkimSigner::CANON_RELAXED,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version; i=@testdkim.symfony.net; s=sf; t=1591597493; c=relaxed/relaxed; b=sINllavShGfnMXymubjBflrAlRlv3zGTP/ZbI2XlFqu5G7Bvb0jFReKkgUo/Swezt50w4WqxP 3zNv4W1uilomtgqjihf4WJRi/wMnVjCt8KZ8z3AXrDK+udcXln6OCLw63CrV4FpdOfYyQUQBq NaizUh+k7y1dvqxMJTaAp2POY=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597493; c=relaxed/relaxed; b=Q85Q49voK8LrOhgqOFMKmdFQKTczlNkJXqWAiOaVg43Ht4jnsaMtLPYUPUKhp6+mAxJCtcML8 p4CLgM2r2xmL134R08Guj67F9ce+pfHggyHMlq0XJfij0B0KxgNXezr/D88IacuDWsr5Fc1gH DcR1S7GUxTI720ceEW1H57gSA=",
     ),
     (
         "simple/relaxed",
         1_591_597_612,
         DkimSigner::CANON_SIMPLE,
         DkimSigner::CANON_RELAXED,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version; i=@testdkim.symfony.net; s=sf; t=1591597612; c=relaxed/simple; b=E+BszWWfYJfrWXk5uggwZJmLlh+4IeVScnJhqAj0G4h0dhqRZ0Qs1XNPSS0IZtPSTUgNxAeTi mc8jjVCnrROPnYnaomvgTdkxwRU5ZcA4felmGjcXODrdy9GUAokES6qjy4bVwBvaHxMgr00eP J3sJqBBwcg/HsO52ppJma/1HM=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597612; c=relaxed/simple; b=pu2QXY9LiVrvhTo9ICk+PM4Ta0L9hxMpK3ouR9z4TJADnTvhovX+JeV12aSeHORpHZAT7hk2m 9hf3ieg1cHRwYiYqmT0Wz0cIYeeLAu4a60Uerurc/zPS6D6HDyk0APZmuyrvz5YVgZmpytdxr eRGJATGJJdHl1nLUZ7maXGqBs=",
     ),
 ];
 
@@ -115,6 +120,165 @@ fn testSign() {
             "{name}"
         );
     }
+}
+
+/// Verifies a relaxed/relaxed signature like a receiver does (RFC 6376,
+/// section 6.1).
+fn is_signature_valid(email: &str) -> bool {
+    let unfolded = |text: &str| {
+        text.split([' ', '\t'])
+            .filter(|word| !word.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let canonicalize = |field: &str| {
+        let (name, value) = field.split_once(':').unwrap();
+        let value = unfolded(&value.replace("\r\n", ""));
+        format!("{}:{value}", name.trim().to_lowercase())
+    };
+    let (head, body) = email.split_once("\r\n\r\n").unwrap();
+    let mut fields: Vec<String> = Vec::new();
+    for line in head.split("\r\n") {
+        match fields.last_mut() {
+            Some(field) if line.starts_with([' ', '\t']) => {
+                field.push_str("\r\n");
+                field.push_str(line);
+            }
+            _ => fields.push(line.to_owned()),
+        }
+    }
+    let signature = fields
+        .iter()
+        .position(|field| field.starts_with("DKIM-Signature:"))
+        .unwrap();
+    let signature = canonicalize(&fields.remove(signature));
+    let tag = |name: &str| {
+        let (_, rest) = signature.split_once(&format!(" {name}=")).unwrap();
+        rest.split(';').next().unwrap()
+    };
+
+    // each run of white space of a line is one space, and none at its end
+    let lines = body.split("\r\n").map(|line| {
+        let mut canonical = String::new();
+        for c in line.chars() {
+            match c {
+                ' ' | '\t' if canonical.ends_with(' ') => {}
+                '\t' => canonical.push(' '),
+                c => canonical.push(c),
+            }
+        }
+        canonical.trim_end_matches(' ').to_owned()
+    });
+    let body = lines.collect::<Vec<_>>().join("\r\n");
+    let body = match body.trim_end_matches(['\r', '\n']) {
+        "" => String::new(),
+        body => format!("{body}\r\n"),
+    };
+    if base64::encode(&Sha256::digest(body.as_bytes())) != tag("bh") {
+        return false;
+    }
+
+    let mut data = String::new();
+    for name in tag("h").split(':') {
+        // each name takes the last field that is not taken yet (RFC 6376, section 5.4.2)
+        let field = fields.iter().rposition(|field| {
+            let (field_name, _) = field.split_once(':').unwrap();
+            field_name.eq_ignore_ascii_case(name.trim())
+        });
+        if let Some(field) = field {
+            data.push_str(&canonicalize(&fields.remove(field)));
+            data.push_str("\r\n");
+        }
+    }
+    let b = tag("b");
+    data.push_str(signature.strip_suffix(b).unwrap());
+    let key = PrivateKey::from_pkcs1_pem(PK).unwrap().to_public_key();
+    let b = base64::decode(b.replace(' ', "").as_bytes());
+    let b = Signature::try_from(b.as_slice()).unwrap();
+    VerifyingKey::<Sha256>::new(key)
+        .verify(data.as_bytes(), &b)
+        .is_ok()
+}
+
+fn signed(message: &Email, options: &DkimOptions) -> Message {
+    signer(&DkimOptions::default())
+        .sign(message, options)
+        .unwrap()
+}
+
+fn to_string(message: &Message) -> String {
+    String::from_utf8(message.to_string().unwrap()).unwrap()
+}
+
+/// `(new Email())->from(...)->to(...)->text($body)`.
+fn text_email(body: &str) -> Email {
+    let mut e = Email::default();
+    e.from(["fabien@testdkim.symfony.net"])
+        .unwrap()
+        .to(["fabien.potencier@gmail.com"])
+        .unwrap()
+        .text(Some(body.into()), "utf-8")
+        .unwrap();
+    e
+}
+
+#[rstest]
+#[case::content_type_replaced(|email: &str| email.replace(
+    "Content-Type: text/plain; charset=utf-8\r\n",
+    "Content-Type: multipart/mixed; boundary=x\r\n",
+))]
+#[case::content_transfer_encoding_removed(|email: &str| email.replace("Content-Transfer-Encoding: quoted-printable\r\n", ""))]
+#[case::content_type_prepended(|email: &str| format!("Content-Type: multipart/mixed; boundary=x\r\n{email}"))]
+#[case::content_transfer_encoding_prepended(|email: &str| format!("Content-Transfer-Encoding: base64\r\n{email}"))]
+fn testSignHeadersOfTheBody(#[case] forge: fn(&str) -> String) {
+    let mut message = text_email(
+        "Someone wrote:\r\n\r\n--x\r\nContent-Type: text/html\r\n\r\n<h1>Hello</h1>\r\n--x--\r\n",
+    );
+    message.subject("New comment").unwrap();
+
+    let email = to_string(&signed(&message, &DkimOptions::default()));
+    let forged_email = forge(&email);
+
+    assert_ne!(email, forged_email);
+    assert!(is_signature_valid(&email));
+    assert!(!is_signature_valid(&forged_email));
+}
+
+#[test]
+fn testSignHeadersOfAMultipartBody() {
+    let mut message = text_email("Some body");
+    message
+        .html(Some("<p>Some body</p>".into()), "utf-8")
+        .unwrap();
+
+    let email = to_string(&signed(&message, &DkimOptions::default()));
+
+    assert!(is_signature_valid(&email));
+    assert!(!is_signature_valid(&email.replace(
+        "Content-Type: multipart/alternative;",
+        "Content-Type: multipart/mixed;"
+    )));
+    assert!(!is_signature_valid(&format!(
+        "Content-Transfer-Encoding: base64\r\n{email}"
+    )));
+}
+
+#[test]
+fn testIgnoreHeadersOfTheBody() {
+    let signed_message = signed(
+        &text_email("Some body"),
+        DkimOptions::new().headers_to_ignore(["Content-Type", "Content-Transfer-Encoding"]),
+    );
+
+    let signature = signed_message.get_headers().get("DKIM-Signature").unwrap();
+    let HeaderBody::Text(signature) = signature.get_body() else {
+        panic!("a text header");
+    };
+    let signature = String::from_utf8(signature).unwrap();
+    assert!(
+        signature.contains(" h=From: To: MIME-Version: Date: Message-ID;"),
+        "{signature}"
+    );
 }
 
 #[test]

@@ -1,7 +1,7 @@
 # Symfony ObjectMapper
 
-Private workspace crate: a port of `symfony/object-mapper` v8.1.9
-(`81e5c97b`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/object-mapper` v8.1.15
+(`c45400c2`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 
@@ -26,7 +26,7 @@ assert!(mapper.map(&source, Target::None).is_err());
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `ObjectMapper::map()`: targets from `#[Map]` on the source or the target, class names or objects, constructor arguments, lazy ghosts for nested objects, the recursion cache, conditions and transforms (callables, services from the locators, `ObjectMapperAwareInterface`), the property accessor (feature `property-access`, default), `withObjectMapper()` | `ObjectMapper.php`, `ClassHierarchyTrait.php`, `ObjectMapperInterface.php`, `ObjectMapperAwareInterface.php` | ObjectMapperTest |
+| `ObjectMapper::map()`: targets from `#[Map]` on the source or the target, class names or objects, constructor arguments, variadic and promoted parameters, lazy ghosts for nested objects, Doctrine and virtual proxies as sources, nested merges, the recursion cache, conditions and transforms (callables, services from the locators, `ObjectMapperAwareInterface`), the property accessor (feature `property-access`, default), `withObjectMapper()` | `ObjectMapper.php`, `ClassHierarchyTrait.php`, `ObjectMapperInterface.php`, `ObjectMapperAwareInterface.php` | ObjectMapperTest |
 | `#[Map]` and `Mapping` | `Attribute/Map.php`, `Metadata/Mapping.php` | ObjectMapperTest |
 | `ReflectionObjectMapperMetadataFactory`, `ReverseClassObjectMapperMetadataFactory` (class maps) | `Metadata/*.php` | ObjectMapperTest |
 | `ClassRule`, `ClassRuleList`, `IsNotNull`, `SourceClass`, `TargetClass` | `Condition/*.php` | ObjectMapperTest |
@@ -39,4 +39,13 @@ PHP's reflection (`scripts/record.sh object-mapper-fixtures`, into
 `tests/data/fixtures.json`); their method bodies that are more than
 plain statements are Rust in `tests/bodies.rs`.
 
-All 109 upstream tests are ported.
+All 208 upstream tests are ported.
+
+- PHP 8.4 records the fixtures. It cannot read closures in attributes, so
+  the two `ClosureCallable` classes are declared by hand in the test.
+- As in PHP, an object of `stdClass`, of a class without instance
+  properties or of a class that extends an internal class cannot be a lazy
+  ghost: it is mapped at once.
+- The map of the objects that are already mapped holds weak references to
+  the targets, so that two lazy ghosts that refer to each other do not
+  leak.

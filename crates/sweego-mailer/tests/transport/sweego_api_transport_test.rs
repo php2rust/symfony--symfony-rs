@@ -44,13 +44,13 @@ fn hello_email() -> Email {
     mail
 }
 
-fn send(transport: &SweegoApiTransport, mail: Email) -> Option<String> {
+fn send(transport: &SweegoApiTransport, mail: Email) -> String {
     transport
         .send(&SharedMessage::new(mail), None)
         .expect("sent")
         .expect("a message")
         .get_message_id()
-        .map(ToOwned::to_owned)
+        .to_owned()
 }
 
 #[rstest]
@@ -172,7 +172,7 @@ fn testSend() {
     mail.add_cc([address("foo@bar.fr", "")]).expect("cc");
     mail.add_bcc([address("foo@bar.fr", "")]).expect("bcc");
 
-    assert_eq!(Some("foobar".to_owned()), send(&transport, mail));
+    assert_eq!("foobar", send(&transport, mail));
 }
 
 #[test]
@@ -197,7 +197,7 @@ fn testSendWithReplyTo() {
     mail.text(Some(Body::from("Hello here!")), "utf-8")
         .expect("text");
 
-    assert_eq!(Some("foobar".to_owned()), send(&transport, mail));
+    assert_eq!("foobar", send(&transport, mail));
 }
 
 /// IDN (internationalized domain names) like kältetechnik-xyz.de need to be
@@ -249,5 +249,5 @@ fn testSendForIdnDomains() {
     mail.html(Some(Body::from("Hello there!")), "utf-8")
         .expect("html");
 
-    assert_eq!(Some("foobar".to_owned()), send(&transport, mail));
+    assert_eq!("foobar", send(&transport, mail));
 }

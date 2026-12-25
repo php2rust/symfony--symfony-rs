@@ -1,5 +1,5 @@
 {
-    "php": "8.4.5",
+    "php": "8.4.27",
     "cases": [
         [
             "25",
@@ -34,7 +34,7 @@
             [],
             "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2Q6MTUwMDt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fQ==",
             "ConstantNode(value: 1500.0)",
-            "1500"
+            "1500.0"
         ],
         [
             "foo",
@@ -52,7 +52,7 @@
             ],
             "Tzo1ODoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTnVsbENvYWxlc2NlTm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjU6ImV4cHIxIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6NToiZXhwcjIiO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtzOjQ6Im5vbmUiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fX0=",
             "NullCoalesceNode(\n    NameNode(name: 'foo')\n    ConstantNode(value: 'none')\n)",
-            "(foo) ?? (\"none\")"
+            "((foo) ?? (\"none\"))"
         ],
         [
             "-foo",
@@ -126,7 +126,7 @@
             ],
             "Tzo1NzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uZGl0aW9uYWxOb2RlIjoyOntzOjU6Im5vZGVzIjthOjM6e3M6NToiZXhwcjEiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fXM6NToiZXhwcjIiO3I6MztzOjU6ImV4cHIzIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYiI7fX19czoxMDoiYXR0cmlidXRlcyI7YTowOnt9fQ==",
             "ConditionalNode(\n    NameNode(name: 'a')\n    NameNode(name: 'a')\n    NameNode(name: 'b')\n)",
-            "(a ? a : b)"
+            "(a ?: b)"
         ],
         [
             "[1, 2, [3]]",
@@ -221,7 +221,7 @@
             ],
             "Tzo1ODoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTnVsbENvYWxlc2NlTm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjU6ImV4cHIxIjtPOjUzOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxHZXRBdHRyTm9kZSI6Mjp7czo1OiJub2RlcyI7YTozOntzOjQ6Im5vZGUiO086NTM6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEdldEF0dHJOb2RlIjoyOntzOjU6Im5vZGVzIjthOjM6e3M6NDoibm9kZSI7Tzo1MDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTmFtZU5vZGUiOjI6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo0OiJuYW1lIjtzOjM6ImZvbyI7fX1zOjk6ImF0dHJpYnV0ZSI7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO3M6MzoiYmFyIjt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MTtzOjEwOiJpc051bGxTYWZlIjtiOjA7fXM6OToiYXJndW1lbnRzIjtPOjU1OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxBcmd1bWVudHNOb2RlIjozOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjA6e31zOjg6IgAqAGluZGV4IjtpOi0xO319czoxMDoiYXR0cmlidXRlcyI7YTo0OntzOjQ6InR5cGUiO2k6MTtzOjE2OiJpc19udWxsX2NvYWxlc2NlIjtiOjA7czoxODoiaXNfc2hvcnRfY2lyY3VpdGVkIjtiOjA7czoxMjoiaXNfbnVsbF9zYWZlIjtiOjA7fX1zOjk6ImF0dHJpYnV0ZSI7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO3M6MzoiYmF6Ijt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MTtzOjEwOiJpc051bGxTYWZlIjtiOjA7fXM6OToiYXJndW1lbnRzIjtPOjU1OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxBcmd1bWVudHNOb2RlIjozOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjA6e31zOjg6IgAqAGluZGV4IjtpOi0xO319czoxMDoiYXR0cmlidXRlcyI7YTo0OntzOjQ6InR5cGUiO2k6MTtzOjE2OiJpc19udWxsX2NvYWxlc2NlIjtiOjA7czoxODoiaXNfc2hvcnRfY2lyY3VpdGVkIjtiOjA7czoxMjoiaXNfbnVsbF9zYWZlIjtiOjA7fX1zOjU6ImV4cHIyIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aTowO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fX0=",
             "NullCoalesceNode(\n    GetAttrNode(type: 1, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n        GetAttrNode(type: 1, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n            NameNode(name: 'foo')\n            ConstantNode(value: 'bar')\n            ArgumentsNode()\n        )\n        ConstantNode(value: 'baz')\n        ArgumentsNode()\n    )\n    ConstantNode(value: 0)\n)",
-            "(foo.bar.baz) ?? (0)"
+            "((foo.bar.baz) ?? (0))"
         ],
         [
             "a..b",

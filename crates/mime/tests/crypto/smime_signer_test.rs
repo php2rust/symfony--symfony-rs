@@ -65,6 +65,31 @@ fn testSignedMessage() {
 }
 
 #[test]
+fn testSignedMessageDoesNotSplitCrlfAcrossChunks() {
+    // The signed output is read back in 16372-byte chunks.
+    // Shifting the body by up to one line length makes a CRLF straddle a chunk boundary for at least one shift.
+    let signer = signer();
+    let lines: Vec<String> = (0..1000)
+        .map(|i| format!("{:.<60}", format!("Line {i}")))
+        .collect();
+    let lines = lines.join("\r\n");
+    for shift in 0..62 {
+        let mut headers = Headers::default();
+        headers
+            .add_mailbox_list_header("From", ["fabien@symfony.com"])
+            .unwrap();
+        let body = format!("{}\r\n{lines}", "x".repeat(shift));
+        let message = Message::new(
+            Some(headers),
+            Some(Part::Text(TextPart::plain(body.as_str()).unwrap())),
+        );
+
+        let output = signer.sign(&message).unwrap().to_string().unwrap();
+        assert!(!output.windows(3).any(|w| w == b"\r\r\n"), "shift {shift}");
+    }
+}
+
+#[test]
 fn testSignEncryptedMessage() {
     let mut message = testing_email("fabien@symfony.com");
     add_message_id(&mut message, "some@id");

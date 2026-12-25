@@ -31,13 +31,13 @@ fn foobar_response() -> Returned {
     json_response(&Value::Array(response), 202)
 }
 
-fn send(transport: &MailomatApiTransport, mail: Email) -> Option<String> {
+fn send(transport: &MailomatApiTransport, mail: Email) -> String {
     transport
         .send(&SharedMessage::new(mail), None)
         .expect("sent")
         .expect("a message")
         .get_message_id()
-        .map(ToOwned::to_owned)
+        .to_owned()
 }
 
 #[rstest]
@@ -127,7 +127,7 @@ fn testSend() {
     mail.html(Some(Body::from("<p>Hello There!</p>")), "utf-8")
         .expect("html");
 
-    assert_eq!(Some("foobar".to_owned()), send(&transport, mail));
+    assert_eq!("foobar", send(&transport, mail));
 }
 
 #[test]
@@ -168,7 +168,7 @@ fn testSendWithInlineAttachments() {
     mail.embed("photo", Some(b"photo.jpg"), Some("image/jpeg"))
         .expect("embed");
 
-    assert_eq!(Some("foobar".to_owned()), send(&transport, mail));
+    assert_eq!("foobar", send(&transport, mail));
 }
 
 #[test]

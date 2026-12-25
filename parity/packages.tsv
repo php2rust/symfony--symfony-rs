@@ -5,7 +5,7 @@
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
 # moved: symfony/css-selector symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/var-dumper (v8.1.14)
-# moved: symfony/asset symfony/dotenv symfony/error-handler symfony/finder symfony/intl symfony/monolog-bridge symfony/process symfony/string symfony/var-exporter (v8.1.15)
+# moved: symfony/asset symfony/browser-kit symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/finder symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/security-core symfony/string symfony/var-exporter (v8.1.15)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -25,7 +25,7 @@ symfony/beanstalkd-messenger	v8.1.12	ebaa7439ec394fef70cf73655769d881433bdd75	ht
 symfony/bluesky-notifier	v8.1.13	a414943eeeaae0f4b3927087d4a37e442690c841	https://github.com/symfony/bluesky-notifier.git
 symfony/brevo-mailer	v8.1.10	4c63f5e68a7572196f5814ea4f59f081151ab84c	https://github.com/symfony/brevo-mailer.git
 symfony/brevo-notifier	v8.1.12	ebc6b1d3c4d11f198806882cd40b405aeda14ace	https://github.com/symfony/brevo-notifier.git
-symfony/browser-kit	v8.1.9	90f77a846d0772aaf3dec24456410d160d06e6d0	https://github.com/symfony/browser-kit.git
+symfony/browser-kit	v8.1.15	25ad23e250f2f5d38c6826ab7a35abf21845b644	https://github.com/symfony/browser-kit.git
 symfony/cache	v8.1.10	385f37a95296a9d4bc0204c9c49ee4765d4fe989	https://github.com/symfony/cache.git
 symfony/cache-contracts	v3.7.1	9789738bc19af1106dc54d6afba9a0b467516cf2	https://github.com/symfony/cache-contracts.git
 symfony/chatwork-notifier	v8.1.0	663a20605435acbe9e11ee463bcd30d82e24dedd	https://github.com/symfony/chatwork-notifier.git
@@ -42,7 +42,7 @@ symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	ht
 symfony/discord-notifier	v8.1.15	9e403b81fbcb3b6954e0e03d138198834b7fc3df	https://github.com/symfony/discord-notifier.git
 symfony/doctrine-bridge	v8.1.9	1ada49a9fd7484e39b6831472a62a2c3d61000dc	https://github.com/symfony/doctrine-bridge.git
 symfony/doctrine-messenger	v8.1.15	cde06c252f55af0c9cf098bff97b9a07ae9974b0	https://github.com/symfony/doctrine-messenger.git
-symfony/dom-crawler	v8.1.5	94f70e1b2e5b7b8f8618871fd9eaad3e39e9f03d	https://github.com/symfony/dom-crawler.git
+symfony/dom-crawler	v8.1.15	e21e858d572a998238335ea7eb99568a80eb6fcb	https://github.com/symfony/dom-crawler.git
 symfony/dotenv	v8.1.15	583119f868e95f709ec0d1ab75211ebefc662a3b	https://github.com/symfony/dotenv.git
 symfony/emoji	v8.1.0	a9dad533b2b90593938c4db76874f50820cbdca8	https://github.com/symfony/emoji.git
 symfony/engagespot-notifier	v8.1.12	b202429abe9f12985e45aabdbe22347a6ecf5419	https://github.com/symfony/engagespot-notifier.git
@@ -51,7 +51,7 @@ symfony/esendex-notifier	v8.1.0	798e44d93c6a373c5915911594552cc7bf64b02d	https:/
 symfony/event-dispatcher	v8.1.5	7458da64220376b2e0dc2d8451bf43382c1ad297	https://github.com/symfony/event-dispatcher.git
 symfony/event-dispatcher-contracts	v3.7.1	c7de7a00ffb67842132da02ea92988a39ccd9f4e	https://github.com/symfony/event-dispatcher-contracts.git
 symfony/expo-notifier	v8.1.0	ea8ed4555f296d06cac89539b121fc3c3845241b	https://github.com/symfony/expo-notifier.git
-symfony/expression-language	v8.1.9	9c2729bca940d84938dc0b435d037e4844f237c9	https://github.com/symfony/expression-language.git
+symfony/expression-language	v8.1.15	30652032b5eaf3a371f537235d2e33777ffaa689	https://github.com/symfony/expression-language.git
 symfony/fake-chat-notifier	v8.1.8	a510dc49ade193de66382388bc2c4f3fc0fd49c2	https://github.com/symfony/fake-chat-notifier.git
 symfony/fake-sms-notifier	v8.1.0	bcf61faa7b3079d4fc673b6953d674907de392e9	https://github.com/symfony/fake-sms-notifier.git
 symfony/filesystem	v8.1.15	b7c5246204a78326afd94d85e0b71eb0c28cb01e	https://github.com/symfony/filesystem.git
@@ -89,7 +89,7 @@ symfony/lokalise-translation-provider	v8.1.14	67bcee06564ecb2b57c6fc1639dc75f59b
 symfony/lox24-notifier	v8.1.6	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912	https://github.com/symfony/lox24-notifier.git
 symfony/mail-pace-mailer	v8.1.13	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git
 symfony/mailchimp-mailer	v8.1.14	c69f82863566ba434711fe6dbb1bb9abceecbece	https://github.com/symfony/mailchimp-mailer.git
-symfony/mailer	v8.1.7	8783380ecdafa23d36fc90c5873fd44b635c6e10	https://github.com/symfony/mailer.git
+symfony/mailer	v8.1.15	ea806921effd40ebd06303d16c7a237567e61424	https://github.com/symfony/mailer.git
 symfony/mailer-send-mailer	v8.1.12	28c8a950db26a897958ddb2a21c3fbb50e5aaf55	https://github.com/symfony/mailer-send-mailer.git
 symfony/mailgun-mailer	v8.1.14	93c78c5247170f60eb75024071aebda2060b9e2a	https://github.com/symfony/mailgun-mailer.git
 symfony/mailjet-mailer	v8.1.12	78cda79bd7f6e431afd36cf933f261b78bdacdd0	https://github.com/symfony/mailjet-mailer.git
@@ -101,15 +101,15 @@ symfony/matrix-notifier	v8.1.15	63f99df2d66d095cd3932f3f90a882c36c708599	https:/
 symfony/mattermost-notifier	v8.1.0	351d08817a1618ed0c6bd41424a718574ca89079	https://github.com/symfony/mattermost-notifier.git
 symfony/message-bird-notifier	v8.1.0	cd0c6884121fbec8bc38efdce7e4a87bfc30a488	https://github.com/symfony/message-bird-notifier.git
 symfony/message-media-notifier	v8.1.0	03a385f5e34f19e227ac6b31cc19fd2e7e3d4efe	https://github.com/symfony/message-media-notifier.git
-symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
+symfony/messenger	v8.1.15	d7f83780c24cc728357b1039efa647d322050f74	https://github.com/symfony/messenger.git
 symfony/microsoft-graph-mailer	v8.1.15	51f2fe97c78fe684578f96a773a58dcb5943e03c	https://github.com/symfony/microsoft-graph-mailer.git
 symfony/microsoft-teams-notifier	v8.1.14	d34d3e57ee31275e23806de5c2e5dd90b664cb8e	https://github.com/symfony/microsoft-teams-notifier.git
-symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git
+symfony/mime	v8.1.15	ca9fd32aa7db6c4040516e7162e7fb9cb60d92e1	https://github.com/symfony/mime.git
 symfony/mobyt-notifier	v8.1.0	61be0ac8f7c2fe08d73dd904a58eafca149b6828	https://github.com/symfony/mobyt-notifier.git
 symfony/monolog-bridge	v8.1.15	fcef95457becede1c0cefc17b9fbc1f2344a13fc	https://github.com/symfony/monolog-bridge.git
 symfony/novu-notifier	v8.1.0	0bc0a54e72f2483417a347d44be9b20f432e9251	https://github.com/symfony/novu-notifier.git
 symfony/ntfy-notifier	v8.1.15	cf7025c4f4945833e290ae0a9dd193f2a5f29acc	https://github.com/symfony/ntfy-notifier.git
-symfony/object-mapper	v8.1.9	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3	https://github.com/symfony/object-mapper.git
+symfony/object-mapper	v8.1.15	c45400c2574230f3faa5fa14ac5f7cce1a85fc17	https://github.com/symfony/object-mapper.git
 symfony/octopush-notifier	v8.1.14	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4	https://github.com/symfony/octopush-notifier.git
 symfony/one-signal-notifier	v8.1.0	9b336f3cfe371394b63ec1e05c354034284b315a	https://github.com/symfony/one-signal-notifier.git
 symfony/options-resolver	v8.1.10	68cc43038d234c69d510c62f37bd0058b40d548a	https://github.com/symfony/options-resolver.git
@@ -125,7 +125,7 @@ symfony/postmark-mailer	v8.1.12	910d558c21fcfe39bbbfbe84cdaf88e028a4d8a7	https:/
 symfony/prelude-notifier	v8.1.2	b5421261f7d3f36f92d6f6bd0981190b07e6021e	https://github.com/symfony/prelude-notifier.git
 symfony/primotexto-notifier	v8.1.0	9f171b3a3be43258ddf6d507b68b0f4e9cf47364	https://github.com/symfony/primotexto-notifier.git
 symfony/process	v8.1.15	40b982efba3bbccf83995c31cd27d0dfa52b7335	https://github.com/symfony/process.git
-symfony/property-access	v8.1.10	38ce2d539230c1d0e3c42198289c4bae5e931727	https://github.com/symfony/property-access.git
+symfony/property-access	v8.1.15	a4304cccffe1897a1c9785ddf359461f26b83cca	https://github.com/symfony/property-access.git
 symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://github.com/symfony/property-info.git
 symfony/psr-http-message-bridge	v8.1.15	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git
 symfony/pushover-notifier	v8.1.0	f3061100d569572c75602a51f0d973287ff8070c	https://github.com/symfony/pushover-notifier.git
@@ -142,7 +142,7 @@ symfony/runtime	v8.1.14	69d33cad1a1388cb64ff06bfdd00151a932eca07	https://github.
 symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
 symfony/scheduler	v8.1.15	79e7835b45dc8001125fffb820cc50f000366d32	https://github.com/symfony/scheduler.git
 symfony/security-bundle	v8.1.9	31993005911620056ea14e282b9c5cb11223ea6c	https://github.com/symfony/security-bundle.git
-symfony/security-core	v8.1.9	41968f1068f89edf881ef4ae0e691e0d9dd5d448	https://github.com/symfony/security-core.git
+symfony/security-core	v8.1.15	2b2a739e65e653117095aab89ea577c9dc373a9a	https://github.com/symfony/security-core.git
 symfony/security-csrf	v8.1.0	c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f	https://github.com/symfony/security-csrf.git
 symfony/security-http	v8.1.15	6bdf337c95ed16ea24e1ba47ae7c156ba80c0cc3	https://github.com/symfony/security-http.git
 symfony/semaphore	v8.1.15	9af3febc3696f6a30adf39cc4766da06697c9086	https://github.com/symfony/semaphore.git

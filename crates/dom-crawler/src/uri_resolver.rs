@@ -43,8 +43,8 @@ impl UriResolver {
         };
 
         // empty URI
-        if uri.is_empty() || uri == "0" {
-            return Ok(base_uri.to_owned());
+        if uri.is_empty() {
+            return Ok(cleanup_anchor(base_uri).to_owned());
         }
 
         // an anchor
@@ -60,15 +60,9 @@ impl UriResolver {
 
         // absolute URL with relative schema
         if uri.starts_with("//") {
-            // preg_replace('#^([^/]*)//.*$#', '$1', ...): `.` stops at a
-            // line break, so a base with one after `//` is kept whole.
+            // preg_replace('#^([^/]*)//.*$#s', '$1', ...)
             let scheme = match base_uri_cleaned.find("//") {
-                Some(p)
-                    if !base_uri_cleaned[..p].contains('/')
-                        && !base_uri_cleaned[p..].contains('\n') =>
-                {
-                    &base_uri_cleaned[..p]
-                }
+                Some(p) if !base_uri_cleaned[..p].contains('/') => &base_uri_cleaned[..p],
                 _ => base_uri_cleaned,
             };
             return Ok(format!("{scheme}{uri}"));
@@ -76,21 +70,23 @@ impl UriResolver {
 
         let base_uri_cleaned = authority(base_uri_cleaned);
 
-        // absolute path
-        if uri.starts_with('/') {
-            return Ok(format!("{base_uri_cleaned}{uri}"));
-        }
+        let (uri, query_and_fragment) = uri.split_at(uri.find(['?', '#']).unwrap_or(uri.len()));
 
-        // relative path
-        let rest = base_uri.get(base_uri_cleaned.len()..).unwrap_or_default();
-        let path = php_value::url::parse_url(rest.as_bytes())
-            .and_then(|url| url.path)
-            .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
-        let dir = path.rfind('/').map_or("", |p| &path[..p]);
-        let path = canonicalize_path(&format!("{dir}/{uri}"));
+        let path = if uri.starts_with('/') {
+            // absolute path
+            canonicalize_path(uri)
+        } else {
+            // relative path
+            let rest = base_uri.get(base_uri_cleaned.len()..).unwrap_or_default();
+            let path = php_value::url::parse_url(rest.as_bytes())
+                .and_then(|url| url.path)
+                .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
+            let dir = path.rfind('/').map_or("", |p| &path[..p]);
+            canonicalize_path(&format!("{dir}/{uri}"))
+        };
 
         Ok(format!(
-            "{base_uri_cleaned}{}{path}",
+            "{base_uri_cleaned}{}{path}{query_and_fragment}",
             if path.is_empty() || !path.starts_with('/') {
                 "/"
             } else {
@@ -100,21 +96,14 @@ impl UriResolver {
     }
 }
 
-/// `preg_replace('#^(.*?//[^/]*)(?:\/.*)?$#', '$1', $uri)`: the scheme
-/// and authority. Without the `s` flag `.` stops at a line break, so a
-/// URI that has one is kept whole.
+/// `preg_replace('#^(.*?//[^/]*)(?:\/.*)?$#s', '$1', $uri)`: the scheme
+/// and authority.
 fn authority(uri: &str) -> &str {
     let Some(p) = uri.find("//") else {
         return uri;
     };
-    if uri[..p].contains('\n') {
-        return uri;
-    }
     let after = p + 2;
     let end = uri[after..].find('/').map_or(uri.len(), |q| after + q);
-    if uri[end..].contains('\n') {
-        return uri;
-    }
     &uri[..end]
 }
 
@@ -123,7 +112,7 @@ pub fn canonicalize_path(path: &str) -> String {
     if path.is_empty() || path == "/" {
         return path.to_owned();
     }
-    let path = if path.ends_with('.') {
+    let path = if path.ends_with("/.") || path.ends_with("/..") {
         format!("{path}/")
     } else {
         path.to_owned()
@@ -131,7 +120,9 @@ pub fn canonicalize_path(path: &str) -> String {
     let mut output: Vec<&str> = Vec::new();
     for segment in path.split('/') {
         if segment == ".." {
-            output.pop();
+            if output.len() > 1 {
+                output.pop();
+            }
         } else if segment != "." {
             output.push(segment);
         }

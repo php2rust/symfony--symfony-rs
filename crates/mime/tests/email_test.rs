@@ -8,8 +8,11 @@
 //!
 //! Upstream: symfony/mime Tests/EmailTest.php
 
+use std::time::{Duration, Instant};
+
 use php_pcre::Pcre;
 use php_value::Value;
+use rstest::rstest;
 use symfony_mime::address::AddressArg;
 use symfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
 use symfony_mime::serialization::{
@@ -974,4 +977,109 @@ fn testUnserializeRejectsNonStringCharset() {
             assert_eq!(Class::BadMethodCall, e.class(), "{name} {kind}");
         }
     }
+}
+
+#[test]
+fn testInlinedPartWithZeroName() {
+    let mut e = email();
+    e.html(s("<img src=\"cid:0\">"), "utf-8").unwrap();
+    let part = inline(DataPart::new("content", Some(b"0"), Some("image/gif"), None).unwrap());
+    e.add_part(part.clone());
+
+    assert_inlined_images_are_referenced_via_their_content_id(&e, 1);
+    assert_eq!(Some(&b"0"[..]), part.get_name());
+}
+
+/// `$e->html($html)` with `test.gif` embedded once for each name.
+fn email_embedding(html: &str, names: &[&str]) -> Email {
+    let mut e = email();
+    e.html(s(html), "utf-8").unwrap();
+    for name in names {
+        e.embed(fopen("mimetypes/test.gif"), Some(name.as_bytes()), None)
+            .unwrap();
+    }
+    e
+}
+
+/// `$html` where each name is the content ID of its part, from the second.
+fn with_content_ids(html: &str, names: &[&str], parts: &[Part]) -> String {
+    let references = names.iter().zip(&parts[1..]);
+    references.fold(html.to_owned(), |html, (name, part)| {
+        let id = data_part(part).get_content_id().unwrap();
+        html.replace(&format!("cid:{name}"), &format!("cid:{id}"))
+    })
+}
+
+/// Upstream lowers `pcre.backtrack_limit`, so that a pattern that
+/// backtracks over the white space fails fast; here the time is limited.
+#[test]
+fn testGenerateBodyWithLongWhiteSpaceAfterATagName() {
+    let html = format!(
+        "<img{}alt=\"logo: ours\"><img src=\"cid:test.gif\"><div background=\"cid:background.gif\"></div>",
+        "\n".repeat(100_000)
+    );
+    let names = ["test.gif", "background.gif"];
+    let e = email_embedding(&html, &names);
+
+    let start = Instant::now();
+    let body = e.get_body().unwrap();
+    assert!(start.elapsed() < Duration::from_secs(1));
+
+    assert_eq!(RELATED, body.class());
+    let related = parts(&body);
+    assert_eq!(3, related.len());
+    let expected = with_content_ids(&html, &names, &related);
+    assert_eq!(expected.as_bytes(), text_body(&related[0]));
+}
+
+#[test]
+fn testGenerateBodyWithManyUnclosedTags() {
+    let html = format!("{}><img src=\"cid:test.gif\">", "<img ".repeat(20_000));
+    let e = email_embedding(&html, &["test.gif"]);
+
+    let start = Instant::now();
+    let body = e.get_body().unwrap();
+    assert!(start.elapsed() < Duration::from_secs(1));
+
+    assert_eq!(RELATED, body.class());
+    let related = parts(&body);
+    assert_eq!(2, related.len());
+    let expected = with_content_ids(&html, &["test.gif"], &related);
+    assert_eq!(expected.as_bytes(), text_body(&related[0]));
+}
+
+#[rstest]
+#[case::double_quotes("<img src=\"cid:test.gif\">")]
+#[case::single_quotes("<img src='cid:test.gif'>")]
+#[case::no_quotes("<img src=cid:test.gif>")]
+#[case::no_quotes_before_a_slash("<img src=cid:test.gif />")]
+#[case::upper_case("<IMG SRC=\"cid:test.gif\">")]
+#[case::other_attributes("<img alt=\"logo\" src=\"cid:test.gif\" width=\"10\">")]
+#[case::white_space("<img\n  alt=\"logo\"\n  src = \"cid:test.gif\"\n>")]
+#[case::surrounding_tags("<p>Hello</p><img src=\"cid:test.gif\"><p>Bye</p>")]
+#[case::several_references("<img src=\"cid:test.gif\"><br><img src=\"cid:test.gif\">")]
+#[case::angle_bracket_after_the_reference("<img src=\"cid:test.gif\" alt=\"a > b\">")]
+#[case::angle_bracket_before_the_reference("<img alt=\"a < b\" src=\"cid:test.gif\">")]
+fn testGenerateBodyWithHtmlReferencingAnEmbeddedImage(#[case] html: &str) {
+    let body = email_embedding(html, &["test.gif"]).get_body().unwrap();
+
+    assert_eq!(RELATED, body.class());
+    let related = parts(&body);
+    assert_eq!(2, related.len());
+    let expected = with_content_ids(html, &["test.gif"], &related);
+    assert_eq!(expected.as_bytes(), text_body(&related[0]));
+}
+
+#[rstest]
+#[case::no_cid("<img src=\"test.gif\">")]
+#[case::other_attribute("<img alt=\"cid:test.gif\" src=\"logo.gif\">")]
+#[case::other_tag("<a href=\"cid:test.gif\">logo</a>")]
+#[case::text("<p>cid:test.gif</p>")]
+fn testGenerateBodyWithHtmlNotReferencingAnEmbeddedImage(#[case] html: &str) {
+    let body = email_embedding(html, &["test.gif"]).get_body().unwrap();
+
+    assert_eq!(MIXED, body.class());
+    let related = parts(&body);
+    assert_eq!(2, related.len());
+    assert_eq!(html.as_bytes(), text_body(&related[0]));
 }

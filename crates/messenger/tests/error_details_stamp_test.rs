@@ -9,6 +9,7 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use rstest::rstest;
 use symfony_error_handler::FlattenException;
 use symfony_error_handler::throwable::Throwable as FlattenThrowable;
 use symfony_messenger::Envelope;
@@ -503,6 +504,83 @@ fn json_serializer() -> symfony_messenger::transport::serialization::Serializer 
         Vec::new(),
     )
     .unwrap()
+}
+
+#[test]
+fn testInvalidUtf8IsReplacedInMessages() {
+    let at = |class: &str, message: &[u8], code: i64| {
+        Thrown::new(class, message.to_vec(), code)
+            .with_property("file", Value::from(STAMP_TEST_FILE))
+    };
+    let mut nested = at("LogicException", "I am nésted".as_bytes(), 2);
+    nested.previous = Some(Box::new(at("DomainException", b"I am the d\xE9epest", 3)));
+    let mut exception = at("RuntimeException", b"I am on t\xF6p", 1);
+    exception.previous = Some(Box::new(nested));
+
+    let stamp = ErrorDetailsStamp::create(&shared(exception));
+
+    assert_eq!("RuntimeException", stamp.get_exception_class());
+    assert_eq!(&Value::Int(1), stamp.get_exception_code());
+    assert_eq!(
+        "I am on t\u{FFFD}p".as_bytes(),
+        stamp.get_exception_message().as_bytes()
+    );
+
+    let flatten = stamp.get_flatten_exception().unwrap();
+    assert_eq!(
+        "I am on t\u{FFFD}p".as_bytes(),
+        flatten.get_message().as_bytes()
+    );
+    let nested = flatten.get_previous().unwrap();
+    assert_eq!("I am nésted".as_bytes(), nested.get_message().as_bytes());
+    let deepest = nested.get_previous().unwrap();
+    assert_eq!("DomainException", deepest.get_class());
+    assert_eq!(&Value::Int(3), deepest.get_code());
+    assert_eq!(
+        "I am the d\u{FFFD}epest".as_bytes(),
+        deepest.get_message().as_bytes()
+    );
+}
+
+#[rstest]
+#[case::empty("")]
+#[case::ascii("A \"quoted\" path: C:\\tmp/file.txt\n\tand a control character \0")]
+#[case::multibyte("Échec : привет, 你好, \u{1F600}, \u{2028}")]
+#[case::json_literal("null")]
+fn testValidMessagesAreLeftUntouched(#[case] message: &str) {
+    let mut exception = exception("RuntimeException", message, 0, STAMP_TEST_FILE, 105);
+    exception.previous = Some(Box::new(Thrown::new("LogicException", message, 0)));
+
+    let stamp = ErrorDetailsStamp::create(&shared(exception));
+
+    let flatten = stamp.get_flatten_exception().unwrap();
+    for actual in [
+        stamp.get_exception_message(),
+        flatten.get_message(),
+        flatten.get_previous().unwrap().get_message(),
+    ] {
+        assert_eq!(message.as_bytes(), actual.as_bytes());
+    }
+}
+
+#[test]
+fn testEqualsAfterRoundTripOfAnInvalidUtf8Message() {
+    let serializer = json_serializer();
+    let exception: Throwable = Arc::new(TestException {
+        class: "Symfony\\Component\\Messenger\\Tests\\Stamp\\RecoverableTestException",
+        recoverable: true,
+        thrown: Thrown::new("RuntimeException", b"recover\xE9".to_vec(), 123),
+    });
+    let stamp = ErrorDetailsStamp::create(&exception);
+
+    let envelope = Envelope::new(std_class(), vec![Arc::new(stamp.clone()) as Stamp]);
+    let decoded = serializer
+        .decode(&serializer.encode(&envelope).unwrap())
+        .unwrap()
+        .last_of::<ErrorDetailsStamp>(ErrorDetailsStamp::CLASS)
+        .expect("an ErrorDetailsStamp");
+
+    assert!(decoded.equals(Some(&stamp)), "{stamp:?} != {decoded:?}");
 }
 
 #[test]

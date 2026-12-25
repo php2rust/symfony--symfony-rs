@@ -30,7 +30,8 @@ use symfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
 use super::lazy::Iterable;
 use super::object::ServiceObject;
 use super::{
-    VOTER_INTERFACES, add, authorization_checker_of, iterable, optional, required, type_error,
+    VOTER_INTERFACES, add, authorization_checker_of, iterable, optional, required, token_checks,
+    type_error,
 };
 use crate::cache_warmer::{ExpressionCacheWarmer, ParseExpression};
 
@@ -217,15 +218,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             ROLE_HIERARCHY_INTERFACE,
             role_hierarchy_of,
         )?;
+        let mut voter =
+            ExpressionVoter::new(language, trust_resolver, auth_checker, role_hierarchy);
+        if let Some((manager, storage)) = token_checks(arguments, EXPRESSION_VOTER, 4)? {
+            voter = voter.deciding_for_the_token(manager, storage);
+        }
         Ok(ServiceObject::value(
             EXPRESSION_VOTER,
             VOTER_INTERFACES,
-            Arc::new(ExpressionVoter::new(
-                language,
-                trust_resolver,
-                auth_checker,
-                role_hierarchy,
-            )) as Arc<dyn VoterInterface>,
+            Arc::new(voter) as Arc<dyn VoterInterface>,
         ))
     });
 }

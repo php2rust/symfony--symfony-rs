@@ -103,7 +103,7 @@ fn id_response(id: &str) -> Returned {
 }
 
 /// The request body a send of `mail` posts, and the message id.
-fn sent_body(mail: Email) -> (String, Option<String>) {
+fn sent_body(mail: Email) -> (String, String) {
     let content = Arc::new(Mutex::new(String::new()));
     let seen = Arc::clone(&content);
     let client = callback_client(move |_, _, options| {
@@ -118,7 +118,7 @@ fn sent_body(mail: Email) -> (String, Option<String>) {
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .clone();
-    (content, message.get_message_id().map(ToOwned::to_owned))
+    (content, message.get_message_id().to_owned())
 }
 
 /// An inline `image/png` part.
@@ -243,7 +243,7 @@ fn testSend() {
         .expect("sent")
         .expect("a message");
 
-    assert_eq!(Some("foobar"), message.get_message_id());
+    assert_eq!("foobar", message.get_message_id());
 }
 
 #[test]
@@ -274,7 +274,7 @@ fn testSendWithMultipleTagHeaders() {
         .expect("sent")
         .expect("a message");
 
-    assert_eq!(Some("foobar2"), message.get_message_id());
+    assert_eq!("foobar2", message.get_message_id());
 }
 
 #[test]
@@ -293,7 +293,7 @@ fn testSendWithInlineAttachmentsSharingANamePrefix() {
     assert!(content.contains("name=\"inline[0]\"; filename=\"b\"\r\n"));
     assert!(content.contains("name=\"inline[1]\"; filename=\"c\"\r\n"));
     assert!(content.contains("\r\n\r\n<img src=\"cid:b\"><img src=\"cid:c\">\r\n"));
-    assert_eq!(Some("foobar".to_owned()), id);
+    assert_eq!("foobar", id);
 }
 
 #[test]
@@ -313,7 +313,7 @@ fn testSendWithInlineAttachmentsReferencedByContentId() {
 
     assert!(content.contains("name=\"inline[0]\"; filename=\"logo.png\"\r\n"));
     assert!(content.contains("\r\n\r\n<img src=\"cid:logo.png\">\r\n"));
-    assert_eq!(Some("foobar".to_owned()), id);
+    assert_eq!("foobar", id);
 }
 
 #[rstest]

@@ -6,6 +6,9 @@
 //!
 //! Upstream: none
 
+pub(crate) mod charset;
+pub(crate) mod html_entity;
+
 /// `str_replace([$search...], [$replace...], $subject)`: each pair in
 /// turn over the result of the previous one.
 pub(crate) fn str_replace(subject: &[u8], pairs: &[(&[u8], &[u8])]) -> Vec<u8> {

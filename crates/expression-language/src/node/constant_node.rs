@@ -4,8 +4,7 @@
 //!
 //! Upstream: symfony/expression-language Node/ConstantNode.php
 
-use php_value::Value;
-use php_value::numeric::is_numeric;
+use php_value::{Key, Value};
 
 use super::{dump_string, is_hash};
 use crate::compiler::Compiler;
@@ -59,10 +58,8 @@ impl ConstantNode {
             Value::Bool(true) => out.extend_from_slice(b"true"),
             Value::Bool(false) => out.extend_from_slice(b"false"),
             Value::Null => out.extend_from_slice(b"null"),
-            Value::Int(_) | Value::Float(_) => {
-                out.extend_from_slice(php::to_string(value)?.as_bytes());
-            }
-            Value::String(s) if is_numeric(s.as_bytes()) => out.extend_from_slice(s.as_bytes()),
+            Value::Int(i) => out.extend_from_slice(i.to_string().as_bytes()),
+            Value::Float(_) => out.extend_from_slice(&php::var_export(value)),
             Value::String(s) => dump_string(s.as_bytes(), out),
             Value::Object(_) | Value::Resource(_) => {
                 return Err(Error::type_error(format!(
@@ -78,7 +75,10 @@ impl ConstantNode {
                         out.extend_from_slice(b", ");
                     }
                     if hash {
-                        Self::new(k.to_value()).dump_into(out)?;
+                        match k {
+                            Key::Int(k @ ..0) => out.extend_from_slice(format!("({k})").as_bytes()),
+                            k => Self::new(k.to_value()).dump_into(out)?,
+                        }
                         out.extend_from_slice(b": ");
                     }
                     Self::new(v.clone()).dump_into(out)?;

@@ -264,11 +264,19 @@ fn node(value: &Value) -> Result<Node, Error> {
             child(&nodes, "left", class)?,
             child(&nodes, "right", class)?,
         )),
-        "ConditionalNode" => Node::Conditional(ConditionalNode::new(
-            child(&nodes, "expr1", class)?,
-            child(&nodes, "expr2", class)?,
-            child(&nodes, "expr3", class)?,
-        )),
+        "ConditionalNode" => {
+            let expr1 = child(&nodes, "expr1", class)?;
+            let expr3 = child(&nodes, "expr3", class)?;
+            let same = matches!(
+                (nodes.get(&Key::from("expr1")), nodes.get(&Key::from("expr2"))),
+                (Some(a), Some(b)) if a.identical(b)
+            );
+            Node::Conditional(if same {
+                ConditionalNode::short(expr1, expr3)
+            } else {
+                ConditionalNode::new(expr1, child(&nodes, "expr2", class)?, expr3)
+            })
+        }
         "NullCoalesceNode" => Node::NullCoalesce(NullCoalesceNode::new(
             child(&nodes, "expr1", class)?,
             child(&nodes, "expr2", class)?,

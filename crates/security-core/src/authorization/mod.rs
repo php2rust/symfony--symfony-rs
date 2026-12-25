@@ -8,6 +8,7 @@ pub mod authorization_checker;
 #[cfg(feature = "expression-language")]
 pub mod expression_language;
 pub mod strategy;
+pub mod token_authorization_checker;
 pub mod traceable_access_decision_manager;
 pub mod voter;
 
@@ -16,4 +17,5 @@ pub use access_decision_manager::{AccessDecisionManager, AccessDecisionManagerIn
 pub use authorization_checker::{
     AuthorizationChecker, AuthorizationCheckerInterface, UserAuthorizationCheckerInterface,
 };
+pub use token_authorization_checker::TokenAuthorizationChecker;
 pub use traceable_access_decision_manager::TraceableAccessDecisionManager;

@@ -12,8 +12,8 @@ use php_value::vars::parse_str;
 use php_value::{Key, PhpArray, Value};
 
 use crate::abstract_uri_element::{UriElement, UriElementState};
-use crate::crawler::Crawler;
-use crate::dom::DomNode;
+use crate::crawler::{Crawler, root_node};
+use crate::dom::{DomNode, NodeType};
 use crate::error::Error;
 use crate::field::{ChoiceFormField, FileFormField, FormField, InputFormField, TextareaFormField};
 use crate::form_field_registry::{Entry, FormFieldRegistry};
@@ -89,7 +89,11 @@ impl Form {
                 continue;
             }
             if !matches!(field, FormField::File(_)) && field.has_value() {
-                values.insert(Key::from_bytes(name.as_bytes()), field.get_value().clone());
+                let value = field.as_choice().map_or_else(
+                    || field.get_value().clone(),
+                    ChoiceFormField::get_submitted_value,
+                );
+                values.insert(Key::from_bytes(name.as_bytes()), value);
             }
         }
         values
@@ -217,7 +221,7 @@ impl Form {
         // add submitted button if it has a valid name
         if button.node_name() != "form"
             && button.has_attribute("name")
-            && truthy(&button.get_attribute("name"))
+            && !button.get_attribute("name").is_empty()
         {
             if button.node_name() == "input"
                 && button.get_attribute("type").to_lowercase() == "image"
@@ -242,7 +246,14 @@ impl Form {
 
         // find form elements corresponding to the current form
         let node = self.state.node.clone();
-        let field_nodes = if node.has_attribute("id") {
+        let field_nodes = if root_node(&node).node_type() != NodeType::Document {
+            // the HTML5 form attribute is ignored outside of a document, so the elements of a detached form are its descendants
+            document.xpath_query(
+                b"( descendant::input | descendant::button | descendant::textarea | descendant::select )[( not(ancestor::template) or ancestor::turbo-stream )]",
+                Some(&node),
+                &[],
+            )
+        } else if node.has_attribute("id") {
             // corresponding elements are either descendants or have a matching HTML5 form attribute
             let form_id = Crawler::xpath_literal(&node.get_attribute("id"));
             let query = format!(
@@ -271,7 +282,7 @@ impl Form {
     }
 
     fn add_field(&mut self, node: DomNode) -> Result<(), Error> {
-        if !node.has_attribute("name") || !truthy(&node.get_attribute("name")) {
+        if node.get_attribute("name").is_empty() {
             return Ok(());
         }
         let node_name = node.node_name();
@@ -294,7 +305,8 @@ impl Form {
             }
         } else if node_name == "input" && r#type == "file" {
             self.set(FileFormField::new(node)?.into());
-        } else if node_name == "input" && !["submit", "button", "image"].contains(&r#type.as_str())
+        } else if node_name == "input"
+            && !["submit", "button", "image", "reset"].contains(&r#type.as_str())
         {
             self.set(InputFormField::new(node)?.into());
         } else if node_name == "textarea" {
@@ -343,9 +355,11 @@ impl UriElement for Form {
                 .map_or_default(|q| parse_str(&q));
             let merged = array_merge(&current_parameters, &self.get_values());
             let query_string = http_build_query(&merged, b"&").unwrap_or_default();
-            let base = uri.find('?').map_or(uri.as_str(), |p| &uri[..p]);
-            let joined = format!("{base}?{}", String::from_utf8_lossy(&query_string));
-            joined.trim_end_matches('?').clone_into(&mut uri);
+            let query_string = String::from_utf8_lossy(&query_string);
+            let base = &uri[..uri.find(['?', '#']).unwrap_or(uri.len())];
+            let fragment = uri.find('#').map_or("", |p| &uri[p..]);
+            let mark = if query_string.is_empty() { "" } else { "?" };
+            uri = format!("{base}{mark}{query_string}{fragment}");
         }
         Ok(uri)
     }
@@ -421,11 +435,14 @@ fn expand(values: &PhpArray, files: bool) -> PhpArray {
         let Value::Array(expanded) = expanded else {
             continue;
         };
+        // parse_str() strips leading spaces and ignores names that start with a bracket
         let Some((key, current)) = expanded.first() else {
+            replace_recursive(&mut out, &single);
             continue;
         };
         let name = name.bytes();
-        let var_name = &name[..key.bytes().len().min(name.len())];
+        let spaces = name.iter().take_while(|&&b| b == b' ').count();
+        let var_name = &name[..(spaces + key.bytes().len()).min(name.len())];
         let mut entry = PhpArray::new();
         entry.insert(Key::from_bytes(var_name), current.clone());
         replace_recursive(&mut out, &entry);

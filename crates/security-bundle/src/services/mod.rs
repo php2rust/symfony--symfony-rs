@@ -151,6 +151,10 @@ const TRACEABLE_ACCESS_DECISION_MANAGER: &str =
     "Symfony\\Component\\Security\\Core\\Authorization\\TraceableAccessDecisionManager";
 const ACCESS_DECISION_MANAGER_INTERFACES: &[&str] =
     &["Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface"];
+const TRACEABLE_ACCESS_DECISION_MANAGER_INTERFACES: &[&str] = &[
+    "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+    RESET_INTERFACE,
+];
 const AUTHORIZATION_CHECKER: &str =
     "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationChecker";
 const AUTHORIZATION_CHECKER_INTERFACES: &[&str] = &[
@@ -310,6 +314,34 @@ pub fn access_decision_manager_of(
         return Some(manager);
     }
     ServiceObject::<dyn AccessDecisionManagerInterface>::of(value)
+}
+
+/// `$accessDecisionManager` (at `position`) and `$tokenStorage` of a voter
+/// that checks for the token it votes on.
+type TokenChecks = (
+    Arc<dyn AccessDecisionManagerInterface>,
+    Option<Arc<dyn TokenStorageInterface>>,
+);
+
+/// The [`TokenChecks`] arguments of the voter `class`.
+fn token_checks(arguments: &PhpArray, class: &str, position: i64) -> Result<Option<TokenChecks>> {
+    let manager = optional(
+        arguments,
+        class,
+        position,
+        "accessDecisionManager",
+        "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+        access_decision_manager_of,
+    )?;
+    let storage = optional(
+        arguments,
+        class,
+        position + 1,
+        "tokenStorage",
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+        token_storage_of,
+    )?;
+    Ok(manager.map(|manager| (manager, storage)))
 }
 
 /// The authorization checker a value holds.
@@ -671,11 +703,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
             authorization_checker_of,
         )?;
+        let mut voter = ClosureVoter::new(checker, IsGrantedContext::object);
+        if let Some((manager, storage)) = token_checks(arguments, CLOSURE_VOTER, 1)? {
+            voter = voter.deciding_for_the_token(manager, storage);
+        }
         Ok(ServiceObject::value(
             CLOSURE_VOTER,
             VOTER_INTERFACES,
-            Arc::new(ClosureVoter::new(checker, IsGrantedContext::object))
-                as Arc<dyn VoterInterface>,
+            Arc::new(voter) as Arc<dyn VoterInterface>,
         ))
     });
     add(registry, ROLE_VOTER, |arguments| {
@@ -758,7 +793,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )?;
         Ok(ServiceObject::with_methods(
             TRACEABLE_ACCESS_DECISION_MANAGER,
-            ACCESS_DECISION_MANAGER_INTERFACES,
+            TRACEABLE_ACCESS_DECISION_MANAGER_INTERFACES,
             Arc::new(TraceableAccessDecisionManager::new(manager)),
             TRACEABLE_ACCESS_DECISION_MANAGER_METHODS,
         ))

@@ -23,6 +23,9 @@ pub enum Variant {
     /// [`Variant::FailNextPing`], with `hasPendingData()` true while
     /// replies are queued and `terminate()` dropping them.
     QueuedAfterPing,
+    /// `PendingDataAfterStartTlsStream`: offers `STARTTLS`, and has
+    /// pending data after that command.
+    PendingDataAfterStartTls,
 }
 
 #[derive(Debug)]
@@ -36,6 +39,8 @@ struct State {
     closed: bool,
     responses: VecDeque<Vec<u8>>,
     armed: bool,
+    pending_data: bool,
+    tls_started: bool,
 }
 
 /// `class DummyStream extends AbstractStream`.
@@ -74,6 +79,8 @@ impl DummyStream {
                 closed: true,
                 responses: VecDeque::new(),
                 armed: true,
+                pending_data: false,
+                tls_started: false,
             })),
         }
     }
@@ -117,6 +124,11 @@ impl DummyStream {
     /// `close()`.
     pub fn close(&self) {
         self.state().closed = true;
+    }
+
+    /// `$stream->tlsStarted`.
+    pub fn tls_started(&self) -> bool {
+        self.state().tls_started
     }
 
     /// `isClosed()`.
@@ -190,6 +202,17 @@ impl Stream for DummyStream {
                 b"421 4.4.1 Connection timed out.\r\n".to_vec(),
             ]);
         }
+        if variant == Variant::PendingDataAfterStartTls {
+            let starttls = bytes.starts_with(b"STARTTLS");
+            state.responses = if bytes.starts_with(b"EHLO") {
+                VecDeque::from([b"250-localhost\r\n".to_vec(), b"250 STARTTLS\r\n".to_vec()])
+            } else if starttls {
+                VecDeque::from([b"220 2.0.0 Ready to start TLS\r\n".to_vec()])
+            } else {
+                VecDeque::new()
+            };
+            state.pending_data = starttls;
+        }
         Ok(())
     }
 
@@ -216,7 +239,15 @@ impl Stream for DummyStream {
         if self.variant == Variant::QueuedAfterPing {
             return !self.state().responses.is_empty();
         }
+        if self.variant == Variant::PendingDataAfterStartTls {
+            return self.state().pending_data;
+        }
         self.base.has_pending_data()
+    }
+
+    fn start_tls(&mut self) -> Result<bool> {
+        self.state().tls_started = true;
+        Ok(true)
     }
 
     fn terminate(&mut self) -> Result<()> {

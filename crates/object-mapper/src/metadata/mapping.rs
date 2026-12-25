@@ -59,6 +59,12 @@ impl Mapping {
         !matches!(self.if_, Value::Null)
     }
 
+    /// Whether the condition is one to evaluate: neither missing nor a
+    /// constant `true` or `false`.
+    pub fn has_condition(&self) -> bool {
+        !matches!(self.if_, Value::Bool(_)) && self.if_.is_truthy()
+    }
+
     /// `$m->transform` is truthy.
     pub fn has_transform(&self) -> bool {
         self.transform.is_truthy()

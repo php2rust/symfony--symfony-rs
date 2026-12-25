@@ -1,8 +1,10 @@
 //! Upstream: symfony/mailer Tests/Transport/Smtp/EsmtpTransportTest.php
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use symfony_mailer::SharedMessage;
+use symfony_mailer::exception::{Class, Error};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::auth::{
     CramMd5Authenticator, LoginAuthenticator, XOAuth2Authenticator,
@@ -11,7 +13,7 @@ use symfony_mailer::transport::smtp::{EsmtpClient, EsmtpTransport};
 use symfony_mime::Email;
 use symfony_mime::part::Body;
 
-use super::dummy_stream::DummyStream;
+use super::dummy_stream::{DummyStream, Variant};
 
 /// `new EsmtpTransport('localhost', 0, null, null, null, $stream)`.
 fn transport(stream: &DummyStream) -> EsmtpTransport {
@@ -138,6 +140,63 @@ fn testMissingSmtpUtf8() {
         "Invalid addresses: non-ASCII characters not supported in local-part of email.",
         error.message()
     );
+}
+
+/// `HeloOnlyEsmtpTransport::executeCommand()`.
+fn helo_only_execute_command(
+    client: &mut EsmtpClient<'_>,
+    command: &[u8],
+    codes: &[i64],
+) -> symfony_mailer::Result<Vec<u8>> {
+    if command.starts_with(b"EHLO ") {
+        return Err(Error::new(
+            Class::UnexpectedResponse,
+            "Expected response code \"250\" but got code \"502\", with message \"502 5.5.2 Command not implemented\".",
+        )
+        .with_code(502));
+    }
+    client.parent_execute_command(command, codes)
+}
+
+#[test]
+fn testMissingSmtpUtf8WhenServerRejectsEhlo() {
+    let stream = DummyStream::default();
+    let transport = transport(&stream).with_command_hook(Arc::new(helo_only_execute_command));
+
+    let error = transport
+        .send(&message("info@dømi.fo", "dømi@dømi.fo"), None)
+        .unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\InvalidArgumentException"));
+}
+
+#[test]
+fn testCapabilitiesAreResetWhenServerRejectsEhloOnReconnect() {
+    let stream = DummyStream::default();
+    // SmtpUtf8ThenHeloOnlyEsmtpTransport
+    let reject_ehlo = Arc::new(AtomicBool::new(false));
+    let rejects = reject_ehlo.clone();
+    let transport = transport(&stream).with_command_hook(Arc::new(
+        move |client: &mut EsmtpClient<'_>, command: &[u8], codes: &[i64]| {
+            if rejects.load(Ordering::SeqCst) {
+                helo_only_execute_command(client, command, codes)
+            } else {
+                smtp_utf8_execute_command(client, command, codes)
+            }
+        },
+    ));
+    let message = message("info@dømi.fo", "dømi@dømi.fo");
+
+    transport.send(&message, None).expect("sent");
+    assert!(stream.has_command("MAIL FROM:<info@xn--dmi-0na.fo> SMTPUTF8\r\n"));
+
+    transport.stop().expect("stopped");
+    reject_ehlo.store(true, Ordering::SeqCst);
+    stream.clear_commands();
+
+    let error = transport.send(&message, None).unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\InvalidArgumentException"));
+
+    assert_eq!(commands(&["HELO [127.0.0.1]\r\n"]), stream.commands_text());
 }
 
 #[test]
@@ -334,5 +393,51 @@ fn testRequireTls() {
     assert_eq!(
         "TLS required but neither TLS or STARTTLS are in use.",
         error.message()
+    );
+}
+
+#[test]
+fn testRequireTlsWhenServerRejectsEhlo() {
+    let stream = DummyStream::default();
+    let transport = transport(&stream).with_command_hook(Arc::new(helo_only_execute_command));
+    transport.set_require_tls(true);
+
+    let error = transport
+        .send(
+            &message("sender@example.org", "recipient@example.org"),
+            None,
+        )
+        .unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert_eq!(
+        "TLS required but neither TLS or STARTTLS are in use.",
+        error.message()
+    );
+
+    assert_eq!(commands(&[]), stream.commands_text());
+}
+
+#[test]
+fn testStartTlsFailsWhenTheServerSendsDataBeforeTheHandshake() {
+    let stream = DummyStream::new(Variant::PendingDataAfterStartTls);
+    let transport = transport(&stream);
+    transport.set_require_tls(true);
+
+    let error = transport
+        .send(
+            &message("sender@example.org", "recipient@example.org"),
+            None,
+        )
+        .unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert_eq!(
+        "Unable to connect with STARTTLS: the server sent unexpected data before the TLS handshake.",
+        error.message()
+    );
+
+    assert!(!stream.tls_started());
+    assert_eq!(
+        commands(&["EHLO [127.0.0.1]\r\n", "STARTTLS\r\n"]),
+        stream.commands_text()
     );
 }

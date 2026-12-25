@@ -10,7 +10,7 @@
 
 use php_value::{Key, PhpArray, Value};
 use symfony_dom_crawler::dom::{DomDocument, DomNode};
-use symfony_dom_crawler::field::{FormField, InputFormField};
+use symfony_dom_crawler::field::{ChoiceFormField, FormField, InputFormField};
 use symfony_dom_crawler::form_field_registry::{Entry, FormFieldRegistry};
 use symfony_dom_crawler::{Error, Form, UriElement};
 
@@ -129,6 +129,51 @@ fn create_test_multiple_form() -> DomDocument {
             <button />
         </html>"#,
     )
+}
+
+/// `json_encode($values)`, to compare arrays with their order and types.
+pub fn json(values: &PhpArray) -> String {
+    json_value(&Value::from(values.clone()))
+}
+
+pub fn json_value(value: &Value) -> String {
+    // JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+    php_value::json::encode(value, 64 | 256, 512)
+        .unwrap()
+        .json
+        .unwrap()
+}
+
+/// The strings of the numbers, one after the other.
+pub fn numbered(numbers: std::ops::Range<usize>, string: impl Fn(usize) -> String) -> String {
+    numbers.map(string).collect::<Vec<_>>().concat()
+}
+
+/// `createForm($html)`.
+fn form_of(html: &str) -> Form {
+    create_form(
+        &format!("<form>{html}<input type=\"submit\" /></form>"),
+        None,
+        None,
+    )
+}
+
+fn choice_mut(form: &mut Form) -> &mut ChoiceFormField {
+    let entry = form.get_mut("choice").unwrap();
+    entry
+        .as_field_mut()
+        .and_then(FormField::as_choice_mut)
+        .unwrap()
+}
+
+/// `$form['choice']->getValue()`, as JSON.
+fn choice_value(form: &mut Form) -> String {
+    json_value(choice_mut(form).get_value())
+}
+
+/// `$form['choice']->select($value)`.
+fn choose(form: &mut Form, value: impl Into<Value>) {
+    choice_mut(form).select(&value.into()).unwrap();
 }
 
 fn field<'a>(form: &'a Form, name: &str) -> &'a FormField {
@@ -870,9 +915,13 @@ fn testGetPhpFiles() {
 }
 
 #[test]
-#[expect(clippy::type_complexity, reason = "upstream's provider rows")]
+#[expect(
+    clippy::type_complexity,
+    clippy::too_many_lines,
+    reason = "upstream's provider rows"
+)]
 fn testGetUri() {
-    let cases: [(&str, &str, Vec<(&str, Value)>, &str, Option<&str>); 12] = [
+    let cases: [(&str, &str, Vec<(&str, Value)>, &str, Option<&str>); 14] = [
         (
             "returns the URI of the form",
             "<form action=\"/foo\"><input type=\"submit\" /></form>",
@@ -955,6 +1004,20 @@ fn testGetUri() {
             "<form action=\"#\" method=\"post\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
             vec![],
             "/#",
+            None,
+        ),
+        (
+            "inserts the form values before the fragment",
+            "<form action=\"/foo#section?details\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo?foo=foo#section?details",
+            None,
+        ),
+        (
+            "preserves the fragment when merging the form values with an existing query",
+            "<form action=\"/foo?bar=bar#section\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo?bar=bar&foo=foo#section",
             None,
         ),
     ];
@@ -1344,4 +1407,333 @@ fn testGetReturnTypes() {
             .get(&Key::from_bytes(b"bar"))
             .is_some()
     );
+}
+
+#[test]
+fn testConstructorLoadsFieldsOfADetachedForm() {
+    let dom = load_html(
+        "<html><body><div id=\"tree\"><input form=\"foo\" name=\"a\" value=\"1\"><form id=\"foo\"><input name=\"b\" value=\"2\"><input form=\"foo\" name=\"c\" value=\"3\"><input form=\"bar\" name=\"d\" value=\"4\"><template><input name=\"e\" value=\"5\"></template><textarea name=\"f\">6</textarea></form><input form=\"foo\" name=\"g\" value=\"7\"></div><input form=\"foo\" name=\"h\" value=\"8\"></body></html>",
+    );
+    let form_node = dom.get_element_by_id("foo").unwrap();
+    let tree = dom.get_element_by_id("tree").unwrap();
+    tree.parent_node().unwrap().remove_child(&tree).unwrap();
+
+    // upstream also removes the id, which this DOM cannot do
+    let form = Form::new(form_node, Some("http://example.com"), None, None).unwrap();
+    assert_eq!(
+        json(&form.get_values()),
+        r#"{"b":"2","c":"3","d":"4","f":"6"}"#
+    );
+}
+
+/// The new cases of `provideInitializeValues()`, `testGetValues()`,
+/// `testGetPhpValues()` and `testGetPhpFiles()`.
+#[test]
+fn values_of_disabled_fieldsets_and_unusual_names() {
+    let form = form_of(
+        "<input type=\"reset\" name=\"foo\" value=\"foo\" /><input type=\"button\" name=\"bar\" value=\"bar\" />",
+    );
+    assert!(
+        form.all().is_empty(),
+        "does not take into account reset and button inputs"
+    );
+
+    for (html, values) in [
+        (
+            "<fieldset disabled><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"checkbox\" name=\"baz\" checked /><input type=\"radio\" name=\"qux\" value=\"qux\" checked /><select name=\"quux\"><option>quux</option></select><textarea name=\"corge\">corge</textarea></fieldset><input type=\"text\" name=\"bar\" value=\"bar\" />",
+            r#"{"bar":"bar"}"#,
+        ),
+        (
+            "<fieldset disabled><input type=\"radio\" name=\"foo\" /></fieldset><input type=\"radio\" name=\"foo\" checked />",
+            r#"{"foo":"on"}"#,
+        ),
+        (
+            "<fieldset disabled><legend><input type=\"text\" name=\"foo\" value=\"foo\" /></legend><legend><input type=\"text\" name=\"baz\" value=\"baz\" /></legend></fieldset><input type=\"text\" name=\"bar\" value=\"bar\" />",
+            r#"{"foo":"foo","bar":"bar"}"#,
+        ),
+    ] {
+        assert_eq!(json(&form_of(html).get_values()), values, "{html}");
+    }
+
+    let mut form = form_of(
+        "<fieldset disabled><input type=\"radio\" name=\"choice\" value=\"foo\" /></fieldset><input type=\"radio\" name=\"choice\" value=\"foo\" />",
+    );
+    choose(&mut form, s("foo"));
+    assert_eq!(
+        json(&form.get_values()),
+        r#"{"choice":"foo"}"#,
+        "->select() checks the enabled radio when a disabled one has the same value"
+    );
+
+    let form = form_of(
+        "<input type=\"text\" name=\" foo\" value=\"foo\" /><input type=\"text\" name=\"  ba.r[ba z]\" value=\"bar\" /><input type=\"text\" name=\"[baz]\" value=\"baz\" /><input type=\"text\" name=\" [qux]\" value=\"qux\" />",
+    );
+    assert_eq!(
+        json(&form.get_php_values()),
+        r#"{" foo":"foo","  ba.r":{"ba z":"bar"},"[baz]":"baz"," [qux]":"qux"}"#,
+        "->getPhpValues() preserves leading spaces and brackets in names"
+    );
+
+    let form = create_form(
+        "<form method=\"post\"><input type=\"file\" name=\" foo[bar]\" /><input type=\"file\" name=\"[baz]\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    let none = r#"{"name":"","type":"","tmp_name":"","error":4,"size":0}"#;
+    assert_eq!(
+        json(&form.get_php_files()),
+        format!(r#"{{" foo":{{"bar":{none}}},"[baz]":{none}}}"#),
+        "->getPhpFiles() preserves leading spaces and brackets in names"
+    );
+}
+
+#[test]
+fn testSelectDefaultSkipsDisabledOptions() {
+    for html in [
+        "<select name=\"choice\"><option disabled>foo</option><option>bar</option></select>",
+        "<select name=\"choice\"><optgroup disabled><option>foo</option></optgroup><optgroup><option>bar</option></optgroup></select>",
+    ] {
+        assert_eq!(json(&form_of(html).get_values()), r#"{"choice":"bar"}"#);
+    }
+}
+
+#[test]
+fn testSelectDefaultPreservesExplicitSelection() {
+    let form = form_of(
+        "<select name=\"choice\"><option selected disabled>foo</option><option>bar</option></select>",
+    );
+    assert!(form.get_values().is_empty());
+
+    let mut form = form_of(
+        "<select name=\"choice\"><optgroup disabled><option selected>foo</option></optgroup><option>bar</option></select>",
+    );
+    assert!(form.get_values().is_empty());
+
+    choose(&mut form, s("bar"));
+    assert_eq!(json(&form.get_values()), r#"{"choice":"bar"}"#);
+    choose(&mut form, s("foo"));
+    assert!(form.get_values().is_empty());
+}
+
+#[test]
+fn testSelectDefaultWithAllOptionsDisabled() {
+    let form = form_of(
+        "<select name=\"choice\"><option disabled>foo</option><optgroup disabled><option>bar</option></optgroup></select>",
+    );
+    assert!(form.get_values().is_empty());
+}
+
+#[test]
+fn testSelectWithSizeDoesNotChooseEnabledDefault() {
+    let form = form_of(
+        "<select name=\"choice\" size=\"2\"><option disabled>foo</option><option>bar</option></select>",
+    );
+    assert!(form.get_values().is_empty());
+}
+
+#[test]
+fn testSelectRadioPreservesNumericValueValidation() {
+    for (option, value, expected) in [
+        ("01", s("1"), "\"1\""),
+        ("01", Value::Int(1), "\"1\""),
+        ("01", Value::Bool(true), "\"1\""),
+        ("00", Value::Int(0), "\"0\""),
+        ("00", s("0"), "\"0\""),
+    ] {
+        let mut form = form_of(&format!(
+            "<input type=\"radio\" name=\"choice\" value=\"{option}\" checked disabled />"
+        ));
+        choice_mut(&mut form).set_value(&value).unwrap();
+
+        assert_eq!(choice_value(&mut form), expected);
+        assert!(form.get_values().is_empty());
+    }
+}
+
+#[test]
+fn testListboxWithoutSelectedOptionHasNoValue() {
+    let mut form = form_of(
+        "<select name=\"choice\" size=\"2\"><option>foo</option><option>bar</option></select>",
+    );
+    assert_eq!(choice_value(&mut form), "null");
+    assert!(!choice_mut(&mut form).has_value());
+    assert!(form.get_values().is_empty());
+
+    choose(&mut form, s("foo"));
+    assert_eq!(json(&form.get_values()), r#"{"choice":"foo"}"#);
+
+    let form = form_of(
+        "<select name=\"choice\" size=\"2\"><option>foo</option><option selected>bar</option></select>",
+    );
+    assert_eq!(json(&form.get_values()), r#"{"choice":"bar"}"#);
+
+    let form = form_of(
+        "<select name=\"choice\" size=\"2\"><option selected value=\"\">foo</option><option>bar</option></select>",
+    );
+    assert_eq!(json(&form.get_values()), r#"{"choice":""}"#);
+}
+
+#[test]
+fn testDisabledOptionsWithDuplicateValues() {
+    let mut form = form_of(
+        "<select name=\"choice\"><option disabled>foo</option><option selected>foo</option></select>",
+    );
+    assert_eq!(choice_value(&mut form), "\"foo\"");
+    assert!(!choice_mut(&mut form).is_disabled());
+    assert_eq!(json(&form.get_values()), r#"{"choice":"foo"}"#);
+
+    choose(&mut form, s("foo"));
+    assert_eq!(choice_value(&mut form), "\"foo\"");
+    assert!(choice_mut(&mut form).is_disabled());
+    assert!(form.get_values().is_empty());
+
+    let mut form = form_of(
+        "<select name=\"choice\"><option>foo</option><option disabled>foo</option></select>",
+    );
+    assert_eq!(json(&form.get_values()), r#"{"choice":"foo"}"#);
+    choose(&mut form, s("foo"));
+    assert_eq!(json(&form.get_values()), r#"{"choice":"foo"}"#);
+
+    let mut form = form_of(
+        "<select name=\"choice\"><option>foo</option><option selected disabled>foo</option></select>",
+    );
+    assert!(form.get_values().is_empty());
+    choose(&mut form, s("foo"));
+    assert_eq!(json(&form.get_values()), r#"{"choice":"foo"}"#);
+}
+
+#[test]
+fn testMultipleSelectSkipsSelectedDisabledOptions() {
+    let mut form = form_of(
+        "<select name=\"choice[]\" multiple><option selected disabled>foo</option><optgroup disabled><option selected>bar</option></optgroup><option selected>baz</option><option>qux</option></select>",
+    );
+    assert_eq!(choice_value(&mut form), r#"["foo","bar","baz"]"#);
+    assert!(!choice_mut(&mut form).is_disabled());
+    assert_eq!(json(&form.get_values()), r#"{"choice":["baz"]}"#);
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":["baz"]}"#);
+    assert_eq!(
+        form.get_uri().unwrap(),
+        "http://example.com/?choice%5B0%5D=baz"
+    );
+
+    choose(&mut form, list(&["foo", "qux"]));
+    assert_eq!(choice_value(&mut form), r#"["foo","qux"]"#);
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":["qux"]}"#);
+
+    choice_mut(&mut form).set_value(&s("bar")).unwrap();
+    assert_eq!(choice_value(&mut form), r#"["bar"]"#);
+    assert!(form.get_php_values().is_empty());
+
+    form.set_values(&arr(vec![("choice", list(&["qux", "foo", "baz"]))]))
+        .unwrap();
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":["qux","baz"]}"#);
+
+    form.disable_validation();
+    choose(&mut form, list(&["foo", "unknown", "baz"]));
+    assert_eq!(choice_value(&mut form), r#"["foo","unknown","baz"]"#);
+    assert_eq!(
+        json(&form.get_php_values()),
+        r#"{"choice":["unknown","baz"]}"#
+    );
+}
+
+#[test]
+fn testMultipleSelectDisabledOptionsWithDuplicateValues() {
+    let mut form = form_of(
+        "<select name=\"choice[]\" multiple><option selected disabled>foo</option><option selected>foo</option></select>",
+    );
+    assert_eq!(choice_value(&mut form), r#"["foo","foo"]"#);
+    assert_eq!(json(&form.get_values()), r#"{"choice":["foo"]}"#);
+
+    choose(&mut form, list(&["foo"]));
+    assert!(form.get_php_values().is_empty());
+    choose(&mut form, list(&["foo", "foo"]));
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":["foo"]}"#);
+
+    let mut form = form_of(
+        "<select name=\"choice[]\" multiple><option>foo</option><option selected disabled>foo</option></select>",
+    );
+    assert_eq!(choice_value(&mut form), r#"["foo"]"#);
+    assert!(form.get_php_values().is_empty());
+
+    choose(&mut form, list(&["foo"]));
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":["foo"]}"#);
+}
+
+#[test]
+fn testMultipleSelectSkipsAddedDisabledOption() {
+    let mut form =
+        form_of("<select name=\"choice[]\" multiple><option selected>foo</option></select>");
+    let document = form.get_form_node().owner_document();
+    let option = document.create_element("option").unwrap();
+    option
+        .append_child(&document.create_text_node("bar"))
+        .unwrap();
+    option.set_attribute("selected", "selected").unwrap();
+    option.set_attribute("disabled", "disabled").unwrap();
+    choice_mut(&mut form).add_choice(&option).unwrap();
+
+    assert_eq!(choice_value(&mut form), r#"["foo","bar"]"#);
+    assert_eq!(json(&form.get_values()), r#"{"choice":["foo"]}"#);
+}
+
+#[test]
+fn testZeroAsFieldName() {
+    let mut form = form_of(
+        "<input type=\"text\" name=\"0[a]\" value=\"foo\" /><input type=\"text\" name=\"1\" value=\"bar\" />",
+    );
+    assert_eq!(json(&form.get_values()), r#"{"0[a]":"foo","1":"bar"}"#);
+    assert_eq!(json(&form.get_php_values()), r#"[{"a":"foo"},"bar"]"#);
+
+    form.set_values(&arr(vec![("0", Value::from(arr(vec![("a", s("baz"))])))]))
+        .unwrap();
+    assert_eq!(*field(&form, "0[a]").get_value(), s("baz"));
+
+    let form = form_of("<input type=\"text\" name=\"0\" value=\"foo\" />");
+    assert_eq!(json(&form.get_values()), r#"["foo"]"#);
+
+    let form = create_form(
+        "<form><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" name=\"0\" value=\"bar\" /></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_values()), r#"{"0":"bar","foo":"foo"}"#);
+}
+
+#[test]
+fn testFormWithManyNamespacesInScopeInLinearTime() {
+    let declarations = numbered(0..4000, |i| format!(" xmlns:n{i}=\"urn:n{i}\""));
+    let fields = numbered(0..50, |i| {
+        format!(
+            "<label>Text {i}<input name=\"text{i}\"/></label><select name=\"choice{i}\"><option>a</option><option>b</option></select>"
+        )
+    });
+    let xml = format!("<html{declarations}><form>{fields}</form></html>");
+
+    let start = std::time::Instant::now();
+    let dom = DomDocument::new();
+    assert!(dom.load_xml(xml.as_bytes()));
+    let parsing_time = start.elapsed();
+
+    let start = std::time::Instant::now();
+    let form_node = dom.get_elements_by_tag_name("form").remove(0);
+    let form = Form::new(form_node, Some("http://example.com"), None, None).unwrap();
+    let fields = form.all();
+    for (_, field) in &fields {
+        std::hint::black_box(field.get_label().map(|label| label.text_content()));
+    }
+    let options = field(&form, "choice49")
+        .as_choice()
+        .unwrap()
+        .available_option_values();
+    let filtering_time = start.elapsed();
+
+    assert_eq!(fields.len(), 100);
+    assert_eq!(
+        field(&form, "text49").get_label().unwrap().text_content(),
+        "Text 49"
+    );
+    assert!(field(&form, "choice49").get_label().is_none());
+    assert_eq!(options, ["a", "b"]);
+    assert!(filtering_time < 10 * parsing_time + std::time::Duration::from_secs(1));
 }

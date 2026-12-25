@@ -24,3 +24,14 @@ fn test() {
     assert!(r.same(m.get_original_message()));
     assert!(!r.same(m.get_message()));
 }
+
+#[test]
+fn testMessageIdOfARawMessageWithoutTransportId() {
+    let m = SentMessage::new(
+        &SharedMessage::from(RawMessage::new("Email")),
+        envelope("fabien@example.com", "helene@example.com"),
+    )
+    .expect("sent message");
+
+    assert_eq!("", m.get_message_id());
+}

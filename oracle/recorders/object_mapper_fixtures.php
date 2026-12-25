@@ -45,12 +45,19 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-upstream_install('symfony/object-mapper');
+// doctrine/persistence is not in the package's require-dev, but two tests
+// need its Proxy interface and are skipped without it.
+upstream_install('symfony/object-mapper', ['symfony/property-access', 'symfony/var-exporter', 'doctrine/persistence']);
 
 $base = '/work/upstream/symfony/object-mapper/Tests';
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
 $paths = [];
 foreach ($files as $file) {
+    // Closures in attributes need PHP 8.5; the tests declare these classes
+    // themselves.
+    if (PHP_VERSION_ID < 80500 && str_contains($file->getPathname(), '/ClosureCallable/')) {
+        continue;
+    }
     if ('php' === $file->getExtension()) {
         $paths[] = $file->getPathname();
     }
@@ -422,7 +429,7 @@ foreach ($names as $name) {
             'name' => $p->name,
             'class' => $p->class,
             'visibility' => visibility($p),
-            'set_visibility' => $p->isPrivateSet() ? 'private' : ($p->isProtectedSet() ? 'protected' : null),
+            'set_visibility' => $p->isPrivateSet() ? 'private' : ($p->isProtectedSet() ? 'protected' : ($p->isReadOnly() && $p->isPublic() ? 'public' : null)),
             'static' => $p->isStatic(),
             'readonly' => $p->isReadOnly(),
             'virtual' => $p->isVirtual(),

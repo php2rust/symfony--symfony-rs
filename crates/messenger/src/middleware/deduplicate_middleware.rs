@@ -6,13 +6,15 @@
 //!
 //! Upstream: symfony/messenger Middleware/DeduplicateMiddleware.php
 
+use std::sync::Arc;
+
 use symfony_lock::lock_factory::DEFAULT_TTL;
 use symfony_lock::{LockFactory, LockInterface};
 
 use super::{MiddlewareInterface, StackInterface};
 use crate::Envelope;
 use crate::exception::{LockThrowable, Result};
-use crate::stamp::{DeduplicateStamp, ReceivedStamp};
+use crate::stamp::{DeduplicateStamp, ReceivedStamp, Stamp};
 
 /// `DeduplicateMiddleware` (final).
 #[derive(Debug)]
@@ -44,12 +46,23 @@ impl MiddlewareInterface for DeduplicateMiddleware {
     }
 
     fn handle(&self, envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
-        let Some(stamp) = envelope.last_of::<DeduplicateStamp>(DeduplicateStamp::CLASS) else {
+        let Some(mut stamp) = envelope.last_of::<DeduplicateStamp>(DeduplicateStamp::CLASS) else {
             return stack.next().handle(envelope, stack);
         };
 
+        let mut envelope = envelope;
         let mut lock = None;
         if envelope.last(ReceivedStamp::CLASS).is_none() {
+            // a Key keeps the token of the lock it acquired, so a stamp that
+            // is dispatched again needs a new Key
+            stamp = DeduplicateStamp::with_options(
+                stamp.get_key().to_string(),
+                stamp.get_ttl(),
+                stamp.only_deduplicate_in_queue(),
+            );
+            envelope = envelope
+                .without_all(DeduplicateStamp::CLASS)
+                .with([Arc::new(stamp.clone()) as Stamp]);
             let new_lock = self.lock_factory.create_lock_from_key(
                 stamp.get_key().clone(),
                 stamp.get_ttl(),

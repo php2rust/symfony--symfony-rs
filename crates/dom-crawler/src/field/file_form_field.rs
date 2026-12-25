@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/dom-crawler Field/FileFormField.php
 
+use std::sync::{Mutex, PoisonError};
+
 use php_value::{PhpArray, Value};
 use symfony_filesystem::php;
 
@@ -20,6 +22,24 @@ pub const UPLOAD_ERR_NO_FILE: i64 = 4;
 /// `_FORM_SIZE`, `_PARTIAL`, `_NO_FILE`, `_NO_TMP_DIR`, `_CANT_WRITE`,
 /// `_EXTENSION`.
 const ERROR_CODES: [i64; 7] = [1, 2, 3, 4, 6, 7, 8];
+
+/// `$temporaryFiles`: the copies `setValue()` made in this process.
+static TEMPORARY_FILES: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Removes the copies `setValue()` made, as the shutdown function that
+/// upstream registers does. Browser history and copied field values can
+/// outlive a field, so nothing removes them before; a Rust program has no
+/// shutdown functions, so it calls this when it ends.
+pub fn remove_temporary_files() {
+    let files = std::mem::take(
+        &mut *TEMPORARY_FILES
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner),
+    );
+    for file in files {
+        let _ = std::fs::remove_file(file);
+    }
+}
 
 /// `FileFormField`: an `<input type="file">`.
 #[derive(Debug, Clone)]
@@ -131,5 +151,9 @@ fn copy_to_tmp(value: &str) -> Option<(String, String, i64)> {
     }
     let _ = std::fs::remove_file(&tmp);
     std::fs::copy(value, &tmp).ok()?;
+    TEMPORARY_FILES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .push(tmp.clone());
     Some((name, tmp, i64::try_from(size).unwrap_or(i64::MAX)))
 }

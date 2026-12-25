@@ -21,6 +21,7 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+indexmap = "2"
 php-value = { workspace = true }
 psr-cache = { workspace = true }
 symfony-cache = { path = "../cache" }
@@ -29,6 +30,7 @@ symfony-type-info = { path = "../type-info" }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]
+rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 # The service constructors' tests (feature `dependency-injection`).
 symfony-cache = { path = "../cache", features = ["dependency-injection"] }

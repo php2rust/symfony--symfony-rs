@@ -153,7 +153,10 @@ impl Envelope {
     /// The envelope `unserialize()` rebuilds from its properties, with the
     /// checks of `__wakeup()`: a message is set, and each list of stamps is
     /// a non-empty array of stamps of the class it is filed under (an
-    /// incomplete stamp by the class it was written with).
+    /// incomplete stamp by the class it was written with). PHP also refuses
+    /// a property, a list or a stamp that the data binds by reference
+    /// (`R:`), so that the clones of one envelope cannot change another
+    /// one. The values here have no references: such a mark gives a copy.
     ///
     /// # Errors
     ///

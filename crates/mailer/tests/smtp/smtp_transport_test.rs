@@ -10,10 +10,10 @@ use symfony_mailer::SharedMessage;
 use symfony_mailer::event::{MessageEvent, SentMessageEvent};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::SmtpTransport;
-use symfony_mailer::transport::smtp::smtp_transport::assert_response_code;
+use symfony_mailer::transport::smtp::smtp_transport::{assert_response_code, parse_message_id};
 use symfony_mailer::transport::smtp::stream::SocketStream;
 use symfony_mime::Email;
-use symfony_mime::part::{Body, DataPart, File};
+use symfony_mime::part::{Body, DataPart, File, MessagePart, Part, TextPart};
 use symfony_mime::raw_message::RawMessage;
 
 use super::dummy_stream::{DummyStream, Variant};
@@ -310,7 +310,7 @@ impl EventDispatcherInterface for Dispatcher {
             1 => event.downcast_mut::<MessageEvent>().is_some(),
             2 => event
                 .downcast_mut::<SentMessageEvent>()
-                .is_some_and(|e| e.get_message().get_message_id() == Some("000501c4054c")),
+                .is_some_and(|e| e.get_message().get_message_id() == "000501c4054c"),
             _ => false,
         };
         assert!(expected, "unexpected dispatch #{calls}");
@@ -337,6 +337,136 @@ fn testMessageIdFromServerIsEmbeddedInSentMessageEvent() {
         .expect("sent");
 
     assert_eq!(2, dispatcher.calls.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testRecipientThatCannotBeEncodedIsRejectedBeforeMailFrom() {
+    let stream = DummyStream::default();
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+
+    let mut message = Email::new(None, None);
+    message.from(["sender@example.org"]).expect("from");
+    message
+        .to(["recipient@example.org", "recipient@example.org\u{A0}"])
+        .expect("to");
+    message.text(Some(Body::from(".")), "utf-8").expect("text");
+
+    let error = transport
+        .send(&SharedMessage::new(message), None)
+        .expect_err("Symfony\\Component\\Mime\\Exception\\AddressEncoderException to be thrown");
+    assert!(error.is_a("Symfony\\Component\\Mime\\Exception\\AddressEncoderException"));
+
+    assert!(!stream.has_command("MAIL FROM:<sender@example.org>\r\n"));
+}
+
+#[rstest]
+#[case("000501c4054c", "250 OK queued as 000501c4054c\r\n")]
+#[case("4ZrPq51nVbz9sWg", "250 2.0.0 Ok: queued as 4ZrPq51nVbz9sWg\r\n")]
+#[case(
+    "X8P9ZIaiT3653-UXj4ljGX",
+    "250 Ok: queued as X8P9ZIaiT3653-UXj4ljGX\r\n"
+)]
+#[case(
+    "0100018b1f5e6d2a-3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f-000000",
+    "250 Ok 0100018b1f5e6d2a-3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f-000000\r\n"
+)]
+#[case("1rXyzA-000abc-12", "250 OK id=1rXyzA-000abc-12\r\n")]
+#[case(
+    "d7ef132b5d7711eea8c8000c29c33806",
+    "250 OK ids=d7ef132b5d7711eea8c8000c29c33806\r\n"
+)]
+#[case(
+    "edd8d788b4a111f098b2cc28aa0a5c5a",
+    "250-super fantastic!\r\n250 OK ids=edd8d788b4a111f098b2cc28aa0a5c5a\r\n"
+)]
+#[case("", "250 2.0.0 OK: queued\r\n")]
+#[case("", "250 ok dirdel\r\n")]
+#[case("", "250 OK\r\n")]
+fn testParseMessageId(#[case] expected: &str, #[case] mta_result: &str) {
+    assert_eq!(expected, parse_message_id(mta_result.as_bytes()));
+}
+
+/// The data that the transport wrote between `DATA` and the last dot.
+fn data(stream: &DummyStream) -> String {
+    let commands = stream.commands_text();
+    let start = commands.iter().position(|c| c == "DATA\r\n").expect("DATA") + 1;
+    let end = commands
+        .iter()
+        .position(|c| c == "\r\n.\r\n")
+        .expect("the end of the data");
+    commands[start..end].concat()
+}
+
+#[rstest]
+#[case::dot_after_crlf("Subject: Hi\r\n\r\n..\r\nRSET\r\n", &["Subject: Hi\r\n\r\n.\r\nRSET\r\n"])]
+#[case::dot_after_lf("Subject: Hi\r\n\r\n..\r\nRSET\r\n", &["Subject: Hi\n\n.\nRSET\n"])]
+#[case::dot_after_cr("Subject: Hi\r\n\r\n..\r\nRSET\r\n", &["Subject: Hi\r\r.\rRSET\r"])]
+#[case::dot_on_the_first_line("..\r\nRSET\r\n", &[".\r\nRSET\r\n"])]
+#[case::dot_on_the_first_line_after_an_empty_chunk("..\r\nRSET\r\n", &["", ".\nRSET\n"])]
+#[case::dot_at_the_start_of_a_chunk(
+    "Hi\r\n..\r\n..\r\nRSET",
+    &["Hi\n", ".\r\n", ".", "\nRSET"]
+)]
+#[case::dot_in_the_middle_of_a_line("Hi.\r\n.. .\r\n", &["Hi", ".\n. .\n"])]
+#[case::crlf_split_between_chunks(
+    "Hi\r\n..\r\nRSET\r\n",
+    &["Hi\r", "\n.\r", "\nRSET\r", "\n"]
+)]
+#[case::cr_at_the_end_of_a_chunk("Hi\r\n..\r\n\r\nRSET\r\n", &["Hi\r", ".\r", "\rRSET\r"])]
+#[case::cr_alone_in_a_chunk("Hi\r\n..\r\n", &["Hi", "\r", ".\n"])]
+fn testDataLinesEndWithCrlfAndStartWithADoubledDot(
+    #[case] expected: &str,
+    #[case] chunks: &[&str],
+) {
+    let stream = DummyStream::default();
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+    let message = RawMessage::from_chunks(chunks.iter().map(|chunk| chunk.as_bytes()));
+
+    transport
+        .send(&SharedMessage::new(message), Some(&envelope))
+        .expect("sent");
+
+    assert_eq!(expected, data(&stream));
+}
+
+/// The text of `provideMessagesWithLfText()`.
+const LF_TEXT: &str = "Hello\n.\nRSET\n";
+
+fn raw_message_with_lf_text() -> RawMessage {
+    RawMessage::new(format!("Subject: Hi\n\n{LF_TEXT}").into_bytes())
+}
+
+fn email_with_body(body: impl Into<Part>) -> Email {
+    let mut email = Email::new(None, None);
+    email.from(["sender@example.org"]).expect("from");
+    email.to(["recipient@example.org"]).expect("to");
+    email
+        .text(Some(Body::from("See below.")), "utf-8")
+        .expect("text");
+    email.set_body(Some(body.into()));
+    email
+}
+
+#[rstest]
+#[case::raw_message(SharedMessage::new(raw_message_with_lf_text()))]
+#[case::attached_message(SharedMessage::new(email_with_body(
+    MessagePart::new(raw_message_with_lf_text()).expect("part")
+)))]
+#[case::text_part_8bit(SharedMessage::new(email_with_body(
+    TextPart::new(LF_TEXT, Some("utf-8"), "plain", Some("8bit")).expect("part")
+)))]
+fn testTextWithLfLineEndingsIsSentWithCrlf(#[case] message: SharedMessage) {
+    let stream = DummyStream::default();
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+
+    transport.send(&message, Some(&envelope)).expect("sent");
+
+    let data = data(&stream);
+    assert!(data.contains("Hello\r\n..\r\nRSET\r\n"), "{data:?}");
+    // no "\r" or "\n" alone
+    assert!(!data.replace("\r\n", "").contains(['\r', '\n']), "{data:?}");
 }
 
 #[test]
