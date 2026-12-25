@@ -141,8 +141,8 @@ identity maps).
 ## 6. Requests, controllers and responses
 
 - The HTTP boundary is `symfony-runtime`'s `FrontController`, which serves
-  `public/index.php` as nginx and PHP-FPM would: one request per blocking
-  thread, a kernel built per request by the generated factory, and
+  `public/index.php` as nginx and PHP-FPM would: one request on each thread,
+  which ends with the request, a kernel built per request by the generated factory, and
   `HttpKernelRunner` running the ported `HttpKernel` on a
   `CompiledEventDispatcher` holding the listeners the application's
   container registers (FrameworkBundle's `RouterListener` and

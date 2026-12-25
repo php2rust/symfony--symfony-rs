@@ -44,7 +44,12 @@
 //!
 //! The PHP part is `symfony_http_foundation::sapi` (recorded from
 //! PHP-FPM). [`FrontController`] runs one PHP request per HTTP request on
-//! a blocking thread of its own, as a PHP-FPM worker runs one at a time:
+//! a thread of its own, which ends with the request. The ported crates keep
+//! what PHP resets after each request (the default locale and time zone,
+//! error handlers, static properties, Twig's environments) in thread-local
+//! storage, so a thread that served another request would show its state.
+//! At most [`ServerConfig::max_children`] requests run at once. In a request
+//! (`FrontController::run`),
 //! the superglobals are set (`php::set_globals`), the bootstrap runs,
 //! `Request::createFromGlobals()` builds the request, a new kernel from
 //! the factory handles it through [`HttpKernelRunner`], the output goes
@@ -65,6 +70,7 @@ use std::pin::Pin;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::task::{Context, Poll};
+use std::thread;
 
 use axum::Router;
 use axum::body::{Body, Bytes, HttpBody, to_bytes};
@@ -78,6 +84,7 @@ use symfony_http_foundation::php::{set_flush_hook, set_globals, take_globals, wi
 use symfony_http_foundation::request::Request as PhpRequest;
 use symfony_http_foundation::sapi::{self, CgiRequest, CgiResponse, Ini, Sapi};
 use symfony_http_kernel::exception::Throwable;
+use tokio::sync::Semaphore;
 
 use crate::http_kernel_runner::{HttpKernelRunner, RunnableKernel};
 
@@ -106,6 +113,9 @@ pub struct ServerConfig {
     pub environment: Vec<(PhpString, PhpString)>,
     /// `client_max_body_size`, in bytes (nginx's default, 1 MiB).
     pub client_max_body_size: usize,
+    /// PHP-FPM's `pm.max_children`: how many PHP requests run at once.
+    /// The others wait for one to end.
+    pub max_children: usize,
 }
 
 impl Default for ServerConfig {
@@ -120,6 +130,7 @@ impl Default for ServerConfig {
             remote_addr: SocketAddr::from(([127, 0, 0, 1], 0)),
             environment: Vec::new(),
             client_max_body_size: 1024 * 1024,
+            max_children: 512,
         }
     }
 }
@@ -327,11 +338,14 @@ pub struct FrontController {
     kernel: KernelFactory,
     bootstrap: Option<Bootstrap>,
     debug: bool,
+    /// One permit for each request that may run.
+    children: Arc<Semaphore>,
 }
 
 impl FrontController {
     pub fn new(server: ServerConfig, ini: Ini, kernel: KernelFactory) -> Self {
         Self {
+            children: Arc::new(Semaphore::new(server.max_children)),
             server,
             ini,
             kernel,
@@ -383,11 +397,22 @@ impl FrontController {
             time: microtime(),
         };
         let (sender, receiver) = tokio::sync::oneshot::channel();
+        // The permit is given back when the thread ends, after terminate().
+        let permit = self.children.clone().acquire_owned().await;
+        let runtime = tokio::runtime::Handle::current();
         let front = self.clone();
-        let worker = tokio::task::spawn_blocking(move || front.run(&cgi, head, sender));
+        let worker = thread::Builder::new()
+            .name("php-request".to_owned())
+            .spawn(move || {
+                let _permit = permit;
+                let _runtime = runtime.enter();
+                front.run(&cgi, head, sender);
+            });
+        if let Err(error) = worker {
+            eprintln!("symfony-runtime: cannot start a thread for the PHP request: {error}");
+        }
+        // terminate() may still run after the response.
         if let Ok(start) = receiver.await {
-            // terminate() may still run: the worker finishes on its own.
-            drop(worker);
             let mut response = into_response(&start.response, head);
             if let (Some(rest), false) = (start.rest, head) {
                 *response.body_mut() = Body::new(ChannelBody(rest));
@@ -410,7 +435,7 @@ impl FrontController {
                 .is_some_and(|rest| rest.is_empty() || rest.starts_with(b"/"))
     }
 
-    /// One PHP request on this (blocking) thread.
+    /// One PHP request on this thread, which serves no other.
     #[expect(
         clippy::disallowed_types,
         reason = "the delivery state is shared with the finish hook"

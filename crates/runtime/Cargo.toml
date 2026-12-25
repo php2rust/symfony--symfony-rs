@@ -20,9 +20,9 @@ symfony-dotenv = { path = "../dotenv" }
 # The error handlers the runtimes register.
 symfony-error-handler = { path = "../error-handler" }
 symfony-http-kernel = { path = "../http-kernel" }
-# spawn_blocking (a PHP request runs on one thread, whose per-thread
-# superglobals it owns) and the oneshot that sends the response at
-# fastcgi_finish_request(); already in the lock through axum.
+# The oneshot that sends the response at fastcgi_finish_request(), the
+# semaphore that limits the PHP requests that run at once, and the runtime
+# handle for their threads; already in the lock through axum.
 tokio = { version = "1.54.1", features = ["rt", "sync"] }
 
 [dev-dependencies]

@@ -13,12 +13,14 @@
 )]
 
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use axum::body::{Body, HttpBody, to_bytes};
 use axum::http::{Request, StatusCode};
+use php_value::datetime::{date_default_timezone_get, date_default_timezone_set};
 use php_value::{Handle, PhpString};
 use symfony_http_foundation::event_stream_response::{self, EventCallback, Events};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -530,6 +532,97 @@ async fn a_client_gone_ends_the_event_loop() {
     tokio::time::sleep(Duration::from_millis(300)).await;
     let count = yielded.load(std::sync::atomic::Ordering::SeqCst);
     assert!(count < 5, "{count} events yielded");
+}
+
+/// A kernel that answers with the default time zone it finds, and leaves
+/// another one behind.
+struct TimeZoneKernel;
+
+impl HttpKernelInterface for TimeZoneKernel {
+    fn handle(&self, _: &RequestHandle, _: i64, _: bool) -> Result<ResponseHandle, Throwable> {
+        let found = date_default_timezone_get().name();
+        date_default_timezone_set("Europe/Paris");
+        Ok(Handle::new(
+            Response::new(Some(&*found), 200, ResponseHeaderBag::empty()).unwrap(),
+        ))
+    }
+}
+
+impl RunnableKernel for TimeZoneKernel {}
+
+/// PHP ends a request with everything it set. A runtime with one blocking
+/// thread would give the second request the thread of the first.
+#[test]
+fn a_request_does_not_see_what_another_one_set() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .max_blocking_threads(1)
+        .enable_all()
+        .build()
+        .unwrap();
+    let kernel: symfony_runtime::server::KernelFactory =
+        Arc::new(|| Ok(Arc::new(TimeZoneKernel) as Arc<dyn RunnableKernel>));
+    let router = Arc::new(FrontController::new(
+        ServerConfig::default(),
+        Ini::default(),
+        kernel,
+    ))
+    .router();
+    runtime.block_on(async {
+        for _ in 0..2 {
+            let request = Request::builder().uri("/").body(Body::empty()).unwrap();
+            let response = router.clone().oneshot(request).await.unwrap();
+            let body = to_bytes(response.into_body(), 64).await.unwrap();
+            assert_eq!(&body[..], b"UTC");
+        }
+    });
+}
+
+/// A kernel that counts the requests that run at the same time.
+struct CountingKernel {
+    running: Arc<AtomicUsize>,
+    most: Arc<AtomicUsize>,
+}
+
+impl HttpKernelInterface for CountingKernel {
+    fn handle(&self, _: &RequestHandle, _: i64, _: bool) -> Result<ResponseHandle, Throwable> {
+        let running = self.running.fetch_add(1, Ordering::SeqCst) + 1;
+        self.most.fetch_max(running, Ordering::SeqCst);
+        std::thread::sleep(Duration::from_millis(20));
+        self.running.fetch_sub(1, Ordering::SeqCst);
+        Ok(Handle::new(
+            Response::new(Some("ok"), 200, ResponseHeaderBag::empty()).unwrap(),
+        ))
+    }
+}
+
+impl RunnableKernel for CountingKernel {}
+
+#[tokio::test]
+async fn max_children_limits_the_requests_that_run_at_once() {
+    let most = Arc::new(AtomicUsize::new(0));
+    let running = Arc::new(AtomicUsize::new(0));
+    let seen = most.clone();
+    let kernel: symfony_runtime::server::KernelFactory = Arc::new(move || {
+        Ok(Arc::new(CountingKernel {
+            running: running.clone(),
+            most: most.clone(),
+        }) as Arc<dyn RunnableKernel>)
+    });
+    let config = ServerConfig {
+        max_children: 2,
+        ..ServerConfig::default()
+    };
+    let router = Arc::new(FrontController::new(config, Ini::default(), kernel)).router();
+    let requests: Vec<_> = (0..6)
+        .map(|_| {
+            let request = Request::builder().uri("/").body(Body::empty()).unwrap();
+            tokio::spawn(router.clone().oneshot(request))
+        })
+        .collect();
+    for request in requests {
+        assert_eq!(StatusCode::OK, request.await.unwrap().unwrap().status());
+    }
+    assert_eq!(2, seen.load(Ordering::SeqCst));
 }
 
 #[tokio::test(flavor = "multi_thread")]
