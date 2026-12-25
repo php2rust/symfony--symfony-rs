@@ -188,12 +188,12 @@ fn uploaded_file(
 #[derive(Debug)]
 pub struct MockFile {
     pathname: Vec<u8>,
-    mime_type: &'static str,
+    mime_type: Option<&'static str>,
     calls: Mutex<Vec<String>>,
 }
 
 impl MockFile {
-    fn new(pathname: &[u8], mime_type: &'static str) -> Arc<Self> {
+    fn new(pathname: &[u8], mime_type: Option<&'static str>) -> Arc<Self> {
         Arc::new(Self {
             pathname: pathname.to_vec(),
             mime_type,
@@ -235,7 +235,7 @@ impl PhpObject for MockFile {
         }
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "getpathname" => Value::String(PhpString::from(self.pathname.clone())),
-            "getmimetype" => Value::string(self.mime_type),
+            "getmimetype" => self.mime_type.map_or(Value::Null, Value::string),
             _ => Value::Null,
         }))
     }
@@ -517,10 +517,10 @@ pub fn binary_format_named(get_file: GetFile) -> Result<(), Error> {
 fn validate_mock(
     test: &mut ConstraintValidatorTestCase,
     setup: &Setup,
-    mime_type: &'static str,
+    mime_type: impl Into<Option<&'static str>>,
     constraint: &File,
 ) -> Result<(), Error> {
-    let mock = MockFile::new(&setup.path, mime_type);
+    let mock = MockFile::new(&setup.path, mime_type.into());
     test.validate(&Value::Object(mock.clone()), constraint)?;
     mock.assert_called_once("getPathname");
     mock.assert_called_once("getMimeType");
@@ -591,6 +591,139 @@ pub fn invalid_wildcard_mime_type() -> Result<(), Error> {
         .set_parameter("{{ file }}", setup.quoted_path())
         .set_parameter("{{ name }}", "\"FileValidatorTest\"")
         .set_code(File::INVALID_MIME_TYPE_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+/// `testUnknownMimeTypeIsInvalid`.
+pub fn unknown_mime_type_is_invalid() -> Result<(), Error> {
+    let setup = Setup::new();
+    let mut test = test_case();
+    let constraint = file(FileOptions {
+        mime_types: Some(strings(&["image/*", "image/jpg"])),
+        mime_types_message: message(),
+        ..FileOptions::default()
+    });
+    validate_mock(&mut test, &setup, None, &constraint)?;
+
+    test.build_violation("myMessage")
+        .set_parameter("{{ type }}", "null")
+        .set_parameter("{{ types }}", "\"image/*\", \"image/jpg\"")
+        .set_parameter("{{ file }}", setup.quoted_path())
+        .set_parameter("{{ name }}", "\"FileValidatorTest\"")
+        .set_code(File::INVALID_MIME_TYPE_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+/// A row of `provideUploadedFileViolations()`: options, content, code and
+/// parameters.
+type UploadedFileViolation = (
+    FileOptions,
+    &'static [u8],
+    &'static str,
+    &'static [(&'static str, &'static str)],
+);
+
+/// `testUploadedFileViolationsUseClientOriginalName`.
+pub fn uploaded_file_violations_use_client_original_name() -> Result<(), Error> {
+    let digits: &[u8] = b"01234567890";
+    let cases: [UploadedFileViolation; 4] = [
+        // empty
+        (
+            FileOptions {
+                disallow_empty_message: message(),
+                ..FileOptions::default()
+            },
+            b"",
+            File::EMPTY_ERROR,
+            &[],
+        ),
+        // too large
+        (
+            FileOptions {
+                max_size: Some(Value::Int(10)),
+                max_size_message: message(),
+                ..FileOptions::default()
+            },
+            digits,
+            File::TOO_LARGE_ERROR,
+            &[
+                ("{{ size }}", "11"),
+                ("{{ limit }}", "10"),
+                ("{{ suffix }}", "bytes"),
+            ],
+        ),
+        // mime type
+        (
+            FileOptions {
+                mime_types: Some(strings(&["image/gif"])),
+                mime_types_message: message(),
+                ..FileOptions::default()
+            },
+            digits,
+            File::INVALID_MIME_TYPE_ERROR,
+            &[
+                ("{{ type }}", "\"text/plain\""),
+                ("{{ types }}", "\"image/gif\""),
+            ],
+        ),
+        // extension
+        (
+            FileOptions {
+                extensions: Some(strings(&["gif"])),
+                extensions_message: message(),
+                ..FileOptions::default()
+            },
+            digits,
+            File::INVALID_EXTENSION_ERROR,
+            &[
+                ("{{ extension }}", "\"txt\""),
+                ("{{ extensions }}", "\"gif\""),
+            ],
+        ),
+    ];
+    for (options, content, code, parameters) in cases {
+        let setup = Setup::new();
+        setup.put_contents(content);
+        let mut test = test_case();
+
+        test.validate(
+            &uploaded_file(&setup.path, b"originalName.txt", None, None),
+            &file(options),
+        )?;
+
+        let mut violation = test.build_violation("myMessage");
+        for &(key, value) in parameters {
+            violation = violation.set_parameter(key, value);
+        }
+        violation
+            .set_parameter("{{ file }}", "\"originalName.txt\"")
+            .set_parameter("{{ name }}", "\"originalName.txt\"")
+            .set_code(code)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+/// `testUploadedFileNotFoundUsesClientOriginalName`.
+pub fn uploaded_file_not_found_uses_client_original_name() -> Result<(), Error> {
+    let setup = Setup::new();
+    let uploaded = uploaded_file(&setup.path, b"originalName.txt", None, None);
+    drop(setup);
+    let mut test = test_case();
+
+    test.validate(
+        &uploaded,
+        &file(FileOptions {
+            not_found_message: message(),
+            ..FileOptions::default()
+        }),
+    )?;
+
+    test.build_violation("myMessage")
+        .set_parameter("{{ file }}", "\"originalName.txt\"")
+        .set_code(File::NOT_FOUND_ERROR)
         .assert_raised();
     Ok(())
 }

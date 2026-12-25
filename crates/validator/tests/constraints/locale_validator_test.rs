@@ -98,7 +98,32 @@ fn testTooLongLocale() -> Result<(), Error> {
     assert_invalid(&"a".repeat(INTL_MAX_LOCALE_LEN + 1), &with_message(None))
 }
 
-const UNCANONICALIZED_LOCALES: [&str; 3] = ["en-US", "es-AR", "fr_FR.utf8"];
+const UNCANONICALIZED_LOCALES: [&str; 6] = [
+    "en-US",
+    "es-AR",
+    "fr_FR.utf8",
+    "FR-fr.utf8",
+    "en_US.ISO-8859-1",
+    "zh-hans-cn",
+];
+
+/// `getInvalidUncanonicalizedLocales()`.
+const INVALID_UNCANONICALIZED_LOCALES: [&str; 6] = [
+    "en_US.UTF-8/x",
+    "en_US.UTF-8\n",
+    "en\0US",
+    "en-u-<x>",
+    "en@x;y=z",
+    ".UTF-8",
+];
+
+#[test]
+fn testInvalidLocalesWithCanonicalization() -> Result<(), Error> {
+    for value in INVALID_UNCANONICALIZED_LOCALES {
+        assert_invalid(value, &with_message(None))?;
+    }
+    Ok(())
+}
 
 #[test]
 fn testValidLocalesWithCanonicalization() -> Result<(), Error> {

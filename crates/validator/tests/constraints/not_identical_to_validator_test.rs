@@ -113,3 +113,8 @@ fn provide_all_invalid_comparisons() -> Vec<Invalid> {
         ),
     ]
 }
+
+#[test]
+fn testInvalidStringDateAtPropertyPath() -> Result<(), Error> {
+    case::invalid_string_date_at_property_path_is_valid(&spec())
+}

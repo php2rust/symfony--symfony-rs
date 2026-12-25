@@ -6,14 +6,17 @@
 //!
 //! Upstream: symfony/validator Constraints/Unique.php Constraints/UniqueValidator.php
 
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
+use php_value::object::EnumCase;
 use php_value::{Key, PhpArray, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
 use crate::constraints::{ClassName, Common, expect_constraint, iterate};
-use crate::context::execution_context::ExecutionContext;
+use crate::context::execution_context::{ExecutionContext, object_id};
 use crate::exception::Error;
 
 /// The function of a [`ValueNormalizer`].
@@ -160,6 +163,45 @@ crate::constraint!(Unique {
     }
 });
 
+/// `getIdentityKey($value)`: writes a key that two values share if and only
+/// if they are identical (`===`). `false` for values holding NAN, as they
+/// are identical to no other value.
+fn write_identity_key(value: &Value, key: &mut Vec<u8>) -> bool {
+    let mut write = |tag: u8, bytes: &[u8]| {
+        key.push(tag);
+        key.extend_from_slice(&bytes.len().to_be_bytes());
+        key.extend_from_slice(bytes);
+    };
+    match value {
+        Value::Null => write(b'N', &[]),
+        Value::Bool(b) => write(b'b', &[u8::from(*b)]),
+        Value::Int(i) => write(b'i', &i.to_be_bytes()),
+        Value::Float(f) if f.is_nan() => return false,
+        // 0.0 and -0.0 are identical
+        Value::Float(f) => write(b'd', &(f + 0.0).to_be_bytes()),
+        Value::String(s) => write(b's', s.as_bytes()),
+        Value::Resource(r) => write(b'r', r.id().to_string().as_bytes()),
+        Value::Object(object) => match object.downcast_ref::<EnumCase>() {
+            // Enum cases are singletons in PHP.
+            Some(case) => write(
+                b'e',
+                format!("{}::{}", object.class(), case.name()).as_bytes(),
+            ),
+            None => write(b'o', &object_id(object).to_be_bytes()),
+        },
+        Value::Array(array) => {
+            write(b'[', &array.len().to_be_bytes());
+            for (k, v) in array {
+                if !write_identity_key(&Value::from(k.clone()), key) || !write_identity_key(v, key)
+                {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
 /// `UniqueValidator`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct UniqueValidator;
@@ -208,7 +250,7 @@ impl ConstraintValidatorInterface for UniqueValidator {
             _ => return Err(Error::unexpected_value(value, "array|IteratorAggregate")),
         };
 
-        let mut collection_elements: Vec<Value> = Vec::new();
+        let mut collection_elements: HashMap<Vec<u8>, Value> = HashMap::new();
         for (index, element) in elements {
             let mut element = match &constraint.normalizer {
                 Some(normalizer) => normalizer.call(&element)?,
@@ -226,11 +268,14 @@ impl ConstraintValidatorInterface for UniqueValidator {
                 element = Value::Array(reduced);
             }
 
-            if !collection_elements
-                .iter()
-                .any(|seen| seen.identical(&element))
-            {
-                collection_elements.push(element);
+            let mut key = Vec::new();
+            if !write_identity_key(&element, &mut key) {
+                continue;
+            }
+
+            if let Entry::Vacant(entry) = collection_elements.entry(key) {
+                // keep the element so that its objects keep their ids
+                entry.insert(element);
                 continue;
             }
 

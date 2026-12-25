@@ -126,3 +126,8 @@ fn testCompareWithNullValueAtPropertyAt() -> Result<(), Error> {
 fn testCompareWithUninitializedPropertyAtPropertyPath() -> Result<(), Error> {
     case::compare_with_uninitialized_property_at_property_path(&spec())
 }
+
+#[test]
+fn testInvalidStringDateAtPropertyPath() -> Result<(), Error> {
+    case::invalid_string_date_at_property_path_is_valid(&spec())
+}

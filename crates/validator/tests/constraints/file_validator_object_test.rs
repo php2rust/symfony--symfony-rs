@@ -139,3 +139,18 @@ fn testValidCountUnitFilenameMaxLength() -> Result<(), Error> {
 fn testFilenameCharset() -> Result<(), Error> {
     case::filename_charset()
 }
+
+#[test]
+fn testUnknownMimeTypeIsInvalid() -> Result<(), Error> {
+    case::unknown_mime_type_is_invalid()
+}
+
+#[test]
+fn testUploadedFileViolationsUseClientOriginalName() -> Result<(), Error> {
+    case::uploaded_file_violations_use_client_original_name()
+}
+
+#[test]
+fn testUploadedFileNotFoundUsesClientOriginalName() -> Result<(), Error> {
+    case::uploaded_file_not_found_uses_client_original_name()
+}

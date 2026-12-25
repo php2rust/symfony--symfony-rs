@@ -4120,6 +4120,131 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\FooTraversables",
+        "kind": "class",
+        "abstract": false,
+        "file": "Constraints/ValidValidatorTest.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\FooTraversables",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": null,
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "traversed",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\FooTraversables",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "ArrayObject",
+                "default": null
+            },
+            {
+                "name": "notTraversed",
+                "class": "Symfony\\Component\\Validator\\Tests\\Constraints\\FooTraversables",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "ArrayObject",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [],
+            "properties": [
+                [
+                    "traversed",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bmVzdGVk"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "notTraversed",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Valid",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bmVzdGVk"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHJhdmVyc2U="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Constraints\\GreaterThanDummy",
         "kind": "class",
         "abstract": false,
@@ -10592,6 +10717,42 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyChildGroupProvider",
+        "kind": "class",
+        "abstract": false,
+        "file": "Dummy/DummyChildGroupProvider.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\Validator\\GroupProviderInterface"
+        ],
+        "backing": null,
+        "traits": [],
+        "methods": [
+            {
+                "name": "getGroups",
+                "class": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyChildGroupProvider",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "return": "Symfony\\Component\\Validator\\Constraints\\GroupSequence|array",
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "attributes": {
+            "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyClassOne",
         "kind": "class",
         "abstract": false,
@@ -10893,6 +11054,163 @@
         "attributes": {
             "class": [],
             "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderChildDto",
+        "kind": "class",
+        "abstract": false,
+        "file": "Attribute/GroupProviderChildDto.php",
+        "parent": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderDto",
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "company",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderChildDto",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            },
+            {
+                "name": "nickname",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderChildDto",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            },
+            {
+                "name": "firstName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderDto",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            },
+            {
+                "name": "lastName",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\Attribute\\GroupProviderDto",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ]
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\GroupSequenceProvider",
+                    "arguments": [
+                        [
+                            [
+                                "string",
+                                "cHJvdmlkZXI="
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcVmFsaWRhdG9yXFRlc3RzXER1bW15XER1bW15Q2hpbGRHcm91cFByb3ZpZGVy"
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "company",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Zm9v"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ],
+                [
+                    "nickname",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YmF6"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            ],
             "methods": []
         }
     },
@@ -17166,6 +17484,82 @@
         ],
         "attributes": {
             "class": [],
+            "properties": [],
+            "methods": []
+        }
+    },
+    {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\WriteOnlyVirtualPropertyEntity",
+        "kind": "class",
+        "abstract": false,
+        "file": "WriteOnlyVirtualPropertyEntity.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\WriteOnlyVirtualPropertyEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "QWxpY2U="
+                ]
+            },
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\WriteOnlyVirtualPropertyEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "?Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+                "default": [
+                    "null"
+                ]
+            },
+            {
+                "name": "writeOnlyChild",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\WriteOnlyVirtualPropertyEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": false,
+                "set_hook": true,
+                "type": "Symfony\\Component\\Validator\\Tests\\Fixtures\\CascadedChild",
+                "default": null
+            },
+            {
+                "name": "writeOnlyString",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\WriteOnlyVirtualPropertyEntity",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": false,
+                "set_hook": true,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Cascade",
+                    "arguments": []
+                }
+            ],
             "properties": [],
             "methods": []
         }

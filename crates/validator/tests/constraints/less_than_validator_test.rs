@@ -3,6 +3,8 @@
 //! Upstream: symfony/validator Tests/Constraints/LessThanValidatorTest.php
 use std::sync::Arc;
 
+use php_value::Value;
+use php_value::object::StringableObject;
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraints::comparisons::{LessThan, LessThanValidator};
 use symfony_validator::exception::Error;
@@ -31,11 +33,16 @@ fn provide_valid_comparisons() -> Vec<(Arg, Arg)> {
         (Arg::Date("2000-01-01 UTC"), Arg::from("2010-01-01 UTC")),
         (Arg::Object(4), Arg::Object(5)),
         (Arg::from("22"), Arg::from("333")),
+        (Arg::from(10), Arg::from("15")),
+        (Arg::from([1]), Arg::from([1, 2])),
+        (Arg::from(false), Arg::from(true)),
+        (Arg::from("4"), Arg::Object(5)),
         (NULL, Arg::from(1)),
     ]
 }
 
 /// `provideInvalidComparisons()`.
+#[expect(clippy::too_many_lines, reason = "one data provider, as upstream's")]
 fn provide_invalid_comparisons() -> Vec<InvalidRow> {
     vec![
         (Arg::from(3), "3", Arg::from(2), "2", "int"),
@@ -103,6 +110,60 @@ fn provide_invalid_comparisons() -> Vec<InvalidRow> {
             "\"22\"",
             "string",
         ),
+        (
+            Arg::from(99999),
+            "99999",
+            Arg::from("abc"),
+            "\"abc\"",
+            "string",
+        ),
+        (
+            Arg::Date("2000-01-01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from(5),
+            "5",
+            "int",
+        ),
+        (
+            Arg::from(0),
+            "0",
+            Arg::Date("2000-01-01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (Arg::from(false), "false", Arg::from(10), "10", "int"),
+        (
+            Arg::from(false),
+            "false",
+            Arg::from("10"),
+            "\"10\"",
+            "string",
+        ),
+        (Arg::from(5), "5", Arg::from([1]), "array", "array"),
+        (Arg::from("5"), "\"5\"", Arg::from([1]), "array", "array"),
+        (Arg::from(0), "0", Arg::from(true), "true", "bool"),
+        (Arg::from(0), "0", Arg::std_class(), "object", "stdClass"),
+        (
+            Arg::from("0"),
+            "\"0\"",
+            Arg::std_class(),
+            "object",
+            "stdClass",
+        ),
+        (
+            Arg::from("5"),
+            "\"5\"",
+            Arg::from("abc"),
+            "\"abc\"",
+            "string",
+        ),
+        (
+            Arg::from("-abc"),
+            "\"-abc\"",
+            Arg::from("100"),
+            "\"100\"",
+            "string",
+        ),
     ]
 }
 
@@ -159,4 +220,34 @@ fn testCompareWithNullValueAtPropertyAt() -> Result<(), Error> {
 #[test]
 fn testCompareWithUninitializedPropertyAtPropertyPath() -> Result<(), Error> {
     case::compare_with_uninitialized_property_at_property_path(&spec())
+}
+
+#[test]
+fn testInvalidStringDateAtPropertyPath() -> Result<(), Error> {
+    case::invalid_string_date_at_property_path(&spec())
+}
+
+#[test]
+fn testNonNumericStringAndNumericStringAtPropertyPath() -> Result<(), Error> {
+    case::invalid_comparison_at_property_path(
+        &spec(),
+        &Value::from("-abc"),
+        "\"-abc\"",
+        Value::from("5.00"),
+        "\"5.00\"",
+        "string",
+    )
+}
+
+/// The object is a stand-in of the class `BcMath\Number`.
+#[test]
+fn testNonNumericStringAndBcMathNumber() -> Result<(), Error> {
+    case::invalid_comparison_at_property_path(
+        &spec(),
+        &Value::from(""),
+        "\"\"",
+        StringableObject::object("BcMath\\Number", "5"),
+        "5",
+        "BcMath\\Number",
+    )
 }

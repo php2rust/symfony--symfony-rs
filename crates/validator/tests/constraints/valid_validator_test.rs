@@ -4,8 +4,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/ValidValidatorTest.php
 
+use php_value::object::ArrayObject;
 use php_value::reflection::engine;
-use php_value::{Thrown, Value};
+use php_value::{PhpArray, Thrown, Value};
 use symfony_validator::ValidatorBuilder;
 use symfony_validator::groups::{Group, Groups};
 use symfony_validator::validator::ValidatorInterface;
@@ -77,5 +78,34 @@ fn testNullValues() -> TestResult {
     let violations = validator.validate(&foo, None, Some(nested()))?;
 
     assert_eq!(violations.count(), 0);
+    Ok(())
+}
+
+/// `new FooTraversables()`: two `\ArrayObject`s of a `FooBarBaz`.
+fn foo_traversables() -> Result<Value, Thrown> {
+    let traversable = || {
+        foo_bar_baz().map(|object| Value::new_object(ArrayObject::new(PhpArray::list([object]))))
+    };
+    ClassDef::of(&format!("{NS}FooTraversables"))
+        .body("__construct", move |this, _| {
+            this.set("traversed", traversable()?);
+            this.set("notTraversed", traversable()?);
+            Ok(Value::Null)
+        })
+        .value(&[])
+}
+
+#[test]
+fn testTraverseFalseWithGroups() -> TestResult {
+    declare_fixtures();
+    let mut validator_builder = ValidatorBuilder::new();
+    let validator = validator_builder
+        .enable_attribute_mapping()?
+        .get_validator();
+
+    let violations = validator.validate(&foo_traversables()?, None, Some(nested()))?;
+
+    assert_eq!(violations.count(), 1);
+    assert_eq!(violations.get(0)?.get_property_path(), "traversed[0].foo");
     Ok(())
 }

@@ -62,7 +62,8 @@ fn compare_values(value1: &Value, value2: &Value) -> Result<bool, Error> {
     let Some(divisor) = abs(value2) else {
         return Err(Error::unexpected_value(value2, "numeric"));
     };
-    if to_float(divisor) == 0.0 {
+    if !to_float(dividend).is_finite() || !to_float(divisor).is_finite() || to_float(divisor) == 0.0
+    {
         return Ok(false);
     }
     if let (Number::Int(dividend), Number::Int(divisor)) = (dividend, divisor) {
@@ -73,9 +74,7 @@ fn compare_values(value1: &Value, value2: &Value) -> Result<bool, Error> {
     if remainder == 0.0 {
         return Ok(true);
     }
-    if let Number::Float(divisor) = divisor
-        && divisor != f64::INFINITY
-    {
+    if let Number::Float(divisor) = divisor {
         let quotient = dividend / divisor;
         let rounded = quotient.round();
         return Ok(exponential(quotient) == exponential(rounded));

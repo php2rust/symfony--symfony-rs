@@ -151,6 +151,9 @@ impl ClassMetadata {
                 if cascade.excludes(&property.name) {
                     continue;
                 }
+                if property.is_virtual() && !property.hooks.has_get() {
+                    continue;
+                }
                 if can_cascade(property.ty.as_ref()) {
                     let valid: ConstraintRef = Arc::new(Valid::new(Common::default(), None));
                     self.add_property_constraint(&property.name, valid)?;
@@ -299,7 +302,7 @@ impl ClassMetadata {
 
     /// `mergeConstraints($source)`.
     pub fn merge_constraints(&mut self, source: &Self) -> Result<(), Error> {
-        if source.is_group_sequence_provider() {
+        if !self.is_group_sequence_provider() && source.is_group_sequence_provider() {
             self.set_group_provider(source.get_group_provider().map(str::to_owned));
             self.set_group_sequence_provider(true)?;
         }

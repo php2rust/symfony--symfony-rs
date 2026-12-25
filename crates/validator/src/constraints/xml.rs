@@ -221,6 +221,162 @@ mod dom {
         )
     }
 
+    /// `XmlValidator::hasMarkupDeclarations()`, for the libxml 2.9.14 of
+    /// php-dom.
+    ///
+    /// Before libxml 2.11 for entities and 2.12 for attribute defaults, the
+    /// declarations of an internal subset make the cost of parsing a document
+    /// and of reading its values grow much faster than the document itself.
+    /// They are looked for in the text that libxml decodes, and a document
+    /// whose encoding is ambiguous or can't be decoded is refused.
+    fn has_markup_declarations(value: &[u8]) -> bool {
+        if value.starts_with(b"\x4C\x6F\xA7\x94") {
+            return true; // EBCDIC
+        }
+
+        // in UTF-16 and UTF-32, ASCII characters become single bytes once NUL
+        // bytes are removed, and some decoders skip byte order marks anywhere
+        let mut texts: Vec<Vec<u8>> = Vec::new();
+        if value.contains(&0) {
+            texts.push(
+                value
+                    .iter()
+                    .copied()
+                    .filter(|b| !matches!(b, 0 | 0xfe | 0xff))
+                    .collect(),
+            );
+        }
+
+        let (encoding, value) = match value {
+            [0xef, 0xbb, 0xbf, rest @ ..] => (None, rest),
+            [0xfe, 0xff, rest @ ..] => (Some("UTF-16BE"), rest),
+            [0xff, 0xfe, rest @ ..] => (Some("UTF-16LE"), rest),
+            [0, b'<', 0, b'?', ..] => (Some("UTF-16BE"), value),
+            [b'<', 0, b'?', 0, ..] => (Some("UTF-16LE"), value),
+            [0, 0, 0, b'<', ..] => (Some("UTF-32BE"), value),
+            [b'<', 0, 0, 0, ..] => (Some("UTF-32LE"), value),
+            _ => (None, value),
+        };
+        let value = match encoding {
+            Some(encoding) => match decode(value, encoding) {
+                Some(value) => value,
+                None => return true,
+            },
+            None => value.to_vec(),
+        };
+
+        // `/^<\?xml[^>]*+/`
+        let declaration = if value.starts_with(b"<?xml") {
+            let end = value.iter().position(|b| *b == b'>');
+            value[..end.unwrap_or(value.len())].to_vec()
+        } else {
+            Vec::new()
+        };
+        texts.push(value);
+
+        for name in declared_encodings(&declaration) {
+            if let Some(encoding) = encoding {
+                // depending on its version, libxml ignores another declared
+                // encoding or switches to it anywhere
+                let name = name.to_ascii_uppercase();
+                if name != "UTF-8" && name != encoding[..6] && name != encoding {
+                    return true;
+                }
+            } else if !name.eq_ignore_ascii_case("utf-8") && !name.eq_ignore_ascii_case("utf8") {
+                // libxml may decode what follows with the declared encoding,
+                // which must then read the declaration as is
+                match texts.last().and_then(|value| decode(value, &name)) {
+                    Some(text) if text.starts_with(&declaration) => texts.insert(0, text),
+                    _ => return true,
+                }
+            }
+        }
+
+        texts.iter().any(|text| {
+            contains(text, b"<!DOCTYPE")
+                && (contains(text, b"<!ENTITY") || contains(text, b"<!ATTLIST"))
+        })
+    }
+
+    /// `str_contains($text, $needle)`.
+    fn contains(text: &[u8], needle: &[u8]) -> bool {
+        text.windows(needle.len()).any(|window| window == needle)
+    }
+
+    /// The names `/encoding\s*=\s*["\']([a-z][\w.-]*+)/i` finds in an XML
+    /// declaration.
+    fn declared_encodings(declaration: &[u8]) -> Vec<String> {
+        const ATTRIBUTE: &[u8] = b"encoding";
+        // PCRE's `\s`
+        let skip_spaces = |mut text: &'_ [u8]| -> usize {
+            let length = text.len();
+            while let [b' ' | b'\t' | b'\n' | b'\x0B' | b'\x0C' | b'\r', rest @ ..] = text {
+                text = rest;
+            }
+            length - text.len()
+        };
+        let mut names = Vec::new();
+        for start in 0..declaration.len() {
+            let Some((attribute, rest)) = declaration[start..].split_at_checked(ATTRIBUTE.len())
+            else {
+                break;
+            };
+            if !attribute.eq_ignore_ascii_case(ATTRIBUTE) {
+                continue;
+            }
+            let Some(rest) = rest[skip_spaces(rest)..].strip_prefix(b"=") else {
+                continue;
+            };
+            let [b'"' | b'\'', rest @ ..] = &rest[skip_spaces(rest)..] else {
+                continue;
+            };
+            let length = rest
+                .iter()
+                .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+                .count();
+            if rest.first().is_some_and(u8::is_ascii_alphabetic) {
+                names.push(String::from_utf8_lossy(&rest[..length]).into_owned());
+            }
+        }
+        names
+    }
+
+    /// `iconv($encoding, 'UTF-8', $content)`: `None` when the content is not
+    /// valid in the encoding, or the encoding is not known (iconv's names are
+    /// read as WHATWG labels, so the document is then refused).
+    fn decode(content: &[u8], encoding: &str) -> Option<Vec<u8>> {
+        let text = match encoding {
+            "UTF-16BE" => String::from_utf16be(content).ok()?,
+            "UTF-16LE" => String::from_utf16le(content).ok()?,
+            "UTF-32BE" | "UTF-32LE" => {
+                let (units, []) = content.as_chunks::<4>() else {
+                    return None;
+                };
+                let read = if encoding == "UTF-32BE" {
+                    u32::from_be_bytes
+                } else {
+                    u32::from_le_bytes
+                };
+                units
+                    .iter()
+                    .map(|unit| char::from_u32(read(*unit)))
+                    .collect::<Option<String>>()?
+            }
+            _ => {
+                let is_ascii = ["us-ascii", "ascii"]
+                    .iter()
+                    .any(|name| encoding.eq_ignore_ascii_case(name));
+                if is_ascii && !content.is_ascii() {
+                    return None;
+                }
+                encoding_rs::Encoding::for_label_no_replacement(encoding.as_bytes())?
+                    .decode_without_bom_handling_and_without_replacement(content)?
+                    .into_owned()
+            }
+        };
+        Some(text.into_bytes())
+    }
+
     /// The well-formedness check and the schema validation.
     pub(super) fn validate(
         value: &PhpString,
@@ -228,15 +384,21 @@ mod dom {
         context: &mut ExecutionContext,
     ) -> Result<(), Error> {
         // First, check if XML is well-formed
-        let document = match load_xml(
-            value.as_bytes(),
-            LoadOptions {
-                validate_on_parse: false,
-            },
-        ) {
-            Ok(loaded) => loaded.document,
-            Err(LoadError::Empty) => None,
-            Err(LoadError::Refused(refusal)) => return Err(refused("This XML document", &refusal)),
+        let document = if has_markup_declarations(value.as_bytes()) {
+            None
+        } else {
+            match load_xml(
+                value.as_bytes(),
+                LoadOptions {
+                    validate_on_parse: false,
+                },
+            ) {
+                Ok(loaded) => loaded.document,
+                Err(LoadError::Empty) => None,
+                Err(LoadError::Refused(refusal)) => {
+                    return Err(refused("This XML document", &refusal));
+                }
+            }
         };
         let Some(document) = document else {
             context
@@ -300,5 +462,37 @@ mod dom {
                 .add_violation()?;
         }
         Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        #![allow(non_snake_case, reason = "the tests have upstream's names")]
+
+        use super::has_markup_declarations;
+
+        /// `mb_convert_encoding($text, 'UTF-32BE', 'UTF-8')`.
+        fn utf32be(text: &str) -> Vec<u8> {
+            text.chars()
+                .flat_map(|c| u32::from(c).to_be_bytes())
+                .collect()
+        }
+
+        #[test]
+        fn testMarkupDeclarationsAreFoundBehindByteOrderMarks() {
+            for (before, after) in [
+                // document type
+                ("<!", "DOCTYPE test [<!ENTITY x \"x\">]><test>&x;</test>"),
+                // attribute list
+                ("<!DOCTYPE test [<!", "ATTLIST test a CDATA \"b\">]><test/>"),
+                // entity
+                (
+                    "<?xml version=\"1.0\"?><!DOCTYPE test [<!ENT",
+                    "ITY x \"x\">]><test>&x;</test>",
+                ),
+            ] {
+                let value = [utf32be(before), b"\0\0\xFE\xFF".to_vec(), utf32be(after)].concat();
+                assert!(has_markup_declarations(&value), "{before}");
+            }
+        }
     }
 }

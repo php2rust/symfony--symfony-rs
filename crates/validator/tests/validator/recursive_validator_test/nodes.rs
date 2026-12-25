@@ -621,3 +621,21 @@ fn testEnableRecursiveTraversableTraversal() -> TestResult {
     assert_message(&violations, "reference[2][key]", &entity, &reference);
     Ok(())
 }
+
+#[test]
+fn testFailOnScalarReferencesInTraversable() -> TestResult {
+    let test = set_up();
+    let entity = new_entity();
+    set(&entity, "reference", Value::string("string"));
+
+    test.metadata_factory
+        .add_metadata(&SharedClassMetadata::new(ClassMetadata::new(
+            "ArrayIterator",
+        )));
+    test.metadata()
+        .add_property_constraint("reference", valid())?;
+
+    let result = test.validate(&array_iterator(key_array(entity)), None, None);
+    assert!(matches!(result, Err(e) if e.class == Class::NoSuchMetadata));
+    Ok(())
+}

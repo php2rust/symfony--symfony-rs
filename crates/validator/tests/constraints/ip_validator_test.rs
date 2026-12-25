@@ -137,6 +137,62 @@ fn testValidIpsAll() -> Result<(), Error> {
 }
 
 #[test]
+fn testValidPublicIpsV4() -> Result<(), Error> {
+    for ip in VALID_PUBLIC_IPS_V4.iter().copied() {
+        assert_valid(ip, Ip::V4_ONLY_PUBLIC, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidNonPrivateIpsV4() -> Result<(), Error> {
+    for ip in VALID_PUBLIC_IPS_V4.iter().copied() {
+        assert_valid(ip, Ip::V4_NO_PRIVATE, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidNonReservedIpsV4() -> Result<(), Error> {
+    for ip in VALID_PUBLIC_IPS_V4.iter().copied() {
+        assert_valid(ip, Ip::V4_NO_RESERVED, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidPublicIpsV6() -> Result<(), Error> {
+    for ip in VALID_PUBLIC_IPS_V6.iter().copied() {
+        assert_valid(ip, Ip::V6_ONLY_PUBLIC, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidPublicIpsAll() -> Result<(), Error> {
+    for ip in valid_public_ips_all() {
+        assert_valid(ip, Ip::ALL_ONLY_PUBLIC, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidNonPrivateIpsAll() -> Result<(), Error> {
+    for ip in valid_public_ips_all() {
+        assert_valid(ip, Ip::ALL_NO_PRIVATE, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidNonReservedIpsAll() -> Result<(), Error> {
+    for ip in valid_public_ips_all() {
+        assert_valid(ip, Ip::ALL_NO_RESERVED, false)?;
+    }
+    Ok(())
+}
+
+#[test]
 fn testInvalidIpsV4() -> Result<(), Error> {
     for ip in INVALID_IPS_V4.iter().copied() {
         assert_invalid(ip, Ip::V4)?;
@@ -162,7 +218,7 @@ fn testValidPrivateIpsV4() -> Result<(), Error> {
 
 #[test]
 fn testInvalidPrivateIpsV4() -> Result<(), Error> {
-    for ip in VALID_PRIVATE_IPS_V4.iter().copied() {
+    for ip in NON_PUBLIC_IPS_V4.iter().copied() {
         assert_invalid(ip, Ip::V4_NO_PRIVATE)?;
     }
     Ok(())
@@ -186,7 +242,7 @@ fn testValidReservedIpsV4() -> Result<(), Error> {
 
 #[test]
 fn testInvalidReservedIpsV4() -> Result<(), Error> {
-    for ip in VALID_RESERVED_IPS_V4.iter().copied() {
+    for ip in NON_PUBLIC_IPS_V4.iter().copied() {
         assert_invalid(ip, Ip::V4_NO_RESERVED)?;
     }
     Ok(())
@@ -218,7 +274,7 @@ fn testInvalidIpsV6() -> Result<(), Error> {
 
 #[test]
 fn testInvalidPrivateIpsV6() -> Result<(), Error> {
-    for ip in INVALID_PRIVATE_IPS_V6.iter().copied() {
+    for ip in invalid_private_ips_v6() {
         assert_invalid(ip, Ip::V6_NO_PRIVATE)?;
     }
     Ok(())
@@ -226,7 +282,7 @@ fn testInvalidPrivateIpsV6() -> Result<(), Error> {
 
 #[test]
 fn testInvalidReservedIpsV6() -> Result<(), Error> {
-    for ip in INVALID_RESERVED_IPS_V6.iter().copied() {
+    for ip in invalid_reserved_ips_v6() {
         assert_invalid(ip, Ip::V6_NO_RESERVED)?;
     }
     Ok(())
@@ -325,7 +381,159 @@ fn valid_ips_all() -> impl Iterator<Item = &'static str> {
 }
 
 /// `getValidPublicIpsV4()`.
-const VALID_PUBLIC_IPS_V4: &[&str] = &["8.0.0.0", "90.0.0.0", "110.0.0.110"];
+const VALID_PUBLIC_IPS_V4: &[&str] = &[
+    "8.8.8.8",
+    "1.1.1.1",
+    "123.45.67.178",
+    "224.0.0.1",
+    // just outside the non-public subnets
+    "100.63.255.255",
+    "100.128.0.1",
+    "172.32.0.1",
+    "198.17.255.255",
+    "198.20.0.1",
+];
+
+/// `getValidPublicIpsV6()`.
+const VALID_PUBLIC_IPS_V6: &[&str] = &[
+    "2a01:198::1",
+    "2606:4700:4700::1111",
+    "2001:4860:4860::8888",
+    // just outside the non-public subnets, including both edges of the
+    // ones whose prefix length is not a multiple of 8
+    "fbff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "fe00::1",
+    "fe7f:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "::1:0:0:0",
+    "2001:1::1",
+    "2001:1:ffff:ffff:ffff:ffff:ffff:ffff",
+    "2001:2:1::1",
+    "2001:db7:ffff:ffff:ffff:ffff:ffff:ffff",
+    "2001:db9::1",
+    "2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "2003::1",
+    "64:ff9b::1:0:0",
+    "64:ff9b:2::1",
+];
+
+/// `getValidPublicIpsAll()`.
+fn valid_public_ips_all() -> impl Iterator<Item = &'static str> {
+    VALID_PUBLIC_IPS_V4
+        .iter()
+        .chain(VALID_PUBLIC_IPS_V6)
+        .copied()
+}
+
+/// `getNonPublicIpsV4()`.
+const NON_PUBLIC_IPS_V4: &[&str] = &[
+    // 0.0.0.0/8 "this" network, including the unspecified address
+    "0.0.0.0",
+    "0.1.2.3",
+    "0.255.255.255",
+    // 10.0.0.0/8 private use
+    "10.0.0.0",
+    "10.255.255.254",
+    // 100.64.0.0/10 shared address space
+    "100.64.0.1",
+    "100.127.255.254",
+    // 127.0.0.0/8 loopback
+    "127.0.0.1",
+    "127.255.255.254",
+    // 169.254.0.0/16 link local
+    "169.254.0.1",
+    "169.254.255.254",
+    // 172.16.0.0/12 private use
+    "172.16.0.0",
+    "172.31.255.254",
+    // 192.0.2.0/24 documentation TEST-NET-1
+    "192.0.2.1",
+    "192.0.2.254",
+    // 192.168.0.0/16 private use
+    "192.168.1.0",
+    "192.168.255.254",
+    // 198.18.0.0/15 benchmarking
+    "198.18.0.1",
+    "198.19.255.254",
+    // 198.51.100.0/24 documentation TEST-NET-2
+    "198.51.100.1",
+    "198.51.100.254",
+    // 203.0.113.0/24 documentation TEST-NET-3
+    "203.0.113.1",
+    "203.0.113.254",
+    // 240.0.0.0/4 reserved, including the broadcast address
+    "240.0.0.1",
+    "255.255.255.255",
+];
+
+/// `getNonPublicIpsV6()`.
+const NON_PUBLIC_IPS_V6: &[&str] = &[
+    // ::1/128 loopback
+    "::1",
+    "0:0:0:0:0:0:0:1",
+    // fc00::/7 unique local address, both edges included
+    "fc00::",
+    "fc00::1",
+    "fd00::1",
+    "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    // fe80::/10 link local address, both edges included
+    "fe80::",
+    "fe80::1",
+    "febf::1",
+    "febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+    // fec0::/10 deprecated site local address, both edges included
+    "fec0::",
+    "fec0::1",
+    "feff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    // ::ffff:0:0/96 IPv4-mapped
+    "::ffff:127.0.0.1",
+    "::ffff:7f00:1",
+    "::ffff:10.0.0.1",
+    "::ffff:0a00:1",
+    "::ffff:172.16.0.1",
+    "::ffff:192.168.1.1",
+    "::ffff:8.8.8.8",
+    "::ffff:0808:0808",
+    "0:0:0:0:0:ffff:192.168.1.1",
+    "0000:0000:0000:0000:0000:ffff:c0a8:0101",
+    "::ffff:ffff:ffff",
+    // ::/96 IPv4-compatible, including the unspecified address
+    "::",
+    "::127.0.0.1",
+    "::7f00:1",
+    "::10.0.0.1",
+    "::0a00:1",
+    "::8.8.8.8",
+    "::0808:0808",
+    "::ffff:ffff",
+    // 2002::/16 6to4
+    "2002::",
+    "2002:7f00:1::",
+    "2002:808:808::1",
+    "2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    // 2001::/32 Teredo
+    "2001::",
+    "2001:0:1::",
+    "2001:0000:4136:e378:8000:63bf:3fff:fdd2",
+    "2001:0:ffff:ffff:ffff:ffff:ffff:ffff",
+    // 2001:db8::/32 documentation
+    "2001:db8::1",
+    "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+    "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff",
+    // 2001:2::/48 benchmarking
+    "2001:2::1",
+    "2001:0002:0000:1234::1",
+    "2001:2:0:ffff:ffff:ffff:ffff:ffff",
+    // 64:ff9b::/96 NAT64 well-known prefix
+    "64:ff9b::7f00:1",
+    "64:ff9b::127.0.0.1",
+    "64:ff9b::8.8.8.8",
+    "64:ff9b::ffff:ffff",
+    // 64:ff9b:1::/48 NAT64 local-use prefix
+    "64:ff9b:1::1",
+    "64:ff9b:1:1234::1",
+    "64:ff9b:1:ffff:ffff:ffff:ffff:ffff",
+];
 
 /// `getInvalidIpsV4()`.
 const INVALID_IPS_V4: &[&str] = &[
@@ -364,10 +572,7 @@ fn invalid_reserved_ips_v4() -> impl Iterator<Item = &'static str> {
 
 /// `getInvalidPublicIpsV4()`.
 fn invalid_public_ips_v4() -> impl Iterator<Item = &'static str> {
-    VALID_PRIVATE_IPS_V4
-        .iter()
-        .copied()
-        .chain(VALID_RESERVED_IPS_V4.iter().copied())
+    NON_PUBLIC_IPS_V4.iter().copied()
 }
 
 /// `getInvalidIpsV6()`.
@@ -386,22 +591,26 @@ const INVALID_IPS_V6: &[&str] = &[
     "::0.0.0.256",
 ];
 
-/// `getInvalidPrivateIpsV6()`.
-const INVALID_PRIVATE_IPS_V6: &[&str] = &[
+/// The rows of `getInvalidPrivateIpsV6()` that are its own.
+const UNIQUE_LOCAL_IPS_V6: &[&str] = &[
     "fdfe:dcba:9876:ffff:fdc6:c46b:bb8f:7d4c",
     "fdc6:c46b:bb8f:7d4c:fdc6:c46b:bb8f:7d4c",
     "fdc6:c46b:bb8f:7d4c:0000:8a2e:0370:7334",
 ];
 
+/// `getInvalidPrivateIpsV6()`.
+fn invalid_private_ips_v6() -> impl Iterator<Item = &'static str> {
+    UNIQUE_LOCAL_IPS_V6.iter().chain(NON_PUBLIC_IPS_V6).copied()
+}
+
 /// `getInvalidReservedIpsV6()`.
-const INVALID_RESERVED_IPS_V6: &[&str] = INVALID_IPS_V6;
+fn invalid_reserved_ips_v6() -> impl Iterator<Item = &'static str> {
+    INVALID_IPS_V6.iter().chain(NON_PUBLIC_IPS_V6).copied()
+}
 
 /// `getInvalidPublicIpsV6()`.
 fn invalid_public_ips_v6() -> impl Iterator<Item = &'static str> {
-    INVALID_PRIVATE_IPS_V6
-        .iter()
-        .copied()
-        .chain(INVALID_RESERVED_IPS_V6.iter().copied())
+    invalid_private_ips_v6().chain(invalid_reserved_ips_v6())
 }
 
 /// `getInvalidIpsAll()`.
@@ -417,7 +626,7 @@ fn invalid_private_ips_all() -> impl Iterator<Item = &'static str> {
     VALID_PRIVATE_IPS_V4
         .iter()
         .copied()
-        .chain(INVALID_PRIVATE_IPS_V6.iter().copied())
+        .chain(invalid_private_ips_v6())
 }
 
 /// `getInvalidReservedIpsAll()`.
@@ -425,7 +634,7 @@ fn invalid_reserved_ips_all() -> impl Iterator<Item = &'static str> {
     VALID_RESERVED_IPS_V4
         .iter()
         .copied()
-        .chain(INVALID_RESERVED_IPS_V6.iter().copied())
+        .chain(invalid_reserved_ips_v6())
 }
 
 /// `getInvalidPublicIpsAll()`.

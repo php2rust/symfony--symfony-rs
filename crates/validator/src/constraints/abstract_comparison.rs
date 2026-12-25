@@ -129,18 +129,25 @@ pub fn validate(
             return Err(foreign_date(constraint.class()));
         }
         let text = text.to_string_lossy();
-        compared_value = convert_date(&text, value, clock).map_err(|error| {
-            unsupported(&error).unwrap_or_else(|| {
-                Error::new(
-                    Class::ConstraintDefinition,
-                    format!(
-                        "The compared value \"{text}\" could not be converted to a \"{}\" instance in the \"{}\" constraint.",
-                        value.debug_type(),
-                        constraint.class()
-                    ),
-                )
-            })
-        })?;
+        match convert_date(&text, value, clock) {
+            Ok(date) => compared_value = date,
+            Err(error) => {
+                if let Some(error) = unsupported(&error) {
+                    return Err(error);
+                }
+                // A text read from the object is data, not a definition.
+                if !path.is_some_and(is_truthy_path) {
+                    return Err(Error::new(
+                        Class::ConstraintDefinition,
+                        format!(
+                            "The compared value \"{text}\" could not be converted to a \"{}\" instance in the \"{}\" constraint.",
+                            value.debug_type(),
+                            constraint.class()
+                        ),
+                    ));
+                }
+            }
+        }
     }
 
     if !compare_values(value, &compared_value)? {

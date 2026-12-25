@@ -30,7 +30,7 @@ use symfony_string::intl;
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{
-    ConstraintValidatorInterface, Format, format_value, format_values,
+    ConstraintValidatorInterface, Format, client_original_name, format_value, format_values,
 };
 use crate::constraints::length::Charset;
 use crate::constraints::{ClassName, Common, expect_constraint};
@@ -655,13 +655,19 @@ pub fn validate_file(
         (scalar, None) => Value::String(string(scalar)),
     };
     let path = string(&path_value);
+    // show the client name of an uploaded file, not the path of its
+    // temporary file
+    let file = format_value(
+        &client_original_name(value).map_or(path_value, Value::String),
+        Format::NONE,
+    );
     let fs_path = path::to_path(path.as_bytes());
     let fs_path: &Path = fs_path.as_deref().unwrap_or_else(|| Path::new(""));
 
     if !fs_path.is_file() {
         context
             .build_violation(constraint.not_found_message.as_str())?
-            .set_parameter("{{ file }}", format_value(&path_value, Format::NONE))
+            .set_parameter("{{ file }}", file)
             .set_code(File::NOT_FOUND_ERROR)
             .add_violation()?;
 
@@ -671,7 +677,7 @@ pub fn validate_file(
     if std::fs::File::open(fs_path).is_err() {
         context
             .build_violation(constraint.not_readable_message.as_str())?
-            .set_parameter("{{ file }}", format_value(&path_value, Format::NONE))
+            .set_parameter("{{ file }}", file)
             .set_code(File::NOT_READABLE_ERROR)
             .add_violation()?;
 
@@ -751,7 +757,7 @@ pub fn validate_file(
     if size_in_bytes == 0 {
         context
             .build_violation(constraint.disallow_empty_message.as_str())?
-            .set_parameter("{{ file }}", format_value(&path_value, Format::NONE))
+            .set_parameter("{{ file }}", file)
             .set_parameter(
                 "{{ name }}",
                 format_value(&Value::String(basename.clone()), Format::NONE),
@@ -776,7 +782,7 @@ pub fn validate_file(
             );
             context
                 .build_violation(constraint.max_size_message.as_str())?
-                .set_parameter("{{ file }}", format_value(&path_value, Format::NONE))
+                .set_parameter("{{ file }}", file)
                 .set_parameter("{{ size }}", size_as_string)
                 .set_parameter("{{ limit }}", limit_as_string)
                 .set_parameter("{{ suffix }}", suffix)
@@ -849,7 +855,7 @@ pub fn validate_file(
         if !found {
             context
                 .build_violation(constraint.extensions_message.as_str())?
-                .set_parameter("{{ file }}", format_value(&path_value, Format::NONE))
+                .set_parameter("{{ file }}", file.clone())
                 .set_parameter(
                     "{{ extension }}",
                     format_value(
@@ -908,7 +914,7 @@ pub fn validate_file(
 
         context
             .build_violation(constraint.mime_types_message.as_str())?
-            .set_parameter("{{ file }}", format_value(&path_value, Format::NONE))
+            .set_parameter("{{ file }}", file)
             .set_parameter("{{ type }}", format_value(&mime, Format::NONE))
             .set_parameter("{{ types }}", format_values(&mime_types, Format::NONE))
             .set_parameter(

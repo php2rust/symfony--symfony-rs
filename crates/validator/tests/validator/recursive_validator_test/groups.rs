@@ -3,22 +3,31 @@
 //!
 //! Upstream: symfony/validator Tests/Validator/RecursiveValidatorTest.php
 
-use php_value::{PhpArray, Value};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use php_value::{Object, PhpArray, Value};
 use symfony_validator::constraints::Common;
+use symfony_validator::constraints::callback::CallbackTarget;
 use symfony_validator::constraints::group_sequence::{GroupSequence, Step};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::exception::Class;
-use symfony_validator::groups::Groups;
+use symfony_validator::groups::{Group, Groups};
 use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use symfony_validator::validation::create_validator_builder;
+use symfony_validator::validator::recursive_contextual_validator::GroupProviderLocator;
 use symfony_validator::validator::{Constraints, ValidatorInterface};
+use symfony_validator::{ConstraintRef, Error};
 
 use super::{
-    DUMMY_GROUP_PROVIDER, Node, adds, assert_message, asserting, call, callback, callback_in,
-    entity_class, group, messages, new_entity, new_reference, noop, property_metadata, set, set_up,
-    valid,
+    DUMMY_GROUP_PROVIDER, Node, adds, as_metadata, assert_message, asserting, call, callback,
+    callback_in, entity_class, group, messages, new_entity, new_reference, noop, property_metadata,
+    same_metadata, set, set_up, valid,
 };
-use crate::class_def::{ClassDef, fixture, group_sequence_provider_entity};
+use crate::class_def::{
+    ClassDef, cascaded_child, declare_fixtures, fixture, group_sequence_provider_entity,
+};
 use crate::common::{TestResult, shared};
 
 /// The callbacks of `testValidateProperty()` and `testValidatePropertyValue()`
@@ -512,5 +521,279 @@ fn testGroupSequenceIncludesReferences() -> TestResult {
     )?;
 
     assert_eq!(messages(&violations), ["Reference violation 1"]);
+    Ok(())
+}
+
+/// `new NotBlank(groups: $groups)`, or `new NotBlank()`.
+fn not_blank(groups: Option<&[&str]>) -> ConstraintRef {
+    shared(NotBlank::new(NotBlankOptions {
+        common: Common {
+            groups: groups.map(super::groups),
+            ..Common::default()
+        },
+        ..NotBlankOptions::default()
+    }))
+}
+
+#[test]
+fn testValidatePropertyValueValidatesEachValueInTheSameContext() -> TestResult {
+    let test = set_up();
+    test.metadata()
+        .add_property_constraint("firstName", not_blank(None))?;
+    let (bernhard, empty) = (Value::string("Bernhard"), Value::string(""));
+
+    let class = Value::string(entity_class());
+    let mut validator = test.validator.start_context(Value::Null);
+    validator.validate_property_value(&class, "firstName", &bernhard, None)?;
+    validator.validate_property_value(&class, "firstName", &empty, None)?;
+
+    assert_eq!(validator.get_violations().count(), 1);
+
+    let entity = new_entity();
+    let mut validator = test.validator.start_context(Value::Null);
+    validator.validate_property_value(&entity, "firstName", &bernhard, None)?;
+    validator.validate_property_value(&entity, "firstName", &empty, None)?;
+    validator.validate_property_value(&entity, "firstName", &Value::Null, None)?;
+
+    assert_eq!(validator.get_violations().count(), 2);
+    Ok(())
+}
+
+#[test]
+fn testValidatePropertyValueDoesNotSkipTheValidationOfTheProperty() -> TestResult {
+    let test = set_up();
+    let entity = new_entity();
+    set(&entity, "firstName", Value::string(""));
+
+    test.metadata()
+        .add_property_constraint("firstName", not_blank(None))?;
+    test.metadata()
+        .add_constraint(callback(CallbackTarget::closure(|object, context, _| {
+            let validator = context.get_validator();
+            validator.in_context(context).validate_property_value(
+                object,
+                "firstName",
+                &Value::string("Bernhard"),
+                None,
+            )
+        })))?;
+
+    let violations = test.validate(&entity, None, None)?;
+
+    assert_eq!(violations.count(), 1);
+    assert_eq!(violations.get(0)?.get_property_path(), "firstName");
+    assert!(
+        violations
+            .get(0)?
+            .get_invalid_value()
+            .identical(&Value::string(""))
+    );
+    Ok(())
+}
+
+#[test]
+fn testValidatePropertyValueValidatesConstraintInMultipleGroupsOnce() -> TestResult {
+    let test = set_up();
+    test.metadata()
+        .add_property_constraint("firstName", not_blank(Some(&["Group 1", "Group 2"])))?;
+    let both = || Groups::List(vec![Group::from("Group 1"), Group::from("Group 2")]);
+    let sequence = GroupSequence::new([Step::Groups(super::groups(&["Group 1", "Group 2"]))]);
+
+    for (object, groups) in [
+        (Value::string(entity_class()), both()),
+        (new_entity(), both()),
+        (new_entity(), Groups::One(Group::from(sequence))),
+    ] {
+        let violations =
+            test.validate_property_value(&object, "firstName", &Value::string(""), Some(groups))?;
+        assert_eq!(violations.count(), 1);
+    }
+    Ok(())
+}
+
+/// `provideGroupsWithStepOfReplacedDefaultGroup()`.
+const GROUPS_WITH_STEP_OF_REPLACED_DEFAULT_GROUP: [&[&str]; 3] = [
+    &["Group 1"],
+    &["Group 1", "Default"],
+    &["Default", "Group 1"],
+];
+
+fn group_list(groups: &[&str]) -> Groups {
+    Groups::List(groups.iter().map(|group| Group::from(*group)).collect())
+}
+
+#[test]
+fn testPropagateGroupToReferenceWhenGroupIsAlsoStepOfReplacedDefaultGroup() -> TestResult {
+    for groups in GROUPS_WITH_STEP_OF_REPLACED_DEFAULT_GROUP {
+        let test = set_up();
+        let entity = new_entity();
+        set(&entity, "reference", new_reference());
+
+        let entity_callback_calls = Arc::new(AtomicUsize::new(0));
+        let calls = entity_callback_calls.clone();
+        let entity_callback = CallbackTarget::closure(move |_, _, _| {
+            calls.fetch_add(1, Ordering::Relaxed);
+            Ok(())
+        });
+
+        test.metadata()
+            .add_property_constraint("reference", valid())?;
+        test.metadata()
+            .add_constraint(callback_in(entity_callback, &["Group 1"]))?;
+        test.reference_metadata()
+            .add_constraint(callback_in(adds("Violation in Group 1"), &["Group 1"]))?;
+        test.metadata()
+            .set_group_sequence(GroupSequence::new(["Entity", "Group 1"]))?;
+
+        let violations = test.validate(&entity, None, Some(group_list(groups)))?;
+
+        assert_eq!(
+            messages(&violations),
+            ["Violation in Group 1"],
+            "{groups:?}"
+        );
+        assert_eq!(violations.get(0)?.get_property_path(), "reference");
+        assert_eq!(entity_callback_calls.load(Ordering::Relaxed), 1);
+    }
+    Ok(())
+}
+
+#[test]
+fn testPropagateGroupToNestedReferenceWhenGroupIsAlsoStepOfReplacedDefaultGroup() -> TestResult {
+    for groups in GROUPS_WITH_STEP_OF_REPLACED_DEFAULT_GROUP {
+        let test = set_up();
+        let entity = new_entity();
+        let reference = new_reference();
+        set(&reference, "value", cascaded_child().value(&[])?);
+        set(&entity, "reference", reference);
+
+        let mut child_metadata = ClassMetadata::new(&fixture("CascadedChild"));
+        child_metadata.add_constraint(callback_in(adds("Violation in Group 1"), &["Group 1"]))?;
+        test.metadata_factory
+            .add_metadata(&SharedClassMetadata::new(child_metadata));
+
+        test.metadata()
+            .add_property_constraint("reference", valid())?;
+        test.metadata()
+            .set_group_sequence(GroupSequence::new(["Entity"]))?;
+        test.reference_metadata()
+            .add_property_constraint("value", valid())?;
+        test.reference_metadata()
+            .set_group_sequence(GroupSequence::new(["Reference", "Group 1"]))?;
+
+        let violations = test.validate(&entity, None, Some(group_list(groups)))?;
+
+        assert_eq!(
+            messages(&violations),
+            ["Violation in Group 1"],
+            "{groups:?}"
+        );
+        assert_eq!(violations.get(0)?.get_property_path(), "reference.value");
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidateGroupAfterReplacedDefaultGroupInContextOfObject() -> TestResult {
+    let test = set_up();
+    let entity = new_entity();
+    set(&entity, "reference", new_reference());
+
+    let expected = entity.clone();
+    let metadata = as_metadata(&test.metadata);
+    let group_2_callback = CallbackTarget::closure(move |value, context, _| {
+        assert!(value.identical(&expected));
+        assert!(
+            context
+                .get_object()
+                .is_some_and(|object| Value::Object(object.clone()).identical(&expected))
+        );
+        assert!(same_metadata(context.get_metadata(), &metadata()));
+        assert_eq!(context.get_property_path(""), "");
+
+        context
+            .build_violation("Violation in Group 2")?
+            .at_path("firstName")
+            .add_violation()
+    });
+
+    test.metadata()
+        .add_property_constraint("reference", valid())?;
+    test.metadata()
+        .add_constraint(callback_in(group_2_callback, &["Group 2"]))?;
+    test.metadata()
+        .set_group_sequence(GroupSequence::new(["Group 1", "Entity"]))?;
+
+    let violations = test.validate(&entity, None, Some(group_list(&["Default", "Group 2"])))?;
+
+    assert_eq!(messages(&violations), ["Violation in Group 2"]);
+    assert_eq!(violations.get(0)?.get_property_path(), "firstName");
+    Ok(())
+}
+
+#[test]
+fn testValidateGroupAfterGroupSequenceInContextOfValue() -> TestResult {
+    let test = set_up();
+    let entity = new_entity();
+    set(&entity, "reference", new_reference());
+
+    let expected = entity.clone();
+    let group_2_callback = CallbackTarget::closure(move |value, context, _| {
+        assert!(value.identical(&expected));
+        assert!(context.get_value()?.identical(&expected));
+        assert!(context.get_object().is_none());
+        assert_eq!(context.get_property_path(""), "");
+
+        context.add_violation("Violation in Group 2", PhpArray::new())
+    });
+
+    test.metadata()
+        .add_property_constraint("reference", valid())?;
+
+    let constraints = vec![valid(), callback_in(group_2_callback, &["Group 2"])];
+    let violations = test.validate(
+        &entity,
+        Some(Constraints::List(constraints)),
+        Some(Groups::List(vec![
+            Group::from(GroupSequence::new(["Default"])),
+            Group::from("Group 2"),
+        ])),
+    )?;
+
+    assert_eq!(messages(&violations), ["Violation in Group 2"]);
+    assert_eq!(violations.get(0)?.get_property_path(), "");
+    Ok(())
+}
+
+/// `DummyGroupProvider` and `DummyChildGroupProvider`.
+struct ClassAndParentGroupProviders;
+
+impl GroupProviderLocator for ClassAndParentGroupProviders {
+    fn get_groups(&self, provider: &str, _object: &Object) -> Result<GroupSequence, Error> {
+        if provider == DUMMY_GROUP_PROVIDER {
+            return Ok(GroupSequence::new(["foo", "bar"]));
+        }
+        assert_eq!(
+            provider,
+            "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyChildGroupProvider"
+        );
+        Ok(GroupSequence::new(["baz"]))
+    }
+}
+
+#[test]
+fn testGroupProviderOfTheClassTakesPrecedenceOverTheOneOfItsParent() -> TestResult {
+    declare_fixtures();
+    let mut builder = create_validator_builder();
+    let validator = builder
+        .enable_attribute_mapping()?
+        .set_group_provider_locator(Arc::new(ClassAndParentGroupProviders))
+        .get_validator();
+    let dto = ClassDef::of(&fixture("Attribute\\GroupProviderChildDto")).value(&[])?;
+
+    let violations = validator.validate(&dto, None, None)?;
+
+    assert_eq!(violations.count(), 1);
+    assert_eq!(violations.get(0)?.get_property_path(), "nickname");
     Ok(())
 }

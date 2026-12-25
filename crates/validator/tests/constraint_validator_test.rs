@@ -3,9 +3,12 @@
 //!
 //! Upstream: symfony/validator Tests/ConstraintValidatorTest.php
 
+use std::path::Path;
+
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::object::{EnumCase, StringableObject};
-use php_value::{Value, stream};
+use php_value::{PhpString, Value, path, stream};
+use symfony_http_foundation::uploaded_file::UploadedFile;
 use symfony_validator::constraint_validator::{Format, format_value};
 
 use crate::common::TestResult;
@@ -28,6 +31,16 @@ fn testFormatValue() -> TestResult {
         "Symfony\\Component\\Validator\\Tests\\TestToStringObject",
         "ccc",
     ));
+    let uploaded_file = Value::new_object(
+        UploadedFile::new(
+            path::from_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")),
+            PhpString::from("originalName.txt"),
+            None,
+            None,
+            true,
+        )
+        .map_err(|e| format!("{e:?}"))?,
+    );
     let date_time = date("1971-02-02T08:00:00UTC")?;
     let new_york = DateTimeZone::new("America/New_York").map_err(|e| format!("{e:?}"))?;
     let none = Format::default();
@@ -41,6 +54,8 @@ fn testFormatValue() -> TestResult {
         ("array", Value::Array(php_value::PhpArray::new()), none),
         ("object", to_string.clone(), none),
         ("ccc", to_string, Format::OBJECT_TO_STRING),
+        ("object", uploaded_file.clone(), none),
+        ("originalName.txt", uploaded_file, Format::OBJECT_TO_STRING),
         ("object", Value::new_object(date_time.clone()), none),
         (
             "Oct 4, 2019, 11:02\u{202F}AM",

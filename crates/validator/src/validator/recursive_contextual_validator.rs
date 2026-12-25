@@ -16,6 +16,7 @@
 
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use php_value::{Object, PhpArray, Value};
 
@@ -92,6 +93,9 @@ struct SavedNode {
     group: Option<String>,
     constraint: Option<ConstraintRef>,
 }
+
+/// `$propertyValueCount`: how often `validatePropertyValue()` was called.
+static PROPERTY_VALUE_COUNT: AtomicU64 = AtomicU64::new(0);
 
 /// `$cacheKey.':'.$class.':'.$propertyName` with PHP's `null.':'` (an
 /// empty string).
@@ -237,31 +241,8 @@ impl<'a> RecursiveContextualValidator<'a> {
         traversal_strategy: TraversalStrategy,
     ) -> Result<(), Error> {
         let value = Value::Object(object.clone());
-        let result = match self.metadata_factory.get_metadata_for(&value) {
-            Ok(metadata) => match as_class_metadata(&metadata) {
-                Some(class_metadata) => {
-                    let cache_key = self.generate_cache_key(object, false);
-                    self.validate_class_node(
-                        object,
-                        Some(&cache_key),
-                        &class_metadata,
-                        property_path,
-                        groups.to_vec(),
-                        None,
-                        traversal_strategy,
-                    )
-                }
-                None => Err(Error::new(
-                    Class::UnsupportedMetadata,
-                    format!(
-                        "The metadata factory should return instances of \"Symfony\\Component\\Validator\\Mapping\\ClassMetadataInterface\", got: \"{}\".",
-                        metadata_type(&metadata)
-                    ),
-                )),
-            },
-            Err(error) => Err(error),
-        };
-        match result {
+        let metadata = match self.metadata_factory.get_metadata_for(&value) {
+            Ok(metadata) => metadata,
             Err(error) if error.class == Class::NoSuchMetadata => {
                 // Rethrow if not Traversable
                 if !is_traversable(object) {
@@ -274,10 +255,31 @@ impl<'a> RecursiveContextualValidator<'a> {
                     return Err(error);
                 }
                 let items = traverse(object)?;
-                self.validate_each_object_in(&items, property_path, groups)
+                return self.validate_each_object_in(&items, property_path, groups);
             }
-            other => other,
-        }
+            Err(error) => return Err(error),
+        };
+
+        let Some(class_metadata) = as_class_metadata(&metadata) else {
+            return Err(Error::new(
+                Class::UnsupportedMetadata,
+                format!(
+                    "The metadata factory should return instances of \"Symfony\\Component\\Validator\\Mapping\\ClassMetadataInterface\", got: \"{}\".",
+                    metadata_type(&metadata)
+                ),
+            ));
+        };
+
+        let cache_key = self.generate_cache_key(object, false);
+        self.validate_class_node(
+            object,
+            Some(&cache_key),
+            &class_metadata,
+            property_path,
+            groups.to_vec(),
+            None,
+            traversal_strategy,
+        )
     }
 
     fn validate_each_object_in(
@@ -358,7 +360,13 @@ impl<'a> RecursiveContextualValidator<'a> {
                 continue;
             }
 
-            self.context.mark_group_as_validated(key, &group_hash);
+            // Mark the group as validated only if it's also cascaded: the
+            // steps of the group sequence that replaces the "Default" group
+            // cascade "Default", and the group must still be cascaded when
+            // requested on its own
+            if cascaded_groups.is_none_or(|cascaded| cascaded.contains(&group)) {
+                self.context.mark_group_as_validated(key, &group_hash);
+            }
 
             // Replace the "Default" group by the group sequence defined
             // for the class, if applicable.
@@ -687,6 +695,15 @@ impl<'a> RecursiveContextualValidator<'a> {
                 break;
             }
         }
+
+        // Restore the node for the groups validated after the sequence, as
+        // the steps leave the context on the last node they validated
+        self.context.set_node(
+            value.clone(),
+            object.cloned(),
+            Some(metadata.clone()),
+            property_path,
+        );
         Ok(())
     }
 
@@ -997,17 +1014,21 @@ impl ContextualValidatorInterface for RecursiveContextualValidator<'_> {
 
         let saved = self.save_node();
 
+        // The value can differ between calls and from the value of the
+        // property, so each call needs its own key
+        let cache_key = format!(
+            "{}:{}",
+            member_cache_key(cache_key.as_deref(), &class, property_name),
+            PROPERTY_VALUE_COUNT.fetch_add(1, Ordering::Relaxed) + 1
+        );
+
         let mut result = Ok(());
         for property_metadata in property_metadatas {
             let member: MetadataRef = property_metadata;
             result = self.validate_generic_node(
                 NodeValue::Value(value.clone()),
                 object.as_ref(),
-                Some(&member_cache_key(
-                    cache_key.as_deref(),
-                    &class,
-                    property_name,
-                )),
+                Some(&cache_key),
                 &member,
                 &property_path,
                 groups.clone(),

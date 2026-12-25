@@ -64,12 +64,12 @@ const FORMATS: &[(&str, &str)] = &[
     ("BH", r"BH\d{2}[A-Z]{4}[\dA-Z]{14}"),          // Bahrain
     ("BI", r"BI\d{2}\d{5}\d{5}\d{11}\d{2}"),        // Burundi
     ("BJ", r"BJ\d{2}[\dA-Z]{2}\d{22}"),             // Benin
-    ("BR", r"BR\d{2}\d{8}\d{5}\d{10}[A-Z]{1}[\dA-Z]{1}"), // Brazil
-    ("BY", r"BY\d{2}[\dA-Z]{4}\d{4}[\dA-Z]{16}"),   // Republic of Belarus
+    ("BR", r"BR\d{2}[\dA-Z]{8}\d{5}\d{10}[\dA-Z]{1}[\dA-Z]{1}"), // Brazil
+    ("BY", r"BY\d{2}[\dA-Z]{4}\d{4}[\dA-Z]{16}"),   // Belarus
     ("CF", r"CF\d{2}\d{23}"),                       // Central African Republic
     ("CG", r"CG\d{2}\d{23}"),                       // Congo, Republic of the
     ("CH", r"CH\d{2}\d{5}[\dA-Z]{12}"),             // Switzerland
-    ("CI", r"CI\d{2}[A-Z]{1}\d{23}"),               // Côte d'Ivoire
+    ("CI", r"CI\d{2}[A-Z]{2}\d{22}"),               // Côte d'Ivoire
     ("CM", r"CM\d{2}\d{23}"),                       // Cameroon
     ("CR", r"CR\d{2}\d{4}\d{14}"),                  // Costa Rica
     ("CV", r"CV\d{2}\d{21}"),                       // Cabo Verde
@@ -84,7 +84,7 @@ const FORMATS: &[(&str, &str)] = &[
     ("EG", r"EG\d{2}\d{4}\d{4}\d{17}"),             // Egypt
     ("ES", r"ES\d{2}\d{4}\d{4}\d{1}\d{1}\d{10}"),   // Spain
     ("FI", r"FI\d{2}\d{3}\d{11}"),                  // Finland
-    ("FK", r"FK\d{2}[A-Z]{2}\d{12}"),               // Falkland Islands
+    ("FK", r"FK\d{2}[A-Z]{2}\d{12}"),               // Falkland Islands (Malvinas)
     ("FO", r"FO\d{2}\d{4}\d{9}\d{1}"),              // Faroe Islands
     ("FR", r"FR\d{2}\d{5}\d{5}[\dA-Z]{11}\d{2}"),   // France
     ("GA", r"GA\d{2}\d{23}"),                       // Gabon
@@ -118,10 +118,10 @@ const FORMATS: &[(&str, &str)] = &[
     ("LY", r"LY\d{2}\d{3}\d{3}\d{15}"),             // Libya
     ("MA", r"MA\d{2}\d{24}"),                       // Morocco
     ("MC", r"MC\d{2}\d{5}\d{5}[\dA-Z]{11}\d{2}"),   // Monaco
-    ("MD", r"MD\d{2}[\dA-Z]{2}[\dA-Z]{18}"),        // Moldova
+    ("MD", r"MD\d{2}[\dA-Z]{2}[\dA-Z]{18}"),        // Moldova, Republic of
     ("ME", r"ME\d{2}\d{3}\d{13}\d{2}"),             // Montenegro
     ("MG", r"MG\d{2}\d{23}"),                       // Madagascar
-    ("MK", r"MK\d{2}\d{3}[\dA-Z]{10}\d{2}"),        // Macedonia
+    ("MK", r"MK\d{2}\d{3}[\dA-Z]{10}\d{2}"),        // North Macedonia
     ("ML", r"ML\d{2}[\dA-Z]{2}\d{22}"),             // Mali
     ("MN", r"MN\d{2}\d{4}\d{12}"),                  // Mongolia
     ("MR", r"MR\d{2}\d{5}\d{5}\d{11}\d{2}"),        // Mauritania
@@ -140,7 +140,7 @@ const FORMATS: &[(&str, &str)] = &[
     ("QA", r"QA\d{2}[A-Z]{4}[\dA-Z]{21}"),          // Qatar
     ("RO", r"RO\d{2}[A-Z]{4}[\dA-Z]{16}"),          // Romania
     ("RS", r"RS\d{2}\d{3}\d{13}\d{2}"),             // Serbia
-    ("RU", r"RU\d{2}\d{9}\d{5}[\dA-Z]{15}"),        // Russia
+    ("RU", r"RU\d{2}\d{9}\d{5}[\dA-Z]{15}"),        // Russian Federation
     ("SA", r"SA\d{2}\d{2}[\dA-Z]{18}"),             // Saudi Arabia
     ("SC", r"SC\d{2}[A-Z]{4}\d{2}\d{2}\d{16}[A-Z]{3}"), // Seychelles
     ("SD", r"SD\d{2}\d{2}\d{12}"),                  // Sudan
@@ -150,16 +150,16 @@ const FORMATS: &[(&str, &str)] = &[
     ("SM", r"SM\d{2}[A-Z]{1}\d{5}\d{5}[\dA-Z]{12}"), // San Marino
     ("SN", r"SN\d{2}[A-Z]{2}\d{22}"),               // Senegal
     ("SO", r"SO\d{2}\d{4}\d{3}\d{12}"),             // Somalia
-    ("ST", r"ST\d{2}\d{8}\d{11}\d{2}"),             // Sao Tome and Principe
+    ("ST", r"ST\d{2}\d{4}\d{4}\d{11}\d{2}"),        // Sao Tome and Principe
     ("SV", r"SV\d{2}[A-Z]{4}\d{20}"),               // El Salvador
     ("TD", r"TD\d{2}\d{23}"),                       // Chad
     ("TG", r"TG\d{2}[A-Z]{2}\d{22}"),               // Togo
     ("TL", r"TL\d{2}\d{3}\d{14}\d{2}"),             // Timor-Leste
     ("TN", r"TN\d{2}\d{2}\d{3}\d{13}\d{2}"),        // Tunisia
-    ("TR", r"TR\d{2}\d{5}\d{1}[\dA-Z]{16}"),        // Turkey
+    ("TR", r"TR\d{2}\d{5}\d{1}[\dA-Z]{16}"),        // Turkiye
     ("UA", r"UA\d{2}\d{6}[\dA-Z]{19}"),             // Ukraine
-    ("VA", r"VA\d{2}\d{3}\d{15}"),                  // Vatican City State
-    ("VG", r"VG\d{2}[A-Z]{4}\d{16}"),               // Virgin Islands
+    ("VA", r"VA\d{2}\d{3}\d{15}"),                  // Holy See
+    ("VG", r"VG\d{2}[A-Z]{4}\d{16}"),               // Virgin Islands (British)
     ("XK", r"XK\d{2}\d{4}\d{10}\d{2}"),             // Kosovo
     ("YE", r"YE\d{2}[A-Z]{4}\d{4}[\dA-Z]{18}"),     // Yemen
 ];

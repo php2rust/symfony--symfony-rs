@@ -5,11 +5,14 @@
 //! The XLIFF files are the crate's `resources/translations`, which are
 //! upstream's `Resources/translations`.
 
-use std::path::PathBuf;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 use php_dom::{Document, LoadOptions, load_xml};
 use php_pcre::Pcre;
-use symfony_translation::XliffUtils;
+use php_value::{PhpArray, PhpString, Thrown, Value};
+use symfony_translation::{IdentityTranslator, XliffUtils};
+use symfony_translation_contracts::{LocaleAwareInterface as _, TranslatorInterface as _};
 use symfony_validator::translations::{CATALOGUES, DOMAIN};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -199,5 +202,101 @@ fn catalogues_are_upstreams() -> TestResult {
             "{name}"
         );
     }
+    Ok(())
+}
+
+/// `new IdentityTranslator()` with the locale of the file's name.
+fn translator_of(path: &Path) -> IdentityTranslator {
+    let mut translator = IdentityTranslator::new();
+    let name = path
+        .file_stem()
+        .map_or_default(|name| name.to_string_lossy().into_owned());
+    translator.set_locale(name.strip_prefix("validators.").unwrap_or(&name));
+    translator
+}
+
+/// `$translator->trans($id, ['%count%' => $count])`.
+fn trans(translator: &IdentityTranslator, id: &str, count: i64) -> Result<PhpString, Thrown> {
+    let mut parameters = PhpArray::new();
+    parameters.insert("%count%", Value::Int(count));
+    translator.trans(Some(id.as_bytes()), &parameters, None, None)
+}
+
+/// The id, the source and the target of each `trans-unit`.
+fn trans_units(document: &Document) -> Vec<(String, String, String)> {
+    let text = |unit, name| {
+        document
+            .get_elements_by_tag_name(unit, name)
+            .first()
+            .map_or_default(|&node| document.text_content(node))
+    };
+    document
+        .get_elements_by_tag_name(document.root(), "trans-unit")
+        .into_iter()
+        .map(|unit| {
+            (
+                document.get_attribute(unit, "id").to_owned(),
+                text(unit, "source"),
+                text(unit, "target"),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn testSingleFormLocalesDisplayTheCountOfPluralMessages() -> TestResult {
+    let pattern = Pcre::new(br"/\{\{ \w++ \}\}/")?;
+    let mut invalid_units: Vec<String> = Vec::new();
+
+    for path in provide_translation_files()? {
+        // locales with a single plural form only display the first form of a message
+        if trans(&translator_of(&path), "a|b|c|d|e|f", 2)?.as_bytes() != b"a" {
+            continue;
+        }
+
+        for (id, source, target) in trans_units(&load(&path)?) {
+            let Some((_, last_source_form)) = source.rsplit_once('|') else {
+                continue;
+            };
+            let first_target_form = target.split('|').next().unwrap_or_default();
+            if placeholders(&pattern, last_source_form.as_bytes())?
+                .iter()
+                .any(|placeholder| !contains(first_target_form.as_bytes(), placeholder))
+            {
+                invalid_units.push(format!("{} #{id}", path.display()));
+            }
+        }
+    }
+
+    assert_eq!(invalid_units, Vec::<String>::new());
+    Ok(())
+}
+
+#[test]
+fn testPluralMessagesHaveAllTheFormsOfTheirLocale() -> TestResult {
+    let mut invalid_units: Vec<String> = Vec::new();
+
+    for path in provide_translation_files()? {
+        let translator = translator_of(&path);
+
+        let mut counts_by_form: HashMap<PhpString, i64> = HashMap::new();
+        for count in 0..200 {
+            counts_by_form
+                .entry(trans(&translator, "0|1|2|3|4|5", count)?)
+                .or_insert(count);
+        }
+
+        for (id, source, target) in trans_units(&load(&path)?) {
+            if source.contains('|')
+                && counts_by_form
+                    .values()
+                    .any(|&count| trans(&translator, &target, count).is_err())
+            {
+                invalid_units.push(format!("{} #{id}", path.display()));
+            }
+        }
+    }
+
+    assert_eq!(invalid_units, Vec::<String>::new());
     Ok(())
 }

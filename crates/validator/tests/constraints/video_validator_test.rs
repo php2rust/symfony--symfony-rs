@@ -485,3 +485,107 @@ fn testUnsupportedContainerWithoutAnyDimensionConstraint() -> Result<(), Error> 
         .assert_raised();
     Ok(())
 }
+
+#[test]
+fn testRotatedVideoUsesDisplayedDimensions() -> Result<(), Error> {
+    let options = VideoOptions {
+        max_width: Some(1),
+        max_width_message: message(),
+        ..VideoOptions::default()
+    };
+    if let Some(test) = validate("test_rotated.mp4", options)? {
+        test.build_violation("myMessage")
+            .set_parameter("{{ width }}", "2")
+            .set_parameter("{{ max_width }}", "1")
+            .set_code(Video::TOO_WIDE_ERROR)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+#[test]
+fn testVideoRotatedClockwiseUsesDisplayedDimensions() -> Result<(), Error> {
+    let options = VideoOptions {
+        max_width: Some(1),
+        max_width_message: message(),
+        ..VideoOptions::default()
+    };
+    if let Some(test) = validate("test_rotated_clockwise.mp4", options)? {
+        test.build_violation("myMessage")
+            .set_parameter("{{ width }}", "2")
+            .set_parameter("{{ max_width }}", "1")
+            .set_code(Video::TOO_WIDE_ERROR)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+#[test]
+fn testRotatedVideoIsLandscape() -> Result<(), Error> {
+    let options = VideoOptions {
+        allow_landscape: Some(false),
+        allow_landscape_message: message(),
+        ..VideoOptions::default()
+    };
+    if let Some(test) = validate("test_rotated.mp4", options)? {
+        test.build_violation("myMessage")
+            .set_parameter("{{ width }}", "2")
+            .set_parameter("{{ height }}", "1")
+            .set_code(Video::LANDSCAPE_NOT_ALLOWED_ERROR)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+#[test]
+fn testThumbnailNotAllowed() -> Result<(), Error> {
+    let options = VideoOptions {
+        thumbnail_not_allowed_message: message(),
+        ..VideoOptions::default()
+    };
+    if let Some(test) = validate("test_thumbnail.mp4", options)? {
+        test.build_violation("myMessage")
+            .set_code(Video::THUMBNAIL_NOT_ALLOWED_ERROR)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+#[test]
+fn testThumbnailNotAllowedWithAllowedCodec() -> Result<(), Error> {
+    let options = VideoOptions {
+        allowed_codecs: Some(vec![Value::string("mjpeg")]),
+        thumbnail_not_allowed_message: message(),
+        ..VideoOptions::default()
+    };
+    if let Some(test) = validate("test_thumbnail.mp4", options)? {
+        test.build_violation("myMessage")
+            .set_code(Video::THUMBNAIL_NOT_ALLOWED_ERROR)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+#[test]
+fn testCoverArtIsIgnored() -> Result<(), Error> {
+    if let Some(test) = validate("test_with_cover_art.mp4", VideoOptions::default())? {
+        test.assert_no_violation();
+    }
+    Ok(())
+}
+
+#[test]
+fn testCoverArtIsNotValidatedAsTheVideo() -> Result<(), Error> {
+    let options = VideoOptions {
+        allowed_codecs: Some(vec![Value::string("mjpeg")]),
+        unsupported_codec_message: message(),
+        ..VideoOptions::default()
+    };
+    if let Some(test) = validate("test_with_cover_art.mp4", options)? {
+        test.build_violation("myMessage")
+            .set_parameter("{{ codec }}", "h264")
+            .set_code(Video::UNSUPPORTED_VIDEO_CODEC_ERROR)
+            .assert_raised();
+    }
+    Ok(())
+}

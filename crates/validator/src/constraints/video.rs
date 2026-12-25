@@ -13,6 +13,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Video.php Constraints/VideoValidator.php
 
+use std::mem;
 use std::process::Command;
 
 use php_value::json::decode_assoc;
@@ -63,6 +64,7 @@ pub struct VideoOptions {
     pub multiple_video_streams_message: Option<String>,
     pub unsupported_codec_message: Option<String>,
     pub unsupported_container_message: Option<String>,
+    pub thumbnail_not_allowed_message: Option<String>,
 }
 
 /// The `Video` constraint.
@@ -103,6 +105,7 @@ pub struct Video {
     pub multiple_video_streams_message: String,
     pub unsupported_codec_message: String,
     pub unsupported_container_message: String,
+    pub thumbnail_not_allowed_message: String,
 }
 
 impl Video {
@@ -133,6 +136,7 @@ impl Video {
     pub const UNSUPPORTED_VIDEO_CODEC_ERROR: &'static str = "a9f2f6f7-2b5a-4f3c-b746-d3e2e9d1b2a1";
     pub const UNSUPPORTED_VIDEO_CONTAINER_ERROR: &'static str =
         "b7c9d2a4-5e1f-4aa0-8f9d-1c3e2b4a6d7e";
+    pub const THUMBNAIL_NOT_ALLOWED_ERROR: &'static str = "b51c7662-cb8d-41b4-9abe-7f907911ab00";
 
     /// `ERROR_NAMES`, with those of the base class (upstream's list).
     const ERROR_NAMES: &'static [(&'static str, &'static str)] = &[
@@ -172,6 +176,10 @@ impl Video {
         (
             Self::UNSUPPORTED_VIDEO_CONTAINER_ERROR,
             "UNSUPPORTED_VIDEO_CONTAINER_ERROR",
+        ),
+        (
+            Self::THUMBNAIL_NOT_ALLOWED_ERROR,
+            "THUMBNAIL_NOT_ALLOWED_ERROR",
         ),
     ];
 
@@ -303,6 +311,10 @@ impl Video {
                 options.unsupported_container_message,
                 "Unsupported video container \"{{ container }}\".",
             ),
+            thumbnail_not_allowed_message: msg(
+                options.thumbnail_not_allowed_message,
+                "The video stream is a thumbnail, not a video.",
+            ),
         })
     }
 
@@ -346,6 +358,10 @@ impl Video {
             (
                 "unsupportedContainerMessage",
                 &self.unsupported_container_message,
+            ),
+            (
+                "thumbnailNotAllowedMessage",
+                &self.thumbnail_not_allowed_message,
             ),
         ] {
             properties.insert(name, Value::from(message.as_str()));
@@ -416,7 +432,7 @@ fn probe(path: &PhpString) -> Option<Vec<u8>> {
             "-select_streams",
             "v",
             "-show_entries",
-            "stream=index,codec_type,codec_name,width,height",
+            "stream=index,codec_type,codec_name,width,height:stream_side_data_list:stream_tags=rotate:stream_disposition=attached_pic",
             "-show_entries",
             "format=format_name",
             "-of",
@@ -452,6 +468,20 @@ fn as_number(value: &Value) -> Number {
         Value::Float(f) => Number::Float(*f),
         other => Number::Int(php_value::ops::to_int(other)),
     }
+}
+
+/// The rotation of a stream for display, in degrees: of the first side data
+/// that has one, else of the `rotate` tag.
+fn rotation(stream: &Value) -> i64 {
+    let side_data = match get(stream, "side_data_list") {
+        Some(Value::Array(list)) => list
+            .values()
+            .find_map(|data| get(data, "rotation").filter(|rotation| !rotation.is_null())),
+        _ => None,
+    };
+    side_data
+        .or_else(|| get(stream, "tags").and_then(|tags| get(tags, "rotate")))
+        .map_or(0, php_value::ops::to_int)
 }
 
 /// `VideoValidator`.
@@ -514,11 +544,31 @@ impl ConstraintValidatorInterface for VideoValidator {
             Some(Value::Array(streams)) => streams.values().cloned().collect(),
             _ => Vec::new(),
         };
+        let has_streams = !streams.is_empty();
         let format_name = get(&meta, "format")
             .and_then(|format| get(format, "format_name"))
             .filter(|name| !name.is_null())
             .map_or_else(|| "unknown".to_owned(), lower);
         let formats: Vec<&str> = format_name.split(',').collect();
+
+        // An attached picture, like a cover art, is a still image, not a video
+        let streams: Vec<Value> = streams
+            .into_iter()
+            .filter(|stream| {
+                !get(stream, "disposition")
+                    .and_then(|disposition| get(disposition, "attached_pic"))
+                    .is_some_and(Value::is_truthy)
+            })
+            .collect();
+
+        if streams.is_empty() && has_streams {
+            context
+                .build_violation(constraint.thumbnail_not_allowed_message.as_str())?
+                .set_code(Video::THUMBNAIL_NOT_ALLOWED_ERROR)
+                .add_violation()?;
+
+            return Ok(());
+        }
 
         let first = streams.first();
         let width = first
@@ -535,7 +585,13 @@ impl ConstraintValidatorInterface for VideoValidator {
 
             return Ok(());
         };
-        let (width, height) = (as_number(width), as_number(height));
+        let (mut width, mut height) = (as_number(width), as_number(height));
+
+        // Players rotate the video for display, so validate the displayed
+        // dimensions
+        if first.map_or(0, rotation).abs() % 180 == 90 {
+            mem::swap(&mut width, &mut height);
+        }
 
         if streams.len() != 1 {
             context

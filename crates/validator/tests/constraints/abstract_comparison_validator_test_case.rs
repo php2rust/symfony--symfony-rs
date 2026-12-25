@@ -9,7 +9,8 @@
 
 use php_date::DateTimeImmutable;
 use php_date::object::DateTime;
-use php_value::{Object, Value};
+use php_value::object::StdClass;
+use php_value::{Object, PhpArray, Value};
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraint_validator_factory::ConstraintValidatorRef;
 use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
@@ -80,6 +81,26 @@ impl Arg {
 
     const fn is_date(&self) -> bool {
         matches!(self, Self::Date(_))
+    }
+}
+
+impl Arg {
+    /// `new \stdClass()`.
+    pub fn std_class() -> Self {
+        Self::Value(Value::new_object(StdClass::from_array(PhpArray::new())))
+    }
+}
+
+/// A list of integers.
+impl<const N: usize> From<[i64; N]> for Arg {
+    fn from(values: [i64; N]) -> Self {
+        Self::Value(Value::Array(PhpArray::list(values.map(Value::Int))))
+    }
+}
+
+impl From<bool> for Arg {
+    fn from(value: bool) -> Self {
+        Self::Value(Value::Bool(value))
     }
 }
 
@@ -408,6 +429,86 @@ pub fn compare_with_null_violation(spec: &Spec, object: Object) -> Result<(), Er
         .set_parameter("{{ compared_value }}", "null")
         .set_parameter("{{ compared_value_type }}", "null")
         .set_parameter("{{ compared_value_path }}", "value")
+        .set_code(spec.error_code)
+        .assert_raised();
+    Ok(())
+}
+
+/// `ThrowsOnInvalidStringDatesTestTrait::testInvalidStringDateAtPropertyPath`.
+pub fn invalid_string_date_at_property_path(spec: &Spec) -> Result<(), Error> {
+    let mut test = spec.test_case();
+    let constraint = spec.constraint(with_message(path("value")));
+    test.set_object(Some(comparison_object(Value::from("foo"))), None);
+    test.validate(&immutable("2000-01-01 UTC"), &*constraint)?;
+    test.build_violation("Constraint Message")
+        .set_parameter("{{ value }}", "Jan 1, 2000, 12:00\u{202F}AM")
+        .set_parameter("{{ compared_value }}", "\"foo\"")
+        .set_parameter("{{ compared_value_path }}", "value")
+        .set_parameter("{{ compared_value_type }}", "string")
+        .set_code(spec.error_code)
+        .assert_raised();
+    Ok(())
+}
+
+/// `testInvalidStringDateAtPropertyPath` of `NotEqualToValidatorTest` and
+/// `NotIdenticalToValidatorTest`.
+pub fn invalid_string_date_at_property_path_is_valid(spec: &Spec) -> Result<(), Error> {
+    let mut test = spec.test_case();
+    test.set_object(Some(comparison_object(Value::from("foo"))), None);
+    let constraint = spec.constraint(path("value"));
+    test.validate(&immutable("2000-01-01 UTC"), &*constraint)?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+/// `testNonNumericValue` of the validator tests with the `Positive`,
+/// `PositiveOrZero`, `Negative` and `NegativeOrZero` constraints: `string`
+/// and the other values that no number can be compared with.
+pub fn non_numeric_value(
+    validator: fn() -> ConstraintValidatorRef,
+    constraint: &ConstraintRef,
+    string: &'static str,
+    error_code: &str,
+) -> Result<(), Error> {
+    let quoted = format!("\"{string}\"");
+    for (value, value_as_string) in [
+        (Arg::from(string), quoted.as_str()),
+        (Arg::from([1]), "array"),
+        (Arg::from(true), "true"),
+        (Arg::from(false), "false"),
+        (Arg::std_class(), "object"),
+    ] {
+        let mut test = ConstraintValidatorTestCase::new(validator);
+        test.validate(&value.build(false), &**constraint)?;
+        test.build_violation("Constraint Message")
+            .set_parameter("{{ value }}", value_as_string)
+            .set_parameter("{{ compared_value }}", "0")
+            .set_parameter("{{ compared_value_type }}", "int")
+            .set_code(error_code)
+            .assert_raised();
+    }
+    Ok(())
+}
+
+/// A violation of `value` compared with `compared_value` at the path
+/// `value`.
+pub fn invalid_comparison_at_property_path(
+    spec: &Spec,
+    value: &Value,
+    value_as_string: &str,
+    compared_value: Value,
+    compared_value_as_string: &str,
+    compared_value_type: &str,
+) -> Result<(), Error> {
+    let mut test = spec.test_case();
+    test.set_object(Some(comparison_object(compared_value)), None);
+    let constraint = spec.constraint(with_message(path("value")));
+    test.validate(value, &*constraint)?;
+    test.build_violation("Constraint Message")
+        .set_parameter("{{ value }}", value_as_string)
+        .set_parameter("{{ compared_value }}", compared_value_as_string)
+        .set_parameter("{{ compared_value_path }}", "value")
+        .set_parameter("{{ compared_value_type }}", compared_value_type)
         .set_code(spec.error_code)
         .assert_raised();
     Ok(())

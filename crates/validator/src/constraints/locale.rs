@@ -77,6 +77,27 @@ crate::constraint!(Locale {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct LocaleValidator;
 
+/// `/^[a-zA-Z0-9_-]++(?:\.[a-zA-Z0-9_-]++)?(?:@[a-zA-Z0-9]++)?$/D`.
+fn is_locale_id(text: &str) -> bool {
+    let is_name = |part: &str| {
+        !part.is_empty()
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+    };
+    let (text, modifier) = match text.split_once('@') {
+        Some((text, modifier)) => (text, Some(modifier)),
+        None => (text, None),
+    };
+    let (id, codeset) = match text.split_once('.') {
+        Some((id, codeset)) => (id, Some(codeset)),
+        None => (text, None),
+    };
+    is_name(id)
+        && codeset.is_none_or(is_name)
+        && modifier.is_none_or(|m| !m.is_empty() && m.bytes().all(|b| b.is_ascii_alphanumeric()))
+}
+
 impl ConstraintValidatorInterface for LocaleValidator {
     fn validate(
         &self,
@@ -99,6 +120,9 @@ impl ConstraintValidatorInterface for LocaleValidator {
             .unwrap_or_else(|| PhpString::from(""));
 
         let locale = match std::str::from_utf8(input.as_bytes()) {
+            // Locale::canonicalize() drops what it cannot parse, so it only
+            // gets a locale ID with an optional codeset and modifier
+            Ok(text) if constraint.canonicalize && !is_locale_id(text) => None,
             Ok(text) if constraint.canonicalize => locale_canonicalize(text).map_err(|error| {
                 Error::php(Thrown::new(
                     "Unsupported",

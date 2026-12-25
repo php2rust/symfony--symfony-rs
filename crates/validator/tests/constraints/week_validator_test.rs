@@ -59,6 +59,13 @@ fn testWeekIsValidWeekNumber() -> Result<(), Error> {
         (Value::from("2020-W53"), false),
         // 2024 has 52 weeks
         (Value::from("2024-W53"), true),
+        // 0070 has 52 weeks, unlike 1970
+        (Value::from("0070-W53"), true),
+        // 0099 has 53 weeks, unlike 1999
+        (Value::from("0099-W53"), false),
+        // outside the 32-bit timestamp range
+        (Value::from("9998-W53"), false),
+        (Value::from("9999-W53"), true),
         (
             Value::new_object(StringableObject::new(STRINGABLE_VALUE, "2024-W53")),
             true,

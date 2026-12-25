@@ -127,6 +127,25 @@ fn testValidValues() -> Result<(), Error> {
         list((1..=6).map(Value::Int)),
         // unique floats
         list([Value::Float(0.1), Value::Float(0.2), Value::Float(0.3)]),
+        // strict scalar types
+        list([
+            Value::Int(0),
+            Value::from("0"),
+            Value::Float(0.0),
+            Value::Bool(false),
+            Value::Null,
+            Value::from(""),
+            Value::Int(1),
+            Value::from("1"),
+            Value::Float(1.0),
+            Value::Bool(true),
+            Value::from("01"),
+            Value::from("+1"),
+            Value::from("1.0"),
+            Value::from("s1"),
+        ]),
+        // special floats
+        list([f64::NAN, f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(Value::Float)),
         // unique strings
         strings(&["a", "b", "c"]),
         // unique arrays
@@ -135,8 +154,51 @@ fn testValidValues() -> Result<(), Error> {
             list([Value::Int(2), Value::Int(4)]),
             list([Value::Int(4), Value::Int(6)]),
         ]),
+        // arrays with keys in another order
+        list([
+            assoc(&[("a", Value::Int(1)), ("b", Value::Int(2))]),
+            assoc(&[("b", Value::Int(2)), ("a", Value::Int(1))]),
+        ]),
+        // arrays with values of another type
+        list(
+            [
+                Value::Int(1),
+                Value::from("1"),
+                Value::Float(1.0),
+                Value::Bool(true),
+                list([Value::Int(1)]),
+                Value::Int(0),
+                Value::Null,
+                Value::Bool(false),
+                Value::from(""),
+            ]
+            .map(|value| list([value])),
+        ),
+        // arrays with keys of another type
+        list([
+            Value::Array(PhpArray::from_iter([(1_i64, Value::from("a"))])),
+            assoc(&[("01", Value::from("a"))]),
+            assoc(&[("1.0", Value::from("a"))]),
+            assoc(&[("", Value::from("a"))]),
+        ]),
+        // arrays that nest their values differently
+        list([
+            list([Value::Int(1), Value::Int(2)]),
+            list([list([Value::Int(1), Value::Int(2)])]),
+            list([list([Value::Int(1)]), Value::Int(2)]),
+            list([Value::Int(1), list([Value::Int(2)])]),
+            list([Value::from("i:1;"), Value::Int(2)]),
+            list([Value::from("[i:0;i:1;]")]),
+        ]),
+        // arrays with special floats
+        list(
+            [f64::NAN, f64::NAN, f64::INFINITY, f64::NEG_INFINITY]
+                .map(|float| list([Value::Float(float)])),
+        ),
         // unique objects
         list([empty_object(), empty_object()]),
+        // unique objects in arrays
+        list([list([empty_object()]), list([empty_object()])]),
     ];
     for value in values {
         let mut test = test_case();
@@ -149,11 +211,33 @@ fn testValidValues() -> Result<(), Error> {
 #[test]
 fn testInvalidValues() -> Result<(), Error> {
     let object = empty_object();
+    // ['a' => [1, null, $last], 2 => [true, 0.5]]
+    let nested = |last: &str| {
+        let mut array = PhpArray::new();
+        array.insert("a", list([Value::Int(1), Value::Null, Value::from(last)]));
+        array.insert(2_i64, list([Value::Bool(true), Value::Float(0.5)]));
+        Value::Array(array)
+    };
     let cases = [
         // not unique booleans
         (
             list([Value::Bool(true), Value::Bool(true)]),
             Value::from("true"),
+        ),
+        // integer after numeric string
+        (
+            list([Value::from("1"), Value::Int(1), Value::Int(1)]),
+            Value::Int(1),
+        ),
+        // numeric string after integer
+        (
+            list([Value::Int(1), Value::from("1"), Value::from("1")]),
+            Value::from("\"1\""),
+        ),
+        // signed zero
+        (
+            list([Value::Float(0.0), Value::Float(-0.0)]),
+            Value::from("-0"),
         ),
         // not unique integers
         (list([1, 2, 3, 3].map(Value::Int)), Value::Int(3)),
@@ -173,8 +257,30 @@ fn testInvalidValues() -> Result<(), Error> {
             ]),
             Value::from("array"),
         ),
+        // not unique nested arrays
+        (
+            list([nested("b"), nested("c"), nested("b")]),
+            Value::from("array"),
+        ),
+        // signed zero in arrays
+        (
+            list([list([Value::Float(0.0)]), list([Value::Float(-0.0)])]),
+            Value::from("array"),
+        ),
         // not unique objects
-        (list([object.clone(), object]), Value::from("object")),
+        (
+            list([object.clone(), object.clone()]),
+            Value::from("object"),
+        ),
+        // not unique objects in arrays
+        (
+            list([
+                list([object.clone()]),
+                list([empty_object()]),
+                list([object]),
+            ]),
+            Value::from("array"),
+        ),
     ];
     for (value, expected_message_param) in cases {
         let mut test = test_case();
@@ -184,6 +290,31 @@ fn testInvalidValues() -> Result<(), Error> {
             .set_code(Unique::IS_NOT_UNIQUE)
             .assert_raised();
     }
+    Ok(())
+}
+
+#[test]
+fn testExpectsUniqueObjectsCreatedByTheNormalizer() -> Result<(), Error> {
+    let mut test = test_case();
+    test.validate(
+        &list([1, 2, 3].map(Value::Int)),
+        &unique(UniqueOptions {
+            normalizer: Some(ValueNormalizer::new(|_| Ok(list([empty_object()])))),
+            ..UniqueOptions::default()
+        }),
+    )?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testExpectsUniqueElementsInLargeCollection() -> Result<(), Error> {
+    let mut test = test_case();
+    test.validate(
+        &list((1..=100_000).map(|id| assoc(&[("id", Value::Int(id))]))),
+        &unique(UniqueOptions::default()),
+    )?;
+    test.assert_no_violation();
     Ok(())
 }
 

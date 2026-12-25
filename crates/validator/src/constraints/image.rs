@@ -335,8 +335,10 @@ impl Constraint for Image {
     }
 }
 
-/// `ImageValidator::SVG_NUMBER`.
-const SVG_NUMBER: &str = r"-?[0-9]*\.?[0-9]+(?:e[+-]?[0-9]+)?";
+/// `ImageValidator::SVG_NUMBER`: possessive quantifiers, so that a run of
+/// digits can be matched in one way only and a number followed by something
+/// unexpected is rejected without trying every split of its digits.
+const SVG_NUMBER: &str = r"-?(?:[0-9]*+\.)?[0-9]++(?:e[+-]?[0-9]++)?";
 
 /// `ImageValidator`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -697,20 +699,22 @@ fn svg_size(
     let content = content.as_bytes();
     let svg_length = format!("{SVG_NUMBER}(?i:px|in|cm|mm|pt|pc|q)?");
 
+    // The lookaheads check once per tag that it is closed, instead of once
+    // per attribute found in it
     let mut width = first_group(
-        &format!("/<svg[^<>]+width=\"(?<width>{svg_length})\"[^<>]*>/"),
+        &format!("/<svg(?=[^<>]++>)[^<>]+width=\"(?<width>{svg_length})\"/"),
         content,
     )?
     .map(|w| convert_svg_length_to_pixels(&w));
 
     let mut height = first_group(
-        &format!("/<svg[^<>]+height=\"(?<height>{svg_length})\"[^<>]*>/"),
+        &format!("/<svg(?=[^<>]++>)[^<>]+height=\"(?<height>{svg_length})\"/"),
         content,
     )?
     .map(|h| convert_svg_length_to_pixels(&h));
 
     let view_box = format!(
-        "/<svg[^<>]+viewBox=\"{SVG_NUMBER} {SVG_NUMBER} (?<width>{SVG_NUMBER}) (?<height>{SVG_NUMBER})\"[^<>]*>/"
+        "/<svg(?=[^<>]++>)[^<>]+viewBox=\"{SVG_NUMBER} {SVG_NUMBER} (?<width>{SVG_NUMBER}) (?<height>{SVG_NUMBER})\"/"
     );
     if let Some(groups) = groups(&view_box, content)? {
         if width.is_none() {

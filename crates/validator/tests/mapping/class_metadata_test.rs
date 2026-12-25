@@ -378,6 +378,43 @@ fn testMergeConstraintsMergesGroupSequenceProvider() -> TestResult {
     Ok(())
 }
 
+/// `new ClassMetadata(self::PROVIDERCLASS)` with the group provider
+/// `parent_provider`.
+fn parent_with_group_provider() -> Result<ClassMetadata, symfony_validator::Error> {
+    declare_fixtures();
+    let mut parent = ClassMetadata::new(&provider_class());
+    parent.set_group_provider(Some("parent_provider".to_owned()));
+    parent.set_group_sequence_provider(true)?;
+    Ok(parent)
+}
+
+#[test]
+fn testMergeConstraintsKeepsGroupProviderOfTheClass() -> TestResult {
+    let parent = parent_with_group_provider()?;
+
+    let mut metadata = ClassMetadata::new(&provider_child_class());
+    metadata.set_group_provider(Some("child_provider".to_owned()));
+    metadata.set_group_sequence_provider(true)?;
+    metadata.merge_constraints(&parent)?;
+
+    assert!(metadata.is_group_sequence_provider());
+    assert_eq!(metadata.get_group_provider(), Some("child_provider"));
+    Ok(())
+}
+
+#[test]
+fn testMergeConstraintsKeepsGroupSequenceProviderOfTheClass() -> TestResult {
+    let parent = parent_with_group_provider()?;
+
+    let mut metadata = ClassMetadata::new(&provider_child_class());
+    metadata.set_group_sequence_provider(true)?;
+    metadata.merge_constraints(&parent)?;
+
+    assert!(metadata.is_group_sequence_provider());
+    assert_eq!(metadata.get_group_provider(), None);
+    Ok(())
+}
+
 #[test]
 fn testMergeConstraintsMergesTraversalStrategy() -> TestResult {
     let mut metadata = metadata();
