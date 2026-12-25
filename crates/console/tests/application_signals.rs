@@ -1301,3 +1301,102 @@ fn testAlarmSubscriberCalledAfterSignalSubscriberAndInheritsExitCode(
         props.signal_handlers()
     );
 }
+
+#[test]
+fn testPendingAlarmIsCancelledWhenTheCommandEnds() {
+    for with_dispatcher in [false, true] {
+        let _tear_down = TearDown;
+        let (command, _props) = alarmable_command(600);
+        let dispatcher = with_dispatcher.then(|| Arc::new(EventDispatcher::new()));
+        let mut application = create_signalable_application(command, dispatcher);
+
+        assert_eq!(0, run(&mut application, "alarm"));
+        assert!(matches!(
+            pcntl::pcntl_signal_get_handler(SIGALRM).unwrap(),
+            SignalDisposition::Default
+        ));
+        assert_eq!(0, pcntl::pcntl_alarm(0));
+    }
+}
+
+/// The `outer` command of `Fixtures/application_nested_signal.php`.
+struct Outer {
+    dispatcher: Arc<EventDispatcher>,
+    trace: Trace,
+}
+
+/// What the commands and the handler write to the console output.
+type Trace = Arc<Mutex<Vec<&'static str>>>;
+
+struct OuterSignals(Trace);
+
+impl SignalableCommandInterface for OuterSignals {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>, ConsoleError> {
+        Ok(vec![SIGUSR1])
+    }
+
+    fn handle_signal(&self, _: i64, _: Option<i64>) -> Result<Option<i64>, ConsoleError> {
+        self.0.lock().unwrap().push("Outer handled the signal.");
+        Ok(None)
+    }
+}
+
+impl CommandHandler for Outer {
+    fn class(&self) -> &'static str {
+        "Command@anonymous"
+    }
+
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        Some(Arc::new(OuterSignals(Arc::clone(&self.trace))))
+    }
+
+    fn execute(
+        &mut self,
+        _command: &mut Command,
+        _input: &mut Input,
+        _output: &mut dyn OutputInterface,
+    ) -> Result<i64, ConsoleError> {
+        let trace = Arc::clone(&self.trace);
+        let mut command = Command::new(Some("inner"), None)?;
+        command.set_code(Code::closure(move |_, _| {
+            posix_kill(posix_getpid(), SIGUSR1)?;
+            trace.lock().unwrap().push("Inner done.");
+
+            Ok(0)
+        }));
+        let mut inner = Application::default();
+        inner.set_auto_exit(false);
+        let dispatcher = Arc::clone(&self.dispatcher);
+        inner.set_dispatcher(dispatcher);
+        inner.add_command(command)?;
+        run(&mut inner, "inner");
+        self.trace.lock().unwrap().push("Outer done.");
+
+        Ok(0)
+    }
+}
+
+/// Upstream runs the fixture in a PHP process of its own, as an exit would
+/// end the test; here an exit ends the outer command before its last line.
+#[test]
+fn testNestedApplicationLeavesTheExitToTheOuterApplication() {
+    let _tear_down = TearDown;
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let trace = Trace::default();
+    let outer = Outer {
+        dispatcher: Arc::clone(&dispatcher),
+        trace: Arc::clone(&trace),
+    };
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    application.set_dispatcher(dispatcher);
+    application
+        .add_command(Command::with_handler(outer, Some("outer")).unwrap())
+        .unwrap();
+
+    assert_eq!(0, run(&mut application, "outer"));
+    assert_eq!(
+        ["Outer handled the signal.", "Inner done.", "Outer done."],
+        **trace.lock().unwrap()
+    );
+}

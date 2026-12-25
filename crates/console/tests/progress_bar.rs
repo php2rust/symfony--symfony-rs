@@ -1965,3 +1965,529 @@ fn testEstimatedWithoutMaxThrowsLogicException() {
 
     assert!(matches!(result, Err(ConsoleError::Logic(_))));
 }
+
+/// A generator of `1` to `last`: its size is not known.
+fn generator(last: i64) -> impl Iterator<Item = i64> {
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        next += 1;
+        (next <= last).then_some(next)
+    })
+}
+
+/// `iterator_to_array($bar->iterate($iterable, $max))`.
+fn iterated(
+    bar: &mut ProgressBar,
+    iterable: impl IntoIterator<Item = i64>,
+    max: Option<i64>,
+) -> Result<Vec<i64>> {
+    bar.iterate(iterable, max).collect()
+}
+
+#[rstest]
+fn testResumeWithNewMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 0);
+    bar.start(Some(200), 50)?;
+
+    assert_eq!(
+        ["  50/200 [=======>--------------------]  25%", &osc(1, 25)].concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testResumeWithNewMaxAfterSmallerMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 10);
+    bar.start(Some(100), 50)?;
+
+    assert_eq!(
+        ["  50/100 [==============>-------------]  50%", &osc(1, 50)].concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testResumeBeyondNewMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 0);
+    bar.start(Some(10), 50)?;
+
+    assert_eq!(50, bar.get_max_steps());
+    assert_eq!(
+        [" 50/50 [============================] 100%", &osc(1, 100)].concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testResumeWithNonDecoratedOutput() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 200);
+    bar.start(None, 50)?;
+    bar.advance(20)?;
+
+    assert_eq!(
+        "  50/200 [=======>--------------------]  25%\n  70/200 [=========>------------------]  35%",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testResumeNoMaxWithNonDecoratedOutput() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 0);
+    bar.start(None, 15)?;
+
+    assert_eq!("   15 [>---------------------------]", output.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testRestartWithNonDecoratedOutput() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 2);
+    bar.start(None, 0)?;
+    bar.finish()?;
+    bar.start(None, 0)?;
+
+    assert_eq!(
+        " 0/2 [>---------------------------]   0%\n 2/2 [============================] 100%\n 0/2 [>---------------------------]   0%",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testRestartNoMaxAfterFinish() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 0);
+    bar.start(None, 0)?;
+    bar.advance(3)?;
+    bar.finish()?;
+    bar.start(None, 0)?;
+    bar.advance(5)?;
+
+    assert_eq!(0, bar.get_max_steps());
+    assert_eq!(
+        [
+            "    0 [>---------------------------]",
+            &osc(3, 0),
+            &generate_output("    3 [--->------------------------]"),
+            &generate_output("    3 [============================]"),
+            &osc(1, 100),
+            &osc(0, 0),
+            &generate_output("    0 [>---------------------------]"),
+            &osc(3, 0),
+            &generate_output("    5 [----->----------------------]")
+        ]
+        .concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testRestartWithMaxSetAfterFinishWithoutMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 0);
+    bar.start(None, 0)?;
+    bar.advance(3)?;
+    bar.finish()?;
+    bar.set_max_steps(Some(10));
+    bar.start(None, 0)?;
+
+    assert_eq!(10, bar.get_max_steps());
+    Ok(())
+}
+
+#[rstest]
+fn testResumeAtNegativeStep() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 0);
+    bar.start(None, -5)?;
+    bar.start(Some(100), -5)?;
+
+    assert_eq!(0, bar.get_progress());
+    assert_eq!(
+        [
+            "    0 [>---------------------------]",
+            &osc(3, 0),
+            &generate_output("   0/100 [>---------------------------]   0%"),
+            &osc(1, 0)
+        ]
+        .concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testOverwriteWithSectionOutputAndMessageTwiceAsWideAsTheTerminal() -> Result<()> {
+    let _clock = time_sensitive();
+    putenv("COLUMNS", Some("20"));
+    let stream = SectionStream::new();
+
+    let mut bar = ProgressBar::new(stream.section(), 50, 0.0);
+    bar.set_format("%message%");
+    bar.set_message(&"x".repeat(40), "message");
+    bar.start(None, 0)?;
+    bar.set_message(&"y".repeat(40), "message");
+    bar.advance(1)?;
+
+    let contents = stream.contents();
+    let expected = format!("\x1b[2A\x1b[0J{}", "y".repeat(40));
+    assert!(contents.contains(&expected), "{contents:?}");
+    Ok(())
+}
+
+#[rstest]
+fn testFinishNonDecoratedOutputWithoutMaxWhenLastStepIsNotDrawnYet() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = ProgressBar::new(output.shared(), 0, 10.0);
+    bar.start(None, 0)?;
+    bar.advance(15)?;
+    bar.finish()?;
+
+    assert_eq!(
+        "    0 [>---------------------------]\n   15 [============================]",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testFinishNonDecoratedOutputWithoutMaxWhenLastStepIsAlreadyDrawn() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 0);
+    bar.start(None, 0)?;
+    bar.advance(15)?;
+    bar.finish()?;
+
+    assert_eq!(
+        "    0 [>---------------------------]\n   15 [->--------------------------]",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testFinishTwiceNonDecoratedOutputWithoutMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 0);
+    bar.start(None, 0)?;
+    bar.advance(15)?;
+    bar.finish()?;
+    bar.finish()?;
+
+    assert_eq!(
+        "    0 [>---------------------------]\n   15 [->--------------------------]",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testDisplayAfterFinishNonDecoratedOutputWithoutMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 0);
+    bar.start(None, 0)?;
+    bar.advance(15)?;
+    bar.finish()?;
+
+    assert!((bar.get_progress_percent() - 1.0).abs() < f64::EPSILON);
+
+    bar.display()?;
+
+    assert_eq!(
+        "    0 [>---------------------------]\n   15 [->--------------------------]\n   15 [============================]",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testFinishEmptyNonDecoratedOutputWithoutMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 0);
+    bar.start(None, 0)?;
+    bar.finish()?;
+
+    assert_eq!("    0 [>---------------------------]", output.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testFinishUnstartedNonDecoratedOutputWithoutMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 0);
+    bar.finish()?;
+
+    assert_eq!("", output.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testFinishNonDecoratedOutputAfterSettingMaxStepsToCurrentStep() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 100);
+    bar.start(None, 0)?;
+    bar.set_progress(50)?;
+    bar.set_max_steps(Some(50));
+    bar.finish()?;
+
+    assert_eq!(
+        "   0/100 [>---------------------------]   0%\n  50/100 [==============>-------------]  50%\n 50/50 [============================] 100%",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testFinishNonDecoratedOutputWithoutMaxAfterSettingMaxStepsToCurrentStep() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 0);
+    bar.start(None, 0)?;
+    bar.set_progress(15)?;
+    bar.set_max_steps(Some(15));
+    bar.finish()?;
+
+    assert_eq!(
+        "    0 [>---------------------------]\n   15 [->--------------------------]\n 15/15 [============================] 100%",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testFinishNonDecoratedOutputAfterReachingMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 2);
+    bar.set_format("verbose");
+    bar.start(None, 0)?;
+    bar.advance(2)?;
+    clock::sleep(1);
+    bar.finish()?;
+
+    assert_eq!(
+        " 0/2 [>---------------------------]   0% < 1 ms\n 2/2 [============================] 100% < 1 ms",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testFinishNonDecoratedOutputAgainAfterRemovingMax() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 10);
+    bar.start(None, 0)?;
+    bar.finish()?;
+    bar.set_max_steps(Some(0));
+    bar.finish()?;
+
+    assert_eq!(
+        "  0/10 [>---------------------------]   0%\n 10/10 [============================] 100%",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testSettingMaxStepsUpdatesPercent() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 100);
+    bar.start(None, 0)?;
+    bar.set_progress(50)?;
+    bar.set_max_steps(Some(200));
+    bar.display()?;
+    bar.set_max_steps(Some(10));
+    bar.display()?;
+
+    assert_eq!(
+        [
+            "   0/100 [>---------------------------]   0%",
+            &osc(1, 0),
+            &generate_output("  50/100 [==============>-------------]  50%"),
+            &osc(1, 50),
+            &generate_output("  50/200 [=======>--------------------]  25%"),
+            &osc(1, 25),
+            &generate_output(" 50/10 [============================] 100%"),
+            &osc(1, 100)
+        ]
+        .concat(),
+        output.contents()
+    );
+
+    bar.set_max_steps(Some(0));
+    assert!((bar.get_progress_percent() - 0.0).abs() < f64::EPSILON);
+    Ok(())
+}
+
+#[rstest]
+fn testFinishAfterSettingMaxStepsBelowProgress() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 100);
+    bar.start(None, 0)?;
+    bar.set_progress(80)?;
+    bar.set_max_steps(Some(50));
+    bar.finish()?;
+
+    assert_eq!(80, bar.get_progress());
+    assert_eq!(
+        [
+            "   0/100 [>---------------------------]   0%",
+            &osc(1, 0),
+            &generate_output("  80/100 [======================>-----]  80%"),
+            &osc(1, 80),
+            &generate_output(" 80/80 [============================] 100%"),
+            &osc(1, 100),
+            &osc(0, 0)
+        ]
+        .concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testFinishNonDecoratedOutputAfterDrawingMaxStepsBelowProgress() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = Stream::new(false, VERBOSITY_NORMAL);
+    let mut bar = bar(&output, 100);
+    bar.start(None, 0)?;
+    bar.set_progress(80)?;
+    bar.set_max_steps(Some(50));
+    bar.display()?;
+    bar.finish()?;
+
+    assert_eq!(
+        "   0/100 [>---------------------------]   0%\n  80/100 [======================>-----]  80%\n 80/50 [============================] 100%\n 80/80 [============================] 100%",
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testIterateUncountableAfterCountable() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 0);
+
+    assert_eq!([1, 2], *iterated(&mut bar, [1, 2], None)?);
+    assert_eq!([1, 2, 3], *iterated(&mut bar, generator(3), None)?);
+
+    assert_eq!(
+        [
+            " 0/2 [>---------------------------]   0%",
+            &osc(1, 0),
+            &generate_output(" 1/2 [==============>-------------]  50%"),
+            &osc(1, 50),
+            &generate_output(" 2/2 [============================] 100%"),
+            &osc(1, 100),
+            &osc(0, 0),
+            &generate_output("    0 [>---------------------------]"),
+            &osc(3, 0),
+            &generate_output("    1 [->--------------------------]"),
+            &generate_output("    2 [-->-------------------------]"),
+            &generate_output("    3 [--->------------------------]"),
+            &generate_output("    3 [============================]"),
+            &osc(1, 100),
+            &osc(0, 0)
+        ]
+        .concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testIterateUncountableAfterEmpty() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 0);
+
+    assert_eq!(Vec::<i64>::new(), iterated(&mut bar, [], None)?);
+    assert_eq!([1, 2], *iterated(&mut bar, generator(2), None)?);
+
+    assert_eq!(
+        [
+            "  0 [============================]",
+            &osc(1, 100),
+            &osc(0, 0),
+            &generate_output("    0 [>---------------------------]"),
+            &osc(3, 0),
+            &generate_output("    1 [->--------------------------]"),
+            &generate_output("    2 [-->-------------------------]"),
+            &generate_output("    2 [============================]"),
+            &osc(1, 100),
+            &osc(0, 0)
+        ]
+        .concat(),
+        output.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testIterateUncountableKeepsMaxSetByUser() -> Result<()> {
+    let _clock = time_sensitive();
+    let output = get_output_stream();
+    let mut bar = bar(&output, 10);
+
+    assert_eq!([1, 2], *iterated(&mut bar, generator(2), None)?);
+
+    assert_eq!(
+        [
+            "  0/10 [>---------------------------]   0%",
+            &osc(1, 0),
+            &generate_output("  1/10 [==>-------------------------]  10%"),
+            &osc(1, 10),
+            &generate_output("  2/10 [=====>----------------------]  20%"),
+            &osc(1, 20),
+            &generate_output(" 10/10 [============================] 100%"),
+            &osc(1, 100),
+            &osc(0, 0)
+        ]
+        .concat(),
+        output.contents()
+    );
+
+    iterated(&mut bar, generator(2), None)?;
+    assert_eq!(10, bar.get_max_steps());
+
+    iterated(&mut bar, [1, 2], None)?;
+    bar.set_max_steps(Some(5));
+    iterated(&mut bar, generator(2), None)?;
+    assert_eq!(5, bar.get_max_steps());
+
+    iterated(&mut bar, [1, 2], Some(3))?;
+    iterated(&mut bar, generator(2), None)?;
+    assert_eq!(3, bar.get_max_steps());
+    Ok(())
+}

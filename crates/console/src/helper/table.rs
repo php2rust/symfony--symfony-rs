@@ -8,9 +8,7 @@
 //! `render()` puts between the headers and the rows (`$divider === $row`).
 //!
 //! The style registry (`setStyleDefinition()`) is per thread, as the
-//! crate's other PHP statics are. Not ported (M7, with ConsoleSectionOutput):
-//! `appendRow()` re-rendering into a section; it refuses every output, as
-//! PHP refuses one that is not a section.
+//! crate's other PHP statics are.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -20,13 +18,14 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use fancy_regex::Regex;
+use php2rs_compatibility_tools::value::Value;
 
 use super::helper::Helper;
-use super::table_cell::{Cell, CellOption, TableCell};
-use super::table_style::{PadType, TableStyle};
+use super::table_cell::{Cell, TableCell};
+use super::table_style::{PadType, StyleKind, TableStyle};
 use crate::exception::{ConsoleError, Result};
-use crate::formatter::output_formatter::OutputFormatter;
-use crate::output::output::OutputInterface;
+use crate::formatter::output_formatter::{self, OutputFormatter};
+use crate::output::output::{OUTPUT_RAW, OutputInterface, VERBOSITY_NORMAL};
 use crate::php::{http_build_query, mb_str_split, mb_substr, sprintf_s, str_pad};
 
 /// A PHP array with integer keys, in insertion order.
@@ -98,13 +97,28 @@ impl<T: Clone> Arr<T> {
     /// then the keys renumbered.
     #[expect(
         clippy::cast_possible_truncation,
-        clippy::cast_possible_wrap,
         clippy::cast_sign_loss,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
     fn splice_insert(&mut self, offset: i64, value: T) {
         let at = (offset.max(0) as usize).min(self.0.len());
         self.0.insert(at, (0, value));
+        self.renumber();
+    }
+
+    /// `array_splice($a, $offset, 1, [$value])`: the entry at a position
+    /// replaced, then the keys renumbered.
+    fn splice_replace(&mut self, offset: usize, value: T) {
+        match self.0.get_mut(offset) {
+            Some(entry) => entry.1 = value,
+            None => self.0.push((0, value)),
+        }
+        self.renumber();
+    }
+
+    /// `array_values($a)`.
+    #[expect(clippy::cast_possible_wrap, reason = "a list is far below i64::MAX")]
+    fn renumber(&mut self) {
         for (i, entry) in self.0.iter_mut().enumerate() {
             entry.0 = i as i64;
         }
@@ -116,10 +130,6 @@ impl<T: Clone> Arr<T> {
 
     pub fn values(&self) -> impl Iterator<Item = &T> {
         self.0.iter().map(|(_, v)| v)
-    }
-
-    fn keys(&self) -> Vec<i64> {
-        self.0.iter().map(|(k, _)| *k).collect()
     }
 }
 
@@ -147,9 +157,12 @@ impl Row {
         Self::Separator(TableCell::new("").into_separator())
     }
 
-    /// `instanceof TableSeparator`.
-    fn is_separator(&self) -> bool {
-        !matches!(self, Self::Cells(_))
+    /// A row of cells with keys 0, 1, 2... (`array_values()`).
+    fn renumbered(mut self) -> Self {
+        if let Self::Cells(cells) = &mut self {
+            cells.renumber();
+        }
+        self
     }
 }
 
@@ -192,6 +205,8 @@ fn with_styles<R>(f: impl FnOnce(&mut HashMap<String, TableStyle>) -> R) -> R {
 /// `Table`.
 pub struct Table<'a> {
     output: &'a mut dyn OutputInterface,
+    /// The string keys that `setRow()` was given.
+    row_names: Vec<String>,
     header_title: Option<String>,
     footer_title: Option<String>,
     headers: Vec<Row>,
@@ -203,7 +218,13 @@ pub struct Table<'a> {
     column_widths: HashMap<i64, i64>,
     configured_column_widths: HashMap<i64, i64>,
     column_max_widths: HashMap<i64, i64>,
-    rendered: bool,
+    /// `$renderedLines`.
+    rendered_lines: Vec<String>,
+    /// `$tagStyles`: the codes of each tag's style, `None` for a tag that is
+    /// not a style.
+    tag_styles: HashMap<String, Option<String>>,
+    /// The `BufferedOutput` of `renderLines()`, while it runs.
+    buffer: Option<String>,
     orientation: Orientation,
 }
 
@@ -212,6 +233,7 @@ impl<'a> Table<'a> {
     pub fn new(output: &'a mut dyn OutputInterface) -> Self {
         Self {
             output,
+            row_names: Vec::new(),
             header_title: None,
             footer_title: None,
             headers: Vec::new(),
@@ -223,13 +245,20 @@ impl<'a> Table<'a> {
             column_widths: HashMap::new(),
             configured_column_widths: HashMap::new(),
             column_max_widths: HashMap::new(),
-            rendered: false,
+            rendered_lines: Vec::new(),
+            tag_styles: HashMap::new(),
+            buffer: None,
             orientation: Orientation::Default,
         }
     }
 
     /// `Table::setStyleDefinition($name, $style)`.
-    pub fn set_style_definition(name: &str, style: TableStyle) {
+    pub fn set_style_definition(name: &str, mut style: TableStyle) {
+        style.kind = if name == "markdown" {
+            StyleKind::Markdown
+        } else {
+            StyleKind::Other
+        };
         with_styles(|s| s.insert(name.to_owned(), style));
     }
 
@@ -316,7 +345,7 @@ impl<'a> Table<'a> {
 
     /// `setHeaders($headers)` with rows of headers (each an array).
     pub fn set_header_rows(&mut self, headers: Vec<Row>) -> &mut Self {
-        self.headers = headers;
+        self.headers = headers.into_iter().map(Row::renumbered).collect();
         self
     }
 
@@ -336,59 +365,75 @@ impl<'a> Table<'a> {
 
     /// `addRow($row)`: a row of cells is renumbered (`array_values()`).
     pub fn add_row(&mut self, row: Row) -> &mut Self {
-        let row = match row {
-            Row::Cells(cells) => Row::Cells(Arr::list(cells.values().cloned().collect())),
-            other => other,
-        };
-        self.rows.push(row);
+        self.rows.push(row.renumbered());
         self
     }
 
-    /// `appendRow($row)`: on a `ConsoleSectionOutput`, clears the
-    /// rendered table and renders it again with the row.
+    /// `appendRow($row)`: on a `ConsoleSectionOutput`, renders the table
+    /// again with the row.
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "line counts are far below i64::MAX"
+    )]
     pub fn append_row(&mut self, row: Row) -> Result<&mut Self> {
-        if self.output.as_section().is_none() {
+        let Some(section) = self.output.as_section() else {
             return Err(ConsoleError::Runtime(
                 "Output should be an instance of \"Symfony\\Component\\Console\\Output\\ConsoleSectionOutput\" when calling \"Symfony\\Component\\Console\\Helper\\Table::appendRow\".".to_owned(),
             ));
+        };
+
+        if !section.is_decorated() {
+            self.add_row(row);
+            self.render()?;
+
+            return Ok(self);
         }
 
-        if self.rendered {
-            let row_count = self.calculate_row_count()?;
-            if let Some(section) = self.output.as_section() {
-                section.clear(Some(row_count));
-            }
+        let mut previous = self.rendered_lines.clone();
+        if !section.get_content().ends_with(&previous.concat()) {
+            // the section was cleared or written to since the table was rendered: keep its content and render the whole table again
+            previous.clear();
         }
 
         self.add_row(row);
-        self.render()?;
+        let lines = self.render_lines()?;
+
+        // Only rewrite the lines after the part both renderings have in common.
+        // While no column gets wider, that is just the bottom border, so lines that scrolled out of the terminal, which can't be cleared, are not touched.
+        let common = previous
+            .iter()
+            .zip(&lines)
+            .take_while(|(previous, line)| previous == line)
+            .count();
+
+        if previous.len() > common
+            && let Some(section) = self.output.as_section()
+        {
+            section.clear(Some((previous.len() - common) as i64));
+        }
+        self.output
+            .write_messages(&[&lines[common..].concat()], false, OUTPUT_RAW)?;
+        self.rendered_lines = lines;
 
         Ok(self)
     }
 
-    /// `calculateRowCount()`.
-    fn calculate_row_count(&mut self) -> Result<i64> {
-        let mut merged: Vec<Row> = self.headers.clone();
-        merged.push(Row::separator());
-        merged.extend(self.rows.values().cloned());
-        let mut number_of_rows =
-            i64::try_from(self.build_table_rows(Arr::list(merged))?.len()).unwrap_or(i64::MAX);
-
-        if !self.headers.is_empty() {
-            number_of_rows += 1; // Add row for header separator
-        }
-
-        if !self.rows.is_empty() {
-            number_of_rows += 1; // Add row for footer separator
-        }
-
-        Ok(number_of_rows)
+    /// `setRow($column, $row)`: the row is renumbered.
+    pub fn set_row(&mut self, column: i64, row: Row) -> &mut Self {
+        self.rows.set(column, row.renumbered());
+        self
     }
 
-    /// `setRow($column, $row)`: kept as given.
-    pub fn set_row(&mut self, column: i64, row: Row) -> &mut Self {
-        self.rows.set(column, row);
-        self
+    /// `setRow($column, $row)` with a string key.
+    #[expect(clippy::cast_possible_wrap, reason = "a list is far below i64::MAX")]
+    pub fn set_named_row(&mut self, name: &str, row: Row) -> &mut Self {
+        let position = self.row_names.iter().position(|n| n == name);
+        let position = position.unwrap_or_else(|| {
+            self.row_names.push(name.to_owned());
+            self.row_names.len() - 1
+        });
+        // `$rows[]` counts from 0 when all the integer keys are negative
+        self.set_row(i64::MIN + position as i64, row)
     }
 
     /// `setHeaderTitle($title)`.
@@ -435,7 +480,52 @@ impl<'a> Table<'a> {
         Ok(Helper::width(&Helper::remove_decoration(self.formatter(), text)?) as i64)
     }
 
+    /// `$this->output->writeln($line)`.
+    fn writeln(&mut self, line: &str) -> Result<()> {
+        if self.buffer.is_none() {
+            return self.output.writeln(line);
+        }
+        if self.output.get_verbosity() < VERBOSITY_NORMAL {
+            return Ok(());
+        }
+        let line = self.formatter().format(Some(line))?;
+        if let Some(buffer) = &mut self.buffer {
+            buffer.push_str(&line);
+            buffer.push('\n');
+        }
+        Ok(())
+    }
+
+    /// `renderLines()`: the formatted lines of the table.
+    fn render_lines(&mut self) -> Result<Vec<String>> {
+        self.buffer = Some(String::new());
+        let result = self.render_table();
+        let buffer = self.buffer.take().unwrap_or_default();
+        result?;
+
+        Ok(buffer.split_inclusive('\n').map(str::to_owned).collect())
+    }
+
     /// `render()`.
+    pub fn render(&mut self) -> Result<()> {
+        if self
+            .output
+            .as_section()
+            .is_some_and(|section| section.is_decorated())
+        {
+            // remember the lines on screen, so that appendRow() can rewrite only the ones that change
+            let lines = self.render_lines()?;
+            self.output
+                .write_messages(&[&lines.concat()], false, OUTPUT_RAW)?;
+            self.rendered_lines = lines;
+
+            return Ok(());
+        }
+
+        self.render_table()
+    }
+
+    /// `render()` on an output that is not a decorated section.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_possible_wrap,
@@ -443,7 +533,7 @@ impl<'a> Table<'a> {
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
     #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
-    pub fn render(&mut self) -> Result<()> {
+    fn render_table(&mut self) -> Result<()> {
         let horizontal = self.orientation == Orientation::Horizontal;
         let vertical = self.orientation == Orientation::Vertical;
         let first_headers = match self.headers.first() {
@@ -453,14 +543,16 @@ impl<'a> Table<'a> {
 
         let mut rows: Arr<Row> = Arr::default();
         if horizontal {
+            // A snapshot: `close_styles()` borrows `self` mutably.
+            let sources: Vec<Row> = self.rows.values().cloned().collect();
             for (i, header) in first_headers.iter() {
-                let mut row = Arr::list(vec![header.clone()]);
-                for source in self.rows.values() {
+                let mut row = Arr::list(vec![self.close_styles(header)?]);
+                for source in &sources {
                     let Row::Cells(source) = source else {
                         continue;
                     };
                     match source.get(i) {
-                        Some(cell) if !cell.is_null() => row.push(cell.clone()),
+                        Some(cell) if !cell.is_null() => row.push(self.close_styles(cell)?),
                         _ if is_cell_with_colspan(header) => {
                             // Noop, there is a "title"
                         }
@@ -471,9 +563,11 @@ impl<'a> Table<'a> {
             }
         } else if vertical {
             let mut max_header_length = 0;
+            let mut headers = Vec::with_capacity(first_headers.len());
             for header in first_headers.values() {
-                let header = header.to_php_string()?;
+                let header = self.close_styles(header)?.to_php_string()?;
                 max_header_length = max_header_length.max(self.width_of(&header)?);
+                headers.push(header);
             }
             let divider = Cell::Table(TableCell::new("").into_separator());
 
@@ -487,21 +581,20 @@ impl<'a> Table<'a> {
                     rows.push(Row::Cells(Arr::list(vec![divider.clone()])));
                 }
                 let contains_colspan = source.values().any(is_cell_with_colspan);
-                let max_rows = first_headers.len().max(source.len()) as i64;
+                let max_rows = headers.len().max(source.len());
                 for i in 0..max_rows {
-                    let cell = match source.get(i) {
-                        Some(cell) => cell.to_php_string()?,
+                    let cell = match source.get(i as i64) {
+                        Some(cell) => self.close_styles(cell)?.to_php_string()?,
                         None => String::new(),
                     };
                     let eol = if cell.contains("\r\n") { "\r\n" } else { "\n" };
+                    let cell = self.close_line_styles(cell, Some(eol))?;
                     for (idx, part) in cell.split(eol).enumerate() {
-                        if !first_headers.is_empty() && !contains_colspan {
-                            let header = match first_headers.get(i) {
-                                Some(h) => h.to_php_string()?,
-                                None => String::new(),
-                            };
+                        if !headers.is_empty() && !contains_colspan {
+                            let header = headers.get(i).map_or("", String::as_str);
                             let line = if idx == 0 {
-                                let pad = (max_header_length - self.width_of(&header)?).max(0);
+                                let pad = (max_header_length - self.width_of(header)?).max(0);
+                                let header = OutputFormatter::escape_trailing_backslash(header);
                                 format!("<comment>{}{header}</>: {part}", " ".repeat(pad as usize))
                             } else {
                                 format!("{}  {part}", " ".repeat(max_header_length.max(0) as usize))
@@ -517,6 +610,13 @@ impl<'a> Table<'a> {
             let mut merged: Vec<Row> = self.headers.clone();
             merged.push(Row::Divider);
             merged.extend(self.rows.values().cloned());
+            for row in &mut merged {
+                if let Row::Cells(cells) = row {
+                    for (_, cell) in &mut cells.0 {
+                        *cell = self.close_styles(cell)?;
+                    }
+                }
+            }
             rows = Arr::list(merged);
         }
 
@@ -527,13 +627,17 @@ impl<'a> Table<'a> {
 
         let mut is_header = !horizontal;
         let mut is_first_row = horizontal;
-        let mut has_title = self.header_title.as_deref().is_some_and(truthy);
+        let is_markdown = self.style.kind == StyleKind::Markdown;
+        // a title would break the delimiter row of a markdown table
+        let mut has_title = self.header_title.as_deref().is_some_and(truthy) && !is_markdown;
         let mut previous_row: Option<Cells> = None;
         let mut pending_separators = 0;
         let headers_present = self
             .headers
             .iter()
             .any(|h| !matches!(h, Row::Cells(c) if c.is_empty()));
+        // a markdown table must start with a header row, so one is added when the table has none
+        let mut needs_markdown_header = is_markdown && (horizontal || vertical || !headers_present);
 
         for row_group in &row_groups {
             let mut is_header_separator_rendered = false;
@@ -542,7 +646,8 @@ impl<'a> Table<'a> {
                 let cells = match row {
                     Row::Divider => {
                         is_header = false;
-                        is_first_row = true;
+                        // the delimiter row of a markdown table is written after its first header row
+                        is_first_row = !is_markdown;
                         continue;
                     }
                     Row::Separator(_) => {
@@ -553,6 +658,15 @@ impl<'a> Table<'a> {
                     Row::Cells(cells) if cells.is_empty() => continue,
                     Row::Cells(cells) => cells,
                 };
+
+                if needs_markdown_header {
+                    let header = vec![Cell::from(""); self.number_of_columns.max(0) as usize];
+                    let format = self.style.get_cell_header_format().to_owned();
+                    self.render_row(&Arr::list(header), &format, None)?;
+                    self.render_row_separator(Separator::TopBottom, None, None, None, None)?;
+                    needs_markdown_header = false;
+                    is_first_row = false;
+                }
 
                 while pending_separators > 0 {
                     self.render_row_separator(
@@ -625,6 +739,12 @@ impl<'a> Table<'a> {
                     self.render_row(cells, &format, None)?;
                 }
 
+                if is_markdown && is_header {
+                    // a markdown table has a single header row, so the next header rows are rendered as body rows
+                    self.render_row_separator(Separator::TopBottom, None, None, None, None)?;
+                    is_header = false;
+                }
+
                 previous_row = Some(cells.clone());
             }
         }
@@ -647,7 +767,6 @@ impl<'a> Table<'a> {
         }
 
         self.cleanup();
-        self.rendered = true;
         Ok(())
     }
 
@@ -739,23 +858,29 @@ impl<'a> Table<'a> {
             let markup_length = Helper::width(&markup) as i64;
             let limit = markup_length - 4;
             if title_length > limit {
-                title_length = limit;
                 let format_length = self.width_of(&sprintf_s(title_format, &[""])?)?;
-                let cut = Helper::substr(title, 0, Some(limit - format_length - 3));
+                let cut = Helper::substr_to_width(title, limit - format_length - 3);
                 formatted_title = sprintf_s(title_format, &[&format!("{cut}...")])?;
+                title_length = self.width_of(&formatted_title)?;
             }
 
-            let title_start = (markup_length - title_length).div_euclid(2).max(0) as usize;
-            let after = (title_start as i64 + title_length).max(0) as usize;
+            let title_start = (markup_length - title_length) / 2;
+            let after = (title_start + title_length).max(0) as usize;
+            // mb_substr() with a negative length leaves out the last characters
+            let before = if title_start < 0 {
+                (markup.chars().count() as i64 + title_start).max(0)
+            } else {
+                title_start
+            } as usize;
             markup = format!(
                 "{}{formatted_title}{}",
-                mb_substr(&markup, 0, Some(title_start)),
+                mb_substr(&markup, 0, Some(before)),
                 mb_substr(&markup, after, None)
             );
         }
 
         let line = sprintf_s(self.style.get_border_format(), &[&markup])?;
-        self.output.writeln(&line)
+        self.writeln(&line)
     }
 
     /// `renderColumnSeparator($type)`.
@@ -790,7 +915,7 @@ impl<'a> Table<'a> {
                 Border::Inside
             })?);
         }
-        self.output.writeln(&row_content)
+        self.writeln(&row_content)
     }
 
     /// `renderCell($row, $column, $cellFormat)`.
@@ -825,8 +950,7 @@ impl<'a> Table<'a> {
         }
 
         // str_pad won't work properly with multi-byte strings, we need to fix the padding
-        width +=
-            text.len() as i64 - Helper::width(&text) as i64 - text.matches('\0').count() as i64;
+        width += text.len() as i64 - self.width_of(&text)?;
         let style = self.get_column_style(column).clone();
 
         if cell.is_separator() {
@@ -834,29 +958,19 @@ impl<'a> Table<'a> {
             return sprintf_s(style.get_border_format(), &[&fill]);
         }
 
-        let undecorated = Helper::remove_decoration(self.formatter(), &text)?;
-        width += Helper::length(&text) as i64 - Helper::length(&undecorated) as i64;
-        let mut content = sprintf_s(style.get_cell_row_content_format(), &[&text])?;
+        let content = sprintf_s(style.get_cell_row_content_format(), &[&text])?;
 
         let mut cell_format = cell_format.to_owned();
         let pad_type = if let Some(cell_style) = cell.as_table_cell().and_then(TableCell::get_style)
         {
-            if !styled_by_tag(&text)? {
+            // the lines of a cell split into several rows get the style of the cell, even when a tag wraps them
+            if cell.as_table_cell().is_some_and(TableCell::is_line) || !styled_by_tag(&text)? {
                 cell_format = if let Some(format) = cell_style.get_cell_format() {
                     format.to_owned()
                 } else {
                     let tag = http_build_query(&cell_style.get_tag_options(), ";");
                     format!("<{tag}>%s</>")
                 };
-
-                if content.contains("</>") {
-                    content = content.replace("</>", "");
-                    width -= 3;
-                }
-                if content.contains("<fg=default;bg=default>") {
-                    content = content.replace("<fg=default;bg=default>", "");
-                    width -= "<fg=default;bg=default>".len() as i64;
-                }
             }
 
             cell_style.get_pad_by_align()
@@ -865,7 +979,10 @@ impl<'a> Table<'a> {
         };
 
         let padded = str_pad(&content, width, style.get_padding_char(), pad_type);
-        sprintf_s(&cell_format, &[&padded])
+        sprintf_s(
+            &cell_format,
+            &[&OutputFormatter::escape_trailing_backslash(&padded)],
+        )
     }
 
     /// `calculateNumberOfColumns($rows)`.
@@ -891,6 +1008,7 @@ impl<'a> Table<'a> {
     fn build_table_rows(&mut self, rows: Arr<Row>) -> Result<Vec<Vec<Row>>> {
         let mut rows = rows;
         let mut unmerged_rows: Arr<Arr<Cells>> = Arr::default();
+        let is_markdown = self.style.kind == StyleKind::Markdown;
         let mut row_key = 0i64;
         while (row_key as usize) < rows.len() {
             rows = self.fill_next_rows(rows, row_key)?;
@@ -900,15 +1018,18 @@ impl<'a> Table<'a> {
                 row_key += 1;
                 continue;
             };
-            for (column, original) in snapshot.iter() {
-                let colspan = original.colspan();
+            let mut first_column = 0;
+            for (column, cell) in snapshot.iter() {
+                let colspan = cell.colspan();
+                let columns = first_column..first_column + colspan;
+                first_column += colspan;
 
                 let mut min_wrapped_width = 0;
                 let mut width_applied: Vec<(bool, i64)> = Vec::new(); // (is max, column)
                 let length_column_border = self.get_column_separator_width()?
                     + Helper::width(self.style.get_cell_row_content_format()) as i64
                     - 2;
-                for i in column..column + colspan {
+                for i in columns.clone() {
                     if let Some(max) = self.column_max_widths.get(&i) {
                         min_wrapped_width += max;
                         width_applied.push((true, i));
@@ -925,14 +1046,18 @@ impl<'a> Table<'a> {
                     min_wrapped_width += (width_applied.len() as i64 - 1) * length_column_border;
                 }
 
-                let mut cell = original.clone();
-                let text = cell.to_php_string()?;
+                let table_cell = cell.as_table_cell();
+                let cell_style = table_cell.and_then(TableCell::get_style);
+                let mut text = cell.to_php_string()?;
                 let mut cell_width = self.width_of(&text)?;
-                if min_wrapped_width != 0 && cell_width > min_wrapped_width {
-                    let wrapped = self
+                let wrapped = min_wrapped_width != 0 && cell_width > min_wrapped_width;
+                if wrapped {
+                    // the wrapped cell is already formatted and gets formatted again when rendered
+                    text = self
                         .formatter()
-                        .format_and_wrap(Some(&text), min_wrapped_width.max(0) as usize)?;
-                    cell = Cell::from(wrapped);
+                        .format_and_wrap(Some(&text), min_wrapped_width.max(0) as usize)?
+                        .replace('<', "\\<")
+                        .replace('>', "\\>");
                 }
                 // update minimal columnWidths for spanned columns
                 if colspan > 1 && min_wrapped_width > 0 {
@@ -959,7 +1084,7 @@ impl<'a> Table<'a> {
                             cell_width -= configured + length_column_border;
                         }
                     }
-                    for i in column..column + colspan {
+                    for i in columns {
                         if processed.contains(&i) {
                             continue;
                         }
@@ -971,28 +1096,38 @@ impl<'a> Table<'a> {
                     }
                 }
 
-                let text = cell.to_php_string()?;
-                if !text.contains('\n') {
+                if is_markdown && !cell.is_separator() {
+                    let escaped = escape_markdown(&text);
+                    let cell = if table_cell.is_some() && !wrapped
+                        || colspan > 1
+                        || cell_style.is_some()
+                    {
+                        Cell::Table(TableCell::spanning(escaped, colspan, cell_style))
+                    } else {
+                        Cell::from(escaped)
+                    };
+                    if let Some(Row::Cells(cells)) = rows.get_mut(row_key) {
+                        cells.set(column, cell);
+                    }
+
                     continue;
                 }
-                let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
-                let escaped = text
-                    .split(eol)
-                    .map(OutputFormatter::escape_trailing_backslash)
-                    .collect::<Vec<_>>()
-                    .join(eol);
-                let cell = match cell.as_table_cell() {
-                    Some(table_cell) => {
-                        Cell::Table(colspan_cell(&escaped, table_cell.get_colspan())?)
+                if !wrapped && !text.contains('\n') {
+                    continue;
+                }
+                text = text.replace("\r\n", "\n");
+                if !wrapped {
+                    text = self.close_line_styles(text, Some("\n"))?;
+                }
+                let last = text.matches('\n').count();
+                for (line_key, line) in text.split('\n').enumerate() {
+                    let mut line = OutputFormatter::escape_trailing_backslash(line);
+                    if line_key != last {
+                        line.push_str("<fg=default;bg=default></>");
                     }
-                    None => Cell::from(escaped),
-                };
-                let text = cell.to_php_string()?;
-                let replaced = text.replace(eol, &format!("<fg=default;bg=default></>{eol}"));
-                for (line_key, line) in replaced.split(eol).enumerate() {
                     let line_key = line_key as i64;
-                    let line = if colspan > 1 {
-                        Cell::Table(colspan_cell(line, colspan)?)
+                    let line = if colspan > 1 || cell_style.is_some() {
+                        Cell::Table(TableCell::spanning(line, colspan, cell_style).into_line())
                     } else {
                         Cell::from(line)
                     };
@@ -1005,7 +1140,7 @@ impl<'a> Table<'a> {
                             .get(row_key)
                             .is_some_and(|lines| lines.contains_key(line_key));
                         if !exists {
-                            let copy = copy_row(&rows, row_key)?;
+                            let copy = copy_row(&rows, row_key);
                             if !unmerged_rows.contains_key(row_key) {
                                 unmerged_rows.set(row_key, Arr::default());
                             }
@@ -1027,10 +1162,10 @@ impl<'a> Table<'a> {
         // TableRows: each row and its extra lines
         let mut groups = Vec::with_capacity(rows.len());
         for (row_key, row) in rows.iter() {
-            let mut group = vec![fill_cells_row(row)];
+            let mut group = vec![self.fill_cells_row(row)];
             if let Some(lines) = unmerged_rows.get(row_key) {
                 for line in lines.values() {
-                    group.push(Row::Cells(fill_cells(line)));
+                    group.push(Row::Cells(self.fill_cells(line)));
                 }
             }
             groups.push(group);
@@ -1038,124 +1173,206 @@ impl<'a> Table<'a> {
         Ok(groups)
     }
 
-    /// `fillNextRows($rows, $line)`: the cells a rowspan adds to the rows
+    /// `fillNextRows($rows, $line)`: the cells a rowspan adds to the row
     /// below.
     #[expect(
         clippy::cast_possible_wrap,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
-    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
-    fn fill_next_rows(&self, rows: Arr<Row>, line: i64) -> Result<Arr<Row>> {
-        let mut rows = rows;
-        let mut unmerged_rows: Arr<Cells> = Arr::default();
+    fn fill_next_rows(&mut self, mut rows: Arr<Row>, line: i64) -> Result<Arr<Row>> {
         let Some(Row::Cells(snapshot)) = rows.get(line).cloned() else {
             return Ok(rows);
         };
-        for (column, cell) in snapshot.iter() {
+        // only fill the next row, the rows below are filled from that row after its own cells that span rows
+        let mut unmerged_row: Vec<(i64, Cell)> = Vec::new();
+        let mut column = 0;
+        for (cell_key, cell) in snapshot.iter() {
             cell.check()?;
-            let Some(table_cell) = cell.as_table_cell().filter(|c| c.get_rowspan() > 1) else {
-                continue;
-            };
-            let mut nb_lines = table_cell.get_rowspan() - 1;
-            let mut lines: Arr<String> = Arr::list(vec![table_cell.value().to_owned()]);
-            let text = table_cell.value();
-            let options = |colspan: i64| -> Vec<(&str, CellOption)> {
-                vec![
-                    ("colspan", CellOption::Int(colspan)),
-                    (
-                        "style",
-                        table_cell
-                            .get_style()
-                            .cloned()
-                            .map_or(CellOption::Null, CellOption::Style),
-                    ),
-                ]
-            };
-            if text.contains('\n') {
-                let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
-                let replaced = text.replace(eol, &format!("<fg=default;bg=default>{eol}</>"));
-                lines = Arr::list(replaced.split(eol).map(str::to_owned).collect());
-                nb_lines = if lines.len() as i64 > nb_lines {
-                    text.matches(eol).count() as i64
-                } else {
-                    nb_lines
-                };
+            if let Some(table_cell) = cell.as_table_cell().filter(|c| c.get_rowspan() > 1) {
+                let mut nb_lines = table_cell.get_rowspan() - 1;
+                let (colspan, style) = (table_cell.get_colspan(), table_cell.get_style());
+                let text = table_cell.value();
+                let mut value = String::new();
+                if text.contains('\n') {
+                    let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
+                    let text = self.close_line_styles(text.to_owned(), Some(eol))?;
+                    let breaks = text.matches(eol).count() as i64;
+                    nb_lines = nb_lines.max(breaks);
 
-                let first = lines.get(0).cloned().unwrap_or_default();
-                if let Some(Row::Cells(cells)) = rows.get_mut(line) {
-                    cells.set(
-                        column,
-                        Cell::Table(TableCell::with_options(
-                            first,
-                            &options(table_cell.get_colspan()),
-                        )?),
-                    );
+                    let (first, rest) = text.split_once(eol).unwrap_or((&text, ""));
+                    if let Some(Row::Cells(cells)) = rows.get_mut(line) {
+                        let first = TableCell::spanning(first, colspan, style).into_line();
+                        cells.set(cell_key, Cell::Table(first));
+                    }
+                    rest.clone_into(&mut value);
                 }
-                lines.0.retain(|(k, _)| *k != 0);
+
+                let below = TableCell::spanning(value, colspan, style)
+                    .with_rowspan(nb_lines)
+                    .into_line();
+                unmerged_row.push((column, Cell::Table(below)));
             }
 
-            // create a two dimensional array (rowspan x colspan)
-            let mut replaced: Arr<Cells> = Arr::default();
-            for key in line + 1..line + 1 + nb_lines.max(0) {
-                replaced.set(key, unmerged_rows.get(key).cloned().unwrap_or_default());
-            }
-            for (key, value) in unmerged_rows.iter() {
-                if !replaced.contains_key(key) {
-                    replaced.set(key, value.clone());
-                }
-            }
-            unmerged_rows = replaced;
-            for unmerged_row_key in unmerged_rows.keys() {
-                let value = lines
-                    .get(unmerged_row_key - line)
-                    .cloned()
-                    .unwrap_or_default();
-                let new_cell = TableCell::with_options(value, &options(table_cell.get_colspan()))?;
-                if let Some(unmerged_row) = unmerged_rows.get_mut(unmerged_row_key) {
-                    unmerged_row.set(column, Cell::Table(new_cell));
-                }
-                if nb_lines == unmerged_row_key - line {
-                    break;
-                }
-            }
+            column += cell.colspan();
         }
 
-        for (unmerged_row_key, unmerged_row) in unmerged_rows.iter() {
-            // we need to know if $unmergedRow will be merged or inserted into $rows
-            let merge = match rows.get(unmerged_row_key) {
-                Some(Row::Cells(target)) => {
-                    number_of_columns(target) + number_of_columns(unmerged_row)
-                        <= self.number_of_columns
-                }
-                _ => false,
-            };
-            if merge {
-                if let Some(Row::Cells(target)) = rows.get_mut(unmerged_row_key) {
-                    for (cell_key, cell) in unmerged_row.iter() {
-                        // insert cell into row at cellKey position
-                        target.splice_insert(cell_key, cell.clone());
-                    }
-                }
-            } else {
-                let mut row = copy_row(&rows, unmerged_row_key - 1)?;
-                let separator_above =
-                    matches!(rows.get(unmerged_row_key - 1), Some(r) if r.is_separator());
-                for (column, cell) in unmerged_row.iter() {
-                    if cell.truthy() {
-                        if separator_above {
-                            return Err(ConsoleError::Other {
-                                class: "Error".to_owned(),
-                                message: "Cannot use object of type Symfony\\Component\\Console\\Helper\\TableSeparator as array".to_owned(),
-                            });
-                        }
-                        row.set(column, cell.clone());
-                    }
-                }
-                rows.splice_insert(unmerged_row_key, Row::Cells(row));
+        if unmerged_row.is_empty() {
+            return Ok(rows);
+        }
+
+        let unmerged_columns: i64 = unmerged_row.iter().map(|(_, cell)| cell.colspan()).sum();
+        // we need to know if the unmerged row will be merged or inserted into the rows
+        if let Some(Row::Cells(target)) = rows.get_mut(line + 1)
+            && number_of_columns(target) + unmerged_columns <= self.number_of_columns
+        {
+            for (column, cell) in unmerged_row {
+                // insert cell into row at column position
+                target.splice_insert(cell_position(target, column) as i64, cell);
             }
+        } else {
+            let mut row = copy_row(&rows, line);
+            for (column, cell) in unmerged_row {
+                row.splice_replace(cell_position(&row, column), cell);
+            }
+            rows.splice_insert(line + 1, Row::Cells(row));
         }
 
         Ok(rows)
+    }
+
+    /// `closeStyles($cell)`: the cell without styles that it leaves open at
+    /// its end.
+    fn close_styles(&mut self, cell: &Cell) -> Result<Cell> {
+        let text = match cell {
+            Cell::Table(table_cell) => table_cell.value(),
+            Cell::Value(Value::String(text)) => &*text.to_string_lossy(),
+            Cell::Value(_) => return Ok(cell.clone()),
+        };
+        let closed = self.close_line_styles(text.to_owned(), None)?;
+        if closed == text {
+            return Ok(cell.clone());
+        }
+        Ok(match cell.as_table_cell() {
+            Some(table_cell) => Cell::Table(table_cell.with_value(closed)),
+            None => Cell::from(closed),
+        })
+    }
+
+    /// `closeStyles($cell, $eol)` of a text: closes the styles that are left
+    /// open at its end, or, with an `eol`, closes the styles that span a line
+    /// break at the end of each line, and reopens them on the next line.
+    fn close_line_styles(&mut self, value: String, eol: Option<&str>) -> Result<String> {
+        if !value.contains('<') || eol.is_some_and(|eol| !value.contains(eol)) {
+            return Ok(value);
+        }
+
+        let lines: Vec<&str> = match eol {
+            Some(eol) => value.split(eol).collect(),
+            None => vec![&value],
+        };
+        // the tags that are open at the start of each line, then at the end of the last one
+        let mut open_tags: Vec<Vec<OpenTag<'_>>> = vec![Vec::new()];
+        for line in &lines {
+            let mut open = open_tags.last().cloned().unwrap_or_default();
+            for tag in output_formatter::tags(line) {
+                if tag == "</>" {
+                    open.pop();
+                    continue;
+                }
+                // the formatter pushes the style of a style tag, and prints any other tag as is
+                let Some(style) = self.tag_style(tag[1..].trim_start_matches('/'))? else {
+                    continue;
+                };
+                if !tag.starts_with("</") {
+                    // a closing tag cannot contain an escaped "<" or ">"
+                    let closing = if tag[1..tag.len() - 1].contains(['<', '>']) {
+                        "</>".to_owned()
+                    } else {
+                        format!("</{}", &tag[1..])
+                    };
+                    open.push(OpenTag {
+                        tag,
+                        style,
+                        closing,
+                    });
+                } else if let Some(at) = open.iter().rposition(|tag| tag.style == style) {
+                    // like the formatter, close the last tag that has the same style, and the ones opened after it
+                    open.truncate(at);
+                }
+            }
+            open_tags.push(open);
+        }
+
+        let end = open_tags.len() - usize::from(eol.is_some());
+        if open_tags[1..end].iter().all(Vec::is_empty) {
+            return Ok(value);
+        }
+
+        let lines: Vec<String> = lines
+            .iter()
+            .zip(open_tags.windows(2))
+            .map(|(line, tags)| {
+                // closing tags go before the trailing backslashes of the line, which would escape them otherwise
+                let text = line.trim_end_matches('\\');
+                let opening: String = tags[0].iter().map(|tag| tag.tag).collect();
+                let closing: String = tags[1].iter().rev().map(|tag| &*tag.closing).collect();
+                format!("{opening}{text}{closing}{}", &line[text.len()..])
+            })
+            .collect();
+
+        Ok(lines.join(eol.unwrap_or_default()))
+    }
+
+    /// `$this->tagStyles[$name]`: the codes of the style of a tag, `None`
+    /// for a tag that is not a style.
+    fn tag_style(&mut self, name: &str) -> Result<Option<String>> {
+        if let Some(style) = self.tag_styles.get(name) {
+            return Ok(style.clone());
+        }
+        let formatter = self.formatter();
+        let style = if formatter.format(Some(&format!("<{name}")))?.is_empty() {
+            Some(formatter.get_style_stack().pop(None)?.apply(""))
+        } else {
+            None
+        };
+        self.tag_styles.insert(name.to_owned(), style.clone());
+        Ok(style)
+    }
+
+    /// `fillCells($row)` of a row (a separator stays as it is).
+    fn fill_cells_row(&self, row: &Row) -> Row {
+        match row {
+            Row::Cells(cells) => Row::Cells(self.fill_cells(cells)),
+            other => other.clone(),
+        }
+    }
+
+    /// `fillCells($row)`: an empty cell after a colspan cell for each column
+    /// it covers.
+    fn fill_cells(&self, row: &Cells) -> Cells {
+        let mut new_row = Vec::with_capacity(row.len());
+        for cell in row.values() {
+            match cell.as_table_cell().filter(|cell| cell.get_colspan() > 1) {
+                Some(table_cell) => {
+                    new_row.push(if self.style.kind == StyleKind::Markdown {
+                        // markdown has no colspan and needs one cell per column, so the cell only fills the first column it spans
+                        let style = table_cell.get_style();
+                        Cell::Table(TableCell::spanning(table_cell.value(), 1, style))
+                    } else {
+                        cell.clone()
+                    });
+                    for _ in 1..table_cell.get_colspan() {
+                        new_row.push(Cell::from(""));
+                    }
+                }
+                None => new_row.push(cell.clone()),
+            }
+        }
+        if new_row.is_empty() {
+            row.clone()
+        } else {
+            Arr::list(new_row)
+        }
     }
 
     /// `getRowColumns($row)`: the columns a row's cells start, those a
@@ -1214,6 +1431,7 @@ impl<'a> Table<'a> {
                                 .into_iter()
                                 .enumerate()
                             {
+                                let content = OutputFormatter::escape(&content);
                                 row.set(i + position as i64, Cell::from(content));
                             }
                         }
@@ -1230,11 +1448,13 @@ impl<'a> Table<'a> {
             }
         }
 
-        let cell_content_format_width =
-            Helper::width(self.style.get_cell_row_content_format()) as i64 - 2;
         self.effective_column_widths = max_column_widths
             .iter()
-            .map(|w| w + cell_content_format_width)
+            .zip(0..)
+            .map(|(width, column)| {
+                let format = self.get_column_style(column).get_cell_row_content_format();
+                width + Helper::width(format) as i64 - 2
+            })
             .collect();
         Ok(())
     }
@@ -1263,14 +1483,15 @@ impl<'a> Table<'a> {
         let column_width = self.column_widths.get(&column).copied().unwrap_or(0);
         cell_width = cell_width.max(column_width);
         Ok(match self.column_max_widths.get(&column) {
-            Some(max) => (*max).min(cell_width),
-            None => cell_width,
+            Some(max) if self.style.kind != StyleKind::Markdown => (*max).min(cell_width),
+            _ => cell_width,
         })
     }
 
     /// `cleanup()`.
     fn cleanup(&mut self) {
         self.effective_column_widths.clear();
+        self.tag_styles.clear();
         self.number_of_columns = 0;
     }
 }
@@ -1283,10 +1504,6 @@ fn is_cell_with_colspan(cell: &Cell) -> bool {
 /// A string's truthiness: "" and "0" are false.
 fn truthy(s: &str) -> bool {
     !s.is_empty() && s != "0"
-}
-
-fn colspan_cell(value: &str, colspan: i64) -> Result<TableCell> {
-    TableCell::with_options(value, &[("colspan", CellOption::Int(colspan))])
 }
 
 /// `getNumberOfColumns($row)`.
@@ -1303,49 +1520,64 @@ fn number_of_columns(row: &Cells) -> i64 {
 }
 
 /// `copyRow($rows, $line)`: the row's cells emptied, colspans kept.
-fn copy_row(rows: &Arr<Row>, line: i64) -> Result<Cells> {
+fn copy_row(rows: &Arr<Row>, line: i64) -> Cells {
     let Some(Row::Cells(row)) = rows.get(line) else {
         // a separator row has no cells to copy; a missing one is null,
         // which PHP turns into an empty array when a cell is set
-        return Ok(Arr::default());
+        return Arr::default();
     };
     let mut copy = Arr::default();
     for (key, value) in row.iter() {
         let empty = match value.as_table_cell() {
-            Some(cell) => Cell::Table(colspan_cell("", cell.get_colspan())?),
+            Some(cell) => Cell::Table(TableCell::spanning("", cell.get_colspan(), None)),
             None => Cell::from(""),
         };
         copy.set(key, empty);
     }
-    Ok(copy)
+    copy
 }
 
-/// `fillCells($row)` of a row (a separator stays as it is).
-fn fill_cells_row(row: &Row) -> Row {
-    match row {
-        Row::Cells(cells) => Row::Cells(fill_cells(cells)),
-        other => other.clone(),
-    }
+/// `getCellPosition($row, $column)`: the position in the row of the cell
+/// that starts at the column.
+fn cell_position(row: &Cells, column: i64) -> usize {
+    let mut column = column;
+    row.values()
+        .take_while(|cell| {
+            let before = column > 0;
+            column -= cell.colspan();
+            before
+        })
+        .count()
 }
 
-/// `fillCells($row)`: an empty cell after a colspan cell for each column
-/// it covers.
-fn fill_cells(row: &Cells) -> Cells {
-    let mut new_row = Vec::with_capacity(row.len());
-    for (_, cell) in row.iter() {
-        new_row.push(cell.clone());
-        let colspan = cell.colspan();
-        if cell.as_table_cell().is_some() && colspan > 1 {
-            for _ in 1..colspan {
-                new_row.push(Cell::from(""));
+/// A tag that is open at the end of a line of a cell.
+#[derive(Debug, Clone)]
+struct OpenTag<'t> {
+    tag: &'t str,
+    style: String,
+    closing: String,
+}
+
+/// A cell of a markdown table: `|` escaped and line breaks as `<br>`. The
+/// backslashes before a `<br>` are doubled so that markdown does not escape
+/// it, and one is added that the output formatter removes.
+fn escape_markdown(text: &str) -> String {
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
+    let mut escaped = String::with_capacity(text.len());
+    let mut lines = text.split('\n').peekable();
+    while let Some(line) = lines.next() {
+        let line = line.replace('|', "\\|");
+        escaped.push_str(&line);
+        if lines.peek().is_some() {
+            let backslashes = &line[line.trim_end_matches('\\').len()..];
+            if !backslashes.is_empty() {
+                escaped.push_str(backslashes);
+                escaped.push('\\');
             }
+            escaped.push_str("<br>");
         }
     }
-    if new_row.is_empty() {
-        row.clone()
-    } else {
-        Arr::list(new_row)
-    }
+    escaped
 }
 
 /// `preg_match('/^<(\w+|(\w+=[\w,]+;?)*)>.+<\/(\w+|(\w+=\w+;?)*)?>$/', $cell)`.
@@ -1369,6 +1601,7 @@ fn styled_by_tag(cell: &str) -> Result<bool> {
 /// `initStyles()`.
 fn init_styles() -> HashMap<String, TableStyle> {
     let mut markdown = TableStyle::new();
+    markdown.kind = StyleKind::Markdown;
     markdown
         .set_default_crossing_char("|")
         .set_display_outside_border(false);

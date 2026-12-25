@@ -380,56 +380,64 @@ impl Input {
                 }
             }
             Source::Argv { tokens, .. } => {
-                let mut is_option = false;
-                for (i, token) in tokens.iter().enumerate() {
-                    if token.starts_with('-') {
-                        if token.contains('=') || i + 1 >= tokens.len() {
-                            continue;
-                        }
-                        // A long option's name is everything after "--"; for
-                        // a short option set, only the last one can take a
-                        // value separated by a space.
-                        let b = token.as_bytes();
-                        let name = if b.get(1) == Some(&b'-') {
-                            String::from_utf8_lossy(&b[2..]).into_owned()
-                        } else {
-                            String::from_utf8_lossy(&b[b.len() - 1..]).into_owned()
-                        };
-                        // isset(): a null value counts as unset
-                        let has = |n: &str| {
-                            self.options
-                                .get(&Key::from(n))
-                                .is_some_and(|v| !v.is_null())
-                        };
-                        if !has(&name) && !self.definition.has_shortcut(&name) {
-                            // noop
-                        } else {
-                            let resolved = if has(&name) {
-                                name
-                            } else {
-                                self.definition.shortcut_to_name(&name)?
-                            };
-                            if has(&resolved)
-                                && self.options.get(&Key::from(resolved.as_str())).is_some_and(
-                                    |v| {
-                                        v.as_string().is_some_and(|s| {
-                                            s.as_bytes() == tokens[i + 1].as_bytes()
-                                        })
-                                    },
-                                )
-                            {
-                                is_option = true;
-                            }
-                        }
-                        continue;
-                    }
-                    if is_option {
-                        is_option = false;
-                        continue;
-                    }
-                    return Ok(Some(Value::string(token.as_str())));
-                }
+                return Ok(self
+                    .get_first_argument_position(tokens)?
+                    .map(|position| Value::string(tokens[position].as_str())));
             }
+        }
+        Ok(None)
+    }
+
+    /// `ArgvInput::getFirstArgumentPosition()`.
+    fn get_first_argument_position(&self, tokens: &[String]) -> Result<Option<usize>> {
+        let mut is_option = false;
+        for (i, token) in tokens.iter().enumerate() {
+            if token.starts_with('-') {
+                if token.contains('=') || i + 1 >= tokens.len() {
+                    continue;
+                }
+                // A long option's name is everything after "--"; for
+                // a short option set, only the last one can take a
+                // value separated by a space.
+                let b = token.as_bytes();
+                let name = if b.get(1) == Some(&b'-') {
+                    String::from_utf8_lossy(&b[2..]).into_owned()
+                } else {
+                    String::from_utf8_lossy(&b[b.len() - 1..]).into_owned()
+                };
+                // isset(): a null value counts as unset
+                let has = |n: &str| {
+                    self.options
+                        .get(&Key::from(n))
+                        .is_some_and(|v| !v.is_null())
+                };
+                if !has(&name) && !self.definition.has_shortcut(&name) {
+                    // noop
+                } else {
+                    let resolved = if has(&name) {
+                        name
+                    } else {
+                        self.definition.shortcut_to_name(&name)?
+                    };
+                    if has(&resolved)
+                        && self
+                            .options
+                            .get(&Key::from(resolved.as_str()))
+                            .is_some_and(|v| {
+                                v.as_string()
+                                    .is_some_and(|s| s.as_bytes() == tokens[i + 1].as_bytes())
+                            })
+                    {
+                        is_option = true;
+                    }
+                }
+                continue;
+            }
+            if is_option {
+                is_option = false;
+                continue;
+            }
+            return Ok(Some(i));
         }
         Ok(None)
     }
@@ -547,21 +555,9 @@ impl Input {
         if !strip {
             return Ok(tokens.clone());
         }
-        let first = self
-            .get_first_argument()?
-            .and_then(|v| v.as_string().map(|s| s.to_string_lossy().into_owned()));
-        let mut parameters = Vec::new();
-        let mut keep = false;
-        for value in tokens {
-            if !keep && Some(value) == first.as_ref() {
-                keep = true;
-                continue;
-            }
-            if keep {
-                parameters.push(value.clone());
-            }
-        }
-        Ok(parameters)
+        Ok(self
+            .get_first_argument_position(tokens)?
+            .map_or_default(|position| tokens[position + 1..].to_vec()))
     }
 
     /// `__toString()`.
@@ -589,6 +585,8 @@ impl Input {
                         };
                         match value.as_array() {
                             Some(list) => params.extend(list.values().map(one)),
+                            // a flag: `--verbose` for `true`
+                            None if matches!(value, Value::Bool(true)) => params.push(param),
                             None => params.push(one(value)),
                         }
                     } else {
@@ -770,11 +768,8 @@ impl Input {
     fn parse_long_option(&mut self, token: &str, parsed: &mut VecDeque<String>) -> Result<()> {
         let name = &token[2..];
         if let Some(pos) = name.find('=') {
-            let value = &name[pos + 1..];
-            if value.is_empty() {
-                parsed.push_front(value.to_owned());
-            }
-            self.add_long_option(&name[..pos], Some(PhpString::from(value)), parsed)
+            let value = PhpString::from(&name[pos + 1..]);
+            self.add_long_option(&name[..pos], Some(value), parsed)
         } else {
             self.add_long_option(name, None, parsed)
         }
@@ -891,11 +886,7 @@ impl Input {
             )));
         }
         let mut value: Value = value.map_or(Value::Null, Value::String);
-        let empty = value.is_null()
-            || value
-                .as_string()
-                .is_some_and(php_value::PhpString::is_empty);
-        if empty && option.accept_value() && !parsed.is_empty() {
+        if value.is_null() && option.accept_value() && !parsed.is_empty() {
             // if option accepts an optional or mandatory argument
             // let's see if there is one provided
             if let Some(next) = parsed.pop_front() {

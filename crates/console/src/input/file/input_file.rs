@@ -17,7 +17,7 @@
 //!
 //! Upstream: symfony/console Input/File/InputFile.php Exception/InvalidFileException.php
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -35,10 +35,13 @@ pub const INPUT_FILE_CLASS: &str = "Symfony\\Component\\Console\\Input\\File\\In
 pub const INVALID_FILE_EXCEPTION_CLASS: &str =
     "Symfony\\Component\\Console\\Exception\\InvalidFileException";
 
-/// `InputFile::$tempFiles`.
-static TEMP_FILES: Mutex<BTreeSet<Vec<u8>>> = Mutex::new(BTreeSet::new());
+/// `InputFile::$tempFiles`: each path with the id of the process that made
+/// the file.
+type TempFiles = BTreeMap<Vec<u8>, u32>;
 
-fn temp_files() -> std::sync::MutexGuard<'static, BTreeSet<Vec<u8>>> {
+static TEMP_FILES: Mutex<TempFiles> = Mutex::new(BTreeMap::new());
+
+fn temp_files() -> std::sync::MutexGuard<'static, TempFiles> {
     TEMP_FILES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -109,7 +112,7 @@ impl InputFile {
     pub fn new(path: impl Into<Vec<u8>>, is_temp_file: bool, mime_type: Option<String>) -> Self {
         let path = path.into();
         if is_temp_file {
-            temp_files().insert(path.clone());
+            temp_files().insert(path.clone(), std::process::id());
         }
         Self {
             path,
@@ -169,7 +172,7 @@ impl InputFile {
     /// dragged into the terminal (quotes, `file://` and backslash escapes
     /// removed).
     pub fn from_path(path: &[u8]) -> Result<Self> {
-        let path = normalize_path(path);
+        let path = normalize_path(path)?;
         if !symfony_finder::fs::file_exists(&path) {
             return Err(invalid_file(format!(
                 "File \"{}\" does not exist.",
@@ -336,11 +339,11 @@ impl InputFile {
     }
 
     /// `InputFile::cleanupAll()`: removes every temporary file not moved
-    /// or cleaned up yet.
+    /// or cleaned up yet, that this process made.
     pub fn cleanup_all() {
         let paths = std::mem::take(&mut *temp_files());
-        for path in paths {
-            if symfony_finder::fs::file_exists(&path) {
+        for (path, owner) in paths {
+            if owner == std::process::id() && symfony_finder::fs::file_exists(&path) {
                 fs::unlink(&path);
             }
         }
@@ -446,7 +449,7 @@ fn finfo_mime_type(path: &[u8]) -> Option<String> {
 }
 
 /// `normalizePath()`.
-fn normalize_path(path: &[u8]) -> Vec<u8> {
+fn normalize_path(path: &[u8]) -> Result<Vec<u8>> {
     let path = path.trim_ascii_start();
     let end = path
         .iter()
@@ -468,8 +471,25 @@ fn normalize_path(path: &[u8]) -> Vec<u8> {
         };
     }
 
-    if let Some(rest) = path.strip_prefix(b"file://") {
-        path = php_value::url::urldecode(rest);
+    if let Some((scheme, rest)) = path.split_at_checked(7)
+        && scheme.eq_ignore_ascii_case(b"file://")
+    {
+        let has_drive = |path: &[u8]| {
+            cfg!(windows) && matches!(path, [letter, b':', ..] if letter.is_ascii_alphabetic())
+        };
+        let rest = match rest.split_at_checked(10) {
+            Some((host, _)) if host.eq_ignore_ascii_case(b"localhost/") => &rest[9..],
+            _ if !rest.is_empty() && !rest.starts_with(b"/") && !has_drive(rest) => {
+                return Err(invalid_file(format!(
+                    "Remote file URI \"{}\" is not supported.",
+                    shown(&path)
+                )));
+            }
+            _ => rest,
+        };
+
+        // "+" is a valid path character, so only decode percent-encoded bytes.
+        path = php_value::url::rawurldecode(rest);
         if cfg!(windows)
             && path.len() >= 4
             && path[0] == b'/'
@@ -479,6 +499,8 @@ fn normalize_path(path: &[u8]) -> Vec<u8> {
         {
             path.remove(0);
         }
+
+        return Ok(path);
     }
 
     if !cfg!(windows) {
@@ -496,7 +518,7 @@ fn normalize_path(path: &[u8]) -> Vec<u8> {
         path = out;
     }
 
-    path
+    Ok(path)
 }
 
 fn string(bytes: impl Into<Vec<u8>>) -> Value {

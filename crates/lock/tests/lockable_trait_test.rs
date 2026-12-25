@@ -1,21 +1,25 @@
 //! Port of `LockableTraitTest` (symfony/console), with its fixtures
-//! `FooLockCommand`, `FooLock2Command`, `FooLock3Command` and
-//! `FooLock4InvokableCommand` as closures over a [`LockableTrait`].
+//! `FooLockCommand`, `FooLock2Command`, `FooLock3Command`,
+//! `FooLock4InvokableCommand`, `FooLockAliasedInvokableCommand`,
+//! `FooLockMethodCommand`, `FooLockMethodsCommand` and
+//! `FooLockReleaseFailureCommand` as closures over a [`LockableTrait`].
 //!
 //! The tests share lock files ("foo:lock"), so they run one at a time, as
 //! PHPUnit runs them.
 //!
-//! Upstream: symfony/console Tests/Command/LockableTraitTest.php Tests/Fixtures/FooLockCommand.php Tests/Fixtures/FooLock2Command.php Tests/Fixtures/FooLock3Command.php Tests/Fixtures/FooLock4InvokableCommand.php
+//! Upstream: symfony/console Tests/Command/LockableTraitTest.php Tests/Fixtures/FooLockCommand.php Tests/Fixtures/FooLock2Command.php Tests/Fixtures/FooLock3Command.php Tests/Fixtures/FooLock4InvokableCommand.php Tests/Fixtures/FooLockAliasedInvokableCommand.php Tests/Fixtures/FooLockMethodCommand.php Tests/Fixtures/FooLockMethodsCommand.php Tests/Fixtures/FooLockReleaseFailureCommand.php
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
 use symfony_console::ConsoleError;
+use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Code, Command, FAILURE, SUCCESS};
 use symfony_console::command::invokable_command::Function;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_lock::exception::Result as LockResult;
+use symfony_lock::exception::{Exception as LockException, ExceptionClass, Result as LockResult};
 use symfony_lock::lock::Lock;
 use symfony_lock::lock_factory::{DEFAULT_TTL, LockFactory};
 use symfony_lock::lock_interface::LockInterface;
@@ -158,9 +162,9 @@ struct MockLockFactory {
 }
 
 impl LockFactoryInterface for MockLockFactory {
-    fn create_lock(&self, _resource: &str) -> Box<dyn LockInterface> {
+    fn create_lock(&self, _resource: &str) -> Result<Box<dyn LockInterface>, ConsoleError> {
         self.create_lock_calls.fetch_add(1, Ordering::Relaxed);
-        Box::new(NotAcquired)
+        Ok(Box::new(NotAcquired))
     }
 }
 
@@ -213,5 +217,272 @@ fn testLockInvokableCommandReturnsFalseIfAlreadyLockedByAnotherCommand() -> R {
 
     lock.release().expect("release");
     assert_eq!(SUCCESS, tester()?);
+    Ok(())
+}
+
+/// `createStub(SharedLockInterface::class)`: `acquire()` gives true, or
+/// fails; `release()` does nothing, or fails.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LockStub {
+    Acquired,
+    AcquireFails,
+    ReleaseFails,
+}
+
+impl LockInterface for LockStub {
+    fn acquire(&self, _blocking: bool) -> LockResult<bool> {
+        if *self == Self::AcquireFails {
+            return Err(LockException::new(
+                ExceptionClass::LockAcquiring,
+                "Failed to acquire the \"foo:lock3\" lock.",
+            ));
+        }
+        Ok(true)
+    }
+
+    fn refresh(&self, _ttl: Option<f64>) -> LockResult<()> {
+        Ok(())
+    }
+
+    fn is_acquired(&self) -> LockResult<bool> {
+        Ok(false)
+    }
+
+    fn release(&self) -> LockResult<()> {
+        if *self == Self::ReleaseFails {
+            return Err(LockException::new(
+                ExceptionClass::LockReleasing,
+                "Failed to release the \"foo\" lock.",
+            ));
+        }
+        Ok(())
+    }
+
+    fn is_expired(&self) -> bool {
+        false
+    }
+
+    fn get_remaining_lifetime(&self) -> Option<f64> {
+        None
+    }
+}
+
+/// `createStub(LockFactory::class)`: keeps the names it is given, and
+/// gives one lock after the other (`None`: `createLock()` fails), then
+/// locks that are acquired.
+#[derive(Default)]
+struct RecordingLockFactory {
+    names: Mutex<Vec<String>>,
+    locks: Mutex<Vec<Option<LockStub>>>,
+}
+
+impl RecordingLockFactory {
+    fn giving(locks: &[Option<LockStub>]) -> Arc<Self> {
+        Arc::new(Self {
+            names: Mutex::default(),
+            locks: Mutex::new(locks.iter().rev().copied().collect()),
+        })
+    }
+
+    fn names(&self) -> Vec<String> {
+        self.names
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    fn lockable(self: &Arc<Self>) -> LockableTrait {
+        LockableTrait::with_lock_factory(Arc::clone(self) as Arc<dyn LockFactoryInterface>)
+    }
+}
+
+impl LockFactoryInterface for RecordingLockFactory {
+    fn create_lock(&self, resource: &str) -> Result<Box<dyn LockInterface>, ConsoleError> {
+        self.names
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(resource.to_owned());
+        let next = self
+            .locks
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .pop()
+            .unwrap_or(Some(LockStub::Acquired));
+        match next {
+            Some(lock) => Ok(Box::new(lock)),
+            None => Err(ConsoleError::Runtime(
+                "Failed to create the lock.".to_owned(),
+            )),
+        }
+    }
+}
+
+/// An invokable object that uses the trait, and the name of its class's
+/// `#[AsCommand]`.
+#[derive(Clone)]
+struct Invokable {
+    this: Value,
+    lockable: Arc<Mutex<LockableTrait>>,
+    class_attribute: Option<AsCommand>,
+}
+
+impl Invokable {
+    fn new(lock_factory: &Arc<RecordingLockFactory>, class_attribute: Option<AsCommand>) -> Self {
+        Self {
+            this: StdClass::object(PhpArray::new()),
+            lockable: Arc::new(Mutex::new(lock_factory.lockable())),
+            class_attribute,
+        }
+    }
+
+    /// `new \FooLockAliasedInvokableCommand($lockFactory)`.
+    fn aliased(lock_factory: &Arc<RecordingLockFactory>) -> Self {
+        // #[AsCommand('foo:lock-aliased', null, ['foo:la'], true)]
+        let attribute = AsCommand::with("foo:lock-aliased", None, &["foo:la"], true, None, &[]);
+        Self::new(lock_factory, Some(attribute))
+    }
+
+    /// The body that all the fixtures share.
+    fn invoke(&self) -> Result<i64, ConsoleError> {
+        let mut lockable = self.lockable.lock().unwrap_or_else(PoisonError::into_inner);
+        let attribute_name = self.class_attribute.as_ref().map(|a| a.name.as_str());
+        if !lockable.lock_invokable(None, false, &self.this, attribute_name)? {
+            return Ok(FAILURE);
+        }
+
+        lockable.release()?;
+
+        Ok(SUCCESS)
+    }
+
+    /// `$this->$method(...)`, with the `#[AsCommand]` of the method.
+    fn code(&self, class: &str, method: &str, method_attribute: Option<AsCommand>) -> Code {
+        let invokable = self.clone();
+        let mut function = Function::method(class, method, Vec::new(), move |_| {
+            invokable.invoke().map(Value::Int)
+        })
+        .bound_to(self.this.clone());
+        function.class_attribute.clone_from(&self.class_attribute);
+        function.method_attribute = method_attribute;
+        Code::Function(Arc::new(function))
+    }
+
+    fn invokable_code(&self) -> Code {
+        self.code("FooLockAliasedInvokableCommand", "__invoke", None)
+    }
+}
+
+#[test]
+fn testFailingToAcquireALockDoesNotKeepTheCommandFromLockingAgain() -> R {
+    let lock_factory =
+        RecordingLockFactory::giving(&[Some(LockStub::AcquireFails), Some(LockStub::Acquired)]);
+    let command = lockable_command("foo:lock3", lock_factory.lockable(), lock_then_release)?;
+    let mut tester = execute(command);
+
+    let error = tester().expect_err("The first lock() call should have thrown.");
+    assert_eq!("Failed to acquire the \"foo:lock3\" lock.", error.message());
+
+    assert_eq!(2, tester()?);
+    assert_eq!(2, lock_factory.names().len());
+    Ok(())
+}
+
+#[test]
+fn testInvokableCommandIsLockedOnItsNameAloneNotOnItsAliases() -> R {
+    let lock_factory = Arc::new(RecordingLockFactory::default());
+    let mut command = Command::new(Some("foo:lock-aliased"), None)?;
+    command.set_code(Invokable::aliased(&lock_factory).invokable_code());
+
+    assert_eq!(SUCCESS, execute(command)()?);
+    assert_eq!(["foo:lock-aliased"], *lock_factory.names());
+    Ok(())
+}
+
+#[test]
+fn testInvokableCommandIsLockedOnTheNameItRunsUnder() -> R {
+    let lock_factory = Arc::new(RecordingLockFactory::default());
+    let code = Invokable::aliased(&lock_factory).invokable_code();
+    let command = Command::new(Some("foo:lock-renamed"), Some(code))?;
+
+    assert_eq!(SUCCESS, execute(command)()?);
+    assert_eq!(["foo:lock-renamed"], *lock_factory.names());
+    Ok(())
+}
+
+#[test]
+fn testInvokableCalledDirectlyIsLockedOnTheNameOfItsAttribute() -> R {
+    let lock_factory = Arc::new(RecordingLockFactory::default());
+    let invokable = Invokable::aliased(&lock_factory);
+
+    assert_eq!(SUCCESS, invokable.invoke()?);
+    assert_eq!(["foo:lock-aliased"], *lock_factory.names());
+    Ok(())
+}
+
+#[test]
+fn testInvokableIsNoLongerLockedOnTheNameOfACommandThatFailed() -> R {
+    let lock_factory = RecordingLockFactory::giving(&[None]);
+    let invokable = Invokable::aliased(&lock_factory);
+    let command = Command::new(Some("foo:lock-renamed"), Some(invokable.invokable_code()))?;
+
+    let error = execute(command)().expect_err("The command should have failed.");
+    assert_eq!("Failed to create the lock.", error.message());
+
+    assert_eq!(SUCCESS, invokable.invoke()?);
+    assert_eq!(
+        ["foo:lock-renamed", "foo:lock-aliased"],
+        *lock_factory.names()
+    );
+    Ok(())
+}
+
+#[test]
+fn testFailingToReleaseALockDoesNotKeepTheCommandFromLockingAgain() -> R {
+    // FooLockReleaseFailureCommand: its lock fails when it is released
+    let lock_factory = RecordingLockFactory::giving(&[Some(LockStub::ReleaseFails)]);
+    let command = lockable_command(
+        "foo:lock-release-failure",
+        lock_factory.lockable(),
+        |lockable, name| {
+            assert!(lockable.lock(None, false, Some(name))?);
+            let error = lockable.release().expect_err("release() should fail");
+            assert_eq!("Failed to release the \"foo\" lock.", error.message());
+
+            lock_then_release(lockable, name)
+        },
+    )?;
+
+    assert_eq!(2, execute(command)()?);
+    Ok(())
+}
+
+#[test]
+fn testMethodCommandsAreLockedOnTheirOwnName() -> R {
+    let lock_factory = Arc::new(RecordingLockFactory::default());
+    let attribute = |name: &str| AsCommand::new(name);
+    let commands = Invokable::new(&lock_factory, Some(attribute("foo:lock-methods")));
+
+    for method in ["import", "export"] {
+        let code = commands.code("FooLockMethodsCommand", method, Some(attribute(method)));
+        assert_eq!(SUCCESS, execute(Command::new(None, Some(code))?)()?);
+    }
+
+    assert_eq!(
+        ["foo:lock-methods:import", "foo:lock-methods:export"],
+        *lock_factory.names()
+    );
+    Ok(())
+}
+
+#[test]
+fn testMethodCommandWithoutClassAttributeIsLockedOnItsName() -> R {
+    let lock_factory = Arc::new(RecordingLockFactory::default());
+    let attribute = AsCommand::new("foo:lock-method");
+    let code =
+        Invokable::new(&lock_factory, None).code("FooLockMethodCommand", "import", Some(attribute));
+    let command = Command::new(None, Some(code))?;
+
+    assert_eq!(SUCCESS, execute(command)()?);
+    assert_eq!(["foo:lock-method"], *lock_factory.names());
     Ok(())
 }

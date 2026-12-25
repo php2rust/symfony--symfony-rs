@@ -4,6 +4,8 @@
 
 use std::sync::{Arc, Mutex};
 
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::env::putenv;
 use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
 use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
 use php2rs_rustfony_console::output::console_section_output::{
@@ -15,6 +17,8 @@ use php2rs_rustfony_console::question::question::Question;
 use rstest::{fixture, rstest};
 
 use crate::question_helper::{get_input_stream, streamable};
+
+type R = Result<(), ConsoleError>;
 
 /// `setUp()`: `fopen('php://memory', 'r+', false)`.
 struct Stream {
@@ -361,4 +365,188 @@ fn testWriteWithoutNewLine(stream: Stream) {
     output.write("Bar").expect("write");
 
     assert_eq!("Foo\nBar\n", stream.contents());
+}
+
+#[rstest]
+fn testEscapedTagsAreNotFormattedAgain(stream: Stream) -> R {
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln(&OutputFormatter::escape("<fg=red>Foo"))?;
+    output.writeln(&OutputFormatter::escape("Bar</info>"))?;
+    output.writeln("Baz")?;
+
+    assert_eq!("<fg=red>Foo\nBar</info>\nBaz\n", stream.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testClearNumberOfLinesWithMaxHeightRedrawsHiddenLines(stream: Stream) -> R {
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+    output.set_max_height(2);
+
+    output.writeln("One")?;
+    output.writeln("Two")?;
+    output.writeln("Three")?;
+    output.clear(Some(1));
+
+    let expected = "One\nTwo\n\u{1b}[2A\u{1b}[0JTwo\nThree\n\u{1b}[2A\u{1b}[0JOne\nTwo\n";
+
+    assert_eq!(expected, stream.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testClearLineAsWideAsTheTerminal(stream: Stream) -> R {
+    putenv("COLUMNS", Some("10"));
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln("0123456789")?;
+    output.clear(None);
+
+    assert_eq!("0123456789\n\u{1b}[1A\u{1b}[0J", stream.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testClearNumberOfLinesWiderThanTheTerminal(stream: Stream) -> R {
+    putenv("COLUMNS", Some("10"));
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln("Foo")?;
+    output.writeln("0123456789abcde")?;
+    output.clear(Some(1));
+    output.clear(None);
+
+    assert_eq!(
+        "Foo\n0123456789abcde\n\u{1b}[2A\u{1b}[0J\u{1b}[1A\u{1b}[0J",
+        stream.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testClearLineWithWideCharacters(stream: Stream) -> R {
+    putenv("COLUMNS", Some("5"));
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln("Foo")?;
+    output.writeln("中中中中中")?;
+    output.clear(Some(1));
+    output.clear(None);
+
+    assert_eq!(
+        "Foo\n中中中中中\n\u{1b}[3A\u{1b}[0J\u{1b}[1A\u{1b}[0J",
+        stream.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testClearLineWithEscapedTag(stream: Stream) -> R {
+    putenv("COLUMNS", Some("10"));
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln(&["", &OutputFormatter::escape("<info>"), "xxxxxxx"].concat())?;
+    output.clear(None);
+    output.writeln("Foo")?;
+
+    assert_eq!("<info>xxxxxxx\n\u{1b}[2A\u{1b}[0JFoo\n", stream.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testClearLineWithTab(stream: Stream) -> R {
+    putenv("COLUMNS", Some("12"));
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln("Foo")?;
+    output.writeln("abc\tdefg")?;
+    output.clear(None);
+
+    assert_eq!("Foo\nabc\tdefg\n\u{1b}[2A\u{1b}[0J", stream.contents());
+    Ok(())
+}
+
+#[rstest]
+fn testClearWithZeroColumns(stream: Stream) -> R {
+    putenv("COLUMNS", Some("0"));
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln("Foo")?;
+    output.writeln("0123456789abcde")?;
+    output.clear(None);
+
+    assert_eq!(
+        "Foo\n0123456789abcde\n\u{1b}[2A\u{1b}[0J",
+        stream.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testMaxHeightWithSeveralLinesInOneWrite(stream: Stream) -> R {
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+    output.set_max_height(3);
+
+    output.writeln("One")?;
+    output.writeln("Two\nThree\nFour\nFive")?;
+
+    assert_eq!(
+        "One\n\u{1b}[1A\u{1b}[0JThree\nFour\nFive\n",
+        stream.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testSetMaxHeightAfterWriteWithoutNewLine(stream: Stream) -> R {
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.write("One")?;
+    output.set_max_height(2);
+    output.writeln("Two")?;
+
+    assert_eq!(
+        "One\n\u{1b}[1A\u{1b}[0JOne\n\u{1b}[1A\u{1b}[0JOneTwo\n",
+        stream.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testWriteWithoutNewLineContinuesWrappedLine(stream: Stream) -> R {
+    putenv("COLUMNS", Some("10"));
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.write("012345678901234")?;
+    output.write("5")?;
+
+    assert_eq!(
+        "012345678901234\n\u{1b}[2A\u{1b}[0J0123456789012345\n",
+        stream.contents()
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testWriteEmptyString(stream: Stream) -> R {
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.write("")?;
+    output.overwrite(&["One"])?;
+
+    assert_eq!("One\n", stream.contents());
+    Ok(())
 }

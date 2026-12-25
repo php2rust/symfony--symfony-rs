@@ -505,6 +505,22 @@
                                 "validator",
                                 2
                             ]
+                        ],
+                        [
+                            4,
+                            [
+                                "ref",
+                                "console.argument_resolver.input_file",
+                                1
+                            ]
+                        ],
+                        [
+                            5,
+                            [
+                                "ref",
+                                "console.argument_resolver.uid",
+                                1
+                            ]
                         ]
                     ]
                 ]
@@ -1220,6 +1236,22 @@
                                 "ref",
                                 "validator",
                                 2
+                            ]
+                        ],
+                        [
+                            4,
+                            [
+                                "ref",
+                                "console.argument_resolver.input_file",
+                                1
+                            ]
+                        ],
+                        [
+                            5,
+                            [
+                                "ref",
+                                "console.argument_resolver.uid",
+                                1
                             ]
                         ]
                     ]

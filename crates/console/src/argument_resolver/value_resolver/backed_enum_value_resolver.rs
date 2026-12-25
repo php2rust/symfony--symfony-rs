@@ -7,9 +7,7 @@
 //!
 //! Upstream: symfony/console ArgumentResolver/ValueResolver/BackedEnumValueResolver.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
-use php2rs_compatibility_tools::value::object::{EnumCase, backed_enum_from};
 
 use super::value_resolver_interface::ValueResolverInterface;
 use crate::attribute::argument::Argument;
@@ -104,19 +102,7 @@ fn resolve_case(
         other => return Err(invalid(&other.debug_type())),
     };
 
-    // $typeName::tryFrom($value)
-    let cases: Vec<php_value::Object> = crate::php::enum_cases(type_name)
-        .unwrap_or_default()
-        .into_iter()
-        .map(EnumCase::object)
-        .collect();
-    match backed_enum_from(type_name, &cases, &value) {
-        Some(Ok(case)) => Ok(Value::Object(case)),
-        Some(Err(php_value::object::EnumFromError::TypeError(message))) => Err(
-            ConsoleError::Thrown(php_value::Thrown::new("TypeError", message, 0)),
-        ),
-        _ => Err(invalid(&text)),
-    }
+    Argument::resolve_backed_enum(type_name, &value).ok_or_else(|| invalid(&text))
 }
 
 impl ValueResolverInterface for BackedEnumValueResolver {

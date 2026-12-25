@@ -657,6 +657,12 @@ fn find_command(
 }
 
 impl CommandHandler for CompleteCommand {
+    /// The completion scripts rely on the options of this command, they win
+    /// over the conflicting application ones.
+    fn keeps_own_options(&self) -> bool {
+        true
+    }
+
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Console\\Command\\CompleteCommand"
     }

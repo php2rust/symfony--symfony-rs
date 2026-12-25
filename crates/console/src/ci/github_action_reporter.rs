@@ -7,7 +7,7 @@
 
 use crate::env::getenv;
 use crate::exception::Result;
-use crate::output::output::OutputInterface;
+use crate::output::output::{OUTPUT_RAW, OutputInterface};
 
 /// `ESCAPED_DATA`: `strtr()` with single-character keys.
 fn escape_data(s: &str) -> String {
@@ -90,14 +90,19 @@ impl<'a> GithubActionReporter<'a> {
         // !$file: null, "" and "0"
         let Some(file) = file.filter(|f| !f.is_empty() && *f != "0") else {
             // No file provided, output the message solely:
-            return self.output.writeln(&format!("::{kind}::{message}"));
+            return self.output.write_messages(
+                &[&format!("::{kind}::{message}")],
+                true,
+                OUTPUT_RAW,
+            );
         };
 
-        self.output.writeln(&format!(
+        let line = format!(
             "::{kind} file={},line={},col={}::{message}",
             escape_property(file),
             escape_property(&line.unwrap_or(1).to_string()),
             escape_property(&col.unwrap_or(0).to_string()),
-        ))
+        );
+        self.output.write_messages(&[&line], true, OUTPUT_RAW)
     }
 }

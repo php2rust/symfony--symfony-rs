@@ -82,7 +82,7 @@ impl FormatterHelper {
         if computed_length > Helper::width(message) as i64 {
             return message.to_owned();
         }
-        format!("{}{suffix}", Helper::substr(message, 0, Some(length)))
+        format!("{}{suffix}", Helper::substr_to_width(message, length))
     }
 }
 

@@ -69,8 +69,13 @@ pub fn tokenize(input: &[u8]) -> Result<Vec<Vec<u8>>> {
                 t.push(b'=');
             }
             let start = run + usize::from(equals);
-            let inner = &input[start + 1..quoted_end - 1];
-            let joined = str_replace_all(inner, &[b"\"'", b"'\"", b"''", b"\"\""]);
+            // preg_replace('/QUOTED/', '$1$2', $match[3])
+            let mut joined = Vec::with_capacity(quoted_end - start);
+            let mut at = start;
+            while let Some(end) = quoted(input, at).filter(|&end| end <= quoted_end) {
+                joined.extend_from_slice(&input[at + 1..end - 1]);
+                at = end;
+            }
             t.extend_from_slice(&stripcslashes(&joined));
             quoted_end - cursor
         } else if let Some(end) = quoted(input, cursor) {
@@ -147,26 +152,6 @@ fn quoted(input: &[u8], at: usize) -> Option<usize> {
             _ => i += 1,
         }
     }
-}
-
-/// `str_replace($searches, '', $subject)`: each search in turn, over the
-/// whole result of the one before.
-fn str_replace_all(subject: &[u8], searches: &[&[u8]]) -> Vec<u8> {
-    let mut out = subject.to_vec();
-    for search in searches {
-        let mut next = Vec::with_capacity(out.len());
-        let mut i = 0;
-        while i < out.len() {
-            if out[i..].starts_with(search) {
-                i += search.len();
-            } else {
-                next.push(out[i]);
-                i += 1;
-            }
-        }
-        out = next;
-    }
-    out
 }
 
 /// `stripcslashes($string)`: C escapes `\a \b \f \n \r \t \v`, octal

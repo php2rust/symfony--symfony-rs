@@ -2,11 +2,14 @@
 //!
 //! Upstream: symfony/console Tests/Descriptor/XmlDescriptorTest.php
 
+use php2rs_rustfony_console::ConsoleError;
+use php2rs_rustfony_console::command::command::Command;
 use php2rs_rustfony_console::descriptor::xml_descriptor::XmlDescriptor;
 
 use super::{
-    application_objects, assert_application_descriptions, assert_descriptions, command_objects,
-    input_argument_objects, input_definition_objects, input_option_objects,
+    application_objects, assert_application_descriptions, assert_descriptions,
+    assert_zero_shortcut, command_objects, input_argument_objects, input_definition_objects,
+    input_option_objects,
 };
 
 const FORMAT: &str = "xml";
@@ -34,4 +37,26 @@ fn testDescribeCommand() {
 #[test]
 fn testDescribeApplication() {
     assert_application_descriptions::<XmlDescriptor>(FORMAT, application_objects(false));
+}
+
+#[test]
+fn testDescribeInputOptionWithZeroShortcut() {
+    assert_zero_shortcut::<XmlDescriptor>();
+}
+
+#[test]
+fn testDescribeCommandWithAmpersandsInUsages() -> Result<(), ConsoleError> {
+    let mut command = Command::new(Some("foo"), None)?;
+    command
+        .set_aliases(["foo&bar"])?
+        .add_usage("--filter=\"a&b\"");
+
+    let full = XmlDescriptor::get_command_document(&mut command, false)?.save_xml();
+    assert!(
+        full.contains("<usage>foo --filter=\"a&amp;b\"</usage>"),
+        "{full}"
+    );
+    let short = XmlDescriptor::get_command_document(&mut command, true)?.save_xml();
+    assert!(short.contains("<usage>foo&amp;bar</usage>"), "{short}");
+    Ok(())
 }

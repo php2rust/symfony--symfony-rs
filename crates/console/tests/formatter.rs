@@ -22,6 +22,22 @@ fn f(formatter: &mut OutputFormatter, message: &str) -> String {
         .unwrap_or_else(|e| panic!("{e}"))
 }
 
+/// `formatAndWrap($message, $width)`.
+fn wrap(formatter: &mut OutputFormatter, message: &str, width: usize) -> String {
+    formatter
+        .format_and_wrap(Some(message), width)
+        .unwrap_or_else(|e| panic!("{e}"))
+}
+
+/// `preg_replace('/\e\[[0-9;]*m/', '', $string)`.
+fn without_sgr(string: &str) -> String {
+    let mut parts = string.split("\x1b[");
+    let first = parts.next().unwrap_or_default().to_owned();
+    parts.fold(first, |text, part| {
+        text + part.split_once('m').map_or(part, |(_, rest)| rest)
+    })
+}
+
 // OutputFormatterTest
 
 #[test]
@@ -655,7 +671,214 @@ fn testFormatKeepsMultiByteContentUnchanged() {
     );
 }
 
+#[test]
+fn testStyleNameIsCaseInsensitive() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+    formatter.set_style("myStyle", style(Some("blue"), Some("white"), &[]));
+
+    assert_eq!(
+        "\u{1b}[34;47msome custom msg\u{1b}[39;49m",
+        f(&mut formatter, "<myStyle>some custom msg</myStyle>")
+    );
+    assert_eq!(
+        "\u{1b}[32msome info\u{1b}[39m",
+        f(&mut formatter, "<INFO>some info</INFO>")
+    );
+}
+
+#[test]
+fn testFormatLongRunsOfEscapedTagDelimiters() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+
+    let text = "array<int> ".repeat(10_000);
+    let message = format!("{}<info>foo</info>", OutputFormatter::escape(&text));
+    assert_eq!(
+        format!("{text}\u{1b}[32mfoo\u{1b}[39m"),
+        f(&mut formatter, &message)
+    );
+    let message = format!("<a{}<info>foo</info>", " \\<b\\>".repeat(10_000));
+    assert_eq!(
+        format!("<a{}\u{1b}[32mfoo\u{1b}[39m", " <b>".repeat(10_000)),
+        f(&mut formatter, &message)
+    );
+}
+
+#[test]
+fn testFormatAndWrapPreservesAnsiSequences() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+
+    assert_eq!(
+        "\u{1b}]8;;https://example.com\u{1b}\\foo\nbar\u{1b}]8;;\u{1b}\\",
+        wrap(
+            &mut formatter,
+            "\u{1b}]8;;https://example.com\u{1b}\\foo bar\u{1b}]8;;\u{1b}\\",
+            3
+        )
+    );
+    assert_eq!(
+        "\u{1b}[31mfoo\nbar\nbaz\u{1b}[0m",
+        wrap(&mut formatter, "\u{1b}[31mfoo bar baz\u{1b}[0m", 5)
+    );
+    assert_eq!(
+        "fo\u{1b}[31mo\nbar\u{1b}[0m",
+        wrap(&mut formatter, "fo\u{1b}[31mobar\u{1b}[0m", 3)
+    );
+    assert_eq!(
+        "\u{1b}[0;38;5;208m  foo\u{1b}[m",
+        wrap(&mut formatter, "\u{1b}[0;38;5;208m  foo\u{1b}[m", 8)
+    );
+    assert_eq!(
+        "\u{1b}[31mfoo\u{1b}[0m\n\u{1b}[32mbar\u{1b}[0m",
+        wrap(
+            &mut formatter,
+            "\u{1b}[31mfoo\u{1b}[0m\n\u{1b}[32mbar\u{1b}[0m",
+            3
+        )
+    );
+    assert_eq!(
+        "\u{1b}[31m👩\u{200d}🌾\nfo\no\u{1b}[0m",
+        wrap(&mut formatter, "\u{1b}[31m👩\u{200d}🌾foo\u{1b}[0m", 2)
+    );
+    assert_eq!(
+        "\u{1b}[32mabc\u{1b}[39m\u{1b}[0m",
+        wrap(&mut formatter, "<info>abc</info>\u{1b}[0m", 3)
+    );
+    assert_eq!(
+        "\u{1b}[32mab\u{1b}[39m\u{1b}[31mcd\u{1b}[0m",
+        wrap(&mut formatter, "<info>ab</info>\u{1b}[31mcd\u{1b}[0m", 4)
+    );
+    assert_eq!(
+        "\u{1b}[32mab\u{1b}[39m\u{1b}[31mcd\nef\u{1b}[0m",
+        wrap(&mut formatter, "<info>ab</info>\u{1b}[31mcdef\u{1b}[0m", 4)
+    );
+    assert_eq!(
+        "\u{1b}[32mab\u{1b}[39m\u{1b}[31m\u{1b}[0m\n",
+        wrap(&mut formatter, "<info>ab</info>\u{1b}[31m\n\u{1b}[0m", 5)
+    );
+    assert_eq!(
+        "a\n\nb",
+        without_sgr(&wrap(
+            &mut formatter,
+            "a\n<info>\u{1b}[31m\n\u{1b}[0m</info>b",
+            5
+        ))
+    );
+    assert_eq!(
+        "foo\u{1b}[0m\n\n\u{1b}[37;41mbar\u{1b}[39;49m",
+        wrap(&mut formatter, "foo\n\n\u{1b}[0m<error>bar</error>", 11)
+    );
+    assert_eq!(
+        "abcdef\nfoo",
+        without_sgr(&wrap(
+            &mut formatter,
+            "<info>abcdef</info>\u{1b}[31m\nfoo",
+            6
+        ))
+    );
+}
+
+#[test]
+fn testFormatAndWrapLongRunsOfAnsiSequencesAndWhitespace() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+
+    let message = format!("\u{1b}[31mfoo\u{1b}[0m{}bar", "\n".repeat(20_000));
+    assert_eq!(message, wrap(&mut formatter, &message, 5));
+    let message = format!("<info>abcde</info>\u{1b}[31m{}bar", " ".repeat(20_000));
+    assert_eq!(
+        "\u{1b}[32mabcde\u{1b}[39m\n\u{1b}[31mbar",
+        wrap(&mut formatter, &message, 5)
+    );
+    let resets = "\u{1b}[0m".repeat(20_000);
+    assert_eq!(
+        format!("\u{1b}[31mfoo{resets}\n"),
+        wrap(&mut formatter, &format!("\u{1b}[31mfoo\n{resets}"), 5)
+    );
+}
+
+#[test]
+fn testFormatAndWrapWithWideCharacters() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+
+    assert_eq!("字字\n字字\n字", wrap(&mut formatter, "字字字字字", 4));
+    assert_eq!("ab\n字字\nc", wrap(&mut formatter, "ab 字字 c", 4));
+    assert_eq!(
+        "\u{1b}[31m字\n字\u{1b}[0m",
+        wrap(&mut formatter, "\u{1b}[31m字字\u{1b}[0m", 3)
+    );
+    assert_eq!(
+        "a\u{1b}[37;41m\u{1b}[39;49m\n\u{1b}[37;41m字\u{1b}[39;49m\n\u{1b}[37;41m字\u{1b}[39;49m",
+        wrap(&mut formatter, "a<error>字字</error>", 2)
+    );
+
+    let mut formatter = OutputFormatter::new(false, vec![]);
+
+    assert_eq!("a\n字\n字", wrap(&mut formatter, "a<error>字字</error>", 2));
+    assert_eq!(
+        "a\n\u{1b}[31m字\n字",
+        wrap(&mut formatter, "a<error>\u{1b}[31m字字</error>", 2)
+    );
+    assert_eq!("字a\nbc", wrap(&mut formatter, "字<error>abc</error>", 3));
+    assert_eq!("a\u{200b}字字", wrap(&mut formatter, "a\u{200b}字字", 5));
+    assert_eq!(
+        "a字\u{200b}\u{200b}",
+        wrap(&mut formatter, "a<error>字\u{200b}\u{200b}</error>", 3)
+    );
+}
+
+#[test]
+fn testFormatAndWrapWithWindowsLineEndings() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+
+    assert_eq!(
+        "Lorem\nipsum\r\ndolor\nsit\namet",
+        wrap(&mut formatter, "Lorem ipsum\r\ndolor sit amet", 5)
+    );
+    assert_eq!(
+        "\u{1b}[32mLorem\u{1b}[39m\n\u{1b}[32mipsum\u{1b}[39m\r\n\u{1b}[32mdolor\u{1b}[39m",
+        wrap(&mut formatter, "<info>Lorem ipsum\r\ndolor</info>", 5)
+    );
+    assert_eq!(
+        "\u{1b}[32mabc\u{1b}[39mdef\r\nghi",
+        wrap(&mut formatter, "<info>abc</info>def\r\nghi", 6)
+    );
+    assert_eq!(
+        "\u{1b}[32mabc\u{1b}[39mdef\ngh\r\nij",
+        wrap(&mut formatter, "<info>abc</info>defgh\r\nij", 6)
+    );
+    assert_eq!("foo\r\n", wrap(&mut formatter, "foo \r\n", 3));
+}
+
+#[test]
+fn testFormatAndWrapWithEscapedCharacters() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+
+    assert_eq!("ab<\ncd", wrap(&mut formatter, "ab\\<cd", 3));
+    assert_eq!("a<b>\nc", wrap(&mut formatter, "a\\<b\\> c", 4));
+    assert_eq!("a字<\n字", wrap(&mut formatter, "a字\\<字", 4));
+}
+
 // OutputFormatterStyleTest
+
+#[test]
+fn testInvalidValuesLeaveTheStyleUnchanged() -> R {
+    let mut style = style(Some("red"), None, &["bold"]);
+
+    let invalid = [
+        style.set_foreground(Some("undefined-color")).err(),
+        style.set_background(Some("undefined-color")).err(),
+        style.set_option("foo").err(),
+        style.set_options(&["foo"]).err(),
+    ];
+    for error in invalid {
+        assert!(error.is_some_and(|e| e.is_invalid_argument()));
+    }
+
+    assert_eq!("\u{1b}[31;1mfoo\u{1b}[39;22m", style.apply("foo"));
+
+    style.set_option("underscore")?;
+    assert_eq!("\u{1b}[31;1;4mfoo\u{1b}[39;22;24m", style.apply("foo"));
+    Ok(())
+}
 
 #[test]
 fn testConstructor() {

@@ -240,6 +240,12 @@ fn testTruncatingWithShorterLengthThanMessageWithSuffix() {
         "zażółć gęślą...",
         formatter.truncate("zażółć gęślą jaźń", 12, "...")
     );
+    for length in [4, 5] {
+        assert_eq!(
+            "日本...",
+            formatter.truncate("日本語テキスト", length, "...")
+        );
+    }
 }
 
 #[test]

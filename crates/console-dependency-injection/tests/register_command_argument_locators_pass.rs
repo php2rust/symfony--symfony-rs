@@ -17,6 +17,7 @@ use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
 use symfony_console_dependency_injection::RegisterCommandArgumentLocatorsPass;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
+use symfony_dependency_injection::attribute::AUTOWIRE_INLINE;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
@@ -30,6 +31,7 @@ use symfony_dependency_injection::{
 const LOGGER_INTERFACE: &str = "Psr\\Log\\LoggerInterface";
 const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";
 const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
+const AS_COMMAND: &str = "Symfony\\Component\\Console\\Attribute\\AsCommand";
 const TARGET: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Target";
 const NS: &str = "Symfony\\Component\\Console\\Tests\\DependencyInjection\\";
 
@@ -107,6 +109,36 @@ fn registry() -> Arc<ClassRegistry> {
         ClassMetadata::class(&fixture("MultiMethodCommand"))
             .with_method(MethodMetadata::public("cmd1").with_parameters(vec![logger()]))
             .with_method(MethodMetadata::public("cmd2").with_parameters(vec![logger()])),
+    );
+    let mut grouped = ClassMetadata::class(&fixture("GroupedMethodCommand"))
+        .with_method(MethodMetadata::public("create").with_parameters(vec![logger()]));
+    grouped.attributes = vec![attribute(AS_COMMAND, None, "app:user")];
+    r.add_class(grouped);
+    let inline = fixture("AutowireInlineService");
+    let some_id = Value::Array(PhpArray::list([Value::from("@some.id")]));
+    r.add_class(invokable(
+        "CommandWithAutowireInlineAttribute",
+        vec![with(
+            ParameterMetadata::new("inline", Some(&inline)),
+            AttributeMetadata {
+                class: AUTOWIRE_INLINE.to_owned(),
+                arguments: PhpArray::list([Value::from(inline.as_str()), some_id]),
+            },
+        )],
+    ));
+    let class = inline.clone();
+    r.add_class(
+        ClassMetadata::class(&inline)
+            .with_method(
+                MethodMetadata::public("__construct")
+                    .with_parameters(vec![ParameterMetadata::new("service", Some("stdClass"))]),
+            )
+            .with_constructor(move |arguments| {
+                let service = arguments.values().next().cloned().unwrap_or(Value::Null);
+                let mut properties = PhpArray::new();
+                properties.insert("service", service);
+                Ok(Value::new_object(GenericObject::new(&class, properties)))
+            }),
     );
     Arc::new(r)
 }
@@ -396,6 +428,34 @@ fn testProcessForwardsTargetAttribute() {
     ));
 }
 
+/// Compiles the container with the commands' locator public, and gets the
+/// locator of `test:command`.
+fn compiled_locator(mut container: ContainerBuilder) -> Value {
+    let resolver = container
+        .get_definition("console.argument_resolver.service")
+        .unwrap();
+    let locator_id = Reference::from_value(&resolver.argument(0).unwrap())
+        .unwrap()
+        .id()
+        .to_owned();
+    container
+        .get_definition(&locator_id)
+        .unwrap()
+        .set_public(true);
+
+    container.compile(false).unwrap();
+    let container = Arc::new(Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let commands = ContainerInterface::get(&*container, &locator_id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    locator_get(&commands, "test:command")
+}
+
 /// `$service->get($id)` of a `ServiceLocator` value.
 fn locator_get(locator: &Value, id: &str) -> Value {
     locator
@@ -430,29 +490,7 @@ fn testProcessTargetedArgumentIsAutowired() {
     let mut pass = RegisterCommandArgumentLocatorsPass::new();
     pass.process(&mut container).unwrap();
 
-    let resolver = container
-        .get_definition("console.argument_resolver.service")
-        .unwrap();
-    let locator_id = Reference::from_value(&resolver.argument(0).unwrap())
-        .unwrap()
-        .id()
-        .to_owned();
-    container
-        .get_definition(&locator_id)
-        .unwrap()
-        .set_public(true);
-
-    container.compile(false).unwrap();
-    let container = Arc::new(Mutex::new(container));
-    container
-        .lock()
-        .unwrap()
-        .set_shared(Arc::downgrade(&container));
-
-    let commands = ContainerInterface::get(&*container, &locator_id, InvalidBehavior::Exception)
-        .unwrap()
-        .unwrap();
-    let locator = locator_get(&commands, "test:command");
+    let locator = compiled_locator(container);
     let logger = locator_get(&locator, "logger");
     assert!(logger.as_object().unwrap().instance_of(NULL_LOGGER));
 }
@@ -507,4 +545,84 @@ fn testProcessThrowsOnMissingIdAttribute() {
         error.class()
     );
     assert_message(&error, "Missing \"argument\" attribute");
+}
+
+#[test]
+fn testProcessServiceArgumentWithAutowireInlineAttribute() {
+    let mut container = container();
+    container
+        .register("console.argument_resolver.service", Some("stdClass"))
+        .unwrap()
+        .add_argument(Value::Null);
+    container.register("some.id", Some("stdClass")).unwrap();
+
+    let command = command("CommandWithAutowireInlineAttribute");
+    command.add_tag("console.command", tag(&[("command", "test:command")]));
+    command.add_tag("console.command.service_arguments", PhpArray::new());
+    container.set_definition("test.command", command).unwrap();
+
+    RegisterCommandArgumentLocatorsPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    let inline = locator_get(&compiled_locator(container), "inline");
+    let inline = inline.as_object().unwrap();
+    assert_eq!(fixture("AutowireInlineService"), inline.class());
+    let service = inline.property(b"service").unwrap();
+    assert_eq!("stdClass", service.as_object().unwrap().class());
+}
+
+/// The names of the commands with a locator after the pass, for the
+/// autowired command `class` with these `console.command` tags.
+fn located_commands(class: &str, tags: &[&[(&str, &str)]]) -> Vec<String> {
+    let mut container = container();
+    container
+        .register("logger", Some(LOGGER_INTERFACE))
+        .unwrap();
+    container
+        .register("console.argument_resolver.service", None)
+        .unwrap()
+        .add_argument(Value::Null);
+
+    let command = command(class);
+    command.set_autowired(true);
+    for attributes in tags {
+        command.add_tag("console.command", tag(attributes));
+    }
+    command.add_tag("console.command.service_arguments", PhpArray::new());
+    container.set_definition("test.command", command).unwrap();
+
+    RegisterCommandArgumentLocatorsPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    commands(&container)
+        .keys()
+        .map(|key| String::from_utf8_lossy(&key.bytes()).into_owned())
+        .collect()
+}
+
+#[test]
+fn testProcessPrefixesMethodCommandsWithClassLevelName() {
+    assert_eq!(
+        ["test:cmd1"],
+        *located_commands(
+            "MultiMethodCommand",
+            &[
+                &[("command", "|test")],
+                &[("command", "cmd1|one"), ("method", "cmd1")],
+            ],
+        )
+    );
+}
+
+#[test]
+fn testProcessPrefixesMethodCommandsWithClassAttributeName() {
+    assert_eq!(
+        ["app:user:create"],
+        *located_commands(
+            "GroupedMethodCommand",
+            &[&[("command", "create"), ("method", "create")]],
+        )
+    );
 }

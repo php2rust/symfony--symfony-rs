@@ -23,6 +23,7 @@
 //!
 //! Upstream: symfony/console Command/InvokableCommand.php
 
+use std::cell::RefCell;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value as php_value;
@@ -205,6 +206,15 @@ impl Function {
         }
     }
 
+    /// The callable without an object: a static method, or a static
+    /// closure.
+    #[must_use]
+    pub fn without_object(mut self) -> Self {
+        self.source.this = None;
+        self.source.this_class = None;
+        self
+    }
+
     /// The callable bound to `$this` (`getClosureThis()`).
     #[must_use]
     pub fn bound_to(mut self, this: Value) -> Self {
@@ -335,6 +345,8 @@ impl InvokableCommand {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        let _running = Running::start(self.invokable.source.this.clone(), command);
+
         let arguments = self.get_parameters(&self.invokable, command, input)?;
         let mut invocation = Invocation {
             input,
@@ -405,6 +417,19 @@ impl InvokableCommand {
         self.invokable.callable.as_ref()
     }
 
+    /// `InvokableCommand::getRunningCommand($code)?->getName()`: the name of
+    /// the command that is currently running the object `code`; `None` when
+    /// no command runs it, and an empty name for a command without one.
+    pub fn get_running_command_name(code: &Value) -> Option<String> {
+        RUNNING.with_borrow(|running| {
+            running
+                .iter()
+                .rev()
+                .find(|(this, _)| this.as_ref().is_some_and(|this| this.identical(code)))
+                .map(|(_, name)| name.clone().unwrap_or_default())
+        })
+    }
+
     /// `isInteractive()`: whether an argument or a method has an
     /// interactive attribute.
     ///
@@ -455,6 +480,11 @@ impl InvokableCommand {
                 interactions.extend(spec.get_property_interactions());
                 interactions.extend(spec.get_method_interactions());
             }
+        }
+
+        // no object to run the methods on
+        if function.source.this.is_none() && function.source.this_class.is_none() {
+            return Ok(interactions);
         }
 
         for method in &function.methods {
@@ -535,6 +565,31 @@ impl InvokableCommand {
         }
 
         Ok(parameters)
+    }
+}
+
+/// The object a running callable is bound to, and its command's name.
+type RunningCommand = (Option<Value>, Option<String>);
+
+thread_local! {
+    /// `InvokableCommand::$running`.
+    static RUNNING: RefCell<Vec<RunningCommand>> = const { RefCell::new(Vec::new()) };
+}
+
+/// An entry of [`RUNNING`], taken off when the callable is done.
+struct Running;
+
+impl Running {
+    fn start(this: Option<Value>, command: &Command) -> Self {
+        let name = command.get_name().map(str::to_owned);
+        RUNNING.with_borrow_mut(|running| running.push((this, name)));
+        Self
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        RUNNING.with_borrow_mut(Vec::pop);
     }
 }
 

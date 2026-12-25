@@ -24,6 +24,17 @@ pub enum CellOption {
     Null,
 }
 
+/// What a `TableCell` is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CellKind {
+    Cell,
+    /// A line of a cell that `Table` split into several rows
+    /// (`Table::$cellLines`).
+    Line,
+    /// A `TableSeparator`.
+    Separator,
+}
+
 /// `TableCell` (and `TableSeparator`, which is a `TableCell`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableCell {
@@ -31,7 +42,7 @@ pub struct TableCell {
     rowspan: i64,
     colspan: i64,
     style: Option<Box<TableCellStyle>>,
-    separator: bool,
+    kind: CellKind,
 }
 
 impl TableCell {
@@ -42,7 +53,7 @@ impl TableCell {
             rowspan: 1,
             colspan: 1,
             style: None,
-            separator: false,
+            kind: CellKind::Cell,
         }
     }
 
@@ -56,7 +67,7 @@ impl TableCell {
     /// `new TableSeparator($options)`.
     pub fn separator(options: &[(&str, CellOption)]) -> Result<Self> {
         let mut cell = Self::new("");
-        cell.separator = true;
+        cell.kind = CellKind::Separator;
         cell.apply(options, "TableCell")?;
         Ok(cell)
     }
@@ -91,7 +102,46 @@ impl TableCell {
 
     /// `instanceof TableSeparator`.
     pub fn is_separator(&self) -> bool {
-        self.separator
+        self.kind == CellKind::Separator
+    }
+
+    /// A cell with another text, and the options of this one.
+    pub(super) fn with_value(&self, value: impl Into<String>) -> Self {
+        Self {
+            value: value.into(),
+            kind: CellKind::Cell,
+            ..self.clone()
+        }
+    }
+
+    /// `new TableCell($value, ['colspan' => $colspan, 'style' => $style])`.
+    pub(super) fn spanning(
+        value: impl Into<String>,
+        colspan: i64,
+        style: Option<&TableCellStyle>,
+    ) -> Self {
+        Self {
+            colspan,
+            style: style.cloned().map(Box::new),
+            ..Self::new(value)
+        }
+    }
+
+    /// The cell with another rowspan.
+    pub(super) fn with_rowspan(mut self, rowspan: i64) -> Self {
+        self.rowspan = rowspan;
+        self
+    }
+
+    /// `$this->cellLines[$cell] = true`.
+    pub(super) fn into_line(mut self) -> Self {
+        self.kind = CellKind::Line;
+        self
+    }
+
+    /// `isset($this->cellLines[$cell])`.
+    pub(super) fn is_line(&self) -> bool {
+        self.kind == CellKind::Line
     }
 
     /// `__toString()`.
@@ -272,21 +322,6 @@ impl Cell {
                 Value::Float(f) => Ok(float_to_string(*f)),
                 Value::String(s) => Ok(s.to_string_lossy().into_owned()),
                 other => Err(not_a_cell(other)),
-            },
-        }
-    }
-
-    /// `if ($cell)`: a `TableCell` is an object, so always true.
-    pub fn truthy(&self) -> bool {
-        match self {
-            Self::Table(_) => true,
-            Self::Value(value) => match value {
-                Value::Null | Value::Bool(false) => false,
-                Value::Int(i) => *i != 0,
-                Value::Float(f) => *f != 0.0,
-                Value::String(s) => !(s.is_empty() || s.as_bytes() == b"0"),
-                Value::Array(a) => !a.is_empty(),
-                _ => true,
             },
         }
     }

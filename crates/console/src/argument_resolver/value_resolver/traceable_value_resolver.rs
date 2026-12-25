@@ -46,8 +46,8 @@ impl TraceableValueResolver {
         Self { inner, stopwatch }
     }
 
-    /// The resolver it times.
-    pub fn inner(&self) -> &Arc<dyn ValueResolverInterface> {
+    /// `getDecoratedResolver()`: the resolver it times.
+    pub fn get_decorated_resolver(&self) -> &Arc<dyn ValueResolverInterface> {
         &self.inner
     }
 }
@@ -55,6 +55,10 @@ impl TraceableValueResolver {
 impl ValueResolverInterface for TraceableValueResolver {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    fn decorated_class(&self) -> &str {
+        self.inner.class()
     }
 
     fn resolve(

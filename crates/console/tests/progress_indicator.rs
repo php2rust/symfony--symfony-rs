@@ -348,3 +348,35 @@ fn testMultipleSectionsWithProgressIndicators() {
     assert!(content.contains("Project 1 Done."));
     assert!(content.contains("Project 2 Done."));
 }
+
+#[rstest]
+#[case(true)]
+#[case(false)]
+fn testSetMessageDoesNotDisplayInactiveIndicator(#[case] decorated: bool) {
+    let _clock = time_sensitive();
+    let output = Stream::new(decorated);
+    let mut bar = indicator(&output);
+    bar.set_message(Some("Before starting"))
+        .expect("setMessage");
+
+    assert_eq!("", output.contents());
+
+    bar.start("Starting...").expect("start");
+    bar.set_message(Some("Working...")).expect("setMessage");
+    bar.finish("Done...", None).expect("finish");
+    bar.set_message(Some("After finishing"))
+        .expect("setMessage");
+
+    let expected = if decorated {
+        [
+            generate_output(" - Starting..."),
+            generate_output(" - Working..."),
+            generate_output(" ✔ Done..."),
+            "\n".to_owned(),
+        ]
+        .concat()
+    } else {
+        " Starting...\n Working...\n Done...\n\n".to_owned()
+    };
+    assert_eq!(expected, output.contents());
+}

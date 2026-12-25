@@ -56,17 +56,18 @@ impl OutputFormatterStyle {
         }
     }
 
-    /// `setForeground($color)`: the name is kept even when the color is
-    /// invalid and the exception leaves the previous color in place.
+    /// `setForeground($color)`: an invalid color changes nothing.
     pub fn set_foreground(&mut self, color: Option<&str>) -> Result<()> {
-        color.unwrap_or_default().clone_into(&mut self.foreground);
-        self.color = Color::new(&self.foreground, &self.background, &self.options)?;
+        let foreground = color.unwrap_or_default();
+        self.color = Color::new(foreground, &self.background, &self.options)?;
+        foreground.clone_into(&mut self.foreground);
         Ok(())
     }
 
     pub fn set_background(&mut self, color: Option<&str>) -> Result<()> {
-        color.unwrap_or_default().clone_into(&mut self.background);
-        self.color = Color::new(&self.foreground, &self.background, &self.options)?;
+        let background = color.unwrap_or_default();
+        self.color = Color::new(&self.foreground, background, &self.options)?;
+        background.clone_into(&mut self.background);
         Ok(())
     }
 
@@ -74,26 +75,26 @@ impl OutputFormatterStyle {
         self.href = Some(url.to_owned());
     }
 
-    /// `setOption($option)`: appended before the new Color is built, so an
-    /// invalid option stays in the list after the exception.
+    /// `setOption($option)`: an invalid option changes nothing.
     pub fn set_option(&mut self, option: &str) -> Result<()> {
-        self.options.push(option.to_owned());
-        self.color = Color::new(&self.foreground, &self.background, &self.options)?;
+        let mut options = self.options.clone();
+        options.push(option.to_owned());
+        self.color = Color::new(&self.foreground, &self.background, &options)?;
+        self.options = options;
         Ok(())
     }
 
-    /// `unsetOption($option)`: the first equal entry is removed.
+    /// `unsetOption($option)`: every equal entry is removed.
     pub fn unset_option(&mut self, option: &str) -> Result<()> {
-        if let Some(at) = self.options.iter().position(|o| o == option) {
-            self.options.remove(at);
-        }
+        self.options.retain(|o| o != option);
         self.color = Color::new(&self.foreground, &self.background, &self.options)?;
         Ok(())
     }
 
     pub fn set_options(&mut self, options: &[&str]) -> Result<()> {
-        self.options = options.iter().map(|o| (*o).to_owned()).collect();
-        self.color = Color::new(&self.foreground, &self.background, &self.options)?;
+        let options: Vec<String> = options.iter().map(|o| (*o).to_owned()).collect();
+        self.color = Color::new(&self.foreground, &self.background, &options)?;
+        self.options = options;
         Ok(())
     }
 

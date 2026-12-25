@@ -23,9 +23,11 @@ use php2rs_rustfony_console::argument_resolver::value_resolver::date_time_value_
     DateTimeValueResolver, ResolverClock,
 };
 use php2rs_rustfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
+use php2rs_rustfony_console::attribute::argument::Argument;
 use php2rs_rustfony_console::attribute::map_date_time::MapDateTime;
+use php2rs_rustfony_console::attribute::option::Option as OptionAttribute;
 use php2rs_rustfony_console::attribute::reflection::reflection_member::{
-    FunctionSource, Parameter, ReflectionMember,
+    FunctionSource, MemberAttribute, Parameter, ReflectionMember,
 };
 use php2rs_rustfony_console::exception::Result;
 use php2rs_rustfony_console::input::input::Input;
@@ -653,4 +655,143 @@ fn testWithFormatAndClock(
         described(&results, class.name(), "Y-m-d H:i:s.u"),
         (1, true, "Pacific/Honolulu".to_owned(), expected.to_owned())
     );
+}
+
+const EPOCH: (&str, &str) = ("1970-01-01 00:00:00", "+00:00");
+const MIDNIGHT: (&str, &str) = ("2022-02-20 00:00:00", "Pacific/Honolulu");
+
+#[rstest]
+#[case::string_zero("0", false, None, EPOCH)]
+#[case::int_zero(0, false, None, EPOCH)]
+#[case::nullable_string_zero("0", false, None, EPOCH)]
+#[case::nullable_int_zero(0, false, None, EPOCH)]
+#[case::string_zero_with_clock("0", true, None, EPOCH)]
+#[case::string_zero_with_u_format_and_clock("0", true, Some("U"), EPOCH)]
+#[case::int_zero_with_u_format_and_clock(0, true, Some("U"), EPOCH)]
+#[case::string_zero_with_g_format_and_clock("0", true, Some("G"), MIDNIGHT)]
+fn testZeroValue(
+    #[case] value: impl Into<Value>,
+    #[case] with_clock: bool,
+    #[case] format: Option<&str>,
+    #[case] (expected, expected_timezone): (&str, &str),
+    // the two nullable rows are the first two rows with this type
+    #[values("DateTimeImmutable", "?DateTimeImmutable")] ty: &str,
+    default_timezone: DefaultTimezone,
+) {
+    let _restore = default_timezone;
+    assert!(date_default_timezone_set("UTC"));
+    let clock = with_clock.then(|| mock_clock("2022-02-20 22:20:02", Some("Pacific/Honolulu")));
+    let mut parameter = created_at_parameter(ty);
+    if let Some(format) = format {
+        parameter = parameter.with(MapDateTime::format(format));
+    }
+
+    let results = resolve(
+        &resolver(clock),
+        "createdAt",
+        &created_at(value),
+        &parameter,
+        &closure(),
+    )
+    .expect("resolve");
+
+    assert_eq!(
+        described(&results, "DateTimeImmutable", "Y-m-d H:i:s"),
+        (1, true, expected_timezone.to_owned(), expected.to_owned())
+    );
+}
+
+/// `?\DateTimeImmutable $since` with an attribute.
+fn nullable_since(attribute: impl Into<MemberAttribute>) -> Parameter {
+    Parameter::new("since")
+        .typed("?DateTimeImmutable")
+        .with(attribute)
+}
+
+fn named_argument() -> MemberAttribute {
+    Argument::named("from").into()
+}
+
+fn named_option() -> MemberAttribute {
+    OptionAttribute::named("from").into()
+}
+
+fn mapped_argument() -> MemberAttribute {
+    MapDateTime::new(None, Some("from"), None)
+        .expect("MapDateTime")
+        .into()
+}
+
+fn mapped_option() -> MemberAttribute {
+    MapDateTime::new(None, None, Some("from"))
+        .expect("MapDateTime")
+        .into()
+}
+
+/// `$resolver->resolve('since', $input, $member)`.
+fn resolve_since(input: &Input, attribute: MemberAttribute, optional: bool) -> Vec<Value> {
+    let mut parameter = nullable_since(attribute);
+    if optional {
+        parameter = parameter.optional(Value::Null);
+    }
+    resolve(&resolver(None), "since", input, &parameter, &closure()).expect("resolve")
+}
+
+#[test]
+fn testWithRenamedArgument() {
+    let input = input(
+        php_array!["from" => "2016-09-08"],
+        vec![argument("from", None)],
+    );
+    let results = resolve_since(&input, named_argument(), false);
+    assert_eq!("2016-09-08", date(&results[0]).format("Y-m-d"));
+}
+
+#[test]
+fn testWithRenamedOption() {
+    let input = input(
+        php_array!["--from" => "2016-09-08"],
+        vec![option("from", Some(VALUE_REQUIRED))],
+    );
+    let results = resolve_since(&input, named_option(), true);
+    assert_eq!("2016-09-08", date(&results[0]).format("Y-m-d"));
+}
+
+#[test]
+fn testWithSameNamedArgumentAndOption() {
+    let input = input(
+        php_array!["from" => "2016-09-08", "--from" => "2024-01-15"],
+        vec![argument("from", None), option("from", Some(VALUE_REQUIRED))],
+    );
+
+    for (expected, attribute) in [
+        ("2024-01-15", named_option()),
+        ("2024-01-15", mapped_option()),
+        ("2016-09-08", named_argument()),
+        ("2016-09-08", mapped_argument()),
+    ] {
+        let results = resolve_since(&input, attribute, true);
+        assert_eq!(expected, date(&results[0]).format("Y-m-d"));
+    }
+}
+
+#[test]
+fn testExplicitSourceDoesNotCrossFallBack() {
+    let option_only = input(
+        php_array!["--from" => "2024-01-15"],
+        vec![option("from", Some(VALUE_REQUIRED))],
+    );
+    let argument_only = input(
+        php_array!["from" => "2016-09-08"],
+        vec![argument("from", None)],
+    );
+
+    for (input, attribute) in [
+        (&option_only, mapped_argument()),
+        (&option_only, named_argument()),
+        (&argument_only, mapped_option()),
+        (&argument_only, named_option()),
+    ] {
+        assert_eq!([Value::Null], *resolve_since(input, attribute, true));
+    }
 }

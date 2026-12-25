@@ -550,3 +550,20 @@ fn testGetShortSynopsis() -> R {
     assert_eq!("[options] [--] [<cat>]", definition.get_synopsis(true));
     Ok(())
 }
+
+#[test]
+fn testZeroShortcut() -> R {
+    let option = InputOption::simple("zero", Some("0"), None, "")?;
+    let mut definition = InputDefinition::new(vec![option.clone().into()])?;
+
+    assert!(definition.has_shortcut("0"));
+    assert_eq!(&option, definition.get_option_for_shortcut("0")?);
+    assert_eq!("[-0|--zero]", definition.get_synopsis(false));
+
+    expect(
+        definition.add_option(InputOption::simple("other", Some("0"), None, "")?),
+        |e| matches!(e, ConsoleError::Logic(_)),
+        "An option with shortcut \"0\" already exists.",
+    );
+    Ok(())
+}

@@ -26,8 +26,11 @@ use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_INT, filter_var}
 use php2rs_compatibility_tools::value::{Thrown, Value, php_array};
 use symfony_clock::PsrClockInterface;
 
+use super::input_file_value_resolver::is_missing;
 use super::value_resolver_interface::ValueResolverInterface;
+use crate::attribute::argument::Argument;
 use crate::attribute::map_date_time::MapDateTime;
+use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::reflection::reflection_member::ReflectionMember;
 use crate::exception::{ConsoleError, Result};
 use crate::input::input::Input;
@@ -323,6 +326,49 @@ fn create_from_format(
     }
 }
 
+/// The value of the argument or the option the member names: with its
+/// `#[MapDateTime]`, its `#[Argument]` or `#[Option]`, else its own name.
+fn input_value(
+    attribute: Option<&MapDateTime>,
+    input: &Input,
+    member: &ReflectionMember<'_>,
+) -> Result<Value> {
+    let argument = |name: &str| {
+        if input.has_argument(name) {
+            input.get_argument(name)
+        } else {
+            Ok(Value::Null)
+        }
+    };
+    let option = |name: &str| {
+        if input.has_option(name) {
+            input.get_option(name)
+        } else {
+            Ok(Value::Null)
+        }
+    };
+
+    if let Some(name) = attribute.and_then(|a| a.argument.as_deref()) {
+        return argument(name);
+    }
+    if let Some(name) = attribute.and_then(|a| a.option.as_deref()) {
+        return option(name);
+    }
+    if let Some(attribute) = Argument::try_from(member)? {
+        return argument(&attribute.name);
+    }
+    if let Some(attribute) = OptionAttribute::try_from(member)? {
+        return option(&attribute.name);
+    }
+
+    let input_name = member.get_input_name();
+    if input.has_argument(&input_name) {
+        input.get_argument(&input_name)
+    } else {
+        option(&input_name)
+    }
+}
+
 impl ValueResolverInterface for DateTimeValueResolver {
     fn class(&self) -> &str {
         Self::CLASS
@@ -347,19 +393,7 @@ impl ValueResolverInterface for DateTimeValueResolver {
             .cloned();
         let format = attribute.as_ref().and_then(|a| a.format.clone());
 
-        let input_name = attribute
-            .as_ref()
-            .and_then(|a| a.argument.clone().or_else(|| a.option.clone()))
-            .unwrap_or_else(|| member.get_input_name());
-
-        // Try to get value from argument or option
-        let mut value = if input.has_argument(&input_name) {
-            input.get_argument(&input_name)?
-        } else if input.has_option(&input_name) {
-            input.get_option(&input_name)?
-        } else {
-            Value::Null
-        };
+        let mut value = input_value(attribute.as_ref(), input, member)?;
 
         if member.is_variadic() {
             return to_list(value)
@@ -368,7 +402,7 @@ impl ValueResolverInterface for DateTimeValueResolver {
                 .collect();
         }
 
-        if !value.is_truthy() {
+        if is_missing(&value) {
             if member.is_nullable() {
                 return Ok(vec![Value::Null]);
             }

@@ -16,6 +16,7 @@ use php2rs_compatibility_tools::date as php_date;
 use php2rs_compatibility_tools::value::Value;
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 
+use crate::formatter::output_formatter::OutputFormatter;
 use crate::output::output::{
     OutputInterface, VERBOSITY_DEBUG, VERBOSITY_NORMAL, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
@@ -165,7 +166,7 @@ fn write_line(
     if output.get_verbosity() >= verbosity {
         let line = format!(
             "<{format}>[{level}] {}</{format}>",
-            interpolate(message, context)
+            OutputFormatter::escape_trailing_backslash(&interpolate(message, context))
         );
         // LoggerInterface::log() returns nothing: a formatter error is
         // lost, as an output's write error would be.

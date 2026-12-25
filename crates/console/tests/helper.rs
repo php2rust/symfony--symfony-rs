@@ -51,3 +51,13 @@ fn testRemoveDecoration(#[case] decorated_text: &str, #[case] undecorated_text: 
             .expect("remove_decoration")
     );
 }
+
+#[test]
+fn testRemoveDecorationRestoresStateOnException() {
+    let mut formatter = OutputFormatter::new(true, vec![]);
+
+    let error = Helper::remove_decoration(&mut formatter, "<info>text</error>")
+        .expect_err("Expected an exception for incorrectly nested style tags.");
+    assert!(error.is_invalid_argument());
+    assert!(formatter.is_decorated());
+}

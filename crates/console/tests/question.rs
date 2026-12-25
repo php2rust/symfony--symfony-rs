@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/console Tests/Question/QuestionTest.php Tests/Question/ChoiceQuestionTest.php Tests/Question/ConfirmationQuestionTest.php
 
+#![expect(clippy::expect_used, reason = "a failed setup step is a test failure")]
+
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value as php_value;
@@ -649,4 +651,64 @@ fn testDefaultRegexUsecases() {
             );
         }
     }
+}
+
+fn enabled_or_false() -> Question {
+    let choices = PhpArray::list([Value::from("enabled"), Value::Bool(false)]);
+    Question::choice("A question", choices, Value::Null).expect("choices")
+}
+
+fn validated(question: &Question, answer: Value) -> Result<Value, ConsoleError> {
+    question.validate(answer).expect("validator")
+}
+
+#[test]
+fn testSelectFalseChoice() -> Result<(), ConsoleError> {
+    let mut question = enabled_or_false();
+
+    assert_eq!(Value::Bool(false), validated(&question, "1".into())?);
+
+    question.set_trimmable(false);
+    assert_eq!(
+        Value::Bool(false),
+        validated(&question, Value::Bool(false))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testMultiselectWithFalseChoice() -> Result<(), ConsoleError> {
+    let mut question = enabled_or_false();
+    question.set_multiselect(true);
+
+    assert_eq!(
+        Value::Array(PhpArray::list([Value::from("enabled"), Value::Bool(false)])),
+        validated(&question, "enabled,1".into())?
+    );
+    assert_eq!(
+        Value::Array(PhpArray::list([Value::Bool(false)])),
+        validated(&question, "1".into())?
+    );
+    Ok(())
+}
+
+#[test]
+fn testSelectAssociativeFalseChoice() -> Result<(), ConsoleError> {
+    let mut choices = PhpArray::new();
+    choices.insert("enabled", Value::from("yes"));
+    choices.insert("disabled", Value::Bool(false));
+    let question = Question::choice("A question", choices, Value::Null)?;
+
+    assert_eq!(
+        Value::from("disabled"),
+        validated(&question, "disabled".into())?
+    );
+    Ok(())
+}
+
+#[test]
+fn testInvalidChoiceWithFalseValue() {
+    let error =
+        validated(&enabled_or_false(), "invalid".into()).expect_err("an InvalidArgumentException");
+    assert!(error.is_invalid_argument());
 }

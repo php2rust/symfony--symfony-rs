@@ -13,8 +13,8 @@ use php2rs_rustfony_console::descriptor::descriptor::DescribeOptions;
 use php2rs_rustfony_console::descriptor::json_descriptor::JsonDescriptor;
 
 use super::{
-    Object, application_objects, command_objects, describe, fixture, input_argument_objects,
-    input_definition_objects, input_option_objects, normalize_output,
+    Object, application_objects, assert_zero_shortcut, command_objects, describe, fixture,
+    input_argument_objects, input_definition_objects, input_option_objects, normalize_output,
 };
 
 const FORMAT: &str = "json";
@@ -90,4 +90,9 @@ fn testDescribeCommand() {
 #[test]
 fn testDescribeApplication() {
     assert_descriptions(application_objects(false), true);
+}
+
+#[test]
+fn testDescribeInputOptionWithZeroShortcut() {
+    assert_zero_shortcut::<JsonDescriptor>();
 }

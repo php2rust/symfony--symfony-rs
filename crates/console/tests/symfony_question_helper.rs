@@ -342,3 +342,51 @@ fn testAskMultilineQuestionIncludesHelpText() {
 
     assert_output_contains(expected, &mut output);
 }
+
+#[test]
+fn testAskMultiselectChoiceWithChoiceValuesAsDefault() {
+    let mut question = choice(
+        "What is your favorite superhero?",
+        heroes(),
+        "Superman, Spiderman",
+    );
+    question.set_max_attempts(Some(1)).expect("attempts");
+    question.set_multiselect(true);
+
+    let mut output = undecorated_output();
+    assert_equals(
+        list(&["Superman", "Spiderman"]),
+        symfony_helper_with_formatter().ask(
+            &streamable(&get_input_stream("\n")),
+            &mut output,
+            &question,
+        ),
+    );
+    assert_output_contains(
+        "What is your favorite superhero? [Superman, Spiderman]",
+        &mut output,
+    );
+}
+
+#[test]
+fn testAskChoiceDefaultWithATrailingBackslash() {
+    let question = choice("Which drive?", list(&["C:\\", "D:\\"]), 0);
+    let mut output = undecorated_output();
+    SymfonyQuestionHelper::new()
+        .ask(&streamable(&get_input_stream("\n")), &mut output, &question)
+        .expect("ask");
+
+    assert_output_contains("Which drive? [C:\\]:", &mut output);
+}
+
+#[test]
+fn testAskMultiselectChoiceDefaultWithATrailingBackslash() {
+    let mut question = choice("Which drives?", list(&["C:\\", "D:\\"]), "0,1");
+    question.set_multiselect(true);
+    let mut output = undecorated_output();
+    SymfonyQuestionHelper::new()
+        .ask(&streamable(&get_input_stream("\n")), &mut output, &question)
+        .expect("ask");
+
+    assert_output_contains("Which drives? [C:\\, D:\\]:", &mut output);
+}

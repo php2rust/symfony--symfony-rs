@@ -29,14 +29,19 @@ impl BuiltinTypeValueResolver {
         "Symfony\\Component\\Console\\ArgumentResolver\\ValueResolver\\BuiltinTypeValueResolver";
 }
 
-/// `\is_string($value) && \in_array($typeName, ['int', 'float'], true) &&
-/// !is_numeric($value)`.
+/// `\is_string($value) && (('int' === $typeName && null ===
+/// Argument::toInt($value)) || ('float' === $typeName &&
+/// !is_numeric($value)))`: the text of such a value.
 fn is_not_numeric_for(type_name: &str, value: &Value) -> Option<String> {
     let Value::String(string) = value else {
         return None;
     };
-    (matches!(type_name, "int" | "float") && !is_numeric(string.as_bytes()))
-        .then(|| string.to_string_lossy().into_owned())
+    let is_invalid = match type_name {
+        "int" => Argument::to_int(string.as_bytes()).is_none(),
+        "float" => !is_numeric(string.as_bytes()),
+        _ => false,
+    };
+    is_invalid.then(|| string.to_string_lossy().into_owned())
 }
 
 /// `InvalidArgumentException::fromInvalidType($name, $value, $type)`.
@@ -62,8 +67,14 @@ impl BuiltinTypeValueResolver {
             return Ok(Value::Bool(true));
         }
 
-        if let Some(value) = is_not_numeric_for(&option.type_name, &value) {
-            return Err(invalid_option_type(&option.name, &value, &option.type_name));
+        let expected_type = match option.type_name.as_str() {
+            "int" | "bool|int" => "int",
+            "float" | "bool|float" => "float",
+            _ => "",
+        };
+
+        if let Some(value) = is_not_numeric_for(expected_type, &value) {
+            return Err(invalid_option_type(&option.name, &value, expected_type));
         }
 
         if option.type_name == "array"

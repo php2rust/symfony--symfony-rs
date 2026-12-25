@@ -1754,8 +1754,11 @@ impl Application {
             for &signal in h.signals_to_dispatch_event {
                 let event_base =
                     || ConsoleEvent::new(Some(h.command.clone()), h.input.clone(), output.clone());
+                // When this application runs inside another application that handles the signal, the outer application decides if the process exits
+                let previous_handler = pcntl::pcntl_signal_get_handler(signal)?;
+                let exit_code = (!SignalRegistry::is_handler(&previous_handler)).then_some(0);
                 let signal_event =
-                    Mutex::new(ConsoleSignalEvent::new(event_base(), signal, Some(0)));
+                    Mutex::new(ConsoleSignalEvent::new(event_base(), signal, exit_code));
                 let alarm_event = (pcntl::SIGALRM == signal)
                     .then(|| Mutex::new(ConsoleAlarmEvent::new(event_base(), Some(0))));
                 // The input and output state the terminate event gets.
@@ -2426,11 +2429,10 @@ impl Application {
                     continue;
                 }
                 visible.push(cmd.clone());
-                // str_pad() pads to a length in bytes
-                let pad = max_len.saturating_sub(cmd.len());
+                let pad = max_len - Helper::width(cmd);
                 let abbrev = format!("{cmd}{} {}", " ".repeat(pad), command.description());
                 abbrevs.push(if Helper::width(&abbrev) as i64 > usable_width {
-                    format!("{}...", Helper::substr(&abbrev, 0, Some(usable_width - 3)))
+                    format!("{}...", Helper::substr_to_width(&abbrev, usable_width - 3))
                 } else {
                     abbrev
                 });

@@ -20,7 +20,8 @@ use php2rs_rustfony_console::completion::completion_input::CompletionInput;
 use php2rs_rustfony_console::completion::output::bash_completion_output::BashCompletionOutput;
 use php2rs_rustfony_console::completion::suggestion::CompletionSuggestions;
 use php2rs_rustfony_console::input::SuggestedValues;
-use php2rs_rustfony_console::input::input_argument::{self};
+use php2rs_rustfony_console::input::input_argument::{self, InputArgument};
+use php2rs_rustfony_console::input::input_definition::InputDefinition;
 use php2rs_rustfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
 use php2rs_rustfony_console::output::output::VERBOSITY_DEBUG;
 use php2rs_rustfony_console::tester::command_completion_tester::CommandCompletionTester;
@@ -72,7 +73,6 @@ impl CommandHandler for HelloCommand {
 /// `--global-option` with suggested values.
 struct Fixture {
     /// `$this->application`.
-    #[expect(dead_code, reason = "kept as setUp() keeps it")]
     application: Application,
     tester: CommandTester,
 }
@@ -282,5 +282,127 @@ fn testComplete(#[case] input: &[&str], #[case] expected_suggestions: &[&str]) -
     let suggestions = tester.complete(input)?;
 
     assert_eq!(expected_suggestions, suggestions.as_slice());
+    Ok(())
+}
+
+/// `setUp()`'s command alone, on the application with `--global-option`.
+fn complete_command() -> Result<(Application, Command), ConsoleError> {
+    let application = set_up(Vec::new()).application;
+    let mut command = Command::with_handler(CompleteCommand::new(Vec::new()), None)?;
+    command.set_application(Some(application.handle().clone()));
+    Ok((application, command))
+}
+
+fn new_option(
+    name: &str,
+    shortcut: Option<&str>,
+    suggested: SuggestedValues,
+) -> Result<InputOption, ConsoleError> {
+    let shortcut = shortcut.map_or(Shortcut::None, Shortcut::One);
+    InputOption::new(
+        name,
+        shortcut,
+        Some(VALUE_REQUIRED),
+        "",
+        Value::Null,
+        suggested,
+    )
+}
+
+#[test]
+fn testMergeApplicationDefinitionKeepsNativeArguments() -> R {
+    let (_application, mut command) = complete_command()?;
+    command.add_argument("native", None, "", Value::Null, SuggestedValues::None)?;
+
+    for merge_args in [false, true, false, true] {
+        command.merge_application_definition(merge_args)?;
+
+        let names: Vec<&str> = command
+            .get_definition()
+            .get_arguments()
+            .iter()
+            .map(InputArgument::get_name)
+            .collect();
+        let expected: &[&str] = if merge_args {
+            &["command", "native"]
+        } else {
+            &["native"]
+        };
+        assert_eq!(expected, names);
+    }
+    Ok(())
+}
+
+#[test]
+fn testSetDefinitionClearsMergedDefinition() -> R {
+    let (_application, mut command) = complete_command()?;
+    let option = new_option("replacement", None, SuggestedValues::None)?;
+
+    for as_array in [false, true] {
+        command.merge_application_definition(true)?;
+        let items = vec![option.clone().into()];
+        if as_array {
+            command.set_definition_items(items)?;
+        } else {
+            command.set_definition(InputDefinition::new(items)?);
+        }
+
+        assert_eq!(command.get_native_definition(), command.get_definition());
+        assert!(command.get_definition().has_option("replacement"));
+    }
+    Ok(())
+}
+
+#[test]
+fn testSetApplicationClearsMergedDefinition() -> R {
+    let (_application, mut command) = complete_command()?;
+    command.merge_application_definition(true)?;
+    command.set_application(None);
+
+    assert_eq!(command.get_native_definition(), command.get_definition());
+
+    let application = Application::default();
+    let option = new_option("other-global", None, SuggestedValues::None)?;
+    application.with_definition(|definition| definition.add_option(option))?;
+    command.set_application(Some(application.handle().clone()));
+
+    assert_eq!(command.get_native_definition(), command.get_definition());
+
+    command.merge_application_definition(true)?;
+
+    assert!(command.get_definition().has_option("other-global"));
+    assert!(!command.get_definition().has_option("global-option"));
+    Ok(())
+}
+
+#[rstest]
+#[case("config", Some("c"), "-c")]
+#[case("config", Some("C|s"), "-s")]
+#[case("shell", None, "--shell")]
+fn testApplicationOptionConflictingWithOwnOption(
+    #[case] name: &str,
+    #[case] shortcut: Option<&str>,
+    #[case] option_token: &str,
+) -> R {
+    let mut fixture = set_up(Vec::new());
+    let option = new_option(name, shortcut, SuggestedValues::list(["foo", "bar"]))?;
+    fixture
+        .application
+        .with_definition(|definition| definition.add_option(option))?;
+
+    fixture.tester.execute(
+        input(&[
+            ("-s", "bash".into()),
+            ("-a", "1".into()),
+            ("-c", "2".into()),
+            ("-i", tokens(&["bin/console", "hello", option_token])),
+        ]),
+        ExecuteOptions {
+            verbosity: Some(VERBOSITY_DEBUG),
+            ..ExecuteOptions::default()
+        },
+    )?;
+
+    assert_eq!("foo\nbar\n", fixture.tester.get_display(false)?);
     Ok(())
 }

@@ -39,6 +39,7 @@ symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatc
 php-value = { workspace = true, features = ["vectors"] }
 # Reading the oracle's vectors (tests/data/di_passes.json).
 serde_json = "1.0.154"
+rstest = "0.26.1"
 
 [lints]
 workspace = true

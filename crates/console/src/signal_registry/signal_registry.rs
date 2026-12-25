@@ -29,7 +29,15 @@ struct State {
     stack: Vec<Handlers>,
     /// `$originalHandlers`.
     original_handlers: BTreeMap<i64, SignalDisposition>,
+    /// `$alarmScheduled`.
+    alarm_scheduled: bool,
 }
+
+/// `[$this, 'handle']` of every registry there is.
+static HANDLES: Mutex<Vec<WeakCallback>> = Mutex::new(Vec::new());
+
+/// A [`SignalCallback`] that does not keep its registry.
+type WeakCallback = Weak<dyn Fn(i64) -> Result<()> + Send + Sync>;
 
 /// `SignalRegistry`.
 #[derive(Clone)]
@@ -60,8 +68,26 @@ impl SignalRegistry {
             Some(state) => handle(&state, signal),
             None => Ok(()),
         });
+        {
+            let mut handles = HANDLES.lock().unwrap_or_else(PoisonError::into_inner);
+            handles.retain(|handle| handle.strong_count() > 0);
+            handles.push(Arc::downgrade(&handle));
+        }
         pcntl::pcntl_async_signals(Some(true));
         Self { state, handle }
+    }
+
+    /// `\is_array($handler) && $handler[0] instanceof SignalRegistry`:
+    /// whether the handler is a registry's.
+    pub fn is_handler(handler: &SignalDisposition) -> bool {
+        handler.callback().is_some_and(|callback| {
+            HANDLES
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .iter()
+                .filter_map(Weak::upgrade)
+                .any(|handle| pcntl::same_callback(&handle, callback))
+        })
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -190,6 +216,24 @@ impl SignalRegistry {
 
         // Restore the original OS-level handler for signals no scope owns anymore.
         for (signal, original) in popped_only {
+            // The default action of SIGALRM kills the process, so an alarm must not outlive the last handler.
+            // The signal is ignored first so that an alarm raised meanwhile is neither fatal nor rescheduled.
+            if pcntl::SIGALRM == signal && matches!(original, SignalDisposition::Default) {
+                let is_last = {
+                    let mut state = self.state();
+                    let is_last = state.alarm_scheduled
+                        && !state.stack.iter().any(|h| h.contains_key(&signal));
+                    if is_last {
+                        state.alarm_scheduled = false;
+                    }
+                    is_last
+                };
+                if is_last {
+                    pcntl::pcntl_signal(signal, SignalDisposition::Ignore)?;
+                    pcntl::pcntl_alarm(0);
+                }
+            }
+
             pcntl::pcntl_signal(signal, original)?;
         }
 
@@ -198,9 +242,9 @@ impl SignalRegistry {
     }
 
     /// `scheduleAlarm($seconds)`.
-    #[expect(clippy::unused_self, reason = "upstream's instance method")]
     pub fn schedule_alarm(&self, seconds: i64) {
         pcntl::pcntl_alarm(seconds);
+        self.state().alarm_scheduled = seconds > 0;
     }
 
     /// The active handlers of `signal` (`$signalHandlers[$signal] ?? []`,
@@ -214,7 +258,8 @@ impl SignalRegistry {
     }
 }
 
-/// `handle($signal)` on a registry's state.
+/// `handle($signal)` on a registry's state. (PHP delays an alarm that is
+/// raised while a class is autoloaded; Rust loads no class.)
 fn handle(state: &Mutex<State>, signal: i64) -> Result<()> {
     let handlers = state
         .lock()

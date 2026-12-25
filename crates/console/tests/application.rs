@@ -976,3 +976,31 @@ fn testSettingCustomInputDefinitionOverwritesDefaultValues() -> R {
     assert!(input_definition.has_option("custom"));
     Ok(())
 }
+
+#[test]
+fn testFindWithAmbiguousAbbreviationsAlignsAndTruncatesByColumns() -> Result<(), ConsoleError> {
+    putenv("COLUMNS", Some("40"));
+    let mut application = Application::default();
+    for (name, description) in [
+        ("foo:bar", "日本語".repeat(10)),
+        ("foo:é", "c".to_owned()),
+        ("foo:日本", "b".to_owned()),
+    ] {
+        let mut command = Command::new(Some(name), None)?;
+        command.set_description(&description);
+        application.add_command(command)?;
+    }
+
+    let error = application
+        .find("foo:")
+        .expect_err("CommandNotFoundException");
+    putenv("COLUMNS", None);
+
+    assert_eq!(
+        "Symfony\\Component\\Console\\Exception\\CommandNotFoundException",
+        error.class()
+    );
+    let expected = "Command \"foo:\" is ambiguous.\nDid you mean one of these?\n    foo:bar  日本語日本語日本語...\n    foo:é    c\n    foo:日本 b";
+    assert!(error.message().contains(expected), "{}", error.message());
+    Ok(())
+}

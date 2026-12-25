@@ -4,14 +4,34 @@
 //!
 //! Upstream: symfony/console Tests/DependencyInjection/ConsoleArgumentValueResolverPassTest.php
 
+use std::sync::{Arc, Mutex};
+
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
+use symfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
+use symfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
+use symfony_console::attribute::argument::Argument;
+use symfony_console::attribute::reflection::reflection_member::Parameter;
+use symfony_console::attribute::value_resolver::ValueResolver;
+use symfony_console::command::invokable_command::Function;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_argument::InputArgument;
+use symfony_console::input::input_definition::InputDefinition;
 use symfony_console_dependency_injection::ConsoleArgumentValueResolverPass;
+use symfony_console_dependency_injection::services::{
+    ArgumentResolverObject, register_traceable_resolvers,
+};
 use symfony_dependency_injection::argument::IteratorArgument;
-use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
+use symfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
+use symfony_stopwatch::Stopwatch;
 
 const ARGUMENT_RESOLVER: &str = "Symfony\\Component\\Console\\ArgumentResolver\\ArgumentResolver";
+
+const STOPWATCH: &str = "Symfony\\Component\\Stopwatch\\Stopwatch";
 
 fn services() -> [(&'static str, PhpArray); 3] {
     [
@@ -118,4 +138,79 @@ fn testInDebugWithStopWatchDefinition() {
     assert!(container.has_definition("n1"));
     assert!(container.has_definition("n2"));
     assert!(container.has_definition("n3"));
+}
+
+#[test]
+fn testInDebugDisabledResolverIsSkipped() {
+    let mut registry = ClassRegistry::new();
+    symfony_console_dependency_injection::register_classes(&mut registry);
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    register_traceable_resolvers(&mut registry, |_| Some(Arc::new(Stopwatch::default())));
+    registry.add_class(
+        ClassMetadata::class(STOPWATCH)
+            .with_constructor(|_| Ok(ServiceObject::new(STOPWATCH).into_value())),
+    );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .set_parameter("kernel.debug", Value::Bool(true))
+        .unwrap();
+    container
+        .register("debug.stopwatch", Some(STOPWATCH))
+        .unwrap();
+    container
+        .register("console.argument_resolver", Some(ARGUMENT_RESOLVER))
+        .unwrap()
+        .set_arguments(PhpArray::list([Value::Array(PhpArray::new()), Value::Null]))
+        .set_public(true);
+    for (id, class, priority) in [
+        ("builtin", BuiltinTypeValueResolver::CLASS, 100),
+        ("default", DefaultValueResolver::CLASS, -100),
+    ] {
+        container.register(id, Some(class)).unwrap().add_tag(
+            "console.argument_value_resolver",
+            php_array!["priority" => priority],
+        );
+    }
+    container
+        .add_compiler_pass(
+            Pass::new(ConsoleArgumentValueResolverPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )
+        .unwrap();
+    container.compile(false).unwrap();
+    let container = Arc::new(Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let definition =
+        InputDefinition::new(vec![InputArgument::simple("foo", None, "").unwrap().into()]).unwrap();
+    let input = Input::array(php_array!["foo" => "resolved"], Some(definition)).unwrap();
+
+    let resolver = ContainerInterface::get(
+        &*container,
+        "console.argument_resolver",
+        InvalidBehavior::Exception,
+    )
+    .unwrap()
+    .unwrap();
+    let function = Function::closure(
+        vec![
+            Parameter::new("foo")
+                .typed("string")
+                .optional("default")
+                .with(Argument::default())
+                .with(ValueResolver::new(BuiltinTypeValueResolver::CLASS, true)),
+        ],
+        |invocation| Ok(invocation.value(0)),
+    );
+    let arguments = ArgumentResolverObject::of(&resolver)
+        .unwrap()
+        .get_arguments(&input, &function)
+        .unwrap();
+
+    assert_eq!([Value::from("default")], *arguments);
 }

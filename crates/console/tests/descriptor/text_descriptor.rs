@@ -15,8 +15,8 @@ use php2rs_rustfony_console::output::output::BufferedOutput;
 
 use super::{
     Object, application_objects, assert_application_descriptions, assert_descriptions,
-    command_objects, describe, descriptor_application2, fixture, input_argument_objects,
-    input_definition_objects, input_option_objects, normalize_output,
+    assert_zero_shortcut, command_objects, describe, descriptor_application2, fixture,
+    input_argument_objects, input_definition_objects, input_option_objects, normalize_output,
 };
 
 const FORMAT: &str = "txt";
@@ -86,4 +86,9 @@ fn testDescribeApplicationWithFilteredNamespace() {
         },
     );
     assert_eq!(normalize_output(&expected), normalize_output(&actual));
+}
+
+#[test]
+fn testDescribeInputOptionWithZeroShortcut() {
+    assert_zero_shortcut::<TextDescriptor>();
 }

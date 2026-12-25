@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod ansi_color_mode;
+pub mod combined_output;
 pub mod console_output;
 pub mod console_section_output;
 pub mod null_output;

@@ -1,7 +1,7 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/http-kernel (v8.1.11)
-# moved: symfony/cache symfony/config symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
 # moved: symfony/css-selector symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
@@ -195,5 +195,5 @@ symfony/yunpian-notifier	v8.1.0	3caf0fd6f3d055729b3a2fef7ecd813bbbfad048	https:/
 symfony/zendesk-notifier	v8.1.0	1fe29bde0cd1434b6750fd02099bb1ba51fb8bb5	https://github.com/symfony/zendesk-notifier.git
 symfony/zulip-notifier	v8.1.0	5a8935f594b95cd3c5d77b2a3085aca638946e8d	https://github.com/symfony/zulip-notifier.git
 
-symfony/console	v8.1.9	630e74196a2635ec0f06c12bd3fb47cfedf85157	https://github.com/symfony/console.git
+symfony/console	v8.1.15	2fc7394e9fab6e869429b49bedc60e71441b9b98	https://github.com/symfony/console.git
 symfony/notifier	v8.1.15	494c9fbc129be6288f9136ddfbc44eb20427d90b	https://github.com/symfony/notifier.git

@@ -129,11 +129,43 @@ impl Helper {
         UnicodeString::new(string).slice(from, length).into_string()
     }
 
+    /// `substrToWidth($string, $width)`: the beginning of the string that
+    /// fits in `width` columns.
+    pub fn substr_to_width(string: &str, width: i64) -> String {
+        let fits = |substring: &str| {
+            i64::try_from(Self::width(substring)).is_ok_and(|columns| columns <= width)
+        };
+        let substring = Self::substr(string, 0, Some(width));
+
+        if width <= 0 || fits(&substring) {
+            return substring;
+        }
+
+        // the width grows with the length: search the longest beginning that fits
+        let mut min = 0;
+        let mut max = width - 1;
+        while min < max {
+            let length = i64::midpoint(min, max + 1);
+            if fits(&Self::substr(string, 0, Some(length))) {
+                min = length;
+            } else {
+                max = length - 1;
+            }
+        }
+
+        Self::substr(string, 0, Some(min))
+    }
+
+    /// The string without SGR sequences and terminal hyperlinks.
+    pub(crate) fn remove_ansi_sequences(string: &str) -> String {
+        remove_hyperlinks(&remove_sgr(string))
+    }
+
     /// `removeDecoration($formatter, $string)`: style tags, SGR sequences
     /// and terminal hyperlinks removed.
     #[expect(clippy::similar_names, reason = "names as in the PHP source")]
     pub fn remove_decoration(formatter: &mut OutputFormatter, string: &str) -> Result<String> {
-        if !string.contains('<') && !string.contains('\x1b') {
+        if !string.contains(['<', '\x1b', '\0']) && !string.contains("\\>") {
             return Ok(string.to_owned());
         }
         let decorated = formatter.is_decorated();
@@ -141,7 +173,7 @@ impl Helper {
         let formatted = formatter.format(Some(string));
         formatter.set_decorated(decorated);
         let formatted = formatted?;
-        Ok(remove_hyperlinks(&remove_sgr(&formatted)))
+        Ok(Self::remove_ansi_sequences(&formatted))
     }
 }
 

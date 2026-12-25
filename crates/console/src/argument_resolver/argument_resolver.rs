@@ -11,7 +11,7 @@
 //! Upstream: symfony/console ArgumentResolver/ArgumentResolver.php ArgumentResolver/ArgumentResolverInterface.php ArgumentResolver/Exception/NearMissValueResolverException.php ArgumentResolver/Exception/ResolverNotFoundException.php
 
 use std::collections::HashSet;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::value::Value;
 
@@ -89,6 +89,21 @@ pub trait NamedResolvers: Send + Sync {
 /// resolver.
 pub type KeyedResolver = (Option<String>, Arc<dyn ValueResolverInterface>);
 
+/// symfony/uid's `UidValueResolver`, once registered.
+static UID_VALUE_RESOLVER: OnceLock<Arc<dyn ValueResolverInterface>> = OnceLock::new();
+
+/// Makes `resolver` the `new UidValueResolver()` of this crate: the
+/// default resolvers and `#[MapInput]` use it. symfony-uid's
+/// `UidValueResolver::register()` calls it; only the first call counts.
+pub fn register_uid_value_resolver(resolver: Arc<dyn ValueResolverInterface>) {
+    UID_VALUE_RESOLVER.get_or_init(|| resolver);
+}
+
+/// `new UidValueResolver()`, when symfony/uid's is registered.
+pub(crate) fn uid_value_resolver() -> Option<Arc<dyn ValueResolverInterface>> {
+    UID_VALUE_RESOLVER.get().cloned()
+}
+
 /// `ArgumentResolver`.
 #[derive(Clone, Default)]
 pub struct ArgumentResolver {
@@ -145,9 +160,9 @@ impl ArgumentResolver {
 
     /// `ArgumentResolver::getDefaultArgumentValueResolvers()`.
     ///
-    /// Only the resolvers this port has so far, in upstream's order:
-    /// backed enum, input file, built-in type, map input, date, default
-    /// value and variadic (no Uid resolver).
+    /// The `UidValueResolver` is among them once symfony-uid's
+    /// `UidValueResolver::register()` ran (symfony/uid depends on this
+    /// crate, not the other way round).
     pub fn get_default_argument_value_resolvers() -> Vec<Arc<dyn ValueResolverInterface>> {
         let builtin_type_resolver: Arc<dyn ValueResolverInterface> =
             Arc::new(BuiltinTypeValueResolver);
@@ -155,24 +170,33 @@ impl ArgumentResolver {
             Arc::new(BackedEnumValueResolver);
         let date_time_resolver: Arc<dyn ValueResolverInterface> =
             Arc::new(DateTimeValueResolver::default());
-        vec![
-            Arc::clone(&backed_enum_resolver),
-            Arc::new(InputFileValueResolver),
+        let input_file_resolver: Arc<dyn ValueResolverInterface> = Arc::new(InputFileValueResolver);
+        let uid_resolver = uid_value_resolver();
+        let mut resolvers = vec![Arc::clone(&backed_enum_resolver)];
+        resolvers.extend(uid_resolver.clone());
+        resolvers.extend([
+            Arc::clone(&input_file_resolver),
             Arc::clone(&builtin_type_resolver),
-            Arc::new(MapInputValueResolver::new(
-                Arc::clone(&builtin_type_resolver),
-                Arc::clone(&backed_enum_resolver),
-                Arc::clone(&date_time_resolver),
-                None,
-            )),
+            Arc::new(
+                MapInputValueResolver::new(
+                    builtin_type_resolver,
+                    backed_enum_resolver,
+                    Arc::clone(&date_time_resolver),
+                    None,
+                )
+                .with_input_file_resolver(Some(input_file_resolver))
+                .with_uid_resolver(uid_resolver),
+            ),
             date_time_resolver,
             Arc::new(DefaultValueResolver),
             Arc::new(VariadicValueResolver),
-        ]
+        ]);
+        resolvers
     }
 }
 
 impl ArgumentResolverInterface for ArgumentResolver {
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     fn get_arguments(&self, input: &Input, command: &Function) -> Result<Vec<Value>> {
         let mut arguments = Vec::new();
 
@@ -226,7 +250,9 @@ impl ArgumentResolverInterface for ArgumentResolver {
             let mut value_resolver_exceptions: Vec<String> = Vec::new();
             let mut resolved = false;
             for (name, resolver) in &argument_value_resolvers {
-                let key = name.as_deref().unwrap_or_else(|| resolver.class());
+                let key = name
+                    .as_deref()
+                    .unwrap_or_else(|| resolver.decorated_class());
                 if disabled_resolvers.contains(key) {
                     continue;
                 }

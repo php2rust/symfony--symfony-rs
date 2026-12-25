@@ -405,3 +405,65 @@ fn testGetContentsThrowsForInvalidFile() {
 
     assert_invalid_file(file.get_contents(), "Cannot read an invalid file");
 }
+
+#[test]
+fn testFromPathWithFileUriPreservesPlusSigns() {
+    let dir = TempDir::new();
+    let path = dir.put("a+b.txt", b"test content");
+
+    let uri = format!("file://{}", path.replace('\\', "/"));
+    let file = InputFile::from_path(uri.as_bytes()).expect("fromPath");
+
+    assert!(file.is_valid());
+    assert_eq!(realpath(&path), file.get_real_path());
+}
+
+#[test]
+fn testFromPathWithLocalhostFileUri() {
+    let dir = TempDir::new();
+    let path = dir.put("localhost file.txt", b"test content");
+
+    let slashes = path.replace('\\', "/");
+    let uri = format!("file://LOCALHOST/{}", slashes.trim_start_matches('/'));
+    let file = InputFile::from_path(uri.as_bytes()).expect("fromPath");
+
+    assert!(file.is_valid());
+    assert_eq!(realpath(&path), file.get_real_path());
+}
+
+#[test]
+fn testFromPathWithUppercaseFileUriScheme() {
+    let dir = TempDir::new();
+    let path = dir.put("uppercase.txt", b"test content");
+
+    let uri = format!("FILE://{}", path.replace('\\', "/"));
+    let file = InputFile::from_path(uri.as_bytes()).expect("fromPath");
+
+    assert!(file.is_valid());
+    assert_eq!(realpath(&path), file.get_real_path());
+}
+
+/// Backslashes cannot be part of a file name on Windows.
+#[cfg(not(windows))]
+#[test]
+fn testFromPathWithFileUriKeepsEncodedBackslashes() {
+    let dir = TempDir::new();
+    let path = dir.put("a\\b.txt", b"right");
+    dir.put("ab.txt", b"wrong");
+
+    let uri = format!("file://{}", path.replace('\\', "%5C"));
+    let file = InputFile::from_path(uri.as_bytes()).expect("fromPath");
+
+    assert_eq!(realpath(&path), file.get_real_path());
+    assert_eq!(b"right".to_vec(), file.get_contents().expect("contents"));
+}
+
+/// The file is not in the working directory here, which the tests share:
+/// the host is refused before the file is looked for.
+#[test]
+fn testFromPathRejectsFileUriWithRemoteHost() {
+    assert_invalid_file(
+        InputFile::from_path(b"file://otherhost/f.txt"),
+        "Remote file URI \"file://otherhost/f.txt\" is not supported.",
+    );
+}

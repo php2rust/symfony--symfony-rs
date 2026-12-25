@@ -83,6 +83,8 @@ const ERROR_CODE: &str = "php -r \"fwrite(STDERR, 'error message');usleep(50000)
 #[case::data_set_11(&["  OUT  42"], true, Cmd::Process(Process::from_shell_commandline("php -r \"echo 42;\"")), VERBOSITY_DEBUG, None)]
 #[case::data_set_12(&["  OUT  42"], true, Cmd::Process(Process::new(["php", "-r", "echo 42;"])), VERBOSITY_DEBUG, None)]
 #[case::data_set_13(&["  OUT  42"], true, Cmd::ProcessWithEnv(Process::from_shell_commandline(PHP_FROM_ENV), "PHP", "echo 42;"), VERBOSITY_DEBUG, None)]
+#[case::data_set_14(&[], true, Cmd::Shell("php -r \"echo 42;\" C:\\\\"), VERBOSITY_VERY_VERBOSE, None)]
+#[case::data_set_15(&[], false, Cmd::Shell("php -r \"exit(252);\""), VERBOSITY_VERBOSE, Some("Cannot write to C:\\"))]
 fn testVariousProcessRuns(
     #[case] expected_output_lines: &[&str],
     #[case] successful: bool,

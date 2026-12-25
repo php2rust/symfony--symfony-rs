@@ -11,7 +11,7 @@ use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL, REQUIRED};
 use php2rs_rustfony_console::input::input_definition::InputDefinition;
 use php2rs_rustfony_console::input::input_option::{
-    InputOption, Shortcut, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED,
+    InputOption, Shortcut, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED,
 };
 
 type R = Result<(), ConsoleError>;
@@ -201,6 +201,27 @@ fn provideBindData() -> Vec<BindCase> {
             Some("required-arg"),
             "",
         ),
+        (
+            "arg-after-unknown-option-with-empty-value",
+            from_tokens(&["bin/console", "--unknown=", "symf"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "symf",
+        ),
+        (
+            "arg-after-valueless-option-with-empty-value",
+            from_tokens(&["bin/console", "--without-value=", "symf"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "symf",
+        ),
+        (
+            "arg-after-negated-option-with-empty-value",
+            from_tokens(&["bin/console", "--no-negatable=", "symf"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "symf",
+        ),
         // end of definition
         (
             "end",
@@ -219,6 +240,7 @@ fn testBind() -> R {
             opt("with-required-value", "r", VALUE_REQUIRED)?.into(),
             opt("with-optional-value", "o", VALUE_OPTIONAL)?.into(),
             opt("without-value", "n", VALUE_NONE)?.into(),
+            InputOption::simple("negatable", None, Some(VALUE_NEGATABLE), "")?.into(),
             arg("required-arg", REQUIRED, Value::Null)?.into(),
             arg("optional-arg", OPTIONAL, Value::Null)?.into(),
         ])?;

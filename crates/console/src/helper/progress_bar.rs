@@ -214,6 +214,14 @@ pub(super) const fn memory_get_usage() -> i64 {
     0
 }
 
+/// Where the maximum of a bar comes from (`$maxInferred`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MaxSource {
+    Given,
+    /// `iterate()` or `finish()` found it.
+    Inferred,
+}
+
 /// `ProgressBar`.
 pub struct ProgressBar {
     bar_width: i64,
@@ -238,6 +246,9 @@ pub struct ProgressBar {
     overwrite: bool,
     terminal: Terminal,
     previous_message: Option<String>,
+    last_drawn_step: i64,
+    last_drawn_max: Option<i64>,
+    max_source: MaxSource,
     placeholders: HashMap<String, PlaceholderFormatter>,
     osc: OscRef,
 }
@@ -280,6 +291,9 @@ impl ProgressBar {
             overwrite: true,
             terminal: Terminal,
             previous_message: None,
+            last_drawn_step: 0,
+            last_drawn_max: None,
+            max_source: MaxSource::Given,
             placeholders: HashMap::new(),
             osc: Arc::new(Mutex::new(Osc {
                 output,
@@ -534,20 +548,24 @@ impl ProgressBar {
     /// Starts the progress output (`start($max, $startAt)`): `$max` `None`
     /// leaves it unchanged, 0 is indeterminate.
     pub fn start(&mut self, max: Option<i64>, start_at: i64) -> Result<()> {
+        let start_at = start_at.max(0);
         self.start_time = clock::time();
         self.step = start_at;
         self.starting_step = start_at;
 
-        if start_at > 0 {
-            self.set_progress(start_at)?;
-        } else {
-            self.percent = 0.0;
-            self.sync_osc();
-        }
-
         if let Some(max) = max {
             self.set_max_steps(Some(max));
+        } else if self.max_source == MaxSource::Inferred {
+            // drop the max that a previous iterate() or finish() inferred
+            self.set_max_steps(None);
         }
+
+        if self.max.is_some_and(|max| max != 0 && start_at > max) {
+            self.max = Some(start_at);
+        }
+
+        self.percent = if start_at == 0 { 0.0 } else { self.reached() };
+        self.sync_osc();
 
         if self.output.with(|output| output.is_decorated()) {
             activate(&self.osc);
@@ -564,6 +582,19 @@ impl ProgressBar {
     /// Sets whether to overwrite the progressbar, false for new line.
     pub fn set_overwrite(&mut self, overwrite: bool) {
         self.overwrite = overwrite;
+    }
+
+    /// The part of the maximum that the step reached.
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "PHP's int / int division gives a float"
+    )]
+    fn reached(&self) -> f64 {
+        match self.max {
+            None => 0.0,
+            Some(0) => 1.0,
+            Some(max) => self.step as f64 / max as f64,
+        }
     }
 
     /// `setProgress($step)`.
@@ -591,11 +622,7 @@ impl ProgressBar {
             )
         };
         self.step = step;
-        self.percent = match self.max {
-            None => 0.0,
-            Some(0) => 1.0,
-            Some(max) => self.step as f64 / max as f64,
-        };
+        self.percent = self.reached();
         self.sync_osc();
         let time_interval = clock::microtime() - self.last_write_time;
 
@@ -621,6 +648,7 @@ impl ProgressBar {
         let max = max.filter(|&max| 0 != max);
 
         self.format = None;
+        self.max_source = MaxSource::Given;
         if let Some(max) = max {
             let max = max.max(0);
             self.max = Some(max);
@@ -629,18 +657,37 @@ impl ProgressBar {
             self.max = None;
             self.step_width = 4;
         }
+        self.percent = self.reached().min(1.0);
         self.sync_osc();
     }
 
     /// Finishes the progress output (`finish()`).
     pub fn finish(&mut self) -> Result<()> {
-        if self.max.is_none() {
+        if self.max.is_some_and(|max| max != 0 && self.step > max) {
+            // the max was lowered below the step with setMaxSteps(), raise it like setProgress() does
             self.max = Some(self.step);
-            self.sync_osc();
         }
 
-        if !((Some(self.step) == self.max || self.max.is_none()) && !self.overwrite) {
-            self.set_progress(self.max.unwrap_or(self.step))?;
+        let previous_max = self.max;
+
+        let max = previous_max.unwrap_or(self.step);
+        self.max = Some(max);
+        if previous_max.is_none() {
+            self.percent = 1.0;
+            self.max_source = MaxSource::Inferred;
+        }
+        self.sync_osc();
+
+        if self.step == max
+            && !self.overwrite
+            && self.last_drawn_step == self.step
+            && [previous_max, self.max].contains(&self.last_drawn_max)
+        {
+            // prevent double output when the last frame already shows this step, against the max it had before finishing or this one
+            // remember this max as drawn, so that calling finish() again does not draw the frame either
+            self.last_drawn_max = self.max;
+        } else {
+            self.set_progress(max)?;
         }
 
         deactivate(&self.osc);
@@ -660,6 +707,8 @@ impl ProgressBar {
 
         let line = self.build_line()?;
         self.overwrite(&line)?;
+        self.last_drawn_step = self.step;
+        self.last_drawn_max = self.max;
         write_osc_progress(&self.osc)
     }
 
@@ -762,7 +811,6 @@ impl ProgressBar {
 
         if self.overwrite {
             if let Some(previous_message) = &self.previous_message {
-                let terminal_width = self.terminal.get_width();
                 self.output.with(|output| -> Result<()> {
                     if output.as_section().is_some() {
                         let message_lines: Vec<&str> = previous_message.split('\n').collect();
@@ -775,16 +823,6 @@ impl ProgressBar {
                         // When the last previous line is empty (without formatting) it is already cleared by the section output, so we don't need to clear it again
                         if last_line_without_decoration.is_empty() {
                             line_count -= 1;
-                        }
-
-                        for message_line in &message_lines {
-                            let message_line_length = Helper::width(&Helper::remove_decoration(
-                                output.get_formatter(),
-                                message_line,
-                            )?) as i64;
-                            if message_line_length > terminal_width {
-                                line_count += message_line_length / terminal_width;
-                            }
                         }
 
                         if let Some(section) = output.as_section() {
@@ -805,7 +843,7 @@ impl ProgressBar {
                     Ok(())
                 })?;
             }
-        } else if self.step > 0 {
+        } else if self.previous_message.is_some() {
             message = format!("\n{message}");
         }
 
@@ -1133,12 +1171,14 @@ impl<B: BorrowMut<ProgressBar>, I: Iterator> Iterate<B, I> {
         match self.state {
             IterateState::Done => return Ok(None),
             IterateState::NotStarted => {
+                let mut source = MaxSource::Given;
                 let mut max = self.max.filter(|&max| 0 != max);
                 if max.is_none() {
                     // is_countable($iterable) ? count($iterable) : null
                     let (lower, upper) = self.iter.size_hint();
                     if Some(lower) == upper {
                         max = Some(i64::try_from(lower).unwrap_or(i64::MAX));
+                        source = MaxSource::Inferred;
                     }
                 }
 
@@ -1146,12 +1186,14 @@ impl<B: BorrowMut<ProgressBar>, I: Iterator> Iterate<B, I> {
                     self.state = IterateState::Done;
                     bar.max = Some(0);
                     bar.step_width = 2;
+                    bar.max_source = MaxSource::Inferred;
                     bar.sync_osc();
                     bar.finish()?;
                     return Ok(None);
                 }
 
                 bar.start(max, 0)?;
+                bar.max_source = source;
                 self.state = IterateState::Running { yielded: false };
             }
             IterateState::Running { yielded: true } => {

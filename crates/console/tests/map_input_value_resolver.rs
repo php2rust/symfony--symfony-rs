@@ -21,6 +21,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use php2rs_rustfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
 use php2rs_rustfony_console::argument_resolver::value_resolver::date_time_value_resolver::DateTimeValueResolver;
+use php2rs_rustfony_console::argument_resolver::value_resolver::input_file_value_resolver::InputFileValueResolver;
 use php2rs_rustfony_console::argument_resolver::value_resolver::map_input_value_resolver::{
     INPUT_VALIDATION_FAILED_EXCEPTION, InputValidator, MapInputValueResolver,
 };
@@ -32,6 +33,7 @@ use php2rs_rustfony_console::attribute::reflection::reflection_member::{
     MemberAttribute, Parameter, ReflectionMember,
 };
 use php2rs_rustfony_console::exception::{ConsoleError, Result};
+use php2rs_rustfony_console::input::file::input_file::{INPUT_FILE_CLASS, InputFile};
 use php2rs_rustfony_console::input::input::Input;
 use php2rs_rustfony_console::input::input_argument::InputArgument;
 use php2rs_rustfony_console::input::input_definition::Item;
@@ -421,4 +423,34 @@ fn testValidationWithGroupsEnforcesMatchingConstraints() {
     .expect_err("an InputValidationFailedException");
 
     assert_eq!(INPUT_VALIDATION_FAILED_EXCEPTION, error.class());
+}
+
+#[test]
+fn testResolvesInputFile() {
+    let name = class("DummyInputWithInputFile");
+    let file = property(&name, INPUT_FILE_CLASS, "file", None);
+    declare_class(
+        "DummyInputWithInputFile",
+        vec![(file, Argument::default().into(), vec![])],
+    );
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
+    let input = input(
+        php_array!["file" => path],
+        vec![Item::from(
+            InputArgument::simple("file", None, "").expect("argument"),
+        )],
+    );
+
+    let result = resolve(
+        &resolver(None).with_input_file_resolver(Some(Arc::new(InputFileValueResolver))),
+        &input,
+        "DummyInputWithInputFile",
+        MapInput::default(),
+    )
+    .expect("resolve");
+
+    assert_eq!(1, result.len());
+    let file = property_of(&result[0], "file");
+    let file = InputFile::of(&file).expect("an InputFile");
+    assert_eq!(path.as_bytes(), file.get_pathname());
 }

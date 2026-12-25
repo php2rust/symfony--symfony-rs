@@ -4320,6 +4320,7 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-type-info",
  "symfony-validator",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -6382,6 +6383,7 @@ dependencies = [
  "php2rs-rustfony-finder",
  "php2rs-rustfony-stopwatch",
  "php2rust-value",
+ "rstest",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",

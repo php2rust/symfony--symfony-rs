@@ -302,8 +302,8 @@ impl QuestionHelper {
         };
 
         if let Some(section) = output.as_section() {
-            section.add_content("", true)?; // add EOL to the question
-            section.add_content(&String::from_utf8_lossy(&ret), true)?;
+            section.add_content("", true); // add EOL to the question
+            section.add_content(&String::from_utf8_lossy(&ret), true);
         }
 
         let ret = if ret.is_empty() {
@@ -407,6 +407,7 @@ impl QuestionHelper {
             let padding = " ".repeat(max_width - Helper::width(&key));
             let value = lossy(to_string(value)?.as_bytes());
 
+            let key = OutputFormatter::escape_trailing_backslash(&key);
             messages.push(format!("  [<{tag}>{key}{padding}</{tag}>] {value}"));
         }
 
@@ -429,7 +430,10 @@ impl QuestionHelper {
         {
             FormatterHelper::new().format_block(&[error.message()], "error", false)
         } else {
-            format!("<error>{}</error>", error.message())
+            format!(
+                "<error>{}</error>",
+                OutputFormatter::escape_trailing_backslash(error.message())
+            )
         };
 
         output.writeln(&message)

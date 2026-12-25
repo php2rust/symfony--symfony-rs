@@ -16,11 +16,11 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php2rs_compatibility_tools::value::reflection::types::{Scope, coerce};
 use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore, Visibility,
 };
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
-use php2rs_compatibility_tools::{date as php_date, value as php_value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use super::argument::Argument;
 use super::ask::{is_empty, property};
@@ -29,6 +29,12 @@ use super::option::Option as OptionAttribute;
 use super::reflection::reflection_member::{
     AttributeKind, MemberAttribute, Parameter, ReflectionMember,
 };
+use crate::argument_resolver::argument_resolver::uid_value_resolver;
+use crate::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
+use crate::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
+use crate::argument_resolver::value_resolver::date_time_value_resolver::DateTimeValueResolver;
+use crate::argument_resolver::value_resolver::input_file_value_resolver::InputFileValueResolver;
+use crate::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use crate::exception::{ConsoleError, Result};
 use crate::input::input::Input;
 use crate::interaction::interaction::{Interaction, Owner};
@@ -72,7 +78,8 @@ impl InputClass {
 
 /// A property as the parameter reflection would report: its type, and
 /// its default value (an untyped property defaults to null; a typed one
-/// without a default has none).
+/// without a default has none). A promoted property is declared with the
+/// default value of its constructor parameter.
 fn property_parameter(property: &PropertyInfo, attributes: Vec<MemberAttribute>) -> Parameter {
     let mut info = ParameterInfo::new(&property.name);
     info.ty.clone_from(&property.ty);
@@ -147,6 +154,17 @@ impl InputObject {
     /// `$object->$name = $value`.
     pub fn set(&self, name: &str, value: Value) {
         self.store.set(name, value);
+    }
+
+    /// `$property->setValue($object, $value)`: the value goes through the
+    /// property's declared type.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `\TypeError` for a value that does not fit the type, its
+    /// `\Error` for a readonly property that has a value.
+    pub fn assign(&self, name: &str, value: Value) -> Result<()> {
+        assign(&self.info, &self.store, name, value).map(drop)
     }
 
     /// The object as a PHP value.
@@ -313,8 +331,8 @@ impl MapInput {
     ///
     /// # Errors
     ///
-    /// What reading the input throws; for a date-time property, what
-    /// making the date throws.
+    /// What reading the input throws, and what the value resolvers throw
+    /// for a value that does not fit the property.
     pub fn create_instance(&self, input: &Input) -> Result<Value> {
         let Some(class) = &self.class else {
             return Err(ConsoleError::Logic(
@@ -330,19 +348,10 @@ impl MapInput {
                     if argument.is_required() && is_empty(&value) {
                         continue;
                     }
-                    instance.set(
-                        name,
-                        resolve_value(&argument.type_name, value, &argument.default)?,
-                    );
+                    instance.assign(name, resolve_value(class, input, name)?)?;
                 }
-                Spec::Option(option) => {
-                    let value = input.get_option(&option.name)?;
-                    instance.set(
-                        name,
-                        resolve_value(&option.type_name, value, &option.default)?,
-                    );
-                }
-                Spec::MapInput(nested) => instance.set(name, nested.create_instance(input)?),
+                Spec::Option(_) => instance.assign(name, resolve_value(class, input, name)?)?,
+                Spec::MapInput(nested) => instance.assign(name, nested.create_instance(input)?)?,
             }
         }
 
@@ -426,53 +435,82 @@ impl MapInput {
     }
 }
 
-/// `resolveValue($typeName, $value, $default)`.
-fn resolve_value(type_name: &str, value: Value, default: &Value) -> Result<Value> {
-    if value.is_null() {
-        return Ok(default.clone());
+/// `$object->$name = $value` in the class's scope: the value converted to
+/// the property's declared type (which it returns), as PHP does without
+/// `strict_types`.
+pub(crate) fn assign(
+    class: &ClassInfo,
+    store: &PropertyStore,
+    name: &str,
+    value: Value,
+) -> Result<Value> {
+    let property = class.properties.iter().find(|p| p.name == name);
+    let owner = class.display_name();
+
+    if property.is_some_and(PropertyInfo::is_readonly) && store.contains(name) {
+        return Err(ConsoleError::Thrown(Thrown::new(
+            "Error",
+            format!("Cannot modify readonly property {owner}::${name}"),
+            0,
+        )));
     }
 
-    if matches!(&value, Value::String(s) if s.is_empty()) {
-        return Ok(value);
-    }
-
-    if crate::php::is_backed_enum(type_name) {
-        if let Value::Object(object) = &value
-            && object.instance_of(type_name)
-        {
-            return Ok(value);
+    let value = match property.and_then(|p| p.ty.as_ref()) {
+        None => value,
+        Some(ty) => {
+            let scope = Scope {
+                declaring_class: &class.name,
+                parent_class: class.parents.first().map(String::as_str),
+                called_class: &class.name,
+            };
+            match coerce(ty, &value, scope) {
+                Ok(value) => value,
+                Err(Ok(thrown)) => return Err(ConsoleError::Thrown(thrown)),
+                Err(Err(_)) => {
+                    return Err(ConsoleError::Thrown(Thrown::new(
+                        "TypeError",
+                        format!(
+                            "Cannot assign {} to property {owner}::${name} of type {}",
+                            value.value_name(),
+                            ty.for_messages(scope)
+                        ),
+                        0,
+                    )));
+                }
+            }
         }
-        return match crate::php::backed_enum_from(type_name, &value) {
-            Some(Err(php_value::object::EnumFromError::TypeError(message))) => Err(
-                ConsoleError::Thrown(php_value::Thrown::new("TypeError", message, 0)),
-            ),
-            Some(Ok(case)) => Ok(case),
-            _ => Ok(Value::Null),
-        };
-    }
-
-    let date_class = type_name.trim_start_matches('\\');
-    let is_mutable = date_class.eq_ignore_ascii_case("DateTime");
-    if is_mutable
-        || date_class.eq_ignore_ascii_case("DateTimeImmutable")
-        || date_class.eq_ignore_ascii_case("DateTimeInterface")
-    {
-        if let Value::Object(object) = &value
-            && object.instance_of("DateTimeInterface")
-        {
-            return Ok(value);
-        }
-        let text = value
-            .to_php_string()
-            .map_or_default(|s| s.to_string_lossy().into_owned());
-        let date = php_date::DateTimeImmutable::new(&text, None)
-            .map_err(|e| ConsoleError::Thrown(php_date::object::thrown(&e)))?;
-        return Ok(if is_mutable {
-            php_date::object::DateTime::object(date)
-        } else {
-            Value::new_object(date)
-        });
-    }
-
+    };
+    store.set(name, value.clone());
     Ok(value)
+}
+
+/// `resolveValue($input, $name)`: the first value a resolver gives for the
+/// property `name`.
+fn resolve_value(class: &InputClass, input: &Input, name: &str) -> Result<Value> {
+    let Some(property) = class
+        .properties
+        .iter()
+        .find(|p| p.parameter.info.name == name)
+    else {
+        return Ok(Value::Null);
+    };
+    let member = ReflectionMember::property(&property.parameter, class.name());
+    let date_time_resolver = DateTimeValueResolver::default();
+    let uid_resolver = uid_value_resolver();
+
+    let mut resolvers: Vec<&dyn ValueResolverInterface> = vec![&BackedEnumValueResolver];
+    resolvers.extend(uid_resolver.as_deref());
+    resolvers.extend([
+        &InputFileValueResolver as &dyn ValueResolverInterface,
+        &BuiltinTypeValueResolver,
+        &date_time_resolver,
+    ]);
+
+    for resolver in resolvers {
+        if let Some(value) = resolver.resolve(name, input, &member)?.into_iter().next() {
+            return Ok(value);
+        }
+    }
+
+    Ok(Value::Null)
 }

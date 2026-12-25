@@ -16,6 +16,12 @@ pub trait ValueResolverInterface: Send + Sync {
     /// `$resolver::class`.
     fn class(&self) -> &str;
 
+    /// The class of the resolver itself, or of the one a
+    /// `TraceableValueResolver` decorates.
+    fn decorated_class(&self) -> &str {
+        self.class()
+    }
+
     /// `resolve($argumentName, $input, $member)`: the possible value(s)
     /// for the argument. A `NearMissValueResolverException`
     /// ([`crate::argument_resolver::near_miss`]) says why the resolver

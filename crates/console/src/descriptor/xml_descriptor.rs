@@ -255,16 +255,14 @@ impl XmlDescriptor {
 
         let mut object_xml = Element::new("option");
         object_xml.set_attribute("name", &format!("--{}", option.get_name()));
-        let shortcut = option.get_shortcut().unwrap_or("");
-        if let Some(pos) = shortcut.find('|') {
-            object_xml.set_attribute("shortcut", &format!("-{}", &shortcut[..pos]));
+        let shortcut = option.get_shortcut();
+        if let Some((first, shortcut)) =
+            shortcut.and_then(|s| s.split_once('|').map(|(first, _)| (first, s)))
+        {
+            object_xml.set_attribute("shortcut", &format!("-{first}"));
             object_xml.set_attribute("shortcuts", &format!("-{}", shortcut.replace('|', "|-")));
         } else {
-            let shortcut = if truthy(shortcut) {
-                format!("-{shortcut}")
-            } else {
-                String::new()
-            };
+            let shortcut = shortcut.map_or_default(|shortcut| format!("-{shortcut}"));
             object_xml.set_attribute("shortcut", &shortcut);
         }
         object_xml.set_attribute("accept_value", flag(option.accept_value()));

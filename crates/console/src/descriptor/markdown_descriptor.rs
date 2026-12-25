@@ -110,7 +110,7 @@ impl Descriptor for MarkdownDescriptor {
             name.push_str("|--no-");
             name.push_str(option.get_name());
         }
-        if let Some(shortcut) = option.get_shortcut().filter(|s| truthy(s)) {
+        if let Some(shortcut) = option.get_shortcut() {
             name.push_str("|-");
             name.push_str(&shortcut.replace('|', "|-"));
         }

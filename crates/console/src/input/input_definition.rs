@@ -199,7 +199,6 @@ impl InputDefinition {
         }
         let shortcuts: Vec<String> = option
             .get_shortcut()
-            .filter(|s| is_truthy(s))
             .map_or_default(|s| s.split('|').map(str::to_owned).collect());
         for shortcut in &shortcuts {
             if let Some(owner) = Self::lookup(&self.shortcuts, shortcut)
@@ -307,8 +306,8 @@ impl InputDefinition {
                     String::new()
                 };
                 let shortcut = match option.get_shortcut() {
-                    Some(s) if is_truthy(s) => format!("-{s}|"),
-                    _ => String::new(),
+                    Some(s) => format!("-{s}|"),
+                    None => String::new(),
                 };
                 let negation = if option.is_negatable() {
                     format!("|--no-{}", option.get_name())
@@ -338,11 +337,6 @@ impl InputDefinition {
         }
         format!("{}{tail}", elements.join(" "))
     }
-}
-
-/// PHP's truthiness of a string: neither `''` nor `'0'`.
-fn is_truthy(s: &str) -> bool {
-    !s.is_empty() && s != "0"
 }
 
 fn set(map: &mut Vec<(String, String)>, key: String, value: String) {

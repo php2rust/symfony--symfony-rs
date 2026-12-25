@@ -1248,3 +1248,26 @@ fn testUnparse() -> R {
     }
     Ok(())
 }
+
+/// `provideRawTokensAfterOptionValueMatchingCommand`.
+#[test]
+fn testGetRawTokensAfterOptionValueMatchingCommand() -> R {
+    for (name, argv) in [
+        (
+            "long option",
+            ["app/console", "--env", "run", "run", "task"],
+        ),
+        ("short option", ["app/console", "-e", "run", "run", "task"]),
+    ] {
+        let mut input = Input::argv(&argv, None)?;
+        input.bind(def(vec![
+            arg("command", None)?,
+            arg("arguments", Some(IS_ARRAY))?,
+            opt("env", Some("e"), Some(VALUE_REQUIRED))?,
+        ])?)?;
+
+        assert_eq!(Some(s("run")), input.get_first_argument()?, "{name}");
+        assert_eq!(["task"], *input.get_raw_tokens(true)?, "{name}");
+    }
+    Ok(())
+}

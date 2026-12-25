@@ -293,3 +293,88 @@ fn testDoWriteOnFailure() {
     let _ = output.writeln("foo");
     assert_eq!(b"", output.get_stream().0.as_slice());
 }
+
+/// A non-blocking stream: it takes a few bytes, then would block, and is
+/// interrupted at times.
+#[derive(Default)]
+struct NonBlocking {
+    written: Vec<u8>,
+    calls: usize,
+}
+
+impl Write for NonBlocking {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        self.calls += 1;
+        match self.calls % 3 {
+            0 => Err(io::Error::from(io::ErrorKind::WouldBlock)),
+            1 => Err(io::Error::from(io::ErrorKind::Interrupted)),
+            _ => {
+                let taken = data.len().min(65_536);
+                self.written.extend_from_slice(&data[..taken]);
+                Ok(taken)
+            }
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+/// Upstream's fixture `stream_output_non_blocking.php` writes to a pipe of
+/// a child process; [`NonBlocking`] is that pipe.
+#[test]
+fn testDoWriteWritesTheWholeMessageToANonBlockingStream() -> R {
+    let length = 1_000_000;
+    let mut output = StreamOutput::new(
+        NonBlocking::default(),
+        false,
+        VERBOSITY_NORMAL,
+        Some(false),
+        None,
+    );
+    output.write(&"x".repeat(length))?;
+    output.write("[end]")?;
+
+    let written = &output.get_stream().written;
+    assert_eq!(length + 5, written.len());
+    assert!(written.ends_with(b"[end]"));
+    Ok(())
+}
+
+/// A stream whose writes give one result, and are counted.
+struct Failing(fn() -> io::Result<usize>, usize);
+
+impl Write for Failing {
+    fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+        self.1 += 1;
+        assert!(self.1 <= 10, "The write keeps retrying.");
+        (self.0)()
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+fn writes_of(result: fn() -> io::Result<usize>) -> Result<usize, ConsoleError> {
+    let stream = Failing(result, 0);
+    let mut output = StreamOutput::new(stream, false, VERBOSITY_NORMAL, Some(false), None);
+    output.write("foo")?;
+    Ok(output.get_stream().1)
+}
+
+#[test]
+fn testDoWriteGivesUpWhenNothingReadsTheStreamAnymore() -> R {
+    assert_eq!(
+        1,
+        writes_of(|| Err(io::Error::from(io::ErrorKind::BrokenPipe)))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testDoWriteGivesUpWhenTheStreamCannotBeWaitedFor() -> R {
+    assert_eq!(1, writes_of(|| Ok(0))?);
+    Ok(())
+}

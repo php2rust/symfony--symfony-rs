@@ -129,6 +129,26 @@ fn get_tokenize_data() -> Vec<(&'static str, Vec<&'static str>, &'static str)> {
             "->tokenize() parses long options with a value",
         ),
         (
+            "--long-option='{\"foo\":\"\"}'",
+            vec!["--long-option={\"foo\":\"\"}"],
+            "->tokenize() keeps quotes inside a quoted value",
+        ),
+        (
+            "--long-option=\"foo = ''\"",
+            vec!["--long-option=foo = ''"],
+            "->tokenize() keeps quotes inside a quoted value",
+        ),
+        (
+            "--long-option=\"foo \\\"'bar\"",
+            vec!["--long-option=foo \"'bar"],
+            "->tokenize() keeps quotes inside a quoted value",
+        ),
+        (
+            "-a'\"\"'",
+            vec!["-a\"\""],
+            "->tokenize() keeps quotes inside a quoted value",
+        ),
+        (
             "foo -a -ffoo --long bar",
             vec!["foo", "-a", "-ffoo", "--long", "bar"],
             "->tokenize() parses when several arguments and options",

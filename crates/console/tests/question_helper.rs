@@ -1652,3 +1652,51 @@ fn testAskWithConstraintsWithDispatcher() {
         "{output_content}"
     );
 }
+
+#[test]
+fn testChoiceKeysWithATrailingBackslash() {
+    let mut choices = PhpArray::new();
+    choices.insert("C:\\", Value::from("first"));
+    choices.insert("D:\\", Value::from("second"));
+    let question = choice("Which drive?", choices, Value::Null);
+    let mut output = create_output_interface();
+    QuestionHelper::new()
+        .ask(
+            &streamable(&get_input_stream("C:\\\n")),
+            &mut output,
+            &question,
+        )
+        .expect("ask");
+
+    let written = contents(&mut output);
+    let expected = "Which drive?\n  [C:\\] first\n  [D:\\] second\n > ";
+    assert!(written.starts_with(expected), "{written:?}");
+}
+
+#[test]
+fn testErrorWithATrailingBackslash() {
+    let validator: Callback = Arc::new(|value: Value| {
+        if value != Value::from("/") {
+            return Err(ConsoleError::InvalidArgument(
+                "The path must not end with \\".to_owned(),
+            ));
+        }
+
+        Ok(value)
+    });
+    let mut question = Question::new("Which path?", Value::Null);
+    question.set_validator(Some(validator));
+    let mut output = create_output_interface();
+    QuestionHelper::new()
+        .ask(
+            &streamable(&get_input_stream("a\\\n/\n")),
+            &mut output,
+            &question,
+        )
+        .expect("ask");
+
+    assert_eq!(
+        "Which path?The path must not end with \\\nWhich path?",
+        contents(&mut output)
+    );
+}

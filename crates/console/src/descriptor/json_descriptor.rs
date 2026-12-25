@@ -13,7 +13,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use super::application_description::ApplicationDescription;
 use super::descriptor::{
     Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, replace_line_breaks,
-    truthy, truthy_opt, with_command, write,
+    truthy_opt, with_command, write,
 };
 use super::text_descriptor::is_inf;
 use crate::application::Application;
@@ -120,10 +120,9 @@ fn input_option_data(option: &InputOption, negated: bool) -> PhpArray {
             ),
         ]);
     }
-    let shortcut = match option.get_shortcut() {
-        Some(shortcut) if truthy(shortcut) => format!("-{}", shortcut.replace('|', "|-")),
-        _ => String::new(),
-    };
+    let shortcut = option
+        .get_shortcut()
+        .map_or_default(|shortcut| format!("-{}", shortcut.replace('|', "|-")));
     array([
         ("name", format!("--{}", option.get_name()).into()),
         ("shortcut", shortcut.into()),

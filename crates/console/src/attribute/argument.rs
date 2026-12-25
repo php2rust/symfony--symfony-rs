@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::{Number, is_numeric, numeric_value};
 
 use crate::attribute::ask::Ask;
 use crate::attribute::ask_choice::AskChoice;
@@ -121,6 +122,40 @@ impl Argument {
         }
 
         Ok(Some(this))
+    }
+
+    /// `Argument::toInt($value)`: the int a numeric string holds without
+    /// loss (`"007"`, `"1.0"`, `"1e3"`), `None` for any other string.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::float_cmp,
+        reason = "a whole number inside the int range, as PHP compares it"
+    )]
+    pub fn to_int(value: &[u8]) -> Option<i64> {
+        const LIMIT: f64 = 9_223_372_036_854_775_808.0; // (float) PHP_INT_MAX
+        match numeric_value(value)? {
+            Number::Int(number) => Some(number),
+            Number::Float(number) => (value.iter().any(|b| b".eE".contains(b))
+                && (-LIMIT..LIMIT).contains(&number)
+                && number.floor() == number)
+                .then_some(number as i64),
+        }
+    }
+
+    /// `Argument::resolveBackedEnum($typeName, $value)`: the case of the
+    /// backed enum for a string or an int, `None` when it has none.
+    pub fn resolve_backed_enum(type_name: &str, value: &Value) -> Option<Value> {
+        let is_int_backed = || {
+            crate::php::backed_enum_values(type_name)
+                .is_some_and(|values| matches!(values.first(), Some(Value::Int(_))))
+        };
+        let value = match value {
+            Value::String(text) if is_numeric(text.as_bytes()) && is_int_backed() => {
+                Value::Int(Self::to_int(text.as_bytes())?)
+            }
+            value => value.clone(),
+        };
+        crate::php::backed_enum_from(type_name, &value)?.ok()
     }
 
     /// `toInputArgument()`.

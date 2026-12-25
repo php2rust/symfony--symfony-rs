@@ -353,6 +353,21 @@ pub fn map_input_value_resolver(
     arguments: &PhpArray,
     validator_of: impl Fn(&Value) -> Option<Arc<dyn InputValidator>>,
 ) -> Result<Value> {
+    let optional_resolver_at = |position: i64, name: &str| {
+        let value = argument(arguments, position, name);
+        if value.is_null() {
+            return Ok(None);
+        }
+        ValueResolverObject::of(&value).map(Some).ok_or_else(|| {
+            type_error(
+                MapInputValueResolver::CLASS,
+                position,
+                name,
+                &format!("?{VALUE_RESOLVER_INTERFACE}"),
+                &value,
+            )
+        })
+    };
     let resolver_at = |position: i64, name: &str| {
         let value = argument(arguments, position, name);
         ValueResolverObject::of(&value).ok_or_else(|| {
@@ -382,12 +397,17 @@ pub fn map_input_value_resolver(
             )
         })?)
     };
-    Ok(ValueResolverObject::value(MapInputValueResolver::new(
+    // `new UidValueResolver()` when the argument is not given
+    UidValueResolver::register();
+    let resolver = MapInputValueResolver::new(
         builtin_type_resolver,
         backed_enum_resolver,
         date_time_resolver,
         validator,
-    )))
+    )
+    .with_input_file_resolver(optional_resolver_at(4, "inputFileResolver")?)
+    .with_uid_resolver(optional_resolver_at(5, "uidResolver")?);
+    Ok(ValueResolverObject::value(resolver))
 }
 
 /// Adds `class` to `registry` with `constructor`, keeping what the
@@ -411,6 +431,7 @@ fn add(
 /// Declares the constructors of `console.argument_resolver` and its value
 /// resolvers to `registry`.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    UidValueResolver::register();
     if registry.class(VALUE_RESOLVER_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(VALUE_RESOLVER_INTERFACE));
     }
