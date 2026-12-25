@@ -2,7 +2,13 @@
 //! case (`tests/data/plain_fopen.json`, `scripts/record.sh
 //! http-client-plain-fopen`) is opened again on a server that answers
 //! with the same canned bytes, and gives the same requests, warnings,
-//! meta data, positions, seeks and reads.
+//! meta data, positions, seeks, reads and end flags.
+//!
+//! What the reads give depends on when the server closes the connection.
+//! The recorder fixes that order with waits (the server has done all its
+//! steps before the reader goes on, after `fopen()` or after the first
+//! read). Here the reader waits for the server's thread at the same
+//! places, so no case depends on how fast that thread runs.
 //!
 //! Not compared: `unread_bytes` (PHP's read buffer, which php-value does
 //! not copy).
@@ -11,7 +17,7 @@
 
 use std::io::{Read, Write};
 use std::net::TcpListener;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError, mpsc};
 use std::thread;
 
 use php_value::stream::{self, Resource};
@@ -32,14 +38,40 @@ fn base64(text: &str) -> Vec<u8> {
     php_value::base64::decode(text.as_bytes())
 }
 
+/// The server's thread, and what lets it go on to its second step.
+struct Server {
+    go: mpsc::Sender<()>,
+    thread: Option<thread::JoinHandle<Vec<String>>>,
+    /// The requests, once the thread has ended.
+    requests: Vec<String>,
+}
+
+impl Server {
+    /// Lets the server do the rest of its steps and waits for its end,
+    /// where the recorder's reader waits 300 ms: after this, the server
+    /// has closed its connections.
+    fn finish(&mut self) {
+        if let Some(thread) = self.thread.take() {
+            // A server with no second step does not wait for this.
+            let _ = self.go.send(());
+            self.requests = thread.join().unwrap();
+        }
+    }
+}
+
 /// The recorder's server for `connections` requests: it gives each
-/// request back and writes the answer for its path.
+/// request back and writes the answer for its path. For a path with a
+/// second step (`second`), it then waits for [`Server::finish()`], as the
+/// recorder's server waits 100 ms, and writes that step. Then it closes
+/// the connection.
 fn serve(
     listener: TcpListener,
     answers: serde_json::Map<String, Json>,
+    second: serde_json::Map<String, Json>,
     connections: usize,
-) -> thread::JoinHandle<Vec<String>> {
-    thread::spawn(move || {
+) -> Server {
+    let (go, wait) = mpsc::channel();
+    let thread = thread::spawn(move || {
         let mut requests = Vec::new();
         for _ in 0..connections {
             let Ok((mut c, _)) = listener.accept() else {
@@ -65,10 +97,19 @@ fn serve(
                 .and_then(Json::as_str)
                 .map_or_else(Vec::new, base64);
             drop(c.write_all(&answer));
+            if let Some(more) = second.get(&path).and_then(Json::as_str) {
+                let _ = wait.recv();
+                drop(c.write_all(&base64(more)));
+            }
             requests.push(php_value::base64::encode(&request));
         }
         requests
-    })
+    });
+    Server {
+        go,
+        thread: Some(thread),
+        requests: Vec::new(),
+    }
 }
 
 /// A PHP value as the recorder's JSON shows it.
@@ -119,17 +160,26 @@ fn run(path: &str, connections: usize) -> Json {
     let recorded: Json = serde_json::from_str(RECORDED).unwrap();
     let port = recorded["port"].as_u64().unwrap();
     let listener = TcpListener::bind(("127.0.0.1", u16::try_from(port).unwrap())).unwrap();
-    let server = serve(
+    let mut server = serve(
         listener,
         recorded["answers"].as_object().unwrap().clone(),
+        recorded["second"].as_object().unwrap().clone(),
         connections,
     );
+    let wait_after_read = recorded["wait_after_read"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|waits| *waits == path);
 
     plain_fopen::register();
     stream::take_warnings();
     let url = format!("http://127.0.0.1:{port}{path}");
     let h: Option<Resource> = stream::fopen(url.as_bytes(), b"r").unwrap();
     let mut case = json!({"path": path, "opened": h.is_some(), "open_warnings": warnings()});
+    if !wait_after_read {
+        server.finish();
+    }
     if let Some(h) = h {
         let meta = stream::stream_get_meta_data(&h).unwrap();
         case["meta_keys"] = Json::Array(meta.keys().map(|k| json(&k.to_value())).collect());
@@ -145,13 +195,23 @@ fn run(path: &str, connections: usize) -> Json {
         case["fseek_start"] = json!(stream::fseek(&h, 0, stream::SEEK_SET).unwrap());
         case["fseek_start_warnings"] = warnings();
         let mut reads = Vec::new();
+        let mut eof_flags = Vec::new();
         while !stream::feof(&h).unwrap() {
             let data = stream::fread(&h, 8192).unwrap();
             reads.push(data.map_or(Json::Bool(false), |d| {
                 json!(php_value::base64::encode(d.as_bytes()))
             }));
+            if wait_after_read {
+                server.finish();
+            }
+            let meta = stream::stream_get_meta_data(&h).unwrap();
+            eof_flags.push(
+                meta.get(&php_value::Key::from("eof"))
+                    .map_or(Json::Null, json),
+            );
         }
         case["reads"] = Json::Array(reads);
+        case["eof_flags"] = Json::Array(eof_flags);
         case["ftell_after"] = json!(stream::ftell(&h).unwrap());
         let meta = stream::stream_get_meta_data(&h).unwrap();
         case["meta_after"] = meta_json(&meta, &["wrapper_data", "unread_bytes"]);
@@ -161,7 +221,8 @@ fn run(path: &str, connections: usize) -> Json {
         case["fwrite_warnings"] = warnings();
         stream::fclose(&h).unwrap();
     }
-    case["requests"] = json!(server.join().unwrap());
+    server.finish();
+    case["requests"] = json!(server.requests);
     case
 }
 
@@ -195,6 +256,12 @@ fn recorded(path: &str) -> Json {
 #[case::redirect("/301", 2)]
 #[case::http_1_0("/http10", 1)]
 #[case::gzip("/gzip", 1)]
+#[case::two_parts("/two-parts", 1)]
+#[case::two_parts_chunked("/two-parts-chunked", 1)]
+#[case::body_apart("/body-apart", 1)]
+#[case::body_apart_chunked("/body-apart-chunked", 1)]
+#[case::late_close("/late-close", 1)]
+#[case::late_close_chunked("/late-close-chunked", 1)]
 fn plain_fopen_case(#[case] path: &str, #[case] connections: usize) {
     let _port = PORT.lock().unwrap_or_else(PoisonError::into_inner);
     assert_eq!(recorded(path), run(path, connections));

@@ -22,13 +22,27 @@
 //!   `tcp_socket/ssl` (also for `http://`), `mode`, `unread_bytes` (the
 //!   body bytes read with the head and not read yet), `seekable` false,
 //!   `uri`.
-//! - A read takes what is there and, when that is less than asked, reads
-//!   on once without waiting: a closed connection then ends the stream
-//!   with that read (`feof()` true at once), as PHP does.
+//! - The body bytes that came with the head are buffered (decoded, for a
+//!   chunked body): `unread_bytes`. A read gives what is buffered. With
+//!   nothing buffered it first waits for the connection. With less than
+//!   asked it reads the connection on without waiting: once for a plain
+//!   body (and not after a read that waited), again and again for a
+//!   chunked body until nothing more is there. One read of the
+//!   connection asks for 8192 bytes.
+//! - The end flag (`eof` of `stream_get_meta_data()`) is set by a read
+//!   that finds the connection closed, not by the read that takes the
+//!   last bytes. `feof()` answers that flag and, with nothing buffered,
+//!   looks at the connection without waiting: a close that came after
+//!   the last read sets the flag there.
 //! - `fseek()` fails with `fseek(): Stream does not support seeking`;
 //!   `ftell()` counts the bytes read; `fstat()` is false (the stream is
 //!   not seekable, which [`crate::http_client_trait`] reads); `fwrite()`
 //!   answers the length (PHP writes to the socket; here nothing is sent).
+//!
+//! Not copied: after the last chunk of a chunked body, PHP's next read
+//! waits until the server closes the connection (60 s when it never
+//! does) and then gives an empty string; this stream gives the empty
+//! string at once. The values are the same.
 //!
 //! Refused (`Unsupported`): modes other than `r` and `rb`, a `Location`
 //! that is neither an absolute URL nor an absolute path, more than 20
@@ -51,6 +65,9 @@ const TIMEOUT: f64 = 60.0;
 
 /// PHP's `max_redirects`.
 const MAX_REDIRECTS: usize = 20;
+
+/// PHP's stream chunk size: what one read of the connection asks for.
+const CHUNK: usize = 8192;
 
 /// Makes php-value's `fopen()` open `http://` and `https://` URLs.
 pub fn register() {
@@ -122,16 +139,18 @@ pub fn open(url: &[u8], mode: &[u8]) -> Result<Option<Resource>, Unsupported> {
             return Ok(None);
         }
 
-        return Ok(Some(Resource::custom(PlainHttpStream {
+        let mut opened = PlainHttpStream {
             stream,
             wrapper_data,
             uri: original.to_owned(),
             mode: String::from_utf8_lossy(mode).into_owned(),
             dechunker: chunked.then(Dechunker::new),
-            decoded: Vec::new(),
+            buffer: Vec::new(),
             position: 0,
             ended: false,
-        })));
+        };
+        opened.buffer_head_bytes();
+        return Ok(Some(Resource::custom(opened)));
     }
     Err(unsupported("more than 20 redirections"))
 }
@@ -185,20 +204,43 @@ struct PlainHttpStream {
     mode: String,
     /// The decoder of a chunked body.
     dechunker: Option<Dechunker>,
-    /// Decoded bytes not read yet.
-    decoded: Vec<u8>,
+    /// PHP's read buffer: body bytes, decoded, that no read has given.
+    buffer: Vec<u8>,
     position: i64,
-    /// A read found the connection closed.
+    /// PHP's end flag: a read or `feof()` found the connection closed.
     ended: bool,
 }
 
 impl PlainHttpStream {
+    /// Buffers the body bytes that came with the head, as PHP has them
+    /// in its read buffer when `fopen()` returns.
+    fn buffer_head_bytes(&mut self) {
+        let with_head = self.stream.unread_bytes();
+        if with_head > 0 {
+            let mut notify = |_: Notification| Ok::<(), ()>(());
+            let raw = self.stream.read(with_head, &mut notify).unwrap_or_default();
+            self.buffer_bytes(&raw);
+        }
+    }
+
+    /// Decodes `raw` into the read buffer. A chunked body that cannot be
+    /// decoded ends the stream.
+    fn buffer_bytes(&mut self, raw: &[u8]) {
+        match self.dechunker.as_mut() {
+            Some(dechunker) => match dechunker.dechunk(raw) {
+                Ok(decoded) => self.buffer.extend_from_slice(&decoded),
+                Err(_) => self.ended = true,
+            },
+            None => self.buffer.extend_from_slice(raw),
+        }
+    }
+
     /// Bytes from the connection, waiting for them: empty at the end.
-    fn receive(&mut self, length: usize) -> Vec<u8> {
+    fn receive(&mut self) -> Vec<u8> {
         let deadline = Instant::now() + Duration::from_secs_f64(TIMEOUT);
         let mut notify = |_: Notification| Ok::<(), ()>(());
         loop {
-            let data = self.stream.read(length, &mut notify).unwrap_or_default();
+            let data = self.stream.read(CHUNK, &mut notify).unwrap_or_default();
             if !data.is_empty() || self.stream.eof() || deadline <= Instant::now() {
                 return data;
             }
@@ -206,59 +248,58 @@ impl PlainHttpStream {
         }
     }
 
-    /// The body's next bytes, decoded as PHP's dechunk filter does,
-    /// waiting for them: empty at the end.
-    fn body(&mut self, length: usize) -> Vec<u8> {
-        if self.dechunker.is_none() {
-            return self.receive(length);
+    /// One read of the connection into the read buffer, waiting for
+    /// bytes or the close when `wait` says so. A closed connection sets
+    /// the end flag. Answers whether the connection gave bytes.
+    fn fill(&mut self, wait: bool) -> bool {
+        let raw = if wait {
+            self.receive()
+        } else {
+            let mut notify = |_: Notification| Ok::<(), ()>(());
+            self.stream.read(CHUNK, &mut notify).unwrap_or_default()
+        };
+        if raw.is_empty() {
+            self.ended |= self.stream.eof();
+            return false;
         }
-        while self.decoded.is_empty()
-            && !self.dechunker.as_ref().is_some_and(Dechunker::is_finished)
-        {
-            let data = self.receive(length.max(8192));
-            let Some(dechunker) = self.dechunker.as_mut() else {
-                break;
-            };
-            match dechunker.dechunk(&data) {
-                Ok(decoded) => self.decoded.extend_from_slice(&decoded),
-                Err(_) => break,
-            }
-            if data.is_empty() {
-                break;
-            }
-        }
-        let n = length.min(self.decoded.len());
-        self.decoded.drain(..n).collect()
+        self.buffer_bytes(&raw);
+        !self.ended
     }
 
-    /// PHP's end flag: set by a read that found the connection closed
-    /// (not by the read that took the last bytes), or, for a chunked
-    /// body, once the last chunk is decoded and read.
+    /// Whether a chunked body has its last chunk.
+    fn is_complete(&self) -> bool {
+        self.dechunker.as_ref().is_some_and(Dechunker::is_finished)
+    }
+
+    /// PHP's end flag, once the buffered bytes are read.
     fn at_end(&self) -> bool {
-        match &self.dechunker {
-            Some(dechunker) => self.decoded.is_empty() && (dechunker.is_finished() || self.ended),
-            None => self.ended,
-        }
+        self.ended && self.buffer.is_empty()
     }
 }
 
 impl CustomStream for PlainHttpStream {
     fn read(&mut self, length: usize) -> Result<Option<Vec<u8>>, Thrown> {
-        let mut data = self.body(length);
+        let chunked = self.dechunker.is_some();
+        let mut read_connection = false;
+        if self.buffer.is_empty() && !self.ended && !self.is_complete() {
+            // Nothing is buffered: PHP waits for bytes or the close (for a
+            // chunked body, for bytes that decode to something).
+            read_connection = true;
+            while self.fill(true) && self.buffer.is_empty() && !self.is_complete() {}
+        }
+        // With less than asked, PHP reads the connection on without
+        // waiting: once for a plain body, and not after the read above;
+        // for a chunked body until nothing more is there.
+        while self.buffer.len() < length && !self.ended && (chunked || !read_connection) {
+            read_connection = true;
+            if !self.fill(false) {
+                break;
+            }
+        }
+        let n = length.min(self.buffer.len());
+        let data: Vec<u8> = self.buffer.drain(..n).collect();
         if data.is_empty() {
             self.ended = true;
-        } else if data.len() < length && self.dechunker.is_none() && self.stream.ready() {
-            // PHP reads on while the connection has more at once: a
-            // closed connection ends the stream with this read.
-            let mut notify = |_: Notification| Ok::<(), ()>(());
-            let more = self
-                .stream
-                .read(length - data.len(), &mut notify)
-                .unwrap_or_default();
-            if more.is_empty() && self.stream.eof() {
-                self.ended = true;
-            }
-            data.extend_from_slice(&more);
         }
         self.position += i64::try_from(data.len()).unwrap_or(i64::MAX);
         Ok(Some(data))
@@ -269,6 +310,11 @@ impl CustomStream for PlainHttpStream {
     }
 
     fn eof(&mut self) -> Result<bool, Thrown> {
+        // With nothing buffered, PHP's `feof()` looks at the connection: a
+        // close that came after the last read ends the stream here.
+        if self.buffer.is_empty() && !self.ended && self.stream.closed() {
+            self.ended = true;
+        }
         Ok(self.at_end())
     }
 
@@ -304,7 +350,7 @@ impl CustomStream for PlainHttpStream {
         meta.insert("wrapper_type", "http".into());
         meta.insert("stream_type", "tcp_socket/ssl".into());
         meta.insert("mode", self.mode.as_str().into());
-        let unread = self.stream.unread_bytes() + self.decoded.len();
+        let unread = self.stream.unread_bytes() + self.buffer.len();
         meta.insert(
             "unread_bytes",
             i64::try_from(unread).unwrap_or(i64::MAX).into(),

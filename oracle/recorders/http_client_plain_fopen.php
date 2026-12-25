@@ -6,9 +6,16 @@
 // child process logs each raw request and answers with canned bytes
 // chosen by the request path. For each case this keeps the raw request,
 // the warning fopen() raised, stream_get_meta_data() (whole), fstat(),
-// ftell(), fseek() and fflush() with their warnings, and the reads. It also records
+// ftell(), fseek() and fflush() with their warnings, the reads, and the
+// 'eof' of stream_get_meta_data() after each read. It also records
 // stream_get_meta_data() and fstat() of a stream opened through a user
 // stream wrapper (stream_wrapper_register()).
+//
+// What the reads give depends on when the server closes the connection,
+// so the recorder fixes that order: the server has done all its steps
+// (the answer, for a path in $second a second write 100 ms later, the
+// close) before the reader goes on. The reader waits for that after
+// fopen(), or, for a path in $waitAfterRead, after its first fread().
 //
 // Run by `scripts/record.sh http-client-plain-fopen`.
 
@@ -18,6 +25,7 @@ $log = sys_get_temp_dir().'/plain-fopen-requests';
 
 $serverCode = <<<'PHP'
 $answers = json_decode(base64_decode($argv[2]), true);
+$second = json_decode(base64_decode($argv[4]), true);
 $server = stream_socket_server('tcp://127.0.0.1:'.$argv[1]);
 $n = 0;
 while ($c = stream_socket_accept($server, 30)) {
@@ -32,6 +40,10 @@ while ($c = stream_socket_accept($server, 30)) {
     preg_match('#^\S+ (/[^ ?]*)#', $request, $m);
     file_put_contents($argv[3].'/'.(++$n), $request);
     fwrite($c, base64_decode($answers[$m[1] ?? '/'] ?? $answers['/']));
+    if (isset($second[$m[1] ?? '/'])) {
+        usleep(100000);
+        fwrite($c, base64_decode($second[$m[1]]));
+    }
     fclose($c);
 }
 PHP;
@@ -45,9 +57,28 @@ $answers = [
     '/301' => "HTTP/1.1 301 Moved Permanently\r\nLocation: /\r\nContent-Length: 0\r\n\r\n",
     '/http10' => "HTTP/1.0 200 OK\r\n\r\nuntil close",
     '/gzip' => "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: ".strlen(gzencode('hello'))."\r\n\r\n".gzencode('hello'),
+    '/two-parts' => "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhel",
+    '/two-parts-chunked' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nhel\r\n",
+    '/body-apart' => "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n",
+    '/body-apart-chunked' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n",
+    '/late-close' => "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
+    '/late-close-chunked' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
 ];
+// What the server writes 100 ms after the answer, before it closes.
+$second = [
+    '/two-parts' => 'lo',
+    '/two-parts-chunked' => "2\r\nlo\r\n0\r\n\r\n",
+    '/body-apart' => 'hello',
+    '/body-apart-chunked' => "5\r\nhello\r\n0\r\n\r\n",
+    '/late-close' => '',
+    '/late-close-chunked' => '',
+];
+// The paths whose reader waits for the server after its first fread().
+$waitAfterRead = ['/late-close', '/late-close-chunked'];
+// How long the reader waits for the server's steps, in microseconds.
+$wait = 300000;
 $server = proc_open(
-    [\PHP_BINARY, '-r', $serverCode, (string) $port, base64_encode(json_encode(array_map('base64_encode', $answers))), $log],
+    [\PHP_BINARY, '-r', $serverCode, (string) $port, base64_encode(json_encode(array_map('base64_encode', $answers))), $log, base64_encode(json_encode(array_map('base64_encode', $second)))],
     [0 => ['pipe', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
     $pipes,
 );
@@ -64,11 +95,15 @@ set_error_handler(static function ($type, $msg) use (&$warnings) {
 
 $out = [];
 $n = 0;
-foreach (['/', '/a/b.png', '/a/b.png?x=1', '/chunked', '/404', '/500', '/301', '/http10', '/gzip'] as $path) {
+foreach (['/', '/a/b.png', '/a/b.png?x=1', '/chunked', '/404', '/500', '/301', '/http10', '/gzip', '/two-parts', '/two-parts-chunked', '/body-apart', '/body-apart-chunked', '/late-close', '/late-close-chunked'] as $path) {
     $warnings = [];
     $url = 'http://127.0.0.1:'.$port.$path;
     $h = fopen($url, 'r');
     $case = ['path' => $path, 'opened' => (bool) $h, 'open_warnings' => $warnings];
+    $afterRead = in_array($path, $waitAfterRead, true);
+    if (!$afterRead) {
+        usleep($wait);
+    }
     if ($h) {
         $meta = stream_get_meta_data($h);
         $case['meta_keys'] = array_keys($meta);
@@ -83,11 +118,17 @@ foreach (['/', '/a/b.png', '/a/b.png?x=1', '/chunked', '/404', '/500', '/301', '
         $case['fseek_start'] = fseek($h, 0);
         $case['fseek_start_warnings'] = $warnings;
         $reads = [];
+        $eofFlags = [];
         while (!feof($h)) {
             $data = fread($h, 8192);
             $reads[] = false === $data ? false : base64_encode($data);
+            if ($afterRead && 1 === count($reads)) {
+                usleep($wait);
+            }
+            $eofFlags[] = stream_get_meta_data($h)['eof'];
         }
         $case['reads'] = $reads;
+        $case['eof_flags'] = $eofFlags;
         $case['ftell_after'] = ftell($h);
         $case['meta_after'] = array_diff_key(stream_get_meta_data($h), ['wrapper_data' => 1]);
         $warnings = [];
@@ -152,4 +193,4 @@ $user = [
     'fflush' => [fflush($h), $warnings],
 ];
 
-echo json_encode(['php' => \PHP_VERSION, 'port' => $port, 'answers' => array_map('base64_encode', $answers), 'cases' => $out, 'user_space' => $user], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE), "\n";
+echo json_encode(['php' => \PHP_VERSION, 'port' => $port, 'answers' => array_map('base64_encode', $answers), 'second' => array_map('base64_encode', $second), 'wait_after_read' => $waitAfterRead, 'cases' => $out, 'user_space' => $user], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE), "\n";
