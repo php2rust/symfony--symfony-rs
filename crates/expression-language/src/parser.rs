@@ -91,7 +91,7 @@ impl Parser {
             flags,
             nesting_level: 0,
         };
-        let node = state.parse_expression(0)?;
+        let (node, _) = state.parse_expression(0)?;
         if !state.stream.is_eof() {
             let current = state.stream.current();
             return Err(unexpected_token(
@@ -100,10 +100,6 @@ impl Parser {
                 current.cursor(),
                 state.stream.expression(),
             ));
-        }
-        // a node tree is at most one level deeper than its number of tokens
-        if MAX_NESTING_LEVEL <= state.stream.expression().len() {
-            state.check_depth(&node)?;
         }
         Ok(node)
     }
@@ -120,6 +116,9 @@ fn unexpected_token(
     message.extend_from_slice(b"\".");
     Error::syntax(message, cursor, expression.as_bytes())
 }
+
+/// A node and the depth of its tree.
+type Deep = (Node, usize);
 
 struct State<'a> {
     functions: &'a Functions,
@@ -153,21 +152,20 @@ impl State<'_> {
         Ok(())
     }
 
-    /// `checkDepth($node)`.
-    fn check_depth(&self, node: &Node) -> Result<(), Error> {
-        let mut nodes = vec![(node, 1usize)];
-        while let Some((node, depth)) = nodes.pop() {
-            if MAX_NESTING_LEVEL < depth {
-                return Err(self.nested_too_deeply());
-            }
-            for child in node.children() {
-                nodes.push((child, depth + 1));
-            }
+    /// `checkDepth($node)`: bounds the depth of the node tree while it is
+    /// built. `below` is the depth of the deepest child of `node`.
+    ///
+    /// Upstream keeps the depths of the nodes in a map; here the functions
+    /// return them with the nodes.
+    fn check_depth(&self, node: Node, below: usize) -> Result<Deep, Error> {
+        let depth = below + 1;
+        if MAX_NESTING_LEVEL < depth {
+            return Err(self.nested_too_deeply());
         }
-        Ok(())
+        Ok((node, depth))
     }
 
-    fn parse_expression(&mut self, precedence: i32) -> Result<Node, Error> {
+    fn parse_expression(&mut self, precedence: i32) -> Result<Deep, Error> {
         let nesting_level = self.nesting_level;
         let result = self.parse_expression_inner(precedence, nesting_level);
         self.nesting_level = nesting_level;
@@ -178,9 +176,9 @@ impl State<'_> {
         &mut self,
         precedence: i32,
         nesting_level: usize,
-    ) -> Result<Node, Error> {
+    ) -> Result<Deep, Error> {
         self.enter_nesting_level()?;
-        let mut expr = self.get_primary()?;
+        let (mut expr, mut depth) = self.get_primary()?;
         loop {
             let token = self.stream.current();
             if token.kind != TokenType::Operator {
@@ -195,30 +193,35 @@ impl State<'_> {
             let operator = String::from_utf8_lossy(token.value_bytes()).into_owned();
             self.enter_nesting_level()?;
             self.stream.next()?;
-            let expr1 = self.parse_expression(if associativity == Associativity::Left {
-                op_precedence + 1
-            } else {
-                op_precedence
-            })?;
-            expr = Node::Binary(BinaryNode::new(operator, expr, expr1));
+            let (expr1, depth1) =
+                self.parse_expression(if associativity == Associativity::Left {
+                    op_precedence + 1
+                } else {
+                    op_precedence
+                })?;
+            (expr, depth) = self.check_depth(
+                Node::Binary(BinaryNode::new(operator, expr, expr1)),
+                depth.max(depth1),
+            )?;
         }
 
         if precedence == 0 {
             self.nesting_level = nesting_level + 1;
-            return self.parse_conditional_expression(expr);
+            return self.parse_conditional_expression(expr, depth);
         }
-        Ok(expr)
+        Ok((expr, depth))
     }
 
-    fn get_primary(&mut self) -> Result<Node, Error> {
+    fn get_primary(&mut self) -> Result<Deep, Error> {
         let token = self.stream.current();
         if token.kind == TokenType::Operator
             && let Some(precedence) = unary_precedence(token.value_bytes())
         {
             let operator = String::from_utf8_lossy(token.value_bytes()).into_owned();
             self.stream.next()?;
-            let expr = self.parse_expression(precedence)?;
-            return self.parse_postfix_expression(Node::Unary(UnaryNode::new(operator, expr)));
+            let (expr, depth) = self.parse_expression(precedence)?;
+            let expr = self.check_depth(Node::Unary(UnaryNode::new(operator, expr)), depth)?;
+            return self.parse_postfix_expression(expr);
         }
 
         if token.test(TokenType::Punctuation, Some("(")) {
@@ -235,7 +238,11 @@ impl State<'_> {
         self.parse_primary_expression()
     }
 
-    fn parse_conditional_expression(&mut self, mut expr: Node) -> Result<Node, Error> {
+    fn parse_conditional_expression(
+        &mut self,
+        mut expr: Node,
+        mut depth: usize,
+    ) -> Result<Deep, Error> {
         while self
             .stream
             .current()
@@ -243,8 +250,11 @@ impl State<'_> {
         {
             self.enter_nesting_level()?;
             self.stream.next()?;
-            let expr2 = self.parse_expression(0)?;
-            expr = Node::NullCoalesce(NullCoalesceNode::new(expr, expr2));
+            let (expr2, depth2) = self.parse_expression(0)?;
+            (expr, depth) = self.check_depth(
+                Node::NullCoalesce(NullCoalesceNode::new(expr, expr2)),
+                depth.max(depth2),
+            )?;
         }
 
         while self
@@ -254,37 +264,40 @@ impl State<'_> {
         {
             self.enter_nesting_level()?;
             self.stream.next()?;
-            let (expr2, expr3);
             if self
                 .stream
                 .current()
                 .test(TokenType::Punctuation, Some(":"))
             {
                 self.stream.next()?;
-                expr3 = self.parse_expression(0)?;
-                expr2 = None;
-            } else {
-                let e2 = self.parse_expression(0)?;
-                if self
-                    .stream
-                    .current()
-                    .test(TokenType::Punctuation, Some(":"))
-                {
-                    self.stream.next()?;
-                    expr3 = self.parse_expression(0)?;
-                } else {
-                    expr3 = Node::Constant(ConstantNode::new(Value::Null));
-                }
-                expr2 = Some(e2);
+                let (expr3, depth3) = self.parse_expression(0)?;
+                (expr, depth) = self.check_depth(
+                    Node::Conditional(ConditionalNode::short(expr, expr3)),
+                    depth.max(depth3),
+                )?;
+                continue;
             }
-            let expr2 = expr2.unwrap_or_else(|| expr.clone());
-            expr = Node::Conditional(ConditionalNode::new(expr, expr2, expr3));
+            let (expr2, depth2) = self.parse_expression(0)?;
+            let (expr3, depth3) = if self
+                .stream
+                .current()
+                .test(TokenType::Punctuation, Some(":"))
+            {
+                self.stream.next()?;
+                self.parse_expression(0)?
+            } else {
+                (Node::Constant(ConstantNode::new(Value::Null)), 1)
+            };
+            (expr, depth) = self.check_depth(
+                Node::Conditional(ConditionalNode::new(expr, expr2, expr3)),
+                depth.max(depth2).max(depth3),
+            )?;
         }
 
-        Ok(expr)
+        Ok((expr, depth))
     }
 
-    fn parse_primary_expression(&mut self) -> Result<Node, Error> {
+    fn parse_primary_expression(&mut self) -> Result<Deep, Error> {
         let token = self.stream.current().clone();
         let node = match token.kind {
             TokenType::Name => {
@@ -296,13 +309,13 @@ impl State<'_> {
             }
             TokenType::Number | TokenType::String => {
                 self.stream.next()?;
-                return Ok(Node::Constant(ConstantNode::new(token.value)));
+                return Ok((Node::Constant(ConstantNode::new(token.value)), 1));
             }
             _ => {
                 if token.test(TokenType::Punctuation, Some("[")) {
-                    Node::Array(self.parse_array_expression()?)
+                    self.parse_array_expression()?
                 } else if token.test(TokenType::Punctuation, Some("{")) {
-                    Node::Array(self.parse_hash_expression()?)
+                    self.parse_hash_expression()?
                 } else {
                     return Err(unexpected_token(
                         token.kind,
@@ -321,14 +334,16 @@ impl State<'_> {
     /// follow. It is a separate function so that the frame of the
     /// recursive path (arrays, hashes) stays small.
     #[inline(never)]
-    fn parse_name(&mut self, token: &crate::token::Token) -> Result<(Node, bool), Error> {
+    fn parse_name(&mut self, token: &crate::token::Token) -> Result<(Deep, bool), Error> {
         self.stream.next()?;
         let name = token.value_bytes();
         match name {
-            b"true" | b"TRUE" => return Ok((Node::Constant(ConstantNode::new(true)), false)),
-            b"false" | b"FALSE" => return Ok((Node::Constant(ConstantNode::new(false)), false)),
+            b"true" | b"TRUE" => return Ok(((Node::Constant(ConstantNode::new(true)), 1), false)),
+            b"false" | b"FALSE" => {
+                return Ok(((Node::Constant(ConstantNode::new(false)), 1), false));
+            }
             b"null" | b"NULL" => {
-                return Ok((Node::Constant(ConstantNode::new(Value::Null)), false));
+                return Ok(((Node::Constant(ConstantNode::new(Value::Null)), 1), false));
             }
             _ => {}
         }
@@ -344,8 +359,12 @@ impl State<'_> {
                     Some((name, &self.functions.names())),
                 ));
             }
-            let arguments = self.parse_arguments()?;
-            Node::Function(FunctionNode::new(PhpString::from(name), arguments))
+            let (arguments, depth) = self.parse_arguments()?;
+            let arguments = Node::Node(arguments);
+            self.check_depth(
+                Node::Function(FunctionNode::new(PhpString::from(name), arguments)),
+                depth,
+            )?
         } else {
             let compiled_name = if self.flags & IGNORE_UNKNOWN_VARIABLES == 0 {
                 let value = &token.value;
@@ -356,9 +375,12 @@ impl State<'_> {
                         .test(TokenType::Punctuation, Some("??"))
                     {
                         return Ok((
-                            Node::NullCoalescedName(NullCoalescedNameNode::new(PhpString::from(
-                                name,
-                            ))),
+                            (
+                                Node::NullCoalescedName(NullCoalescedNameNode::new(
+                                    PhpString::from(name),
+                                )),
+                                1,
+                            ),
                             false,
                         ));
                     }
@@ -391,18 +413,19 @@ impl State<'_> {
             } else {
                 PhpString::from(name)
             };
-            Node::Name(NameNode::new(compiled_name))
+            (Node::Name(NameNode::new(compiled_name)), 1)
         };
         Ok((node, true))
     }
 
-    fn parse_array_expression(&mut self) -> Result<ArrayNode, Error> {
+    fn parse_array_expression(&mut self) -> Result<Deep, Error> {
         self.stream.expect(
             TokenType::Punctuation,
             Some("["),
             Some("An array element was expected"),
         )?;
         let mut node = ArrayNode::new();
+        let mut below = 0;
         let mut first = true;
         while !self
             .stream
@@ -425,7 +448,8 @@ impl State<'_> {
                 }
             }
             first = false;
-            let element = self.parse_expression(0)?;
+            let (element, depth) = self.parse_expression(0)?;
+            below = below.max(depth);
             node.add_element(element, None);
         }
         self.stream.expect(
@@ -433,16 +457,17 @@ impl State<'_> {
             Some("]"),
             Some("An opened array is not properly closed"),
         )?;
-        Ok(node)
+        self.check_depth(Node::Array(node), below)
     }
 
-    fn parse_hash_expression(&mut self) -> Result<ArrayNode, Error> {
+    fn parse_hash_expression(&mut self) -> Result<Deep, Error> {
         self.stream.expect(
             TokenType::Punctuation,
             Some("{"),
             Some("A hash element was expected"),
         )?;
         let mut node = ArrayNode::new();
+        let mut below = 0;
         let mut first = true;
         while !self
             .stream
@@ -473,13 +498,13 @@ impl State<'_> {
             //  * a name, which is equivalent to a string -- a
             //  * an expression, which must be enclosed in parentheses -- (1 + 2)
             let current = self.stream.current();
-            let key = if current.test(TokenType::String, None)
+            let (key, key_depth) = if current.test(TokenType::String, None)
                 || current.test(TokenType::Name, None)
                 || current.test(TokenType::Number, None)
             {
                 let key = Node::Constant(ConstantNode::new(current.value.clone()));
                 self.stream.next()?;
-                key
+                (key, 1)
             } else if current.test(TokenType::Punctuation, Some("(")) {
                 self.parse_expression(0)?
             } else {
@@ -498,7 +523,8 @@ impl State<'_> {
                 Some(":"),
                 Some("A hash key must be followed by a colon (:)"),
             )?;
-            let value = self.parse_expression(0)?;
+            let (value, depth) = self.parse_expression(0)?;
+            below = below.max(key_depth).max(depth);
             node.add_element(value, Some(key));
         }
         self.stream.expect(
@@ -506,10 +532,10 @@ impl State<'_> {
             Some("}"),
             Some("An opened hash is not properly closed"),
         )?;
-        Ok(node)
+        self.check_depth(Node::Array(node), below)
     }
 
-    fn parse_postfix_expression(&mut self, mut node: Node) -> Result<Node, Error> {
+    fn parse_postfix_expression(&mut self, (mut node, mut depth): Deep) -> Result<Deep, Error> {
         loop {
             let token = self.stream.current().clone();
             if token.kind != TokenType::Punctuation {
@@ -530,16 +556,18 @@ impl State<'_> {
                         ));
                     }
                     self.stream.next()?;
-                    let arg = self.parse_expression(0)?;
+                    let (arg, arg_depth) = self.parse_expression(0)?;
                     self.stream
                         .expect(TokenType::Punctuation, Some("]"), None)?;
-                    node = Node::GetAttr(GetAttrNode::with_null_safe(
+                    let array_call = GetAttrNode::with_null_safe(
                         node,
                         arg,
                         ArrayNode::arguments(),
                         GetAttrType::Array,
                         true,
-                    ));
+                    );
+                    (node, depth) =
+                        self.check_depth(Node::GetAttr(array_call), depth.max(arg_depth))?;
                 } else {
                     self.stream.next()?;
                     // Operators like "not" and "matches" are valid method or
@@ -562,39 +590,40 @@ impl State<'_> {
                         .current()
                         .test(TokenType::Punctuation, Some("("))
                     {
-                        if let Node::Node(nodes) = self.parse_arguments()? {
-                            for n in nodes {
-                                arguments.add_element(n, None);
-                            }
+                        let (nodes, arguments_depth) = self.parse_arguments()?;
+                        for n in nodes {
+                            arguments.add_element(n, None);
                         }
+                        depth = depth.max(arguments_depth);
                         GetAttrType::Method
                     } else {
                         GetAttrType::Property
                     };
-                    node = Node::GetAttr(GetAttrNode::new(node, arg, arguments, kind));
+                    let call = GetAttrNode::new(node, arg, arguments, kind);
+                    (node, depth) = self.check_depth(Node::GetAttr(call), depth)?;
                 }
             } else if value == b"[" {
                 self.enter_nesting_level()?;
                 self.stream.next()?;
-                let arg = self.parse_expression(0)?;
+                let (arg, arg_depth) = self.parse_expression(0)?;
                 self.stream
                     .expect(TokenType::Punctuation, Some("]"), None)?;
-                node = Node::GetAttr(GetAttrNode::new(
-                    node,
-                    arg,
-                    ArrayNode::arguments(),
-                    GetAttrType::Array,
-                ));
+                let array_call =
+                    GetAttrNode::new(node, arg, ArrayNode::arguments(), GetAttrType::Array);
+                (node, depth) =
+                    self.check_depth(Node::GetAttr(array_call), depth.max(arg_depth))?;
             } else {
                 break;
             }
         }
-        Ok(node)
+        Ok((node, depth))
     }
 
-    /// `parseArguments()`: a `Node` holding the arguments.
-    fn parse_arguments(&mut self) -> Result<Node, Error> {
+    /// `parseArguments()`: the arguments, and the depth of a node that
+    /// holds them.
+    fn parse_arguments(&mut self) -> Result<(Vec<Node>, usize), Error> {
         let mut args = Vec::new();
+        let mut below = 0;
         self.stream.expect(
             TokenType::Punctuation,
             Some("("),
@@ -612,13 +641,15 @@ impl State<'_> {
                     Some("Arguments must be separated by a comma"),
                 )?;
             }
-            args.push(self.parse_expression(0)?);
+            let (arg, depth) = self.parse_expression(0)?;
+            below = below.max(depth);
+            args.push(arg);
         }
         self.stream.expect(
             TokenType::Punctuation,
             Some(")"),
             Some("A list of arguments must be closed by a parenthesis"),
         )?;
-        Ok(Node::Node(args))
+        Ok((args, below + 1))
     }
 }

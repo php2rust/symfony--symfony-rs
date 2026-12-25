@@ -21,8 +21,8 @@ impl NullCoalescedNameNode {
 
     pub(crate) fn compile(&self, compiler: &mut Compiler) {
         compiler
-            .raw("$")
+            .raw("($")
             .raw_bytes(self.name.as_bytes())
-            .raw(" ?? null");
+            .raw(" ?? null)");
     }
 }

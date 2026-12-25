@@ -146,7 +146,9 @@ impl Node {
             Self::Constant(_) | Self::Name(_) | Self::NullCoalescedName(_) => Vec::new(),
             Self::Unary(u) => vec![&u.node],
             Self::Binary(b) => vec![&b.left, &b.right],
-            Self::Conditional(c) => vec![&c.expr1, &c.expr2, &c.expr3],
+            Self::Conditional(c) => {
+                vec![&c.expr1, c.expr2.as_ref().unwrap_or(&c.expr1), &c.expr3]
+            }
             Self::NullCoalesce(n) => vec![&n.expr1, &n.expr2],
             Self::Function(f) => vec![&f.arguments],
             Self::GetAttr(g) => vec![&g.node, &g.attribute, &g.arguments],
@@ -306,19 +308,23 @@ impl Node {
             Self::Conditional(c) => {
                 out.push(b'(');
                 c.expr1.dump_into(out)?;
-                out.extend_from_slice(b" ? ");
-                c.expr2.dump_into(out)?;
-                out.extend_from_slice(b" : ");
+                if let Some(expr2) = &c.expr2 {
+                    out.extend_from_slice(b" ? ");
+                    expr2.dump_into(out)?;
+                    out.extend_from_slice(b" : ");
+                } else {
+                    out.extend_from_slice(b" ?: ");
+                }
                 c.expr3.dump_into(out)?;
                 out.push(b')');
                 Ok(())
             }
             Self::NullCoalesce(n) => {
-                out.push(b'(');
+                out.extend_from_slice(b"((");
                 n.expr1.dump_into(out)?;
                 out.extend_from_slice(b") ?? (");
                 n.expr2.dump_into(out)?;
-                out.push(b')');
+                out.extend_from_slice(b"))");
                 Ok(())
             }
             Self::Function(f) => f.dump_into(out),
@@ -341,10 +347,10 @@ impl Node {
     }
 }
 
-/// `addcslashes($value, "\0\t\"\\")` in double quotes (`dumpString()`).
+/// `addcslashes($value, "\0\t\n\v\f\r\"\\")` in double quotes (`dumpString()`).
 pub(crate) fn dump_string(value: &[u8], out: &mut Vec<u8>) {
     out.push(b'"');
-    out.extend_from_slice(&php::addcslashes(value, b"\0\t\"\\"));
+    out.extend_from_slice(&php::addcslashes(value, b"\0\t\n\x0B\x0C\r\"\\"));
     out.push(b'"');
 }
 

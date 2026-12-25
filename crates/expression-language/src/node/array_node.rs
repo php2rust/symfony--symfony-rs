@@ -10,7 +10,7 @@
 
 use php_value::{PhpArray, Value};
 
-use super::{ConstantNode, Node, is_hash};
+use super::{ConstantNode, Node};
 use crate::compiler::Compiler;
 use crate::expression_function::Functions;
 use crate::php;
@@ -120,35 +120,33 @@ impl ArrayNode {
         if self.arguments {
             return self.dump_arguments(out);
         }
-        // $value[$key->attributes['value']] = $value node
-        let mut value = PhpArray::new();
-        let pairs: Vec<(&Node, &Node)> = self.pairs().collect();
-        for (i, (key, _)) in pairs.iter().enumerate() {
-            let key = php::write_key(&key.constant_value())?;
-            value.insert(key, Value::Int(i64::try_from(i).unwrap_or(i64::MAX)));
-        }
-        let node_at = |v: &Value| match v {
-            Value::Int(i) => usize::try_from(*i)
-                .ok()
-                .and_then(|i| pairs.get(i))
-                .map(|p| p.1),
-            _ => None,
-        };
-        let hash = is_hash(&value);
-        out.push(if hash { b'{' } else { b'[' });
-        for (n, (k, v)) in value.iter().enumerate() {
-            if n > 0 {
+        let is_list = self
+            .pairs()
+            .zip(0i64..)
+            .all(|((key, _), i)| matches!(key.as_constant(), Some(c) if c.value.identical(&Value::Int(i))));
+        out.push(if is_list { b'[' } else { b'{' });
+        for (i, (key, value)) in self.pairs().enumerate() {
+            if i > 0 {
                 out.extend_from_slice(b", ");
             }
-            if hash {
-                ConstantNode::new(k.to_value()).dump_into(out)?;
+            if !is_list {
+                // Non-literal hash keys must be enclosed in parentheses.
+                let is_literal = matches!(
+                    key.as_constant().map(|c| &c.value),
+                    Some(Value::String(_) | Value::Int(0..) | Value::Float(0.0..))
+                );
+                if is_literal {
+                    key.dump_into(out)?;
+                } else {
+                    out.push(b'(');
+                    key.dump_into(out)?;
+                    out.push(b')');
+                }
                 out.extend_from_slice(b": ");
             }
-            if let Some(node) = node_at(v) {
-                node.dump_into(out)?;
-            }
+            value.dump_into(out)?;
         }
-        out.push(if hash { b'}' } else { b']' });
+        out.push(if is_list { b']' } else { b'}' });
         Ok(())
     }
 

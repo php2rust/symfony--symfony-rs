@@ -1,7 +1,7 @@
 <?php
 
 // Records whether PHP 8.4's PCRE matches symfony/mime's
-// AbstractHeader::PHRASE_PATTERN on whole strings (as createPhrase() does),
+// AbstractHeader::PHRASE_REGEX (as createPhrase() does),
 // for crates/mime/tests/php/phrase_test.rs. php-pcre has no `(?1)`
 // recursion, so the port matches the pattern by hand. Prints JSON; inputs
 // are base64. `error` is set where preg_match() fails (backtrack limit).
@@ -13,7 +13,7 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-$pattern = '/^'.Symfony\Component\Mime\Header\AbstractHeader::PHRASE_PATTERN.'$/D';
+$pattern = (new ReflectionClassConstant(Symfony\Component\Mime\Header\AbstractHeader::class, 'PHRASE_REGEX'))->getValue();
 
 $inputs = [
     '', ' ', 'a', 'Fabien', 'Fabien Potencier', ' Fabien', 'Fabien ', "Fabien\tPotencier", 'Fabien  Potencier',

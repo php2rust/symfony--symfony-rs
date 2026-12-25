@@ -75,6 +75,17 @@ impl SignatureHasher {
         })
     }
 
+    /// `$purpose`: what the hashes are used for, such as `login_link`;
+    /// hashes made for another purpose are rejected. An empty purpose
+    /// changes nothing.
+    #[must_use]
+    pub fn for_purpose(mut self, purpose: &str) -> Self {
+        if !purpose.is_empty() {
+            self.secret = hmac_sha256(purpose.as_bytes(), &self.secret);
+        }
+        self
+    }
+
     /// `acceptSignatureHash($userIdentifier, $expires, $hash)`: verifies
     /// the hash with the user identifier and expire time, before the user
     /// is loaded from a provider.
@@ -117,7 +128,8 @@ impl SignatureHasher {
         expires: i64,
         hash: &str,
     ) -> Result<(), Error> {
-        if expires < php_value::clock::time() {
+        let now = php_value::clock::time();
+        if expires < now {
             return Err(expired("Signature has expired."));
         }
 
@@ -128,9 +140,11 @@ impl SignatureHasher {
             return Err(invalid());
         }
 
+        // the usages are counted until the signature expires, including the
+        // second of its expiry time
         if let (Some(storage), Some(max_uses)) = (&self.expired_signatures_storage, self.max_uses)
             && max_uses != 0
-            && storage.increment_usages(hash)? > max_uses
+            && storage.increment_usages(hash, Some(expires - now + 1))? > max_uses
         {
             return Err(expired(&format!(
                 "Signature can only be used \"{max_uses}\" times."

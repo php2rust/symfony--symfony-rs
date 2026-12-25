@@ -126,3 +126,30 @@ fn testSerialization() {
         }
     }
 }
+
+#[test]
+fn testDestructingACloneKeepsTheResourceOfTheOriginal() {
+    let handle = Stream::memory("Subject: raw\r\n\r\nbody\r\n");
+
+    let message = RawMessage::new(handle);
+    let clone = message.clone();
+    assert_eq!("Subject: raw\r\n\r\nbody\r\n", joined(&clone));
+    drop(clone);
+
+    assert_eq!("Subject: raw\r\n\r\nbody\r\n", joined(&message));
+    assert_eq!("Subject: raw\r\n\r\nbody\r\n", string(&message));
+}
+
+#[test]
+fn testDestructingACloneKeepsTheStreamOfAConsumedGenerator() {
+    let message = RawMessage::from_generator(
+        ["some ", "string"]
+            .into_iter()
+            .map(|s| s.as_bytes().to_vec()),
+    );
+    assert_eq!("some string", joined(&message));
+
+    drop(message.clone());
+
+    assert_eq!("some string", string(&message));
+}

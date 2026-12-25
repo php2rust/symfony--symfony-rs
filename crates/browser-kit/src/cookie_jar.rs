@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/browser-kit CookieJar.php
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, net};
 
 use crate::cookie::Cookie;
 use crate::php;
@@ -88,7 +88,7 @@ impl CookieJar {
     pub fn set(&mut self, cookie: Cookie) {
         let named = self
             .cookie_jar
-            .entry(cookie.get_domain())
+            .entry(&normalize_domain(cookie.get_domain()))
             .entry(cookie.get_path());
         let name = Key::from(cookie.get_name());
         match named.0.iter_mut().find(|(k, _)| *k == name) {
@@ -105,9 +105,10 @@ impl CookieJar {
     pub fn get(&mut self, name: &str, path: &str, domain: Option<&str>) -> Option<Cookie> {
         self.flush_expired_cookies();
 
+        let domain = domain.map(normalize_domain);
         let mut found: Option<&Cookie> = None;
         for (cookie_domain, path_cookies) in &self.cookie_jar.0 {
-            if let Some(domain) = domain.filter(|d| php::truthy_str(d))
+            if let Some(domain) = domain.as_deref().filter(|d| php::truthy_str(d))
                 && truthy(cookie_domain)
             {
                 let cookie_domain = format!(".{}", text(cookie_domain).trim_start_matches('.'));
@@ -139,7 +140,7 @@ impl CookieJar {
             // an empty domain means any domain
             // this should never happen but it allows for a better BC
             None => self.cookie_jar.0.iter().map(|(k, _)| text(k)).collect(),
-            Some(domain) => vec![domain.to_owned()],
+            Some(domain) => vec![normalize_domain(domain)],
         };
         for domain in domains {
             let Some(path_cookies) = self.cookie_jar.get_mut(&domain) else {
@@ -226,7 +227,7 @@ impl CookieJar {
         let host = parts
             .as_ref()
             .and_then(|p| php::part(p.host.as_ref()))
-            .unwrap_or_default();
+            .map_or_else(String::new, |host| normalize_domain(&host));
         let request_path = parts
             .as_ref()
             .and_then(|p| php::part(p.path.as_ref()))
@@ -284,6 +285,28 @@ impl CookieJar {
                 named_cookies.0.retain(|(_, cookie)| !cookie.is_expired());
             }
         }
+    }
+}
+
+/// `normalizeDomain()`: domain names are case-insensitive (RFC 6265 section
+/// 5.2.3), and an IPv6 address has several forms.
+fn normalize_domain(domain: &str) -> String {
+    let domain = domain.to_ascii_lowercase();
+    if !domain.contains(':') || domain.contains('\0') {
+        return domain;
+    }
+
+    let ip = domain.trim_start_matches('.');
+    let prefix = &domain[..domain.len() - ip.len()];
+    let inner = ip.strip_prefix('[').and_then(|ip| ip.strip_suffix(']'));
+    let address = net::inet_pton(inner.unwrap_or(ip).as_bytes())
+        .ok()
+        .flatten()
+        .and_then(|packed| net::inet_ntop(&packed));
+    match (address, inner) {
+        (Some(address), Some(_)) => format!("{prefix}[{address}]"),
+        (Some(address), None) => format!("{prefix}{address}"),
+        (None, _) => domain,
     }
 }
 

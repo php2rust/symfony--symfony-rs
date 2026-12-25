@@ -44,13 +44,13 @@ fn hello_email() -> Email {
     mail
 }
 
-fn send(transport: &BrevoApiTransport, mail: Email) -> Option<String> {
+fn send(transport: &BrevoApiTransport, mail: Email) -> String {
     transport
         .send(&SharedMessage::new(mail), None)
         .expect("sent")
         .expect("a message")
         .get_message_id()
-        .map(ToOwned::to_owned)
+        .to_owned()
 }
 
 #[rstest]
@@ -155,7 +155,7 @@ fn testSend() {
         .expect("reply-to");
     mail.add_part(DataPart::new("body", None, None, None).expect("part"));
 
-    assert_eq!(Some("foobar".to_owned()), send(&transport, mail));
+    assert_eq!("foobar", send(&transport, mail));
 }
 
 /// IDN (internationalized domain names) like kältetechnik-xyz.de need to be
@@ -204,5 +204,5 @@ fn testSendForIdnDomains() {
     mail.html(Some(Body::from("Hello there!")), "utf-8")
         .expect("html");
 
-    assert_eq!(Some("foobar".to_owned()), send(&transport, mail));
+    assert_eq!("foobar", send(&transport, mail));
 }

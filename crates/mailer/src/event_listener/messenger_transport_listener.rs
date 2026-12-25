@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Mailer\EventListener\MessengerTransportListener.php
 //! (feature `messenger`): the `X-Bus-Transport` header of a queued message
-//! becomes a `TransportNamesStamp`.
+//! becomes a `TransportNamesStamp`; the header is not sent.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -36,9 +36,6 @@ impl MessengerTransportListener {
     ///
     /// None in practice: the event is queued when a stamp is added.
     pub fn on_message(event: &mut MessageEvent) -> Result<()> {
-        if !event.is_queued() {
-            return Ok(());
-        }
         let message = event.get_message().clone();
         if !message.is_message() {
             return Ok(());
@@ -67,6 +64,9 @@ impl MessengerTransportListener {
         let Some(names) = names else {
             return Ok(());
         };
+        if !event.is_queued() {
+            return Ok(());
+        }
         event.add_stamp(Arc::new(TransportNamesStamp::new(names)))
     }
 }

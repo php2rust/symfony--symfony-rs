@@ -18,7 +18,7 @@ pub struct SentMessage {
     original: SharedMessage,
     raw: SharedMessage,
     envelope: EnvelopeRef,
-    message_id: Option<String>,
+    message_id: String,
     debug: String,
 }
 
@@ -33,7 +33,7 @@ impl SentMessage {
     /// throw.
     pub fn new(message: &SharedMessage, envelope: EnvelopeRef) -> Result<Self> {
         message.lock().ensure_validity()?;
-        let mut message_id = None;
+        let mut message_id = String::new();
         let raw = if message.is_message() {
             let mut copy: AnyMessage = message.lock().clone();
             let has_id = headers(&copy).is_some_and(|h| h.has("Message-ID"));
@@ -54,7 +54,8 @@ impl SentMessage {
                         .get_id()
                         .map(|id| String::from_utf8_lossy(id).into_owned()),
                     _ => None,
-                });
+                })
+                .unwrap_or_default();
             SharedMessage::new(RawMessage::from_chunks(copy.to_iterable()?))
         } else {
             message.clone()
@@ -85,13 +86,12 @@ impl SentMessage {
 
     /// `setMessageId()`.
     pub fn set_message_id(&mut self, id: impl Into<String>) {
-        self.message_id = Some(id.into());
+        self.message_id = id.into();
     }
 
-    /// `getMessageId()`; `None` where PHP reads the uninitialized property
-    /// (a `RawMessage` without a set id).
-    pub fn get_message_id(&self) -> Option<&str> {
-        self.message_id.as_deref()
+    /// `getMessageId()`: `''` for a `RawMessage` without a set id.
+    pub fn get_message_id(&self) -> &str {
+        &self.message_id
     }
 
     /// `getDebug()`.

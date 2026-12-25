@@ -52,6 +52,7 @@ pub trait PropertyPathInterface: fmt::Debug + Send + Sync {
 pub struct PropertyPath {
     elements: Vec<String>,
     length: usize,
+    element_positions: Vec<usize>,
     is_index: Vec<bool>,
     is_null_safe: Vec<bool>,
     path_as_string: String,
@@ -73,9 +74,9 @@ fn at<T>(list: &[T], index: i64) -> Option<&T> {
     usize::try_from(index).ok().and_then(|i| list.get(i))
 }
 
-/// One element matched at the start of `remaining`: (the whole match, a
-/// property name or `None`, an index or `None`, the rest).
-type Matched<'a> = (&'a [u8], Option<&'a [u8]>, Option<&'a [u8]>, &'a [u8]);
+/// One element matched at the start of `remaining`: (the length of the
+/// match, the property name or the index, whether it is an index).
+type Matched<'a> = (usize, &'a [u8], bool);
 
 /// `(?:[^\\.\[]|\\.)++` at the start of `s`: the length matched.
 fn property_name_length(s: &[u8]) -> usize {
@@ -93,27 +94,13 @@ fn property_name_length(s: &[u8]) -> usize {
     }
 }
 
-/// `(.*)`: up to the first newline.
-fn rest(s: &[u8]) -> &[u8] {
-    match s.iter().position(|&b| b == b'\n') {
-        Some(end) => &s[..end],
-        None => s,
-    }
-}
-
-/// `^(((?:[^\\.\[]|\\.)++)|\[([^\]]++)\])(.*)` (the first element) or
-/// `^(\.((?:[^\\.\[]|\\.)++)|\[([^\]]++)\])(.*)` (the others).
+/// `\G(((?:[^\\.\[]|\\.)++)|\[([^\]]++)\])` (the first element) or
+/// `\G(\.((?:[^\\.\[]|\\.)++)|\[([^\]]++)\])` (the others).
 fn match_element(remaining: &[u8], first: bool) -> Option<Matched<'_>> {
     if remaining.first() == Some(&b'[') {
         let length = remaining[1..].iter().take_while(|&&b| b != b']').count();
         if length > 0 && remaining.get(1 + length) == Some(&b']') {
-            let whole = &remaining[..length + 2];
-            return Some((
-                whole,
-                None,
-                Some(&remaining[1..=length]),
-                rest(&remaining[length + 2..]),
-            ));
+            return Some((length + 2, &remaining[1..=length], true));
         }
         return None;
     }
@@ -129,12 +116,7 @@ fn match_element(remaining: &[u8], first: bool) -> Option<Matched<'_>> {
         return None;
     }
     let end = start + length;
-    Some((
-        &remaining[..end],
-        Some(&remaining[start..end]),
-        None,
-        rest(&remaining[end..]),
-    ))
+    Some((end, &remaining[start..end], false))
 }
 
 /// `preg_replace('/\\\([.[])/', '$1', $element)`.
@@ -170,22 +152,19 @@ impl PropertyPath {
         let mut path = Self {
             elements: Vec::new(),
             length: 0,
+            element_positions: Vec::new(),
             is_index: Vec::new(),
             is_null_safe: Vec::new(),
             path_as_string: property_path.to_owned(),
         };
         let mut position = 0;
-        let mut remaining = property_path.as_bytes();
-        let mut first = true;
 
-        while let Some((whole, property, index, rest)) = match_element(remaining, first) {
-            let mut element = if let Some(property) = property {
-                path.is_index.push(false);
-                property.to_vec()
-            } else {
-                path.is_index.push(true);
-                index.unwrap_or_default().to_vec()
-            };
+        // first element is evaluated differently - no leading dot for properties
+        while let Some((length, element, is_index)) =
+            match_element(&property_path.as_bytes()[position..], position == 0)
+        {
+            path.is_index.push(is_index);
+            let mut element = element.to_vec();
 
             // Mark as optional when last character is "?".
             if element.last() == Some(&b'?') {
@@ -201,12 +180,11 @@ impl PropertyPath {
             }
             path.elements.push(text(&element));
 
-            position += whole.len();
-            remaining = rest;
-            first = false;
+            path.element_positions.push(position);
+            position += length;
         }
 
-        if let Some(&token) = remaining.first() {
+        if let Some(&token) = property_path.as_bytes().get(position) {
             return Err(Error::new(
                 Class::InvalidPropertyPath,
                 format!(
@@ -246,12 +224,9 @@ impl PropertyPath {
         }
         let mut parent = self.clone();
         parent.length -= 1;
-        let cut = self
+        parent
             .path_as_string
-            .rfind('.')
-            .unwrap_or(0)
-            .max(self.path_as_string.rfind('[').unwrap_or(0));
-        parent.path_as_string.truncate(cut);
+            .truncate(parent.element_positions.pop().unwrap_or_default());
         parent.elements.pop();
         parent.is_index.pop();
         parent.is_null_safe.pop();
@@ -305,6 +280,14 @@ impl PhpObject for PropertyPath {
         properties.insert(
             "length",
             Value::Int(i64::try_from(self.length).unwrap_or(i64::MAX)),
+        );
+        properties.insert(
+            "elementPositions",
+            Value::from(PhpArray::list(
+                self.element_positions
+                    .iter()
+                    .map(|p| Value::Int(i64::try_from(*p).unwrap_or(i64::MAX))),
+            )),
         );
         properties.insert(
             "isIndex",

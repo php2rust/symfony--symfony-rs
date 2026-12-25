@@ -9,6 +9,7 @@ use std::sync::Arc;
 use php_value::array::Key;
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
+use rstest::rstest;
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Reflector,
@@ -118,6 +119,13 @@ fn registry() -> Arc<ClassRegistry> {
     ] {
         r.add_class(ClassMetadata::interface(interface));
     }
+    for interface in [
+        "DummyMessageInterface",
+        "DummyMessageInterfaceWithAttribute1",
+        "DummyMessageInterfaceWithAttribute2",
+    ] {
+        r.add_class(ClassMetadata::interface(&fixture(interface)));
+    }
     for class in [
         SERVICE_LOCATOR,
         ACKNOWLEDGER,
@@ -128,8 +136,10 @@ fn registry() -> Arc<ClassRegistry> {
     ] {
         r.add_class(ClassMetadata::class(class));
     }
+    r.add_class(
+        ClassMetadata::class(&dummy_message).with_interfaces(&[&fixture("DummyMessageInterface")]),
+    );
     for message in [
-        "DummyMessage",
         "SecondMessage",
         "ThirdMessage",
         "DummyCommand",
@@ -174,6 +184,15 @@ fn registry() -> Arc<ClassRegistry> {
     r.add_class(handler(
         &fixture("UnionTypeArgumentHandler"),
         &format!("{}|{dummy_message}", fixture("ChildDummyMessage")),
+    ));
+    let intersection = format!("{}&Countable", fixture("DummyMessageInterface"));
+    r.add_class(handler(
+        &fixture("IntersectionTypeArgumentHandler"),
+        &intersection,
+    ));
+    r.add_class(handler(
+        &fixture("DnfTypeArgumentHandler"),
+        &format!("({intersection})|{}", fixture("ChildDummyMessage")),
     ));
     tagged_fixture_classes(&mut r);
     test_file_classes(&mut r);
@@ -272,6 +291,13 @@ fn test_file_classes(r: &mut ClassRegistry) {
             .with_method(method("__invoke", "message", None)),
     );
     r.add_class(handler(&here("BuiltinArgumentTypeHandler"), "string"));
+    r.add_class(
+        ClassMetadata::class(&here("UnionBuiltinTypeArgumentMethodHandler")).with_method(method(
+            "handle",
+            "message",
+            Some("string|int"),
+        )),
+    );
 }
 
 /// The handlers of the test file configured by `#[AsMessageHandler]`.
@@ -822,8 +848,111 @@ fn testHandlersOfTheSameClassAreAliasedByServiceId() {
     );
 }
 
+/// Two services of the class `DummyHandler` that handle `message_a` and
+/// `message_b` are named after their ids.
+#[rstest]
+#[case::testHandlersOfTheSameClassHandlingDifferentMessagesAreAliased(
+    "DummyMessage",
+    "DummyMessageInterface"
+)]
+#[case::testHandlersOfTheSameClassHandlingAParentAndAChildClassAreAliased(
+    "DummyMessage",
+    "ChildDummyMessage"
+)]
+#[case::testHandlersOfTheSameClassHandlingUnrelatedInterfacesAreAliased(
+    "DummyMessageInterfaceWithAttribute1",
+    "DummyMessageInterfaceWithAttribute2"
+)]
+fn handlers_of_the_same_class_are_aliased(#[case] message_a: &str, #[case] message_b: &str) {
+    let mut container = container_builder("message_bus");
+    let class = here("DummyHandler");
+    let handlers = [
+        ("handler_a", fixture(message_a)),
+        ("handler_b", fixture(message_b)),
+    ];
+    for (id, message) in &handlers {
+        handler_tag(&mut container, id, Some(&class), &[("handles", s(message))]);
+    }
+
+    messenger_pass(&mut container).unwrap();
+
+    let mapping = handlers_mapping(&container, "message_bus");
+    for (id, message) in &handlers {
+        assert_handler_descriptor(
+            &container,
+            &mapping,
+            message,
+            &[H::Service(id)],
+            &[map(&[("alias", s(id))])],
+        );
+    }
+}
+
+/// `handler_a` handles `DummyMessage` and `DummyMessageInterface`.
+fn handler_of_two_messages() -> ContainerBuilder {
+    let mut container = container_builder("message_bus");
+    let handles = |message: &str| tag(&[("handles", s(&fixture(message)))]);
+    container
+        .register("handler_a", Some(&here("DummyHandler")))
+        .unwrap()
+        .add_tag("messenger.message_handler", handles("DummyMessage"))
+        .add_tag(
+            "messenger.message_handler",
+            handles("DummyMessageInterface"),
+        );
+    container
+}
+
 #[test]
-fn testHandlersOfTheSameClassHandlingDifferentMessagesAreNotAliased() {
+fn testHandlerOfASharedClassIsAliasedOnEveryMessage() {
+    let mut container = handler_of_two_messages();
+    handler_tag(
+        &mut container,
+        "handler_b",
+        Some(&here("DummyHandler")),
+        &[("handles", s(&fixture("DummyMessage")))],
+    );
+
+    messenger_pass(&mut container).unwrap();
+
+    let mapping = handlers_mapping(&container, "message_bus");
+    let alias = |id: &str| map(&[("alias", s(id))]);
+    assert_handler_descriptor(
+        &container,
+        &mapping,
+        &fixture("DummyMessage"),
+        &[H::Service("handler_a"), H::Service("handler_b")],
+        &[alias("handler_a"), alias("handler_b")],
+    );
+    assert_handler_descriptor(
+        &container,
+        &mapping,
+        &fixture("DummyMessageInterface"),
+        &[H::Service("handler_a")],
+        &[alias("handler_a")],
+    );
+}
+
+#[test]
+fn testHandlerOfAnUnsharedClassIsNotAliased() {
+    let mut container = handler_of_two_messages();
+
+    messenger_pass(&mut container).unwrap();
+
+    let mapping = handlers_mapping(&container, "message_bus");
+    for message in ["DummyMessage", "DummyMessageInterface"] {
+        assert_handler_descriptor(
+            &container,
+            &mapping,
+            &fixture(message),
+            &[H::Service("handler_a")],
+            &[],
+        );
+    }
+}
+
+#[test]
+fn testHandlersOfTheSameClassHandlingUnrelatedClassesAreNotAliased() {
     let mut container = container_builder("message_bus");
     let class = here("DummyHandler");
     handler_tag(
@@ -1461,6 +1590,57 @@ fn testUnionBuiltinArgumentTypeHandler() {
         messenger_pass(&mut container),
         &format!(
             "Invalid handler service \"{class}\": type-hint of argument \"$message\" in method \"{class}::__invoke()\" must be a class , \"string|int\" given."
+        ),
+    );
+}
+
+#[test]
+fn testUnionBuiltinArgumentTypeHandlerWithCustomMethod() {
+    let mut container = container_builder("message_bus");
+    let class = here("UnionBuiltinTypeArgumentMethodHandler");
+    handler_tag(
+        &mut container,
+        &class,
+        Some(&class),
+        &[("method", s("handle"))],
+    );
+
+    expect_runtime(
+        messenger_pass(&mut container),
+        &format!(
+            "Invalid handler service \"{class}\": type-hint of argument \"$message\" in method \"{class}::handle()\" must be a class , \"string|int\" given."
+        ),
+    );
+}
+
+fn expect_no_intersection_type(class: &str, type_: &str) {
+    let mut container = container_builder("message_bus");
+    handler_tag(&mut container, class, Some(class), &[]);
+
+    expect_runtime(
+        messenger_pass(&mut container),
+        &format!(
+            "Invalid handler service \"{class}\": type-hint of argument \"$message\" in method \"{class}::__invoke()\" cannot be or contain an intersection type, \"{type_}\" given. Use the \"handles\" tag attribute to define the handled message class instead."
+        ),
+    );
+}
+
+#[test]
+fn testIntersectionTypeArgumentHandler() {
+    expect_no_intersection_type(
+        &fixture("IntersectionTypeArgumentHandler"),
+        &format!("{}&Countable", fixture("DummyMessageInterface")),
+    );
+}
+
+#[test]
+fn testDnfTypeArgumentHandler() {
+    expect_no_intersection_type(
+        &fixture("DnfTypeArgumentHandler"),
+        &format!(
+            "({}&Countable)|{}",
+            fixture("DummyMessageInterface"),
+            fixture("ChildDummyMessage")
         ),
     );
 }

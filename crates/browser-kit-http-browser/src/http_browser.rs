@@ -12,11 +12,12 @@
 //! [`BodyCallback`] that gives the parts' pieces one by one, the way
 //! symfony-http-client takes a streamed body.
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_browser_kit::php::array_merge;
 use symfony_browser_kit::{AbstractBrowser, Client, CookieJar, Error, History, Request, Response};
 use symfony_http_client::http_client_trait::BodyCallback;
 use symfony_http_client::{HttpClient, HttpClientInterface, NativeHttpClient};
+use symfony_http_foundation::file_bag::uploaded_file;
 use symfony_mime::part::multipart::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, MultipartPart, TextPart};
 
@@ -24,12 +25,16 @@ use symfony_mime::part::{DataPart, MultipartPart, TextPart};
 #[derive(Debug)]
 pub struct HttpBrowser<H> {
     client: H,
+    is_cross_origin_redirect: bool,
 }
 
 impl<H: HttpClientInterface> HttpBrowser<H> {
     /// `new HttpBrowser($client)`, as a client.
     pub const fn new(client: H) -> Self {
-        Self { client }
+        Self {
+            client,
+            is_cross_origin_redirect: false,
+        }
     }
 
     /// `new HttpBrowser($client, $history, $cookieJar)`.
@@ -121,12 +126,14 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
             let fields = array_replace_recursive(form_fields(fields), uploaded_files);
             let part = MultipartPart::form_data(fields);
             let pieces = part.body_to_iterable().map_err(|e| mime_error(&e))?;
-            let headers = header_list(
-                part.get_prepared_headers()
-                    .map_err(|e| mime_error(&e))?
-                    .to_array()
-                    .map_err(|e| mime_error(&e))?,
-            );
+            let mut lines = part
+                .get_prepared_headers()
+                .map_err(|e| mime_error(&e))?
+                .to_array()
+                .map_err(|e| mime_error(&e))?;
+            let length: usize = pieces.iter().map(Vec::len).sum();
+            lines.push(format!("Content-Length: {length}").into_bytes());
+            let headers = header_list(lines);
             // The client reads until an empty piece: the empty ones go.
             let mut pieces = pieces.into_iter().filter(|piece| !piece.is_empty());
             let body = BodyCallback::object(move |_| Ok(pieces.next().unwrap_or_default()));
@@ -163,9 +170,19 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
         options.insert("body", body);
         options.insert("max_redirects", Value::Int(0));
 
+        if self.is_cross_origin_redirect {
+            // The client drops its default credentials on such redirects when it follows them itself
+            options.insert(
+                "extra",
+                Value::from(php_array!["skip_default_credentials" => true]),
+            );
+        }
+
+        // The URLs of links, forms and redirects are not URI templates
+        let uri = request.get_uri().replace('{', "%7B").replace('}', "%7D");
         let response = self
             .client
-            .request(request.get_method(), request.get_uri().as_bytes(), options)
+            .request(request.get_method(), uri.as_bytes(), options)
             .map_err(|e| http_error(&e))?;
 
         Ok(Response::new(
@@ -209,6 +226,10 @@ impl<H: HttpClientInterface> Client for HttpBrowser<H> {
         self.send(request, cookie_jar)
     }
 
+    fn set_cross_origin_redirect(&mut self, is_cross_origin_redirect: bool) {
+        self.is_cross_origin_redirect = is_cross_origin_redirect;
+    }
+
     fn filter_request(&mut self, request: &Request) -> Result<Request, Error> {
         Ok(request.clone())
     }
@@ -218,16 +239,32 @@ impl<H: HttpClientInterface> Client for HttpBrowser<H> {
     }
 }
 
-/// `getUploadedFiles($files)`: each file with a `tmp_name` as a
-/// `DataPart`, in the same hierarchy. The walk stops at the first entry
-/// that is not an array.
+/// `getUploadedFiles($files)`: each `UploadedFile` or file with a
+/// `tmp_name` as a `DataPart`, in the same hierarchy.
 fn get_uploaded_files(files: &PhpArray) -> Result<Vec<(FormKey, FormValue)>, Error> {
     let mut uploaded_files = Vec::new();
     for (name, file) in files.iter() {
-        let Value::Array(file) = file else {
-            return Ok(uploaded_files);
-        };
         let key = form_key(name);
+        if let Some(file) = uploaded_file(file) {
+            let path = file.file().get_pathname();
+            let part = if path.is_empty() {
+                DataPart::new("", Some(b""), None, None)
+            } else {
+                DataPart::from_path(
+                    path,
+                    Some(file.get_client_original_name().as_bytes()),
+                    Some(&String::from_utf8_lossy(
+                        file.get_client_mime_type().as_bytes(),
+                    )),
+                )
+            }
+            .map_err(|e| mime_error(&e))?;
+            uploaded_files.push((key, part.into()));
+            continue;
+        }
+        let Value::Array(file) = file else {
+            continue;
+        };
         let tmp_name = file
             .get(&Key::from("tmp_name"))
             .filter(|v| !matches!(v, Value::Null));

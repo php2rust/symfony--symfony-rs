@@ -536,7 +536,7 @@ fn testUsage() {
     let storage = ExpiredSignatureStorage::new(cache, 600);
 
     assert_eq!(0, storage.count_usages("hash+more").unwrap());
-    storage.increment_usages("hash+more").unwrap();
+    storage.increment_usages("hash+more", None).unwrap();
     assert_eq!(1, storage.count_usages("hash+more").unwrap());
 }
 
@@ -544,16 +544,17 @@ fn testUsage() {
 fn testIncrementUsagesReturnsTheResultingCount() {
     let storage = ExpiredSignatureStorage::new(ArrayAdapter::new(), 600);
 
-    assert_eq!(1, storage.increment_usages("hash+more").unwrap());
-    assert_eq!(2, storage.increment_usages("hash+more").unwrap());
-    assert_eq!(1, storage.increment_usages("another+hash").unwrap());
+    assert_eq!(1, storage.increment_usages("hash+more", None).unwrap());
+    assert_eq!(2, storage.increment_usages("hash+more", None).unwrap());
+    assert_eq!(1, storage.increment_usages("another+hash", None).unwrap());
 }
 
-/// `createMock(CacheItemInterface::class)`: a hit holding 1, recording
-/// its `expiresAfter()` calls.
+/// `createMock(CacheItemInterface::class)`: a hit holding `stored`,
+/// recording its `expiresAfter()` calls.
 #[derive(Debug, Clone)]
 struct MockItem {
     expires_after: Arc<Mutex<Vec<Option<Ttl>>>>,
+    stored: Value,
     value: Value,
 }
 
@@ -563,7 +564,7 @@ impl CacheItemInterface for MockItem {
     }
 
     fn get(&self) -> Value {
-        Value::Int(1)
+        self.stored.clone()
     }
 
     fn is_hit(&self) -> bool {
@@ -636,23 +637,130 @@ impl CacheItemPoolInterface for MockPool {
     }
 }
 
-/// The counter already exists: an item fetched from the pool does not
-/// carry its expiration.
-#[test]
-fn testIncrementUsagesAlwaysSetsAnExpiry() {
+/// A pool with one item, which holds `stored`.
+fn mock_pool(stored: Value) -> (MockItem, MockPool) {
     let item = MockItem {
         expires_after: Arc::default(),
+        stored,
         value: Value::Null,
     };
     let pool = MockPool {
         item: Some(item.clone()),
         ..MockPool::default()
     };
+    (item, pool)
+}
+
+#[rstest]
+#[case::testIncrementUsagesKeepsTheCounterForTheGivenLifetime(86400, 86400)]
+#[case::testIncrementUsagesKeepsTheCounterForAtLeastTheConfiguredLifetime(60, 600)]
+fn increment_usages_lifetime(#[case] lifetime: i64, #[case] expected: i64) {
+    let (item, pool) = mock_pool(Value::Null);
+    let saved = Arc::clone(&pool.saved);
+
+    let storage = ExpiredSignatureStorage::new(pool, 600);
+
+    let usages = storage.increment_usages("hash+more", Some(lifetime));
+    assert_eq!(1, usages.unwrap());
+    assert_eq!(
+        vec![Some(Ttl::Seconds(expected))],
+        *item.expires_after.lock().unwrap()
+    );
+    assert_eq!(1, saved.lock().unwrap().len());
+}
+
+/// The counter is kept during the second the signature expires at, since
+/// the signature is still valid then, and at least for the configured
+/// lifetime.
+#[rstest]
+#[case(600, 601)]
+#[case(86400, 86401)]
+#[case(60, 600)]
+fn testVerifySignatureHashCountsUsagesUntilTheSignatureExpires(
+    property_accessor: PropertyAccessorRef,
+    #[case] validity: i64,
+    #[case] counter_lifetime: i64,
+) {
+    let _clock = php_value::clock::mock(1_800_000_000);
+    let user = test_signature_user("john", "pa$$word");
+    let expires = time() + validity;
+    let (item, pool) = mock_pool(Value::Null);
+    let saved = Arc::clone(&pool.saved);
+
+    let hasher = SignatureHasher::new(
+        property_accessor,
+        vec!["password".to_owned()],
+        b"s3cret",
+        Some(ExpiredSignatureStorage::new(pool, 600)),
+        Some(1),
+    )
+    .unwrap();
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+    hasher.verify_signature_hash(&user, expires, &hash).unwrap();
+
+    assert_eq!(
+        vec![Some(Ttl::Seconds(counter_lifetime))],
+        *item.expires_after.lock().unwrap()
+    );
+    assert_eq!(1, saved.lock().unwrap().len());
+}
+
+#[rstest]
+#[case::none_for_login_link("", "login_link")]
+#[case::login_link_for_none("login_link", "")]
+#[case::login_link_for_other("login_link", "other")]
+fn testHashOfAnotherPurposeIsRejected(
+    property_accessor: PropertyAccessorRef,
+    #[case] signing_purpose: &str,
+    #[case] verifying_purpose: &str,
+) {
+    let user = test_signature_user("john", "pa$$word");
+    let expires = time() + 500;
+    let hash = hasher(Arc::clone(&property_accessor), &["password"])
+        .for_purpose(signing_purpose)
+        .compute_signature_hash(&user, expires)
+        .unwrap();
+    let hasher = hasher(property_accessor, &["password"]).for_purpose(verifying_purpose);
+
+    assert_is_a(
+        hasher.accept_signature_hash("john", expires, &hash),
+        INVALID_SIGNATURE,
+    );
+    assert_is_a(
+        hasher.verify_signature_hash(&user, expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+/// The hash is also the one PHP makes.
+#[rstest]
+fn testHashOfTheSamePurposeIsAccepted(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "pa$$word");
+    let expires = time() + 500;
+    let hasher = hasher(property_accessor, &["password"]).for_purpose("login_link");
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    hasher
+        .accept_signature_hash("john", expires, &hash)
+        .unwrap();
+    hasher.verify_signature_hash(&user, expires, &hash).unwrap();
+
+    assert_eq!(
+        "VTxLpaP87TUYBIFhHifz-Y9viM74_GsSQH7usCoIZyM~xbiaaOpcbrBNtkIUdNatFyjN9ekXmPc7T9YZRXv4zfc~",
+        hasher.compute_signature_hash(&user, 2_000_000_000).unwrap()
+    );
+}
+
+/// The counter already exists: an item fetched from the pool does not
+/// carry its expiration.
+#[test]
+fn testIncrementUsagesAlwaysSetsAnExpiry() {
+    let (item, pool) = mock_pool(Value::Int(1));
     let (get_item, saved) = (Arc::clone(&pool.get_item), Arc::clone(&pool.saved));
 
     let storage = ExpiredSignatureStorage::new(pool, 600);
 
-    assert_eq!(2, storage.increment_usages("hash+more").unwrap());
+    assert_eq!(2, storage.increment_usages("hash+more", None).unwrap());
     assert_eq!(vec![b"hash%2Bmore".to_vec()], *get_item.lock().unwrap());
     assert_eq!(
         vec![Some(Ttl::Seconds(600))],

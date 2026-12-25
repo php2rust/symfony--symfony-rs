@@ -1,4 +1,4 @@
-//! ParserTest.php at symfony/expression-language v8.1.9. Names and
+//! ParserTest.php at symfony/expression-language v8.1.15. Names and
 //! assertions are PHPUnit's; `assertEquals` on node trees is `==`.
 //!
 //! Upstream: symfony/expression-language Tests/ParserTest.php
@@ -465,6 +465,10 @@ fn get_deeply_nested_expressions() -> Vec<(&'static str, String)> {
             format!("{}1{}", "1?".repeat(300), ":1".repeat(300)),
         ),
         (
+            "short ternaries",
+            format!("{}1{}", "(".repeat(300), " ?: 1)".repeat(300)),
+        ),
+        (
             "binary operators in nested parentheses",
             format!(
                 "{}1{}",
@@ -512,6 +516,32 @@ fn testDeeplyNestedExpressionIsRejected() {
 #[test]
 fn testDeepButReasonableExpressionIsAccepted() {
     let expression = format!("{}a{}", "(".repeat(100), " + 1)".repeat(100));
+    lint(&expression, &names(&["a"]), 0).unwrap();
+}
+
+#[test]
+fn testTooDeepTreeIsRejectedWhileItIsBuilt() {
+    let mut expression = "a".to_owned();
+    for level in (1..=200).rev() {
+        expression = format!("({expression}){}", "+a".repeat(255 - level));
+    }
+    // the stack that testDeeplyNestedExpressionIsRejected explains
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(move || {
+            assert_syntax_error(
+                lint(&expression, &PhpArray::new(), IGNORE_UNKNOWN_VARIABLES),
+                "Expression is nested too deeply, the maximum nesting level is 256",
+            );
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn testNestedShortTernariesAreAccepted() {
+    let expression = format!("{}a{}", "(".repeat(100), " ?: a)".repeat(100));
     lint(&expression, &names(&["a"]), 0).unwrap();
 }
 

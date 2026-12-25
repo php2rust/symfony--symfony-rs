@@ -9,7 +9,9 @@ use symfony_security_core::authentication::token::abstract_token::{
     ABSTRACT_TOKEN, AbstractToken, AbstractTokenSubclass, call_token_method, token_methods,
 };
 use symfony_security_core::authentication::token::token_interface::TOKEN_INTERFACE;
-use symfony_security_core::authentication::token::{TokenInterface, TokenRef};
+use symfony_security_core::authentication::token::{
+    TokenInterface, TokenRef, UsernamePasswordToken,
+};
 use symfony_security_core::user::{InMemoryUser, UserRef};
 
 /// `new InMemoryUser($username, $password, $roles)`.
@@ -19,6 +21,18 @@ pub fn user(username: &str, password: Option<&str>, roles: &[&str]) -> UserRef {
         password,
         roles.iter().map(|r| (*r).to_owned()).collect(),
         true,
+    )
+    .unwrap()
+    .into_ref()
+}
+
+/// `new UsernamePasswordToken(new InMemoryUser($username, null, $roles),
+/// 'main', $roles)`.
+pub fn user_token(username: &str, token_roles: &[&str]) -> TokenRef {
+    UsernamePasswordToken::new(
+        user(username, None, token_roles),
+        "main",
+        roles(token_roles),
     )
     .unwrap()
     .into_ref()

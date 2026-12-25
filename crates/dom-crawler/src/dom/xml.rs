@@ -13,11 +13,13 @@
 //!
 //! Upstream: none
 
+use std::collections::HashMap;
+
 use php_dom::NodeType as XmlType;
-use php_dom_xpath::{AttributeNode, NodeType, QName, Tree};
+use php_dom_xpath::{AttributeNode, NodeType, QName, Tree, XNode};
 use php2rust_dom_html::{Attribute, Document, Kind, NodeId};
 
-const XML_NAMESPACE: &str = "http://www.w3.org/XML/1998/namespace";
+pub(super) const XML_NAMESPACE: &str = "http://www.w3.org/XML/1998/namespace";
 
 /// Whether an attribute name is a namespace declaration.
 pub fn is_declaration(name: &str) -> bool {
@@ -115,11 +117,101 @@ pub fn copy(source: &php_dom::Document) -> Document {
     target
 }
 
+/// The namespaces that the prefixes used in a detached subtree were bound
+/// to before, by the subtree's root (`""`: the default namespace).
+pub type Detached = HashMap<NodeId, Vec<(String, String)>>;
+
 /// The tree with namespaces, as XPath reads an XML document.
 #[derive(Debug, Clone, Copy)]
-pub struct Namespaced<'a>(pub &'a Document);
+pub struct Namespaced<'a>(pub &'a Document, pub &'a Detached);
 
 impl Namespaced<'_> {
+    /// The bindings outside `node` that the names in its subtree use: a
+    /// node stays in its namespace when it is detached.
+    #[must_use]
+    pub fn used_bindings(self, node: NodeId) -> Vec<(String, String)> {
+        let mut prefixes: Vec<&str> = Vec::new();
+        let mut stack = vec![node];
+        while let Some(n) = stack.pop() {
+            if let Some(name) = self.0.name(n) {
+                let prefix = |name: &'_ str| name.split_once(':').map_or(0, |(p, _)| p.len());
+                let used = std::iter::once(&name[..prefix(name)]).chain(
+                    self.0
+                        .attributes(n)
+                        .iter()
+                        .filter(|a| !is_declaration(&a.name) && a.name.contains(':'))
+                        .map(|a| &a.name[..prefix(&a.name)]),
+                );
+                for prefix in used {
+                    if !prefixes.contains(&prefix) {
+                        prefixes.push(prefix);
+                    }
+                }
+            }
+            stack.extend(self.0.children(n));
+        }
+        prefixes
+            .into_iter()
+            .filter_map(|prefix| {
+                self.resolve(node, Some(prefix).filter(|p| !p.is_empty()))
+                    .map(|uri| (prefix.to_owned(), uri))
+            })
+            .collect()
+    }
+
+    /// `$node->lookupNamespaceURI($prefix)`, for a prefix whose
+    /// declaration is named `name`. The namespaces in scope of the
+    /// ancestors are kept in `in_scope`, so that nodes that share
+    /// ancestors take linear time.
+    pub(super) fn lookup(
+        self,
+        node: XNode,
+        (prefix, name): (&str, &str),
+        in_scope: &mut HashMap<NodeId, Option<String>>,
+    ) -> Option<String> {
+        let declared = |n| {
+            self.0
+                .attribute(n, name)
+                .map(|a| String::from_utf8_lossy(a.value()).into_owned())
+                .filter(|uri| !uri.is_empty())
+        };
+        let mut at = match node {
+            XNode::Node(n) => {
+                if let Some(uri) = declared(n) {
+                    return Some(uri);
+                }
+                self.0.parent(n)
+            }
+            XNode::Attribute(n, _) | XNode::Namespace(n, _) => Some(n),
+        };
+        let mut ancestors = Vec::new();
+        let mut namespace = None;
+        while let Some(n) = at
+            && let Some(element) = self.0.name(n)
+        {
+            if let Some(known) = in_scope.get(&n) {
+                namespace.clone_from(known);
+                break;
+            }
+            ancestors.push(n);
+            namespace = declared(n).or_else(|| {
+                // the namespace of an ancestor, even if no element declares it anymore
+                element
+                    .split_once(':')
+                    .filter(|(p, _)| *p == prefix)
+                    .and_then(|_| self.resolve(n, Some(prefix)))
+            });
+            if namespace.is_some() {
+                break;
+            }
+            at = self.0.parent(n);
+        }
+        for ancestor in ancestors {
+            in_scope.insert(ancestor, namespace.clone());
+        }
+        namespace
+    }
+
     /// The namespace `prefix` (`None`: the default namespace) is bound to
     /// at `node`.
     fn resolve(self, node: NodeId, prefix: Option<&str>) -> Option<String> {
@@ -132,6 +224,13 @@ impl Namespaced<'_> {
             if let Some(a) = self.0.attribute(n, &name) {
                 let uri = String::from_utf8_lossy(a.value()).into_owned();
                 return (!uri.is_empty()).then_some(uri);
+            }
+            if let Some((_, uri)) = self.1.get(&n).and_then(|bindings| {
+                bindings
+                    .iter()
+                    .find(|(p, _)| p == prefix.unwrap_or_default())
+            }) {
+                return Some(uri.clone());
             }
             at = self.0.parent(n);
         }

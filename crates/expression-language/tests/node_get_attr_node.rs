@@ -1,4 +1,4 @@
-//! Node/GetAttrNodeTest.php at symfony/expression-language v8.1.9. Names
+//! Node/GetAttrNodeTest.php at symfony/expression-language v8.1.15. Names
 //! and assertions are PHPUnit's. The test's `Obj` class (property `foo`,
 //! method `foo()`) is a `MethodObject`.
 //!
@@ -9,6 +9,7 @@ use std::sync::Arc;
 use common::{assert_compile, assert_dump, assert_evaluate, c, message, no_functions};
 use php_value::object::ArrayObject;
 use php_value::{PhpArray, Value, php_array};
+use symfony_expression_language::node::get_attr_node::convert_to_array_access;
 use symfony_expression_language::node::{
     ArrayNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node,
 };
@@ -257,8 +258,61 @@ fn testDump() {
             "foo?.[0]",
             attr_null_safe(name("foo"), c(0), GetAttrType::Array),
         ),
+        (
+            "(null)?.foo",
+            Node::GetAttr(GetAttrNode::new(
+                c(Value::Null),
+                ConstantNode::with("foo", true, true),
+                ArrayNode::arguments(),
+                GetAttrType::Property,
+            )),
+        ),
+        (
+            "(\"foo\")[0]",
+            attr(c("foo"), c(0), ArrayNode::arguments(), GetAttrType::Array),
+        ),
+        (
+            "[\"a\"][0]",
+            attr(
+                c(php_array![0 => "a"]),
+                c(0),
+                ArrayNode::arguments(),
+                GetAttrType::Array,
+            ),
+        ),
     ];
     for (expected, node) in cases {
         assert_dump(expected, &node);
     }
+}
+
+/// What compiled code gets before `??`: every value that is not an object
+/// is read as `$value[$key] ?? null`, and the result cannot be written.
+#[test]
+fn convert_to_array_access_before_null_coalescing() {
+    let read = |value: Value, key: Value| {
+        let Value::Object(items) = convert_to_array_access(&value, b"foo", true).unwrap() else {
+            panic!("no object for {value:?}")
+        };
+        items.offset_get(&key).unwrap().unwrap()
+    };
+    assert_eq!(read(php_array!["a" => 1].into(), "a".into()), 1.into());
+    assert_eq!(read(php_array![].into(), "a".into()), Value::Null);
+    assert_eq!(read("foo".into(), 0.into()), "f".into());
+    assert_eq!(read(42.into(), 0.into()), Value::Null);
+    assert_eq!(
+        convert_to_array_access(&Value::Null, b"foo", true).unwrap(),
+        Value::Null
+    );
+    let object = php_value::object::StdClass::object(php_array![]);
+    let error = convert_to_array_access(&object, b"foo", true).unwrap_err();
+    assert_eq!(
+        message(&error),
+        "Unable to get an item of non-array \"foo\"."
+    );
+    let Value::Object(items) = convert_to_array_access(&42.into(), b"foo", true).unwrap() else {
+        unreachable!()
+    };
+    let error = items.offset_unset(&0.into()).unwrap().unwrap_err();
+    assert_eq!(error.class, "BadMethodCallException");
 }

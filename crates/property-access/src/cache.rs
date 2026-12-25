@@ -1,5 +1,5 @@
-//! The cache pool the accessor keeps its read info, write info and parsed
-//! paths in, and the way it stores them.
+//! The cache pool the accessor keeps its read info and write info in, and
+//! the way it stores them.
 //!
 //! PHP passes any `CacheItemPoolInterface` and stores objects in it
 //! (`ArrayAdapter` serializes them). Here [`CachePool`] is a trait object

@@ -12,6 +12,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 
 use php_value::reflection::{MethodInfo, Visibility};
 use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use rstest::rstest;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Throwable, ThrowableInterface,
@@ -368,6 +369,45 @@ fn testEncodedWithErrorDetailsStampIsDecodableInXml() {
     assert_eq!(1, previous.get_trace().len());
     assert!(previous.get_previous().is_none());
     assert!(stamp.equals(Some(&ErrorDetailsStamp::create(&exception))));
+}
+
+#[rstest]
+#[case::json(serializer())]
+#[case::xml(xml_serializer())]
+fn testEncodedWithErrorDetailsStampOfAnInvalidUtf8ErrorIsDecodable(#[case] serializer: Serializer) {
+    let exception = Thrown::new(
+        "RuntimeException",
+        b"Unexpected character (\xC3) at position 0".to_vec(),
+        3,
+    )
+    .append_previous(Thrown::new(
+        "LogicException",
+        b"Previous (\xC3) failure".to_vec(),
+        0,
+    ));
+    let exception: Throwable = Arc::new(exception);
+    let envelope = envelope(
+        dummy("Héllo"),
+        vec![stamp(ErrorDetailsStamp::create(&exception))],
+    );
+
+    let decoded = serializer
+        .decode(&serializer.encode(&envelope).unwrap())
+        .unwrap();
+    let stamp = decoded
+        .last_of::<ErrorDetailsStamp>(ErrorDetailsStamp::CLASS)
+        .unwrap();
+
+    assert_object_equals(&dummy("Héllo"), decoded.get_message());
+    assert_eq!("RuntimeException", stamp.get_exception_class());
+    let message = "Unexpected character (\u{FFFD}) at position 0".as_bytes();
+    assert_eq!(message, stamp.get_exception_message().as_bytes());
+    let flatten = stamp.get_flatten_exception().unwrap();
+    assert_eq!(message, flatten.get_message().as_bytes());
+    assert_eq!(
+        "Previous (\u{FFFD}) failure".as_bytes(),
+        flatten.get_previous().unwrap().get_message().as_bytes()
+    );
 }
 
 #[test]
@@ -893,9 +933,9 @@ fn testDecodeWithSymfonySerializerStamp() {
     assert_eq!((0, 2), mock.calls());
 }
 
-#[test]
-fn testStampsIgnoreTheAttributeSelectionOfTheContext() {
-    let grouped = Arc::clone(&GROUPED);
+/// `new SymfonySerializer([new ArrayDenormalizer(), new ObjectNormalizer(new
+/// ClassMetadataFactory(new AttributeLoader()))], [new JsonEncoder()])`.
+fn symfony_with_groups() -> Arc<symfony_serializer::Serializer> {
     let metadata = Arc::new(ClassMetadataFactory::new(Arc::new(
         AttributeLoader::default(),
     )));
@@ -904,12 +944,53 @@ fn testStampsIgnoreTheAttributeSelectionOfTheContext() {
         ..ObjectNormalizerArgs::default()
     })
     .unwrap();
-    let symfony = symfony_serializer::Serializer::new(
+    symfony_serializer::Serializer::new(
         vec![Arc::new(ArrayDenormalizer::new()), Arc::new(normalizer)],
         vec![Arc::new(JsonEncoder::default())],
         PhpArray::new(),
     )
+    .unwrap()
+}
+
+#[test]
+fn testLastSerializerStampIsUsedForEncodingAndDecoding() {
+    let grouped = Arc::clone(&GROUPED);
+    let serializer = Serializer::new(
+        Some(symfony_with_groups()),
+        "json",
+        PhpArray::new(),
+        Vec::new(),
+    )
     .unwrap();
+    let groups = |group: &str| {
+        stamp(SerializerStamp::new(
+            php_array!["groups" => php_array![group]],
+        ))
+    };
+    let stamps = [groups("other"), groups("dummy")];
+
+    let encoded = serializer
+        .encode(&envelope(
+            object(&grouped, &[("message", "Hello")]),
+            stamps.to_vec(),
+        ))
+        .unwrap();
+
+    assert_eq!("{\"message\":\"Hello\"}", body(&encoded));
+
+    let decoded = serializer.decode(&encoded).unwrap();
+
+    assert_object_equals(
+        &object(&grouped, &[("message", "Hello")]),
+        decoded.get_message(),
+    );
+    assert_stamps_equal(&stamps, decoded.all_of(SerializerStamp::CLASS));
+}
+
+#[test]
+fn testStampsIgnoreTheAttributeSelectionOfTheContext() {
+    let grouped = Arc::clone(&GROUPED);
+    let symfony = symfony_with_groups();
     let serializer = Serializer::new(
         Some(symfony),
         "json",

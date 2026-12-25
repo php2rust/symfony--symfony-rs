@@ -68,3 +68,19 @@ fn testMessengerTransportStampsViaHeader() {
         message.with_headers(|h| h.has("X-Bus-Transport"))
     );
 }
+
+#[test]
+fn testMessengerTransportHeaderIsRemovedBeforeSending() {
+    let (message, _) = event(Some("async"));
+    let mut event = MessageEvent::new(
+        message.clone(),
+        envelope("sender@example.com", "recipient@example.com"),
+        "smtp",
+        false,
+    );
+    MessengerTransportListener::on_message(&mut event).expect("listener");
+    assert_eq!(
+        Some(false),
+        message.with_headers(|h| h.has("X-Bus-Transport"))
+    );
+}

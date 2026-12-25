@@ -284,6 +284,7 @@ impl Cookie {
                     1
                 }))
             }
+            None if values.expires.as_deref() == Some("0") => Some(Expires::Int(1)),
             None => values.expires.map(Expires::String),
         };
         Self::with(

@@ -16,10 +16,9 @@
 //!
 //! Upstream: symfony/mime Email.php DraftEmail.php
 
-use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use php_date::DateTimeImmutable;
-use php_pcre::Pcre;
 
 use crate::address::{Address, AddressArg};
 use crate::email_subclass::EmailSubclass;
@@ -41,15 +40,6 @@ pub const PRIORITY_LOWEST: i64 = 5;
 
 /// `PRIORITY_MAP`.
 const PRIORITY_MAP: [&str; 5] = ["Highest", "High", "Normal", "Low", "Lowest"];
-
-/// The patterns of `prepareParts()`: `cid:` references in `<img src>` and
-/// in `background` attributes.
-static CID_PATTERNS: LazyLock<[Option<Pcre>; 2]> = LazyLock::new(|| {
-    [
-        Pcre::new(br#"/<img\s+[^>]*src\s*=\s*(?:(['"])cid:(.+?)\1|cid:([^>\s]+))/i"#).ok(),
-        Pcre::new(br#"/<\w+\s+[^>]*background\s*=\s*(?:(['"])cid:(.+?)\1|cid:([^>\s]+))/i"#).ok(),
-    ]
-});
 
 /// What `getBody()` changes: the attachments and the generated body.
 #[derive(Debug, Clone, Default)]
@@ -784,7 +774,7 @@ impl Email {
                 let html_part =
                     TextPart::new(body.clone(), self.html_charset.as_deref(), "html", None)?;
                 let content = html_part.get_body()?;
-                (cid_names(&content)?, Some(content))
+                (cid_names(&content), Some(content))
             }
         };
 
@@ -891,64 +881,118 @@ impl Email {
     }
 }
 
-/// The names the HTML refers to with `cid:`:
-/// `array_filter(array_unique($names))` of groups 2 and 3 of both
-/// patterns.
-fn cid_names(html: &[u8]) -> Result<Names> {
-    let mut names = Vec::new();
-    for pattern in CID_PATTERNS.iter() {
-        let Some(pattern) = pattern else {
-            return Err(Error::new(
-                Class::Runtime,
-                "Unable to compile a cid pattern.",
-            ));
-        };
-        let (quoted, bare) = cid_references(pattern, html)?;
-        names.extend(quoted);
-        names.extend(bare);
-    }
-    let mut unique: Names = Vec::new();
-    for name in names {
-        if !unique.contains(&name) {
-            unique.push(name);
-        }
-    }
-    Ok(unique
-        .into_iter()
-        .filter(|n| !n.is_empty() && n.as_slice() != b"0")
-        .collect())
-}
-
-/// Strings, in order.
+/// Names in the order they are found.
 type Names = Vec<Vec<u8>>;
 
-/// `preg_match_all()` of a `prepareParts()` pattern: groups 2 and 3 of
-/// every match (`""` when a group did not take part).
-fn cid_references(pattern: &Pcre, subject: &[u8]) -> Result<(Names, Names)> {
-    let mut quoted = Vec::new();
-    let mut bare = Vec::new();
-    let mut offset = 0;
-    while offset <= subject.len() {
-        let groups = pattern
-            .captures_from(subject, offset)
-            .map_err(|e| Error::new(Class::Runtime, e.to_string()))?;
-        let Some(groups) = groups else { break };
-        let Some(Some((start, end))) = groups.first().copied() else {
-            break;
-        };
-        let group = |i: usize| {
-            groups
-                .get(i)
-                .copied()
-                .flatten()
-                .map_or_else(Vec::new, |(s, e)| subject[s..e].to_vec())
-        };
-        quoted.push(group(2));
-        bare.push(group(3));
-        // a match is never empty: it starts with "<"
-        offset = end.max(start + 1);
+/// The names the HTML refers to with `cid:`, each once: those of the
+/// `src` of an `<img>`, then those of a `background` of any tag; of each,
+/// the quoted ones first.
+fn cid_names(html: &[u8]) -> Names {
+    let img = |i: usize| {
+        html.get(i + 1..i + 4)
+            .is_some_and(|name| name.eq_ignore_ascii_case(b"img"))
+            .then_some(i + 4)
+    };
+    let any_tag = |i: usize| {
+        let name = html[i + 1..].iter().take_while(|&&b| is_word(b)).count();
+        (name > 0).then_some(i + 1 + name)
+    };
+    let mut names = Names::new();
+    for (quoted, bare) in [
+        cid_references(html, img, b"src"),
+        cid_references(html, any_tag, b"background"),
+    ] {
+        for name in quoted.into_iter().chain(bare) {
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
     }
-    Ok((quoted, bare))
+    names
+}
+
+/// `\w`.
+fn is_word(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || b == b'_'
+}
+
+/// The end of `\s*` from `i`.
+fn skip_spaces(html: &[u8], i: usize) -> usize {
+    let is_space = |b: &&u8| matches!(b, b'\t'..=b'\r' | b' ');
+    i + html[i..].iter().take_while(is_space).count()
+}
+
+/// `preg_match_all()` of a pattern of `prepareParts()`: the quoted and the
+/// bare names of the matches. `tag` gives the end of the tag name after a
+/// `<`; the last `attribute` before the `>` that has a `cid:` counts. A
+/// tag without a reference is scanned once (upstream's `(*SKIP)`).
+fn cid_references(
+    html: &[u8],
+    tag: impl Fn(usize) -> Option<usize>,
+    attribute: &[u8],
+) -> (Names, Names) {
+    let (mut quoted, mut bare) = (Names::new(), Names::new());
+    let mut i = 0;
+    while i < html.len() {
+        let name_end = if html[i] == b'<' { tag(i) } else { None };
+        let start = name_end.map(|end| (end, skip_spaces(html, end)));
+        let Some((_, start)) = start.filter(|(end, start)| end < start) else {
+            i += 1;
+            continue;
+        };
+        let end = html[start..]
+            .iter()
+            .position(|&b| b == b'>')
+            .map_or(html.len(), |len| start + len);
+        let reference = (start..=end)
+            .rev()
+            .find_map(|at| cid_reference(html, at, attribute));
+        i = match reference {
+            Some((name, true, end)) => {
+                quoted.push(name);
+                end
+            }
+            Some((name, false, end)) => {
+                bare.push(name);
+                end
+            }
+            None => end,
+        };
+    }
+    (quoted, bare)
+}
+
+/// `$attribute\s*=\s*(?:(['"])cid:(.+?)\1|cid:([^>\s]+))` at `at`: the
+/// name, whether it is quoted, and the end.
+fn cid_reference(html: &[u8], at: usize, attribute: &[u8]) -> Option<(Vec<u8>, bool, usize)> {
+    let starts_with = |at: usize, text: &[u8]| {
+        html.get(at..at + text.len())
+            .is_some_and(|found| found.eq_ignore_ascii_case(text))
+    };
+    if !starts_with(at, attribute) {
+        return None;
+    }
+    let equals = skip_spaces(html, at + attribute.len());
+    if html.get(equals) != Some(&b'=') {
+        return None;
+    }
+    let value = skip_spaces(html, equals + 1);
+    let quote = *html.get(value)?;
+    if matches!(quote, b'\'' | b'"') {
+        if !starts_with(value + 1, b"cid:") {
+            return None;
+        }
+        let name = html[value + 5..].split(|&b| b == b'\n').next()?;
+        // at least one character, which can be the quote
+        let len = 1 + name.get(1..)?.iter().position(|&b| b == quote)?;
+        return Some((name[..len].to_vec(), true, value + 5 + len + 1));
+    }
+    if !starts_with(value, b"cid:") {
+        return None;
+    }
+    let is_end = |b: &u8| matches!(b, b'\t'..=b'\r' | b' ' | b'>');
+    let name = html[value + 4..].split(is_end).next()?;
+    (!name.is_empty()).then(|| (name.to_vec(), false, value + 4 + name.len()))
 }
 
 /// `strtr($string, $pairs)`: at each position the longest key is

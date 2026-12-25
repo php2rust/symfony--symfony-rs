@@ -156,6 +156,9 @@ impl Address {
         if !address.contains(&b'<') {
             return Self::new(&address, b"");
         }
+        if let Some((display_name, addr_spec)) = quoted_display_name(&address) {
+            return Self::new(addr_spec, display_name);
+        }
         let captures = FROM_STRING_PATTERN
             .as_ref()
             .and_then(|pattern| pattern.captures_from(&address, 0).ok().flatten());
@@ -167,6 +170,14 @@ impl Address {
         };
         match (group(1), group(2)) {
             (Some(display_name), Some(addr_spec)) => {
+                // an addr-spec can hold "<" and ">" in a quoted string, a comment or a domain-literal, but never ends with ">"
+                let end = address
+                    .iter()
+                    .rfind(|b| !b" \t\n\r\0\x0b".contains(b))
+                    .copied();
+                if end != Some(b'>') && count_ats(&address) != count_ats(addr_spec) {
+                    return Self::new(&address, b"");
+                }
                 Self::new(addr_spec, trim_chars(display_name, b" '\""))
             }
             _ => Err(Error::new(
@@ -238,20 +249,101 @@ impl From<Vec<u8>> for AddressArg {
     }
 }
 
-/// `isValidAddrSpec()`: the Message-ID check (which takes an unquoted
+#[expect(
+    clippy::naive_bytecount,
+    reason = "addresses are short; no bytecount dependency"
+)]
+fn count_ats(bytes: &[u8]) -> usize {
+    bytes.iter().filter(|&&b| b == b'@').count()
+}
+
+/// The end of a text in `close` that starts after `i`, where a backslash
+/// takes the next character (`.`) with it and the bytes of `stop` cannot
+/// be: `(?:[^...\\]++|\\.)*+` and `close`.
+fn delimited(s: &[u8], mut i: usize, close: u8, stop: &[u8]) -> Option<usize> {
+    loop {
+        match *s.get(i)? {
+            b if b == close => return Some(i + 1),
+            b'\\' if s.get(i + 1).is_some_and(|&b| b != b'\n') => i += 2,
+            b if b == b'\\' || stop.contains(&b) => return None,
+            _ => i += 1,
+        }
+    }
+}
+
+/// `"displayName" <addrSpec>`, as `toString()` writes it: the name
+/// without its quotes and its `\"` and `\\` escapes, and the text up to
+/// the last `>` of the line.
+fn quoted_display_name(address: &[u8]) -> Option<(Vec<u8>, &[u8])> {
+    let is_space = |b: &u8| matches!(b, b'\t'..=b'\r' | b' ');
+    let start = address.iter().position(|b| !is_space(b))?;
+    if address[start] != b'"' {
+        return None;
+    }
+    let end = delimited(address, start + 1, b'"', b"")?;
+    let rest = &address[end..];
+    let rest = &rest[rest.iter().position(|b| !is_space(b))?..];
+    let line = rest.strip_prefix(b"<")?.split(|&b| b == b'\n').next()?;
+    let addr_spec = &line[..line.iter().rposition(|&b| b == b'>')?];
+
+    let mut name = Vec::with_capacity(end - start);
+    let mut quoted = address[start + 1..end - 1].iter().copied().peekable();
+    while let Some(b) = quoted.next() {
+        let escaped = quoted.next_if(|&next| b == b'\\' && matches!(next, b'"' | b'\\'));
+        name.push(escaped.unwrap_or(b));
+    }
+    Some((name, addr_spec))
+}
+
+/// `ADDR_SPEC_STRUCTURE_PATTERN`: the specials of RFC 5322 (3.2.3) other
+/// than "." and the "@" separator can only appear in quoted strings,
+/// comments and a domain-literal.
+fn has_addr_spec_structure(address: &[u8]) -> bool {
+    let comment = |i: usize| delimited(address, i + 1, b')', b"(");
+    // what can be repeated in each part, from `i`: possessive in the pattern
+    let run = |mut i: usize, quoted: bool, text: &dyn Fn(u8) -> bool| {
+        while let Some(&b) = address.get(i) {
+            let end = match b {
+                b'"' if quoted => delimited(address, i + 1, b'"', b""),
+                b'(' => comment(i),
+                b if text(b) => Some(i + 1),
+                _ => None,
+            };
+            let Some(end) = end else { break };
+            i = end;
+        }
+        i
+    };
+    let is_text = |b: u8| !b"\"()<>[]@,;:\\".contains(&b);
+    let at = run(0, true, &is_text);
+    if at == 0 || address.get(at) != Some(&b'@') {
+        return false;
+    }
+    let domain = at + 1;
+    if domain < address.len() && run(domain, false, &is_text) == address.len() {
+        return true;
+    }
+    let is_space = |b: u8| b == b' ';
+    let literal = run(domain, false, &is_space);
+    if address.get(literal) != Some(&b'[') {
+        return false;
+    }
+    delimited(address, literal + 1, b']', b"[\\")
+        .is_some_and(|end| run(end, false, &is_space) == address.len())
+}
+
+/// `isValidAddrSpec()`: the structure, the Message-ID check (which takes an unquoted
 /// `@` in the local part), then, with a second `@`, the RFC check of the
 /// address or of its local part before an example domain.
 fn is_valid_addr_spec(address: &[u8]) -> bool {
+    if !has_addr_spec_structure(address) {
+        return false;
+    }
     let mut validator = EmailValidator::new();
     if !validator.is_valid(address, &mut MessageIdValidation::new()) {
         return false;
     }
-    #[expect(
-        clippy::naive_bytecount,
-        reason = "addresses are short; no bytecount dependency"
-    )]
-    let ats = address.iter().filter(|&&b| b == b'@').count();
-    if ats < 2 || validator.is_valid(address, &mut RfcValidation::new()) {
+    if count_ats(address) < 2 || validator.is_valid(address, &mut RfcValidation::new()) {
         return true;
     }
     let at = address

@@ -79,6 +79,11 @@ impl Client for TestHttpClient {
         }
     }
 
+    fn set_cross_origin_redirect(&mut self, is_cross_origin_redirect: bool) {
+        self.http
+            .set_cross_origin_redirect(is_cross_origin_redirect);
+    }
+
     fn filter_request(&mut self, request: &Request) -> Result<Request, Error> {
         self.http.filter_request(request)
     }

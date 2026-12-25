@@ -25,11 +25,6 @@ pub struct DataPart {
     cid: OnceLock<String>,
 }
 
-/// PHP's `!$string`.
-fn falsy(string: &[u8]) -> bool {
-    string.is_empty() || string == b"0"
-}
-
 impl DataPart {
     pub const CLASS: &'static str = "Symfony\\Component\\Mime\\Part\\DataPart";
 
@@ -43,7 +38,7 @@ impl DataPart {
         let mut body = body.into();
         let mut filename = filename.map(<[u8]>::to_vec);
         if let Body::File(file) = &mut body
-            && filename.as_deref().is_none_or(falsy)
+            && filename.as_deref().is_none_or(<[u8]>::is_empty)
         {
             filename = Some(file.cache_filename());
         }

@@ -57,13 +57,13 @@ fn mail_with_copies() -> Email {
     mail
 }
 
-fn send(transport: &MailerSendApiTransport, mail: Email) -> Option<String> {
+fn send(transport: &MailerSendApiTransport, mail: Email) -> String {
     transport
         .send(&SharedMessage::new(mail), None)
         .expect("sent")
         .expect("a message")
         .get_message_id()
-        .map(ToOwned::to_owned)
+        .to_owned()
 }
 
 /// The `HttpTransportException` message of a failed send.
@@ -128,10 +128,7 @@ fn testSendBasicEmail() {
     )
     .expect("html");
 
-    assert_eq!(
-        Some("test_message_id".to_owned()),
-        send(&transport(Some(client)), mail)
-    );
+    assert_eq!("test_message_id", send(&transport(Some(client)), mail));
 }
 
 #[test]
@@ -182,10 +179,7 @@ fn testSendEmailWithAttachment() {
     inline.set_content_id("test_cid@symfony").expect("cid");
     mail.add_part(inline);
 
-    assert_eq!(
-        Some("test_message_id".to_owned()),
-        send(&transport(Some(client)), mail)
-    );
+    assert_eq!("test_message_id", send(&transport(Some(client)), mail));
 }
 
 #[test]

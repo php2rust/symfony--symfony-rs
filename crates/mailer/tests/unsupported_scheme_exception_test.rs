@@ -18,7 +18,7 @@ fn dsn(scheme: &str) -> Dsn {
 #[case::brevo("brevo", "symfony/brevo-mailer")]
 #[case::gmail("gmail", "symfony/google-mailer")]
 #[case::infobip("infobip", "symfony/infobip-mailer")]
-#[case::mailersend("mailersend", "symfony/mailersend-mailer")]
+#[case::mailersend("mailersend", "symfony/mailer-send-mailer")]
 #[case::mailgun("mailgun", "symfony/mailgun-mailer")]
 #[case::mailjet("mailjet", "symfony/mailjet-mailer")]
 #[case::mailomat("mailomat", "symfony/mailomat-mailer")]

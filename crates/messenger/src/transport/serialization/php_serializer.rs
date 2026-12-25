@@ -240,6 +240,24 @@ impl SerializerInterface for PhpSerializer {
         // encoding strips these stamps, so they never come from a transport
         let mut envelope = envelope.without_stamps_of_type(NON_SENDABLE_STAMP_INTERFACE);
         if envelope.message_class() == "__PHP_Incomplete_Class" {
+            // a missing class makes unserialize() throw unless incomplete
+            // classes are accepted, so the body itself names this class, and
+            // serialize() would write the message back under the class held
+            // by its "__PHP_Incomplete_Class_Name" property
+            if !self.accept_php_incomplete_class.load(Ordering::SeqCst) {
+                let refused = MessengerException::new(
+                    ExceptionClass::InvalidArgument,
+                    "The message cannot be an instance of \"__PHP_Incomplete_Class\".",
+                );
+                let message = format!(
+                    "Could not decode Envelope: {}",
+                    refused.message.to_string_lossy()
+                );
+                return Ok(
+                    wrap(&encoded, message, 0, Some(Arc::new(refused) as Throwable))
+                        .with(Self::decode_bus_name_stamps(&serialized)),
+                );
+            }
             envelope = envelope.with_stamp(MessageDecodingFailedStamp::new());
         }
         Ok(envelope)

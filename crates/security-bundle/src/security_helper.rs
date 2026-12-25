@@ -571,6 +571,14 @@ impl AuthorizationCheckerInterface for Security {
         self.is_granted_with(attribute, subject, access_decision)
             .map_err(|e| Error::php("RuntimeException", e.to_string()))
     }
+
+    fn as_user_checker(&self) -> Option<&dyn UserAuthorizationCheckerInterface> {
+        Some(self)
+    }
+
+    fn debug_type(&self) -> &'static str {
+        "Symfony\\Bundle\\SecurityBundle\\Security"
+    }
 }
 
 impl UserAuthorizationCheckerInterface for Security {

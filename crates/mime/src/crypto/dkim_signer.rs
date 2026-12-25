@@ -94,6 +94,7 @@ impl DkimSigner {
 
     /// `sign($message, $options)`: a new `Message` with the prepared
     /// headers, a `DKIM-Signature` header and the same body.
+    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
     pub fn sign<'a>(
         &self,
         message: impl Into<MessageRef<'a>>,
@@ -123,26 +124,32 @@ impl DkimSigner {
         let mut signed_header_names = Vec::new();
         let mut header_canon_data = Vec::new();
         let mut headers = message.get_prepared_headers()?;
-        for (_, header) in headers.all() {
-            if headers_to_ignore.contains(&header.get_name().to_ascii_lowercase()) {
-                continue;
-            }
-            if !header.get_body_as_string()?.is_empty() {
-                header_canon_data.extend(canonicalize_header(&header.to_string()?, &header_canon));
-                signed_header_names.push(header.get_name().to_owned());
+        let Some(body) = message.get_body()? else {
+            return Err(Error::new(
+                Class::PhpError,
+                "Call to a member function getPreparedHeaders() on null",
+            ));
+        };
+        for headers_to_sign in [&headers, &body.get_prepared_headers()?] {
+            for (_, header) in headers_to_sign.all() {
+                if headers_to_ignore.contains(&header.get_name().to_ascii_lowercase()) {
+                    continue;
+                }
+                if !header.get_body_as_string()?.is_empty() {
+                    header_canon_data
+                        .extend(canonicalize_header(&header.to_string()?, &header_canon));
+                    signed_header_names.push(header.get_name().to_owned());
+                }
             }
         }
 
-        let body = message.get_body()?;
-        let Some(body) = body else {
-            return Err(Error::new(
-                Class::Type,
-                format!(
-                    "{}::hashBody(): Argument #1 ($body) must be of type Symfony\\Component\\Mime\\Part\\AbstractPart, null given",
-                    Self::CLASS
-                ),
-            ));
-        };
+        // one more time than they occur, so that adding one breaks the signature (RFC 6376, section 8.15)
+        for name in ["Content-Type", "Content-Transfer-Encoding"] {
+            if !headers_to_ignore.contains(&name.to_ascii_lowercase()) {
+                signed_header_names.push(name.to_owned());
+            }
+        }
+
         let (body_hash, body_length) = hash_body(
             &body,
             &body_canon,

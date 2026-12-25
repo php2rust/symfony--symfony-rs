@@ -4,23 +4,24 @@
 //!
 //! Upstream: symfony/security-core Tests/Authorization/AccessDecisionManagerTest.php Tests/Authorization/Strategy/AffirmativeStrategyTest.php Tests/Authorization/Strategy/ConsensusStrategyTest.php Tests/Authorization/Strategy/PriorityStrategyTest.php Tests/Authorization/Strategy/UnanimousStrategyTest.php Test/AccessDecisionStrategyTestCase.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::Value;
 use rstest::rstest;
-use symfony_security_core::authentication::token::NullToken;
+use symfony_security_core::authentication::token::{NullToken, TokenRef};
 use symfony_security_core::authorization::access_decision_manager::MultipleAttributes;
 use symfony_security_core::authorization::strategy::{
     AccessDecisionStrategyInterface, AffirmativeStrategy, AllAbstain, ConsensusStrategy,
     PriorityStrategy, Results, UnanimousStrategy,
 };
+use symfony_security_core::authorization::voter::RoleVoter;
 use symfony_security_core::authorization::voter::voter_interface::{
-    ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, VoterInterface,
+    ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
 };
 use symfony_security_core::authorization::{AccessDecisionManager, AccessDecisionManagerInterface};
 use symfony_security_core::exception::Error;
 
-use crate::common::same;
+use crate::common::{ConcreteToken, same};
 use crate::mocks::MockVoter;
 
 fn attributes(attributes: &[&str]) -> Vec<Value> {
@@ -293,6 +294,138 @@ fn test_decide(
             )
             .unwrap()
     );
+}
+
+/// `[new RoleVoter()]` with `strategy`, asked about two roles.
+#[rstest]
+#[case::both(&["ROLE_ADMIN", "ROLE_AUDITOR"], true, true)]
+#[case::admin(&["ROLE_ADMIN"], false, true)]
+#[case::auditor(&["ROLE_AUDITOR"], false, true)]
+#[case::neither(&["ROLE_USER"], false, false)]
+fn testMultipleAttributesWithRoleVoter(
+    #[case] roles: &[&str],
+    #[case] unanimous: bool,
+    #[case] others: bool,
+) {
+    let token = ConcreteToken::new(crate::common::roles(roles)).into_ref();
+    let strategies: [(Box<dyn AccessDecisionStrategyInterface>, bool); 4] = [
+        (Box::new(UnanimousStrategy::default()), unanimous),
+        (Box::new(AffirmativeStrategy::default()), others),
+        (Box::new(ConsensusStrategy::default()), others),
+        (Box::new(PriorityStrategy::default()), others),
+    ];
+    for (strategy, expected) in strategies {
+        let name = strategy.name();
+        let manager =
+            AccessDecisionManager::new(vec![Box::new(RoleVoter::default())], Some(strategy));
+
+        let is_granted = manager
+            .decide_with(
+                &token,
+                &attributes(&["ROLE_ADMIN", "ROLE_AUDITOR"]),
+                &Value::Null,
+                None,
+                MultipleAttributes::Allow,
+            )
+            .unwrap();
+        assert_eq!(expected, is_granted, "{name}");
+    }
+}
+
+/// Grants access for `foo`, abstains otherwise, and records the
+/// attributes of each call.
+struct FooVoter(Arc<Mutex<Vec<Vec<Value>>>>);
+
+impl VoterInterface for FooVoter {
+    fn vote(
+        &self,
+        _: &TokenRef,
+        _: &Value,
+        attributes: &[Value],
+        _: Option<&mut Vote>,
+    ) -> Result<i32, Error> {
+        self.0.lock().unwrap().push(attributes.to_vec());
+        let is_foo = matches!(attributes, [name] if name.identical(&Value::from("foo")));
+        Ok(if is_foo {
+            ACCESS_GRANTED
+        } else {
+            ACCESS_ABSTAIN
+        })
+    }
+
+    fn name(&self) -> String {
+        "MockObject_VoterInterface".to_owned()
+    }
+}
+
+#[test]
+fn testUnanimousStrategyAsksVotersAboutEachAttribute() {
+    let calls = Arc::new(Mutex::new(Vec::new()));
+    let manager = AccessDecisionManager::new(
+        vec![Box::new(FooVoter(Arc::clone(&calls)))],
+        Some(Box::new(UnanimousStrategy::default())),
+    );
+
+    let is_granted = manager
+        .decide_with(
+            &NullToken::new_ref(),
+            &attributes(&["foo", "bar"]),
+            &Value::from("subject"),
+            None,
+            MultipleAttributes::Allow,
+        )
+        .unwrap();
+
+    assert!(is_granted);
+    assert_eq!(
+        "[[\"foo\"],[\"bar\"]]",
+        json(calls.lock().unwrap().as_slice())
+    );
+}
+
+#[test]
+fn testUnanimousStrategyWithCacheableVoters() {
+    let voter = MockVoter::cacheable(ACCESS_GRANTED, vec![true, false], true);
+    let (asked, attribute_calls, type_calls) = (
+        Arc::clone(&voter.votes),
+        Arc::clone(&voter.attribute_calls),
+        Arc::clone(&voter.type_calls),
+    );
+    let manager = AccessDecisionManager::new(
+        vec![Box::new(voter)],
+        Some(Box::new(UnanimousStrategy::default())),
+    );
+
+    let is_granted = manager
+        .decide_with(
+            &NullToken::new_ref(),
+            &attributes(&["foo", "bar"]),
+            &Value::from("bar"),
+            None,
+            MultipleAttributes::Allow,
+        )
+        .unwrap();
+
+    assert!(is_granted);
+    assert_eq!(["foo", "bar"], attribute_calls.lock().unwrap()[..]);
+    assert_eq!(["string"], type_calls.lock().unwrap()[..]);
+    let calls = asked.lock().unwrap();
+    assert_eq!(1, calls.len());
+    assert!(calls[0].subject.identical(&Value::from("bar")));
+    assert_eq!("[[\"foo\"]]", json(&[calls[0].attributes.clone()]));
+}
+
+/// The attributes of each call, as JSON.
+fn json(calls: &[Vec<Value>]) -> String {
+    let names = |call: &Vec<Value>| {
+        let names: Vec<String> = call
+            .iter()
+            .map(|a| format!("{:?}", a.to_php_string().unwrap().to_string_lossy()))
+            .collect();
+        format!("[{}]", names.join(","))
+    };
+    let calls: Vec<String> = calls.iter().map(names).collect();
+    format!("[{}]", calls.join(","))
 }
 
 #[rstest]

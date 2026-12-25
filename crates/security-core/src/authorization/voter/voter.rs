@@ -55,7 +55,9 @@ pub fn vote<V: Voter + ?Sized>(
             Ok(false) => continue,
             Err(e)
                 if matches!(&e.class, Class::Php(thrown) if thrown.class == "TypeError")
-                    && e.message.contains("supports(): Argument #1") =>
+                    && e.message.contains("::supports(): Argument #1 (")
+                    // else a call that supports() made threw it
+                    && string_attribute(attribute, "", "").is_err() =>
             {
                 continue;
             }

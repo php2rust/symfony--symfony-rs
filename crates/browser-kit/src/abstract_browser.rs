@@ -53,6 +53,13 @@ pub trait Client {
         self.do_request(request)
     }
 
+    /// `isCrossOriginRedirect()`: called before each request with whether it
+    /// follows a redirect to another scheme or authority than the main
+    /// request.
+    fn set_cross_origin_redirect(&mut self, is_cross_origin_redirect: bool) {
+        let _ = is_cross_origin_redirect;
+    }
+
     /// `filterRequest($request)`: the browser's request as this client's
     /// own.
     ///
@@ -150,6 +157,7 @@ pub struct AbstractBrowser<C: Client> {
     redirect_count: i64,
     redirects: HashSet<PhpString>,
     is_main_request: bool,
+    main_request_origin: Option<String>,
 }
 
 /// `\sprintf('The "request()" method must be called before "%s()".', __METHOD__)`.
@@ -185,6 +193,7 @@ impl<C: Client> AbstractBrowser<C> {
             redirect_count: 0,
             redirects: HashSet::new(),
             is_main_request: true,
+            main_request_origin: None,
         };
         browser.set_server_parameters(server);
         browser
@@ -569,7 +578,9 @@ impl<C: Client> AbstractBrowser<C> {
 
         if !server.contains_key(&Key::from("HTTP_REFERER")) && !self.history.is_empty() {
             let referer = self.history.current()?;
-            server.insert("HTTP_REFERER", Value::String(referer.get_uri().into()));
+            // RFC 9110 forbids the userinfo and the fragment in the Referer header
+            let referer = without_userinfo_and_fragment(referer.get_uri());
+            server.insert("HTTP_REFERER", Value::String(referer.into()));
         }
 
         if !server
@@ -584,6 +595,13 @@ impl<C: Client> AbstractBrowser<C> {
 
         let scheme = php::parse_url(&uri).and_then(|u| php::part(u.scheme.as_ref()));
         server.insert("HTTPS", Value::Bool(scheme.as_deref() == Some("https")));
+
+        let origin = origin(&uri);
+        if self.is_main_request {
+            self.main_request_origin = Some(origin.clone());
+        }
+        self.client
+            .set_cross_origin_redirect(self.main_request_origin.as_ref() != Some(&origin));
 
         let cookies = self.cookie_jar.all_values(&uri);
         let internal_request = Request::new(
@@ -756,7 +774,16 @@ impl<C: Client> AbstractBrowser<C> {
             request.get_parameters().clone()
         };
 
-        let server = update_server_from_uri(request.get_server().clone(), &redirect);
+        let mut server = update_server_from_uri(request.get_server().clone(), &redirect);
+
+        // Authorization and Cookie headers MUST NOT follow redirects to another scheme or authority
+        if origin(&self.get_absolute_uri(&redirect)?) != origin(request.get_uri()) {
+            server = server
+                .iter()
+                .filter(|(key, _)| !is_credentials(key))
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+        }
 
         self.is_main_request = false;
 
@@ -770,23 +797,29 @@ impl<C: Client> AbstractBrowser<C> {
                 content,
                 change_history: true,
             },
-        )?;
+        );
 
         self.is_main_request = true;
 
-        Ok(response)
+        response
     }
 
-    /// `getMetaRefreshUrl()`: the URL of a `<meta http-equiv="refresh">`
-    /// in the head with a zero delay.
+    /// `getMetaRefreshUrl()`: the URL of the first valid
+    /// `<meta http-equiv="refresh">` in the head, when it has no delay (see
+    /// the shared declarative refresh steps of the HTML standard).
     fn get_meta_refresh_url(&self) -> Result<Option<String>, Error> {
         let meta_refresh = self
             .get_crawler()?
             .filter("head meta[http-equiv=\"refresh\"]")?;
         // `(?|...)` (branch reset) as three groups, one of which matched.
-        let Ok(pattern) =
-            php_pcre::Pcre::new(br#"/^\s*0\s*;\s*URL\s*=\s*(?:'([^']++)|"([^"]++)|([^'"].*))/i"#)
-        else {
+        let (Ok(refresh), Ok(url)) = (
+            php_pcre::Pcre::new(
+                br"/^[\t\n\f\r ]*+(?:([0-9]++)|(?=\.))[0-9.]*+(?:(?=[;,\t\n\f\r ])[\t\n\f\r ]*+[;,]?[\t\n\f\r ]*+(.*+))?+\z/s",
+            ),
+            php_pcre::Pcre::new(
+                br#"/^(?:url[\t\n\f\r ]*+=[\t\n\f\r ]*+)?+(?:'([^']*+)|"([^"]*+)|(.*+)).*+\z/is"#,
+            ),
+        ) else {
             return Ok(None);
         };
         for content in meta_refresh.extract(&["content"]) {
@@ -794,15 +827,40 @@ impl<C: Client> AbstractBrowser<C> {
                 Extracted::One(content) => content,
                 Extracted::Many(mut many) => many.pop().unwrap_or_default(),
             };
-            let Ok(Some(groups)) = pattern.captures_from(content.as_bytes(), 0) else {
+            let Ok(Some(groups)) = refresh.captures_from(content.as_bytes(), 0) else {
                 continue;
             };
-            if let Some((start, end)) = groups.iter().skip(1).flatten().next() {
-                let url = content[*start..*end]
-                    .trim_end_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
-                    .replace("\t\r\n", "");
-                return Ok(Some(url));
+            let group = |at: usize| {
+                groups
+                    .get(at)
+                    .copied()
+                    .flatten()
+                    .map_or("", |(start, end)| &content[start..end])
+            };
+            let (delay, target) = (group(1), group(2));
+            let target = match url.captures_from(target.as_bytes(), 0) {
+                Ok(Some(groups)) => groups
+                    .iter()
+                    .skip(1)
+                    .flatten()
+                    .next()
+                    .map_or(target, |(start, end)| &target[*start..*end]),
+                _ => target,
+            };
+            let target = target
+                .trim_matches(|c| c <= ' ')
+                .replace(['\t', '\r', '\n'], "");
+
+            if target
+                .get(..11)
+                .is_some_and(|scheme| scheme.eq_ignore_ascii_case("javascript:"))
+            {
+                continue;
             }
+
+            // The first valid refresh wins, and it is followed only when it has a URL and no delay
+            let is_immediate = delay.trim_start_matches('0').is_empty();
+            return Ok(Some(target).filter(|target| is_immediate && !target.is_empty()));
         }
         Ok(None)
     }
@@ -821,8 +879,12 @@ impl<C: Client> AbstractBrowser<C> {
     /// None in practice: the history is read only when it is not empty.
     pub fn get_absolute_uri(&self, uri: &str) -> Result<String, Error> {
         // already absolute?
-        if uri.starts_with("http://") || uri.starts_with("https://") {
-            return Ok(uri.to_owned());
+        for scheme in ["http://", "https://"] {
+            if let Some((start, rest)) = uri.split_at_checked(scheme.len())
+                && start.eq_ignore_ascii_case(scheme)
+            {
+                return Ok(format!("{scheme}{rest}"));
+            }
         }
 
         let current_uri = if self.history.is_empty() {
@@ -860,7 +922,7 @@ impl<C: Client> AbstractBrowser<C> {
         if !uri.starts_with('/') {
             let mut path = php::parse_url(&current_uri)
                 .and_then(|u| php::part(u.path.as_ref()))
-                .unwrap_or_default();
+                .unwrap_or_else(|| "/".to_owned());
 
             if !path.ends_with('/') {
                 path = path[..path.rfind('/').map_or(0, |at| at + 1)].to_owned();
@@ -896,8 +958,41 @@ impl<C: Client> AbstractBrowser<C> {
     }
 }
 
-/// `preg_replace('#^(.*?//[^/?]+)[/?].*$#', '$1', $currentUri)`: the
-/// scheme and authority, when a path or query follows them.
+/// The scheme and authority of `uri`, to compare origins.
+fn origin(uri: &str) -> String {
+    let scheme = php::parse_url(uri)
+        .and_then(|u| php::part(u.scheme.as_ref()))
+        .unwrap_or_default();
+    format!("{scheme}://{}", extract_host(uri).unwrap_or_default())
+}
+
+/// `HTTP_AUTHORIZATION` or `HTTP_COOKIE`, in any case.
+fn is_credentials(key: &Key) -> bool {
+    let name = key.bytes().to_ascii_lowercase();
+    let name: Vec<u8> = name
+        .into_iter()
+        .map(|b| if b == b'_' { b'-' } else { b })
+        .collect();
+    matches!(name.as_slice(), b"http-authorization" | b"http-cookie")
+}
+
+/// `preg_replace(['{^([^:/?#]++://)[^/?#]*@}', '{#.*}s'], ['$1', ''], $uri)`.
+fn without_userinfo_and_fragment(uri: &str) -> String {
+    let uri = uri.split('#').next().unwrap_or_default();
+    if let Some((scheme, rest)) = uri.split_once("://")
+        && !scheme.is_empty()
+        && !scheme.contains([':', '/', '?'])
+    {
+        let authority = rest.find(['/', '?']).unwrap_or(rest.len());
+        if let Some(at) = rest[..authority].rfind('@') {
+            return format!("{scheme}://{}", &rest[at + 1..]);
+        }
+    }
+    uri.to_owned()
+}
+
+/// `preg_replace('{^(.*?//[^/?#]+)[/?#].*$}', '$1', $currentUri)`: the
+/// scheme and authority, when a path, query or fragment follows them.
 fn scheme_and_host(current_uri: &str) -> &str {
     if current_uri.contains('\n') {
         return current_uri;
@@ -906,7 +1001,7 @@ fn scheme_and_host(current_uri: &str) -> &str {
     while let Some(at) = current_uri[from..].find("//") {
         let start = from + at + 2;
         let host = current_uri[start..]
-            .find(['/', '?'])
+            .find(['/', '?', '#'])
             .map_or(current_uri.len(), |end| start + end);
         if host > start && host < current_uri.len() {
             return &current_uri[..host];

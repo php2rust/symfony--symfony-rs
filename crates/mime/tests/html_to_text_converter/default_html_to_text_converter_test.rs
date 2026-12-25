@@ -19,3 +19,41 @@ fn testConvert() {
             .unwrap()
     );
 }
+
+fn convert(html: &[u8], charset: &str) -> Vec<u8> {
+    DefaultHtmlToTextConverter::new()
+        .convert(html, charset)
+        .unwrap()
+}
+
+#[test]
+fn testConvertDecodesEntities() {
+    assert_eq!(
+        "Tom & Jerry's \"café\" © <b>".as_bytes(),
+        convert(
+            b"<p>Tom &amp; Jerry&#039;s &quot;caf&eacute;&quot; &copy; &lt;b&gt;</p>",
+            "UTF-8"
+        )
+    );
+}
+
+#[test]
+fn testConvertDecodesEntitiesInTheCharsetOfTheHtml() {
+    // mb_convert_encoding($string, 'ISO-8859-2', 'UTF-8')
+    let latin2 = |text: &str| encoding_rs::ISO_8859_2.encode(text).0.into_owned();
+    assert_eq!(
+        latin2("Zażółć & gęślą jaźń"),
+        convert(
+            &latin2("<p>Zażółć &amp; gęślą ja&zacute;ń</p>"),
+            "iso-8859-2"
+        )
+    );
+}
+
+#[test]
+fn testConvertKeepsEntitiesInACharsetUnknownToMbstring() {
+    assert_eq!(
+        b"Tom &amp; Jerry".to_vec(),
+        convert(b"<p>Tom &amp; Jerry</p>", "windows-1250")
+    );
+}

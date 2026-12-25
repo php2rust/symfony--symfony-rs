@@ -9,7 +9,7 @@
 //! Upstream: symfony/mime Encoder/IdnAddressEncoder.php
 
 use super::AddressEncoderInterface;
-use crate::exception::Result;
+use crate::exception::{Class, Error, Result};
 
 /// `IdnAddressEncoder`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -38,7 +38,16 @@ impl AddressEncoderInterface for IdnAddressEncoder {
             if !domain.is_ascii() {
                 let mut encoded = local.to_vec();
                 encoded.push(b'@');
-                encoded.extend_from_slice(idn_to_ascii(domain).unwrap_or_default().as_bytes());
+                let domain_ascii = idn_to_ascii(domain).ok_or_else(|| {
+                    Error::new(
+                        Class::AddressEncoder,
+                        format!(
+                            "The domain \"{}\" contains invalid characters and cannot be converted to an ASCII representation.",
+                            String::from_utf8_lossy(domain)
+                        ),
+                    )
+                })?;
+                encoded.extend_from_slice(domain_ascii.as_bytes());
                 return Ok(encoded);
             }
         }

@@ -3,6 +3,7 @@
 //!
 //! Upstream: symfony/mime Tests/CharacterStreamTest.php
 
+use rstest::rstest;
 use symfony_mime::character_stream::CharacterStream;
 
 const START: [u8; 6] = [0xd0, 0x94, 0xd0, 0xb6, 0xd0, 0xbe];
@@ -73,4 +74,25 @@ fn testAlgorithmWithFixedWidthCharsets() {
     assert_eq!(Some(vec![0xd0, 0xbb]), stream.read(1));
     assert_eq!(Some(vec![0xd0, 0xb0]), stream.read(1));
     assert_eq!(None, stream.read(1));
+}
+
+#[rstest]
+#[case::invalid_byte_ending_a_read(b"abc?defgh", b"abc\xE9defgh")]
+#[case::leading_invalid_byte(b"?abc", b"\x80abc")]
+#[case::consecutive_invalid_sequences(b"?????abc", b"\xE9\xE9\xE9\xE9\xE9abc")]
+#[case::invalid_bytes_between_valid_characters(b"a??b?c???de", b"a\xE9\xE9b\xE9c\xE9\xE9\xE9de")]
+#[case::invalid_bytes_after_a_multibyte_character(
+    b"ab\xC3\xA9?cd\xC3\xA9",
+    b"ab\xC3\xA9\x80\x80cd\xC3\xA9"
+)]
+fn testReadReplacesEachInvalidSequenceOnce(
+    #[case] expected: &[u8],
+    #[case] input: &[u8],
+    #[values(1, 2, 3, 4, 100)] length: usize,
+) {
+    let mut stream = CharacterStream::new(input, None);
+    let read: Vec<u8> = std::iter::from_fn(|| stream.read(length))
+        .flatten()
+        .collect();
+    assert_eq!(expected, read);
 }

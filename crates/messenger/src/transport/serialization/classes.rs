@@ -26,7 +26,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::constants::Registry;
-use php_value::object::EnumCase;
+use php_value::object::{EnumCase, GenericObject};
 use php_value::reflection::ClassInfo;
 use php_value::serialize::{Classes, TryConstructor, Unserializer};
 use php_value::{Object, PhpArray, PhpString, Thrown, Value};
@@ -356,6 +356,16 @@ pub(crate) fn table(only: Option<&[&str]>) -> Classes {
         let build = Arc::clone(&entry.build);
         let constructor: TryConstructor = Arc::new(move |properties: PhpArray| build(&properties));
         table.allow_with_try(&entry.class, constructor);
+    }
+    // PHP defines this class itself: no autoloader runs for it
+    let incomplete = "__PHP_Incomplete_Class";
+    if only.is_none_or(|only| only.iter().any(|c| c.eq_ignore_ascii_case(incomplete))) {
+        table.allow_with(
+            incomplete,
+            Arc::new(move |properties| {
+                Arc::new(GenericObject::new(incomplete, properties)) as Object
+            }),
+        );
     }
     table
 }

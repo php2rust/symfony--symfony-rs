@@ -1,4 +1,4 @@
-//! Node/ConstantNodeTest.php at symfony/expression-language v8.1.9.
+//! Node/ConstantNodeTest.php at symfony/expression-language v8.1.15.
 //! Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/expression-language Tests/Node/ConstantNodeTest.php
@@ -95,6 +95,20 @@ fn testDump() {
         (
             "{\"a\": [\"b\"]}",
             c(php_array!["a" => php_array![0 => "b"]]),
+        ),
+        ("3.0", c(3.0)),
+        ("0.30000000000000004", c(0.1 + 0.2)),
+        (r#""a\tb\nc\rd\ve\ff""#, c("a\tb\nc\rd\x0Be\x0Cf")),
+        ("\"0\"", c("0")),
+        ("\"01\"", c("01")),
+        ("\"1e3\"", c("1e3")),
+        ("\"-1.5\"", c("-1.5")),
+        ("\" 42 \"", c(" 42 ")),
+        ("{\"01\": \"1e3\"}", c(php_array!["01" => "1e3"])),
+        ("[\"0\", 0]", c(php_array![0 => "0", 1 => 0])),
+        (
+            "{(-1): \"a\", 1: \"b\"}",
+            c(php_array![-1 => "a", 1 => "b"]),
         ),
     ];
     for (expected, node) in cases {

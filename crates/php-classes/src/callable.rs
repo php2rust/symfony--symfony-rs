@@ -316,7 +316,7 @@ pub fn call_static(class: &str, method: &str, arguments: &[Value]) -> Result<Val
             },
         }
     }
-    let result = run_body(None, &declaring, &body, &info, &passed)?;
+    let result = run_body(None, &declaring, &body, &info, &passed, &[])?;
     match &info.return_type {
         None => Ok(result),
         Some(php_value::reflection::Type::Named(n)) if n == "void" => Ok(Value::Null),

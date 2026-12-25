@@ -1,4 +1,4 @@
-# symfony/expression-language at 9c2729bca940d84938dc0b435d037e4844f237c9: upstream test	method	status	rust test
+# symfony/expression-language at 30652032b5eaf3a371f537235d2e33777ffaa689: upstream test	method	status	rust test
 Tests/ExpressionFunctionTest.php	ExpressionFunctionTest::testFunctionDoesNotExist	ported	crates/expression-language/tests/expression_function.rs::testFunctionDoesNotExist
 Tests/ExpressionFunctionTest.php	ExpressionFunctionTest::testFunctionNamespaced	ported	crates/expression-language/tests/expression_function.rs::testFunctionNamespaced
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testBackedEnumFunction	ported	crates/expression-language/tests/expression_language.rs::testBackedEnumFunction
@@ -11,6 +11,7 @@ Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testCompiledEnumFunctio
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testCompiledEnumFunctionInsideExpression	ported	crates/expression-language/tests/expression_language.rs::testCompiledEnumFunctionInsideExpression
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testCompiledEnumFunctionWithBackedEnum	ported	crates/expression-language/tests/expression_language.rs::testCompiledEnumFunctionWithBackedEnum
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testCompiledEnumFunctionWithConstantThrows	ported	crates/expression-language/tests/expression_language.rs::testCompiledEnumFunctionWithConstantThrows
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testDumpedExpressionEvaluatesTheSame	ported	crates/expression-language/tests/expression_language.rs::testDumpedExpressionEvaluatesTheSame
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testEnumFunction	ported	crates/expression-language/tests/expression_language.rs::testEnumFunction
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testEnumFunctionWithConstantThrows	ported	crates/expression-language/tests/expression_language.rs::testEnumFunctionWithConstantThrows
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testLintAllowsComments	ported	crates/expression-language/tests/expression_language.rs::testLintAllowsComments
@@ -18,8 +19,17 @@ Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testLintDoesntThrowOnVa
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testLintThrowsOnInvalidComments	ported	crates/expression-language/tests/expression_language.rs::testLintThrowsOnInvalidComments
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testLintThrowsOnInvalidExpression	ported	crates/expression-language/tests/expression_language.rs::testLintThrowsOnInvalidExpression
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingCompile	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingCompile
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingCompileDoesNotCoalesceNullSafeArrayKey	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingCompileDoesNotCoalesceNullSafeArrayKey
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingCompileDoesNotShortCircuitMethodCalls	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingCompileDoesNotShortCircuitMethodCalls
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingDoesNotCoalesceArrayKeyExpression	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingDoesNotCoalesceArrayKeyExpression
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingEvaluate	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingEvaluate
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingEvaluateDoesNotCoalesceNullSafeArrayKey	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingEvaluateDoesNotCoalesceNullSafeArrayKey
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingEvaluateDoesNotShortCircuitMethodCalls	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingEvaluateDoesNotShortCircuitMethodCalls
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingEvaluateFailsOnObjectWithoutArrayAccess	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingEvaluateFailsOnObjectWithoutArrayAccess
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullCoalescingOfAnUnknownNameInsideAnOperation	ported	crates/expression-language/tests/expression_language.rs::testNullCoalescingOfAnUnknownNameInsideAnOperation
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullSafeArrayCoalescingDoesNotShortCircuitMethodCallOnNullItem	ported	crates/expression-language/tests/expression_language.rs::testNullSafeArrayCoalescingDoesNotShortCircuitMethodCallOnNullItem
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullSafeArrayCoalescingFailsOnObjectWithoutArrayAccess	ported	crates/expression-language/tests/expression_language.rs::testNullSafeArrayCoalescingFailsOnObjectWithoutArrayAccess
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullSafeArrayCoalescingPreservesNonNullValues	ported	crates/expression-language/tests/expression_language.rs::testNullSafeArrayCoalescingPreservesNonNullValues
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullSafeCompile	ported	crates/expression-language/tests/expression_language.rs::testNullSafeCompile
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullSafeCompileFails	ported	crates/expression-language/tests/expression_language.rs::testNullSafeCompileFails
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testNullSafeEvaluate	ported	crates/expression-language/tests/expression_language.rs::testNullSafeEvaluate
@@ -36,13 +46,17 @@ Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testRegisterAfterEval	p
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testRegisterAfterParse	ported	crates/expression-language/tests/expression_language.rs::testRegisterAfterParse
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testShortCircuitOperatorsCompile	ported	crates/expression-language/tests/expression_language.rs::testShortCircuitOperatorsCompile
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testShortCircuitOperatorsEvaluate	ported	crates/expression-language/tests/expression_language.rs::testShortCircuitOperatorsEvaluate
+Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testShortTernaryUsesItsConditionOnce	ported	crates/expression-language/tests/expression_language.rs::testShortTernaryUsesItsConditionOnce
 Tests/ExpressionLanguageTest.php	ExpressionLanguageTest::testStrictEquality	ported	crates/expression-language/tests/expression_language.rs::testStrictEquality
 Tests/ExpressionTest.php	ExpressionTest::testSerialization	n/a: tests PHP's serialize() and unserialize() of objects; the port has no PHP serializer (the Rust types are Clone)	
 Tests/LexerTest.php	LexerTest::testOperatorRegexWasGeneratedWithScript	ported	crates/expression-language/tests/lexer.rs::testOperatorRegexWasGeneratedWithScript
 Tests/LexerTest.php	LexerTest::testTokenize	ported	crates/expression-language/tests/lexer.rs::testTokenize
 Tests/LexerTest.php	LexerTest::testTokenizeMultilineComment	ported	crates/expression-language/tests/lexer.rs::testTokenizeMultilineComment
+Tests/LexerTest.php	LexerTest::testTokenizeMultipleStringsWithWhitespace	ported	crates/expression-language/tests/lexer.rs::testTokenizeMultipleStringsWithWhitespace
 Tests/LexerTest.php	LexerTest::testTokenizeOnNotOpenedBracket	ported	crates/expression-language/tests/lexer.rs::testTokenizeOnNotOpenedBracket
+Tests/LexerTest.php	LexerTest::testTokenizeQuotedWhitespace	ported	crates/expression-language/tests/lexer.rs::testTokenizeQuotedWhitespace
 Tests/LexerTest.php	LexerTest::testTokenizeThrowsErrorOnUnclosedBrace	ported	crates/expression-language/tests/lexer.rs::testTokenizeThrowsErrorOnUnclosedBrace
+Tests/LexerTest.php	LexerTest::testTokenizeThrowsErrorOnUnclosedComment	ported	crates/expression-language/tests/lexer.rs::testTokenizeThrowsErrorOnUnclosedComment
 Tests/LexerTest.php	LexerTest::testTokenizeThrowsErrorWithMessage	ported	crates/expression-language/tests/lexer.rs::testTokenizeThrowsErrorWithMessage
 Tests/LexerTest.php	LexerTest::testTokenizeUnterminatedStringIsLinear	ported	crates/expression-language/tests/lexer.rs::testTokenizeUnterminatedStringIsLinear
 Tests/Node/ArgumentsNodeTest.php	ArgumentsNodeTest::testCompile	ported	crates/expression-language/tests/node_arguments_node.rs::testCompile
@@ -54,6 +68,7 @@ Tests/Node/ArrayNodeTest.php	ArrayNodeTest::testDump	ported	crates/expression-la
 Tests/Node/ArrayNodeTest.php	ArrayNodeTest::testEvaluate	ported	crates/expression-language/tests/node_array_node.rs::testEvaluate
 Tests/Node/ArrayNodeTest.php	ArrayNodeTest::testSerialization	n/a: tests PHP's serialize() and unserialize() of objects; the port has no PHP serializer (the Rust types are Clone)	
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testCompile	ported	crates/expression-language/tests/node_binary_node.rs::testCompile
+Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testCompileMatchesWhenPcreFails	ported	crates/expression-language/tests/node_binary_node.rs::testCompileMatchesWhenPcreFails
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testCompileMatchesWithBooleanBinaryNode	ported	crates/expression-language/tests/node_binary_node.rs::testCompileMatchesWithBooleanBinaryNode
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testCompileMatchesWithInvalidRegexp	ported	crates/expression-language/tests/node_binary_node.rs::testCompileMatchesWithInvalidRegexp
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testCompileMatchesWithInvalidRegexpAsExpression	ported	crates/expression-language/tests/node_binary_node.rs::testCompileMatchesWithInvalidRegexpAsExpression
@@ -61,6 +76,7 @@ Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testCompileMatchesWithStringBinary
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testDivisionByZero	ported	crates/expression-language/tests/node_binary_node.rs::testDivisionByZero
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testDump	ported	crates/expression-language/tests/node_binary_node.rs::testDump
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testEvaluate	ported	crates/expression-language/tests/node_binary_node.rs::testEvaluate
+Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testEvaluateMatchesWhenPcreFails	ported	crates/expression-language/tests/node_binary_node.rs::testEvaluateMatchesWhenPcreFails
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testEvaluateMatchesWithInvalidRegexp	ported	crates/expression-language/tests/node_binary_node.rs::testEvaluateMatchesWithInvalidRegexp
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testEvaluateMatchesWithInvalidRegexpAsExpression	ported	crates/expression-language/tests/node_binary_node.rs::testEvaluateMatchesWithInvalidRegexpAsExpression
 Tests/Node/BinaryNodeTest.php	BinaryNodeTest::testEvaluateUnsupportedOperator	ported	crates/expression-language/tests/node_binary_node.rs::testEvaluateUnsupportedOperator
@@ -99,9 +115,11 @@ Tests/ParserTest.php	ParserTest::testDeepButReasonableExpressionIsAccepted	porte
 Tests/ParserTest.php	ParserTest::testDeeplyNestedExpressionIsRejected	ported	crates/expression-language/tests/parser.rs::testDeeplyNestedExpressionIsRejected
 Tests/ParserTest.php	ParserTest::testLint	ported	crates/expression-language/tests/parser.rs::testLint
 Tests/ParserTest.php	ParserTest::testNameProposal	ported	crates/expression-language/tests/parser.rs::testNameProposal
+Tests/ParserTest.php	ParserTest::testNestedShortTernariesAreAccepted	ported	crates/expression-language/tests/parser.rs::testNestedShortTernariesAreAccepted
 Tests/ParserTest.php	ParserTest::testParse	ported	crates/expression-language/tests/parser.rs::testParse
 Tests/ParserTest.php	ParserTest::testParsePrimaryExpressionWithUnknownFunctionThrows	ported	crates/expression-language/tests/parser.rs::testParsePrimaryExpressionWithUnknownFunctionThrows
 Tests/ParserTest.php	ParserTest::testParseUnknownFunction	ported	crates/expression-language/tests/parser.rs::testParseUnknownFunction
 Tests/ParserTest.php	ParserTest::testParseWithInvalidName	ported	crates/expression-language/tests/parser.rs::testParseWithInvalidName
 Tests/ParserTest.php	ParserTest::testParseWithInvalidPostfixData	ported	crates/expression-language/tests/parser.rs::testParseWithInvalidPostfixData
 Tests/ParserTest.php	ParserTest::testParseWithZeroInNames	ported	crates/expression-language/tests/parser.rs::testParseWithZeroInNames
+Tests/ParserTest.php	ParserTest::testTooDeepTreeIsRejectedWhileItIsBuilt	ported	crates/expression-language/tests/parser.rs::testTooDeepTreeIsRejectedWhileItIsBuilt

@@ -220,3 +220,36 @@ fn testToStringNeverEmitsControlCharactersFromTheName() {
         to_string(h.to_string())
     );
 }
+
+#[test]
+fn testZeroDisplayName() {
+    let header = header(
+        "From",
+        vec![
+            address("chris@swiftmailer.org", "0"),
+            address("mark@swiftmailer.org", ""),
+        ],
+    );
+    assert_eq!(
+        vec!["0 <chris@swiftmailer.org>", "mark@swiftmailer.org"],
+        strings(&header)
+    );
+}
+
+#[test]
+fn testBackslashIsEncodedInNonAsciiName() {
+    let header = header(
+        "To",
+        vec![
+            address("jorg@example.com", "Jörg CORP\\schmidt"),
+            address("fabien@example.com", "Fabïen \\"),
+        ],
+    );
+    assert_eq!(
+        vec![
+            "=?utf-8?Q?J=C3=B6rg_CORP=5Cschmidt?= <jorg@example.com>",
+            "=?utf-8?Q?Fab=C3=AFen_=5C?= <fabien@example.com>"
+        ],
+        strings(&header)
+    );
+}

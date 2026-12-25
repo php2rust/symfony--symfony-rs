@@ -111,7 +111,12 @@ fn property(json: &Json) -> PropertyInfo {
         } else {
             PropertyKind::Instance
         },
-        hooks: Hooks::None,
+        hooks: match (flag(json, "get_hook"), json["set_hook"].is_array()) {
+            (false, false) => Hooks::None,
+            (true, false) => Hooks::Get,
+            (false, true) => Hooks::Set,
+            (true, true) => Hooks::GetAndSet,
+        },
         ty: declared_type(json, "type"),
         default: json["default"].as_array().map(|_| decode(&json["default"])),
     }
@@ -322,7 +327,59 @@ fn load(
         };
         user = user.body(&method_name, body);
     }
+    for p in list(class, "properties") {
+        if p["class"] != name.as_str() {
+            continue;
+        }
+        let property_name = text(p, "name");
+        let hooks = [
+            ("get", flag(p, "get_hook")),
+            ("set", p["set_hook"].is_array()),
+        ];
+        for (hook, _) in hooks.iter().filter(|(_, declared)| *declared) {
+            let label = format!("{name}::${property_name}::{hook}");
+            let body = rust
+                .get(&label.to_ascii_lowercase())
+                .unwrap_or_else(|| panic!("{label} has no Rust body"));
+            user = user.hook(&property_name, *hook == "set", body.clone());
+        }
+    }
     user
+}
+
+/// PHP's own classes that fixtures extend: their constructor accepts its
+/// arguments and does nothing.
+fn internal_classes() -> impl Iterator<Item = UserClass> {
+    [
+        (
+            "ArrayObject",
+            [
+                ("array", "object|array", Value::Array(PhpArray::new())),
+                ("flags", "int", Value::Int(0)),
+            ],
+        ),
+        (
+            "DateTimeImmutable",
+            [
+                ("datetime", "string", Value::string("now")),
+                ("timezone", "?DateTimeZone", Value::Null),
+            ],
+        ),
+    ]
+    .into_iter()
+    .map(|(name, parameters)| {
+        let mut info = ClassInfo::new(name).internal();
+        let parameters = parameters
+            .into_iter()
+            .map(|(parameter, ty, default)| ParameterInfo {
+                kind: ParameterKind::Optional,
+                default: Some(default),
+                ..parameter_info(parameter, Some(ty))
+            })
+            .collect();
+        info.methods = vec![method_info(name, "__construct", parameters)];
+        UserClass::new(info).body("__construct", Body::rust(|_, _| Ok(Value::Null)))
+    })
 }
 
 /// Declares every recorded class once.
@@ -331,6 +388,9 @@ pub fn declare() {
         let records: &'static [Json] = RECORDS.as_slice();
         let by_name = |name: &str| records.iter().find(|c| c["name"] == name);
         let rust = crate::bodies::bodies();
+        for class in internal_classes() {
+            php::declare(class);
+        }
         for class in records {
             php::declare(load(class, &rust, &by_name));
         }

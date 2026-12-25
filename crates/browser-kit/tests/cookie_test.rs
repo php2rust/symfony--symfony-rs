@@ -620,3 +620,24 @@ fn testSameSite() {
     );
     assert_eq!(c.get_same_site(), Some("lax"));
 }
+
+#[test]
+fn testFromStringExpiresCookiesAtTheUnixEpoch() {
+    let expired = |cookie: &str| Cookie::from_string(cookie, None).unwrap().is_expired();
+    assert!(expired("foo=bar; Expires=Thu, 01 Jan 1970 00:00:00 GMT"));
+    assert!(!expired(
+        "foo=bar; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=60"
+    ));
+    let session = cookie(
+        "foo",
+        Some("bar"),
+        Some(0.into()),
+        None,
+        "",
+        false,
+        true,
+        false,
+        None,
+    );
+    assert!(!session.is_expired());
+}

@@ -6263,6 +6263,7 @@ dependencies = [
  "rstest",
  "symfony-browser-kit",
  "symfony-http-client",
+ "symfony-http-foundation",
  "symfony-mime",
 ]
 
@@ -7485,6 +7486,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "psr-cache",
+ "rstest",
  "serde_json",
  "sha1 0.11.0",
  "sha2 0.11.3",
@@ -7538,6 +7540,8 @@ dependencies = [
  "cbc 0.2.1",
  "des 0.9.0",
  "egulias-email-validator",
+ "encoding_rs",
+ "entities",
  "getrandom 0.4.4",
  "idna",
  "magic-db",
@@ -7549,6 +7553,7 @@ dependencies = [
  "pure-magic",
  "rc2 0.9.0",
  "rsa",
+ "rstest",
  "serde_json",
  "sha2 0.11.3",
  "symfony-dependency-injection",
@@ -7639,6 +7644,7 @@ version = "0.1.0"
 dependencies = [
  "php2rs-php-fig-container",
  "php2rust-value",
+ "rstest",
  "serde_json",
  "symfony-dependency-injection",
  "symfony-php-classes",
@@ -7860,8 +7866,10 @@ dependencies = [
 name = "symfony-property-access"
 version = "0.1.0"
 dependencies = [
+ "indexmap",
  "php2rust-value",
  "psr-cache",
+ "rstest",
  "symfony-cache",
  "symfony-dependency-injection",
  "symfony-property-info",

@@ -32,6 +32,17 @@ pub trait AuthorizationCheckerInterface: Send + Sync {
         subject: &Value,
         access_decision: Option<&mut AccessDecision>,
     ) -> Result<bool, Error>;
+
+    /// `$checker instanceof UserAuthorizationCheckerInterface`: the
+    /// checker as one, when it is.
+    fn as_user_checker(&self) -> Option<&dyn UserAuthorizationCheckerInterface> {
+        None
+    }
+
+    /// `get_debug_type($checker)`, for the error messages.
+    fn debug_type(&self) -> &str {
+        AUTHORIZATION_CHECKER_INTERFACE
+    }
 }
 
 /// `interface UserAuthorizationCheckerInterface`.
@@ -149,6 +160,14 @@ impl AuthorizationCheckerInterface for AuthorizationChecker {
             add_nested_votes(std::mem::take(&mut own.votes));
         }
         Ok(is_granted)
+    }
+
+    fn as_user_checker(&self) -> Option<&dyn UserAuthorizationCheckerInterface> {
+        Some(self)
+    }
+
+    fn debug_type(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationChecker"
     }
 }
 

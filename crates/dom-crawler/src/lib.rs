@@ -21,6 +21,7 @@ pub mod form_field_registry;
 pub mod html5;
 pub mod image;
 pub mod link;
+mod markup_declarations;
 pub mod test;
 pub mod uri_resolver;
 

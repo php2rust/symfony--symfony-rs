@@ -22,14 +22,15 @@
 //! Upstream: symfony/property-access PropertyAccessor.php PropertyAccessorInterface.php
 
 use std::borrow::Cow;
-use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use indexmap::IndexMap;
 use php_value::datetime::{DateTime, DateTimeImmutable};
-use php_value::object::is_instance;
+use php_value::object::{ArrayObject, is_instance};
 use php_value::reflection::types::{Scope, coerce};
 use php_value::reflection::{
-    ClassInfo, DynamicProperties, MethodInfo, ParameterKind, Visibility, display_class_name, engine,
+    ClassInfo, DynamicProperties, MethodInfo, ParameterKind, PropertyInfo, Visibility,
+    display_class_name, engine,
 };
 use php_value::{Key, Object, PhpArray, Thrown, Value};
 use symfony_cache::NullAdapter;
@@ -64,7 +65,6 @@ pub const THROW_ON_INVALID_PROPERTY_PATH: i64 = 2;
 
 const CACHE_PREFIX_READ: &str = "r";
 const CACHE_PREFIX_WRITE: &str = "w";
-const CACHE_PREFIX_PROPERTY_PATH: &str = "p";
 
 /// `PropertyAccessorInterface`: reads and writes values of an object
 /// graph or array at a property path.
@@ -549,7 +549,23 @@ fn assign_property(object: &Object, name: &str, value: Value) -> Result<(), Fail
     })
 }
 
-/// `preg_match('/^\S+::\S+\(\): Argument #\d+ \(\$\S+\) must be of type
+/// A message without the end of the name of an anonymous class (a NUL
+/// byte and where the class is declared): `(?:\0.*)?::`.
+fn without_anonymous_path(message: &str) -> Cow<'_, str> {
+    let path = message
+        .find('\0')
+        .and_then(|start| Some(start..start + message[start..].rfind("::")?));
+    match path {
+        Some(path) => {
+            let mut message = message.to_owned();
+            message.replace_range(path, "");
+            Cow::Owned(message)
+        }
+        None => Cow::Borrowed(message),
+    }
+}
+
+/// `preg_match('/^(?:\S+(?:\0.*)?::\S+|\S+@anonymous)\(\): Argument #\d+ \(\$\S+\) must be of type
 /// (\S+), (\S+) given/', $message)`: (expected, actual).
 fn argument_type_error(message: &str) -> Option<(&str, &str)> {
     let tokens: Vec<&str> = message.split(' ').collect();
@@ -573,6 +589,7 @@ fn argument_type_error(message: &str) -> Option<(&str, &str)> {
     let function_ok = function.strip_suffix("():").is_some_and(|f| {
         f.split_once("::")
             .is_some_and(|(class, method)| !class.is_empty() && !method.is_empty())
+            || f.strip_suffix("@anonymous").is_some_and(|f| !f.is_empty())
     }) && !function.contains(char::is_whitespace);
     let number_ok = number
         .strip_prefix('#')
@@ -587,7 +604,7 @@ fn argument_type_error(message: &str) -> Option<(&str, &str)> {
         .then_some((expected, *actual))
 }
 
-/// `preg_match('/^Cannot assign (\S+) to property \S+::\$\S+ of type
+/// `preg_match('/^Cannot assign (\S+) to property \S+(?:\0.*)?::\$\S+ of type
 /// (\S+)$/', $message)`: (expected, actual).
 fn assignment_type_error(message: &str) -> Option<(&str, &str)> {
     let tokens: Vec<&str> = message.split(' ').collect();
@@ -619,11 +636,14 @@ fn invalid_argument(fail: Fail, property_path: &str) -> Error {
         Fail::Error(error) => return error,
         Fail::Direct(thrown) => thrown,
     };
-    let message = thrown.message.to_string_lossy().into_owned();
-    let types = argument_type_error(&message).or_else(|| assignment_type_error(&message));
+    let message = thrown.message.to_string_lossy();
+    let message = without_anonymous_path(&message);
+    let types = argument_type_error(&message)
+        .or_else(|| assignment_type_error(&message))
+        .map(|(expected, actual)| (expected.to_owned(), actual.to_owned()));
     match types {
         Some((expected, actual)) => {
-            Error::invalid_type(expected, actual, property_path, Some(Error::php(thrown)))
+            Error::invalid_type(&expected, &actual, property_path, Some(Error::php(thrown)))
         }
         None => Error::php(thrown),
     }
@@ -644,7 +664,7 @@ fn null_return_type(message: &str) -> Option<&str> {
     before.ends_with("must be of type").then_some(ty)
 }
 
-/// `preg_match('/^Typed property ([\w\\\\@]+)::\$(\w+) must not be
+/// `preg_match('/^Typed property ([\w\\\\@]+)(?:\0.*)?::\$(\w+) must not be
 /// accessed before initialization$/', ...)` or the "by reference"
 /// message: (class, property).
 fn uninitialized_property(message: &str) -> Option<(&str, &str)> {
@@ -691,6 +711,93 @@ fn length_of(path: &dyn PropertyPathInterface) -> i64 {
     i64::try_from(path.get_length()).unwrap_or(i64::MAX)
 }
 
+/// A cache of the accessor. It keeps the newest entries, so that memory
+/// does not leak if there are many keys.
+#[derive(Debug)]
+struct Cache<V>(IndexMap<String, V>);
+
+impl<V> Default for Cache<V> {
+    fn default() -> Self {
+        Self(IndexMap::new())
+    }
+}
+
+impl<V: Clone> Cache<V> {
+    fn get(&self, key: &str) -> Option<V> {
+        self.0.get(key).cloned()
+    }
+
+    fn insert(&mut self, key: String, value: V) {
+        if self.0.len() > 1000 {
+            self.0.drain(..500);
+        }
+        self.0.insert(key, value);
+    }
+}
+
+/// `method_exists($object, $method)` for a magic method the flags allow:
+/// whether PHP calls it for a static property used from an instance.
+fn has_magic_method(flags: i64, flag: i64, class: &ClassInfo, method: &str) -> bool {
+    flags & flag != 0 && class.has_method(method)
+}
+
+/// `hasArrayAsProps()`: whether properties are read and written as array
+/// keys, so a static property doesn't get in the way.
+fn has_array_as_props(object: &Object) -> bool {
+    (is_instance(&**object, "ArrayObject") || is_instance(&**object, "ArrayIterator"))
+        && matches!(
+            engine::call(object, "getFlags", &[]),
+            Ok(Value::Int(flags)) if flags & ArrayObject::ARRAY_AS_PROPS != 0
+        )
+}
+
+/// `isInitializedReadonlyProperty()`: whether the property is readonly and
+/// already initialized, so that it cannot be written anymore.
+fn is_initialized_readonly_property(object: &Object, class: &ClassInfo, property: &str) -> bool {
+    class
+        .get_property(property)
+        .is_some_and(PropertyInfo::is_readonly)
+        && engine::in_array_cast(object, property)
+}
+
+/// `isPersistable()`: whether the info found for a property, with the
+/// methods it uses, can be persisted in the cache pool.
+///
+/// Magic methods accept any name, and a method can be found through many
+/// spellings of its name. Persisting all of them would let the pool grow
+/// with the input.
+fn is_persistable(class: &ClassInfo, property: &str, methods: &[&str]) -> bool {
+    if class.has_property(property) {
+        return true;
+    }
+    // camelCase or snake_case only, since extractors also accept extra underscores and spaces
+    let is_word = |word: &str| {
+        !word.is_empty()
+            && word
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || !b.is_ascii())
+    };
+    let snake_case =
+        || !property.bytes().any(|b| b.is_ascii_uppercase()) && property.split('_').all(is_word);
+    !methods.is_empty()
+        && (is_word(property) || snake_case())
+        && methods
+            .iter()
+            .all(|name| class.get_method(name).is_some_and(|m| m.name == *name))
+}
+
+/// The methods a write info uses, for [`is_persistable`].
+fn mutator_methods(mutator: &PropertyWriteInfo) -> Result<Vec<&str>, Thrown> {
+    Ok(match mutator.get_type() {
+        WriteType::Method => vec![mutator.get_name()?],
+        WriteType::AdderAndRemover => vec![
+            mutator.get_adder_info()?.get_name()?,
+            mutator.get_remover_info()?.get_name()?,
+        ],
+        _ => Vec::new(),
+    })
+}
+
 /// Default implementation of [`PropertyAccessorInterface`].
 #[expect(
     clippy::struct_excessive_bools,
@@ -701,11 +808,11 @@ pub struct PropertyAccessor {
     ignore_invalid_indices: bool,
     ignore_invalid_property: bool,
     cache_item_pool: Option<Arc<dyn CachePool>>,
-    property_path_cache: Mutex<HashMap<String, Arc<PropertyPath>>>,
+    property_path_cache: Mutex<Cache<Arc<PropertyPath>>>,
     read_info_extractor: Arc<dyn PropertyReadInfoExtractor>,
     write_info_extractor: Arc<dyn PropertyWriteInfoExtractor>,
-    read_property_cache: Mutex<HashMap<String, Option<PropertyReadInfo>>>,
-    write_property_cache: Mutex<HashMap<String, PropertyWriteInfo>>,
+    read_property_cache: Mutex<Cache<Option<PropertyReadInfo>>>,
+    write_property_cache: Mutex<Cache<PropertyWriteInfo>>,
 }
 
 impl std::fmt::Debug for PropertyAccessor {
@@ -977,9 +1084,10 @@ impl PropertyAccessor {
                 ReadType::Property => self.read_by_property(
                     object,
                     &class_info,
-                    name,
+                    &access,
                     property,
                     ignore_invalid_property,
+                    is_null_safe,
                 ),
             };
             match read {
@@ -1064,21 +1172,66 @@ impl PropertyAccessor {
 
     /// `$object->$name` for a read, with the checks upstream makes first.
     #[expect(
-        clippy::unused_self,
-        reason = "a method, as upstream's readProperty() code it splits out"
+        clippy::fn_params_excessive_bools,
+        reason = "upstream's readProperty() parameters"
     )]
     fn read_by_property(
         &self,
         object: &Object,
         class_info: &ClassInfo,
-        name: &str,
+        access: &PropertyReadInfo,
         property: &str,
         ignore_invalid_property: bool,
+        is_null_safe: bool,
     ) -> Result<Value, Fail> {
+        let name = access.get_name();
+        let reflection = class_info.get_property(name);
+        let unreadable = |problem: &str, previous: Option<Thrown>| {
+            if is_null_safe || ignore_invalid_property {
+                return Ok(Value::Null);
+            }
+            let class = Value::Object(object.clone()).debug_type();
+            let mut error = Error::new(
+                Class::NoSuchProperty,
+                format!("The property \"{name}\" in class \"{class}\" is {problem}."),
+            );
+            error.previous = previous.map(|thrown| Box::new(Error::php(thrown)));
+            Err(error.into())
+        };
+        if access.is_static() {
+            if has_array_as_props(object) {
+                let value = object.offset_get(&Value::string(name)).transpose()?;
+                return Ok(value.unwrap_or_default());
+            }
+            if !has_magic_method(self.magic_methods_flags, MAGIC_GET, class_info, "__get") {
+                return unreadable("static", None);
+            }
+        }
+        if access.get_visibility() != Visibility::Public {
+            return unreadable("not publicly readable", None);
+        }
+        if let Some(reflection) = reflection
+            && reflection.is_virtual()
+            && !reflection.hooks.has_get()
+        {
+            let message = format!(
+                "Property {}::${name} is write-only",
+                display_class_name(&reflection.class)
+            );
+            return unreadable(
+                "not publicly readable",
+                Some(Thrown::new("Error", message, 0)),
+            );
+        }
+
         if !engine::isset_property(object, name)? && !engine::in_array_cast(object, name) {
-            match class_info.get_property(name) {
+            match reflection {
                 Some(reflection) => {
-                    if reflection.is_public() && reflection.ty.is_none() {
+                    if reflection.is_public()
+                        && !reflection.is_static()
+                        && reflection.ty.is_none()
+                        && !reflection.is_virtual()
+                    {
                         return Err(Error::new(
                             Class::UninitializedProperty,
                             format!(
@@ -1120,7 +1273,8 @@ impl PropertyAccessor {
         if !is_a_throwable(thrown, "Error") {
             return fail;
         }
-        let message = thrown.message.to_string_lossy().into_owned();
+        let message = thrown.message.to_string_lossy();
+        let message = without_anonymous_path(&message);
         let Some((class, property)) = uninitialized_property(&message) else {
             return fail;
         };
@@ -1159,8 +1313,9 @@ impl PropertyAccessor {
     ) -> Result<Option<PropertyReadInfo>, Error> {
         let key = format!("{}..{property}", cache_class(&class.name));
 
-        if let Some(info) = lock(&self.read_property_cache).get(&key) {
-            return Ok(info.clone());
+        let cached = lock(&self.read_property_cache).get(&key);
+        if let Some(info) = cached {
+            return Ok(info);
         }
 
         let item_key = format!("{CACHE_PREFIX_READ}{}", php::rawurlencode(&key));
@@ -1184,7 +1339,13 @@ impl PropertyAccessor {
             },
         );
 
-        if let Some(pool) = &self.cache_item_pool {
+        let methods = match &accessor {
+            Some(info) if info.get_type() == ReadType::Method => vec![info.get_name()],
+            _ => Vec::new(),
+        };
+        if let Some(pool) = &self.cache_item_pool
+            && is_persistable(class, property, &methods)
+        {
             pool.store(
                 item_key.as_bytes(),
                 cache::encode_read_info(accessor.as_ref()),
@@ -1275,7 +1436,9 @@ impl PropertyAccessor {
                 call(object, mutator.get_name()?, &[value])?;
                 Ok(())
             }
-            WriteType::Property => assign_property(object, mutator.get_name()?, value),
+            WriteType::Property => {
+                self.write_by_property(object, class_info, mutator.get_name()?, mutator, value)
+            }
             WriteType::AdderAndRemover => self.write_collection(
                 zval,
                 property,
@@ -1298,9 +1461,14 @@ impl PropertyAccessor {
                     return Ok(());
                 }
                 if mutator.has_errors() {
+                    let errors: Vec<&str> = mutator
+                        .get_errors()
+                        .iter()
+                        .map(|error| error.trim_end_matches('.'))
+                        .collect();
                     return Err(Error::new(
                         Class::NoSuchProperty,
-                        format!("{}.", mutator.get_errors().join(". ")),
+                        format!("{}.", errors.join(". ")),
                     )
                     .into());
                 }
@@ -1314,6 +1482,42 @@ impl PropertyAccessor {
                 .into())
             }
         }
+    }
+
+    /// `$object->$name = $value`, with the checks upstream makes first.
+    fn write_by_property(
+        &self,
+        object: &Object,
+        class_info: &ClassInfo,
+        name: &str,
+        mutator: &PropertyWriteInfo,
+        value: Value,
+    ) -> Result<(), Fail> {
+        let magic = || has_magic_method(self.magic_methods_flags, MAGIC_SET, class_info, "__set");
+        let is_public = mutator.get_visibility()? == Visibility::Public;
+        let problem = if mutator.is_static()? && has_array_as_props(object) {
+            object
+                .offset_set(Some(&Value::string(name)), value)
+                .transpose()?;
+            return Ok(());
+        } else if mutator.is_static()? && !magic() {
+            "static"
+        } else if !is_public {
+            "not publicly writable"
+        } else if is_initialized_readonly_property(object, class_info, name) {
+            "readonly and already initialized"
+        } else {
+            return assign_property(object, name, value);
+        };
+        if self.ignore_invalid_property {
+            return Ok(());
+        }
+        let class = Value::Object(object.clone()).debug_type();
+        Err(Error::new(
+            Class::NoSuchProperty,
+            format!("The property \"{name}\" in class \"{class}\" is {problem}."),
+        )
+        .into())
     }
 
     /// `writeCollection()`: adjusts a collection-valued property by calling
@@ -1389,8 +1593,9 @@ impl PropertyAccessor {
             i64::from(use_adder_and_remover)
         );
 
-        if let Some(info) = lock(&self.write_property_cache).get(&key) {
-            return Ok(info.clone());
+        let cached = lock(&self.write_property_cache).get(&key);
+        if let Some(info) = cached {
+            return Ok(info);
         }
 
         let item_key = format!("{CACHE_PREFIX_WRITE}{}", php::rawurlencode(&key));
@@ -1417,7 +1622,9 @@ impl PropertyAccessor {
             )
             .unwrap_or_default();
 
-        if let Some(pool) = &self.cache_item_pool {
+        if let Some(pool) = &self.cache_item_pool
+            && is_persistable(class, property, &mutator_methods(&mutator)?)
+        {
             pool.store(item_key.as_bytes(), cache::encode_write_info(&mutator))?;
         }
 
@@ -1436,7 +1643,12 @@ impl PropertyAccessor {
         let mutator_for_array =
             self.get_write_info(&class, property, &Value::Array(PhpArray::new()))?;
         if mutator_for_array.get_type() == WriteType::Property {
-            return Ok(mutator_for_array.get_visibility()? == Visibility::Public);
+            let name = mutator_for_array.get_name()?;
+            return Ok(mutator_for_array.get_visibility()? == Visibility::Public
+                && !is_initialized_readonly_property(object, &class, name)
+                && (!mutator_for_array.is_static()?
+                    || has_magic_method(self.magic_methods_flags, MAGIC_SET, &class, "__set")
+                    || has_array_as_props(object)));
         }
 
         if mutator_for_array.get_type() != WriteType::None {
@@ -1449,7 +1661,9 @@ impl PropertyAccessor {
             || Self::is_dynamic_property_writable(object, &class, property))
     }
 
-    /// `getPropertyPath()`: the path, parsed once and cached.
+    /// `getPropertyPath()`: the path, parsed once and cached. Property
+    /// paths are not persisted in the cache pool: they can come from the
+    /// input and parsing them is as fast as fetching them.
     fn get_property_path<'a>(&self, property_path: PathArg<'a>) -> Result<PathRef<'a>, Error> {
         let string = match property_path {
             // Don't call the copy constructor has it is not needed here
@@ -1457,23 +1671,12 @@ impl PropertyAccessor {
             PathArg::String(string) => string,
         };
 
-        if let Some(path) = lock(&self.property_path_cache).get(string) {
-            return Ok(PathRef::Parsed(path.clone()));
-        }
-
-        let item_key = format!("{CACHE_PREFIX_PROPERTY_PATH}{}", php::rawurlencode(string));
-        if let Some(pool) = &self.cache_item_pool
-            && let Some(Value::String(cached)) = pool.fetch(item_key.as_bytes())?
-        {
-            let path = Arc::new(PropertyPath::new(&cached.to_string_lossy())?);
-            lock(&self.property_path_cache).insert(string.to_owned(), path.clone());
+        let cached = lock(&self.property_path_cache).get(string);
+        if let Some(path) = cached {
             return Ok(PathRef::Parsed(path));
         }
 
         let path = Arc::new(PropertyPath::new(string)?);
-        if let Some(pool) = &self.cache_item_pool {
-            pool.store(item_key.as_bytes(), Value::string(path.to_path_string()))?;
-        }
         lock(&self.property_path_cache).insert(string.to_owned(), path.clone());
         Ok(PathRef::Parsed(path))
     }
@@ -1726,6 +1929,45 @@ impl PropertyAccessorInterface for PropertyAccessor {
         match answer {
             Err(error) if Self::answers_false(&error) => Ok(false),
             other => other,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Cache, argument_type_error, assignment_type_error, without_anonymous_path};
+
+    /// Upstream's testCacheSizeLimit reads the three private caches.
+    #[test]
+    fn a_cache_keeps_the_newest_entries() {
+        let mut cache = Cache::default();
+        for i in 0..2000 {
+            cache.insert(format!("property{i}"), i);
+            assert!(cache.0.len() <= 1001);
+            assert_eq!(Some(i), cache.get(&format!("property{i}")));
+        }
+        assert_eq!(None, cache.get("property0"));
+    }
+
+    /// The messages of PHP 8.4 for an anonymous class, and one with the
+    /// whole name of the class (code of `eval()` has spaces in it).
+    #[test]
+    fn type_errors_of_anonymous_classes_are_read() {
+        let types = Some(("int", "string"));
+        for message in [
+            "class@anonymous(): Argument #1 ($foo) must be of type int, string given, called in /x.php on line 10",
+            "class@anonymous\0/x.php(3) : eval()'d code:1$0::setFoo(): Argument #1 ($foo) must be of type int, string given",
+        ] {
+            assert_eq!(types, argument_type_error(&without_anonymous_path(message)));
+        }
+        for message in [
+            "Cannot assign string to property class@anonymous::$foo of type int",
+            "Cannot assign string to property class@anonymous\0/x.php(3) : eval()'d code:1$0::$foo of type int",
+        ] {
+            assert_eq!(
+                types,
+                assignment_type_error(&without_anonymous_path(message))
+            );
         }
     }
 }

@@ -1,6 +1,6 @@
 # Symfony Mailer
 
-Private workspace crate: a port of `symfony/mailer` v8.1.7 (`8783380e`).
+Private workspace crate: a port of `symfony/mailer` v8.1.15 (`ea806921`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

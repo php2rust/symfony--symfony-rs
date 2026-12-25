@@ -1,4 +1,4 @@
-//! ExpressionFunctionTest.php at symfony/expression-language v8.1.9. The
+//! ExpressionFunctionTest.php at symfony/expression-language v8.1.15. The
 //! PHP functions `fromPhp()` can find are a `PhpFunctions` table.
 //!
 //! Upstream: symfony/expression-language Tests/ExpressionFunctionTest.php

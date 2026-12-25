@@ -2,13 +2,10 @@
 //! addresses compares their values (an `Address` is a value here).
 //! testCreateWrongArg and testCreateArrayWrongArg are `n/a`: Rust's
 //! types refuse a `stdClass` before the call.
-//! testConstructorWithACommentAfterADomainLiteral is `n/a`: it fails in
-//! PHP too with egulias/email-validator 4.0.5, the latest release, which
-//! refuses data after a domain literal ("Unexpected data after domain
-//! literal").
 //!
 //! Upstream: symfony/mime Tests/AddressTest.php
 
+use rstest::rstest;
 use symfony_mime::{Address, Error};
 
 fn address(address: &str, name: &str) -> Address {
@@ -86,6 +83,29 @@ fn testConstructorWithQuotedAtSignInLocalPartAndDomainLiteral() {
     assert_eq!("\"em@il\"@[em@il]", text(a.get_address()));
 }
 
+#[test]
+fn testConstructorWithAnAtSignInACommentInTheDomain() {
+    let a = address("user@example(c@mment).test", "");
+    assert_eq!("user@example(c@mment).test", text(a.get_address()));
+}
+
+#[rstest]
+#[case::quoted_string("\"a,b:c;<d>\"@example.com")]
+#[case::quoted_pair("\"a\\\"b(c\"@example.com")]
+#[case::comment_in_the_domain("user@example(a,b;c).test")]
+#[case::domain_literal("user@[127.0.0.1]")]
+fn testConstructorWithSpecialsInQuotedStringsCommentsAndDomainLiterals(#[case] addr_spec: &str) {
+    let a = address(addr_spec, "");
+    assert_eq!(addr_spec, text(a.get_address()));
+}
+
+#[rstest]
+#[case::list_after_a_quoted_at_sign("\"a@b\"@example.com,c")]
+#[case::list_in_the_domain("a@example.com,b")]
+fn testConstructorWithMoreThanOneAddrSpec(#[case] address: &str) {
+    rfc_compliance(Address::new(address, ""));
+}
+
 const ADDRESSES_WITH_CONTROL_CHARACTERS: [(&str, &[u8]); 7] = [
     (
         "CRLF in quoted-string",
@@ -151,7 +171,49 @@ fn testCreateWithInvalidFormat() {
     );
 }
 
-const FROM_STRING: [(&str, &str, &str); 10] = [
+#[rstest]
+#[case::quoted_local_part("\"<jane@example.org>\"@example.com")]
+#[case::comment_in_the_domain("jane@example(<jane@example.org>).com")]
+#[case::domain_literal("jane@[<jane@example.org>]")]
+fn testCreateWithAnAddrSpecThatHoldsAngleBrackets(#[case] addr_spec: &str) {
+    let address = Address::create(addr_spec).unwrap();
+    assert_eq!(addr_spec, text(address.get_address()));
+    assert_eq!("", text(address.get_name()));
+}
+
+#[rstest]
+#[case::quoted_string_followed_by_an_atom("\"<jane@example.org>\".jane@example.com")]
+#[case::domain_after_the_closing_angle_bracket("jane <jane@example.org>@example.com")]
+fn testCreateWithAnInvalidAddrSpecThatHoldsAngleBrackets(#[case] addr_spec: &str) {
+    rfc_compliance(Address::create(addr_spec));
+}
+
+#[rstest]
+#[case::quote("Fabien \"Potencier")]
+#[case::backslash("Fabien \\ Potencier")]
+#[case::trailing_backslash("Fabien\\")]
+#[case::quoted("\"Fabien\"")]
+#[case::single_quoted("'Fabien'")]
+#[case::angle_bracket("Fabien <Potencier")]
+#[case::long(&"a\"".repeat(10000))]
+fn testCreateFromToStringKeepsTheDisplayName(#[case] name: &str) {
+    let address = address("fabien@symfony.com", name);
+    let created = Address::create(address.to_string().unwrap()).unwrap();
+    assert_eq!(name, text(created.get_name()));
+}
+
+#[rstest]
+#[case("Fab\"ien", "\"Fab\\\"ien\" <fabien@symfony.com>")]
+#[case("Fabien", "'Fabien' <fabien@symfony.com>")]
+#[case("Fabien 'Boss'", "\"Fabien 'Boss'\" <fabien@symfony.com>")]
+// only the escapes that toString() writes are removed
+#[case("ACME\\Sales", "\"ACME\\Sales\" <sales@example.com>")]
+#[case("O\\'Brien", "\"O\\'Brien\" <obrien@example.com>")]
+fn testCreateWithQuotedDisplayName(#[case] name: &str, #[case] address: &str) {
+    assert_eq!(name, text(Address::create(address).unwrap().get_name()));
+}
+
+const FROM_STRING: [(&str, &str, &str); 11] = [
     ("example@example.com", "", "example@example.com"),
     ("<example@example.com>", "", "example@example.com"),
     (
@@ -192,6 +254,11 @@ const FROM_STRING: [(&str, &str, &str); 10] = [
     (
         "Jane Doe <example@example.com>discarded",
         "Jane Doe",
+        "example@example.com",
+    ),
+    (
+        "\"example@example.com\" <example@example.com>",
+        "example@example.com",
         "example@example.com",
     ),
 ];

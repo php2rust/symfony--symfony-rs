@@ -12,6 +12,7 @@
 
 use std::sync::Arc;
 
+use php_value::json::{self, JSON_INVALID_UTF8_SUBSTITUTE};
 use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_error_handler::FlattenException;
 
@@ -67,13 +68,13 @@ impl ErrorDetailsStamp {
                 None,
                 PhpArray::new(),
             );
-            without_traces(flatten)
+            portable(flatten)
         });
 
         Self::new(
             throwable.class(),
             throwable.code(),
-            throwable.message(),
+            replace_invalid_utf8(throwable.message()),
             flatten_exception,
         )
     }
@@ -182,14 +183,31 @@ impl ErrorDetailsStamp {
     }
 }
 
-/// `$flattenException->setTrace([], $file, $line)` on the exception and
-/// each previous one.
-fn without_traces(mut flatten: FlattenException) -> FlattenException {
+/// `replaceInvalidUtf8($message)`: exception messages can hold any bytes,
+/// but not all formats can encode them.
+fn replace_invalid_utf8(message: PhpString) -> PhpString {
+    if std::str::from_utf8(message.as_bytes()).is_ok() {
+        return message;
+    }
+    let flags = JSON_INVALID_UTF8_SUBSTITUTE;
+    json::encode(&Value::String(message.clone()), flags, 512)
+        .ok()
+        .and_then(|encoded| json::decode_assoc(encoded.json?.as_bytes(), 512, false).ok())
+        .and_then(|decoded| decoded.to_php_string())
+        .unwrap_or(message)
+}
+
+/// `$flattenException->setTrace([], $file, $line)` and
+/// `setMessage(self::replaceInvalidUtf8(...))` on the exception and each
+/// previous one.
+fn portable(mut flatten: FlattenException) -> FlattenException {
     let file = flatten.get_file().clone();
     let line = flatten.get_line();
     flatten.set_trace(&[], Some(file), Some(line));
+    let message = replace_invalid_utf8(flatten.get_message().clone());
+    flatten.set_message(message);
     if let Some(previous) = flatten.get_previous().cloned() {
-        flatten.set_previous(Some(Arc::new(without_traces((*previous).clone()))));
+        flatten.set_previous(Some(Arc::new(portable((*previous).clone()))));
     }
     flatten
 }

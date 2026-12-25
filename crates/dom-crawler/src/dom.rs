@@ -17,13 +17,16 @@
 
 pub mod xml;
 
+use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
+use php_dom::{LoadError, Refusal, RefusalReason};
 use php_dom_xpath::{AttributeNode, DomXPath, Tree, Value, XNode, XPathError};
 use php2rust_dom_html::{Attribute, Document, Kind, NodeId};
 
 use crate::html5;
+use crate::markup_declarations::transcode;
 
 /// How XPath and `getElementById()` read the document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,14 +41,25 @@ pub enum Mode {
 struct Data {
     tree: Document,
     mode: Mode,
+    detached: xml::Detached,
 }
 
 impl Data {
+    /// Detaches `child` from its parent; its names stay in their
+    /// namespaces.
+    fn detach(&mut self, parent: NodeId, child: NodeId) -> bool {
+        if self.mode == Mode::Xml && self.tree.parent(child) == Some(parent) {
+            let bindings = xml::Namespaced(&self.tree, &self.detached).used_bindings(child);
+            self.detached.insert(child, bindings);
+        }
+        self.tree.remove_child(parent, child)
+    }
+
     /// The tree as XPath sees it.
     fn with_view<R>(&self, f: impl FnOnce(&dyn Tree) -> R) -> R {
         match self.mode {
             Mode::Html => f(&self.tree),
-            Mode::Xml => f(&xml::Namespaced(&self.tree)),
+            Mode::Xml => f(&xml::Namespaced(&self.tree, &self.detached)),
         }
     }
 }
@@ -123,7 +137,11 @@ impl DomDocument {
     /// A document over a tree.
     #[must_use]
     pub fn from_tree(tree: Document, mode: Mode) -> Self {
-        Self(Arc::new(RwLock::new(Data { tree, mode })))
+        Self(Arc::new(RwLock::new(Data {
+            tree,
+            mode,
+            detached: xml::Detached::new(),
+        })))
     }
 
     /// The `DOMDocument` that `Crawler::parseHtml5()` builds from decoded
@@ -155,6 +173,7 @@ impl DomDocument {
                 let mut data = self.write();
                 data.tree = tree;
                 data.mode = Mode::Html;
+                data.detached.clear();
                 true
             }
             Err(_) => false,
@@ -165,8 +184,15 @@ impl DomDocument {
     /// [`libxml_get_errors`]): `false` for a source that is not
     /// well-formed, which leaves the document empty.
     pub fn load_xml(&self, source: &[u8]) -> bool {
-        let tree = php_dom::load_xml(source, php_dom::LoadOptions::default())
-            .ok()
+        let load = |source: &[u8]| php_dom::load_xml(source, php_dom::LoadOptions::default());
+        let loaded = match load(source) {
+            Err(LoadError::Refused(Refusal {
+                reason: RefusalReason::Encoding { name },
+                ..
+            })) => transcode(source, &name).and_then(|source| load(&source).ok()),
+            loaded => loaded.ok(),
+        };
+        let tree = loaded
             .and_then(|loaded| {
                 LIBXML_ERRORS.with_borrow_mut(|errors| errors.extend(loaded.errors));
                 loaded.document
@@ -176,6 +202,7 @@ impl DomDocument {
         let mut data = self.write();
         data.tree = tree.unwrap_or_default();
         data.mode = Mode::Xml;
+        data.detached.clear();
         loaded
     }
 
@@ -304,9 +331,9 @@ impl DomDocument {
         })
     }
 
-    /// `$xpath->query($expression, $context)`: the nodes, or `None` where
-    /// PHP warns and returns `false` (an invalid expression, or one whose
-    /// value is not a node set).
+    /// `$xpath->query($expression, $context)`: the nodes (none for an
+    /// expression whose value is not a node set), or `None` where PHP warns
+    /// and returns `false` (an invalid expression).
     #[must_use]
     pub fn xpath_query(
         &self,
@@ -316,7 +343,63 @@ impl DomDocument {
     ) -> Option<Vec<DomNode>> {
         match self.xpath_evaluate(expression, context, namespaces) {
             Ok(XPathValue::NodeList(nodes)) => Some(nodes),
-            _ => None,
+            Ok(_) => Some(Vec::new()),
+            Err(_) => None,
+        }
+    }
+
+    /// `$node->lookupNamespaceURI($prefix)` for each of `nodes`, which are
+    /// in this document.
+    pub(crate) fn lookup_namespace_uris(
+        &self,
+        nodes: &[DomNode],
+        prefix: &str,
+    ) -> Vec<Option<String>> {
+        if prefix == "xml" {
+            return vec![Some(xml::XML_NAMESPACE.to_owned()); nodes.len()];
+        }
+        let data = self.read();
+        if data.mode == Mode::Html {
+            // libxml's HTML parser declares no namespaces
+            return vec![None; nodes.len()];
+        }
+        let view = xml::Namespaced(&data.tree, &data.detached);
+        let name = format!("xmlns:{prefix}");
+        let mut in_scope = HashMap::new();
+        nodes
+            .iter()
+            .map(|node| view.lookup(node.node, (prefix, &name), &mut in_scope))
+            .collect()
+    }
+
+    /// The value of the attribute `name` in scope of the last element that
+    /// has one in scope, like `(//namespace::*)[last()]` but in linear time.
+    pub(crate) fn last_declaration(&self, name: &str) -> Option<String> {
+        let data = self.read();
+        let tree = &data.tree;
+        let last_element = |parent: NodeId, before: usize| {
+            tree.children(parent)[..before]
+                .iter()
+                .rposition(|&c| tree.name(c).is_some())
+        };
+        let mut declaration = None;
+        let mut path: Vec<(NodeId, usize)> = Vec::new();
+        let mut node = tree.document_element()?;
+        loop {
+            if let Some(a) = tree.attribute(node, name) {
+                declaration = Some(String::from_utf8_lossy(a.value()).into_owned());
+            }
+            let mut next = last_element(node, tree.children(node).len()).map(|i| (node, i));
+            // walk back in document order until an element declares the prefix, then only follow the last children
+            while declaration.is_none() && next.is_none() {
+                let (parent, at) = path.pop()?;
+                next = last_element(parent, at).map(|i| (parent, i));
+            }
+            let Some((parent, at)) = next else {
+                return declaration.filter(|uri| !uri.is_empty());
+            };
+            path.push((parent, at));
+            node = tree.children(parent)[at];
         }
     }
 }
@@ -626,6 +709,17 @@ impl DomNode {
             .collect()
     }
 
+    /// `$element->localName` and `$element->namespaceURI`.
+    pub(crate) fn local_name(&self) -> Option<(String, Option<String>)> {
+        let XNode::Node(id) = self.node else {
+            return None;
+        };
+        self.document
+            .read()
+            .with_view(|tree| tree.element_name(id))
+            .map(|name| (name.local, name.namespace))
+    }
+
     /// `$element->hasAttribute($name)`.
     #[must_use]
     pub fn has_attribute(&self, name: &str) -> bool {
@@ -692,7 +786,7 @@ impl DomNode {
             at = data.tree.parent(n);
         }
         if let Some(old) = data.tree.parent(child) {
-            data.tree.remove_child(old, child);
+            data.detach(old, child);
         }
         data.tree.append(parent, child);
         Ok(())
@@ -707,9 +801,7 @@ impl DomNode {
         let (XNode::Node(parent), XNode::Node(child_id)) = (self.node, child.node) else {
             return Err(DomException::not_found());
         };
-        if self.document != child.document
-            || !self.document.write().tree.remove_child(parent, child_id)
-        {
+        if self.document != child.document || !self.document.write().detach(parent, child_id) {
             return Err(DomException::not_found());
         }
         Ok(())
@@ -736,7 +828,7 @@ impl DomNode {
             return Err(DomException::not_found());
         };
         if let Some(previous) = data.tree.parent(new_id) {
-            data.tree.remove_child(previous, new_id);
+            data.detach(previous, new_id);
         }
         let at = data
             .tree
@@ -744,9 +836,9 @@ impl DomNode {
             .iter()
             .position(|&c| c == old_id)
             .unwrap_or(at);
-        data.tree.nodes[parent].children[at] = new_id;
+        data.detach(parent, old_id);
+        data.tree.nodes[parent].children.insert(at, new_id);
         data.tree.nodes[new_id].parent = Some(parent);
-        data.tree.nodes[old_id].parent = None;
         Ok(())
     }
 
