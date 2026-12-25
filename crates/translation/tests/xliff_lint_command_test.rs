@@ -649,14 +649,14 @@ fn testLintFilesWithMarkupInTheirName() -> R {
     let filenames = list(&[&valid, &invalid]);
     let (_, display) = lint(vec![("filename", filenames)], verbose())?;
 
-    // upstream changes the working directory; it is the process's here
-    assert!(display.contains(&format!("// OK in {valid}")), "{display}");
+    // Upstream changes the working directory for short names. Here the names
+    // are long, and the comment blocks wrap them (`// ` starts each line).
+    let unwrapped = |text: &str| text.replace("//", "").replace([' ', '\n'], "");
+    let (display, valid, invalid) = (unwrapped(&display), unwrapped(&valid), unwrapped(&invalid));
+    assert!(display.contains(&format!("OKin{valid}")), "{display}");
+    assert!(display.contains(&format!("ERRORin{invalid}")), "{display}");
     assert!(
-        display.contains(&format!("ERROR in {invalid}")),
-        "{display}"
-    );
-    assert!(
-        display.contains("the file name (\"b<comment>.en.xlf\")"),
+        display.contains("thefilename(\"b<comment>.en.xlf\")"),
         "{display}"
     );
     Ok(())

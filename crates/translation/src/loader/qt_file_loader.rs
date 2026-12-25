@@ -103,6 +103,7 @@ impl LoaderInterface for QtFileLoader {
         let contexts: Vec<NodeId> = dom
             .get_elements_by_tag_name(dom.root(), "TS")
             .into_iter()
+            .filter(|&ts| dom.namespace_uri(ts).is_none())
             .flat_map(|ts| children(&dom, ts, "context"))
             .flat_map(|context| children(&dom, context, "name"))
             .filter(|&name| text(&dom, name).as_bytes() == domain)
