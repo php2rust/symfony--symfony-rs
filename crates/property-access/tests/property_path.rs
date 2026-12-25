@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/property-access Tests/PropertyPathTest.php
 
+use rstest::rstest;
 use symfony_property_access::exception::Class;
 use symfony_property_access::{Error, PropertyPath, PropertyPathInterface};
 
@@ -273,4 +274,47 @@ fn testAppend() {
             "{message}"
         );
     }
+}
+
+#[test]
+fn testUnexpectedTokenPosition() {
+    let error = PropertyPath::new("foo.bar[baz]qux").unwrap_err();
+    assert!(error.is_a(&Class::InvalidPropertyPath.name()));
+    assert_eq!(
+        "Could not parse property path \"foo.bar[baz]qux\". Unexpected token \"q\" at position 12.",
+        error.message
+    );
+}
+
+#[test]
+fn testLineFeedsAreParsedLikeOtherCharacters() {
+    assert_eq!(
+        vec!["foo", "bar\nbaz", "qux\nquux"],
+        path("foo.bar\nbaz[qux\nquux]").get_elements()
+    );
+}
+
+#[rstest]
+#[case(r"root.first\.name", "root")]
+#[case(r"root.first\[name]", "root")]
+#[case(r"root[first\.name]", "root")]
+#[case(r"root[first\[name]", "root")]
+#[case(r"root?.child[first\.name?]", "root?.child")]
+#[case(r"root[first\.name].child\.name", r"root[first\.name]")]
+#[case(r"[root][first\.name]", "[root]")]
+/// Upstream also asks a copy, which is a `clone()` here.
+fn testGetParentWithEscapedElements(#[case] property_path: &str, #[case] parent: &str) {
+    let property_path = path(property_path);
+
+    assert_eq!(Some(path(parent)), property_path.parent());
+}
+
+#[test]
+fn testGetParentOfParentWithEscapedElements() {
+    let property_path = path(r"root[first\.name].child\[name]");
+
+    assert_eq!(
+        Some(path("root")),
+        property_path.parent().and_then(|parent| parent.parent())
+    );
 }

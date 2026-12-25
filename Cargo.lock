@@ -7864,8 +7864,10 @@ dependencies = [
 name = "symfony-property-access"
 version = "0.1.0"
 dependencies = [
+ "indexmap",
  "php2rust-value",
  "psr-cache",
+ "rstest",
  "symfony-cache",
  "symfony-dependency-injection",
  "symfony-property-info",

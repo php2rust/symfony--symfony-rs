@@ -2,7 +2,8 @@
 //! assertions are PHPUnit's; data providers are functions called afresh
 //! by each test (PHPUnit builds new objects per data set). Anonymous
 //! classes are [`ClassDef`]s named as PHP names them
-//! (`class@anonymous\0file:line$n`).
+//! (`class@anonymous\0file:line$n`). testCacheSizeLimit, which reads private
+//! properties, is the unit test `a_cache_keeps_the_newest_entries`.
 //!
 //! Upstream: symfony/property-access Tests/PropertyAccessorTest.php
 
@@ -11,10 +12,12 @@ use std::sync::{Arc, Mutex};
 use php_value::constants::Registry;
 use php_value::datetime::{DateTime, DateTimeImmutable, TimeZone};
 use php_value::object::{ArrayIterator, ArrayObject, StdClass, is_instance};
-use php_value::reflection::{ClassInfo, Visibility};
+use php_value::reflection::{Binding, ClassInfo, PropertyKind, Visibility, engine};
 use php_value::serialize::{Classes, unserialize};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use rstest::rstest;
 use symfony_cache::ArrayAdapter;
+use symfony_cache::array_adapter::StoredValue;
 use symfony_property_access::exception::Class;
 use symfony_property_access::property_accessor::{
     DISALLOW_MAGIC_METHODS, DO_NOT_THROW, MAGIC_CALL, MAGIC_GET, MAGIC_SET, THROW_ON_INVALID_INDEX,
@@ -23,20 +26,25 @@ use symfony_property_access::property_accessor::{
 use symfony_property_access::{
     Error, PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
 };
-use symfony_property_info::{Context, PropertyReadInfo, PropertyReadInfoExtractor};
+use symfony_property_info::{
+    Context, PropertyReadInfo, PropertyReadInfoExtractor, PropertyWriteInfo,
+    PropertyWriteInfoExtractor, ReadType, WriteType,
+};
 
 use crate::fixtures::{
-    ClassDef, CustomPropertyPath, NS, array, asymmetric_visibility,
+    ClassDef, CustomPropertyPath, NS, This, array, array_object_contents, asymmetric_visibility,
     extended_uninitialized_property, getter, list, method, new_test_class, object, property,
-    return_typed, s, setter, test_adder_remover_invalid_argument_length,
+    readonly_public_set, return_typed, s, setter, test_adder_remover_invalid_argument_length,
     test_adder_remover_invalid_methods, test_class_is_writable, test_class_magic_call,
-    test_class_magic_get, test_class_set_value, test_class_type_error_inside_call,
+    test_class_magic_get, test_class_set_value, test_class_static_property,
+    test_class_static_property_array_object, test_class_static_property_with_accessors,
+    test_class_static_property_with_magic_methods, test_class_type_error_inside_call,
     test_class_typed_property, test_ignore_void_accessor, test_plural_adder_remover_and_setter,
     test_plural_adder_remover_and_setter_same_singular_and_plural,
     test_public_property_dynamically_created, test_public_property_getter_on_object,
     test_public_property_getter_on_object_magic_get, test_singular_and_plural_props,
-    ticket5775_object, type_hinted, uninitialized_object_property, uninitialized_private_property,
-    uninitialized_property,
+    ticket5775_object, traversable_array_object, type_hinted, uninitialized_object_property,
+    uninitialized_private_property, uninitialized_property, untyped_virtual_property,
 };
 
 fn set_up() -> PropertyAccessor {
@@ -1995,6 +2003,11 @@ fn testIsWritableWithAsymmetricVisibility() {
             .is_writable(&object, p("virtualNoSetHook"))
             .unwrap()
     );
+    assert!(
+        property_accessor
+            .is_writable(&object, p("virtualNoGetHook"))
+            .unwrap()
+    );
 }
 
 #[test]
@@ -2027,15 +2040,21 @@ fn testIsReadableWithAsymmetricVisibility() {
             .is_readable(&object, p("virtualNoSetHook"))
             .unwrap()
     );
+    assert!(
+        !property_accessor
+            .is_readable(&object, p("virtualNoGetHook"))
+            .unwrap()
+    );
 }
 
-fn set_value_with_asymmetric_visibility_data_provider() -> [(&'static str, Option<String>); 5] {
+fn set_value_with_asymmetric_visibility_data_provider() -> [(&'static str, Option<String>); 6] {
     [
         ("publicPublic", None),
-        ("publicProtected", Some("Error".to_owned())),
-        ("publicPrivate", Some("Error".to_owned())),
+        ("publicProtected", Some(no_such_property())),
+        ("publicPrivate", Some(no_such_property())),
         ("privatePrivate", Some(no_such_property())),
-        ("virtualNoSetHook", Some("Error".to_owned())),
+        ("virtualNoGetHook", None),
+        ("virtualNoSetHook", Some(no_such_property())),
     ]
 }
 
@@ -2158,4 +2177,612 @@ fn testCustomPropertyPathDoesNotUseStdClassPropertyWithDot() {
         "Cannot read index \"foo.bar\" from object of type \"stdClass\" because it doesn't implement \\ArrayAccess.",
         e.message
     );
+}
+
+/// A read or write info extractor that always gives the same info
+/// (`createStub(...)->willReturn(...)`).
+struct Always<T>(T);
+
+impl PropertyReadInfoExtractor for Always<PropertyReadInfo> {
+    fn get_read_info(&self, _: &ClassInfo, _: &str, _: &Context) -> Option<PropertyReadInfo> {
+        Some(self.0.clone())
+    }
+}
+
+impl PropertyWriteInfoExtractor for Always<PropertyWriteInfo> {
+    fn get_write_info(&self, _: &ClassInfo, _: &str, _: &Context) -> Option<PropertyWriteInfo> {
+        Some(self.0.clone())
+    }
+}
+
+/// An accessor without magic methods that reads by the property `name`.
+fn reading(name: &str, visibility: Visibility, by_ref: bool, throw: i64) -> PropertyAccessor {
+    let info = PropertyReadInfo::new(
+        ReadType::Property,
+        name.to_owned(),
+        visibility,
+        Binding::Instance,
+        by_ref,
+    );
+    PropertyAccessor::new(
+        DISALLOW_MAGIC_METHODS,
+        throw,
+        None,
+        Some(Arc::new(Always(info))),
+        None,
+    )
+}
+
+/// An accessor without magic methods that writes the property `publicSet`.
+fn writing_public_set(throw: i64) -> PropertyAccessor {
+    let info = PropertyWriteInfo::new(
+        WriteType::Property,
+        Some("publicSet".to_owned()),
+        Some(Visibility::Public),
+        Some(Binding::Instance),
+    );
+    PropertyAccessor::new(
+        DISALLOW_MAGIC_METHODS,
+        throw,
+        None,
+        None,
+        Some(Arc::new(Always(info))),
+    )
+}
+
+/// `$object->$name`.
+fn property_of(object: &Value, name: &str) -> Value {
+    let Value::Object(object) = object else {
+        panic!("not an object: {object:?}");
+    };
+    engine::read_property(object, name).unwrap()
+}
+
+/// `get_object_vars($object)`.
+fn object_vars(object: &Value) -> PhpArray {
+    let Value::Object(object) = object else {
+        panic!("not an object: {object:?}");
+    };
+    object.properties()
+}
+
+#[test]
+fn testGetValueThrowsExceptionIfUninitializedPropertyOfAnonymousClassIsReadByReference() {
+    let info = ClassInfo::new(&anonymous("class", 220))
+        .property(property("uninitialized", Visibility::Public).typed("string"))
+        .method(method("__construct()"))
+        .method(method("__get(name)"));
+    let object = ClassDef::new(info)
+        .body("__construct", |this, _| {
+            let object = this.object();
+            object.property_store().unwrap().unset("uninitialized");
+            Ok(Value::Null)
+        })
+        // `return $this->$name` by reference
+        .body("__get", |_, _| {
+            Err(Thrown::new(
+                "Error",
+                "Cannot access uninitialized non-nullable property class@anonymous::$uninitialized by reference",
+                0,
+            ))
+        })
+        .value(&[]);
+
+    let e = expect_error(
+        set_up().get_value(&object, p("uninitialized")),
+        &uninitialized(),
+    );
+    assert_eq!(
+        "The property \"class@anonymous::$uninitialized\" is not readable because it is typed \"string\". You should initialize it or declare a default value instead.",
+        e.message
+    );
+}
+
+#[test]
+fn testGetValueReadsUntypedNullPropertyOfArrayObjectSubclass() {
+    let mut def = traversable_array_object();
+    def.info.name = anonymous("ArrayObject", 456);
+    def.info = def
+        .info
+        .implements("ArrayObject")
+        .property(property("untypedNull", Visibility::Public));
+    let object = def.value(&[array(&[("storage", s("value"))])]);
+
+    let property_accessor = set_up();
+    assert!(
+        property_accessor
+            .is_readable(&object, p("untypedNull"))
+            .unwrap()
+    );
+    assert_same(
+        &Value::Null,
+        &property_accessor
+            .get_value(&object, p("untypedNull"))
+            .unwrap(),
+    );
+}
+
+#[test]
+fn testCachePoolIgnoresUndeclaredNames() {
+    let info = ClassInfo::new(&anonymous("class", 754))
+        .property(property("name", Visibility::Public))
+        .property(
+            property("values", Visibility::Public).default_value(Value::Array(PhpArray::new())),
+        )
+        .property(property("fullName", Visibility::Private))
+        .method(method("getFullName()"))
+        .method(method("setFullName(fullName)"))
+        .method(method("__get(name)"))
+        .method(method("__set(name, value): void"));
+    let values = |this: &This<'_>| match this.get("values") {
+        Ok(Value::Array(values)) => values,
+        other => panic!("{other:?}"),
+    };
+    let key = |args: &[Value]| Key::from_value(&args[0]).unwrap();
+    let mut object = ClassDef::new(info)
+        .body("getFullName", getter("fullName"))
+        .body("setFullName", setter("fullName"))
+        .body("__get", move |this, args| {
+            Ok(values(this).get(&key(args)).cloned().unwrap_or_default())
+        })
+        .body("__set", move |this, args| {
+            let mut values = values(this);
+            values.insert(key(args), args[1].clone());
+            this.set("values", Value::Array(values));
+            Ok(Value::Null)
+        })
+        .value(&[]);
+    let cache = Arc::new(ArrayAdapter::new());
+    let property_accessor = PropertyAccessor::new(
+        MAGIC_GET | MAGIC_SET,
+        DO_NOT_THROW,
+        Some(cache.clone()),
+        None,
+        None,
+    );
+    // array_keys(array_filter($cache->getValues())), without the items that were only looked for
+    let cached_keys = || {
+        let values = cache.get_values(false);
+        values
+            .iter()
+            .filter(|(_, value)| !matches!(value, StoredValue::Miss))
+            .map(|(key, _)| key.clone())
+            .collect::<Vec<_>>()
+    };
+    let mut set_and_get = |property: &str| {
+        property_accessor
+            .set_value(&mut object, p(property), s(property))
+            .unwrap();
+        assert_same(
+            &s(property),
+            &property_accessor.get_value(&object, p(property)).unwrap(),
+        );
+    };
+
+    for property in ["name", "fullName", "full_name", "FullName"] {
+        set_and_get(property);
+    }
+
+    let keys = cached_keys();
+    assert_eq!(8, keys.len());
+
+    for property in [
+        "FULLNAME",
+        "fullname",
+        "full__name",
+        "_full_name",
+        "full_name_",
+        "full name",
+    ] {
+        set_and_get(property);
+    }
+
+    set_and_get("magic");
+    assert_same(
+        &array(&[("magic", s("magic"))]),
+        &property_of(&object, "values"),
+    );
+    assert_same(
+        &Value::Null,
+        &property_accessor
+            .get_value(&crate::fixtures::object(&[]), p("unknown"))
+            .unwrap(),
+    );
+    assert_same(
+        &s("value"),
+        &property_accessor
+            .get_value(&array(&[("key", s("value"))]), p("[key]"))
+            .unwrap(),
+    );
+
+    assert_eq!(keys, cached_keys());
+}
+
+/// An anonymous class whose name holds the path that PHP gives it.
+fn expect_int_type_error(info: ClassInfo) {
+    let e = expect_error(
+        set_up().set_value(&mut ClassDef::new(info).value(&[]), p("foo"), s("bar")),
+        &invalid_argument(),
+    );
+    assert_eq!(
+        "Expected argument of type \"int\", \"string\" given at property path \"foo\".",
+        e.message
+    );
+}
+
+/// The name of an anonymous class declared in `eval()`'d code contains
+/// spaces.
+const EVALD: &str = "class@anonymous\0/app/Tests/PropertyAccessorTest.php(866) : eval()'d code:1$0";
+
+#[test]
+fn testThrowTypeErrorOnSetterOfAnonymousClass() {
+    let class = anonymous("class", 849);
+    expect_int_type_error(ClassInfo::new(&class).method(method("setFoo(int foo): void")));
+}
+
+#[test]
+fn testThrowTypeErrorOnPropertyOfAnonymousClassWithSpacesInItsName() {
+    expect_int_type_error(
+        ClassInfo::new(EVALD).property(
+            property("foo", Visibility::Public)
+                .typed("int")
+                .default_value(Value::Int(0)),
+        ),
+    );
+}
+
+#[test]
+fn testThrowTypeErrorOnSetterOfAnonymousClassWithSpacesInItsName() {
+    expect_int_type_error(ClassInfo::new(EVALD).method(method("setFoo(int foo): void")));
+}
+
+#[test]
+fn testErrorsAreJoinedWithSinglePeriods() {
+    let mut object = test_adder_remover_invalid_argument_length().value(&[]);
+    let e = expect_error(
+        set_up().set_value(&mut object, p("foo"), list(&[Value::Int(1), Value::Int(2)])),
+        &no_such_property(),
+    );
+    let class = format!("{NS}TestAdderRemoverInvalidArgumentLength");
+    assert_eq!(
+        format!(
+            "The method \"addFoo\" in class \"{class}\" requires 0 arguments, but should accept only 1. The method \"removeFoo\" in class \"{class}\" requires 2 arguments, but should accept only 1."
+        ),
+        e.message
+    );
+}
+
+#[test]
+fn testGetValueOnWriteOnlyVirtualPropertyThrows() {
+    let object = asymmetric_visibility().value(&[]);
+    expect_error(
+        set_up().get_value(&object, p("virtualNoGetHook")),
+        &no_such_property(),
+    );
+}
+
+#[test]
+fn testGetValueOnWriteOnlyVirtualPropertyIgnoresInvalidProperty() {
+    let object = asymmetric_visibility().value(&[]);
+    let property_accessor = accessor(DISALLOW_MAGIC_METHODS, DO_NOT_THROW);
+    assert_same(
+        &Value::Null,
+        &property_accessor
+            .get_value(&object, p("virtualNoGetHook"))
+            .unwrap(),
+    );
+}
+
+#[test]
+fn testGetValueOnWriteOnlyVirtualPropertyWithCustomExtractor() {
+    let object = asymmetric_visibility().value(&[]);
+    let name = "virtualNoGetHook";
+
+    let ignoring_accessor = reading(name, Visibility::Public, true, DO_NOT_THROW);
+    assert_same(
+        &Value::Null,
+        &ignoring_accessor.get_value(&object, p(name)).unwrap(),
+    );
+
+    let property_accessor = reading(
+        name,
+        Visibility::Public,
+        true,
+        THROW_ON_INVALID_PROPERTY_PATH,
+    );
+    assert!(!property_accessor.is_readable(&object, p(name)).unwrap());
+
+    expect_error(
+        property_accessor.get_value(&object, p(name)),
+        &no_such_property(),
+    );
+}
+
+#[test]
+fn testGetValueReadsUntypedVirtualPropertyThatReturnsNull() {
+    let object = untyped_virtual_property().value(&[]);
+    let property_accessor = set_up();
+
+    assert!(
+        property_accessor
+            .is_readable(&object, p("virtualNull"))
+            .unwrap()
+    );
+    assert_same(
+        &Value::Null,
+        &property_accessor
+            .get_value(&object, p("virtualNull"))
+            .unwrap(),
+    );
+}
+
+#[test]
+fn testGetValueOnStaticPropertyThrows() {
+    let object = test_class_static_property().value(&[]);
+    let parent = crate::fixtures::object(&[("child", object.clone())]);
+    let property_accessor = set_up();
+
+    assert!(
+        !property_accessor
+            .is_readable(&object, p("staticProperty"))
+            .unwrap()
+    );
+    assert!(
+        !property_accessor
+            .is_readable(&parent, p("child.staticProperty"))
+            .unwrap()
+    );
+
+    let e = expect_error(
+        property_accessor.get_value(&object, p("staticProperty")),
+        &no_such_property(),
+    );
+    assert_eq!(
+        format!(
+            "The property \"staticProperty\" in class \"{NS}TestClassStaticProperty\" is static."
+        ),
+        e.message
+    );
+}
+
+#[test]
+fn testSetValueOnStaticPropertyThrows() {
+    let mut object = test_class_static_property().value(&[]);
+    let property_accessor = set_up();
+
+    assert!(
+        !property_accessor
+            .is_writable(&object, p("staticProperty"))
+            .unwrap()
+    );
+
+    let e = expect_error(
+        property_accessor.set_value(&mut object, p("staticProperty"), s("instance")),
+        &no_such_property(),
+    );
+    assert_eq!(
+        format!(
+            "The property \"staticProperty\" in class \"{NS}TestClassStaticProperty\" is static."
+        ),
+        e.message
+    );
+
+    assert_eq!(PhpArray::new(), object_vars(&object));
+}
+
+#[test]
+fn testSetValueIgnoresStaticPropertyIfExceptionIsDisabled() {
+    let property_accessor = PropertyAccess::create_property_accessor_builder()
+        .disable_exception_on_invalid_property_path()
+        .get_property_accessor();
+    let mut object = test_class_static_property().value(&[]);
+
+    property_accessor
+        .set_value(&mut object, p("staticProperty"), s("instance"))
+        .unwrap();
+
+    assert_eq!(PhpArray::new(), object_vars(&object));
+}
+
+#[rstest]
+#[case("from-getter", test_class_static_property_with_accessors())]
+#[case("from-magic", test_class_static_property_with_magic_methods())]
+fn testStaticPropertyIsAccessedThroughItsAccessorsOrMagicMethods(
+    #[case] read: &str,
+    #[case] class: ClassDef,
+) {
+    let mut object = class.value(&[]);
+    let property_accessor = set_up();
+
+    assert_same(
+        &s(read),
+        &property_accessor
+            .get_value(&object, p("staticProperty"))
+            .unwrap(),
+    );
+    property_accessor
+        .set_value(&mut object, p("staticProperty"), s("instance"))
+        .unwrap();
+    assert_same(&list(&[s("instance")]), &property_of(&object, "written"));
+}
+
+#[test]
+fn testStaticPropertyIsNotAccessedThroughDisabledMagicMethods() {
+    let property_accessor = accessor(0, THROW_ON_INVALID_PROPERTY_PATH);
+    let mut object = test_class_static_property_with_magic_methods().value(&[]);
+
+    assert!(
+        !property_accessor
+            .is_readable(&object, p("staticProperty"))
+            .unwrap()
+    );
+    assert!(
+        !property_accessor
+            .is_writable(&object, p("staticProperty"))
+            .unwrap()
+    );
+
+    let e = expect_error(
+        property_accessor.set_value(&mut object, p("staticProperty"), s("instance")),
+        &no_such_property(),
+    );
+    assert_eq!(
+        format!(
+            "The property \"staticProperty\" in class \"{NS}TestClassStaticPropertyWithMagicMethods\" is static."
+        ),
+        e.message
+    );
+
+    assert_same(&list(&[]), &property_of(&object, "written"));
+}
+
+#[test]
+fn testUntypedStaticPropertyIsReadThroughMagicGet() {
+    let info = ClassInfo::new(&anonymous("class", 1530))
+        .property(
+            property("staticProperty", Visibility::Public)
+                .kind(PropertyKind::Static)
+                .default_value(s("static")),
+        )
+        .method(method("__get(string name): mixed"));
+    let object = ClassDef::new(info)
+        .body("__get", |_, _| Ok(s("from-magic")))
+        .value(&[]);
+    let property_accessor = set_up();
+
+    assert!(
+        property_accessor
+            .is_readable(&object, p("staticProperty"))
+            .unwrap()
+    );
+    assert_same(
+        &s("from-magic"),
+        &property_accessor
+            .get_value(&object, p("staticProperty"))
+            .unwrap(),
+    );
+}
+
+#[test]
+fn testStaticPropertyOfArrayObjectWithArrayAsPropsIsAccessedAsArrayKey() {
+    let mut entries = PhpArray::new();
+    entries.insert("staticProperty", s("array"));
+    let array_object = test_class_static_property_array_object(entries);
+    let mut object = Value::Object(array_object.clone());
+    let property_accessor = set_up();
+
+    assert!(
+        property_accessor
+            .is_readable(&object, p("staticProperty"))
+            .unwrap()
+    );
+    assert!(
+        property_accessor
+            .is_writable(&object, p("staticProperty"))
+            .unwrap()
+    );
+    assert_same(
+        &s("array"),
+        &property_accessor
+            .get_value(&object, p("staticProperty"))
+            .unwrap(),
+    );
+
+    property_accessor
+        .set_value(&mut object, p("staticProperty"), s("instance"))
+        .unwrap();
+
+    assert_same(
+        &array(&[("staticProperty", s("instance"))]),
+        &Value::Array(array_object_contents(&array_object)),
+    );
+}
+
+#[test]
+fn testGetValueOnPropertyThatIsNotPubliclyReadableThrows() {
+    let object = new_test_class("Bernhard");
+    let property_accessor = reading(
+        "privateProperty",
+        Visibility::Private,
+        false,
+        THROW_ON_INVALID_PROPERTY_PATH,
+    );
+
+    assert!(
+        !property_accessor
+            .is_readable(&object, p("privateProperty"))
+            .unwrap()
+    );
+
+    let e = expect_error(
+        property_accessor.get_value(&object, p("privateProperty")),
+        &no_such_property(),
+    );
+    assert_eq!(
+        format!(
+            "The property \"privateProperty\" in class \"{NS}TestClass\" is not publicly readable."
+        ),
+        e.message
+    );
+}
+
+#[test]
+fn testSetValueWithAsymmetricVisibilityIgnoresInvalidProperty() {
+    let mut object = asymmetric_visibility().value(&[]);
+
+    accessor(DISALLOW_MAGIC_METHODS, DO_NOT_THROW)
+        .set_value(&mut object, p("publicPrivate"), Value::Bool(true))
+        .unwrap();
+
+    assert_same(&Value::Null, &property_of(&object, "publicPrivate"));
+}
+
+#[test]
+fn testReadonlyPropertyIsWritableUntilInitialized() {
+    let mut object = readonly_public_set().value(&[]);
+    let property_accessor = writing_public_set(THROW_ON_INVALID_PROPERTY_PATH);
+
+    assert!(
+        property_accessor
+            .is_writable(&object, p("publicSet"))
+            .unwrap()
+    );
+
+    property_accessor
+        .set_value(&mut object, p("publicSet"), Value::Null)
+        .unwrap();
+
+    assert_same(&Value::Null, &property_of(&object, "publicSet"));
+    assert!(
+        !property_accessor
+            .is_writable(&object, p("publicSet"))
+            .unwrap()
+    );
+
+    let e = expect_error(
+        property_accessor.set_value(&mut object, p("publicSet"), s("value")),
+        &no_such_property(),
+    );
+    assert_eq!(
+        format!(
+            "The property \"publicSet\" in class \"{NS}ReadonlyPublicSet\" is readonly and already initialized."
+        ),
+        e.message
+    );
+}
+
+#[test]
+fn testSetValueOnInitializedReadonlyPropertyIgnoresInvalidProperty() {
+    let mut object = readonly_public_set().value(&[]);
+    let property_accessor = writing_public_set(DO_NOT_THROW);
+
+    // `$object->publicSet = 'value'`
+    property_accessor
+        .set_value(&mut object, p("publicSet"), s("value"))
+        .unwrap();
+    property_accessor
+        .set_value(&mut object, p("publicSet"), s("other"))
+        .unwrap();
+
+    assert_same(&s("value"), &property_of(&object, "publicSet"));
 }
