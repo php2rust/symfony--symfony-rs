@@ -10,6 +10,7 @@
 use std::collections::HashMap;
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use symfony_php_call_stack::with_room;
 
 use super::{DecoderInterface, EncoderInterface};
 use crate::exception::Error;
@@ -172,7 +173,8 @@ impl CsvEncoder {
             path.extend(to_bytes(&key)?);
             if php::is_iterable(&value) {
                 path.extend_from_slice(key_separator);
-                Self::flatten(&value, result, key_separator, &path, escape_formulas)?;
+                // The next level of the data: PHP's stack grows
+                with_room(|| Self::flatten(&value, result, key_separator, &path, escape_formulas))?;
             } else {
                 let column = Key::from_bytes(&path);
                 if result.get(&column).is_some() {

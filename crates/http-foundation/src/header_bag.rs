@@ -657,12 +657,9 @@ impl HeaderBag {
         }
         if self.cache_control.is_empty() {
             if self.has("Last-Modified") || self.has("Expires") {
-                // allows for heuristic expiration (RFC 7234 Section 4.2.2)
-                // in the case of "Last-Modified"
-                return PhpString::from("private, must-revalidate");
+                return PhpString::from(MUST_REVALIDATE);
             }
-            // conservative by default
-            return PhpString::from("no-cache, private");
+            return PhpString::from(NO_CACHE);
         }
         let header = self.cache_control_header().unwrap_or_default();
         let has = |name: &[u8]| self.cache_control.contains_key(&Key::from_bytes(name));
@@ -721,8 +718,33 @@ impl HeaderBag {
     }
 }
 
+/// `computeCacheControlValue()` for a response without directives:
+/// conservative by default.
+const NO_CACHE: &[u8] = b"no-cache, private";
+
+/// `computeCacheControlValue()` for a response without directives that
+/// has `Last-Modified` or `Expires`: allows for heuristic expiration (RFC
+/// 7234 Section 4.2.2) in the case of "Last-Modified".
+const MUST_REVALIDATE: &[u8] = b"private, must-revalidate";
+
 /// `parseCacheControl()`.
 fn parse_cache_control(header: &[u8]) -> PhpArray {
+    // Each new response has one of these two values, so their directives
+    // are written here and not parsed again for each response.
+    let directives: &[&str] = match header {
+        NO_CACHE => &["no-cache", "private"],
+        MUST_REVALIDATE => &["private", "must-revalidate"],
+        _ => return parse_directives(header),
+    };
+    directives
+        .iter()
+        .map(|name| (*name, Value::Bool(true)))
+        .collect()
+}
+
+/// The directives of a `Cache-Control` header: the names in lower case, a
+/// directive without a value as `true`.
+fn parse_directives(header: &[u8]) -> PhpArray {
     header_utils::split(header, b",=")
         .and_then(|parts| header_utils::combine(&parts))
         .unwrap_or_default()
@@ -975,5 +997,20 @@ impl ResponseHeaderBag {
 impl fmt::Display for ResponseHeaderBag {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.0.fmt(f)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rstest::rstest;
+
+    use super::*;
+
+    #[rstest]
+    #[case::conservative(NO_CACHE)]
+    #[case::heuristic_expiration(MUST_REVALIDATE)]
+    fn the_directives_of_a_default_value_are_those_of_the_parser(#[case] header: &[u8]) {
+        assert_eq!(parse_cache_control(header), parse_directives(header));
+        assert_eq!(parse_cache_control(header).len(), 2);
     }
 }

@@ -17,6 +17,7 @@ members = [
     "crates/phpunit-bridge",
     "crates/ldap",
     "crates/web-link",
+    "crates/php-call-stack",
     "crates/php-classes",
     "crates/php-mongodb",
     "crates/php-pdo",
@@ -306,8 +307,10 @@ php2rust-symfony-deprecation-contracts = { path = "old-names/php2rust-symfony-de
 # this repository by git: build it from the path, so both share one copy of
 # the client types.
 symfony-http-client = { path = "crates/http-client" }
-# The same for doctrine/dbal, whose type registry reads a service locator.
+# The same for doctrine/dbal, whose type registry reads a service locator
+# (by the crate's old name before DBAL 4.6, by its new name since).
 symfony-service-contracts = { path = "old-names/symfony-service-contracts" }
+php2rs-rustfony-service-contracts = { path = "crates/service-contracts" }
 
 # Lints for every member that sets `[lints] workspace = true`. Members opt in
 # one at a time, once they pass with `-D warnings`; see PLAN.md

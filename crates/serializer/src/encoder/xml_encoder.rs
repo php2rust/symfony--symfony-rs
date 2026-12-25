@@ -18,6 +18,7 @@ use php_dom::modern::{XMLNS_NAMESPACE, XmlDocument, XmlOptions};
 use php_dom::{LoadOptions, NodeType, load_xml};
 use php_pcre::{Pcre, PcreError};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use symfony_php_call_stack::with_room;
 
 use super::{DecoderInterface, EncoderInterface, document_type};
 use crate::exception::Error;
@@ -612,7 +613,8 @@ impl XmlEncoder {
         let (format, context) = (call.format, call.context);
         match val {
             Value::Array(_) => {
-                return self.build_xml(node, at_root, val, call, None, root);
+                // The next level of the data: PHP's stack grows
+                return with_room(|| self.build_xml(node, at_root, val, call, None, root));
             }
             Value::Object(object) if php::instance_of(object, "SimpleXMLElement") => {
                 if let Some(child) = DomObject::imported_node(val) {
@@ -623,7 +625,7 @@ impl XmlEncoder {
                 if php::instance_of(object, "Traversable")
                     && !self.serializer_supports(val, format)? =>
             {
-                self.build_xml(node, at_root, val, call, None, root)?;
+                with_room(|| self.build_xml(node, at_root, val, call, None, root))?;
             }
             Value::Object(object) if php::instance_of(object, "DOMNode") => {
                 let child = DomObject::imported_node(val).ok_or_else(|| {
@@ -754,7 +756,8 @@ impl XmlEncoder {
                 continue;
             }
 
-            let val = self.parse_xml(document, subnode, context)?;
+            // The next level of the document: PHP's stack grows
+            let val = with_room(|| self.parse_xml(document, subnode, context))?;
 
             let item_key = match &val {
                 Value::Array(array) if document.node_name(subnode) == "item" => array

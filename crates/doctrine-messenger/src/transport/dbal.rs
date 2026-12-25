@@ -13,12 +13,10 @@
 use std::any::Any;
 use std::fmt;
 use std::future::Future;
-use std::pin::pin;
 use std::sync::Arc;
-use std::task::{Context, Poll, Waker};
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use php2rust_doctrine_dbal::driver::pgsql;
+use php2rust_doctrine_dbal::driver::{pgsql, poll_now};
 use php2rust_doctrine_dbal::platforms::{AbstractPlatform, SharedPlatform};
 use php2rust_doctrine_dbal::query::ConflictResolutionMode;
 use php2rust_doctrine_dbal::schema::{
@@ -102,14 +100,11 @@ pub fn run<T, F>(future: F) -> Result<T>
 where
     F: Future<Output = std::result::Result<T, DbalException>>,
 {
-    match pin!(future)
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(output) => output.map_err(DbalThrowable::throwable),
-        Poll::Pending => Err(DbalThrowable::throwable(DbalException::new(
+    match poll_now(future) {
+        Some(output) => output.map_err(DbalThrowable::throwable),
+        None => Err(DbalThrowable::throwable(DbalException::new(
             "Doctrine\\DBAL\\Exception",
-            "the DBAL connection did not answer at once",
+            "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
         ))),
     }
 }

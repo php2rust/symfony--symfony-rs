@@ -36,6 +36,7 @@
 #   scripts/record.sh validator-serialize crates/validator/tests/data/serialize.json (serialize() of metadata and constraints)
 #   scripts/record.sh validator-spoofchecker crates/validator/tests/data/spoofchecker.json (Spoofchecker for NoSuspiciousCharacters)
 #   scripts/record.sh validator-word-parts crates/validator/tests/data/word_parts.json (IntlBreakIterator word parts)
+#   scripts/record.sh validator-depth crates/validator/tests/data/depth.json (needs upstream/; `Valid` through 511 nested objects, and through 3,000 arrays that the program made)
 #   scripts/record.sh json-path-crawls crates/json-path/tests/data/crawls.json (the crawls and tokenize() calls of upstream's JsonCrawlerTest, CustomFunctionTest and JsonPathTokenizerTest)
 #   scripts/record.sh webhook-fixtures crates/<bridge>/tests/data/webhook_fixtures[_<version>].json (the remote events of every pinned mailer or notifier bridge's Tests/Webhook[/<version>]/Fixtures/*.php)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
@@ -183,6 +184,7 @@
 #   scripts/record.sh serializer-csv crates/serializer/tests/data/csv.json (fgetcsv() and fputcsv() with an empty escape)
 #   scripts/record.sh serializer-mime crates/serializer/tests/data/mime.json (MimeMessageNormalizer on symfony/mime values)
 #   scripts/record.sh serializer-fixtures crates/serializer/tests/data/fixtures.json (the test classes as PHP reflects them, plain method bodies as statements)
+#   scripts/record.sh serializer-depth crates/serializer/tests/data/depth.json (needs upstream/; deserialize() and serialize() of deeply nested objects, in JSON and XML, on each side of the decoders' limits; arrays that the program made, as CSV)
 #   scripts/record.sh scheduler-cron crates/scheduler/tests/data/cron.json (needs upstream/; next run dates of dragonmantank/cron-expression, as symfony/scheduler's CronExpressionTrigger asks for them)
 #   scripts/record.sh json-streamer-fixtures crates/json-streamer/tests/data/fixtures.json (symfony/json-streamer's test classes, same recorder as serializer-fixtures)
 #   scripts/record.sh json-streamer-generated crates/json-streamer/tests/data/generated.json (stream reader files that the tests only require)
@@ -1585,6 +1587,29 @@ serializer_fixtures() {
     echo "serializer test classes written to $out"
 }
 
+serializer_depth() {
+    local out=crates/serializer/tests/data/depth.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    # serialize() of the 256 Php74Full objects needs 129 MB.
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr -d memory_limit=512M oracle/recorders/serializer_depth.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["cases"]), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "Serializer answers for deeply nested objects written to $out"
+}
+
+validator_depth() {
+    local out=crates/validator/tests/data/depth.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/validator_depth.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["cases"]), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "Validator answers for deeply nested objects written to $out"
+}
+
 json_streamer_fixtures() {
     local out=crates/json-streamer/tests/data/fixtures.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2457,6 +2482,7 @@ case "${1:-}" in
     validator-serialize) validator_serialize ;;
     validator-spoofchecker) validator_spoofchecker ;;
     validator-word-parts) validator_word_parts ;;
+    validator-depth) validator_depth ;;
     json-path-crawls) json_path_crawls ;;
     webhook-fixtures) webhook_fixtures ;;
     var-exporter) var_exporter ;;
@@ -2602,6 +2628,7 @@ case "${1:-}" in
     serializer-csv) serializer_csv ;;
     serializer-mime) serializer_mime ;;
     serializer-fixtures) serializer_fixtures ;;
+    serializer-depth) serializer_depth ;;
     json-streamer-fixtures) json_streamer_fixtures ;;
     json-streamer-generated) json_streamer_generated ;;
     object-mapper-fixtures) object_mapper_fixtures ;;

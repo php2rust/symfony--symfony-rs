@@ -55,6 +55,9 @@ email-strict = ["dep:egulias-email-validator"]
 egulias-email-validator = { workspace = true, optional = true }
 # Values under validation, objects and their reflection.
 php-value = { workspace = true }
+# Recursion as deep as the object graph, as PHP's call stack permits:
+# `Valid` follows the 511 nested objects that the Serializer reads.
+symfony-php-call-stack = { path = "../php-call-stack" }
 # The declared classes: class_exists(), parents, interfaces, members.
 symfony-type-info = { path = "../type-info" }
 # Message translation and the default translator.

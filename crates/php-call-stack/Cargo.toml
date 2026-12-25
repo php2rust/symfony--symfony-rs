@@ -1,0 +1,21 @@
+[package]
+name = "symfony-php-call-stack"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "PHP's call stack for the Symfony ports: recursion as deep as the data, on stack from the heap"
+# The integration tests build as one binary (tests/main.rs).
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# More stack from the heap when the thread's stack is nearly full
+# (PLAN.md stack table).
+stacker = "0.1.25"
+
+[lints]
+workspace = true

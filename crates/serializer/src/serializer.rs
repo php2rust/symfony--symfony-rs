@@ -15,6 +15,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_php_call_stack::with_room;
 
 use crate::encoder::{ChainDecoder, ChainEncoder, DecoderInterface, EncoderInterface};
 use crate::exception::Error;
@@ -446,6 +447,28 @@ fn with_enough_stack<T>(call: impl FnOnce() -> T) -> T {
 
 impl NormalizerInterface for Serializer {
     fn normalize(&self, data: &Value, format: Option<&str>, context: &Context) -> Result<Value> {
+        // Nested data comes back here for each level: PHP's stack grows
+        with_room(|| self.normalize_value(data, format, context))
+    }
+
+    fn supports_normalization(
+        &self,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<bool> {
+        Ok(self.get_normalizer(data, format, context)?.is_some())
+    }
+}
+
+impl Serializer {
+    /// The body of `normalize()`.
+    fn normalize_value(
+        &self,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<Value> {
         // If a normalizer supports the given data, use it
         if let Some(normalizer) = self.get_normalizer(data, format, context)? {
             return with_enough_stack(|| normalizer.normalize(data, format, context));
@@ -497,18 +520,8 @@ impl NormalizerInterface for Serializer {
         ))
     }
 
-    fn supports_normalization(
-        &self,
-        data: &Value,
-        format: Option<&str>,
-        context: &Context,
-    ) -> Result<bool> {
-        Ok(self.get_normalizer(data, format, context)?.is_some())
-    }
-}
-
-impl DenormalizerInterface for Serializer {
-    fn denormalize(
+    /// The body of `denormalize()`.
+    fn denormalize_value(
         &self,
         data: Value,
         ty: &str,
@@ -615,6 +628,19 @@ impl DenormalizerInterface for Serializer {
             ));
         }
         Ok(denormalized)
+    }
+}
+
+impl DenormalizerInterface for Serializer {
+    fn denormalize(
+        &self,
+        data: Value,
+        ty: &str,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<Value> {
+        // Nested data comes back here for each level: PHP's stack grows
+        with_room(|| self.denormalize_value(data, ty, format, context))
     }
 
     fn supports_denormalization(

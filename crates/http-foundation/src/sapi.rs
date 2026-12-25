@@ -327,7 +327,9 @@ pub fn finish(uploaded: &[PathBuf]) {
 
 /// `$_SERVER`.
 fn server(request: &CgiRequest) -> PhpArray {
-    let mut server = PhpArray::new();
+    // The variables of the process and of the request, and at most 8 that
+    // PHP adds below.
+    let mut server = PhpArray::with_capacity(request.environment.len() + request.params.len() + 8);
     for (name, value) in &request.environment {
         server.insert(
             Key::from_bytes(name.as_bytes()),

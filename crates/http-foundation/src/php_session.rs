@@ -130,8 +130,9 @@ impl SessionVar {
     }
 }
 
-/// The `session.*` ini settings, by name without the `session.` prefix.
-const DEFAULTS: [(&str, &str); 21] = [
+/// The `session.*` ini settings and their values at the start of a
+/// request, by name without the `session.` prefix.
+const DEFAULTS: [(&str, &str); 22] = [
     ("save_path", ""),
     ("name", "PHPSESSID"),
     ("save_handler", "files"),
@@ -153,6 +154,7 @@ const DEFAULTS: [(&str, &str); 21] = [
     ("use_trans_sid", "0"),
     ("sid_length", "32"),
     ("lazy_write", "1"),
+    ("sid_bits_per_character", "4"),
 ];
 
 /// The session extension's state for this request.
@@ -167,7 +169,9 @@ pub struct SessionState {
     /// An id was given (`session_id($id)`, even `''`) or made: the next
     /// `session_start()` does not read the cookie.
     id_given: bool,
-    ini: Vec<(String, PhpString)>,
+    /// The settings that this request changed. The others have their
+    /// [`DEFAULTS`], so a request that sets none copies none.
+    ini: Vec<(&'static str, PhpString)>,
     /// `$_SESSION`.
     pub data: SessionVar,
     /// The user save handler; `None` is PHP's files module.
@@ -199,11 +203,7 @@ impl Default for SessionState {
             status: Status::None,
             id: PhpString::default(),
             id_given: false,
-            ini: DEFAULTS
-                .iter()
-                .map(|(k, v)| ((*k).to_owned(), PhpString::from(*v)))
-                .chain([("sid_bits_per_character".to_owned(), PhpString::from("4"))])
-                .collect(),
+            ini: Vec::new(),
             data: SessionVar::Unset,
             handler: None,
             original: None,
@@ -222,16 +222,21 @@ impl SessionState {
     /// `ini_get('session.'.$name)`; `None` for a setting that does not
     /// exist (PHP's `false`).
     pub fn ini(&self, name: &str) -> Option<PhpString> {
-        self.ini
-            .iter()
-            .find(|(k, _)| k == name)
-            .map(|(_, v)| v.clone())
+        if let Some((_, value)) = self.ini.iter().find(|(changed, _)| *changed == name) {
+            return Some(value.clone());
+        }
+        let (_, default) = DEFAULTS.iter().find(|(known, _)| *known == name)?;
+        Some(PhpString::from(*default))
     }
 
     /// Sets an ini value that exists, without `ini_set()`'s checks.
     pub fn set_ini(&mut self, name: &str, value: impl Into<PhpString>) {
-        if let Some(entry) = self.ini.iter_mut().find(|(k, _)| k == name) {
-            entry.1 = value.into();
+        let Some((name, _)) = DEFAULTS.iter().find(|(known, _)| *known == name) else {
+            return;
+        };
+        match self.ini.iter_mut().find(|(changed, _)| changed == name) {
+            Some(entry) => entry.1 = value.into(),
+            None => self.ini.push((name, value.into())),
         }
     }
 }
@@ -722,6 +727,25 @@ mod tests {
         assert_eq!(Some(&Value::Bool(false)), params.get(&"secure".into()));
         assert_eq!(PhpString::from("PHPSESSID"), session_name());
         assert_eq!(Status::None, session_status());
+    }
+
+    #[test]
+    fn a_setting_has_its_default_until_the_request_changes_it() {
+        let mut state = SessionState::default();
+        assert_eq!(Vec::<(&str, PhpString)>::new(), state.ini);
+        for (name, default) in DEFAULTS {
+            assert_eq!(Some(PhpString::from(default)), state.ini(name));
+        }
+        state.set_ini("gc_maxlifetime", "60");
+        state.set_ini("gc_maxlifetime", "90");
+        state.set_ini("not_a_setting", "1");
+        assert_eq!(Some(PhpString::from("90")), state.ini("gc_maxlifetime"));
+        assert_eq!(
+            Some(PhpString::from("4")),
+            state.ini("sid_bits_per_character")
+        );
+        assert_eq!(None, state.ini("not_a_setting"));
+        assert_eq!(vec![("gc_maxlifetime", PhpString::from("90"))], state.ini);
     }
 
     #[test]
