@@ -58,7 +58,7 @@ fn preg_match_matches_php() {
     unsupported.dedup();
     assert_eq!(
         unsupported,
-        ["/(*FAIL)/", "/(?R)/", "/(?J)a/", "/a/r"],
+        ["/(*FAIL)/", "/(?R)/", "/(?J)a/"],
         "patterns refused as unsupported"
     );
     assert!(

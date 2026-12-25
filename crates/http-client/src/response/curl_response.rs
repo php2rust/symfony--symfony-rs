@@ -1127,6 +1127,8 @@ fn apply_plan(easy: &mut Easy2<CurlHandler>, plan: &RedirectPlan) -> Result<()> 
             easy.nobody(true).map_err(fail)?;
         }
         easy.custom_request(method).map_err(fail)?;
+        // The body is not sent any more: a later redirect needs no rewind.
+        easy.get_mut().body_read = false;
     }
     if let Some(headers) = &plan.headers {
         let mut list = curl::easy::List::new();
