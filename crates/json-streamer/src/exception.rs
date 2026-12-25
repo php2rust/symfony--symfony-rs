@@ -163,6 +163,24 @@ impl Error {
         Self::new(Class::Unsupported, message)
     }
 
+    /// `throw new UnsupportedException("Cannot resolve ...: ...", 0, $e)`
+    /// for an exception of symfony/type-info; any other one goes through.
+    #[must_use]
+    pub(crate) fn cannot_resolve(self, subject: &str) -> Self {
+        let Some(Previous::Thrown(thrown)) = &self.previous else {
+            return self;
+        };
+        if self.class != Class::Php
+            || !thrown
+                .class
+                .starts_with("Symfony\\Component\\TypeInfo\\Exception\\")
+        {
+            return self;
+        }
+        Self::unsupported(format!("Cannot resolve {subject}: {}", self.message))
+            .with_previous(Previous::Thrown(thrown.clone()))
+    }
+
     /// The same exception with `$code`.
     #[must_use]
     pub const fn with_code(mut self, code: i64) -> Self {

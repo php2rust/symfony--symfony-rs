@@ -10,10 +10,11 @@
 
 use php_date::object::{date_of, zone_of};
 use php_date::{DateError, DateTimeImmutable, DateTimeZone, FormatError};
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Thrown, Value};
 use symfony_type_info::Type;
 
 use super::{ValueObjectTransformerInterface, format_date_time_errors, option};
+use crate::exception::Previous;
 use crate::{Error, Result};
 
 /// `\DateTimeInterface::RFC3339`.
@@ -37,13 +38,33 @@ impl DateTimeValueObjectTransformer {
         if let Some(zone) = zone_of(zone) {
             return Ok(Some(zone));
         }
-        let name = php_value::ops::to_string(zone)
-            .map_err(Error::php)?
-            .to_string_lossy()
-            .into_owned();
-        DateTimeZone::new(&name)
-            .map(Some)
-            .map_err(|error| Error::invalid_argument(error.message()))
+        let result = match zone {
+            Value::Array(_) => Err(Thrown::new(
+                "TypeError",
+                "DateTimeZone::__construct(): Argument #1 ($timezone) must be of type string, array given",
+                0,
+            )),
+            zone => php_value::ops::to_string(zone).and_then(|name| {
+                DateTimeZone::new(&name.to_string_lossy()).map_err(|error| {
+                    Thrown::new(
+                        "DateInvalidTimeZoneException",
+                        error.message().to_owned(),
+                        0,
+                    )
+                })
+            }),
+        };
+        result.map(Some).map_err(|error| {
+            let given = match zone {
+                Value::String(name) => name.to_string_lossy().into_owned(),
+                other => other.debug_type(),
+            };
+            Error::invalid_argument(format!(
+                "The \"{}\" option must be a valid timezone, \"{given}\" given.",
+                Self::TIMEZONE_KEY
+            ))
+            .with_previous(Previous::Thrown(error))
+        })
     }
 }
 

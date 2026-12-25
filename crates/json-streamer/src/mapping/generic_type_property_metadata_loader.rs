@@ -210,6 +210,21 @@ impl GenericTypePropertyMetadataLoader {
 impl PropertyMetadataLoaderInterface for GenericTypePropertyMetadataLoader {
     fn load(&self, class_name: &str, options: &PhpArray, context: &Context) -> Result<Metadata> {
         let result = self.decorated.load(class_name, options, context)?;
+        self.resolve_generic_types(class_name, result, context)
+            .map_err(|error| {
+                error.cannot_resolve(&format!("the generic types of \"{class_name}\""))
+            })
+    }
+}
+
+impl GenericTypePropertyMetadataLoader {
+    /// The decorated loader's metadata with the variable types.
+    fn resolve_generic_types(
+        &self,
+        class_name: &str,
+        result: Metadata,
+        context: &Context,
+    ) -> Result<Metadata> {
         let class_variable_types = self.class_variable_types(class_name, &context.original_type)?;
         let mut out = Metadata::default();
         for (key, metadata) in result {

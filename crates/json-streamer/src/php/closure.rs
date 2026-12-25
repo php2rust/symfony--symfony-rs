@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-use php_value::reflection::{MethodInfo, ParameterInfo};
+use php_value::reflection::{MethodInfo, ParameterInfo, Type as ReflectionType};
 use php_value::{Key, Thrown, Value};
 use symfony_type_info::reflection::Function;
 
@@ -143,6 +143,11 @@ impl Closure {
     /// `isAnonymous()`.
     pub fn is_anonymous(&self) -> bool {
         self.kind == Kind::Anonymous
+    }
+
+    /// `getParameters()[0]?->getType()`.
+    pub fn first_parameter_type(&self) -> Option<&ReflectionType> {
+        self.function.parameters.first()?.ty.as_ref()
     }
 
     /// `new \ReflectionFunction($closure)` for the type resolver.

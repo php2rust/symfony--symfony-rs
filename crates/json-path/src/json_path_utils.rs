@@ -45,7 +45,8 @@ pub fn find_smallest_deserializable_string_and_path(
         let mut boundary = None;
 
         if token.r#type == TokenType::Name {
-            if let Some(bounds) = splitter::split_dict(json, current_offset, current_length)? {
+            if let Some(bounds) = splitter::split_dict(json, current_offset, current_length, None)?
+            {
                 for bound in bounds {
                     let (key, offset, length) = bound?;
                     if matches!(&key, Value::String(key) if key.as_bytes() == token.value.as_bytes())
@@ -60,7 +61,7 @@ pub fn find_smallest_deserializable_string_and_path(
             }
         } else if token.r#type == TokenType::Bracket
             && preg_match(pcre!("/^\\d+$/"), &token.value)
-            && let Some(bounds) = splitter::split_list(json, current_offset, current_length)?
+            && let Some(bounds) = splitter::split_list(json, current_offset, current_length, None)?
         {
             for (index, bound) in bounds.enumerate() {
                 let (offset, length) = bound?;

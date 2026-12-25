@@ -36,7 +36,16 @@ fn testSortNodesOnCreation() {
     let scalar = Node::Scalar(Type::int());
     let object = Node::object(Type::object_of(SELF_CLASS), Vec::new());
     let collection = Node::collection(Type::list(None).unwrap(), Node::Scalar(Type::int()));
-    let composite =
-        Node::composite(vec![scalar.clone(), object.clone(), collection.clone()]).unwrap();
-    assert_eq!(Node::Composite(vec![collection, object, scalar]), composite);
+    let dict = Node::collection(Type::dict(None).unwrap(), Node::Scalar(Type::int()));
+    let composite = Node::composite(vec![
+        dict.clone(),
+        scalar.clone(),
+        object.clone(),
+        collection.clone(),
+    ])
+    .unwrap();
+    assert_eq!(
+        Node::Composite(vec![collection, dict, object, scalar]),
+        composite
+    );
 }

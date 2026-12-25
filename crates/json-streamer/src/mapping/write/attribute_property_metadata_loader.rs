@@ -10,12 +10,12 @@ use php_value::PhpArray;
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_resolver::TypeResolverInterface;
 
-use crate::Result;
 use crate::mapping::{
     Context, Metadata, PropertyMetadataLoaderInterface, ValueTransformerRef, property_attributes,
     property_value_transformer_service, reflection_property,
 };
 use crate::transformers::Transformers;
+use crate::{Error, Result};
 
 /// The streamed names (`#[StreamedName]`) and the native-to-stream value
 /// transformers (`#[ValueTransformer]`) of the decorated loader's
@@ -77,7 +77,13 @@ impl PropertyMetadataLoaderInterface for AttributePropertyMetadataLoader {
                 ValueTransformerRef::Closure(ref closure) => {
                     let ty = self
                         .type_resolver
-                        .resolve(&Subject::Function(closure.reflection()), None)?;
+                        .resolve(&Subject::Function(closure.reflection()), None)
+                        .map_err(|e| {
+                            Error::from(e).cannot_resolve(&format!(
+                            "the type of \"{class_name}::${}\" from its nativeToStream callable",
+                            initial_metadata.name().unwrap_or_default()
+                        ))
+                        })?;
                     result.set(
                         streamed_name,
                         initial_metadata

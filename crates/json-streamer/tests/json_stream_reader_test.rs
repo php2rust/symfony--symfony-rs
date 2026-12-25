@@ -26,9 +26,13 @@ use crate::fixtures::{
     StringToBooleanValueTransformer, SyntheticPropertyMetadataLoader, property, transformer_class,
     value_object,
 };
-use crate::json_stream_writer_test::{array, key, values};
+use crate::json_stream_writer_test::{
+    EXCEPTION_INTERFACE, array, key, unresolvable_message, values,
+};
 use crate::support::{assert_date_equals, date, options, zone};
-use crate::write::stream_writer_generator_test::{backed_enum, dict, list, nullable, object};
+use crate::write::stream_writer_generator_test::{
+    backed_enum, dict, int_keyed, list, nullable, object,
+};
 
 const UNEXPECTED_VALUE: &str =
     "Symfony\\Component\\JsonStreamer\\Exception\\UnexpectedValueException";
@@ -254,6 +258,44 @@ fn testReadCollection() {
             &PhpArray::new(),
         );
     }
+    assert_read_with(
+        &reader,
+        |read| {
+            // a `\Generator` from a string and from a stream
+            assert!(matches!(read, Value::Object(_)), "{read:?}");
+            assert_equals(&bools(), &iterator_to_array(read));
+        },
+        "[true, false]",
+        &Type::collection(
+            Type::object_of("Traversable"),
+            Some(Type::bool()),
+            Some(Type::int()),
+            IsList::No,
+        )
+        .unwrap(),
+        &PhpArray::new(),
+    );
+    let three_seven = array(vec![("3", Value::Bool(true)), ("7", Value::Bool(false))]);
+    let json = "{\"3\": true, \"7\": false}";
+    let int_bools = int_keyed(Type::bool());
+    assert_read(&reader, &three_seven, json, &int_bools);
+    assert_read(&reader, &bools(), "[true, false]", &int_bools);
+    assert_read_with(
+        &reader,
+        |read| assert_equals(&three_seven, &iterator_to_array(read)),
+        json,
+        &iterable(Some(Type::int())),
+        &PhpArray::new(),
+    );
+    assert_read(
+        &reader,
+        &array(vec![
+            ("5", values(vec![s("a"), s("b")])),
+            ("9", array(vec![("3", s("c"))])),
+        ]),
+        "{\"5\": [\"a\", \"b\"], \"9\": {\"3\": \"c\"}}",
+        &int_keyed(int_keyed(Type::string())),
+    );
 }
 
 #[test]
@@ -1069,5 +1111,661 @@ fn testReadNestedStream() {
         &json,
         &object("DummyWithIterable"),
         &PhpArray::new(),
+    );
+}
+
+fn union(types: Vec<Type>) -> Type {
+    Type::union(types).unwrap()
+}
+
+fn classic() -> Type {
+    object("ClassicDummy")
+}
+
+/// `assertSame($expected, $read)` of a value without objects: its type
+/// counts too.
+#[track_caller]
+fn assert_same(reader: &JsonStreamReader, expected: &Value, json: &str, ty: &Type) {
+    assert_read_with(
+        reader,
+        |read| assert_eq!(expected, &iterator_to_array_if_iterable(read)),
+        json,
+        ty,
+        &PhpArray::new(),
+    );
+}
+
+fn iterator_to_array_if_iterable(value: &Value) -> Value {
+    match value {
+        Value::Object(object) if object.instance_of("Traversable") => iterator_to_array(value),
+        _ => value.clone(),
+    }
+}
+
+/// `$reader->read($json, ...)` and `$reader->read($resource, ...)`, each
+/// read to its end by `walk`: the two errors.
+fn errors(
+    reader: &JsonStreamReader,
+    json: &str,
+    ty: &Type,
+    walk: impl Fn(Value) -> Result<Value>,
+) -> [Error; 2] {
+    let stream = temp_stream(json);
+    [Input::String(json.as_bytes()), Input::Stream(&stream)].map(|input| {
+        reader
+            .read(input, ty, &PhpArray::new())
+            .and_then(&walk)
+            .unwrap_err()
+    })
+}
+
+/// `iterator_to_array($read)` of a `\Traversable`, `$read->$property` of
+/// an object of `class`, `$read` otherwise.
+fn read_lazily(read: Value, class: &str, property: &str) -> Result<Value> {
+    match &read {
+        Value::Object(object) if object.instance_of("Traversable") => {
+            let entries = object
+                .traverse()
+                .expect("a Traversable")
+                .map_err(Error::from_thrown)?;
+            Ok(values(
+                entries.into_iter().map(|(_, value)| value).collect(),
+            ))
+        }
+        Value::Object(object) if object.instance_of(class) => try_prop(&read, property),
+        _ => Ok(read),
+    }
+}
+
+#[test]
+fn testCreateUsesADirectorySpecificToTheInstallationByDefault() {
+    let dir = crate::json_stream_writer_test::default_dir("read");
+    let _ = std::fs::remove_dir_all(&dir);
+    JsonStreamReader::create(Vec::new(), None)
+        .read(Input::String(b"1"), &Type::int(), &PhpArray::new())
+        .unwrap();
+    let written = std::fs::read_dir(&dir).unwrap().count();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_ne!(0, written);
+}
+
+#[test]
+fn testReadIntegerAsFloat() {
+    let reader = reader("integer_as_float", Vec::new());
+    let one = Value::Float(1.0);
+    let float = Type::float;
+    assert_same(&reader, &one, "1", &float());
+    assert_same(&reader, &one, "1", &nullable(float()));
+    assert_same(&reader, &one, "1", &union(vec![float(), Type::string()]));
+    assert_same(
+        &reader,
+        &values(vec![one.clone(), Value::Float(2.5)]),
+        "[1, 2.5]",
+        &list(float()),
+    );
+    assert_same(
+        &reader,
+        &array(vec![("a", one.clone()), ("b", Value::Null)]),
+        "{\"a\": 1, \"b\": null}",
+        &dict(nullable(float())),
+    );
+    assert_same(
+        &reader,
+        &values(vec![one]),
+        "[1]",
+        &Type::iterable(Some(float()), None).unwrap(),
+    );
+    let float_or_int = union(vec![float(), Type::int()]);
+    assert_same(&reader, &Value::Int(1), "1", &float_or_int);
+    assert_same(
+        &reader,
+        &values(vec![Value::Int(1), Value::Float(2.5)]),
+        "[1, 2.5]",
+        &list(float_or_int),
+    );
+}
+
+#[test]
+fn testReadIntIntoUnionWithFloat() {
+    let reader = reader("int_into_union_with_float", Vec::new());
+    assert_same(
+        &reader,
+        &Value::Float(1.0),
+        "1",
+        &union(vec![Type::float(), classic()]),
+    );
+    assert_same(
+        &reader,
+        &Value::Int(1),
+        "1",
+        &union(vec![Type::float(), Type::int(), classic()]),
+    );
+    assert_read(
+        &reader,
+        &dummy_backed_enum("ONE"),
+        "1",
+        &union(vec![Type::float(), backed_enum(None)]),
+    );
+}
+
+#[test]
+fn testReadUnionOfListAndDict() {
+    let reader = reader("union_of_list_and_dict", Vec::new());
+    let empty = values(vec![]);
+    let assert_id_at = |json: &str, ty: &Type, index: Key| {
+        assert_read_with(
+            &reader,
+            |read| assert_eq!(Value::Int(10), prop(&at(read, index.clone()), "id")),
+            json,
+            ty,
+            &PhpArray::new(),
+        );
+    };
+
+    let ty = union(vec![list(Type::int()), dict(classic())]);
+    assert_read(
+        &reader,
+        &values(vec![Value::Int(1), Value::Int(2)]),
+        "[1,2]",
+        &ty,
+    );
+    assert_id_at(
+        "{\"a\":{\"id\":10,\"name\":\"dummy\"}}",
+        &ty,
+        Key::from("a"),
+    );
+    assert_read(&reader, &empty, "[]", &ty);
+    assert_read(&reader, &empty, "{}", &ty);
+
+    let ty = union(vec![list(classic()), int_keyed(Type::int())]);
+    assert_id_at("[{\"id\":10,\"name\":\"dummy\"}]", &ty, Key::Int(0));
+    assert_read(
+        &reader,
+        &array(vec![("3", Value::Int(1))]),
+        "{\"3\":1}",
+        &ty,
+    );
+    assert_read(&reader, &empty, "[]", &ty);
+    assert_read(&reader, &empty, "{}", &ty);
+}
+
+#[test]
+fn testReadUnionOfTypesThatCannotBeToldApart() {
+    /// The first item is 1, the last one a dummy with the id 10.
+    #[track_caller]
+    fn assert_items(items: &Value) {
+        let Value::Array(items) = iterator_to_array(items) else {
+            unreachable!("iterator_to_array gives an array");
+        };
+        let items: Vec<&Value> = items.iter().map(|(_, item)| item).collect();
+        assert_eq!(&Value::Int(1), items[0]);
+        let last = items[items.len() - 1];
+        assert_instance_of(&model("ClassicDummy"), last);
+        assert_eq!(Value::Int(10), prop(last, "id"));
+    }
+
+    let reader = reader("cannot_be_told_apart", Vec::new());
+    let boxed = |ty: Type| Type::generic(object("DummyWithGenerics"), vec![ty]).unwrap();
+    let assert_with = |assert: &dyn Fn(&Value), json: &str, ty: &Type| {
+        assert_read_with(&reader, assert, json, ty, &PhpArray::new());
+    };
+    let dummies = |read: &Value| prop(read, "dummies");
+
+    let ty = union(vec![boxed(classic()), boxed(Type::int())]);
+    assert_with(
+        &|read| assert_items(&dummies(read)),
+        "{\"dummies\":[1,{\"id\":10,\"name\":\"dummy\"}]}",
+        &ty,
+    );
+    assert_read(&reader, &Value::Null, "null", &nullable(ty));
+
+    assert_with(
+        &|read| assert_instance_of(&model("ClassicDummy"), &at(&dummies(read), 0)),
+        "{\"dummies\":[{\"id\":10,\"name\":\"dummy\"}]}",
+        &union(vec![boxed(Type::object()), boxed(classic())]),
+    );
+
+    assert_with(
+        &|read| assert_items(&dummies(&at(&dummies(read), 0))),
+        "{\"dummies\":[{\"dummies\":[1,{\"id\":10,\"name\":\"dummy\"}]}]}",
+        &union(vec![boxed(boxed(classic())), boxed(boxed(Type::int()))]),
+    );
+
+    assert_with(
+        &assert_items,
+        "[1,{\"id\":10,\"name\":\"dummy\"}]",
+        &union(vec![list(classic()), list(Type::int())]),
+    );
+    assert_with(
+        &assert_items,
+        "{\"a\":1,\"b\":{\"id\":10,\"name\":\"dummy\"}}",
+        &union(vec![dict(classic()), dict(Type::int())]),
+    );
+    assert_with(
+        &assert_items,
+        "{\"3\":1,\"5\":{\"id\":10,\"name\":\"dummy\"}}",
+        &union(vec![int_keyed(classic()), int_keyed(Type::int())]),
+    );
+
+    assert_with(
+        &|read| assert_instance_of(&model("DummyWithNameAttributes"), &at(read, 3)),
+        "{\"3\":{\"@id\":10,\"name\":\"dummy\"}}",
+        &union(vec![
+            list(classic()),
+            int_keyed(object("DummyWithNameAttributes")),
+        ]),
+    );
+}
+
+const TYPED: &str = "DummyWithTypedValueTransformers";
+
+#[test]
+fn testReadValueTransformerInput() {
+    let reader = reader("value_transformer_input", Vec::new());
+    assert_read_with(
+        &reader,
+        |read| {
+            assert_eq!(s("FOO"), prop(read, "name"));
+            assert_eq!(s("1"), prop(read, "id"));
+            assert_eq!(Value::Float(2.0), prop(read, "ratio"));
+            assert_eq!(s("1"), prop(read, "code"));
+            assert_eq!(s("false"), prop(read, "flag"));
+            assert_eq!(Value::Int(-1), prop(read, "count"));
+        },
+        "{\"name\": \"foo\", \"id\": 1, \"ratio\": 2, \"code\": 1, \"flag\": false, \"count\": null}",
+        &object(TYPED),
+        &PhpArray::new(),
+    );
+
+    // values decoded from streams cannot be passed by reference
+    let read = reader
+        .read(
+            Input::String(b"{\"reference\": \"a\"}"),
+            &object(TYPED),
+            &PhpArray::new(),
+        )
+        .unwrap();
+    assert_eq!(s("a"), prop(&read, "reference"));
+
+    assert_read_with(
+        &reader,
+        |read| assert_eq!(Value::Float(0.0), prop(read, "ratio")),
+        "{\"ratio\": null}",
+        &object(TYPED),
+        &PhpArray::new(),
+    );
+}
+
+#[rstest]
+#[case::name("{\"name\": 1}", "int", "name")]
+#[case::id("{\"id\": \"1\"}", "string", "id")]
+#[case::ratio("{\"ratio\": \"1\"}", "string", "ratio")]
+#[case::code("{\"code\": true}", "bool", "code")]
+#[case::flag("{\"flag\": true}", "bool", "flag")]
+#[case::count("{\"count\": \"1\"}", "string", "count")]
+fn testThrowWhenValueTransformerInputHasWrongType(
+    #[case] json: &str,
+    #[case] given: &str,
+    #[case] property: &str,
+) {
+    let reader = reader(&format!("transformer_input_{property}"), Vec::new());
+    // objects are read lazily from streams
+    for error in errors(&reader, json, &object(TYPED), |read| {
+        try_prop(&read, "name")
+    }) {
+        assert!(error.is_a(UNEXPECTED_VALUE), "{error}");
+        assert_eq!(
+            format!(
+                "Unexpected \"{given}\" value for \"{}::${property}\".",
+                model(TYPED)
+            ),
+            error.message()
+        );
+    }
+}
+
+fn other_backed_enum() -> Type {
+    Type::enum_of(&fixture("Enum\\DummyOtherBackedEnum"), None).unwrap()
+}
+
+#[rstest]
+#[case::unknown("5", backed_enum(None))]
+#[case::string("\"1\"", backed_enum(None))]
+#[case::in_list("[5]", list(backed_enum(None)))]
+#[case::nullable_property("{\"enum\": 5}", object("DummyWithNullableProperties"))]
+#[case::property("{\"enum\": \"1\"}", object("DummyWithNonNullableProperties"))]
+#[case::float("1.0", backed_enum(None))]
+#[case::union_of_enums("5", union(vec![backed_enum(None), other_backed_enum()]))]
+fn testThrowWhenReadingInvalidBackedEnumValue(#[case] json: &str, #[case] ty: Type) {
+    let case = format!("invalid_enum_{:x}", fxhash(&format!("{json}{ty}")));
+    let reader = reader(&case, Vec::new());
+    let class = match &ty {
+        Type::Object(object) => object.get_class_name().to_owned(),
+        _ => String::new(),
+    };
+    // collections and objects are read lazily from streams
+    for error in errors(&reader, json, &ty, |read| read_lazily(read, &class, "enum")) {
+        assert!(error.is_a(UNEXPECTED_VALUE), "{error}");
+        assert!(
+            error.message().contains(&fixture("Enum\\DummyBackedEnum")),
+            "{error}"
+        );
+    }
+}
+
+#[test]
+fn testReadUnionOfBackedEnumAndBackingTypeWithInvalidBackingValue() {
+    let reader = reader("union_of_enum_and_backing_type", Vec::new());
+    let one = dummy_backed_enum("ONE");
+    let enum_or_int = union(vec![backed_enum(None), Type::int()]);
+    assert_read(&reader, &one, "1", &enum_or_int);
+    assert_same(&reader, &Value::Int(5), "5", &enum_or_int);
+    assert_read(
+        &reader,
+        &values(vec![one, Value::Int(5)]),
+        "[1, 5]",
+        &list(enum_or_int),
+    );
+    let with_interface = fixture("Enum\\DummyBackedEnumWithInterface");
+    assert_same(
+        &reader,
+        &s("zz"),
+        "\"zz\"",
+        &union(vec![
+            Type::enum_of(&with_interface, None).unwrap(),
+            Type::string(),
+        ]),
+    );
+    assert_read(
+        &reader,
+        &enum_case(&fixture("Enum\\DummyOtherBackedEnum"), "THREE"),
+        "3",
+        &union(vec![backed_enum(None), other_backed_enum()]),
+    );
+    assert_same(
+        &reader,
+        &Value::Float(5.0),
+        "5",
+        &union(vec![backed_enum(None), Type::float()]),
+    );
+    assert_same(
+        &reader,
+        &Value::Int(5),
+        "5",
+        &union(vec![backed_enum(None), Type::float(), Type::int()]),
+    );
+}
+
+#[rstest]
+#[case::property("DummyWithUnresolvableType")]
+#[case::generics("DummyWithInvalidGenerics")]
+#[case::value_transformer("DummyWithUnresolvableValueTransformerType")]
+#[case::type_alias_import("DummyWithInvalidTypeAliasImport")]
+fn testThrowWhenTypesCannotBeResolvedOnRead(#[case] class: &str) {
+    let error = reader(&format!("unresolvable_{class}"), Vec::new())
+        .read(Input::String(b"{}"), &object(class), &PhpArray::new())
+        .unwrap_err();
+    assert!(error.is_a(EXCEPTION_INTERFACE), "{error}");
+    assert!(
+        error.message().contains(&unresolvable_message(class)),
+        "{error}"
+    );
+}
+
+#[rstest]
+#[case::list("[]", Type::object_of("DateTimeImmutable"))]
+#[case::object("{\"a\": 1}", Type::object_of("DateTimeImmutable"))]
+#[case::in_list("[[]]", list(Type::object_of("DateTimeImmutable")))]
+#[case::property("{\"interface\": [], \"immutable\": []}", object("DummyWithDateTimes"))]
+fn testThrowWhenReadingValueObjectFromNonScalar(#[case] json: &str, #[case] ty: Type) {
+    let case = format!("value_object_non_scalar_{:x}", fxhash(json));
+    let reader = reader(&case, Vec::new());
+    // collections and objects are read lazily from streams
+    for error in errors(&reader, json, &ty, |read| {
+        read_lazily(read, &model("DummyWithDateTimes"), "immutable")
+    }) {
+        assert!(error.is_a(UNEXPECTED_VALUE), "{error}");
+        assert!(
+            error
+                .message()
+                .starts_with("Unexpected \"array\" value for \"DateTime"),
+            "{error}"
+        );
+    }
+}
+
+#[test]
+fn testReadSelfReferencingObjects() {
+    let reader = reader("self_referencing", Vec::new());
+    let assert_with = |assert: &dyn Fn(&Value), json: &str, ty: &Type| {
+        assert_read_with(&reader, assert, json, ty, &PhpArray::new());
+    };
+    // `$value->a->b...`
+    let path = |value: &Value, names: &[&str]| {
+        names
+            .iter()
+            .fold(value.clone(), |value, name| prop(&value, name))
+    };
+    let keys = |value: &Value| match value {
+        Value::Array(array) => array.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>(),
+        other => panic!("an array: {other:?}"),
+    };
+    let empty = values(vec![]);
+
+    let two_selves = |read: &Value| {
+        assert_instance_of(
+            &model("SelfReferencingDummy"),
+            &path(read, &["self", "self"]),
+        );
+        assert_eq!(Value::Null, path(read, &["self", "self", "self"]));
+    };
+    let self_dummy = object("SelfReferencingDummy");
+    assert_with(
+        &two_selves,
+        "{\"@self\": {\"@self\": {\"@self\": null}}}",
+        &self_dummy,
+    );
+    assert_with(
+        &two_selves,
+        "{\"@self\": {\"@self\": {}}}",
+        &nullable(self_dummy),
+    );
+
+    assert_with(
+        &|read| {
+            let items = prop(read, "items");
+            assert_eq!(2, keys(&items).len());
+            let inner = at(&prop(&at(&items, 1), "items"), 0);
+            assert_instance_of(&model("SelfReferencingDummyList"), &inner);
+            assert_eq!(empty, prop(&inner, "items"));
+        },
+        "{\"items\": [{\"items\": []}, {\"items\": [{\"items\": []}]}]}",
+        &object("SelfReferencingDummyList"),
+    );
+
+    assert_with(
+        &|read| {
+            let items = prop(read, "items");
+            assert_eq!(vec![Key::from("a"), Key::from("b")], keys(&items));
+            assert_eq!(vec![Key::from("c")], keys(&prop(&at(&items, "b"), "items")));
+        },
+        "{\"items\": {\"a\": {\"items\": {}}, \"b\": {\"items\": {\"c\": {\"items\": {}}}}}}",
+        &object("SelfReferencingDummyDict"),
+    );
+
+    assert_with(
+        &|read| {
+            let value = prop(read, "value");
+            let inner = prop(&at(&value, 0), "value");
+            assert_instance_of(&model("SelfReferencingDummyWithUnion"), &inner);
+            assert_eq!(Value::Null, prop(&inner, "value"));
+            assert_eq!(empty, prop(&at(&value, 1), "value"));
+        },
+        "{\"value\": [{\"value\": {\"value\": null}}, {\"value\": []}]}",
+        &object("SelfReferencingDummyWithUnion"),
+    );
+
+    assert_with(
+        &|read| {
+            let value = prop(read, "value");
+            let inner = at(&prop(&at(&value, 0), "value"), "a");
+            assert_instance_of(&model("SelfReferencingDummyWithCollectionUnion"), &inner);
+            assert_eq!(empty, prop(&inner, "value"));
+            assert_eq!(empty, prop(&at(&value, 1), "value"));
+        },
+        "{\"value\": [{\"value\": {\"a\": {\"value\": {}}}}, {\"value\": []}]}",
+        &object("SelfReferencingDummyWithCollectionUnion"),
+    );
+
+    assert_with(
+        &|read| {
+            let inner = path(read, &["referenced", "referencing"]);
+            assert_instance_of(&model("MutuallyReferencingDummy"), &inner);
+            assert_eq!(Value::Null, prop(&inner, "referenced"));
+        },
+        "{\"referenced\": {\"referencing\": {\"referenced\": null}}}",
+        &object("MutuallyReferencingDummy"),
+    );
+
+    assert_with(
+        &|read| {
+            for name in ["nullable", "nonNullable"] {
+                assert_instance_of(&model("SelfReferencingDummy"), &path(read, &[name, "self"]));
+            }
+        },
+        "{\"nullable\": {\"@self\": {}}, \"nonNullable\": {\"@self\": {}}}",
+        &object("DummyWithSelfReferencingDummies"),
+    );
+}
+
+#[rstest]
+#[case::duplicated_key(
+    INVALID_STREAM,
+    "Got \"@self\" dict key twice.",
+    "{\"@self\": {\"@self\": {\"@self\": null, \"@self\": {}}}}",
+    object("SelfReferencingDummy")
+)]
+#[case::duplicated_key_under_a_nullable_root(
+    INVALID_STREAM,
+    "Got \"@self\" dict key twice.",
+    "{\"@self\": {\"@self\": {\"@self\": null, \"@self\": {}}}}",
+    nullable(object("SelfReferencingDummy"))
+)]
+#[case::empty_object_decoded_as_a_list(
+    UNEXPECTED_VALUE,
+    "JSON is not valid.",
+    "{\"value\": {\"value\": {}}}",
+    object("SelfReferencingDummyWithUnion")
+)]
+#[case::nested_too_deep_to_be_decoded(
+    INVALID_STREAM,
+    "Maximum stack depth of 512 exceeded.",
+    &format!("{}{{}}{}", "{\"@self\":".repeat(520), "}".repeat(520)),
+    object("SelfReferencingDummy")
+)]
+fn testReadInvalidSelfReferencingObjectFromStream(
+    #[case] exception: &str,
+    #[case] message: &str,
+    #[case] json: &str,
+    #[case] ty: Type,
+) {
+    let case = format!("invalid_self_{:x}", fxhash(&format!("{json}{ty}")));
+    let reader = reader(&case, Vec::new());
+    let property = if json.starts_with("{\"value\"") {
+        "value"
+    } else {
+        "self"
+    };
+    let stream = temp_stream(json);
+    let mut read = reader.read(Input::Stream(&stream), &ty, &PhpArray::new());
+    let error = loop {
+        read = match read {
+            Err(error) => break error,
+            Ok(Value::Null) => panic!("no exception"),
+            Ok(value) => try_prop(&value, property),
+        };
+    };
+    assert!(error.is_a(exception), "{error}");
+    assert!(error.message().contains(message), "{error}");
+}
+
+/// `$dummy = $dummy->$name` until it is null.
+fn walk_property(mut dummy: Value, names: &[&str]) {
+    while dummy != Value::Null {
+        for name in names {
+            if dummy != Value::Null {
+                dummy = prop(&dummy, name);
+            }
+        }
+    }
+}
+
+/// `$dummy = $dummy->items[...]`, the last item, until there is none.
+fn walk_items(mut dummy: Value) {
+    loop {
+        let Value::Array(items) = iterator_to_array(&prop(&dummy, "items")) else {
+            unreachable!("iterator_to_array gives an array");
+        };
+        match items.iter().last() {
+            Some((_, item)) => dummy = item.clone(),
+            None => return,
+        }
+    }
+}
+
+/// `$walkUnion`.
+fn walk_union(mut value: Value) {
+    loop {
+        value = match &value {
+            Value::Object(_) => prop(&value, "value"),
+            Value::Array(items) => items.get(&Key::Int(0)).cloned().unwrap_or(Value::Null),
+            _ => return,
+        };
+    }
+}
+
+#[rstest]
+#[case::nullable_property(object("SelfReferencingDummy"), ["{\"@self\":", "}"], |read| walk_property(read, &["self"]))]
+#[case::nullable_root(nullable(object("SelfReferencingDummy")), ["{\"@self\":", "}"], |read| walk_property(read, &["self"]))]
+#[case::union_with_a_collection_first(union(vec![object("SelfReferencingDummy"), list(object("SelfReferencingDummy"))]), ["{\"@self\":", "}"], |read| walk_property(read, &["self"]))]
+#[case::union_with_a_list_first_objects(object("SelfReferencingDummyWithUnion"), ["{\"value\":", "}"], walk_union)]
+#[case::union_with_a_list_first_lists(object("SelfReferencingDummyWithUnion"), ["{\"value\":[", "]}"], walk_union)]
+#[case::list_property(object("SelfReferencingDummyList"), ["{\"items\":[", "]}"], walk_items)]
+#[case::dict_property(object("SelfReferencingDummyDict"), ["{\"items\":{\"a\":", "}}"], walk_items)]
+#[case::iterable_property(object("SelfReferencingDummyIterable"), ["{\"items\":[", "]}"], walk_items)]
+#[case::mutual_references(object("MutuallyReferencingDummy"), ["{\"referenced\":{\"referencing\":", "}}"], |read| walk_property(read, &["referenced", "referencing"]))]
+fn testReadTimeOfSelfReferencingObjectsFromStreamDoesNotDependOnDepth(
+    #[case] ty: Type,
+    #[case] nest: [&str; 2],
+    #[case] walk: fn(Value),
+) {
+    let case = format!("time_of_{:x}", fxhash(&format!("{ty}{}", nest[0])));
+    let reader = reader(&case, Vec::new());
+    let time_of_read = |depth: usize| {
+        // a padding nested at the deepest level, that each level would
+        // otherwise read again
+        let stream = temp_stream(&format!(
+            "{}{{\"padding\":[{}[]]}}{}",
+            nest[0].repeat(depth),
+            "[],".repeat(5999),
+            nest[1].repeat(depth)
+        ));
+        let start = std::time::Instant::now();
+        walk(
+            reader
+                .read(Input::Stream(&stream), &ty, &PhpArray::new())
+                .unwrap(),
+        );
+        start.elapsed().as_secs_f64()
+    };
+    time_of_read(1);
+
+    let shallow = time_of_read(10);
+    let deep = time_of_read(100);
+    // reading each level again would make 10 times as many levels cost
+    // about 10 times as much
+    assert!(
+        deep < 4.0f64.mul_add(shallow, 0.1),
+        "Reading 100 levels took {deep:.2}s, against {shallow:.2}s for 10 levels."
     );
 }

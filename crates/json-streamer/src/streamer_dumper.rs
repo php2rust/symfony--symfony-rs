@@ -180,27 +180,44 @@ impl StreamerDumper {
     ) -> Result<()> {
         use symfony_type_info::ty::Traversal;
 
-        for t in r#type.traverse(Traversal::All) {
-            // `$t instanceof ObjectType`: enum types are object types.
-            if let Some(class_name) = t.get_class_name() {
-                if class_names.iter().any(|c| c == class_name) {
-                    continue;
-                }
-                class_names.push(class_name.to_owned());
-                let properties = self.property_metadata_loader.load(
-                    class_name,
-                    &php_value::PhpArray::new(),
-                    context,
-                )?;
-                for (_, property) in properties.iter() {
-                    self.resource_class_names(property.get_type(), class_names, context)?;
-                }
+        // streamers iterate collections, they never read the properties of a
+        // collection class
+        let collection = match r#type {
+            Type::Collection(collection) => Some(collection),
+            Type::ArrayShape(shape) => Some(shape.as_collection()),
+            _ => None,
+        };
+        if let Some(collection) = collection {
+            self.resource_class_names(&collection.get_collection_key_type(), class_names, context)?;
+            return self.resource_class_names(
+                &collection.get_collection_value_type(),
+                class_names,
+                context,
+            );
+        }
+        // `$type instanceof ObjectType`: enum types are object types.
+        if r#type.is_object_type()
+            && let Some(class_name) = r#type.get_class_name()
+            && !class_names.iter().any(|c| c == class_name)
+        {
+            class_names.push(class_name.to_owned());
+            let properties = self.property_metadata_loader.load(
+                class_name,
+                &php_value::PhpArray::new(),
+                context,
+            )?;
+            for (_, property) in properties.iter() {
+                self.resource_class_names(property.get_type(), class_names, context)?;
             }
-            if let Type::Generic(generic) = &t {
-                for variable_type in generic.get_variable_types() {
-                    self.resource_class_names(variable_type, class_names, context)?;
-                }
+        }
+        if let Type::Generic(generic) = r#type {
+            for variable_type in generic.get_variable_types() {
+                self.resource_class_names(variable_type, class_names, context)?;
             }
+        }
+        // the first type is the type itself
+        for t in r#type.traverse(Traversal::All).into_iter().skip(1) {
+            self.resource_class_names(&t, class_names, context)?;
         }
         Ok(())
     }
@@ -241,4 +258,21 @@ fn reflected_class(
         files,
         hash: String::new(),
     }
+}
+
+/// The default directory of the generated files:
+/// `sys_get_temp_dir().'/json_streamer_'.hash('xxh128', __DIR__).'/read'`
+/// (or `/write`). It is specific to the installation: upstream's is where
+/// the package is, here it is where the program is.
+pub(crate) fn default_dir(name: &str) -> Vec<u8> {
+    let installation = std::env::current_exe()
+        .ok()
+        .and_then(|program| program.parent().map(php_value::path::from_path))
+        .unwrap_or_else(|| env!("CARGO_MANIFEST_DIR").as_bytes().to_vec());
+    let mut dir = php_value::path::from_path(&std::env::temp_dir());
+    dir.extend_from_slice(b"/json_streamer_");
+    dir.extend_from_slice(crate::write::stream_writer_generator::xxh128(&installation).as_bytes());
+    dir.push(b'/');
+    dir.extend_from_slice(name.as_bytes());
+    dir
 }

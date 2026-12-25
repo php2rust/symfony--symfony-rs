@@ -15,6 +15,7 @@ use symfony_type_info::ty::CollectionType;
 use symfony_type_info::{Type, class_table};
 
 use crate::data_model::write::Node;
+use crate::indistinguishable_types::{self, Purpose};
 use crate::mapping::{Context, PropertyMetadataLoaderInterface, ValueTransformerRef};
 use crate::php::var_export_string;
 use crate::streamer_dumper::StreamerDumper;
@@ -186,8 +187,12 @@ impl StreamWriterGenerator {
                 )));
             }
             Type::Union(_) | Type::Nullable(_) => {
+                let types = ty.get_types().unwrap_or_default();
+                if let Some(ty) = indistinguishable_types::merge(types, Purpose::Write)? {
+                    return self.create_data_model(&ty, accessor, options, context);
+                }
                 let mut nodes = Vec::new();
-                for t in ty.get_types().unwrap_or_default() {
+                for t in types {
                     nodes.push(self.create_data_model(t, accessor, options, context)?);
                 }
                 return Node::composite(accessor, nodes);

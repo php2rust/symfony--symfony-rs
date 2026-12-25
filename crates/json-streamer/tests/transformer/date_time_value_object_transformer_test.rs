@@ -173,3 +173,48 @@ fn testReverseTransformThrowWhenDateTimeStringContainsNullByte() {
         "Parsing datetime string \"2023-07-26\0\" using format \"Y-m-d\" failed: null bytes are not allowed.",
     );
 }
+
+/// `invalidTimezoneDataProvider()`.
+fn invalid_timezones() -> [(Value, &'static str); 3] {
+    [
+        (Value::from("Not/AZone"), "Not/AZone"),
+        (Value::from("Europe\0/Paris"), "Europe\0/Paris"),
+        (crate::support::std_class(), "stdClass"),
+    ]
+}
+
+#[test]
+fn testTransformThrowWhenInvalidTimezone() {
+    for (timezone, given) in invalid_timezones() {
+        let error = DateTimeValueObjectTransformer
+            .transform(
+                &Value::new_object(date("2023-07-26", None)),
+                &options(&[(TIMEZONE_KEY, timezone)]),
+            )
+            .unwrap_err();
+        assert_invalid_argument(
+            &error,
+            &format!(
+                "The \"date_time_timezone\" option must be a valid timezone, \"{given}\" given."
+            ),
+        );
+    }
+}
+
+#[test]
+fn testReverseTransformThrowWhenInvalidTimezone() {
+    for (timezone, given) in invalid_timezones() {
+        let error = DateTimeValueObjectTransformer
+            .reverse_transform(
+                &Value::from("2023-07-26"),
+                &options(&[(TIMEZONE_KEY, timezone)]),
+            )
+            .unwrap_err();
+        assert_invalid_argument(
+            &error,
+            &format!(
+                "The \"date_time_timezone\" option must be a valid timezone, \"{given}\" given."
+            ),
+        );
+    }
+}

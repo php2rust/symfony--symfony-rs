@@ -6,6 +6,7 @@
 //! Upstream: symfony/json-streamer Tests/JsonStreamWriterTest.php
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_date::DateTimeZone;
 use php_value::date_interval::DateInterval;
@@ -20,6 +21,7 @@ use symfony_json_streamer::transformers::{Transformer, TransformerMap};
 use symfony_json_streamer::{JsonStreamWriter, Result};
 use symfony_type_info::{IsList, Type};
 
+use crate::bodies::{ARRAY_OF_DICTS_CALLS, COUNTED_CALLS, DICT_CALLS};
 use crate::declared::{declare, enum_case, fixture, model, new, set, value};
 use crate::fixtures::{
     BooleanToStringValueTransformer, DoubleIntAndCastToStringValueTransformer,
@@ -27,7 +29,7 @@ use crate::fixtures::{
     value_object,
 };
 use crate::support::{Traversable, date};
-use crate::write::stream_writer_generator_test::{dict, list, nullable, object};
+use crate::write::stream_writer_generator_test::{dict, int_keyed, list, nullable, object};
 
 const NOT_ENCODABLE: &str =
     "Symfony\\Component\\JsonStreamer\\Exception\\NotEncodableValueException";
@@ -266,7 +268,7 @@ fn testWriteDictionaryOfCollectionsOrMixedValues() {
     assert_written("{\"a\":[1,2],\"b\":[]}", a12(), &dict(list(Type::int())));
     assert_written("{\"a\":[1,2],\"b\":[]}", a12(), &Type::dict(None).unwrap());
     assert_written(
-        "[{\"a\":1},[]]",
+        "[{\"a\":1},{}]",
         values(vec![array(vec![("a", Value::Int(1))]), values(Vec::new())]),
         &list(Type::dict(None).unwrap()),
     );
@@ -1049,8 +1051,21 @@ fn self_referencing(levels: usize) -> Value {
 #[case::object(object("SelfReferencingDummy"), self_referencing(512))]
 #[case::list(list(object("SelfReferencingDummy")), values(vec![self_referencing(511)]))]
 #[case::dict(dict(object("SelfReferencingDummy")), array(vec![("k", self_referencing(511))]))]
+#[case::self_list(object("SelfReferencingDummyList"), nested_items("SelfReferencingDummyList", 256, |dummy| values(vec![dummy])))]
+#[case::self_dict(object("SelfReferencingDummyDict"), nested_items("SelfReferencingDummyDict", 256, |dummy| array(vec![("k", dummy)])))]
+#[case::encoded_collection(
+    object(WITH_COLLECTIONS),
+    with_collections(513, "json_encode() collection")
+)]
+#[case::container_in_mixed(object(WITH_COLLECTIONS), with_collections(513, "container in mixed"))]
+#[case::looped_collection(object(WITH_COLLECTIONS), with_collections(513, "looped collection"))]
+#[case::empty_looped_collection(
+    object(WITH_COLLECTIONS),
+    with_collections(513, "empty looped collection")
+)]
+#[case::inlined_object(object(WITH_COLLECTIONS), with_collections(513, "inlined object"))]
 fn testThrowWhenMaxDepthIsReached(#[case] ty: Type, #[case] data: Value) {
-    let case = format!("max_depth_{:x}", fxhash("", &ty));
+    let case = format!("max_depth_{:x}", fxhash("max_depth", &ty));
     let error = write(&case, data, &ty, &[], Vec::new()).unwrap_err();
     assert!(error.is_a(NOT_ENCODABLE), "{error}");
     assert!(
@@ -1156,4 +1171,589 @@ fn testCreateStreamWriterFile() {
         .unwrap();
     assert!(std::path::Path::new(&dir).exists());
     assert_eq!(1, std::fs::read_dir(&dir).unwrap().count());
+}
+
+const WITH_COLLECTIONS: &str = "SelfReferencingDummyWithCollections";
+
+/// `$items` holds the dummy of the level below, `levels` times.
+fn nested_items(class: &str, levels: usize, items: fn(Value) -> Value) -> Value {
+    declare();
+    (0..levels).fold(dummy(class), |dummy, _| {
+        with(class, vec![("items", items(dummy))])
+    })
+}
+
+/// `selfReferencingDummyWithCollectionsChain($length, $fillInnermost)`.
+fn with_collections_chain(length: usize, property: &str, value: Value) -> Value {
+    (1..length).fold(
+        with(WITH_COLLECTIONS, vec![(property, value)]),
+        |dummy, _| with(WITH_COLLECTIONS, vec![("self", dummy)]),
+    )
+}
+
+/// `selfReferencingDummiesWithCollections($depth)`: the dummy of one row.
+fn with_collections(depth: usize, row: &str) -> Value {
+    declare();
+    let k1 = || array(vec![("k", Value::Int(1))]);
+    match row {
+        "json_encode() collection" => {
+            let dict = (0..256).fold(Value::Int(1), |dict, _| array(vec![("k", dict)]));
+            with_collections_chain(depth - 256, "dict", dict)
+        }
+        "container in mixed" => {
+            with_collections_chain(depth - 1, "mixed", values(vec![Value::Int(1)]))
+        }
+        "looped collection" => with_collections_chain(depth - 2, "listOfDicts", values(vec![k1()])),
+        "empty looped collection" => {
+            with_collections_chain(depth - 1, "listOfDicts", values(vec![]))
+        }
+        "inlined object" => with_collections_chain(
+            depth - 3,
+            "listsOfObjects",
+            values(vec![values(vec![dummy("ClassicDummy")])]),
+        ),
+        "scalar in mixed" => with_collections_chain(depth, "mixed", Value::Int(1)),
+        other => panic!("no row {other}"),
+    }
+}
+
+#[rstest]
+#[case::encoded_collection("json_encode() collection")]
+#[case::container_in_mixed("container in mixed")]
+#[case::looped_collection("looped collection")]
+#[case::empty_looped_collection("empty looped collection")]
+#[case::inlined_object("inlined object")]
+#[case::scalar_in_mixed("scalar in mixed")]
+fn testWriteSelfReferencingDummyWithCollectionsAtMaxDepth(#[case] row: &str) {
+    let json = write(
+        &format!("at_max_depth_{}", row.replace([' ', '(', ')'], "_")),
+        with_collections(512, row),
+        &object(WITH_COLLECTIONS),
+        &[],
+        Vec::new(),
+    )
+    .unwrap();
+    let mut depth = 0;
+    let mut max_depth = 0;
+    for byte in json.bytes() {
+        match byte {
+            b'{' | b'[' => {
+                depth += 1;
+                max_depth = max_depth.max(depth);
+            }
+            b'}' | b']' => depth -= 1,
+            _ => {}
+        }
+    }
+    assert_eq!(512, max_depth);
+}
+
+#[test]
+fn testWriteNestedSelfListAtMaxDepth() {
+    assert_written(
+        &format!(
+            "{}{{\"items\":{{}}}}{}",
+            "{\"items\":{\"0\":".repeat(255),
+            "}}".repeat(255)
+        ),
+        nested_items("SelfReferencingDummyList", 255, |dummy| values(vec![dummy])),
+        &object("SelfReferencingDummyList"),
+    );
+}
+
+#[test]
+fn testCreateUsesADirectorySpecificToTheInstallationByDefault() {
+    let dir = default_dir("write");
+    let _ = std::fs::remove_dir_all(&dir);
+    JsonStreamWriter::create(Vec::new(), None)
+        .write(Value::Int(1), &Type::int(), &PhpArray::new())
+        .unwrap();
+    let written = std::fs::read_dir(&dir).unwrap().count();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_ne!(0, written);
+}
+
+/// `sys_get_temp_dir().'/json_streamer_'.hash('xxh128', $installation)`,
+/// and the directory `name` in it. The installation is the folder of this
+/// test program.
+pub(crate) fn default_dir(name: &str) -> std::path::PathBuf {
+    let program = std::env::current_exe().unwrap();
+    let installation = php_value::path::from_path(program.parent().unwrap());
+    std::env::temp_dir()
+        .join(format!(
+            "json_streamer_{:032x}",
+            twox_hash::XxHash3_128::oneshot(&installation)
+        ))
+        .join(name)
+}
+
+/// `[$key => $value, ...]` with int keys.
+fn int_array(entries: Vec<(i64, Value)>) -> Value {
+    let mut array = PhpArray::new();
+    for (key, value) in entries {
+        array.insert(Key::Int(key), value);
+    }
+    Value::Array(array)
+}
+
+/// `new $class($array)`, a `\Traversable` of PHP itself.
+fn traversable(class: &'static str, array: &Value) -> Value {
+    let Value::Array(array) = array else {
+        panic!("an array: {array:?}");
+    };
+    Traversable::value(class, array)
+}
+
+fn any_dict() -> Type {
+    Type::dict(None).unwrap()
+}
+
+fn any_array(value: Type) -> Type {
+    Type::array(Some(value), None, IsList::No).unwrap()
+}
+
+fn union(types: Vec<Type>) -> Type {
+    Type::union(types).unwrap()
+}
+
+fn empty() -> Value {
+    values(vec![])
+}
+
+fn one_dummy() -> Value {
+    values(vec![dummy("ClassicDummy")])
+}
+
+const DUMMY: &str = "{\"id\":1,\"name\":\"dummy\"}";
+const RENAMED: &str = "{\"@id\":1,\"name\":\"dummy\"}";
+
+#[test]
+fn testWriteEmptyOrNumericKeyedDictionaryOfCollectionsOrMixedValuesAsObject() {
+    let ints = || list(Type::int());
+    let l1 = || values(vec![Value::Int(1)]);
+    assert_written("{}", empty(), &dict(ints()));
+    assert_written(
+        "{\"0\":[1],\"1\":[]}",
+        values(vec![l1(), empty()]),
+        &dict(ints()),
+    );
+    assert_written("{}", empty(), &any_dict());
+    assert_written(
+        "{\"0\":1,\"1\":[2]}",
+        values(vec![Value::Int(1), values(vec![Value::Int(2)])]),
+        &any_dict(),
+    );
+    assert_written(
+        "{\"a\":{},\"b\":{\"0\":[1]}}",
+        array(vec![("a", empty()), ("b", values(vec![l1()]))]),
+        &dict(dict(ints())),
+    );
+    assert_written("{}", empty(), &nullable(dict(ints())));
+    assert_written("{}", empty(), &union(vec![any_dict(), Type::string()]));
+    assert_written(
+        "[{},null,{\"0\":1}]",
+        values(vec![empty(), Value::Null, l1()]),
+        &list(nullable(any_dict())),
+    );
+    assert_written(
+        "{}",
+        empty(),
+        &Type::iterable(Some(ints()), Some(Type::string())).unwrap(),
+    );
+    assert_written(
+        "{\"\\u0000a\":1}",
+        array(vec![("\0a", Value::Int(1))]),
+        &any_dict(),
+    );
+}
+
+#[test]
+fn testWriteEmptyOrNumericKeyedDictionaryInArrayAsObject() {
+    let ints = || dict(Type::int());
+    let l1 = || values(vec![Value::Int(1)]);
+    let nested = || values(vec![empty()]);
+    let iterable = || Type::iterable(Some(ints()), None).unwrap();
+    assert_written("[{}]", nested(), &any_array(any_dict()));
+    assert_written("[{}]", nested(), &nullable(any_array(any_dict())));
+    assert_written(
+        "{\"a\":{}}",
+        array(vec![("a", empty())]),
+        &any_array(ints()),
+    );
+    assert_written(
+        "[{\"0\":1},{}]",
+        values(vec![l1(), empty()]),
+        &any_array(ints()),
+    );
+    assert_written(
+        "{\"1\":{},\"a\":{\"0\":[1]}}",
+        array(vec![("1", empty()), ("a", values(vec![l1()]))]),
+        &any_array(dict(list(Type::int()))),
+    );
+    assert_written(
+        "[[{}]]",
+        values(vec![nested()]),
+        &any_array(any_array(any_dict())),
+    );
+    assert_written(
+        "[[{}]]",
+        values(vec![nested()]),
+        &any_array(list(any_dict())),
+    );
+    assert_written(
+        "[{},1]",
+        values(vec![empty(), Value::Int(1)]),
+        &any_array(union(vec![ints(), Type::int()])),
+    );
+    assert_written("[{}]", nested(), &iterable());
+    assert_written(
+        "{\"0\":{}}",
+        traversable("ArrayObject", &nested()),
+        &iterable(),
+    );
+    assert_written("[]", empty(), &any_array(any_dict()));
+}
+
+#[test]
+fn testWriteUnionOfListAndDictionaryOfMixedValues() {
+    let ints = || list(Type::int());
+    let l12 = || values(vec![Value::Int(1), Value::Int(2)]);
+    assert_written("[1,2]", l12(), &union(vec![ints(), any_dict()]));
+    assert_written(
+        "{\"a\":1}",
+        array(vec![("a", Value::Int(1))]),
+        &union(vec![ints(), any_dict()]),
+    );
+    assert_written("[1,2]", l12(), &nullable(union(vec![ints(), dict(ints())])));
+    assert_written("[1,2]", l12(), &union(vec![ints(), dict(list(any_dict()))]));
+}
+
+/// The JSON of a fixture that counts the calls of its value transformers,
+/// and that count.
+#[track_caller]
+fn assert_written_once(json: &str, class: &str, calls: &AtomicUsize, expected_calls: usize) {
+    declare();
+    calls.store(0, Ordering::Relaxed);
+    assert_written(json, dummy(class), &object(class));
+    assert_eq!(expected_calls, calls.load(Ordering::Relaxed));
+}
+
+#[test]
+fn testWriteDictionaryOfMixedValuesFromValueTransformerOnce() {
+    assert_written_once(
+        "{\"id\":{\"0\":1}}",
+        "DummyWithDictValueTransformer",
+        &DICT_CALLS,
+        1,
+    );
+}
+
+#[test]
+fn testWriteValueTransformerResultsOnce() {
+    assert_written_once(
+        "{\"nullable\":1,\"object\":{\"id\":1,\"name\":\"dummy\"},\"union\":1,\"child\":{\"id\":1},\"iterable\":[1]}",
+        "DummyWithCountedValueTransformers",
+        &COUNTED_CALLS,
+        6,
+    );
+}
+
+#[test]
+fn testWriteArrayOfDictionariesFromValueTransformerOnce() {
+    assert_written_once(
+        "{\"id\":[{\"0\":1}]}",
+        "DummyWithArrayOfDictsValueTransformer",
+        &ARRAY_OF_DICTS_CALLS,
+        1,
+    );
+}
+
+#[test]
+fn testWriteUnionOfListAndDict() {
+    declare();
+    let classic = || object("ClassicDummy");
+    let in_list = format!("[{DUMMY}]");
+    let in_dict = format!("{{\"a\":{DUMMY}}}");
+    let a = || array(vec![("a", dummy("ClassicDummy"))]);
+
+    let ty = union(vec![list(classic()), dict(classic())]);
+    assert_written(&in_list, one_dummy(), &ty);
+    assert_written(&in_dict, a(), &ty);
+    assert_written("[]", empty(), &ty);
+    assert_written(
+        &in_list,
+        one_dummy(),
+        &nullable(union(vec![list(classic()), dict(Type::int())])),
+    );
+
+    let ty = union(vec![int_keyed(classic()), dict(classic())]);
+    assert_written(&in_list, one_dummy(), &ty);
+    assert_written(&in_dict, a(), &ty);
+
+    assert_written(
+        &in_list,
+        int_array(vec![(1, dummy("ClassicDummy"))]),
+        &nullable(union(vec![list(classic()), list(Type::int())])),
+    );
+}
+
+#[test]
+fn testWriteUnionOfClassAndSubclass() {
+    declare();
+    let ty = union(vec![
+        object("ClassicDummy"),
+        object("ClassicDummyChild"),
+        Type::int(),
+    ]);
+    assert_written(
+        "{\"child\":true,\"id\":1,\"name\":\"dummy\"}",
+        dummy("ClassicDummyChild"),
+        &ty,
+    );
+    assert_written(DUMMY, dummy("ClassicDummy"), &ty);
+    assert_written("1", Value::Int(1), &ty);
+}
+
+#[test]
+fn testWriteUnionOfInterfaceAndImplementations() {
+    declare();
+    let class = fixture("Enum\\DummyBackedEnumWithInterface");
+    let ty = union(vec![
+        object("DummyInterface"),
+        object("ClassicDummyChild"),
+        Type::enum_of(&class, None).unwrap(),
+    ]);
+    assert_written(
+        "{\"child\":true,\"id\":1,\"name\":\"dummy\"}",
+        dummy("ClassicDummyChild"),
+        &ty,
+    );
+    assert_written("\"one\"", enum_case(&class, "ONE"), &ty);
+}
+
+/// `Type::generic(Type::object(DummyWithGenerics::class), $type)`.
+fn boxed_type(ty: Type) -> Type {
+    Type::generic(object("DummyWithGenerics"), vec![ty]).unwrap()
+}
+
+fn boxed(items: Vec<Value>) -> Value {
+    with("DummyWithGenerics", vec![("dummies", values(items))])
+}
+
+fn boxed_json(items: &str) -> String {
+    format!("{{\"dummies\":[{items}]}}")
+}
+
+#[test]
+#[expect(clippy::too_many_lines, reason = "the rows of one data provider")]
+fn testWriteUnionOfTypesThatCannotBeToldApart() {
+    declare();
+    let classic = || object("ClassicDummy");
+    let renamed = || object("DummyWithNameAttributes");
+    let classic_dummy = || dummy("ClassicDummy");
+    let renamed_dummy = || dummy("DummyWithNameAttributes");
+    let one = || Value::Int(1);
+    let both = |a: Type, b: Type| union(vec![boxed_type(a), boxed_type(b)]);
+    let one_and_dummy = format!("[1,{DUMMY}]");
+
+    let ty = both(classic(), renamed());
+    assert_written(&boxed_json(DUMMY), boxed(vec![classic_dummy()]), &ty);
+    assert_written(&boxed_json(RENAMED), boxed(vec![renamed_dummy()]), &ty);
+    assert_written(
+        &boxed_json(&format!("{DUMMY},{RENAMED}")),
+        boxed(vec![classic_dummy(), renamed_dummy()]),
+        &ty,
+    );
+    assert_written("null", Value::Null, &nullable(ty));
+
+    assert_written(
+        &boxed_json(&boxed_json(RENAMED)),
+        boxed(vec![boxed(vec![renamed_dummy()])]),
+        &both(boxed_type(classic()), boxed_type(renamed())),
+    );
+
+    let rows = [
+        ("1,\"a\"", vec![one(), s("a")], Type::int(), Type::string()),
+        (
+            "true",
+            vec![Value::Bool(true)],
+            Type::true_type(),
+            Type::false_type(),
+        ),
+        (
+            "false",
+            vec![Value::Bool(false)],
+            Type::bool(),
+            Type::true_type(),
+        ),
+        ("1", vec![one()], Type::never(), Type::int()),
+        ("1", vec![one()], Type::void(), Type::int()),
+        (DUMMY, vec![classic_dummy()], Type::object(), classic()),
+        ("[]", vec![empty()], list(Type::int()), dict(Type::int())),
+    ];
+    for (json, items, a, b) in rows {
+        assert_written(&boxed_json(json), boxed(items), &both(a, b));
+    }
+
+    let inherited = with(
+        "DummyWithInheritedGenerics",
+        vec![
+            ("extra", s("a")),
+            ("dummies", values(vec![renamed_dummy()])),
+        ],
+    );
+    let generic =
+        |a: Type, b: Type| Type::generic(object("DummyWithInheritedGenerics"), vec![a, b]).unwrap();
+    assert_written(
+        &format!("{{\"extra\":\"a\",\"dummies\":[{RENAMED}]}}"),
+        inherited,
+        &union(vec![
+            generic(Type::int(), classic()),
+            generic(Type::string(), renamed()),
+        ]),
+    );
+
+    assert_written(
+        "[true,false]",
+        values(vec![Value::Bool(true), Value::Bool(false)]),
+        &union(vec![list(Type::true_type()), list(Type::false_type())]),
+    );
+    assert_written(
+        &format!("[{DUMMY}]"),
+        one_dummy(),
+        &union(vec![list(Type::object()), list(classic())]),
+    );
+    let mixed = || values(vec![one(), classic_dummy()]);
+    let iterable = |ty: Type| Type::iterable(Some(ty), Some(Type::int())).unwrap();
+    assert_written(
+        &one_and_dummy,
+        traversable("ArrayIterator", &mixed()),
+        &union(vec![iterable(classic()), iterable(Type::int())]),
+    );
+
+    assert_written(
+        &one_and_dummy,
+        mixed(),
+        &union(vec![list(classic()), list(Type::int())]),
+    );
+
+    let ab = || array(vec![("a", one()), ("b", classic_dummy())]);
+    let ab_json = format!("{{\"a\":1,\"b\":{DUMMY}}}");
+    let ty = union(vec![dict(classic()), dict(Type::int())]);
+    assert_written(&ab_json, ab(), &ty);
+    assert_written("{}", empty(), &ty);
+
+    let ty = union(vec![list(classic()), int_keyed(renamed())]);
+    assert_written(&format!("[{DUMMY}]"), one_dummy(), &ty);
+    assert_written(&format!("[{RENAMED}]"), values(vec![renamed_dummy()]), &ty);
+    assert_written(
+        &format!("{{\"3\":{RENAMED}}}"),
+        int_array(vec![(3, renamed_dummy())]),
+        &ty,
+    );
+
+    let ty = union(vec![
+        list(classic()),
+        list(Type::int()),
+        dict(classic()),
+        dict(Type::int()),
+    ]);
+    assert_written(&one_and_dummy, mixed(), &ty);
+    assert_written(&ab_json, ab(), &ty);
+}
+
+#[test]
+fn testWriteIntKeyedArrayThatIsNotListAsObject() {
+    declare();
+    let classic = || object("ClassicDummy");
+    let at3 = || int_array(vec![(3, dummy("ClassicDummy"))]);
+    let in_list = format!("[{DUMMY}]");
+    let in_object = format!("{{\"3\":{DUMMY}}}");
+
+    let ty = int_keyed(classic());
+    assert_written(&in_object, at3(), &ty);
+    assert_written(&in_list, one_dummy(), &ty);
+    assert_written("[]", empty(), &ty);
+    assert_written(&in_list, traversable("ArrayObject", &at3()), &ty);
+    assert_written(&in_object, at3(), &nullable(ty.clone()));
+    assert_written(
+        "{\"3\":{\"a\":1}}",
+        int_array(vec![(3, array(vec![("a", Value::Int(1))]))]),
+        &int_keyed(dict(Type::int())),
+    );
+    assert_written(
+        "{\"3\":1}",
+        int_array(vec![(3, Value::Int(1))]),
+        &int_keyed(union(vec![Type::int(), classic()])),
+    );
+    assert_written(
+        &format!("{{\"1\":{in_object}}}"),
+        int_array(vec![(1, at3())]),
+        &int_keyed(ty.clone()),
+    );
+
+    let ty = union(vec![ty, dict(classic())]);
+    assert_written(&in_object, at3(), &ty);
+    assert_written(&in_list, one_dummy(), &ty);
+
+    let ty = Type::iterable(Some(classic()), Some(Type::int())).unwrap();
+    assert_written(&in_object, at3(), &ty);
+    assert_written(&in_list, traversable("ArrayObject", &at3()), &ty);
+
+    assert_written(&in_list, at3(), &list(classic()));
+}
+
+#[test]
+fn testWriteSelfReferencingObjectWithConsecutiveContainerValues() {
+    declare();
+    let level = |mixed: i64, other: i64| {
+        vec![
+            ("mixed", values(vec![Value::Int(mixed)])),
+            ("otherMixed", array(vec![("k", Value::Int(other))])),
+        ]
+    };
+    let mut properties = level(1, 2);
+    properties.push(("self", with(WITH_COLLECTIONS, level(3, 4))));
+    assert_written(
+        "{\"self\":{\"mixed\":[3],\"otherMixed\":{\"k\":4}},\"mixed\":[1],\"otherMixed\":{\"k\":2}}",
+        with(WITH_COLLECTIONS, properties),
+        &object(WITH_COLLECTIONS),
+    );
+}
+
+#[rstest]
+#[case::property("DummyWithUnresolvableType")]
+#[case::generics("DummyWithInvalidGenerics")]
+#[case::value_transformer("DummyWithUnresolvableValueTransformerType")]
+#[case::type_alias_import("DummyWithInvalidTypeAliasImport")]
+fn testThrowWhenTypesCannotBeResolvedOnWrite(#[case] class: &str) {
+    declare();
+    let error = write(
+        &format!("unresolvable_{class}"),
+        dummy(class),
+        &object(class),
+        &[],
+        Vec::new(),
+    )
+    .unwrap_err();
+    assert!(error.is_a(EXCEPTION_INTERFACE), "{error}");
+    assert!(
+        error.message().contains(&unresolvable_message(class)),
+        "{error}"
+    );
+}
+
+pub(crate) const EXCEPTION_INTERFACE: &str =
+    "Symfony\\Component\\JsonStreamer\\Exception\\ExceptionInterface";
+
+/// `throwWhenTypesCannotBeResolvedDataProvider()`: the message of a class.
+pub(crate) fn unresolvable_message(class: &str) -> String {
+    match class {
+        "DummyWithInvalidGenerics" => format!(
+            "but 0 templates are defined in \"{}\"",
+            model("ClassicDummy")
+        ),
+        "DummyWithInvalidTypeAliasImport" => format!("\"{}\"", model(class)),
+        _ => format!("\"{}::$value\"", model(class)),
+    }
 }

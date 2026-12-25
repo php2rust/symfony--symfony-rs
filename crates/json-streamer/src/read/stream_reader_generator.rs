@@ -14,6 +14,7 @@ use php_value::PhpArray;
 use symfony_type_info::{Type, class_table};
 
 use crate::data_model::read::{Node, Property};
+use crate::indistinguishable_types::{self, Purpose};
 use crate::mapping::{Context, PropertyMetadataLoaderInterface};
 use crate::read::php_generator::PhpGenerator;
 use crate::streamer_dumper::StreamerDumper;
@@ -132,8 +133,12 @@ impl StreamReaderGenerator {
                 )));
             }
             Type::Union(_) | Type::Nullable(_) => {
+                let types = ty.get_types().unwrap_or_default();
+                if let Some(ty) = indistinguishable_types::merge(types, Purpose::Read)? {
+                    return self.create_data_model(&ty, options, context);
+                }
                 let mut nodes = Vec::new();
-                for t in ty.get_types().unwrap_or_default() {
+                for t in types {
                     nodes.push(self.create_data_model(t, options, context)?);
                 }
                 return Node::composite(nodes);
