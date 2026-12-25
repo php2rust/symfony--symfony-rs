@@ -258,10 +258,10 @@ impl FormFieldRegistry {
 static EMPTY: std::sync::OnceLock<Group> = std::sync::OnceLock::new();
 
 /// The path of a key under a base: `base[key]`, or the key when the base
-/// is falsy.
+/// is empty.
 fn path(base: &str, key: &Key) -> String {
     let key = String::from_utf8_lossy(&key.bytes()).into_owned();
-    if base.is_empty() || base == "0" {
+    if base.is_empty() {
         key
     } else {
         format!("{base}[{key}]")

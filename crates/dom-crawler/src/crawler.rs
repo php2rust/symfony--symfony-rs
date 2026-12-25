@@ -9,9 +9,10 @@
 //! [`Clone`]: clones share the namespace cache, as sub-crawlers share
 //! upstream's `\ArrayObject`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_dom_xpath::XNode;
 use php_value::PhpArray;
 use symfony_css_selector::CssSelectorConverter;
 
@@ -21,6 +22,7 @@ use crate::error::Error;
 use crate::form::Form;
 use crate::image::Image;
 use crate::link::Link;
+use crate::markup_declarations::has_markup_declarations;
 
 /// What `Crawler::add()` takes.
 #[derive(Debug, Clone)]
@@ -102,6 +104,7 @@ pub struct Crawler {
     base_href: Option<String>,
     document: Option<DomDocument>,
     nodes: Vec<DomNode>,
+    node_ids: HashSet<XNode>,
     is_html: bool,
     uri: Option<String>,
 }
@@ -149,6 +152,7 @@ impl Crawler {
             base_href,
             document: None,
             nodes: Vec::new(),
+            node_ids: HashSet::new(),
             is_html: true,
             uri: uri.map(str::to_owned),
         }
@@ -184,6 +188,7 @@ impl Crawler {
     /// `clear()`: removes all the nodes.
     pub fn clear(&mut self) {
         self.nodes.clear();
+        self.node_ids.clear();
         self.document = None;
         self.cached_namespaces = Arc::new(Mutex::new(HashMap::new()));
     }
@@ -258,7 +263,7 @@ impl Crawler {
         let dom = parse_html5(content, charset);
         self.add_document(&dom)?;
         let base = self
-            .filter_relative_xpath("descendant-or-self::base")
+            .filter_relative_xpath("descendant-or-self::base")?
             .extract(&["href"]);
         let base_href = match base.first() {
             Some(Extracted::One(href)) => href.clone(),
@@ -288,7 +293,7 @@ impl Crawler {
             replace(content, b"xmlns", b"ns")
         };
         let dom = DomDocument::new();
-        if !trim_bytes(&content).is_empty() {
+        if !trim_bytes(&content).is_empty() && !has_markup_declarations(&content) {
             dom.load_xml(&content);
         }
         // A new document is never from another one.
@@ -355,7 +360,7 @@ impl Crawler {
         }
         self.document.get_or_insert(owner);
         // Don't add duplicate nodes in the Crawler
-        if !self.nodes.contains(&node) {
+        if self.node_ids.insert(node.xnode()) {
             self.nodes.push(node);
         }
         Ok(())
@@ -649,23 +654,23 @@ impl Crawler {
     ///
     /// # Errors
     ///
-    /// "Cannot evaluate the expression on an uninitialized crawler."
+    /// "Cannot evaluate the expression on an uninitialized crawler.", or
+    /// the expression uses a prefix that has no namespace.
     pub fn evaluate(&self, xpath: &str) -> Result<Evaluation, Error> {
         let Some(document) = &self.document else {
             return Err(Error::logic(
                 "Cannot evaluate the expression on an uninitialized crawler.",
             ));
         };
-        let namespaces = self.namespaces_for(document, xpath);
-        let data: Vec<XPathValue> = self
-            .nodes
-            .iter()
-            .map(|node| {
-                document
-                    .xpath_evaluate(xpath.as_bytes(), Some(node), &namespaces)
-                    .unwrap_or(XPathValue::Boolean(false))
-            })
-            .collect();
+        let mut data = Vec::with_capacity(self.nodes.len());
+        for (node, namespaces) in self.nodes.iter().zip(self.namespaces_of(document, xpath)) {
+            if let Ok(value) = document.xpath_evaluate(xpath.as_bytes(), Some(node), &namespaces) {
+                data.push(value);
+            } else {
+                check_namespace_prefixes(document, xpath, node, &namespaces)?;
+                data.push(XPathValue::Boolean(false));
+            }
+        }
         if matches!(data.first(), Some(XPathValue::NodeList(_))) {
             let mut nodes = Vec::new();
             for value in data {
@@ -704,12 +709,16 @@ impl Crawler {
 
     /// `filterXPath()`: the nodes the XPath expression selects, each
     /// node of the list being the context (as a fake root).
-    #[must_use]
-    pub fn filter_xpath(&self, xpath: &str) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// The expression uses a prefix that has no namespace, or is not valid
+    /// XPath.
+    pub fn filter_xpath(&self, xpath: &str) -> Result<Self, Error> {
         let xpath = relativize(xpath);
         // If we dropped all expressions in the XPath while preparing it, there would be no match
         if xpath.is_empty() {
-            return self.create_sub_crawler(Vec::new());
+            return Ok(self.create_sub_crawler(Vec::new()));
         }
         self.filter_relative_xpath(&xpath)
     }
@@ -718,12 +727,13 @@ impl Crawler {
     ///
     /// # Errors
     ///
-    /// The selector is not valid CSS.
+    /// The selector is not valid CSS, or uses a prefix that has no
+    /// namespace.
     pub fn filter(&self, selector: &str) -> Result<Self, Error> {
         let converter = self.create_css_selector_converter();
         // The CssSelector already prefixes the selector with descendant-or-self::
         let xpath = converter.to_xpath(selector.as_bytes())?;
-        Ok(self.filter_relative_xpath(&String::from_utf8_lossy(&xpath)))
+        self.filter_relative_xpath(&String::from_utf8_lossy(&xpath))
     }
 
     /// `selectLink()`: the links whose text or image alt contains the
@@ -731,7 +741,7 @@ impl Crawler {
     #[must_use]
     pub fn select_link(&self, value: &str) -> Self {
         let literal = Self::xpath_literal(&format!(" {value} "));
-        self.filter_relative_xpath(&format!(
+        self.select(&format!(
             "descendant-or-self::a[contains(concat(' ', normalize-space(string(.)), ' '), {literal}) or ./img[contains(concat(' ', normalize-space(string(@alt)), ' '), {literal})]]"
         ))
     }
@@ -743,7 +753,7 @@ impl Crawler {
             "descendant-or-self::img[contains(normalize-space(string(@alt)), {})]",
             Self::xpath_literal(value)
         );
-        self.filter_relative_xpath(&xpath)
+        self.select(&xpath)
     }
 
     /// `selectButton()`: the buttons whose text, value, alt, id or name
@@ -753,7 +763,7 @@ impl Crawler {
         let t = r#"translate(@type, "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")"#;
         let spaced = Self::xpath_literal(&format!(" {value} "));
         let exact = Self::xpath_literal(value);
-        self.filter_relative_xpath(&format!(
+        self.select(&format!(
             "descendant-or-self::input[((contains({t}, \"submit\") or contains({t}, \"button\")) and contains(concat(' ', normalize-space(string(@value)), ' '), {spaced})) or (contains({t}, \"image\") and contains(concat(' ', normalize-space(string(@alt)), ' '), {spaced})) or @id={exact} or @name={exact}] | descendant-or-self::button[contains(concat(' ', normalize-space(string(.)), ' '), {spaced}) or contains(concat(' ', normalize-space(string(@value)), ' '), {spaced}) or @id={exact} or @name={exact}]"
         ))
     }
@@ -891,19 +901,29 @@ impl Crawler {
     }
 
     /// The nodes an XPath expression selects, without relativizing it.
-    fn filter_relative_xpath(&self, xpath: &str) -> Self {
+    fn filter_relative_xpath(&self, xpath: &str) -> Result<Self, Error> {
         let mut crawler = self.create_sub_crawler(Vec::new());
         let Some(document) = &self.document else {
-            return crawler;
+            return Ok(crawler);
         };
-        let namespaces = self.namespaces_for(document, xpath);
-        for node in &self.nodes {
-            if let Some(list) = document.xpath_query(xpath.as_bytes(), Some(node), &namespaces) {
-                // The nodes are from the crawler's document.
-                let _ = crawler.add_node_list(&list);
-            }
+        for (node, namespaces) in self.nodes.iter().zip(self.namespaces_of(document, xpath)) {
+            let Some(list) = document.xpath_query(xpath.as_bytes(), Some(node), &namespaces) else {
+                check_namespace_prefixes(document, xpath, node, &namespaces)?;
+                // `add(false)`
+                return Err(Error::invalid(
+                    "Expecting a DOMNodeList or DOMNode instance, an array, a string, or null, but got \"bool\".",
+                ));
+            };
+            crawler.add_node_list(&list)?;
         }
-        crawler
+        Ok(crawler)
+    }
+
+    /// [`Self::filter_relative_xpath`] for a valid expression that uses no
+    /// prefix.
+    fn select(&self, xpath: &str) -> Self {
+        self.filter_relative_xpath(xpath)
+            .unwrap_or_else(|_| self.create_sub_crawler(Vec::new()))
     }
 
     /// `getNode()`.
@@ -942,16 +962,31 @@ impl Crawler {
         nodes
     }
 
-    /// `createDOMXPath()`'s namespaces: the prefixes the expression uses
-    /// that resolve.
-    fn namespaces_for(&self, document: &DomDocument, xpath: &str) -> Vec<(String, String)> {
-        find_namespace_prefixes(xpath)
-            .into_iter()
-            .filter_map(|prefix| {
-                self.discover_namespace(document, &prefix)
-                    .map(|namespace| (prefix, namespace))
-            })
-            .collect()
+    /// `createDOMXPaths()`: for each node, the namespaces of the prefixes
+    /// the expression uses that resolve; the ones in scope of the node take
+    /// precedence.
+    fn namespaces_of(&self, document: &DomDocument, xpath: &str) -> Vec<Namespaces> {
+        self.namespaces_in_scope(document, xpath, &self.nodes)
+    }
+
+    fn namespaces_in_scope(
+        &self,
+        document: &DomDocument,
+        xpath: &str,
+        nodes: &[DomNode],
+    ) -> Vec<Namespaces> {
+        let mut namespaces = vec![Namespaces::new(); nodes.len()];
+        for prefix in find_namespace_prefixes(xpath) {
+            let in_scope = document.lookup_namespace_uris(nodes, &prefix);
+            for (namespaces, namespace) in namespaces.iter_mut().zip(in_scope) {
+                if let Some(namespace) =
+                    namespace.or_else(|| self.discover_namespace(document, &prefix))
+                {
+                    namespaces.push((prefix.clone(), namespace));
+                }
+            }
+        }
+        namespaces
     }
 
     fn discover_namespace(&self, document: &DomDocument, prefix: &str) -> Option<String> {
@@ -965,16 +1000,13 @@ impl Crawler {
         if let Some(cached) = cache.get(prefix) {
             return cached.clone();
         }
-        // ask for one namespace, otherwise we'd get a collection with an item for each node
+        // find the namespace in scope of the last element that has one
         let name = if self.default_namespace_prefix == prefix {
-            ""
+            "xmlns".to_owned()
         } else {
-            prefix
+            format!("xmlns:{prefix}")
         };
-        let query = format!("(//namespace::*[name()=\"{name}\"])[last()]");
-        let namespace = document
-            .xpath_query(query.as_bytes(), None, &[])
-            .and_then(|nodes| nodes.first().and_then(DomNode::node_value));
+        let namespace = document.last_declaration(&name);
         cache.insert(prefix.to_owned(), namespace.clone());
         namespace
     }
@@ -1004,11 +1036,44 @@ impl Crawler {
         };
         let converter = self.create_css_selector_converter();
         let xpath = String::from_utf8_lossy(&converter.to_xpath(selector.as_bytes())?).into_owned();
-        let namespaces = self.namespaces_for(document, &xpath);
-        Ok(document
-            .xpath_query(xpath.as_bytes(), Some(root), &namespaces)
-            .unwrap_or_default())
+        let namespaces = self
+            .namespaces_in_scope(document, &xpath, std::slice::from_ref(root))
+            .pop()
+            .unwrap_or_default();
+        if let Some(nodes) = document.xpath_query(xpath.as_bytes(), Some(root), &namespaces) {
+            return Ok(nodes);
+        }
+        check_namespace_prefixes(document, &xpath, root, &namespaces)?;
+        Ok(Vec::new())
     }
+}
+
+/// Prefixes and the namespaces they are registered for.
+type Namespaces = Vec<(String, String)>;
+
+/// `checkNamespacePrefixes()`.
+///
+/// # Errors
+///
+/// The expression uses a prefix that has no namespace.
+fn check_namespace_prefixes(
+    document: &DomDocument,
+    xpath: &str,
+    node: &DomNode,
+    namespaces: &[(String, String)],
+) -> Result<(), Error> {
+    for prefix in find_namespace_prefixes(xpath) {
+        let query = format!("{prefix}:*");
+        if document
+            .xpath_query(query.as_bytes(), Some(node), namespaces)
+            .is_none()
+        {
+            return Err(Error::invalid(format!(
+                "Could not find a namespace for the prefix: \"{prefix}\"."
+            )));
+        }
+    }
+    Ok(())
 }
 
 impl<'a> IntoIterator for &'a Crawler {
@@ -1130,7 +1195,7 @@ fn parse_html5(content: &[u8], charset: &str) -> DomDocument {
 }
 
 /// `rootNode()`.
-fn root_node(node: &DomNode) -> DomNode {
+pub(crate) fn root_node(node: &DomNode) -> DomNode {
     let mut node = node.clone();
     while let Some(parent) = node.parent_node() {
         node = parent;
@@ -1140,7 +1205,7 @@ fn root_node(node: &DomNode) -> DomNode {
 
 /// `normalizeWhitespace()`: each run of spaces, tabs, line breaks and
 /// form feeds becomes one space, and the ends are trimmed.
-fn normalize(string: &str) -> String {
+pub(crate) fn normalize(string: &str) -> String {
     let ws = |c: char| matches!(c, ' ' | '\n' | '\r' | '\t' | '\x0C');
     let mut out = String::with_capacity(string.len());
     let mut in_run = false;
@@ -1158,15 +1223,18 @@ fn normalize(string: &str) -> String {
     out.trim_matches(ws).to_owned()
 }
 
-/// `findNamespacePrefixes()`: the prefixes `/(?P<prefix>[a-z_][a-z_0-9\-\.]*+):[^"\/:]/i`
-/// finds, once each.
+/// `findNamespacePrefixes()`: the prefixes
+/// `/(?P<prefix>[a-z_\x80-\xFF][a-z_0-9\-\.\x80-\xFF]*+):[^"\/:]/i` finds
+/// outside of string literals, once each.
 fn find_namespace_prefixes(xpath: &str) -> Vec<String> {
+    let xpath = without_literals(xpath);
     let x = xpath.as_bytes();
-    let rest = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.');
+    let rest =
+        |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.') || !b.is_ascii();
     let mut prefixes: Vec<String> = Vec::new();
     let mut i = 0;
     while i < x.len() {
-        if !(x[i].is_ascii_alphabetic() || x[i] == b'_') {
+        if !(x[i].is_ascii_alphabetic() || x[i] == b'_' || !x[i].is_ascii()) {
             i += 1;
             continue;
         }
@@ -1185,6 +1253,26 @@ fn find_namespace_prefixes(xpath: &str) -> Vec<String> {
         }
     }
     prefixes
+}
+
+/// `preg_replace('/"[^"]*+"|\'[^\']*+\'/', '""', $xpath)`.
+fn without_literals(xpath: &str) -> String {
+    let mut out = String::with_capacity(xpath.len());
+    let mut rest = xpath;
+    while let Some(start) = rest.find(['"', '\'']) {
+        let (before, literal) = rest.split_at(start);
+        out.push_str(before);
+        let quote = &literal[..1];
+        if let Some(length) = literal[1..].find(quote) {
+            out.push_str("\"\"");
+            rest = &literal[length + 2..];
+        } else {
+            out.push_str(quote);
+            rest = &literal[1..];
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// `relativize()`: makes the XPath relative to the crawler's nodes, as

@@ -4,13 +4,18 @@
 //!
 //! Upstream: symfony/dom-crawler Tests/CrawlerTest.php
 
-use php_value::{PhpArray, Value};
+use std::time::{Duration, Instant};
+
+use php_value::{Key, PhpArray, Value};
 use symfony_dom_crawler::dom::{
     DomDocument, DomNode, XPathValue, libxml_clear_errors, libxml_get_errors,
 };
+use symfony_dom_crawler::field::FormField;
 use symfony_dom_crawler::{
     Crawler, CrawlerInput, Error, Evaluation, Extracted, NodeType, UriElement,
 };
+
+use crate::form_test::{json, json_value, list, numbered};
 
 const DOCTYPE: &str = "<!DOCTYPE html>";
 
@@ -182,7 +187,7 @@ fn testAdd() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add(Some(create_dom_document().into())).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->add() adds nodes from a \\DOMDocument"
     );
@@ -190,7 +195,7 @@ fn testAdd() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add(Some(create_node_list().into())).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->add() adds nodes from a \\DOMNodeList"
     );
@@ -202,7 +207,7 @@ fn testAdd() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add(Some(CrawlerInput::Nodes(list))).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->add() adds nodes from an array of nodes"
     );
@@ -212,7 +217,7 @@ fn testAdd() {
         .add(Some(create_node_list().remove(0).into()))
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->add() adds nodes from a \\DOMNode"
     );
@@ -222,7 +227,7 @@ fn testAdd() {
         .add(doctyped("<html><body>Foo</body></html>"))
         .unwrap();
     assert_eq!(
-        text(&crawler.filter_xpath("//body")),
+        text(&crawler.filter_xpath("//body").unwrap()),
         "Foo",
         "->add() adds nodes from a string"
     );
@@ -255,7 +260,7 @@ fn testAddHtmlContent() {
         )
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addHtmlContent() adds nodes from an HTML string"
     );
@@ -271,12 +276,13 @@ fn testAddHtmlContentWithBaseTag() {
         )
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//base"), "href").as_deref(),
+        attr(&crawler.filter_xpath("//base").unwrap(), "href").as_deref(),
         Some("http://symfony.com")
     );
     assert_eq!(
         crawler
             .filter_xpath("//a")
+            .unwrap()
             .link("get")
             .unwrap()
             .get_uri()
@@ -294,7 +300,7 @@ fn testAddHtmlContentCharset() {
             "UTF-8",
         )
         .unwrap();
-    assert_eq!(text(&crawler.filter_xpath("//div")), "Tiếng Việt");
+    assert_eq!(text(&crawler.filter_xpath("//div").unwrap()), "Tiếng Việt");
 }
 
 #[test]
@@ -309,7 +315,7 @@ fn testAddHtmlContentInvalidBaseTag() {
             "UTF-8",
         )
         .unwrap();
-    let links = crawler.filter_xpath("//a").links().unwrap();
+    let links = crawler.filter_xpath("//a").unwrap().links().unwrap();
     assert_eq!(
         links[0].get_uri().unwrap(),
         "http://symfony.com/contact",
@@ -324,7 +330,7 @@ fn testAddHtmlContentCharsetGbk() {
     let mut html = DOCTYPE.as_bytes().to_vec();
     html.extend_from_slice(b"<html><p>\xd6\xd0\xce\xc4</p></html>");
     crawler.add_html_content(&html, "gbk").unwrap();
-    assert_eq!(text(&crawler.filter_xpath("//p")), "中文");
+    assert_eq!(text(&crawler.filter_xpath("//p").unwrap()), "中文");
 }
 
 #[test]
@@ -335,7 +341,7 @@ fn testAddXmlContent() {
         "UTF-8",
     );
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addXmlContent() adds nodes from an XML string"
     );
@@ -348,7 +354,7 @@ fn testAddXmlContentDoesNotExpandExternalEntities() {
         b"<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY xxe SYSTEM \"file:///etc/hosts\">]><r>&xxe;</r>",
         "UTF-8",
     );
-    assert_eq!(text(&crawler), "");
+    assert_eq!(crawler.text(Some(""), true).unwrap(), "");
 }
 
 #[test]
@@ -358,7 +364,7 @@ fn testAddXmlContentCharset() {
         format!("{DOCTYPE}<html><div class=\"foo\">Tiếng Việt</div></html>").as_bytes(),
         "UTF-8",
     );
-    assert_eq!(text(&crawler.filter_xpath("//div")), "Tiếng Việt");
+    assert_eq!(text(&crawler.filter_xpath("//div").unwrap()), "Tiếng Việt");
 }
 
 #[test]
@@ -370,7 +376,7 @@ fn testAddContent() {
         .add_content(html.as_bytes(), Some("text/html; charset=UTF-8"))
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addContent() adds nodes from an HTML string"
     );
@@ -380,7 +386,7 @@ fn testAddContent() {
         .add_content(html.as_bytes(), Some("text/html; charset=UTF-8; dir=RTL"))
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addContent() adds nodes from an HTML string with extended content type"
     );
@@ -388,7 +394,7 @@ fn testAddContent() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add_content(html.as_bytes(), None).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addContent() uses text/html as the default type"
     );
@@ -399,7 +405,7 @@ fn testAddContent() {
         .add_content(xml.as_bytes(), Some("text/xml; charset=UTF-8"))
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addContent() adds nodes from an XML string"
     );
@@ -409,7 +415,7 @@ fn testAddContent() {
         .add_content(xml.as_bytes(), Some("text/xml"))
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addContent() adds nodes from an XML string"
     );
@@ -430,7 +436,7 @@ fn testAddContent() {
         )
         .unwrap();
     assert_eq!(
-        text(&crawler.filter_xpath("//span")),
+        text(&crawler.filter_xpath("//span").unwrap()),
         "中文",
         "->addContent() guess wrong charset"
     );
@@ -443,7 +449,7 @@ fn testAddContent() {
         )
         .unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addContent() ignores bad charset"
     );
@@ -456,7 +462,7 @@ fn testAddContent() {
         )
         .unwrap();
     assert_eq!(
-        text(&crawler.filter_xpath("//script")),
+        text(&crawler.filter_xpath("//script").unwrap()),
         "var foo = \"bär\";",
         "->addContent() does not interfere with script content"
     );
@@ -470,7 +476,7 @@ fn testAddContent() {
         )
         .unwrap();
     assert_eq!(
-        text(&crawler.filter_xpath("//script")),
+        text(&crawler.filter_xpath("//script").unwrap()),
         "var foo = \"charset=utf-16\";",
         "->addContent() does not rewrite charsets found outside meta tags"
     );
@@ -485,7 +491,7 @@ fn testAddContentNonUtf8() {
     let (sjis, _, _) = encoding_rs::SHIFT_JIS.encode(&source);
     crawler.add_content(&sjis, None).unwrap();
     assert_eq!(
-        text(&crawler.filter_xpath("//body")),
+        text(&crawler.filter_xpath("//body").unwrap()),
         "日本語",
         "->addContent() can recognize \"Shift_JIS\" in html5 meta charset tag"
     );
@@ -499,7 +505,7 @@ fn testAddContentIgnoresCharsetOutsideMetaTags() {
     html.extend_from_slice(b"</p></body></html>");
     crawler.add_content(&html, None).unwrap();
     assert_eq!(
-        text(&crawler.filter_xpath("//p")),
+        text(&crawler.filter_xpath("//p").unwrap()),
         "10€",
         "->addContent() reads the charset from the meta tag, not from a preceding script tag"
     );
@@ -510,7 +516,7 @@ fn testAddDocument() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add_document(&create_dom_document()).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addDocument() adds nodes from a \\DOMDocument"
     );
@@ -521,7 +527,7 @@ fn testAddNodeList() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add_node_list(&create_node_list()).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addNodeList() adds nodes from a \\DOMNodeList"
     );
@@ -536,7 +542,7 @@ fn testAddNodes() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add_nodes(list).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addNodes() adds nodes from an array of nodes"
     );
@@ -547,7 +553,7 @@ fn testAddNode() {
     let mut crawler = create_crawler(None, None, None);
     crawler.add_node(&create_node_list()[0]).unwrap();
     assert_eq!(
-        attr(&crawler.filter_xpath("//div"), "class").as_deref(),
+        attr(&crawler.filter_xpath("//div").unwrap(), "class").as_deref(),
         Some("foo"),
         "->addNode() adds nodes from a \\DOMNode"
     );
@@ -568,7 +574,7 @@ fn testClear() {
 
 #[test]
 fn testEq() {
-    let crawler = create_test_crawler(None).filter_xpath("//li");
+    let crawler = create_test_crawler(None).filter_xpath("//li").unwrap();
     assert_eq!(
         text(&crawler.eq(1)),
         "Two",
@@ -583,7 +589,7 @@ fn testEq() {
 
 #[test]
 fn testNormalizeWhiteSpace() {
-    let crawler = create_test_crawler(None).filter_xpath("//p");
+    let crawler = create_test_crawler(None).filter_xpath("//p").unwrap();
     assert_eq!(
         crawler.text(None, true).unwrap(),
         "Elsa <3",
@@ -596,6 +602,7 @@ fn testNormalizeWhiteSpace() {
 fn testEach() {
     let data = create_test_crawler(None)
         .filter_xpath("//ul[1]/li")
+        .unwrap()
         .each(|node, i| format!("{i}-{}", text(&node)));
     assert_eq!(
         data,
@@ -606,7 +613,7 @@ fn testEach() {
 
 #[test]
 fn testIteration() {
-    let crawler = create_test_crawler(None).filter_xpath("//li");
+    let crawler = create_test_crawler(None).filter_xpath("//li").unwrap();
     assert!(
         crawler.iter().all(DomNode::is_element),
         "Iterating a Crawler gives DOMElement instances"
@@ -615,7 +622,9 @@ fn testIteration() {
 
 #[test]
 fn testSlice() {
-    let crawler = create_test_crawler(None).filter_xpath("//ul[1]/li");
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//ul[1]/li")
+        .unwrap();
     assert_eq!(
         crawler.slice(0, None).count(),
         3,
@@ -630,7 +639,9 @@ fn testSlice() {
 
 #[test]
 fn testReduce() {
-    let crawler = create_test_crawler(None).filter_xpath("//ul[1]/li");
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//ul[1]/li")
+        .unwrap();
     let nodes = crawler.reduce(|_, i| 1 != i);
     assert_eq!(nodes.count(), 2, "->reduce() filters the nodes in the list");
 }
@@ -638,17 +649,23 @@ fn testReduce() {
 #[test]
 fn testAttr() {
     assert_eq!(
-        attr(&create_test_crawler(None).filter_xpath("//li"), "class").as_deref(),
+        attr(
+            &create_test_crawler(None).filter_xpath("//li").unwrap(),
+            "class"
+        )
+        .as_deref(),
         Some("first")
     );
     assert_invalid_argument(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .attr("class", None),
     );
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//notexists")
+            .unwrap()
             .attr("class", Some("my value"))
             .unwrap()
             .as_deref(),
@@ -657,6 +674,7 @@ fn testAttr() {
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//li")
+            .unwrap()
             .attr("attr-not-exists", Some("my value"))
             .unwrap()
             .as_deref(),
@@ -676,7 +694,7 @@ fn testMissingAttrValueIsNull() {
             Some("text/html; charset=UTF-8"),
         )
         .unwrap();
-    let div = crawler.filter_xpath("//div");
+    let div = crawler.filter_xpath("//div").unwrap();
     assert_eq!(
         attr(&div, "non-empty-attr").as_deref(),
         Some("sample value"),
@@ -699,28 +717,36 @@ fn testNodeName() {
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//li")
+            .unwrap()
             .node_name()
             .unwrap(),
         "li"
     );
-    assert_invalid_argument(create_test_crawler(None).filter_xpath("//ol").node_name());
+    assert_invalid_argument(
+        create_test_crawler(None)
+            .filter_xpath("//ol")
+            .unwrap()
+            .node_name(),
+    );
 }
 
 #[test]
 fn testText() {
     assert_eq!(
-        text(&create_test_crawler(None).filter_xpath("//li")),
+        text(&create_test_crawler(None).filter_xpath("//li").unwrap()),
         "One",
         "->text() returns the node value of the first element of the node list"
     );
     assert_invalid_argument(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .text(None, true),
     );
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .text(Some("my value"), true)
             .unwrap(),
         "my value"
@@ -768,7 +794,7 @@ fn testInnerText() {
         ),
     ];
     for (query, expected_text, expected_inner_text, expected_raw) in cases {
-        let crawler = create_test_crawler(None).filter_xpath(query);
+        let crawler = create_test_crawler(None).filter_xpath(query).unwrap();
         assert_eq!(crawler.count(), 1, "{query}");
         assert_eq!(text(&crawler), expected_text, "{query}");
         assert_eq!(crawler.inner_text(true), expected_inner_text, "{query}");
@@ -797,6 +823,7 @@ fn testHtml() {
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//a[5]")
+            .unwrap()
             .html(None)
             .unwrap(),
         "<img alt=\"Bar\">"
@@ -805,15 +832,22 @@ fn testHtml() {
         squeeze(
             &create_test_crawler(None)
                 .filter_xpath("//form[@id=\"FooFormId\"]")
+                .unwrap()
                 .html(None)
                 .unwrap()
         ),
         "<input type=\"text\" value=\"TextValue\" name=\"TextName\"><input type=\"submit\" value=\"FooValue\" name=\"FooName\" id=\"FooId\"><input type=\"button\" value=\"BarValue\" name=\"BarName\" id=\"BarId\"><button value=\"ButtonValue\" name=\"ButtonName\" id=\"ButtonId\"><input type=\"submit\" value=\"FooBarValue\" name=\"FooBarName\" form=\"FooFormId\"><input type=\"text\" value=\"FooTextValue\" name=\"FooTextName\" form=\"FooFormId\"><input type=\"image\" alt=\"ImageAlt\" form=\"FooFormId\"></button>"
     );
-    assert_invalid_argument(create_test_crawler(None).filter_xpath("//ol").html(None));
+    assert_invalid_argument(
+        create_test_crawler(None)
+            .filter_xpath("//ol")
+            .unwrap()
+            .html(None),
+    );
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .html(Some("my value"))
             .unwrap(),
         "my value"
@@ -835,7 +869,9 @@ fn testEmojis() {
 
 #[test]
 fn testExtract() {
-    let crawler = create_test_crawler(None).filter_xpath("//ul[1]/li");
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//ul[1]/li")
+        .unwrap();
     let one = |s: &str| Extracted::One(s.to_owned());
     let many = |v: &[&str]| Extracted::Many(v.iter().map(|s| (*s).to_owned()).collect());
 
@@ -859,6 +895,7 @@ fn testExtract() {
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .extract(&["_text"]),
         [],
         "->extract() returns an empty array if the node list is empty"
@@ -875,28 +912,41 @@ fn testExtract() {
 
 #[test]
 fn testFilterXpathComplexQueries() {
-    let crawler = create_test_crawler(None).filter_xpath("//body");
+    let crawler = create_test_crawler(None).filter_xpath("//body").unwrap();
 
-    assert_eq!(crawler.filter_xpath("/input").count(), 0);
-    assert_eq!(crawler.filter_xpath("/body").count(), 0);
-    assert_eq!(crawler.filter_xpath("./body").count(), 1);
-    assert_eq!(crawler.filter_xpath(".//body").count(), 1);
-    assert_eq!(crawler.filter_xpath(".//input").count(), 6);
+    assert_eq!(crawler.filter_xpath("/input").unwrap().count(), 0);
+    assert_eq!(crawler.filter_xpath("/body").unwrap().count(), 0);
+    assert_eq!(crawler.filter_xpath("./body").unwrap().count(), 1);
+    assert_eq!(crawler.filter_xpath(".//body").unwrap().count(), 1);
+    assert_eq!(crawler.filter_xpath(".//input").unwrap().count(), 6);
     assert_eq!(
         crawler
             .filter_xpath("//form")
+            .unwrap()
             .filter_xpath("//button | //input")
+            .unwrap()
             .count(),
         7
     );
-    assert_eq!(crawler.filter_xpath("body").count(), 1);
-    assert_eq!(crawler.filter_xpath("//button | //input").count(), 8);
-    assert_eq!(crawler.filter_xpath("//body").count(), 1);
-    assert_eq!(crawler.filter_xpath("descendant-or-self::body").count(), 1);
+    assert_eq!(crawler.filter_xpath("body").unwrap().count(), 1);
+    assert_eq!(
+        crawler.filter_xpath("//button | //input").unwrap().count(),
+        8
+    );
+    assert_eq!(crawler.filter_xpath("//body").unwrap().count(), 1);
+    assert_eq!(
+        crawler
+            .filter_xpath("descendant-or-self::body")
+            .unwrap()
+            .count(),
+        1
+    );
     assert_eq!(
         crawler
             .filter_xpath("//div[@id=\"parent\"]")
+            .unwrap()
             .filter_xpath("./div")
+            .unwrap()
             .count(),
         1,
         "A child selection finds only the current div"
@@ -904,7 +954,9 @@ fn testFilterXpathComplexQueries() {
     assert_eq!(
         crawler
             .filter_xpath("//div[@id=\"parent\"]")
+            .unwrap()
             .filter_xpath("descendant::div")
+            .unwrap()
             .count(),
         3,
         "A descendant selector matches the current div and its child"
@@ -912,25 +964,34 @@ fn testFilterXpathComplexQueries() {
     assert_eq!(
         crawler
             .filter_xpath("//div[@id=\"parent\"]")
+            .unwrap()
             .filter_xpath("//div")
+            .unwrap()
             .count(),
         3,
         "A descendant selector matches the current div and its child"
     );
-    assert_eq!(crawler.filter_xpath("(//a | //div)//img").count(), 5);
     assert_eq!(
-        crawler.filter_xpath("((//a | //div)//img | //ul)").count(),
+        crawler.filter_xpath("(//a | //div)//img").unwrap().count(),
+        5
+    );
+    assert_eq!(
+        crawler
+            .filter_xpath("((//a | //div)//img | //ul)")
+            .unwrap()
+            .count(),
         7
     );
     assert_eq!(
         crawler
             .filter_xpath("( ( //a | //div )//img | //ul )")
+            .unwrap()
             .count(),
         7
     );
     assert_eq!(
         crawler
-            .filter_xpath("//a[./@href][((./@id = 'Klausi|Claudiu' or normalize-space(string(.)) = 'Klausi|Claudiu' or ./@title = 'Klausi|Claudiu' or ./@rel = 'Klausi|Claudiu') or .//img[./@alt = 'Klausi|Claudiu'])]")
+            .filter_xpath("//a[./@href][((./@id = 'Klausi|Claudiu' or normalize-space(string(.)) = 'Klausi|Claudiu' or ./@title = 'Klausi|Claudiu' or ./@rel = 'Klausi|Claudiu') or .//img[./@alt = 'Klausi|Claudiu'])]").unwrap()
             .count(),
         1
     );
@@ -938,9 +999,9 @@ fn testFilterXpathComplexQueries() {
 
 #[test]
 fn testFilterXPath() {
-    let crawler = create_test_crawler(None).filter_xpath("//ul");
+    let crawler = create_test_crawler(None).filter_xpath("//ul").unwrap();
     assert_eq!(
-        crawler.filter_xpath("//li").count(),
+        crawler.filter_xpath("//li").unwrap().count(),
         6,
         "->filterXPath() filters the node list with the XPath expression"
     );
@@ -949,7 +1010,9 @@ fn testFilterXPath() {
     assert_eq!(
         crawler
             .filter_xpath("//body")
+            .unwrap()
             .filter_xpath("//button")
+            .unwrap()
             .ancestors()
             .unwrap()
             .count(),
@@ -974,7 +1037,9 @@ fn testFilterRemovesDuplicates() {
 
 #[test]
 fn testFilterXPathWithDefaultNamespace() {
-    let crawler = create_test_xml_crawler(None).filter_xpath("//default:entry/default:id");
+    let crawler = create_test_xml_crawler(None)
+        .filter_xpath("//default:entry/default:id")
+        .unwrap();
     assert_eq!(
         crawler.count(),
         1,
@@ -987,7 +1052,7 @@ fn testFilterXPathWithDefaultNamespace() {
 fn testFilterXPathWithCustomDefaultNamespace() {
     let mut crawler = create_test_xml_crawler(None);
     crawler.set_default_namespace_prefix("x");
-    let crawler = crawler.filter_xpath("//x:entry/x:id");
+    let crawler = crawler.filter_xpath("//x:entry/x:id").unwrap();
     assert_eq!(
         crawler.count(),
         1,
@@ -998,7 +1063,9 @@ fn testFilterXPathWithCustomDefaultNamespace() {
 
 #[test]
 fn testFilterXPathWithNamespace() {
-    let crawler = create_test_xml_crawler(None).filter_xpath("//yt:accessControl");
+    let crawler = create_test_xml_crawler(None)
+        .filter_xpath("//yt:accessControl")
+        .unwrap();
     assert_eq!(
         crawler.count(),
         2,
@@ -1008,7 +1075,9 @@ fn testFilterXPathWithNamespace() {
 
 #[test]
 fn testFilterXPathWithMultipleNamespaces() {
-    let crawler = create_test_xml_crawler(None).filter_xpath("//media:group/yt:aspectRatio");
+    let crawler = create_test_xml_crawler(None)
+        .filter_xpath("//media:group/yt:aspectRatio")
+        .unwrap();
     assert_eq!(
         crawler.count(),
         1,
@@ -1021,7 +1090,7 @@ fn testFilterXPathWithMultipleNamespaces() {
 fn testFilterXPathWithManuallyRegisteredNamespace() {
     let mut crawler = create_test_xml_crawler(None);
     crawler.register_namespace("m", "http://search.yahoo.com/mrss/");
-    let crawler = crawler.filter_xpath("//m:group/yt:aspectRatio");
+    let crawler = crawler.filter_xpath("//m:group/yt:aspectRatio").unwrap();
     assert_eq!(
         crawler.count(),
         1,
@@ -1032,17 +1101,20 @@ fn testFilterXPathWithManuallyRegisteredNamespace() {
 
 #[test]
 fn testFilterXPathWithAnUrl() {
-    let crawler = create_test_xml_crawler(None).filter_xpath(
-        "//media:category[@scheme=\"http://gdata.youtube.com/schemas/2007/categories.cat\"]",
-    );
+    let crawler = create_test_xml_crawler(None)
+        .filter_xpath(
+            "//media:category[@scheme=\"http://gdata.youtube.com/schemas/2007/categories.cat\"]",
+        )
+        .unwrap();
     assert_eq!(crawler.count(), 1);
     assert_eq!(text(&crawler), "Music");
 }
 
 #[test]
 fn testCaseSentivity() {
-    let crawler =
-        create_test_xml_crawler(None).filter_xpath("//*[local-name() = \"CaseSensitiveTag\"]");
+    let crawler = create_test_xml_crawler(None)
+        .filter_xpath("//*[local-name() = \"CaseSensitiveTag\"]")
+        .unwrap();
     assert_eq!(crawler.count(), 1);
     assert_eq!(text(&crawler), "Some Content");
     assert_eq!(crawler.node_name().unwrap(), "CaseSensitiveTag");
@@ -1051,16 +1123,16 @@ fn testCaseSentivity() {
 #[test]
 fn testFilterXPathWithFakeRoot() {
     let crawler = create_test_crawler(None);
-    assert_eq!(crawler.filter_xpath(".").count(), 0);
-    assert_eq!(crawler.filter_xpath("self::*").count(), 0);
-    assert_eq!(crawler.filter_xpath("self::_root").count(), 0);
+    assert_eq!(crawler.filter_xpath(".").unwrap().count(), 0);
+    assert_eq!(crawler.filter_xpath("self::*").unwrap().count(), 0);
+    assert_eq!(crawler.filter_xpath("self::_root").unwrap().count(), 0);
 }
 
 #[test]
 fn testFilterXPathWithAncestorAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//form");
+    let crawler = create_test_crawler(None).filter_xpath("//form").unwrap();
     assert_eq!(
-        crawler.filter_xpath("ancestor::*").count(),
+        crawler.filter_xpath("ancestor::*").unwrap().count(),
         0,
         "The fake root node has no ancestor nodes"
     );
@@ -1068,9 +1140,9 @@ fn testFilterXPathWithAncestorAxis() {
 
 #[test]
 fn testFilterXPathWithAncestorOrSelfAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//form");
+    let crawler = create_test_crawler(None).filter_xpath("//form").unwrap();
     assert_eq!(
-        crawler.filter_xpath("ancestor-or-self::*").count(),
+        crawler.filter_xpath("ancestor-or-self::*").unwrap().count(),
         0,
         "The fake root node has no ancestor nodes"
     );
@@ -1078,9 +1150,9 @@ fn testFilterXPathWithAncestorOrSelfAxis() {
 
 #[test]
 fn testFilterXPathWithAttributeAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//form");
+    let crawler = create_test_crawler(None).filter_xpath("//form").unwrap();
     assert_eq!(
-        crawler.filter_xpath("attribute::*").count(),
+        crawler.filter_xpath("attribute::*").unwrap().count(),
         0,
         "The fake root node has no attribute nodes"
     );
@@ -1091,6 +1163,7 @@ fn testFilterXPathWithAttributeAxisAfterElementAxis() {
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//form/button/attribute::*")
+            .unwrap()
             .count(),
         3
     );
@@ -1098,9 +1171,11 @@ fn testFilterXPathWithAttributeAxisAfterElementAxis() {
 
 #[test]
 fn testFilterXPathWithChildAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//div[@id=\"parent\"]");
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//div[@id=\"parent\"]")
+        .unwrap();
     assert_eq!(
-        crawler.filter_xpath("child::div").count(),
+        crawler.filter_xpath("child::div").unwrap().count(),
         1,
         "A child selection finds only the current div"
     );
@@ -1108,9 +1183,9 @@ fn testFilterXPathWithChildAxis() {
 
 #[test]
 fn testFilterXPathWithFollowingAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//a");
+    let crawler = create_test_crawler(None).filter_xpath("//a").unwrap();
     assert_eq!(
-        crawler.filter_xpath("following::div").count(),
+        crawler.filter_xpath("following::div").unwrap().count(),
         0,
         "The fake root node has no following nodes"
     );
@@ -1118,9 +1193,12 @@ fn testFilterXPathWithFollowingAxis() {
 
 #[test]
 fn testFilterXPathWithFollowingSiblingAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//a");
+    let crawler = create_test_crawler(None).filter_xpath("//a").unwrap();
     assert_eq!(
-        crawler.filter_xpath("following-sibling::div").count(),
+        crawler
+            .filter_xpath("following-sibling::div")
+            .unwrap()
+            .count(),
         0,
         "The fake root node has no following nodes"
     );
@@ -1128,9 +1206,9 @@ fn testFilterXPathWithFollowingSiblingAxis() {
 
 #[test]
 fn testFilterXPathWithNamespaceAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//button");
+    let crawler = create_test_crawler(None).filter_xpath("//button").unwrap();
     assert_eq!(
-        crawler.filter_xpath("namespace::*").count(),
+        crawler.filter_xpath("namespace::*").unwrap().count(),
         0,
         "The fake root node has no namespace nodes"
     );
@@ -1138,9 +1216,11 @@ fn testFilterXPathWithNamespaceAxis() {
 
 #[test]
 fn testFilterXPathWithNamespaceAxisAfterElementAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//div[@id=\"parent\"]/namespace::*");
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//div[@id=\"parent\"]/namespace::*")
+        .unwrap();
     assert_eq!(
-        crawler.filter_xpath("namespace::*").count(),
+        crawler.filter_xpath("namespace::*").unwrap().count(),
         0,
         "Namespace axes cannot be requested"
     );
@@ -1148,9 +1228,9 @@ fn testFilterXPathWithNamespaceAxisAfterElementAxis() {
 
 #[test]
 fn testFilterXPathWithParentAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//button");
+    let crawler = create_test_crawler(None).filter_xpath("//button").unwrap();
     assert_eq!(
-        crawler.filter_xpath("parent::*").count(),
+        crawler.filter_xpath("parent::*").unwrap().count(),
         0,
         "The fake root node has no parent nodes"
     );
@@ -1158,9 +1238,9 @@ fn testFilterXPathWithParentAxis() {
 
 #[test]
 fn testFilterXPathWithPrecedingAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//form");
+    let crawler = create_test_crawler(None).filter_xpath("//form").unwrap();
     assert_eq!(
-        crawler.filter_xpath("preceding::*").count(),
+        crawler.filter_xpath("preceding::*").unwrap().count(),
         0,
         "The fake root node has no preceding nodes"
     );
@@ -1168,9 +1248,12 @@ fn testFilterXPathWithPrecedingAxis() {
 
 #[test]
 fn testFilterXPathWithPrecedingSiblingAxis() {
-    let crawler = create_test_crawler(None).filter_xpath("//form");
+    let crawler = create_test_crawler(None).filter_xpath("//form").unwrap();
     assert_eq!(
-        crawler.filter_xpath("preceding-sibling::*").count(),
+        crawler
+            .filter_xpath("preceding-sibling::*")
+            .unwrap()
+            .count(),
         0,
         "The fake root node has no preceding nodes"
     );
@@ -1178,18 +1261,18 @@ fn testFilterXPathWithPrecedingSiblingAxis() {
 
 #[test]
 fn testFilterXPathWithSelfAxes() {
-    let crawler = create_test_crawler(None).filter_xpath("//a");
+    let crawler = create_test_crawler(None).filter_xpath("//a").unwrap();
     assert_eq!(
-        crawler.filter_xpath("self::a").count(),
+        crawler.filter_xpath("self::a").unwrap().count(),
         0,
         "The fake root node has no \"real\" element name"
     );
     assert_eq!(
-        crawler.filter_xpath("self::a/img").count(),
+        crawler.filter_xpath("self::a/img").unwrap().count(),
         0,
         "The fake root node has no \"real\" element name"
     );
-    assert_eq!(crawler.filter_xpath("self::*/a").count(), 10);
+    assert_eq!(crawler.filter_xpath("self::*/a").unwrap().count(), 10);
 }
 
 #[test]
@@ -1405,13 +1488,22 @@ fn testLink() {
         "http://example.com/bar?get=param"
     );
 
-    assert_invalid_argument(create_test_crawler(None).filter_xpath("//ol").link("get"));
+    assert_invalid_argument(
+        create_test_crawler(None)
+            .filter_xpath("//ol")
+            .unwrap()
+            .link("get"),
+    );
 }
 
 #[test]
 fn testInvalidLink() {
     let crawler = create_test_crawler(Some("http://example.com/bar/"));
-    let error = crawler.filter_xpath("//li/text()").link("get").unwrap_err();
+    let error = crawler
+        .filter_xpath("//li/text()")
+        .unwrap()
+        .link("get")
+        .unwrap_err();
     assert!(
         matches!(&error, Error::InvalidArgument(m) if m.contains("The selected node should be instance of DOMElement")),
         "{error:?}"
@@ -1421,7 +1513,11 @@ fn testInvalidLink() {
 #[test]
 fn testInvalidLinks() {
     let crawler = create_test_crawler(Some("http://example.com/bar/"));
-    let error = crawler.filter_xpath("//li/text()").link("get").unwrap_err();
+    let error = crawler
+        .filter_xpath("//li/text()")
+        .unwrap()
+        .link("get")
+        .unwrap_err();
     assert!(
         matches!(&error, Error::InvalidArgument(m) if m.contains("The selected node should be instance of DOMElement")),
         "{error:?}"
@@ -1435,7 +1531,12 @@ fn testImage() {
         crawler.image().is_ok(),
         "->image() returns an Image instance"
     );
-    assert_invalid_argument(create_test_crawler(None).filter_xpath("//ol").image());
+    assert_invalid_argument(
+        create_test_crawler(None)
+            .filter_xpath("//ol")
+            .unwrap()
+            .image(),
+    );
 }
 
 #[test]
@@ -1451,11 +1552,15 @@ fn testSelectLinkAndLinkFiltered() {
 </body>
 </html>"#;
     let crawler = create_crawler(doctyped(html), None, None);
-    let filtered = crawler.filter_xpath("descendant-or-self::*[@id = 'login-form']");
+    let filtered = crawler
+        .filter_xpath("descendant-or-self::*[@id = 'login-form']")
+        .unwrap();
     assert_eq!(filtered.select_link("Login").count(), 0);
     assert_eq!(filtered.select_button("Submit").count(), 1);
 
-    let filtered = crawler.filter_xpath("descendant-or-self::*[@id = 'action']");
+    let filtered = crawler
+        .filter_xpath("descendant-or-self::*[@id = 'action']")
+        .unwrap();
     assert_eq!(filtered.select_link("Login").count(), 1);
     assert_eq!(filtered.select_button("Submit").count(), 0);
 
@@ -1480,8 +1585,11 @@ fn testChaining() {
         attr(
             &crawler
                 .filter_xpath("//div")
+                .unwrap()
                 .filter_xpath("div")
-                .filter_xpath("div"),
+                .unwrap()
+                .filter_xpath("div")
+                .unwrap(),
             "name"
         )
         .as_deref(),
@@ -1500,6 +1608,7 @@ fn testLinks() {
     assert!(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .links()
             .unwrap()
             .is_empty()
@@ -1517,6 +1626,7 @@ fn testImages() {
     assert!(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .links()
             .unwrap()
             .is_empty()
@@ -1584,6 +1694,7 @@ fn testForm() {
     assert_invalid_argument(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .form(None, None),
     );
 }
@@ -1593,6 +1704,7 @@ fn testInvalidForm() {
     let crawler = create_test_crawler(Some("http://example.com/bar/"));
     let error = crawler
         .filter_xpath("//li/text()")
+        .unwrap()
         .form(None, None)
         .unwrap_err();
     assert!(
@@ -1603,19 +1715,24 @@ fn testInvalidForm() {
 
 #[test]
 fn testLast() {
-    let crawler = create_test_crawler(None).filter_xpath("//ul[1]/li");
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//ul[1]/li")
+        .unwrap();
     assert_eq!(text(&crawler.last()), "Three");
 }
 
 #[test]
 fn testFirst() {
-    let crawler = create_test_crawler(None).filter_xpath("//li");
+    let crawler = create_test_crawler(None).filter_xpath("//li").unwrap();
     assert_eq!(text(&crawler.first()), "One");
 }
 
 #[test]
 fn testSiblings() {
-    let crawler = create_test_crawler(None).filter_xpath("//li").eq(1);
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//li")
+        .unwrap()
+        .eq(1);
     let nodes = crawler.siblings().unwrap();
     assert_eq!(nodes.count(), 2);
     assert_eq!(text(&nodes.eq(0)), "One");
@@ -1623,6 +1740,7 @@ fn testSiblings() {
 
     let nodes = create_test_crawler(None)
         .filter_xpath("//li")
+        .unwrap()
         .eq(0)
         .siblings()
         .unwrap();
@@ -1630,7 +1748,12 @@ fn testSiblings() {
     assert_eq!(text(&nodes.eq(0)), "Two");
     assert_eq!(text(&nodes.eq(1)), "Three");
 
-    assert_invalid_argument(create_test_crawler(None).filter_xpath("//ol").siblings());
+    assert_invalid_argument(
+        create_test_crawler(None)
+            .filter_xpath("//ol")
+            .unwrap()
+            .siblings(),
+    );
 }
 
 #[test]
@@ -1863,29 +1986,41 @@ fn testOuterHtml() {
 
 #[test]
 fn testNextAll() {
-    let crawler = create_test_crawler(None).filter_xpath("//li").eq(1);
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//li")
+        .unwrap()
+        .eq(1);
     let nodes = crawler.next_all().unwrap();
     assert_eq!(nodes.count(), 1);
     assert_eq!(text(&nodes.eq(0)), "Three");
-    assert_invalid_argument(create_test_crawler(None).filter_xpath("//ol").next_all());
+    assert_invalid_argument(
+        create_test_crawler(None)
+            .filter_xpath("//ol")
+            .unwrap()
+            .next_all(),
+    );
 }
 
 #[test]
 fn testPreviousAll() {
-    let crawler = create_test_crawler(None).filter_xpath("//li").eq(2);
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//li")
+        .unwrap()
+        .eq(2);
     let nodes = crawler.previous_all().unwrap();
     assert_eq!(nodes.count(), 2);
     assert_eq!(text(&nodes.eq(0)), "Two");
     assert_invalid_argument(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .previous_all(),
     );
 }
 
 #[test]
 fn testChildren() {
-    let crawler = create_test_crawler(None).filter_xpath("//ul");
+    let crawler = create_test_crawler(None).filter_xpath("//ul").unwrap();
     let nodes = crawler.children(None).unwrap();
     assert_eq!(nodes.count(), 3);
     assert_eq!(text(&nodes.eq(0)), "One");
@@ -1895,6 +2030,7 @@ fn testChildren() {
     assert_invalid_argument(
         create_test_crawler(None)
             .filter_xpath("//ol")
+            .unwrap()
             .children(None),
     );
 
@@ -1934,11 +2070,12 @@ fn testFilteredChildren() {
 
 #[test]
 fn testAncestors() {
-    let crawler = create_test_crawler(None).filter_xpath("//li[1]");
+    let crawler = create_test_crawler(None).filter_xpath("//li[1]").unwrap();
     assert_eq!(crawler.ancestors().unwrap().count(), 3);
     assert_eq!(
         create_test_crawler(None)
             .filter_xpath("//html")
+            .unwrap()
             .ancestors()
             .unwrap()
             .count(),
@@ -1948,7 +2085,12 @@ fn testAncestors() {
 
 #[test]
 fn testAncestorsThrowsIfNodeListIsEmpty() {
-    assert_invalid_argument(create_test_crawler(None).filter_xpath("//ol").ancestors());
+    assert_invalid_argument(
+        create_test_crawler(None)
+            .filter_xpath("//ol")
+            .unwrap()
+            .ancestors(),
+    );
 }
 
 #[test]
@@ -1995,6 +2137,7 @@ fn testBaseTag() {
         assert_eq!(
             crawler
                 .filter_xpath("//a")
+                .unwrap()
                 .link("get")
                 .unwrap()
                 .get_uri()
@@ -2069,6 +2212,7 @@ fn testBaseTagWithForm() {
         assert_eq!(
             crawler
                 .filter_xpath("//button")
+                .unwrap()
                 .form(None, None)
                 .unwrap()
                 .get_uri()
@@ -2115,6 +2259,7 @@ fn testEvaluateReturnsTypedResultOfXPathExpressionOnADocumentSubset() {
     let crawler = create_test_crawler(None);
     let result = crawler
         .filter_xpath("//form/input")
+        .unwrap()
         .evaluate("substring-before(@name, \"Name\")")
         .unwrap();
     assert_eq!(strings(result), ["Text", "Foo", "Bar"]);
@@ -2125,6 +2270,7 @@ fn testEvaluateReturnsTypedResultOfNamespacedXPathExpressionOnADocumentSubset() 
     let crawler = create_test_xml_crawler(None);
     let result = crawler
         .filter_xpath("//yt:accessControl/@action")
+        .unwrap()
         .evaluate("string(.)")
         .unwrap();
     assert_eq!(strings(result), ["comment", "videoRespond"]);
@@ -2172,7 +2318,7 @@ fn testAddHtmlContentUnsupportedCharset() {
         .unwrap(),
     );
     crawler.add_html_content(&html, "Windows-1250").unwrap();
-    assert_eq!(text(&crawler.filter_xpath("//p")), "Žťčýů");
+    assert_eq!(text(&crawler.filter_xpath("//p").unwrap()), "Žťčýů");
 }
 
 #[test]
@@ -2202,7 +2348,7 @@ fn testAddHtml5() {
         .add(doctyped("<html><body><h1><p>Foo</p></h1></body></html>"))
         .unwrap();
     assert_eq!(
-        text(&crawler.filter_xpath("//h1")),
+        text(&crawler.filter_xpath("//h1").unwrap()),
         "Foo",
         "->add() adds nodes from a string"
     );
@@ -2228,7 +2374,11 @@ fn testHtml5ParserParseContentStartingWithValidHeading() {
         crawler
             .add_html_content(content.as_bytes(), "UTF-8")
             .unwrap();
-        assert_eq!(text(&crawler.filter_xpath("//h1")), "Foo", "{name}");
+        assert_eq!(
+            text(&crawler.filter_xpath("//h1").unwrap()),
+            "Foo",
+            "{name}"
+        );
     }
 }
 
@@ -2248,8 +2398,8 @@ fn testAlpineJs() {
     ))
     .unwrap();
     crawler.add_html_content(&html, "UTF-8").unwrap();
-    assert_eq!(crawler.filter_xpath("//button").count(), 1);
-    assert_eq!(crawler.filter_xpath("//div").count(), 3);
+    assert_eq!(crawler.filter_xpath("//button").unwrap().count(), 1);
+    assert_eq!(crawler.filter_xpath("//div").unwrap().count(), 3);
 }
 
 #[test]
@@ -2265,6 +2415,820 @@ fn testInvalidCharset() {
 
 #[test]
 fn node_types() {
-    let crawler = create_test_crawler(None).filter_xpath("//li/text()");
+    let crawler = create_test_crawler(None)
+        .filter_xpath("//li/text()")
+        .unwrap();
     assert_eq!(crawler.get_node(0).unwrap().node_type(), NodeType::Text);
+}
+
+/// `provideHtmlFormValues()`: the fields, the values as JSON, the value
+/// set and the only available option.
+type HtmlFormValues = (
+    &'static str,
+    &'static str,
+    &'static str,
+    Option<(&'static str, &'static str)>,
+    Option<&'static str>,
+);
+
+#[test]
+#[expect(clippy::too_many_lines, reason = "upstream's provider rows")]
+fn testHtmlFormValues() {
+    let cases: [HtmlFormValues; 30] = [
+        (
+            "reset and button inputs",
+            "<input type=\"reset\" name=\"reset\" value=\"reset\"><input type=\"button\" name=\"button\" value=\"button\"><input name=\"kept\" value=\"yes\">",
+            "{\"kept\":\"yes\"}",
+            None,
+            None,
+        ),
+        (
+            "zero option text",
+            "<select name=\"choice\"><option>0</option></select>",
+            "{\"choice\":\"0\"}",
+            None,
+            Some("0"),
+        ),
+        (
+            "ASCII option whitespace",
+            "<select name=\"choice\"><option selected>\n  Two \t\n\x0C\r words  </option></select>",
+            "{\"choice\":\"Two words\"}",
+            None,
+            Some("Two words"),
+        ),
+        (
+            "nonbreaking option whitespace",
+            "<select name=\"choice\"><option>&nbsp;One&nbsp;&nbsp;Two&nbsp;</option></select>",
+            "{\"choice\":\"\u{A0}One\u{A0}\u{A0}Two\u{A0}\"}",
+            None,
+            Some("\u{A0}One\u{A0}\u{A0}Two\u{A0}"),
+        ),
+        (
+            "explicit option value",
+            "<select name=\"choice\"><option value=\"  raw  \">ignored</option></select>",
+            "{\"choice\":\"  raw  \"}",
+            None,
+            Some("  raw  "),
+        ),
+        (
+            "script option text",
+            "<select name=\"choice\"><option>A<script type=\"application/json\">ignored</script>B</option></select>",
+            "{\"choice\":\"AB\"}",
+            None,
+            Some("AB"),
+        ),
+        (
+            "nested script option text",
+            "<select name=\"choice\"><option>A<span><script>ignored</script>B</span>C</option></select>",
+            "{\"choice\":\"ABC\"}",
+            None,
+            Some("ABC"),
+        ),
+        (
+            "script-only option",
+            "<select name=\"choice\"><option><script>ignored</script></option></select>",
+            "{\"choice\":\"\"}",
+            None,
+            Some(""),
+        ),
+        (
+            "explicit empty option value",
+            "<select name=\"choice\"><option value=\"\">A<script>ignored</script>B</option></select>",
+            "{\"choice\":\"\"}",
+            None,
+            Some(""),
+        ),
+        (
+            "disabled first option",
+            "<select name=\"choice\"><option disabled>foo</option><option>bar</option></select>",
+            "{\"choice\":\"bar\"}",
+            None,
+            None,
+        ),
+        (
+            "disabled first optgroup",
+            "<select name=\"choice\"><optgroup disabled><option>foo</option></optgroup><optgroup><option>bar</option></optgroup></select>",
+            "{\"choice\":\"bar\"}",
+            None,
+            None,
+        ),
+        (
+            "selected disabled option",
+            "<select name=\"choice\"><option selected disabled>foo</option><option>bar</option></select>",
+            "[]",
+            None,
+            None,
+        ),
+        (
+            "selected disabled optgroup",
+            "<select name=\"choice\"><optgroup disabled><option selected>foo</option></optgroup><option>bar</option></select>",
+            "[]",
+            None,
+            None,
+        ),
+        (
+            "manual selection outside disabled optgroup",
+            "<select name=\"choice\"><optgroup disabled><option selected>foo</option></optgroup><option>bar</option></select>",
+            "{\"choice\":\"bar\"}",
+            Some(("choice", "bar")),
+            None,
+        ),
+        (
+            "all options disabled",
+            "<select name=\"choice\"><option disabled>foo</option><optgroup disabled><option>bar</option></optgroup></select>",
+            "[]",
+            None,
+            None,
+        ),
+        (
+            "unselected listbox",
+            "<select name=\"choice\" size=\"2\"><option>foo</option><option>bar</option></select>",
+            "[]",
+            None,
+            None,
+        ),
+        (
+            "manual listbox selection",
+            "<select name=\"choice\" size=\"2\"><option>foo</option><option>bar</option></select>",
+            "{\"choice\":\"foo\"}",
+            Some(("choice", "foo")),
+            None,
+        ),
+        (
+            "size integer prefix one",
+            "<select name=\"choice\" size=\"1e2\"><option>foo</option><option>bar</option></select>",
+            "{\"choice\":\"foo\"}",
+            None,
+            None,
+        ),
+        (
+            "size integer prefix two",
+            "<select name=\"choice\" size=\"2junk\"><option>foo</option><option>bar</option></select>",
+            "[]",
+            None,
+            None,
+        ),
+        (
+            "size leading ASCII whitespace",
+            "<select name=\"choice\" size=\" \t\n\r+2\"><option>foo</option><option>bar</option></select>",
+            "[]",
+            None,
+            None,
+        ),
+        (
+            "size leading nonbreaking space",
+            "<select name=\"choice\" size=\"&nbsp;2\"><option>foo</option><option>bar</option></select>",
+            "{\"choice\":\"foo\"}",
+            None,
+            None,
+        ),
+        (
+            "disabled fieldset controls",
+            "<fieldset disabled><input name=\"text\" value=\"text\"><input type=\"checkbox\" name=\"checkbox\" checked><input type=\"radio\" name=\"radio\" checked><select name=\"choice\"><option>foo</option></select><textarea name=\"textarea\">text</textarea></fieldset><input name=\"kept\" value=\"yes\">",
+            "{\"kept\":\"yes\"}",
+            None,
+            None,
+        ),
+        (
+            "first and later legends",
+            "<fieldset disabled><legend><input name=\"first\" value=\"one\"></legend><legend><input name=\"later\" value=\"two\"></legend></fieldset>",
+            "{\"first\":\"one\"}",
+            None,
+            None,
+        ),
+        (
+            "nested fieldset legend",
+            "<fieldset disabled><legend><input name=\"first\" value=\"one\"></legend><fieldset><legend><input name=\"nested\" value=\"two\"></legend></fieldset></fieldset>",
+            "{\"first\":\"one\"}",
+            None,
+            None,
+        ),
+        (
+            "same-valued checked radio",
+            "<fieldset disabled><input type=\"radio\" name=\"radio\" value=\"foo\"></fieldset><input type=\"radio\" name=\"radio\" value=\"foo\" checked>",
+            "{\"radio\":\"foo\"}",
+            None,
+            None,
+        ),
+        (
+            "same-valued manual radio",
+            "<fieldset disabled><input type=\"radio\" name=\"radio\" value=\"foo\"></fieldset><input type=\"radio\" name=\"radio\" value=\"foo\">",
+            "{\"radio\":\"foo\"}",
+            Some(("radio", "foo")),
+            None,
+        ),
+        (
+            "duplicate selected enabled option",
+            "<select name=\"choice\"><option disabled>foo</option><option selected>foo</option></select>",
+            "{\"choice\":\"foo\"}",
+            None,
+            None,
+        ),
+        (
+            "duplicate manual first disabled option",
+            "<select name=\"choice\"><option disabled>foo</option><option selected>foo</option></select>",
+            "[]",
+            Some(("choice", "foo")),
+            None,
+        ),
+        (
+            "duplicate selected disabled option",
+            "<select name=\"choice\"><option>foo</option><option selected disabled>foo</option></select>",
+            "[]",
+            None,
+            None,
+        ),
+        (
+            "duplicate manual first enabled option",
+            "<select name=\"choice\"><option>foo</option><option selected disabled>foo</option></select>",
+            "{\"choice\":\"foo\"}",
+            Some(("choice", "foo")),
+            None,
+        ),
+    ];
+    for (name, html, expected, value, option) in cases {
+        let mut crawler = create_crawler(None, Some("http://example.com"), None);
+        let html = format!(
+            "{DOCTYPE}<html><body><form>{html}<button type=\"submit\">Send</button></form></body></html>"
+        );
+        crawler.add_html_content(html.as_bytes(), "UTF-8").unwrap();
+        let values: PhpArray = value
+            .iter()
+            .map(|(name, value)| (Key::from(*name), Value::from(*value)))
+            .collect();
+        let form = crawler
+            .filter("form")
+            .unwrap()
+            .form(Some(&values), None)
+            .unwrap();
+
+        assert_eq!(json(&form.get_values()), expected, "{name}");
+
+        if let Some(option) = option {
+            let entry = form.get("choice").unwrap();
+            let choice = entry.as_field().and_then(FormField::as_choice).unwrap();
+            assert_eq!(choice.available_option_values(), [option], "{name}");
+        }
+    }
+}
+
+/// `provideAmplifyingXmlContent()`.
+#[test]
+fn testAddXmlContentIgnoresAmplifyingDocuments() {
+    let attributes = numbered(1..501, |i| format!("<!ATTLIST e a{i} CDATA \"v\">"));
+    for (name, content) in [
+        (
+            "parameter entity",
+            format!(
+                "<!DOCTYPE r [<!ENTITY % a \"{}\">{}]><r/>",
+                "<!--c-->".repeat(800),
+                "%a;".repeat(2000)
+            ),
+        ),
+        (
+            "attribute defaults",
+            format!("<!DOCTYPE r [{attributes}]><r>{}</r>", "<e/>".repeat(500)),
+        ),
+    ] {
+        let mut crawler = create_crawler(None, None, None);
+        crawler.add_xml_content(content.as_bytes(), "UTF-8");
+        assert_eq!(crawler.count(), 0, "{name}");
+    }
+}
+
+/// `mb_convert_encoding($s, 'UTF-16LE', 'UTF-8')`.
+fn utf16le(s: &str) -> Vec<u8> {
+    s.encode_utf16().flat_map(u16::to_le_bytes).collect()
+}
+
+/// `provideXmlContentWithoutMarkupDeclarations()`.
+#[test]
+fn testAddXmlContentLoadsDocumentsWithoutMarkupDeclarations() {
+    for (name, content) in [
+        (
+            "document type without internal subset",
+            b"<!DOCTYPE a SYSTEM \"a.dtd\"><a b=\"ok\"/>".to_vec(),
+        ),
+        (
+            "declarations without document type",
+            b"<a b=\"ok\"><![CDATA[<!ENTITY x \"xx\">]]></a>".to_vec(),
+        ),
+        (
+            "ISO-8859-1",
+            b"<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><!DOCTYPE a SYSTEM \"a.dtd\"><a b=\"ok\"/>".to_vec(),
+        ),
+        (
+            "Shift_JIS",
+            b"<?xml version=\"1.0\" encoding=\"Shift_JIS\"?><a b=\"ok\"/>".to_vec(),
+        ),
+        (
+            "UTF-16",
+            utf16le("<?xml version=\"1.0\" encoding=\"UTF-16\"?><!DOCTYPE a SYSTEM \"a.dtd\"><a b=\"ok\"/>"),
+        ),
+        (
+            "UTF-8 with a byte order mark",
+            b"\xEF\xBB\xBF<?xml version=\"1.0\" encoding=\"UTF-8\"?><a b=\"ok\"/>".to_vec(),
+        ),
+        (
+            "ISO-2022-JP",
+            b"<?xml version=\"1.0\" encoding=\"ISO-2022-JP\"?><a b=\"ok\">\x1B$B\x46\x7C\x4B\x5C\x1B(B</a>".to_vec(),
+        ),
+    ] {
+        let mut crawler = create_crawler(None, None, None);
+        crawler.add_xml_content(&content, "UTF-8");
+        let a = crawler.filter_xpath("//a").unwrap();
+        assert_eq!(a.attr("b", Some("not loaded")).unwrap().as_deref(), Some("ok"), "{name}");
+    }
+}
+
+fn nodes(crawler: &Crawler) -> Vec<DomNode> {
+    crawler.iter().cloned().collect()
+}
+
+#[test]
+fn testAddingNodesPreservesIdentityAndOrder() {
+    let doc = create_dom_document();
+    let test = |doc: &DomDocument| doc.create_element("test").unwrap();
+    let mut expected = vec![test(&doc), test(&doc), test(&doc)];
+    let mut crawler = create_crawler(Some(expected.clone().into()), None, None);
+    let reversed = expected.iter().rev().map(CrawlerInput::from).collect();
+    crawler.add_nodes(reversed).unwrap();
+    assert_eq!(nodes(&crawler), expected);
+
+    let mut clone = crawler.clone();
+    let node = test(&doc);
+    clone.add_node(&node).unwrap();
+    crawler.add_node(&node).unwrap();
+    expected.push(node);
+    assert_eq!(nodes(&crawler), expected);
+    assert_eq!(nodes(&clone), expected);
+
+    clone.clear();
+    clone.add_node(&expected[0]).unwrap();
+    assert_eq!(nodes(&clone), expected[..1]);
+    assert_eq!(crawler.count(), 4);
+
+    crawler.clear();
+    let other = test(&create_dom_document());
+    crawler.add_node(&other).unwrap();
+    assert_eq!(nodes(&crawler), [other]);
+}
+
+#[test]
+fn testAddNodeWithADocumentWithoutRootElement() {
+    let mut crawler = create_crawler(None, None, None);
+    crawler.add_node(&DomDocument::new().node()).unwrap();
+
+    assert_eq!(crawler.count(), 0);
+}
+
+fn xml_crawler(xml: &str) -> Crawler {
+    let mut crawler = create_crawler(None, None, None);
+    crawler.add_xml_content(xml.as_bytes(), "UTF-8");
+    crawler
+}
+
+/// `$crawler->filterXPath($xpath)->extract(['_name'])`.
+fn names(crawler: &Crawler, xpath: &str) -> Vec<String> {
+    crawler
+        .filter_xpath(xpath)
+        .unwrap()
+        .iter()
+        .map(DomNode::node_name)
+        .collect()
+}
+
+#[test]
+fn testFilterXPathWithManuallyRegisteredNamespaceOverridingADiscoveredOne() {
+    let mut crawler = xml_crawler("<r><a:b xmlns:a=\"urn:1\"/></r>");
+    assert_eq!(names(&crawler, "//a:b"), ["a:b"]);
+
+    crawler.register_namespace("a", "urn:2");
+    assert_eq!(crawler.filter_xpath("//a:b").unwrap().count(), 0);
+}
+
+/// `provideNamespacesDeclaredMoreThanOnce()`.
+#[test]
+fn testFilterXPathWithNamespaceDeclaredMoreThanOnce() {
+    for (name, xml, xpath, expected) in [
+        (
+            "last declaration",
+            "<r><c xmlns:a=\"urn:1\"><a:b/></c><c xmlns:a=\"urn:2\"><a:d/></c></r>",
+            "//a:*",
+            &["a:d"][..],
+        ),
+        (
+            "declaration in scope of the last element",
+            "<r><c xmlns:a=\"urn:1\"><e xmlns:a=\"urn:2\"><a:d/></e><a:b/></c><f/></r>",
+            "//a:*",
+            &["a:b"],
+        ),
+        (
+            "default namespace",
+            "<r xmlns:x=\"urn:x\"><b xmlns=\"urn:1\"/><c xmlns=\"urn:2\"><d/></c></r>",
+            "//default:*",
+            &["c", "d"],
+        ),
+        (
+            "default namespace in scope of the last element",
+            "<r xmlns=\"urn:1\" xmlns:x=\"urn:x\"><c xmlns=\"urn:2\"><d/></c><b/></r>",
+            "//default:*",
+            &["r", "b"],
+        ),
+        (
+            "xml prefix",
+            "<r xmlns:a=\"urn:1\"><a:b xml:lang=\"en\"/></r>",
+            "//*[@xml:lang]",
+            &["a:b"],
+        ),
+    ] {
+        assert_eq!(names(&xml_crawler(xml), xpath), expected, "{name}");
+    }
+}
+
+/// `provideNamespacesInScopeOfTheContextNodes()`.
+#[test]
+fn testFilterXPathWithNamespacesInScopeOfTheContextNodes() {
+    for (name, xml, xpath, expected) in [
+        (
+            "declaration in scope of each context node",
+            "<r><c xmlns:a=\"urn:1\"><a:b/></c><c xmlns:a=\"urn:2\"><a:d/></c></r>",
+            "//a:*",
+            &["a:b", "a:d"][..],
+        ),
+        (
+            "discovered declaration for the next context node",
+            "<r><c xmlns:a=\"urn:1\"><a:b/></c><c><a:d xmlns:a=\"urn:2\"/></c></r>",
+            "//a:*",
+            &["a:b", "a:d"],
+        ),
+        (
+            "default namespace",
+            "<r xmlns:x=\"urn:x\"><c xmlns=\"urn:1\"><d/></c><c xmlns=\"urn:2\"><e/></c></r>",
+            "//default:*",
+            &["c", "e"],
+        ),
+        (
+            "prefix of the default namespace",
+            "<r xmlns=\"urn:1\" xmlns:default=\"urn:2\"><default:b/><c/></r>",
+            "//default:*",
+            &["default:b"],
+        ),
+        (
+            "non-ASCII prefix",
+            "<r><c xmlns:é=\"urn:1\"><é:b/></c><c xmlns:é=\"urn:2\"><é:d/></c></r>",
+            "//é:*",
+            &["é:b", "é:d"],
+        ),
+        (
+            "declaration on the previous context node only",
+            "<r xmlns:a=\"urn:1\"><c xmlns:a=\"urn:2\"><a:b/></c><c><a:d/></c></r>",
+            "//a:*",
+            &["a:b", "a:d"],
+        ),
+    ] {
+        let children = xml_crawler(xml).children(None).unwrap();
+        assert_eq!(names(&children, xpath), expected, "{name}");
+    }
+}
+
+#[test]
+fn testFilterXPathWithNamespacesInScopeOfContextNodesAtSeveralDepths() {
+    let crawler = xml_crawler(
+        "<r xmlns:a=\"urn:1\"><x xmlns:a=\"urn:2\"><c><a:b/></c><y><c><a:d/></c></y></x><c><a:e/></c><y><c><a:f/></c></y></r>",
+    );
+
+    let c = crawler.filter_xpath("//c").unwrap();
+    assert_eq!(names(&c, "//a:*"), ["a:b", "a:d", "a:e", "a:f"]);
+}
+
+#[test]
+fn testFilterXPathWithNamespaceOfAnAncestorDetachedFromItsDeclaration() {
+    let crawler =
+        xml_crawler("<r xmlns:a=\"urn:1\"><a:x><c><a:b/></c></a:x><a:d xmlns:a=\"urn:2\"/></r>");
+
+    let c = crawler.filter_xpath("//c").unwrap();
+    let c_node = c.get_node(0).unwrap().clone();
+    let x = c_node.parent_node().unwrap();
+    x.parent_node().unwrap().remove_child(&x).unwrap();
+
+    assert_eq!(names(&c, "//a:*"), ["a:b"]);
+    for nodes in [vec![x.clone(), c_node.clone()], vec![c_node, x]] {
+        let crawler = create_crawler(Some(nodes.into()), None, None);
+        assert_eq!(names(&crawler, "//a:*"), ["a:b"]);
+    }
+}
+
+#[test]
+fn testFilterXPathWithManuallyRegisteredNamespaceOverriddenByTheContextNode() {
+    let mut crawler = xml_crawler(
+        "<r><c xmlns:a=\"urn:1\"><a:b/></c><c><a:d xmlns:a=\"urn:2\"/><a:e xmlns:a=\"urn:3\"/></c></r>",
+    );
+    crawler.register_namespace("a", "urn:2");
+
+    assert_eq!(names(&crawler, "//a:*"), ["a:d"]);
+    assert_eq!(
+        names(&crawler.children(None).unwrap(), "//a:*"),
+        ["a:b", "a:d"]
+    );
+}
+
+#[test]
+fn testEvaluateWithNamespacesInScopeOfTheContextNodes() {
+    let children =
+        xml_crawler("<r><c xmlns:a=\"urn:1\"><a:b/></c><c><a:d xmlns:a=\"urn:2\"/></c><c/></r>")
+            .children(None)
+            .unwrap();
+
+    let Evaluation::Values(values) = children.evaluate("name(.//a:*)").unwrap() else {
+        panic!("strings")
+    };
+    assert_eq!(
+        values,
+        ["a:b", "a:d", ""].map(|name| XPathValue::String(name.to_owned()))
+    );
+}
+
+fn declarations(count: usize) -> String {
+    numbered(0..count, |i| format!(" xmlns:n{i}=\"urn:n{i}\""))
+}
+
+/// The time to parse the document, and its crawler.
+fn timed_crawler(xml: &str) -> (Duration, Crawler) {
+    let start = Instant::now();
+    let crawler = xml_crawler(xml);
+    (start.elapsed(), crawler)
+}
+
+fn assert_linear(start: Instant, parsing_time: Duration) {
+    assert!(start.elapsed() < 10 * parsing_time + Duration::from_secs(1));
+}
+
+#[test]
+fn testFilterXPathWithNamespaceInLinearTime() {
+    let (parsing_time, crawler) = timed_crawler(&format!(
+        "<feed xmlns=\"urn:feed\"{}><a:entry xmlns:a=\"urn:a\"/>{}</feed>",
+        declarations(1000),
+        "<entry/>".repeat(1000)
+    ));
+
+    let start = Instant::now();
+    assert_eq!(names(&crawler, "//a:entry").len(), 1);
+    assert_eq!(names(&crawler, "//default:feed").len(), 1);
+    assert_linear(start, parsing_time);
+}
+
+#[test]
+fn testFilterXPathWithManyNamespacesInScopeInLinearTime() {
+    let (parsing_time, crawler) = timed_crawler(&format!(
+        "<feed xmlns=\"urn:feed\"{}><a:entry xmlns:a=\"urn:a\"/>{}</feed>",
+        declarations(2000),
+        "<entry/>".repeat(1000)
+    ));
+    let entries = crawler.children(None).unwrap();
+
+    let start = Instant::now();
+    assert_eq!(names(&entries, "a:entry").len(), 1);
+    let Evaluation::Crawler(all) = entries.evaluate("self::*").unwrap() else {
+        panic!("a crawler")
+    };
+    assert_eq!(all.count(), 1001);
+    assert_linear(start, parsing_time);
+}
+
+#[test]
+fn testFilterXPathWithManyContextNodesUnderManyNamespacesInLinearTime() {
+    let (parsing_time, crawler) = timed_crawler(&format!(
+        "<feed{} xmlns:a=\"urn:a\"><entries xmlns=\"urn:entries\"><a:entry/><b:entry xmlns:b=\"urn:b\"/>{}</entries></feed>",
+        declarations(10_000),
+        "<entry/>".repeat(30_000)
+    ));
+    let entries = crawler.children(None).unwrap().children(None).unwrap();
+
+    let start = Instant::now();
+    assert_eq!(names(&entries, "a:entry").len(), 1);
+    assert_eq!(names(&entries, "b:entry").len(), 1);
+    assert_linear(start, parsing_time);
+}
+
+fn assert_undefined_prefix<T>(result: Result<T, Error>, name: &str) {
+    assert_eq!(
+        result.err(),
+        Some(Error::InvalidArgument(
+            "Could not find a namespace for the prefix: \"z\".".to_owned()
+        )),
+        "{name}"
+    );
+}
+
+/// `provideQueriesWithAnUndefinedPrefix()`.
+#[test]
+fn testQueryWithAnUndefinedPrefix() {
+    let crawler = create_test_crawler(None).filter_xpath("//ul").unwrap();
+
+    assert_undefined_prefix(crawler.filter("z|li"), "filter");
+    assert_undefined_prefix(crawler.filter_xpath("//z:li"), "filterXPath");
+    assert_undefined_prefix(crawler.evaluate("count(//z:li)"), "evaluate");
+    assert_undefined_prefix(crawler.matches("z|ul"), "matches");
+    assert_undefined_prefix(crawler.closest("z|body"), "closest");
+    assert_undefined_prefix(crawler.children(Some("z|li")), "children");
+}
+
+#[test]
+fn testQueryWithAnUndefinedPrefixAfterDeclaredOnes() {
+    assert_undefined_prefix(
+        create_test_xml_crawler(None).filter_xpath("//media:group[@title=\"a:b\"]/z:aspectRatio"),
+        "filterXPath",
+    );
+}
+
+/// Upstream reports the expression PHP cannot evaluate as `add(false)`.
+#[test]
+fn filter_xpath_with_an_invalid_expression() {
+    assert_eq!(
+        create_test_crawler(None).filter_xpath("//[").err(),
+        Some(Error::InvalidArgument(
+            "Expecting a DOMNodeList or DOMNode instance, an array, a string, or null, but got \"bool\".".to_owned()
+        ))
+    );
+}
+
+#[test]
+fn testFormSkipsSelectedDisabledOptionsOfMultipleSelect() {
+    let mut crawler = create_crawler(None, Some("http://example.com"), None);
+    crawler
+        .add_html_content(
+            format!("{DOCTYPE}<html><body><form><select name=\"choice[]\" multiple><option selected disabled>foo</option><optgroup disabled><option selected>bar</option></optgroup><option selected>baz</option><option>qux</option></select><button type=\"submit\">Send</button></form></body></html>").as_bytes(),
+            "UTF-8",
+        )
+        .unwrap();
+    let mut form = crawler.filter("form").unwrap().form(None, None).unwrap();
+
+    let entry = form.get_mut("choice").unwrap();
+    let choice = entry
+        .as_field_mut()
+        .and_then(FormField::as_choice_mut)
+        .unwrap();
+    assert_eq!(json_value(choice.get_value()), r#"["foo","bar","baz"]"#);
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":["baz"]}"#);
+
+    form.offset_set("choice", &list(&["bar", "qux"])).unwrap();
+    assert_eq!(json(&form.get_php_values()), r#"{"choice":["qux"]}"#);
+}
+
+#[test]
+fn testMatchesClosestAndChildrenWithNamespacesInScopeOfADetachedRoot() {
+    let mut crawler = xml_crawler("<r><c xmlns:a=\"urn:1\"><a:b><a:d/></a:b></c></r>");
+    crawler.register_namespace("a", "urn:2");
+
+    let find = |xpath: &str| crawler.filter_xpath(xpath).unwrap();
+    let c = find("//c");
+    let b = find("//*[local-name()=\"b\"]");
+    let d = find("//*[local-name()=\"d\"]");
+    let node = c.get_node(0).unwrap();
+    node.parent_node().unwrap().remove_child(node).unwrap();
+
+    assert!(b.matches("a|b").unwrap());
+    let closest = d.closest("a|b").unwrap().unwrap();
+    assert_eq!(closest.node_name().unwrap(), "a:b");
+    let children = c.children(Some("a|b")).unwrap();
+    assert_eq!(children.count(), 1);
+    assert_eq!(children.node_name().unwrap(), "a:b");
+}
+
+#[test]
+fn testMatchesWithManuallyRegisteredNamespaceAndNamespacesDeclaredOnTheRootElement() {
+    let mut crawler = xml_crawler("<r xmlns:a=\"urn:1\"><a:b/><c xmlns:a=\"urn:2\"><a:b/></c></r>");
+    crawler.register_namespace("a", "urn:2");
+
+    let b = crawler.filter_xpath("//*[local-name()=\"b\"]").unwrap();
+
+    assert!(!b.eq(0).matches("a|b").unwrap());
+    assert!(b.eq(1).matches("a|b").unwrap());
+}
+
+#[test]
+fn testClosestWithManyNamespacesInScopeOfADetachedRootInLinearTime() {
+    let (parsing_time, crawler) = timed_crawler(&format!(
+        "<r><c{}>{}</c></r>",
+        declarations(4000),
+        "<p/>".repeat(100)
+    ));
+    let paragraphs = crawler.filter_xpath("//p").unwrap();
+    let c = crawler.filter_xpath("//c").unwrap();
+    let node = c.get_node(0).unwrap();
+    node.parent_node().unwrap().remove_child(node).unwrap();
+
+    let start = Instant::now();
+    let found = paragraphs.each(|p, _| p.closest("c").unwrap().is_some());
+    assert_eq!(found, vec![true; 100]);
+    assert_linear(start, parsing_time);
+}
+
+/// `mb_convert_encoding($s, 'UTF-32BE', 'UTF-8')`.
+fn utf32be(s: &str) -> Vec<u8> {
+    s.chars().flat_map(|c| u32::from(c).to_be_bytes()).collect()
+}
+
+/// `provideXmlContentWithMarkupDeclarations()`.
+#[test]
+fn testAddXmlContentIgnoresDocumentsWithMarkupDeclarationsBeforeLibxml212() {
+    let entity = "<!DOCTYPE a [<!ENTITY x \"xx\">]><a>&x;</a>";
+    let utf8 = |s: &str| s.as_bytes().to_vec();
+    for (name, content) in [
+        ("internal entity", utf8(entity)),
+        (
+            "parameter entity",
+            utf8("<!DOCTYPE a [<!ENTITY % x \"<!-- c -->\"> %x;]><a/>"),
+        ),
+        (
+            "attribute defaults",
+            utf8("<!DOCTYPE a [<!ATTLIST b c CDATA \"d\">]><a><b/></a>"),
+        ),
+        (
+            "UTF-16",
+            utf16le(&format!("<?xml version=\"1.0\" encoding=\"UTF-16\"?>{entity}")),
+        ),
+        (
+            "UTF-16 after the encoding declaration",
+            [
+                utf8("<?xml version=\"1.0\" encoding=\"UTF-16LE\""),
+                utf16le(&format!("?>{entity}")),
+            ]
+            .concat(),
+        ),
+        (
+            "UTF-32",
+            utf32be(&format!("<?xml version=\"1.0\"?>{entity}")),
+        ),
+        (
+            "ISO-2022-JP",
+            utf8("<?xml version=\"1.0\" encoding=\"ISO-2022-JP\"?><!DOCTYPE a [<!ATT\x1B(BLIST b c CDATA \"d\">]><a><b/></a>"),
+        ),
+        (
+            "ISO-2022-JP after a byte order mark",
+            utf8("\u{FEFF}<?xml version=\"1.0\" encoding=\"ISO-2022-JP\"?><!DOCTYPE a [<!ENT\x1B(BITY x \"xx\">]><a>&x;</a>"),
+        ),
+        (
+            "ISO-2022-KR",
+            utf8("<?xml version=\"1.0\" encoding=\"ISO-2022-KR\"?>\x1B$)C<!DOCTYPE a [<!ENT\x0FITY x \"xx\">]><a>&x;</a>"),
+        ),
+        (
+            "UTF-7",
+            utf8("<?xml version=\"1.0\" encoding=\"UTF-7\"?>+ADwAIQ-DOCTYPE a +AFsAPAAh-ENTITY x +ACI-xx+ACIAPgBdAD4APA-a+AD4AJg-x+ADsAPA-/a+AD4-"),
+        ),
+        (
+            "EBCDIC after the encoding declaration",
+            [
+                utf8("<?xml version=\"1.0\" encoding=\"IBM037\""),
+                b"\x6F\x6E\x4C\x5A\xC4\xD6\xC3\xE3\xE8\xD7\xC5\x40\x81\x40\xBA\x4C\x5A\xC5\xD5\xE3\xC9\xE3\xE8\x40\xA7\x40\x7F\xA7\x7F\x6E\xBB\x6E\x4C\x81\x6E\x50\xA7\x5E\x4C\x61\x81\x6E".to_vec(),
+            ]
+            .concat(),
+        ),
+        (
+            "EBCDIC",
+            b"\x4C\x6F\xA7\x94\x93\x40\xA5\x85\x99\xA2\x89\x96\x95\x7E\x7F\xF1\x4B\xF0\x7F\x6F\x6E\x4C\x81\x61\x6E".to_vec(),
+        ),
+        (
+            "contradicting encodings",
+            [
+                b"\xFF\xFE".to_vec(),
+                utf16le("<?xml version=\"1.0\" encoding=\"UTF-16BE\"?><a/>"),
+            ]
+            .concat(),
+        ),
+    ] {
+        let mut crawler = create_crawler(None, None, None);
+        crawler.add_xml_content(&content, "UTF-8");
+        assert_eq!(crawler.count(), 0, "{name}");
+    }
+}
+
+/// `provideXmlContentWithByteOrderMarksInKeywords()`.
+#[test]
+fn testAddXmlContentDoesNotParseDocumentsWithByteOrderMarksInKeywordsBeforeLibxml212() {
+    for (name, before, after) in [
+        (
+            "document type",
+            "<!",
+            "DOCTYPE a [<!ENTITY x \"xx\">]><a>&x;</a>",
+        ),
+        (
+            "attribute list",
+            "<!DOCTYPE a [<!",
+            "ATTLIST b c CDATA \"d\">]><a><b/></a>",
+        ),
+        (
+            "entity",
+            "<?xml version=\"1.0\"?><!DOCTYPE a [<!ENT",
+            "ITY x \"xx\">]><a>&x;</a>",
+        ),
+    ] {
+        libxml_clear_errors();
+        let mut crawler = create_crawler(None, None, None);
+        let content = [utf32be(before), b"\0\0\xFE\xFF".to_vec(), utf32be(after)].concat();
+        crawler.add_xml_content(&content, "UTF-8");
+        assert_eq!(crawler.count(), 0, "{name}");
+        assert!(libxml_get_errors().is_empty(), "{name}");
+    }
 }

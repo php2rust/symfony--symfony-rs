@@ -10,11 +10,15 @@
 use php_value::{Key, PhpArray, Value};
 use symfony_dom_crawler::Error;
 use symfony_dom_crawler::dom::{DomDocument, DomNode};
+use symfony_dom_crawler::field::file_form_field::remove_temporary_files;
 use symfony_dom_crawler::field::{
     ChoiceFormField, FileFormField, InputFormField, TextareaFormField,
 };
 
 use crate::form_test::{list, no_file, s};
+
+/// Held by the tests that copy or remove temporary files.
+static TEMPORARY_FILES: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// `FormFieldTestCase::createNode()`: `createElement($tag, $value)` with
 /// the attributes.
@@ -693,6 +697,7 @@ fn FileFormFieldTest_testInitialize() {
     reason = "assertStringEndsWith(), as upstream"
 )]
 fn FileFormFieldTest_testSetValue() {
+    let _guard = TEMPORARY_FILES.lock().unwrap();
     let this_file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/field_test.rs");
     let no_extension = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/no-extension");
     for method in ["setValue", "upload"] {
@@ -768,4 +773,256 @@ fn FileFormFieldTest_testSetRawFilePath() {
         symfony_dom_crawler::field::FormField::from(field).get_value(),
         &s(this_file)
     );
+}
+
+fn option_of(document: &DomDocument, value: &str, attributes: &[&str]) -> DomNode {
+    let option = document.create_element("option").unwrap();
+    option.set_attribute("value", value).unwrap();
+    for attribute in attributes {
+        option.set_attribute(attribute, "").unwrap();
+    }
+    option
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceTracksSelectedDuplicateOption() {
+    let mut field = select(&[("duplicate", true)], &[]);
+    let document = DomDocument::new();
+    for (attributes, disabled) in [
+        (&["selected", "disabled"][..], true),
+        (&[], true),
+        (&["selected"], false),
+        (&["disabled"], false),
+    ] {
+        field
+            .add_choice(&option_of(&document, "duplicate", attributes))
+            .unwrap();
+        assert_eq!(*field.get_value(), s("duplicate"));
+        assert_eq!(field.is_disabled(), disabled);
+    }
+}
+
+/// An element `name` with the namespace `uri` and a text child.
+fn namespaced(document: &DomDocument, name: &str, uri: &str, text: &str) -> DomNode {
+    let node = document.create_element(name).unwrap();
+    if !uri.is_empty() {
+        let declaration = name.split_once(':').map_or_else(
+            || "xmlns".to_owned(),
+            |(prefix, _)| format!("xmlns:{prefix}"),
+        );
+        node.set_attribute(&declaration, uri).unwrap();
+    }
+    node.append_child(&document.create_text_node(text)).unwrap();
+    node
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceUsesExternalOptionText() {
+    let mut field = select(&[("initial", true)], &[]);
+    let document = DomDocument::new();
+    let option = document.create_element("option").unwrap();
+    option.set_attribute("selected", "").unwrap();
+    let add = |node: DomNode| option.append_child(&node).unwrap();
+    add(document.create_text_node(" \tfoo\n"));
+    for uri in [
+        "",
+        "http://www.w3.org/1999/xhtml",
+        "http://www.w3.org/2000/svg",
+    ] {
+        add(namespaced(&document, "script", uri, "hidden"));
+    }
+    add(namespaced(&document, "script", "urn:example", " retained "));
+    add(document.create_text_node("\rbar\x0C \t"));
+
+    field.add_choice(&option).unwrap();
+
+    assert_eq!(*field.get_value(), s("foo retained bar"));
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectSizeUsesIntegerPrefix() {
+    for (size, expected) in [
+        ("1e2", Some("foo")),
+        ("+1e2", Some("foo")),
+        ("0001e2", Some("foo")),
+        ("2junk", None),
+        ("2.5", None),
+        ("1.9", Some("foo")),
+        ("-2", Some("foo")),
+        ("+ 2", Some("foo")),
+        ("invalid", Some("foo")),
+        ("", Some("foo")),
+    ] {
+        let field = select(&[("foo", false), ("bar", false)], &[("size", size)]);
+        assert_eq!(
+            *field.get_value(),
+            expected.map_or(Value::Null, s),
+            "{size}"
+        );
+    }
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectSizeSkipsOnlyAsciiWhitespace() {
+    for (size, expected) in [
+        (" \t\n\x0C\r+2", Value::Null),
+        ("\x0B2", s("foo")),
+        ("\u{A0}2", s("foo")),
+    ] {
+        let field = select(&[("foo", false), ("bar", false)], &[("size", size)]);
+        assert_eq!(*field.get_value(), expected, "{size:?}");
+    }
+}
+
+#[test]
+fn ChoiceFormFieldTest_testAddChoiceReadsTextFromAnotherDocument() {
+    let mut field = select(&[("foo", true)], &[("multiple", "multiple")]);
+    let document = DomDocument::new();
+    let option = document.create_element("option").unwrap();
+    let add = |node: DomNode| option.append_child(&node).unwrap();
+    add(document.create_text_node(" \tbar\n"));
+    add(namespaced(&document, "script", "", "ignored"));
+    add(document.create_text_node("\rbaz\x0C "));
+
+    field.add_choice(&option).unwrap();
+
+    assert_eq!(field.available_option_values(), ["foo", "bar baz"]);
+    assert_eq!(*field.get_value(), list(&["foo"]));
+
+    field.select(&s("bar baz")).unwrap();
+
+    assert_eq!(*field.get_value(), list(&["bar baz"]));
+}
+
+/// `new ChoiceFormField($document->getElementsByTagName('select')->item(0))`.
+fn html_select(html: &str) -> ChoiceFormField {
+    let document = load_html(html);
+    ChoiceFormField::new(document.get_elements_by_tag_name("select").remove(0)).unwrap()
+}
+
+#[test]
+fn ChoiceFormFieldTest_testOptionWithNoValueUsesTextWithWhitespaceCollapsed() {
+    let field = html_select(
+        "<select name=\"name\"><option>0</option><option selected>\n  Two \t\n  words  </option></select>",
+    );
+    assert_eq!(*field.get_value(), s("Two words"));
+    assert_eq!(field.available_option_values(), ["0", "Two words"]);
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectWithoutSelectedOptionTakesFirstEnabledOption() {
+    let field = html_select(
+        "<select name=\"name\"><option disabled>foo</option><optgroup disabled><option>bar</option></optgroup><optgroup><option>baz</option></optgroup></select>",
+    );
+    assert_eq!(
+        *field.get_value(),
+        s("baz"),
+        "->getValue() returns the first option that is not disabled if none are selected"
+    );
+    assert!(!field.is_disabled());
+
+    let field = html_select(
+        "<select name=\"name\" size=\"2\"><option disabled>foo</option><option>bar</option></select>",
+    );
+    assert_eq!(
+        *field.get_value(),
+        Value::Null,
+        "->getValue() returns null for an unselected list box"
+    );
+}
+
+#[test]
+fn ChoiceFormFieldTest_testSelectDefaultWithSizeUsesHtmlIntegerPrefix() {
+    for size in ["1e2", "+1e2", "0001e2", "\x0B2", "\u{A0}2", "-2", "+ 2"] {
+        let node = create_select_node(
+            &[("foo", false), ("bar", false)],
+            &[("size", size)],
+            "selected",
+            true,
+        );
+        node.first_child()
+            .unwrap()
+            .set_attribute("disabled", "")
+            .unwrap();
+        let field = ChoiceFormField::new(node).unwrap();
+
+        assert_eq!(*field.get_value(), s("bar"), "{size:?}");
+        assert!(!field.is_disabled());
+    }
+}
+
+#[test]
+fn ChoiceFormFieldTest_testOptionWithNoValueSkipsScriptText() {
+    for (html, expected) in [
+        (
+            "<option>A<script type=\"application/json\">ignored</script>B</option>",
+            "AB",
+        ),
+        ("<option><script>ignored</script></option>", ""),
+        (
+            "<option>A<span>B</span><script>ignored</script>C</option>",
+            "ABC",
+        ),
+        (
+            "<option>A<span><script>ignored</script>B</span>C</option>",
+            "ABC",
+        ),
+        (
+            "<option value=\"explicit\">A<script>ignored</script>B</option>",
+            "explicit",
+        ),
+        ("<option value=\"\">A<script>ignored</script>B</option>", ""),
+    ] {
+        let field = html_select(&format!("<select name=\"name\">{html}</select>"));
+        assert_eq!(*field.get_value(), s(expected), "{html}");
+        assert_eq!(field.available_option_values(), [expected]);
+    }
+}
+
+#[test]
+fn ChoiceFormFieldTest_testOptionWithNoValueSkipsNamespacedScriptText() {
+    let document = DomDocument::new();
+    let select = document.create_element("select").unwrap();
+    select.set_attribute("name", "name").unwrap();
+    let option = document.create_element("option").unwrap();
+    select.append_child(&option).unwrap();
+    let add = |node: DomNode| option.append_child(&node).unwrap();
+    add(document.create_text_node("A"));
+    for (name, uri, text) in [
+        ("html:script", "http://www.w3.org/1999/xhtml", "ignored"),
+        ("svg:script", "http://www.w3.org/2000/svg", "ignored"),
+        ("other:script", "urn:other", "kept"),
+    ] {
+        add(namespaced(&document, name, uri, text));
+    }
+    add(document.create_text_node("B"));
+    let field = ChoiceFormField::new(select).unwrap();
+
+    assert_eq!(*field.get_value(), s("AkeptB"));
+}
+
+/// Upstream runs a PHP process and looks at the files after its end; this
+/// port has a function for the end of the program. The other tests that
+/// copy files look at them before, under the same lock.
+#[test]
+fn FileFormFieldTest_testTemporaryUploadsAreRemovedAtShutdown() {
+    let _guard = TEMPORARY_FILES.lock().unwrap();
+    let this_file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/field_test.rs");
+    let upload = |field: &mut FileFormField| {
+        field.upload(&s(this_file)).unwrap();
+        let Some(Value::String(path)) = file_value(field).get(&"tmp_name".into()).cloned() else {
+            panic!("a temporary file")
+        };
+        std::path::PathBuf::from(String::from_utf8_lossy(path.as_bytes()).into_owned())
+    };
+    let mut field = file_field();
+    let mut files = vec![upload(&mut field), upload(&mut field)];
+    drop(field);
+    files.push(upload(&mut file_field()));
+    assert!(files.iter().all(|file| file.is_file()));
+
+    remove_temporary_files();
+
+    assert!(files.iter().all(|file| !file.exists()));
+    assert!(std::path::Path::new(this_file).is_file());
 }

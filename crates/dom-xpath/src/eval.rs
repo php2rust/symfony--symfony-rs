@@ -4,6 +4,7 @@
 //!
 //! Upstream: none
 
+use std::cell::OnceCell;
 use std::collections::HashMap;
 
 use crate::ast::{Axis, BinaryOp, Expr, NodeTest, Start, Step};
@@ -27,23 +28,28 @@ struct Context {
 pub struct Evaluator<'t, T: Tree + ?Sized> {
     tree: &'t T,
     namespaces: &'t HashMap<String, String>,
-    order: HashMap<NodeId, usize>,
+    /// The document order, made when a node set must be sorted.
+    order: OnceCell<HashMap<NodeId, usize>>,
 }
 
 impl<'t, T: Tree + ?Sized> Evaluator<'t, T> {
     /// An evaluator; `namespaces` maps the registered prefixes.
-    pub fn new(tree: &'t T, namespaces: &'t HashMap<String, String>) -> Self {
-        let mut order = HashMap::new();
-        let mut stack = vec![tree.root()];
-        while let Some(n) = stack.pop() {
-            order.insert(n, order.len());
-            stack.extend(tree.children(n).iter().rev());
-        }
+    pub const fn new(tree: &'t T, namespaces: &'t HashMap<String, String>) -> Self {
         Self {
             tree,
             namespaces,
-            order,
+            order: OnceCell::new(),
         }
+    }
+
+    fn document_order(&self) -> HashMap<NodeId, usize> {
+        let mut order = HashMap::new();
+        let mut stack = vec![self.tree.root()];
+        while let Some(n) = stack.pop() {
+            order.insert(n, order.len());
+            stack.extend(self.tree.children(n).iter().rev());
+        }
+        order
     }
 
     /// The value of `expr` with `node` as the context node.
@@ -60,7 +66,8 @@ impl<'t, T: Tree + ?Sized> Evaluator<'t, T> {
     }
 
     fn key(&self, node: XNode) -> (usize, usize, usize) {
-        let pre = |n: NodeId| self.order.get(&n).copied().unwrap_or(usize::MAX);
+        let order = self.order.get_or_init(|| self.document_order());
+        let pre = |n: NodeId| order.get(&n).copied().unwrap_or(usize::MAX);
         match node {
             XNode::Node(n) => (pre(n), 0, 0),
             XNode::Namespace(n, i) => (pre(n), 1, i),
@@ -70,6 +77,9 @@ impl<'t, T: Tree + ?Sized> Evaluator<'t, T> {
 
     /// Sorts in document order and removes duplicates.
     fn sort(&self, nodes: &mut Vec<XNode>) {
+        if nodes.len() < 2 {
+            return;
+        }
         nodes.sort_by_key(|n| self.key(*n));
         nodes.dedup();
     }
@@ -178,6 +188,10 @@ impl<'t, T: Tree + ?Sized> Evaluator<'t, T> {
     }
 
     fn step(&self, nodes: &[XNode], step: &Step) -> Result<Vec<XNode>, XPathError> {
+        if let NodeTest::Name { prefix, .. } = &step.test {
+            // libxml looks for the namespace before it takes a node
+            self.resolve(prefix.as_ref())?;
+        }
         let mut out = Vec::new();
         for node in nodes {
             let mut selected: Vec<XNode> = Vec::new();
@@ -192,7 +206,20 @@ impl<'t, T: Tree + ?Sized> Evaluator<'t, T> {
             }
             out.extend(selected);
         }
-        self.sort(&mut out);
+        // these axes of one node are in document order
+        let sorted = nodes.len() == 1
+            && matches!(
+                step.axis,
+                Axis::SelfAxis
+                    | Axis::Child
+                    | Axis::Descendant
+                    | Axis::DescendantOrSelf
+                    | Axis::FollowingSibling
+                    | Axis::Attribute
+            );
+        if !sorted {
+            self.sort(&mut out);
+        }
         Ok(out)
     }
 

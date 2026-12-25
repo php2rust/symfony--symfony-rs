@@ -63,8 +63,32 @@ impl FormFieldState {
     /// `isDisabled()`.
     #[must_use]
     pub fn is_disabled(&self) -> bool {
-        self.node.has_attribute("disabled")
+        self.node.has_attribute("disabled") || is_in_disabled_fieldset(&self.node)
     }
+}
+
+/// `isInDisabledFieldset()`: whether the node is inside a disabled
+/// fieldset, outside of that fieldset's first legend.
+pub(crate) fn is_in_disabled_fieldset(node: &DomNode) -> bool {
+    let mut child = node.clone();
+    while let Some(parent) = child.parent_node().filter(DomNode::is_element) {
+        if parent.node_name() == "fieldset"
+            && parent.has_attribute("disabled")
+            && first_legend(&parent).as_ref() != Some(&child)
+        {
+            return true;
+        }
+        child = parent;
+    }
+    false
+}
+
+/// `getFirstLegend()`.
+fn first_legend(fieldset: &DomNode) -> Option<DomNode> {
+    fieldset
+        .child_nodes()
+        .into_iter()
+        .find(|child| child.is_element() && child.node_name() == "legend")
 }
 
 /// A `?string` parameter: `None` for `null`, a scalar coerced as PHP
