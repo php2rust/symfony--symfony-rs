@@ -1,7 +1,7 @@
 # Symfony Serializer
 
-Private workspace crate: a port of `symfony/serializer` v8.1.13
-(`64876a1e`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/serializer` v8.1.15
+(`d3c6a596`). MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 This first part holds what the Symfony UX live components use: the
@@ -45,7 +45,7 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | `DebugCommand` (feature `console`): `debug:serializer`, a class's attribute metadata dumped with the console `Dumper` (var-dumper) in a table | `Command/DebugCommand.php` | DebugCommandTest |
 | symfony/mime values as PHP objects (feature `mime`): `RawMessage`, `Message`, `Email`, `TextPart`, `DataPart`, `AlternativePart`, `MixedPart`, `Headers`, the seven header classes and `Address` declared with PHP's private properties; `*_to_value()` and `*_from_value()` convert the `symfony-mime` crate's values, and the constructors and setters the normalizers call run on that crate. Another crate's subclass of `Email` is declared with `register_email_subclass()` (its private properties and how to read and write them; twig-bridge's `TemplatedEmail`). Not held: the other multipart parts (related, digest, form data), message and S/MIME parts, a `DraftEmail`, stream or file bodies, generator messages | none | MimeMessageNormalizerTest (+ JSON recorded from PHP, `tests/data/mime.json`), SerializerPassTest (`testNamedSerializerMimeMessageNormalizersDoNotShareState`); symfony/mime's EmailTest and MessageTest `testSymfonySerialize` (`tests/mime_component/`); twig-bridge's TemplatedEmailTest `testSymfonySerialize` |
 | symfony/uid objects as PHP values (feature `uid`): `UidObject` over the `symfony-uid` crate's `Uuid` and `Ulid`, the component's classes in the class table with their `fromString()`, and applications' subclasses | none | UidNormalizerTest, SerializerTest (uid denormalization errors) |
-| `DataUriNormalizer` (duck-typed: PHP's `\SplFileInfo`/`\SplFileObject` and http-foundation's `File` through their methods, created with the classes a port registers; the MIME type guesser is any object with `guessMimeType()`, no `MimeTypes::getDefault()` without one) | `Normalizer/DataUriNormalizer.php` | DataUriNormalizerTest (5: the tests that need no file object) |
+| `DataUriNormalizer` (duck-typed: PHP's `\SplFileInfo`/`\SplFileObject` and http-foundation's `File` through their methods, created with the classes a port registers; the MIME type guesser is any object with `guessMimeType()`, no `MimeTypes::getDefault()` without one) | `Normalizer/DataUriNormalizer.php` | DataUriNormalizerTest (26) |
 | `YamlEncoder` (feature `yaml`): the YAML component's dumper and parser, `yaml_indentation`, `preserve_empty_objects` | `Encoder/YamlEncoder.php` | YamlEncoderTest |
 | `GetSetMethodNormalizer`: getters (`get`, `is`, `has`, `can`) and setters through the class table, the constructor for objects without setters, `#[Ignore]` and the legacy `Annotation\Ignore` name, the shared setter cache | `Normalizer/GetSetMethodNormalizer.php` | GetSetMethodNormalizerTest; the discriminator provider tests of AbstractObjectNormalizerTest |
 | `XmlFileLoader` (feature `xml-mapping`): XML mapping files checked against the serializer mapping XSD with php-dom's schema validation | `Mapping/Loader/XmlFileLoader.php` | XmlFileLoaderTest |
@@ -85,6 +85,11 @@ How the Rust form differs from PHP's:
   `LIBXML_NONET`, `LIBXML_NOBLANKS` and `LIBXML_COMPACT` (other load
   options are refused). Decoding parses the data twice: php-dom's
   `loadXML()` for libxml's errors, its `Dom\XMLDocument` for the tree.
+- A document in an encoding that libxml gives to iconv is decoded with
+  `encoding_rs` (its names are WHATWG labels, plus UTF-7); an encoding
+  that iconv knows and `encoding_rs` does not is refused.
+- `Serializer` gets more stack (`stacker`) for deeply nested data, as
+  PHP keeps its call frames on the heap.
 - The Mime classes are PHP objects (`mime::MimeObject`) whose state
   is PHP's private properties; Rust code gives the serializer a
   `symfony-mime` value through `mime::message_to_value()` (and the other

@@ -13,6 +13,7 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
@@ -20,14 +21,19 @@ use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::command::command::{Code, Command, SUCCESS};
 use php2rs_rustfony_console::env::putenv;
 use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
+use php2rs_rustfony_console::helper::helper::Helper;
 use php2rs_rustfony_console::helper::table::Row;
 use php2rs_rustfony_console::helper::table_cell::{Cell, CellOption, TableCell};
 use php2rs_rustfony_console::helper::tree_helper::TreeHelper;
+use php2rs_rustfony_console::helper::tree_node::TreeNode;
 use php2rs_rustfony_console::input::input::Input;
 use php2rs_rustfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
-use php2rs_rustfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::output::output::{
+    OUTPUT_NORMAL, OUTPUT_PLAIN, OUTPUT_RAW, OutputInterface, StreamOutput, VERBOSITY_DEBUG,
+    VERBOSITY_NORMAL, VERBOSITY_QUIET,
+};
 use php2rs_rustfony_console::output::test_output::MemoryStream;
 use php2rs_rustfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -863,20 +869,6 @@ fn testCreateTree() -> R {
 }
 
 #[test]
-fn testTree() -> R {
-    let input = Input::array(PhpArray::new(), None)?;
-    let mut output = buffered_output();
-    let mut style = SymfonyStyle::new(&input, &mut output)?;
-
-    let tree = style.create_tree(&tree_nodes(), "root")?;
-    tree.render()?;
-    drop(style);
-
-    assert_eq!(TREE, String::from_utf8_lossy(output.get_stream()).trim());
-    Ok(())
-}
-
-#[test]
 fn testCreateTreeWithArray() -> R {
     let input = Input::array(PhpArray::new(), None)?;
     let mut output = buffered_output();
@@ -920,5 +912,231 @@ fn testCreateTreeWithConsoleOutput() -> R {
     drop(style);
 
     assert_eq!(1, output.section_calls);
+    Ok(())
+}
+
+/// `execute([], ['interactive' => false, 'decorated' => $decorated])`; the
+/// lines of the display.
+fn lines_of(
+    decorated: bool,
+    code: impl Fn(&mut SymfonyStyle<'_>) -> R + Send + Sync + 'static,
+) -> Result<Vec<String>, ConsoleError> {
+    let mut command = Command::new(Some("sfstyle"), None)?;
+    command.set_code(Code::closure(move |input, output| {
+        code(&mut SymfonyStyle::new(input, output)?)?;
+        Ok(SUCCESS)
+    }));
+    let mut tester = CommandTester::new(command);
+    tester.execute(
+        PhpArray::new(),
+        ExecuteOptions {
+            interactive: Some(false),
+            decorated: Some(decorated),
+            verbosity: None,
+        },
+    )?;
+    let display = tester.get_display(true)?;
+    Ok(display.split('\n').map(str::to_owned).collect())
+}
+
+fn not_blank(lines: Vec<String>) -> Vec<String> {
+    lines
+        .into_iter()
+        .filter(|line| !line.trim().is_empty())
+        .collect()
+}
+
+#[test]
+fn testBlockKeepsTheBackslashThatEndsAFullLine() -> R {
+    let _columns = Columns::set();
+    let lines = lines_of(true, |io| {
+        io.error(&[&format!("{}\\b", "a".repeat(110))])?;
+        io.writeln("after")
+    })?;
+
+    let expected = format!("\x1b[37;41m [ERROR] {}\\\x1b[39;49m", "a".repeat(110));
+    assert_eq!(expected, lines[2]);
+    assert_eq!("after", lines[6]);
+    Ok(())
+}
+
+#[test]
+fn testOutlineBlockKeepsTheBackslashThatEndsAFullLine() -> R {
+    let _columns = Columns::set();
+    let lines = lines_of(true, |io| {
+        io.outline_error(&[&format!("{}\\b", "a".repeat(114))])
+    })?;
+
+    let expected = format!("\x1b[31m │ \x1b[39m{}\\\x1b[31m │\x1b[39m", "a".repeat(114));
+    assert_eq!(expected, lines[3]);
+    Ok(())
+}
+
+#[test]
+fn testBlockWithWideCharactersFitsInTheLineLength() -> R {
+    let _columns = Columns::set();
+    let lines = not_blank(lines_of(false, |io| {
+        io.error(&[&"日本語のエラーメッセージ".repeat(30)])
+    })?);
+
+    assert!(
+        lines.len() > 1,
+        "The message is wrapped over several lines."
+    );
+    for line in lines {
+        assert_eq!(
+            120,
+            Helper::width(&line),
+            "Every line of the block uses the line length."
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testErrorKeepsAnEscapedTagThatIsWrappedAsText() -> R {
+    let _columns = Columns::set();
+    // the escaped "<" falls right where the block wraps the message
+    let message = format!("{}<fg=red;x>y", "a".repeat(110));
+    let given = message.clone();
+    let lines = not_blank(lines_of(false, move |io| io.error(&[&given]))?);
+
+    let text: String = lines.iter().map(|line| line[9..].trim()).collect();
+    assert_eq!(message, text);
+    Ok(())
+}
+
+#[test]
+fn testTreeWithExistingNode() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = buffered_output();
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    let b1 = TreeNode::with_children(
+        "B1",
+        [TreeNode::new("B11").into(), TreeNode::new("B12").into()],
+    );
+    let mut nodes = tree_nodes();
+    let b = PhpArray::list([Value::new_object(b1), Value::from("B2")]);
+    nodes.insert(Key::from("B"), Value::Array(b));
+    style.tree(&nodes, "root")?;
+    drop(style);
+
+    assert_eq!(TREE, String::from_utf8_lossy(output.get_stream()).trim());
+    Ok(())
+}
+
+/// A `BufferedOutput` whose verbosity is changed behind the style's back.
+struct Shared {
+    output: StreamOutput<Vec<u8>>,
+    verbosity: Arc<AtomicI64>,
+}
+
+impl Shared {
+    fn new(verbosity: i64) -> Self {
+        let mut output = buffered_output();
+        output.set_verbosity(VERBOSITY_DEBUG);
+        Self {
+            output,
+            verbosity: Arc::new(AtomicI64::new(verbosity)),
+        }
+    }
+
+    fn fetch(&mut self) -> String {
+        String::from_utf8_lossy(self.output.get_stream()).into_owned()
+    }
+}
+
+impl OutputInterface for Shared {
+    fn write_messages(&mut self, messages: &[&str], newline: bool, options: i64) -> R {
+        let verbosity = match options & !(OUTPUT_NORMAL | OUTPUT_RAW | OUTPUT_PLAIN) {
+            0 => VERBOSITY_NORMAL,
+            verbosity => verbosity,
+        };
+        if verbosity > self.get_verbosity() {
+            return Ok(());
+        }
+        self.output.write_messages(messages, newline, options)
+    }
+
+    fn set_verbosity(&mut self, level: i64) {
+        self.verbosity.store(level, Ordering::Relaxed);
+    }
+
+    fn get_verbosity(&self) -> i64 {
+        self.verbosity.load(Ordering::Relaxed)
+    }
+
+    fn set_decorated(&mut self, decorated: bool) {
+        self.output.set_decorated(decorated);
+    }
+
+    fn is_decorated(&self) -> bool {
+        self.output.is_decorated()
+    }
+
+    fn set_formatter(&mut self, formatter: OutputFormatter) {
+        self.output.set_formatter(formatter);
+    }
+
+    fn get_formatter(&mut self) -> &mut OutputFormatter {
+        self.output.get_formatter()
+    }
+}
+
+#[test]
+fn testTextSpacingFollowsVerbosityChanges() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = Shared::new(VERBOSITY_NORMAL);
+    let verbosity = Arc::clone(&output.verbosity);
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    style.set_verbosity(VERBOSITY_DEBUG);
+    style.write_messages(&["debug"], false, VERBOSITY_DEBUG)?;
+    style.text(&["first"])?;
+    verbosity.store(VERBOSITY_NORMAL, Ordering::Relaxed);
+    style.write_messages(&["hidden"], false, VERBOSITY_DEBUG)?;
+    style.text(&["second"])?;
+    drop(style);
+
+    assert_eq!("debug\n first\n second\n", output.fetch());
+    Ok(())
+}
+
+#[test]
+fn testSectionSpacingAfterChangingQuietOutputToNormal() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = Shared::new(VERBOSITY_QUIET);
+    let verbosity = Arc::clone(&output.verbosity);
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    verbosity.store(VERBOSITY_NORMAL, Ordering::Relaxed);
+    style.new_line(2)?;
+    style.section("Next")?;
+    drop(style);
+
+    assert_eq!("\n\nNext\n----\n\n", output.fetch());
+    Ok(())
+}
+
+#[test]
+fn testAskPreservesUtf8Input() -> R {
+    let _columns = Columns::set();
+    let mut command = Command::new(Some("sfstyle"), None)?;
+    command.set_code(Code::closure(|input, output| {
+        let answer = SymfonyStyle::new(input, output)?.ask("Continue?", None, None)?;
+        Ok(i64::from(answer != Value::from("نعم")))
+    }));
+    let mut tester = CommandTester::new(command);
+    tester.set_inputs(["نعم"]);
+
+    let status = tester.execute(
+        PhpArray::new(),
+        ExecuteOptions {
+            interactive: Some(true),
+            ..ExecuteOptions::default()
+        },
+    )?;
+    assert_eq!(SUCCESS, status);
     Ok(())
 }

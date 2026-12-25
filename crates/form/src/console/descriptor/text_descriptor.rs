@@ -11,6 +11,7 @@
 
 use php_value::{Key, Value};
 use symfony_console::exception::Result;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::dumper::Dumper;
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::{Cell, TableCell};
@@ -19,9 +20,9 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_options_resolver::OptionsResolver;
 
 use super::descriptor::{
-    CollectedOptions, Describable, DescribeOptions, DescriptorInterface, Grouped,
-    allowed_values_value, closures_value, collect_options, filter_options_by_deprecated,
-    get_option_definition, key_string, keys_value, nested_resolver, sort_keys, strings_value,
+    Describable, DescribeOptions, DescriptorInterface, Grouped, allowed_values_value,
+    closures_value, collect_options, filter_options_by_deprecated, get_option_definition,
+    key_string, keys_value, nested_resolver, sort_keys, strings_value,
 };
 use crate::resolved_form_type_interface::ResolvedFormTypeInterface;
 
@@ -123,7 +124,7 @@ fn describe_resolved_form_type(
         form_options.push((
             "Options",
             own.iter()
-                .map(|k| OptionCell::Text(key_string(k)))
+                .map(|k| option_cell(k, &collected.required_options))
                 .collect(),
         ));
     }
@@ -133,7 +134,10 @@ fn describe_resolved_form_type(
         ("Extension options", &collected.extension_options),
     ] {
         if !grouped.is_empty() {
-            form_options.push((header, normalize_and_sort_grouped(grouped)));
+            form_options.push((
+                header,
+                normalize_and_sort_grouped(grouped, &collected.required_options),
+            ));
         }
     }
 
@@ -141,12 +145,12 @@ fn describe_resolved_form_type(
     output.title(&format!(
         "{} (Block prefix: \"{}\")",
         inner_type.class(),
-        inner_type.get_block_prefix()
+        OutputFormatter::escape(&inner_type.get_block_prefix())
     ))?;
 
     if !form_options.is_empty() {
         let headers = form_options.iter().map(|(h, _)| Cell::from(*h)).collect();
-        let rows = build_table_rows(&form_options, &collected);
+        let rows = build_table_rows(&form_options);
         output.table(headers, rows)?;
     }
 
@@ -212,19 +216,24 @@ fn describe_option(
 
     let mut rows = Vec::new();
     for (label, value) in map {
-        let mut value = value.map_or_else(|| "-".to_owned(), |value| dump.dump(&value));
+        let mut value = value.map_or_else(
+            || "-".to_owned(),
+            |value| OutputFormatter::escape(&dump.dump(&value)),
+        );
         if label == "Default"
             && let Some(lazy) = &definition.lazy
         {
             value = format!(
                 "Value: {value}\n\nClosure(s): {}",
-                dump.dump(&closures_value(lazy))
+                OutputFormatter::escape(&dump.dump(&closures_value(lazy)))
             );
         } else if label == "Nested Options"
             && let Some(nested_options) = &definition.nested_options
         {
             let nested_resolver = nested_resolver(nested_options, options_resolver)?;
-            value = dump.dump(&keys_value(&nested_resolver.get_defined_options()));
+            value = OutputFormatter::escape(
+                &dump.dump(&keys_value(&nested_resolver.get_defined_options())),
+            );
         }
 
         rows.push(Row::cells([format!("<info>{label}</info>"), value]));
@@ -233,18 +242,24 @@ fn describe_option(
     rows.pop();
 
     let class = options.type_.as_ref().map_or("", |t| t.class());
-    output.title(&format!("{class} ({option})"))?;
+    output.title(&format!("{class} ({})", OutputFormatter::escape(&option)))?;
     output.table(Vec::new(), rows)
 }
 
+/// `$formatOption($option)`: the escaped name, marked when the option is
+/// required.
+fn option_cell(option: &Key, required: &[Key]) -> OptionCell {
+    let name = OutputFormatter::escape(&key_string(option));
+    let is_required = matches!(option, Key::Str(_)) && required.contains(option);
+    OptionCell::Text(if is_required {
+        format!("{name} <info>(required)</info>")
+    } else {
+        name
+    })
+}
+
 /// `buildTableRows($headers, $options)`.
-fn build_table_rows(form_options: &[(&str, Column)], collected: &CollectedOptions) -> Vec<Row> {
-    let required: Vec<String> = collected
-        .required_options
-        .iter()
-        .filter(|k| matches!(k, Key::Str(_)))
-        .map(key_string)
-        .collect();
+fn build_table_rows(form_options: &[(&str, Column)]) -> Vec<Row> {
     // count(max($options)): the longest column
     let count = form_options
         .iter()
@@ -256,9 +271,6 @@ fn build_table_rows(form_options: &[(&str, Column)], collected: &CollectedOption
         let mut cells = Vec::with_capacity(form_options.len());
         for (_, column) in form_options {
             cells.push(match column.get(i) {
-                Some(OptionCell::Text(option)) if required.contains(option) => {
-                    Cell::from(format!("{option} <info>(required)</info>"))
-                }
                 Some(OptionCell::Text(option)) => Cell::from(option.as_str()),
                 Some(OptionCell::Separator) => separator_cell(),
                 Some(OptionCell::Null) | None => Cell::null(),
@@ -278,7 +290,7 @@ fn separator_cell() -> Cell {
 /// `normalizeAndSortOptionsColumns()` for a column of options by class:
 /// each class's short name, a separator and its sorted options, the
 /// classes apart by a `null` cell.
-fn normalize_and_sort_grouped(grouped: &Grouped) -> Column {
+fn normalize_and_sort_grouped(grouped: &Grouped, required: &[Key]) -> Column {
     let mut column = Vec::new();
     for (class, opts) in grouped {
         if opts.is_empty() {
@@ -294,7 +306,7 @@ fn normalize_and_sort_grouped(grouped: &Grouped) -> Column {
         column.push(OptionCell::Separator);
         let mut opts = opts.clone();
         sort_keys(&mut opts);
-        column.extend(opts.iter().map(|k| OptionCell::Text(key_string(k))));
+        column.extend(opts.iter().map(|k| option_cell(k, required)));
     }
     column
 }

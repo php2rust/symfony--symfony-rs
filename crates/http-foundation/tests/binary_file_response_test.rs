@@ -1,4 +1,4 @@
-//! BinaryFileResponseTest.php at symfony/http-foundation v8.1.11, with
+//! BinaryFileResponseTest.php at symfony/http-foundation v8.1.15, with
 //! the test it inherits from ResponseTestCase.php. Names and assertions are
 //! PHPUnit's; each data set of a provider is a case of the same test.
 //!
@@ -14,6 +14,7 @@ use std::sync::Arc;
 
 use files::{TestResult, fixture};
 use php_value::{PhpString, Value, clock};
+use rstest::rstest;
 use symfony_http_foundation::binary_file_response::{
     self, FileArgument, TempFile, trust_x_sendfile_type_header,
 };
@@ -211,6 +212,49 @@ fn testSetContentDispositionGeneratesSafeFallbackFilenameForTrailingNewline() ->
         Some("attachment; filename=foo_; filename*=utf-8''foo%0A".to_owned()),
         get(&response, "Content-Disposition")
     );
+    Ok(())
+}
+
+/// `provideFilenamesAndFallbacks()`.
+#[rstest]
+#[case::percent_sign(b"100%.txt", "100_.txt")]
+#[case::control_characters(b"a\0b\tc\x7fd.txt", "a_b_c_d.txt")]
+#[case::multibyte_characters("é€😀.txt".as_bytes(), "___.txt")]
+#[case::combining_character("e\u{301}.txt".as_bytes(), "e_.txt")]
+#[case::invalid_utf8(b"\xe2\x82\xc3\xa9%.txt", "_____.txt")]
+fn testSetContentDispositionGeneratesOneFallbackCharacterPerCharacter(
+    #[case] filename: &[u8],
+    #[case] expected_fallback: &str,
+) -> TestResult {
+    let mut response = response(path(this_file()), 200, NO_HEADERS)?;
+    response.set_content_disposition(DISPOSITION_ATTACHMENT.as_bytes(), filename, b"")?;
+
+    let encoded = String::from_utf8(php_value::url::rawurlencode(filename))?;
+    assert_eq!(
+        Some(format!(
+            "attachment; filename={expected_fallback}; filename*=utf-8''{encoded}"
+        )),
+        get(&response, "Content-Disposition")
+    );
+    Ok(())
+}
+
+#[test]
+fn testSetContentDispositionGeneratesFallbackOfLongFilenameInLinearTime() -> TestResult {
+    let mut response = response(path(this_file()), 200, NO_HEADERS)?;
+    let filename = format!("é{}", "a".repeat(128 * 1024));
+
+    let start = std::time::Instant::now();
+    response.set_content_disposition(
+        DISPOSITION_ATTACHMENT.as_bytes(),
+        filename.as_bytes(),
+        b"",
+    )?;
+    let duration = start.elapsed();
+
+    let header = get(&response, "Content-Disposition").ok_or("no header")?;
+    assert!(header.starts_with("attachment; filename=_aaa"));
+    assert!(duration.as_secs() < 1, "{duration:?}");
     Ok(())
 }
 
@@ -430,10 +474,23 @@ fn testUnpreparedResponseSendsFullFile() -> TestResult {
 }
 
 #[test]
+fn testSuffixRangeOnAnEmptyFile() -> TestResult {
+    let mut response = response(FileArgument::Temp(TempFile::default()), 200, NO_HEADERS)?;
+    let mut request = Request::create("/")?;
+    set_header(&mut request, "Range", "bytes=-5")?;
+
+    response.prepare(&mut request)?;
+
+    assert_eq!(200, response.get_status_code());
+    assert_eq!(Some("0".to_owned()), get(&response, "Content-Length"));
+    assert_eq!(None, get(&response, "Content-Range"));
+    Ok(())
+}
+
+#[test]
 fn testInvalidRequests() -> TestResult {
     // provideInvalidRanges()
-    #[expect(clippy::single_element_loop, reason = "upstream's data provider")]
-    for request_range in ["bytes=40-50"] {
+    for request_range in ["bytes=40-50", "bytes=35-", "bytes=40-", "bytes=-0"] {
         let mut response = response(path(fixture("test.gif")), 200, octet_stream())?;
         response.set_auto_etag()?;
 
@@ -443,8 +500,9 @@ fn testInvalidRequests() -> TestResult {
 
         let mut response = response.clone();
         response.prepare(&mut request)?;
-        send_content(&mut response)?;
+        assert_eq!(b"", send_content(&mut response)?.as_slice());
 
+        assert_eq!(Some("0".to_owned()), get(&response, "Content-Length"));
         assert_eq!(416, response.get_status_code());
         assert_eq!(
             Some("bytes */35".to_owned()),
@@ -474,6 +532,32 @@ fn testXSendfile() -> TestResult {
                 .contains("README.md")
         );
     }
+    Ok(())
+}
+
+/// `provideUrlDecodingXSendfileTypes()`.
+#[rstest]
+#[case("X-Sendfile")]
+#[case("X-LIGHTTPD-send-file")]
+fn testXSendfileUrlEncodesThePath(#[case] kind: &str) -> TestResult {
+    let _trust = crate::common::x_sendfile_lock();
+    let scratch = files::Scratch::new(&format!("xsendfile-{kind}"))?;
+    let file = scratch.path("percent%2Fspace name.txt");
+    std::fs::write(&file, "")?;
+
+    let mut request = Request::create("/")?;
+    set_header(&mut request, "X-Sendfile-Type", kind)?;
+
+    trust_x_sendfile_type_header();
+    let mut response = response(path(file.clone().into_bytes()), 200, octet_stream())?;
+    response.prepare(&mut request)?;
+
+    let header = get(&response, kind).ok_or("no header")?;
+    assert!(header.ends_with("percent%252Fspace%20name.txt"), "{header}");
+    assert_eq!(
+        files::realpath(&file),
+        Some(php_value::url::rawurldecode(header.as_bytes()))
+    );
     Ok(())
 }
 

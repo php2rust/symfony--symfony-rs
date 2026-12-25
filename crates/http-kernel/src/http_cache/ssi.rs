@@ -9,7 +9,8 @@ use php_value::PhpString;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use super::abstract_surrogate::{
-    AbstractSurrogate, foundation, pcre, runtime, split_capture, tag_options,
+    AbstractSurrogate, foundation, mask_cdata_sections, pcre, runtime, split_capture, tag_options,
+    unmask,
 };
 use super::esi::content_type;
 use super::response_cache_strategy::ResponseCacheStrategy;
@@ -19,7 +20,7 @@ use crate::controller::ResponseHandle;
 use crate::exception::Throwable;
 
 /// `Ssi`.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Default)]
 pub struct Ssi(pub AbstractSurrogate);
 
 impl Ssi {
@@ -100,9 +101,9 @@ impl SurrogateInterface for Ssi {
 
         // we don't use a proper XML parser here as we can have SSI tags in a plain text response
         let content = response.with(|r| r.get_content().cloned().unwrap_or_default());
+        let (content, sections) = mask_cdata_sections(content.as_bytes(), false)?;
         let boundary = AbstractSurrogate::generate_body_eval_boundary()?;
-        let mut chunks =
-            split_capture(&pcre(r"#<!--\#include\s+(.*?)\s*-->#")?, content.as_bytes())?;
+        let mut chunks = split_capture(&pcre(r"#<!--\#include\s+(.*?)\s*-->#")?, &content)?;
 
         let options_pattern = pcre(r#"/(virtual)="([^"]*?)"/"#)?;
         let mut i = 1;
@@ -121,9 +122,7 @@ impl SurrogateInterface for Ssi {
             i += 2;
         }
         let mut content = boundary.as_bytes().to_vec();
-        for chunk in &chunks {
-            content.extend_from_slice(chunk);
-        }
+        content.extend_from_slice(&unmask(&chunks.concat(), &sections));
         content.extend_from_slice(boundary.as_bytes());
 
         response.with_mut(|r| -> Result<(), Throwable> {
@@ -147,6 +146,6 @@ impl SurrogateInterface for Ssi {
         alt: &[u8],
         ignore_errors: bool,
     ) -> Result<PhpString, Throwable> {
-        AbstractSurrogate::handle(cache, uri, alt, ignore_errors)
+        self.0.handle(cache, uri, alt, ignore_errors)
     }
 }

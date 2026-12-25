@@ -231,6 +231,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             None,
         )?
         .public()?
+        .share(false)?
         .args(php_array![
             service("router"),
             inline_service(Some("int"))

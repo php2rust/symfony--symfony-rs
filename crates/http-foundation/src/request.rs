@@ -1,4 +1,4 @@
-//! Port of Symfony\Component\HttpFoundation\Request.php (v8.1.11).
+//! Port of Symfony\Component\HttpFoundation\Request.php (v8.1.15).
 //!
 //! What PHP keeps in static properties (trusted proxies and hosts, the
 //! formats, the method override settings, the factory) is kept per thread
@@ -46,6 +46,7 @@ use php_value::compare::loose_equals;
 use php_value::html::html_entity_decode;
 use php_value::json::decode_assoc;
 use php_value::numeric::{float_to_string, string_to_int};
+use php_value::ops::to_int;
 use php_value::path::{basename, dirname};
 use php_value::url::{
     QueryEncoding, http_build_query, http_build_query_with, parse_url, rawurldecode,
@@ -492,6 +493,43 @@ static LANGUAGE: LazyLock<std::result::Result<Pcre, php_pcre::PcreError>> = Lazy
 });
 
 /// `getLanguageComponents()`: language, script and region.
+/// `preg_match('#^/(?!/)[^\s\\\\?\#]*+$#D', $prefix)`, or an empty prefix.
+fn is_prefix_path(prefix: &[u8]) -> bool {
+    prefix.is_empty()
+        || prefix[0] == b'/'
+            && prefix.get(1) != Some(&b'/')
+            && !prefix
+                .iter()
+                .any(|c| matches!(c, b' ' | b'\t'..=b'\r' | b'\\' | b'?' | b'#'))
+}
+
+/// Whether every quoted-string of a header is closed:
+/// `/^(?:[^"]++|"(?:[^"\\]++|\\.)*+")*+$/`.
+fn has_closed_quotes(header: &[u8]) -> bool {
+    let mut bytes = header.iter();
+    while bytes.any(|&b| b == b'"') {
+        loop {
+            match bytes.next() {
+                None => return false,
+                Some(b'"') => break,
+                Some(b'\\') if bytes.next().is_none_or(|&b| b == b'\n') => return false,
+                Some(_) => {}
+            }
+        }
+    }
+    true
+}
+
+/// `lowercaseMediaType($mimeType)`: the type and subtype in lower case,
+/// but not the parameters.
+fn lowercase_media_type(mime_type: &[u8]) -> Vec<u8> {
+    let end = mime_type
+        .iter()
+        .position(|&c| c == b';')
+        .unwrap_or(mime_type.len());
+    [&strtolower(&mime_type[..end]), &mime_type[end..]].concat()
+}
+
 fn language_components(locale: &[u8]) -> Result<[Option<Vec<u8>>; 3]> {
     let locale: Vec<u8> = strtolower(locale)
         .into_iter()
@@ -704,6 +742,10 @@ impl Request {
     pub const HEADER_X_FORWARDED_AWS_ELB: i64 = 0b001_1010;
     /// All "X-Forwarded-*" headers sent by Traefik reverse proxy.
     pub const HEADER_X_FORWARDED_TRAEFIK: i64 = 0b011_1110;
+
+    /// The server parameter `HttpKernel`'s `SubRequestHandler` sets on the
+    /// requests it forwards: the headers to trust on them.
+    pub const SUB_REQUEST_TRUSTED_HEADER_SET: &str = "SYMFONY_SUB_REQUEST_TRUSTED_HEADER_SET";
 
     pub const METHOD_HEAD: &'static str = "HEAD";
     pub const METHOD_GET: &'static str = "GET";
@@ -926,6 +968,11 @@ impl Request {
         {
             return Err(bad("Invalid URI: Host is malformed."));
         }
+        let scheme = components.scheme.as_deref().map(strtolower);
+        if components.host.is_none() && matches!(scheme.as_deref(), Some(b"http" | b"https")) {
+            // Clients read "http:example.com" or "http:/example.com" as a URL on example.com, not as a path on the current host
+            return Err(bad("Invalid URI: Host is missing."));
+        }
         let before_query = uri
             .iter()
             .position(|c| matches!(c, b'?' | b'#'))
@@ -954,7 +1001,7 @@ impl Request {
             server.insert("SERVER_NAME", Value::string(host.clone()));
             server.insert("HTTP_HOST", Value::string(host.clone()));
         }
-        if let Some(scheme) = &components.scheme {
+        if let Some(scheme) = &scheme {
             if scheme == b"https" {
                 server.insert("HTTPS", Value::string("on"));
                 server.insert("SERVER_PORT", Value::Int(443));
@@ -1023,10 +1070,12 @@ impl Request {
         };
         let mut query_string = Vec::new();
         if let Some(components_query) = &components.query {
-            let qs = parse_str(&html_entity_decode(components_query));
+            let components_query = html_entity_decode(components_query);
+            let qs = parse_str(&components_query);
             if query.is_empty() {
                 query = qs;
-                query_string.clone_from(components_query);
+                // the query string must describe the same parameters as the query bag
+                query_string = components_query;
             } else {
                 let mut replaced = qs;
                 for (key, value) in query.iter() {
@@ -1039,7 +1088,7 @@ impl Request {
             query_string = build(&query)?;
         }
 
-        let mut request_uri = components.path.clone().unwrap_or_default();
+        let mut request_uri = components.path.unwrap_or_default();
         if !query_string.is_empty() {
             request_uri.push(b'?');
             request_uri.extend_from_slice(&query_string);
@@ -1452,6 +1501,10 @@ impl Request {
             let values = self.get_trusted_values(Self::HEADER_X_FORWARDED_PREFIX, None)?;
             if let Some(first) = values.first() {
                 prefix = rtrim(string_of(first)?.as_bytes(), b"/").to_vec();
+                // a prefix that isn't a path could change the host of the URLs built with the base URL
+                if !is_prefix_path(&prefix) {
+                    prefix.clear();
+                }
             }
         }
         let real = self.get_base_url_real()?;
@@ -1630,7 +1683,11 @@ impl Request {
         out.extend_from_slice(&rest.join(&b'/'));
         let colon = out.iter().position(|&c| c == b':');
         let slash = out.iter().position(|&c| c == b'/');
-        let needs_dot = out.first().is_none_or(|&c| c == b'/')
+        // A leading backslash, space or control character needs the prefix too,
+        // since browsers read a backslash as a slash and ignore leading spaces and control characters.
+        let needs_dot = out
+            .first()
+            .is_none_or(|&c| matches!(c, b'/' | b'\\' | 0..=0x20))
             || colon.is_some_and(|c| slash.is_none_or(|s| c < s));
         Ok(PhpString::from(if needs_dot {
             [b"./", out.as_slice()].concat()
@@ -1771,7 +1828,7 @@ impl Request {
         {
             return Ok(method);
         }
-        if !overridden.iter().all(u8::is_ascii_uppercase) {
+        if overridden.is_empty() || !overridden.iter().all(u8::is_ascii_uppercase) {
             return Err(Error::new(
                 Class::SuspiciousOperation,
                 "Invalid HTTP method override.",
@@ -1818,6 +1875,8 @@ impl Request {
         mime_type: Option<&[u8]>,
         subtype_fallback: bool,
     ) -> Option<PhpString> {
+        let mime_type = mime_type.map(lowercase_media_type);
+        let mime_type = mime_type.as_deref();
         let canonical = if let Some(mime) = mime_type.filter(|m| truthy(m))
             && let Some(pos) = mime.iter().position(|&c| c == b';')
         {
@@ -1829,11 +1888,15 @@ impl Request {
             let mut exact = None;
             let mut canonical_format = None;
             for (format, types) in initialize_formats(s).iter() {
-                if mime_type.is_some_and(|m| types.iter().any(|t| t.as_bytes() == m)) {
+                let types: Vec<Vec<u8>> = types
+                    .iter()
+                    .map(|t| lowercase_media_type(t.as_bytes()))
+                    .collect();
+                if mime_type.is_some_and(|m| types.iter().any(|t| t == m)) {
                     exact = Some(format.clone());
                 }
                 if let Some(c) = &canonical
-                    && types.iter().any(|t| t.as_bytes() == c.as_slice())
+                    && types.contains(c)
                 {
                     canonical_format = Some(format.clone());
                 }
@@ -2245,36 +2308,38 @@ impl Request {
     }
 
     /// `getLanguages()`: the `Accept-Language` languages, canonical, in
-    /// preference order, as `array_unique()` leaves them (a later
-    /// duplicate removed with its key).
+    /// preference order, without duplicates and without those of quality
+    /// zero, which are not acceptable.
     pub fn get_languages(&mut self) -> Result<PhpArray> {
         if let Some(languages) = &self.languages {
             return Ok(languages.clone());
         }
         let header = self.headers.get("Accept-Language", None);
         let mut accept = AcceptHeader::from_string(header.as_ref().map(PhpString::as_bytes));
-        let mut languages = PhpArray::new();
-        let mut seen: Vec<Vec<u8>> = Vec::new();
-        for (index, (_, item)) in accept.all().iter().enumerate() {
+        let mut languages: Vec<Vec<u8>> = Vec::new();
+        for (_, item) in accept.all() {
+            if item.quality() <= 0.0 {
+                continue;
+            }
             let language = format_locale(item.value())?;
-            if !seen.contains(&language) {
-                seen.push(language.clone());
-                languages.insert(
-                    i64::try_from(index).unwrap_or(i64::MAX),
-                    Value::string(language),
-                );
+            if !languages.contains(&language) {
+                languages.push(language);
             }
         }
+        let languages = PhpArray::list(languages.into_iter().map(Value::string));
         self.languages = Some(languages.clone());
         Ok(languages)
     }
 
+    /// The keys of the header's acceptable items: those of quality zero are
+    /// not.
     fn accept_keys(&self, header: &str) -> Vec<PhpString> {
         let value = self.headers.get(header, None);
         let mut accept = AcceptHeader::from_string(value.as_ref().map(PhpString::as_bytes));
         accept
             .all()
             .iter()
+            .filter(|(_, item)| 0.0 < item.quality())
             .map(|(key, _)| PhpString::from(key.bytes().into_owned()))
             .collect()
     }
@@ -2346,9 +2411,7 @@ impl Request {
                     request_uri.truncate(pos);
                 }
             } else if let Some(components) = parse_url(&request_uri.clone()) {
-                if let Some(path) = components.path {
-                    request_uri = path;
-                }
+                request_uri = components.path.unwrap_or_else(|| b"/".to_vec());
                 if let Some(query) = components.query {
                     request_uri.push(b'?');
                     request_uri.extend_from_slice(&query);
@@ -2409,7 +2472,11 @@ impl Request {
         if !request_uri.is_empty() && request_uri[0] != b'/' {
             request_uri.insert(0, b'/');
         }
-        if request_uri.starts_with(b"//") || request_uri.starts_with(b"/\\") {
+        let after_slash = request_uri
+            .iter()
+            .skip(1)
+            .find(|c| !matches!(c, b'\t' | b'\n' | b'\r'));
+        if matches!(after_slash, Some(b'/' | b'\\')) {
             // the URI starts with a host that the client chose: URLs built
             // on it would point there
             return Ok(PhpString::default());
@@ -2540,6 +2607,9 @@ impl Request {
 
     /// `isFromTrustedProxy()`.
     pub fn is_from_trusted_proxy(&self) -> Result<bool> {
+        if self.sub_request_trusted_header_set().is_some() {
+            return Ok(true);
+        }
         let proxies = Self::get_trusted_proxies();
         if proxies.is_empty() {
             return Ok(false);
@@ -2560,23 +2630,100 @@ impl Request {
         check_ip(remote.as_bytes(), &proxies)
     }
 
-    fn get_trusted_values(&mut self, kind: i64, ip: Option<&PhpString>) -> Result<Vec<Value>> {
-        let set = Self::get_trusted_header_set();
-        let header = Self::trusted_header(kind);
-        let own = if set & kind != 0 {
-            self.headers.get(header, None).unwrap_or_default()
-        } else {
-            PhpString::default()
+    /// `getSubRequestTrustedHeaderSet()`: the trusted header set of a
+    /// request built by `HttpKernel`'s `SubRequestHandler`, which comes
+    /// from 127.0.0.1.
+    fn sub_request_trusted_header_set(&self) -> Option<i64> {
+        let from_localhost = self
+            .server
+            .get("REMOTE_ADDR", Value::Null)
+            .identical(&Value::string("127.0.0.1"));
+        (from_localhost && self.server.has(Self::SUB_REQUEST_TRUSTED_HEADER_SET)).then(|| {
+            to_int(
+                &self
+                    .server
+                    .get(Self::SUB_REQUEST_TRUSTED_HEADER_SET, Value::Null),
+            )
+        })
+    }
+
+    /// `implode(',', $this->headers->all($name))`: the lines of a header
+    /// make one comma-separated list, in which proxies append their values.
+    fn header_lines(&self, name: &str) -> Vec<u8> {
+        let lines = self.headers.all_of(name);
+        let lines: Vec<&[u8]> = lines
+            .iter()
+            .map(|line| line.as_ref().map_or_default(PhpString::as_bytes))
+            .collect();
+        lines.join(&b',')
+    }
+
+    /// The values of the trusted `Forwarded` header for `kind`, or `None`
+    /// when the header cannot be parsed.
+    fn forwarded_values(
+        &mut self,
+        forwarded_header: &[u8],
+        kind: i64,
+    ) -> Result<Option<Vec<Value>>> {
+        let mut forwarded: Vec<Value> = Vec::new();
+        let Some(param) = Self::forwarded_param(kind) else {
+            return Ok(Some(forwarded));
         };
-        let forwarded_header = self.headers.get("FORWARDED", None).unwrap_or_default();
+        // a quoted-string that isn't closed would take in the values that the next proxies appended
+        let parts = if has_closed_quotes(forwarded_header) {
+            header_utils::split(forwarded_header, b",;=")?
+        } else {
+            PhpArray::new()
+        };
+        // a header that can't be parsed must not let another trusted header stand in for it
+        if parts.is_empty() && !php_value::string::trim(forwarded_header).is_empty() {
+            return Ok(None);
+        }
+        for sub_parts in parts.values() {
+            let Value::Array(sub_parts) = sub_parts else {
+                continue;
+            };
+            let combined = header_utils::combine(sub_parts)?;
+            let Some(v) = combined.get(&Key::from(param)).filter(|v| !v.is_null()) else {
+                continue;
+            };
+            let mut v = v.clone();
+            if kind == Self::HEADER_X_FORWARDED_PORT {
+                let text = string_of(&v)?;
+                let text = text.as_bytes();
+                let port: Vec<u8> = match text.iter().rposition(|&c| c == b':') {
+                    Some(colon) if !text.ends_with(b"]") => text[colon..].to_vec(),
+                    _ => {
+                        if self.is_secure()? {
+                            b":443".to_vec()
+                        } else {
+                            b":80".to_vec()
+                        }
+                    }
+                };
+                v = Value::String(concat(&[b"0.0.0.0", &port]));
+            }
+            forwarded.push(v);
+        }
+        Ok(Some(forwarded))
+    }
+
+    fn get_trusted_values(&mut self, kind: i64, ip: Option<&PhpString>) -> Result<Vec<Value>> {
+        let header = Self::trusted_header(kind);
+        let own = if Self::get_trusted_header_set() & kind != 0 {
+            self.header_lines(header)
+        } else {
+            Vec::new()
+        };
+        let forwarded_header = self.header_lines("FORWARDED");
         let cache_key = [
             kind.to_string().as_bytes(),
             b"\0",
-            own.as_bytes(),
+            &own,
             b"\0",
             ip.map_or_default(PhpString::as_bytes),
             b"\0",
-            forwarded_header.as_bytes(),
+            &forwarded_header,
         ]
         .concat();
         if let Some(values) = self.trusted_values_cache.get(&cache_key) {
@@ -2584,10 +2731,10 @@ impl Request {
         }
 
         let mut client: Vec<Value> = Vec::new();
-        let mut forwarded: Vec<Value> = Vec::new();
+        let sub_request_set = self.sub_request_trusted_header_set();
+        let set = sub_request_set.unwrap_or_else(Self::get_trusted_header_set);
         if set & kind != 0 && self.headers.has(header) {
-            let value = self.headers.get(header, None).unwrap_or_default();
-            for v in value.as_bytes().split(|&c| c == b',') {
+            for v in self.header_lines(header).split(|&c| c == b',') {
                 let prefix: &[u8] = if kind == Self::HEADER_X_FORWARDED_PORT {
                     b"0.0.0.0:"
                 } else {
@@ -2596,63 +2743,47 @@ impl Request {
                 client.push(Value::String(concat(&[prefix, php_value::string::trim(v)])));
             }
         }
-        if set & Self::HEADER_FORWARDED != 0
-            && let Some(param) = Self::forwarded_param(kind)
-            && self.headers.has("FORWARDED")
-        {
-            let parts = header_utils::split(forwarded_header.as_bytes(), b",;=")?;
-            for sub_parts in parts.values() {
-                let Value::Array(sub_parts) = sub_parts else {
-                    continue;
-                };
-                let combined = header_utils::combine(sub_parts)?;
-                let Some(v) = combined.get(&Key::from(param)).filter(|v| !v.is_null()) else {
-                    continue;
-                };
-                let mut v = v.clone();
-                if kind == Self::HEADER_X_FORWARDED_PORT {
-                    let text = string_of(&v)?;
-                    let text = text.as_bytes();
-                    let port: Vec<u8> = match text.iter().rposition(|&c| c == b':') {
-                        Some(colon) if !text.ends_with(b"]") => text[colon..].to_vec(),
-                        _ => {
-                            if self.is_secure()? {
-                                b":443".to_vec()
-                            } else {
-                                b":80".to_vec()
-                            }
-                        }
-                    };
-                    v = Value::String(concat(&[b"0.0.0.0", &port]));
-                }
-                forwarded.push(v);
-            }
-        }
+        let mut forwarded = if set & Self::HEADER_FORWARDED != 0 && self.headers.has("FORWARDED") {
+            self.forwarded_values(&forwarded_header, kind)?
+        } else {
+            Some(Vec::new())
+        };
 
         if let Some(ip) = ip {
-            client = Self::normalize_and_filter_client_ips(client, ip)?;
-            forwarded = Self::normalize_and_filter_client_ips(forwarded, ip)?;
+            let is_sub_request = sub_request_set.is_some();
+            client = Self::normalize_and_filter_client_ips(client, ip, is_sub_request)?;
+            forwarded = forwarded
+                .map(|ips| Self::normalize_and_filter_client_ips(ips, ip, is_sub_request))
+                .transpose()?;
         }
 
-        let same = forwarded.len() == client.len()
-            && forwarded.iter().zip(&client).all(|(a, b)| a.identical(b));
-        let values = if same || client.is_empty() {
-            forwarded
-        } else if forwarded.is_empty() {
-            client
-        } else if !self.is_forwarded_valid {
-            match ip {
+        let same = |forwarded: &[Value]| {
+            forwarded.len() == client.len()
+                && forwarded.iter().zip(&client).all(|(a, b)| a.identical(b))
+        };
+        let values = match forwarded {
+            Some(forwarded) if client.is_empty() || same(&forwarded) => forwarded,
+            Some(forwarded) if forwarded.is_empty() => client,
+            _ if !self.is_forwarded_valid => match ip {
                 Some(ip) => vec![Value::string("0.0.0.0"), Value::String(ip.clone())],
                 None => Vec::new(),
+            },
+            None => {
+                self.is_forwarded_valid = false;
+                return Err(Error::new(
+                    Class::ConflictingHeaders,
+                    "The request has a trusted \"FORWARDED\" header that cannot be parsed.",
+                ));
             }
-        } else {
-            self.is_forwarded_valid = false;
-            return Err(Error::new(
-                Class::ConflictingHeaders,
-                format!(
-                    "The request has both a trusted \"FORWARDED\" header and a trusted \"{header}\" header, conflicting with each other. You should either configure your proxy to remove one of them, or configure your project to distrust the offending one."
-                ),
-            ));
+            Some(_) => {
+                self.is_forwarded_valid = false;
+                return Err(Error::new(
+                    Class::ConflictingHeaders,
+                    format!(
+                        "The request has both a trusted \"FORWARDED\" header and a trusted \"{header}\" header, conflicting with each other. You should either configure your proxy to remove one of them, or configure your project to distrust the offending one."
+                    ),
+                ));
+            }
         };
         self.trusted_values_cache.insert(cache_key, values.clone());
         Ok(values)
@@ -2661,6 +2792,7 @@ impl Request {
     fn normalize_and_filter_client_ips(
         client_ips: Vec<Value>,
         ip: &PhpString,
+        is_sub_request: bool,
     ) -> Result<Vec<Value>> {
         if client_ips.is_empty() {
             return Ok(Vec::new());
@@ -2671,6 +2803,7 @@ impl Request {
         ips.push(Value::String(ip.clone()));
         let mut kept: Vec<Value> = Vec::new();
         let mut first_trusted: Option<PhpString> = None;
+        let mut is_client_hidden = false;
         for value in ips {
             let mut client_ip = string_of(&value)?.as_bytes().to_vec();
             let mut value = value;
@@ -2695,16 +2828,22 @@ impl Request {
                 value = Value::string(client_ip.clone());
             }
             if !validate_ip(&client_ip, false, false) {
+                // A hop like "unknown", "_hidden" or "unix:" hides the client, so the values on its left can't be trusted
+                if !client_ip.is_empty() {
+                    is_client_hidden = true;
+                    first_trusted = None;
+                }
                 continue;
             }
-            if check_ip(&client_ip, &proxies)? {
+            if check_ip(&client_ip, &proxies)? || is_sub_request && client_ip == b"127.0.0.1" {
                 // fall back to this when every client IP is a trusted proxy
                 first_trusted.get_or_insert_with(|| PhpString::from(client_ip.clone()));
                 continue;
             }
             kept.push(value);
+            is_client_hidden = false;
         }
-        Ok(if kept.is_empty() {
+        Ok(if kept.is_empty() || is_client_hidden {
             vec![first_trusted.map_or(Value::Null, Value::String)]
         } else {
             kept.into_iter().rev().collect()

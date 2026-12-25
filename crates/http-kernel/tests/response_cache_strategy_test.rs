@@ -632,3 +632,89 @@ fn testCacheControlMerging(
         }
     }
 }
+
+/// `new Response()` with `s-maxage=60` and `setVary($vary)`.
+fn shared_varying(vary: &[&str]) -> Response {
+    let mut response = new_response();
+    response.set_shared_max_age(60).unwrap();
+    response.set_vary(vary.to_vec(), true).unwrap();
+    response
+}
+
+fn vary(response: &Response) -> Vec<String> {
+    response
+        .get_vary()
+        .iter()
+        .map(|v| v.to_string_lossy().into_owned())
+        .collect()
+}
+
+#[test]
+fn testVaryOfEmbeddedResponsesIsAddedToMainResponse() {
+    let mut cache_strategy = ResponseCacheStrategy::default();
+    cache_strategy.add(&shared_varying(&["Cookie"])).unwrap();
+    cache_strategy
+        .add(&shared_varying(&["accept-language", "X-Foo"]))
+        .unwrap();
+
+    let mut main_response = shared_varying(&["Accept-Language"]);
+    cache_strategy.update(&mut main_response).unwrap();
+
+    assert_eq!(
+        ["Accept-Language", "Cookie", "X-Foo"],
+        *vary(&main_response)
+    );
+}
+
+#[test]
+fn testVaryOfMainResponseIsUnchangedWhenEmbeddedResponsesAddNone() {
+    let mut cache_strategy = ResponseCacheStrategy::default();
+    cache_strategy.add(&shared_varying(&["accept"])).unwrap();
+
+    let mut embedded_response = new_response();
+    embedded_response.set_shared_max_age(60).unwrap();
+    cache_strategy.add(&embedded_response).unwrap();
+
+    let mut main_response = new_response();
+    main_response.set_shared_max_age(60).unwrap();
+    main_response
+        .headers_mut()
+        .set(b"Vary", "Accept User-Agent", true)
+        .unwrap();
+    cache_strategy.update(&mut main_response).unwrap();
+
+    assert_eq!(
+        Some(PhpString::from("Accept User-Agent")),
+        main_response.headers().get("Vary", None)
+    );
+}
+
+#[test]
+fn testVaryWildcardOfEmbeddedResponseIsAddedToMainResponse() {
+    let mut cache_strategy = ResponseCacheStrategy::default();
+    cache_strategy.add(&shared_varying(&["*"])).unwrap();
+
+    let mut main_response = shared_varying(&["Accept-Language"]);
+    cache_strategy.update(&mut main_response).unwrap();
+
+    assert_eq!(["*"], *vary(&main_response));
+}
+
+#[test]
+fn testVaryOfNotCacheableEmbeddedResponseIsAddedToMainResponse() {
+    let mut cache_strategy = ResponseCacheStrategy::default();
+
+    let mut embedded_response = new_response();
+    embedded_response
+        .headers_mut()
+        .set(b"Cache-Control", "no-cache", true)
+        .unwrap();
+    embedded_response.set_vary(vec!["Cookie"], true).unwrap();
+    cache_strategy.add(&embedded_response).unwrap();
+
+    let mut main_response = new_response();
+    main_response.set_shared_max_age(60).unwrap();
+    cache_strategy.update(&mut main_response).unwrap();
+
+    assert_eq!(["Cookie"], *vary(&main_response));
+}

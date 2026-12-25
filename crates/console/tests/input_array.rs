@@ -511,6 +511,10 @@ fn testToString() -> R {
     );
     let input = Input::array(params(vec![("array_arg", list(&["val_1", "val_2"]))]), None)?;
     assert_eq!("val_1 val_2", input.to_php_string());
+
+    let flags = vec![("--verbose", true.into()), ("-q", true.into())];
+    let input = Input::array(params(flags), None)?;
+    assert_eq!("--verbose -q", input.to_php_string());
     Ok(())
 }
 

@@ -1,4 +1,4 @@
-//! EventStreamResponseTest.php at symfony/http-foundation v8.1.11. Names
+//! EventStreamResponseTest.php at symfony/http-foundation v8.1.15. Names
 //! and assertions are PHPUnit's.
 //!
 //! A PHP generator callback is a Rust callback returning its events as an

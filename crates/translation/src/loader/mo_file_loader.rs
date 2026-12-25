@@ -1,7 +1,6 @@
 //! Port of Symfony\Component\Translation\Loader\MoFileLoader.php: gettext
 //! `.mo` files, either byte order. Plural ids and forms are joined with
-//! `|`; translations are unescaped with `stripcslashes()`; empty
-//! translations are dropped (`array_filter()`).
+//! `|`; empty translations are dropped (`array_filter($messages, 'strlen')`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,7 +12,6 @@ use php_value::{Key, PhpArray, Value};
 
 use super::file_loader::{FileLoader, contents, file_loader_interface};
 use crate::exception::{Class, Error};
-use crate::php::stripcslashes;
 
 /// `MoFileLoader`.
 #[derive(Clone, Copy, Debug, Default)]
@@ -131,31 +129,18 @@ impl FileLoader for MoFileLoader {
                 .map(|&b| if b == 0 { b'|' } else { b })
                 .collect();
 
-            // `!empty($item['ids']['singular'])`
-            if !singular.is_empty() && singular != b"0" {
+            // `array_filter($messages, 'strlen')` leaves no empty ones
+            if !singular.is_empty() {
                 let mut id = singular;
                 if let Some(plural) = plural {
                     id.push(b'|');
                     id.extend_from_slice(&plural);
                 }
-                messages.insert(
-                    Key::from_bytes(&id),
-                    Value::string(stripcslashes(&translated)),
-                );
+                messages.insert(Key::from_bytes(&id), Value::string(translated));
             }
         }
 
-        // `array_filter()`: falsy translations dropped
-        let mut filtered = PhpArray::new();
-        for (id, message) in messages.iter() {
-            if let Value::String(m) = message
-                && !m.as_bytes().is_empty()
-                && m.as_bytes() != b"0"
-            {
-                filtered.insert(id.clone(), message.clone());
-            }
-        }
-        Ok(Value::Array(filtered))
+        Ok(Value::Array(messages))
     }
 }
 

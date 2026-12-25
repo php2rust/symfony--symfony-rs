@@ -11,7 +11,7 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_security_csrf::CsrfTokenManagerRef;
 
 use crate::exception::{Class, Error};
@@ -63,21 +63,40 @@ fn block_prefixes(view: &FormViewRef) -> Result<Vec<String>, Error> {
 
 /// Merges the passed with the existing `attr` and `label_attr`, then
 /// `array_replace($scopeVariables, $variables)`.
-fn merge_variables(scope_variables: &PhpArray, mut variables: PhpArray) -> PhpArray {
+///
+/// A passed value that is not an array gives the `\TypeError` of
+/// `array_replace()`.
+fn merge_variables(scope_variables: &PhpArray, mut variables: PhpArray) -> Result<PhpArray, Error> {
     for name in ["attr", "label_attr"] {
         let key = Key::from(name);
         // Merge the passed with the existing attributes
-        if let (Some(Value::Array(scope)), Some(Value::Array(passed))) =
-            (scope_variables.get(&key), variables.get(&key))
-        {
-            let merged = php::array_replace(scope, &[passed]);
-            variables.insert(key, Value::from(merged));
-        }
+        let (scope, passed) = match (scope_variables.get(&key), variables.get(&key)) {
+            // `isset()` is false for null
+            (None | Some(Value::Null), _) | (_, None | Some(Value::Null)) => continue,
+            (Some(Value::Array(scope)), Some(Value::Array(passed))) => (scope, passed),
+            (Some(Value::Array(_)), Some(other)) => return Err(not_an_array(2, other)),
+            (Some(other), _) => return Err(not_an_array(1, other)),
+        };
+        let merged = php::array_replace(scope, &[passed]);
+        variables.insert(key, Value::from(merged));
     }
 
     // Do not use array_replace_recursive(), otherwise array variables
     // cannot be overwritten
-    php::array_replace(scope_variables, &[&variables])
+    Ok(php::array_replace(scope_variables, &[&variables]))
+}
+
+/// The `\TypeError` of `array_replace()` for its argument `position`.
+fn not_an_array(position: u8, given: &Value) -> Error {
+    let name = if position == 1 { " ($array)" } else { "" };
+    Error::php(Thrown::new(
+        "TypeError",
+        format!(
+            "array_replace(): Argument #{position}{name} must be of type array, {} given",
+            given.debug_type()
+        ),
+        0,
+    ))
 }
 
 impl<E: FormRendererEngineInterface> FormRenderer<E> {
@@ -150,7 +169,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         view_cache_key: &str,
         view: &FormViewRef,
         variables: PhpArray,
-    ) -> (PhpArray, bool) {
+    ) -> Result<(PhpArray, bool), Error> {
         let mut state = self.state();
         // The variables are cached globally for a view (instead of for the
         // current suffix)
@@ -163,13 +182,13 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
                 (view.vars(), true)
             }
         };
-        let variables = merge_variables(&scope_variables, variables);
+        let variables = merge_variables(&scope_variables, variables)?;
         state
             .variable_stack
             .entry(view_cache_key.to_owned())
             .or_default()
             .push(variables.clone());
-        (variables, var_init)
+        Ok((variables, var_init))
     }
 
     /// Clears the stack of a view after a block.
@@ -203,7 +222,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         };
 
         let view_cache_key = string_var(view, CACHE_KEY_VAR)?;
-        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables);
+        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables)?;
 
         // Do the rendering
         let html = self
@@ -267,7 +286,8 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
                         .copied(),
                 )
         };
-        let (block_name_hierarchy, hierarchy_level, hierarchy_init) = match known {
+        let previous_hierarchy_level = known.as_ref().map(|(_, level)| *level);
+        let (block_name_hierarchy, hierarchy_level) = match known {
             // RECURSIVE CALL
             Some((hierarchy, level)) => {
                 let Some(level) = level.checked_sub(1) else {
@@ -284,7 +304,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
                         ),
                     );
                 };
-                (hierarchy, level, false)
+                (hierarchy, level)
             }
             // INITIAL CALL
             // Calculate the hierarchy of template blocks and start on
@@ -300,7 +320,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
                         "Unable to render the form as none of the following blocks exist: \"\".",
                     );
                 };
-                (hierarchy, level, true)
+                (hierarchy, level)
             }
         };
 
@@ -352,7 +372,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
             );
         };
 
-        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables);
+        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables)?;
 
         // In order to make recursive calls possible, we need to store the block hierarchy,
         // the current level of the hierarchy and the variables so that this method can
@@ -379,14 +399,21 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         // Clear the stack
         self.leave_scope(&view_cache_key, var_init);
 
-        // Clear the caches if they were filled for the first time within
-        // this function call
-        if hierarchy_init {
+        {
             let mut state = self.state();
-            state
-                .block_name_hierarchy_map
-                .remove(&view_and_suffix_cache_key);
-            state.hierarchy_level_map.remove(&view_and_suffix_cache_key);
+            if let Some(previous_hierarchy_level) = previous_hierarchy_level {
+                // Let the calling block resume from its own level if it renders the same block again
+                state
+                    .hierarchy_level_map
+                    .insert(view_and_suffix_cache_key, previous_hierarchy_level);
+            } else {
+                // Clear the caches if they were filled for the first time within
+                // this function call
+                state
+                    .block_name_hierarchy_map
+                    .remove(&view_and_suffix_cache_key);
+                state.hierarchy_level_map.remove(&view_and_suffix_cache_key);
+            }
         }
 
         let html = html?;

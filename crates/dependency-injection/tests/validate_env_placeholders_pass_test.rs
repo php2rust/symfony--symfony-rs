@@ -1,5 +1,5 @@
 //! Tests/Compiler/ValidateEnvPlaceholdersPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's. `EnvExtension` is a Rust extension standing for the
 //! `Extension` subclass; `EnvConfiguration` and
 //! `ConfigurationWithArrayNodeRequiringOneElement` are config trees.

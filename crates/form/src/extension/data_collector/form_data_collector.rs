@@ -16,7 +16,7 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{DataCollector, DataCollectorInterface};
@@ -144,6 +144,9 @@ impl FormDataCollector {
         self.nb_errors = 0;
         self.cloned = false;
         self.base.data = Value::Array(PhpArray::new());
+        self.data_by_form.clear();
+        self.data_by_view.clear();
+        self.forms_by_view.clear();
     }
 
     /// `associateFormWithView($form, $view)`.
@@ -513,6 +516,19 @@ impl DataCollectorInterface for FormDataCollector {
 impl ProfiledCollector for FormDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    fn template_methods(&self) -> Vec<&'static str> {
+        vec!["getData"]
+    }
+
+    fn call_template_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("getData")
+            .then(|| Ok(self.get_data()))
     }
 
     fn serialize(&self) -> PhpArray {

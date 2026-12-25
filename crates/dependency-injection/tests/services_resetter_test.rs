@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\DependencyInjection\Tests\ServicesResetterTest
 //! from Tests/ServicesResetterTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's.
+//! 351e4d1b. Names and assertions are PHPUnit's.
 //!
 //! The fixtures (`ResettableService`, `ClearableService`,
 //! `MultiResettableService`, `LazyResettableService`) are

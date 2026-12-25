@@ -16,6 +16,7 @@ use symfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface, NormalizerInterface, ObjectNormalizer,
     ObjectNormalizerArgs, SupportedTypes, SupportedTypesInterface,
 };
+use symfony_serializer::php::Callback;
 use symfony_serializer::{Component, Context, Result, Serializer, SerializerComponent};
 
 use crate::declared::{self, assert_equals};
@@ -25,7 +26,7 @@ use crate::normalizer::features::{
     skip_null_values, skip_uninitialized_values, type_enforcement,
 };
 use crate::normalizer::stubs;
-use crate::normalizer::support::{component, serializer};
+use crate::normalizer::support::{self, component, serializer};
 
 fn features(name: &str) -> String {
     declared::class(&format!("Normalizer\\Features\\{name}"))
@@ -3380,6 +3381,12 @@ impl symfony_property_info::PropertyAccessExtractor for IsReadableExtractorMock 
     }
 }
 
+impl symfony_property_info::PropertyListExtractor for IsReadableExtractorMock {
+    fn get_properties(&self, _: &str, _: &symfony_property_info::Context) -> Option<Vec<String>> {
+        None
+    }
+}
+
 /// The `createMock(PropertyAccessorInterface)`: `isReadable` is expected
 /// once and answers `false`.
 #[derive(Debug, Default)]
@@ -3844,4 +3851,126 @@ fn testDenormalizeIgnoresUndeclaredPropertyPathIndexWithClassMetadata() {
     )
     .unwrap();
     assert_eq!(Value::Array(PhpArray::new()), read(&obj, "values"));
+}
+
+fn metadata_normalizer(default_context: PhpArray) -> Component {
+    declared::declare();
+    Arc::new(
+        ObjectNormalizer::new(ObjectNormalizerArgs {
+            class_metadata_factory: Some(Arc::new(ClassMetadataFactory::new(Arc::new(
+                AttributeLoader::default(),
+            )))),
+            default_context,
+            ..ObjectNormalizerArgs::default()
+        })
+        .unwrap(),
+    )
+}
+
+#[test]
+fn testMaxDepthHandlerInDefaultContext() {
+    let handler = Callback::object(|args| {
+        Ok(if args[2] == Value::from("bar") {
+            Value::from("handler")
+        } else {
+            Value::Null
+        })
+    });
+    let normalizer =
+        metadata_normalizer(php_array!["enable_max_depth" => true, "max_depth_handler" => handler]);
+    let _serializer = serializer(vec![normalizer.clone()]);
+
+    let mut result = support::normalize(
+        &normalizer,
+        &Value::Object(max_depth::levels()),
+        None,
+        &PhpArray::new(),
+    )
+    .unwrap();
+    for name in ["child", "child", "child", "bar"] {
+        result = result
+            .as_array()
+            .and_then(|array| array.get(&name.into()))
+            .cloned()
+            .unwrap();
+    }
+
+    assert_eq!(Value::from("handler"), result);
+}
+
+/// `$normalizer->denormalize([$key => ['ROLE_ADMIN']], $class, null,
+/// $context)->getCollection()`.
+fn collection_written_through(class: &str, key: &str, context: &PhpArray) -> Value {
+    let object = support::denormalize(
+        &metadata_normalizer(PhpArray::new()),
+        php_array![key => php_array!["ROLE_ADMIN"]],
+        &local(class),
+        None,
+        context,
+    )
+    .unwrap();
+    declared::call(object.as_object().unwrap(), "getCollection", &[])
+}
+
+/// `provideExcludedCollections()`.
+#[rstest]
+#[case::groups(
+    "ObjectWithGroupedCollection",
+    "role",
+    php_array!["groups" => php_array!["user"]]
+)]
+#[case::ignored_attributes(
+    "ObjectWithGroupedCollection",
+    "role",
+    php_array!["ignored_attributes" => php_array!["roles"]]
+)]
+#[case::ignore("ObjectWithIgnoredCollection", "role", PhpArray::new())]
+#[case::irregular_plural(
+    "ObjectWithGroupedPeople",
+    "persons",
+    php_array!["groups" => php_array!["user"]]
+)]
+#[case::property_named_after_the_adder(
+    "ObjectWithRoleAndRoles",
+    "role",
+    php_array!["groups" => php_array!["user"]]
+)]
+fn testExcludedCollectionCannotBeWrittenThroughAnotherNameOfItsAdder(
+    #[case] class: &str,
+    #[case] key: &str,
+    #[case] context: PhpArray,
+) {
+    assert_eq!(
+        Value::from(php_array!["ROLE_USER"]),
+        collection_written_through(class, key, &context)
+    );
+}
+
+#[rstest]
+#[case::no_name_is_excluded(
+    "ObjectWithGroupedCollection",
+    "role",
+    php_array!["groups" => php_array!["user", "admin"]]
+)]
+// the name the adder is made of doesn't own the collection
+#[case::name_of_the_adder(
+    "ObjectWithGroupedCollection",
+    "roles",
+    php_array!["groups" => php_array!["admin"]]
+)]
+// a name that isn't a property doesn't own the collection of the property
+#[case::not_a_property(
+    "ObjectWithGroupedPeople",
+    "people",
+    php_array!["groups" => php_array!["admin"]]
+)]
+fn testCollectionCanBeWrittenThroughAnotherNameOfItsAdderWhenNoneIsExcluded(
+    #[case] class: &str,
+    #[case] key: &str,
+    #[case] context: PhpArray,
+) {
+    assert_eq!(
+        Value::from(php_array!["ROLE_USER", "ROLE_ADMIN"]),
+        collection_written_through(class, key, &context)
+    );
 }

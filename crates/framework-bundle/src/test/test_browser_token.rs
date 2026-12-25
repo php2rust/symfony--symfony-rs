@@ -119,6 +119,10 @@ impl PhpObject for TestBrowserToken {
         TokenInterface::serialize_data(self)
     }
 
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        Some(TokenInterface::serialize_data(self))
+    }
+
     fn to_php_string(&self) -> Option<PhpString> {
         Some(TokenInterface::to_string(self).into())
     }

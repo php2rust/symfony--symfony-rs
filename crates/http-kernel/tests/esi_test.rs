@@ -3,11 +3,17 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/EsiTest.php
 
-use symfony_http_kernel::exception::{class_of, instance_of};
-use symfony_http_kernel::http_cache::{Esi, SurrogateInterface};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::{Throwable, class_of, instance_of, message_of};
+use symfony_http_kernel::http_cache::{Esi, SurrogateCache, SurrogateInterface};
 
 use crate::http_cache::{
-    MockCache, content, create, explode_boundary, header, new_response, one, status_response,
+    MockCache, body_read_with_input, content, create, create_with, explode_boundary, header,
+    new_response, one, status_response,
 };
 
 fn set_header(
@@ -329,6 +335,218 @@ fn testHandleWhenResponseIsNotModified() {
     assert_eq!(
         "",
         esi.handle(&cache, b"/", b"/alt", true)
+            .unwrap()
+            .to_string_lossy()
+    );
+}
+
+/// `$esi->process()` of a text with a content type.
+fn processed(text: &str, content_type: Option<&str>) -> Vec<String> {
+    let headers = content_type.map(|t| ("Content-Type", one(t)));
+    let response = new_response(text, 200, headers.as_slice());
+    assert!(
+        Esi::new()
+            .process(&create("/"), &response)
+            .unwrap()
+            .same(&response)
+    );
+    explode_boundary(&response)
+}
+
+#[test]
+fn testProcessIgnoresTagsInCdataSections() {
+    let cdata = "<![CDATA[<esi:include src=\"/a\" />]]<esi:remove>x</esi:remove>><esi:comment text=\"b\" /></esi:remove>]]>";
+    assert_eq!(
+        vec![
+            String::new(),
+            format!("<r>{cdata}"),
+            format!("...\n\n\n{cdata}</r>"),
+            String::new(),
+        ],
+        processed(
+            &format!("<r>{cdata}<esi:include src=\"...\" />{cdata}</r>"),
+            Some("text/xml")
+        )
+    );
+
+    assert_eq!(
+        vec!["", "foo <![CDATA[ <esi:include src=\"...\" />", ""],
+        processed(
+            &format!("foo <esi:remove>{cdata}</esi:remove><![CDATA[ <esi:include src=\"...\" />"),
+            Some("application/xhtml+xml")
+        )
+    );
+
+    assert_eq!(
+        vec![
+            "",
+            "<![CDATA[<esi:include src=\"/a\" />]]>",
+            "...\n\n\n",
+            ""
+        ],
+        processed(
+            "<![CDATA[<esi:include src=\"/a\" />]]><esi:include src=\"...\" />",
+            Some("text/html")
+        )
+    );
+}
+
+#[test]
+fn testProcessIgnoresTagsInComments() {
+    assert_eq!(
+        vec![
+            "",
+            "<p><!-- <esi:include src=\"/a\" /> -->",
+            "...\n\n\n<!--esi ",
+            "/b\n\n\n --></p>",
+            ""
+        ],
+        processed(
+            "<p><!-- <esi:include src=\"/a\" /> --><esi:include src=\"...\" /><!--esi <esi:include src=\"/b\" /> --></p>",
+            None
+        )
+    );
+    assert_eq!(
+        vec![
+            "",
+            "<!-- <![CDATA[ -->",
+            "...\n\n\n]]><![CDATA[ <!-- ]]>",
+            "...\n\n\n -->",
+            ""
+        ],
+        processed(
+            "<!-- <![CDATA[ --><esi:include src=\"...\" />]]><![CDATA[ <!-- ]]><esi:include src=\"...\" /> -->",
+            None
+        )
+    );
+    assert_eq!(
+        vec!["", "foo <!-- <?php echo \"<esi:remove>\"; ?> --> baz", ""],
+        processed(
+            "foo <esi:remove><!-- </esi:remove> --> bar</esi:remove><!-- <?php echo \"<esi:remove>\"; ?> --> baz",
+            None
+        )
+    );
+    assert_eq!(
+        vec!["", "", "...\n\n\n<!-- <esi:include src=\"/a\" />", ""],
+        processed(
+            "<esi:include src=\"...\" /><!-- <esi:include src=\"/a\" />",
+            None
+        )
+    );
+}
+
+/// A cache that keeps the sub-request it handles.
+struct ContentCache {
+    request: RequestHandle,
+    sub_request: Mutex<Option<RequestHandle>>,
+}
+
+impl SurrogateCache for ContentCache {
+    fn get_request(&self) -> RequestHandle {
+        self.request.clone()
+    }
+
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        _: i64,
+        _: bool,
+    ) -> Result<ResponseHandle, Throwable> {
+        *self.sub_request.lock().unwrap() = Some(request.clone());
+        Ok(new_response("foo", 200, &[]))
+    }
+}
+
+#[test]
+fn testHandleDoesNotLetTheSubRequestReadTheBodyOfTheMainRequest() {
+    let cache = ContentCache {
+        request: create_with(
+            "/",
+            "POST",
+            &[("CONTENT_TYPE", "application/json")],
+            Some("{\"foo\":\"bar\"}"),
+        ),
+        sub_request: Mutex::new(None),
+    };
+
+    assert_eq!(
+        "foo",
+        Esi::new()
+            .handle(&cache, b"/", b"", false)
+            .unwrap()
+            .to_string_lossy()
+    );
+
+    // a null content would be read from php://input, which holds the body of the main request
+    let sub_request = cache.sub_request.lock().unwrap().take().unwrap();
+    assert_eq!("", body_read_with_input(&sub_request, "{\"foo\":\"bar\"}"));
+}
+
+/// A cache whose responses at `/$level` include `/$level + 1`, up to 17.
+struct DeepCache {
+    request: RequestHandle,
+    esi: Esi,
+    ignore_errors: AtomicBool,
+}
+
+impl SurrogateCache for DeepCache {
+    fn get_request(&self) -> RequestHandle {
+        self.request.clone()
+    }
+
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        _: i64,
+        _: bool,
+    ) -> Result<ResponseHandle, Throwable> {
+        let path = request.with_mut(|r| r.get_path_info().unwrap());
+        let level: i64 = path.to_string_lossy()[1..].parse().unwrap();
+        let mut content = level.to_string();
+        if level < 17 {
+            let next = format!("/{}", level + 1);
+            let ignore_errors = self.ignore_errors.load(Ordering::SeqCst);
+            let included = self.esi.handle(self, next.as_bytes(), b"", ignore_errors)?;
+            content.push_str(&included.to_string_lossy());
+        }
+        Ok(new_response(&content, 200, &[]))
+    }
+}
+
+#[test]
+fn testHandleStopsAtMaxDepth() {
+    let cache = DeepCache {
+        request: create("/"),
+        esi: Esi::new(),
+        ignore_errors: AtomicBool::new(true),
+    };
+    let expected: String = (1..=15)
+        .map(|i: i32| i.to_string())
+        .collect::<Vec<_>>()
+        .concat();
+
+    assert_eq!(
+        expected,
+        cache
+            .esi
+            .handle(&cache, b"/1", b"", true)
+            .unwrap()
+            .to_string_lossy()
+    );
+
+    cache.ignore_errors.store(false, Ordering::SeqCst);
+    let e = cache.esi.handle(&cache, b"/1", b"", false).unwrap_err();
+    assert_eq!(
+        message_of(&*e),
+        "Error when rendering \"http://localhost/16\" (Maximum include depth of 15 reached)."
+    );
+
+    cache.ignore_errors.store(true, Ordering::SeqCst);
+    assert_eq!(
+        expected,
+        cache
+            .esi
+            .handle(&cache, b"/1", b"", true)
             .unwrap()
             .to_string_lossy()
     );

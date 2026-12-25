@@ -33,9 +33,11 @@ use symfony_dependency_injection::recorded_classes;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
+use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult};
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry as HttpClassRegistry, Method};
 use symfony_http_kernel::data_collector::DumpDataCollector;
 use symfony_http_kernel::data_collector::dump_data_collector::FileLinkFormat;
@@ -126,31 +128,56 @@ fn classes(root: &str) -> ClassRegistry {
     registry
 }
 
-/// The program the controllers are: the kernel's `homepageController()`
-/// and the bundle's controllers.
-fn program() -> Program {
-    let mut classes = HttpClassRegistry::new();
-    let name = format!("{CLASS}::homepageController");
-    let message = format!("Non-static method {name}() cannot be called statically");
+const REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Request";
+
+const NO_HEADERS: [(&str, PhpString); 0] = [];
+
+/// A public method of the kernel that gives a response.
+fn action(
+    name: &str,
+    parameters: Vec<Parameter>,
+    body: impl Fn(&[Value]) -> Result<Response, HttpError> + Send + Sync + 'static,
+) -> Method {
+    let full_name = format!("{CLASS}::{name}");
+    let message = format!("Non-static method {full_name}() cannot be called statically");
     let unbound = Controller::new(move |_| {
         Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
     })
-    .with_name(&name);
+    .with_name(&full_name)
+    .with_parameters(parameters);
+    Method::new(name, unbound).with_this(move |_, arguments| {
+        let response = body(arguments).map_err(|e| Arc::new(e) as Throwable)?;
+        Ok(ControllerResult::Response(Handle::new(response)))
+    })
+}
+
+/// The program the controllers are: the kernel's controllers and the
+/// bundle's.
+fn program() -> Program {
+    let mut classes = HttpClassRegistry::new();
     classes
-        .declare_class(Class::new(CLASS).with_method(
-            Method::new("homepageController", unbound).with_this(|_, _| {
-                // `new Response('<html><head></head><body>Homepage Controller.</body></html>')`
-                let response = Response::new(
-                    Some(PhpString::from(
-                        "<html><head></head><body>Homepage Controller.</body></html>",
-                    )),
-                    200,
-                    ResponseHeaderBag::empty(),
-                )
-                .map_err(|e| Arc::new(e) as Throwable)?;
-                Ok(ControllerResult::Response(Handle::new(response)))
-            }),
-        ))
+        .declare_class(
+            Class::new(CLASS)
+                .with_method(action("homepageController", Vec::new(), |_| {
+                    let content = "<html><head></head><body>Homepage Controller.</body></html>";
+                    Response::new(Some(content), 200, ResponseHeaderBag::empty())
+                }))
+                .with_method(action(
+                    "redirectController",
+                    vec![Parameter::new("request").typed(REQUEST)],
+                    |arguments| {
+                        let request = arguments.first().and_then(as_request).expect("a request");
+                        let location = request.with(|r| r.query().get_string("location", ""))?;
+                        RedirectResponse::new(location, 302, NO_HEADERS).map(Response::from)
+                    },
+                ))
+                .with_method(action("cspController", Vec::new(), |_| {
+                    let content = "<html><head></head><body>CSP Controller.</body></html>";
+                    let csp = PhpString::from("default-src 'self'");
+                    let headers = ResponseHeaderBag::new([("Content-Security-Policy", csp)])?;
+                    Response::new(Some(content), 200, headers)
+                })),
+        )
         .expect("the kernel's class");
     symfony_web_profiler_bundle::controller::classes::declare_classes(&mut classes)
         .expect("the controllers' classes");
@@ -171,7 +198,7 @@ impl SourceReflector for KernelReflector {
         if class.eq_ignore_ascii_case(CLASS) && method.eq_ignore_ascii_case("homepageController") {
             return Some(Source {
                 file: Value::from(self.file.as_str()),
-                line: Value::Int(84),
+                line: Value::Int(89),
             });
         }
         Some(self.class(class))
@@ -203,13 +230,15 @@ pub struct WebProfilerBundleKernel {
     root: String,
     /// `spl_object_id($this)`.
     id: usize,
+    /// `$interceptRedirects`.
+    intercept_redirects: bool,
     classes: Arc<ClassRegistry>,
 }
 
 impl WebProfilerBundleKernel {
-    /// `new WebProfilerBundleKernel()`: `parent::__construct('test',
-    /// false)`.
-    pub fn create() -> Arc<MicroAppKernel<Self>> {
+    /// `new WebProfilerBundleKernel($interceptRedirects)`:
+    /// `parent::__construct('test', false)`.
+    pub fn create(intercept_redirects: bool) -> Arc<MicroAppKernel<Self>> {
         let id = IDS.fetch_add(1, Ordering::SeqCst) + 1;
         let root = std::env::temp_dir()
             .join(format!(
@@ -262,6 +291,7 @@ impl WebProfilerBundleKernel {
             classes: Arc::new(classes(&root)),
             root,
             id,
+            intercept_redirects,
         };
         Kernel::create("test", false, MicroKernel::new(subclass)).expect("the kernel")
     }
@@ -298,9 +328,16 @@ impl MicroKernelSubclass for WebProfilerBundleKernel {
         Ok(format!("{}/bundle", self.root))
     }
 
-    /// `sys_get_temp_dir().'/cache-'.spl_object_id($this)`.
+    /// `sys_get_temp_dir().'/cache-'.spl_object_id($this)`, and
+    /// `'-intercept'` for a kernel that intercepts redirects (upstream's
+    /// directory of the bundle is the kernel's own `tmp` here).
     fn get_cache_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
-        Ok(format!("{}/cache-{}", self.tmp(), self.id))
+        let suffix = if self.intercept_redirects {
+            "-intercept"
+        } else {
+            ""
+        };
+        Ok(format!("{}/cache-{}{suffix}", self.tmp(), self.id))
     }
 
     /// `sys_get_temp_dir().'/log-'.spl_object_id($this)`.
@@ -342,6 +379,12 @@ impl MicroKernelSubclass for WebProfilerBundleKernel {
         routes
             .add("_", "/")?
             .controller("kernel::homepageController")?;
+        routes
+            .add("redirect", "/redirect")?
+            .controller("kernel::redirectController")?;
+        routes
+            .add("csp", "/csp")?
+            .controller("kernel::cspController")?;
         Ok(())
     }
 
@@ -377,7 +420,7 @@ impl MicroKernelSubclass for WebProfilerBundleKernel {
             "web_profiler",
             Some(php_array! {
                 "toolbar" => true,
-                "intercept_redirects" => false,
+                "intercept_redirects" => self.intercept_redirects,
             }),
         )?;
         Ok(())

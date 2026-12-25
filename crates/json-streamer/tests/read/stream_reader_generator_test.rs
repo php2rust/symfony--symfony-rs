@@ -77,9 +77,11 @@ fn read(generator: &StreamReaderGenerator, ty: &Type, decode_from_stream: bool) 
 #[case::scalar("scalar", Type::int(), None)]
 #[case::mixed("mixed", Type::mixed(), None)]
 #[case::null("null", Type::null(), None)]
+#[case::float("float", Type::float(), None)]
 #[case::backed_enum("backed_enum", backed_enum(None), None)]
 #[case::nullable_backed_enum("nullable_backed_enum", nullable(backed_enum(None)), None)]
 #[case::list("list", Type::list(None).unwrap(), None)]
+#[case::float_list("float_list", list(Type::float()), None)]
 #[case::object_list("object_list", list(object("ClassicDummy")), None)]
 #[case::nullable_object_list("nullable_object_list", nullable(list(object("ClassicDummy"))), None)]
 #[case::array_shape("array_shape", Type::array_shape(vec![(Key::from("id"), Type::int().into()), (Key::from("name"), Type::string().into())], true, None, None).unwrap(), None)]
@@ -112,9 +114,22 @@ fn read(generator: &StreamReaderGenerator, ty: &Type, decode_from_stream: bool) 
     object("DummyWithBackedEnumValueTransformer"),
     None
 )]
+#[case::self_referencing_object("self_referencing_object", object("SelfReferencingDummy"), None)]
+#[case::self_referencing_object_list(
+    "self_referencing_object_list",
+    object("SelfReferencingDummyList"),
+    None
+)]
+#[case::self_referencing_object_with_union(
+    "self_referencing_object_with_union",
+    object("SelfReferencingDummyWithUnion"),
+    None
+)]
 #[case::object_with_synthetic_properties("object_with_synthetic_properties", object("DummyWithSyntheticProperties"), Some(Arc::new(SyntheticPropertyMetadataLoader) as Arc<dyn PropertyMetadataLoaderInterface>))]
 #[case::union("union", Type::union(vec![Type::int(), list(backed_enum(None)), object("DummyWithNameAttributes")]).unwrap(), None)]
 #[case::object_with_union("object_with_union", object("DummyWithUnionProperties"), None)]
+#[case::union_with_float("union_with_float", Type::union(vec![Type::float(), object("ClassicDummy")]).unwrap(), None)]
+#[case::union_with_backed_enum_and_float("union_with_backed_enum_and_float", Type::union(vec![backed_enum(None), Type::float()]).unwrap(), None)]
 fn testGeneratedStreamReader(
     #[case] fixture: &str,
     #[case] ty: Type,

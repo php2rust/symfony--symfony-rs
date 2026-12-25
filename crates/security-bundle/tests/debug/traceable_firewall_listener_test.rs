@@ -25,9 +25,12 @@ use symfony_security_bundle::debug::TraceableFirewallListener;
 use symfony_security_bundle::event_listener::firewall_listener::Map;
 use symfony_security_bundle::security::{
     FirewallContext, FirewallContextInterface, FirewallContextLocator, FirewallMap,
+    LazyFirewallContext,
 };
 use symfony_security_core::Error;
-use symfony_security_core::authentication::token::storage::TokenStorage;
+use symfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface as _,
+};
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
 use symfony_security_core::user::InMemoryUser;
 use symfony_security_http::authentication::{
@@ -268,4 +271,131 @@ fn testOnKernelRequestRecordsAuthenticatorsInfo() {
             .supports_calls
             .load(Ordering::SeqCst)
     );
+}
+
+/// `new class($supports) extends AbstractListener`: counts its calls, or
+/// throws an `AccessDeniedException`.
+struct LazyListener {
+    supports: Option<bool>,
+    denies: bool,
+    calls: AtomicUsize,
+}
+
+impl FirewallListenerInterface for LazyListener {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Http\\Firewall\\AbstractListener@anonymous"
+    }
+
+    fn supports(&self, _: &RequestHandle) -> Result<Option<bool>, Throwable> {
+        Ok(self.supports)
+    }
+
+    fn authenticate(&self, _: &mut RequestEvent) -> Result<(), Throwable> {
+        if self.denies {
+            return Err(Arc::new(Error::access_denied("Access Denied.")));
+        }
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+/// The listener, its lazy context, the token storage of the context, the
+/// traceable firewall and a main request event.
+struct Lazy {
+    listener: Arc<dyn FirewallListenerInterface>,
+    context: Arc<LazyFirewallContext>,
+    token_storage: Arc<TokenStorage>,
+    firewall: TraceableFirewallListener,
+    event: RequestEvent,
+}
+
+impl Lazy {
+    fn new(listener: Arc<LazyListener>) -> Self {
+        let token_storage = Arc::new(TokenStorage::new());
+        let context = LazyFirewallContext::new(
+            vec![listener.clone()],
+            None,
+            None,
+            None,
+            token_storage.clone(),
+        );
+        let firewall_map = Arc::new(FirewallMap::new(
+            Arc::new(Contexts(context.clone())),
+            vec![("security.firewall.map.context.main".to_owned(), None)],
+        ));
+        Self {
+            listener,
+            context,
+            token_storage,
+            firewall: TraceableFirewallListener::new(
+                Map::Bundle(firewall_map),
+                Arc::new(EventDispatcher::new()),
+                Arc::new(LogoutUrlGenerator::new(None, None, None)),
+            ),
+            event: RequestEvent::new(
+                Arc::new(StubKernel),
+                Handle::new(Request::new(Parameters::default()).unwrap()),
+                Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+            ),
+        }
+    }
+
+    /// `assertSame([$listener], $context->listeners)`.
+    fn assert_own_listener(&self) {
+        let listeners = self.context.parent().get_listeners().unwrap();
+        assert_eq!(1, listeners.len());
+        assert!(Arc::ptr_eq(&self.listener, &listeners[0]));
+    }
+}
+
+fn assert_listeners_of_a_lazy_context_are_wrapped_once(supports: Option<bool>) {
+    let listener = Arc::new(LazyListener {
+        supports,
+        denies: false,
+        calls: AtomicUsize::new(0),
+    });
+    let mut lazy = Lazy::new(Arc::clone(&listener));
+
+    for i in 1..=2 {
+        lazy.firewall.reset().unwrap();
+        lazy.firewall.on_kernel_request(&mut lazy.event).unwrap();
+        lazy.token_storage.get_token().unwrap();
+
+        lazy.assert_own_listener();
+        let listeners = lazy.firewall.get_wrapped_listeners();
+        assert_eq!(1, listeners.len());
+        assert_eq!(listener.class(), listeners[0].stub);
+        assert_eq!(i, listener.calls.load(Ordering::SeqCst));
+    }
+}
+
+#[test]
+fn testOnKernelRequestDoesNotWrapTheListenersOfALazyContextTwice() {
+    assert_listeners_of_a_lazy_context_are_wrapped_once(Some(true));
+}
+
+#[test]
+fn testOnKernelRequestDoesNotWrapTheDeferredListenersOfALazyContextTwice() {
+    assert_listeners_of_a_lazy_context_are_wrapped_once(None);
+}
+
+#[test]
+fn testOnKernelRequestPutsTheListenersOfALazyContextBackWhenOneThrows() {
+    let mut lazy = Lazy::new(Arc::new(LazyListener {
+        supports: Some(true),
+        denies: true,
+        calls: AtomicUsize::new(0),
+    }));
+
+    let error = lazy
+        .firewall
+        .on_kernel_request(&mut lazy.event)
+        .unwrap_err();
+    let error = error.downcast_ref::<Error>().unwrap();
+    assert_eq!(
+        "Access Denied.",
+        error.to_thrown().message.to_string_lossy()
+    );
+
+    lazy.assert_own_listener();
 }

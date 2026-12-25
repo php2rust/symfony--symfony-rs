@@ -16,6 +16,7 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::array::Key;
+use php_value::object::GenericObject;
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::lazy_closure::LazyClosure;
@@ -47,6 +48,7 @@ const AUTOWIRE_ITERATOR: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireIterator";
 const AUTOWIRE_LOCATOR: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireLocator";
+const AUTOWIRE_INLINE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireInline";
 const AUTOWIRE_CALLABLE: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable";
 
@@ -272,6 +274,31 @@ fn registry() -> Arc<ClassRegistry> {
                 )
             }),
     );
+    registry.add_class(class("CallableService", vec![method("bar", vec![])]));
+    registry.add_class(class(
+        "WithAutowireInlineAttribute",
+        vec![method(
+            "fooAction",
+            vec![with(
+                p("inline", &c("AutowireInlineService")),
+                AUTOWIRE_INLINE,
+                php_array![c("AutowireInlineService"), php_array!["@some.id"]],
+            )],
+        )],
+    ));
+    registry.add_class(
+        class(
+            "AutowireInlineService",
+            vec![method("__construct", vec![p("service", "stdClass")])],
+        )
+        .with_constructor(|arguments| {
+            let service = arguments.iter().next().map(|(_, v)| v.clone());
+            Ok(Value::new_object(GenericObject::new(
+                c("AutowireInlineService"),
+                php_array!["service" => service.unwrap_or(Value::Null)],
+            )))
+        }),
+    );
     registry.add_class(class(
         "WithAutowireAttribute",
         vec![method(
@@ -321,7 +348,7 @@ fn registry() -> Arc<ClassRegistry> {
                 with(
                     p("autowireCallable", &c("FooInterface")),
                     AUTOWIRE_CALLABLE,
-                    php_array!["service" => "some.id", "method" => "bar"],
+                    php_array!["service" => "some.callable", "method" => "bar"],
                 ),
             ],
         )],
@@ -970,6 +997,9 @@ fn testAutowireAttribute() {
         .register("some.id", Some("stdClass"))
         .unwrap()
         .set_public(true);
+    container
+        .register("some.callable", Some(&c("CallableService")))
+        .unwrap();
     container.set_parameter("some.parameter", "foo").unwrap();
 
     tagged(&mut container, "foo", "WithAutowireAttribute");
@@ -1007,8 +1037,32 @@ fn testAutowireAttribute() {
         .read_property("service")
         .unwrap()
         .unwrap();
-    assert!(std_class(&service));
+    assert_eq!(
+        Some(c("CallableService").as_str()),
+        service.as_object().map(|o| o.class())
+    );
     assert!(!locator.has("service2"));
+}
+
+#[test]
+fn testAutowireInlineAttribute() {
+    let mut container = container();
+    container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .set_class(Some("stdClass"));
+    container.register("some.id", Some("stdClass")).unwrap();
+    tagged(&mut container, "foo", "WithAutowireInlineAttribute");
+
+    process(&mut container).unwrap();
+    let (container, locator_id) = compiled(container);
+
+    let locator = action_service_locator(&container, &locator_id, "foo::fooAction");
+    let inline = locator_of(&locator).get("inline").unwrap();
+    let inline = inline.as_object().unwrap();
+    assert_eq!(c("AutowireInlineService"), inline.class());
+    let service = inline.properties().get(&Key::from("service")).cloned();
+    assert_eq!("stdClass", service.unwrap().as_object().unwrap().class());
 }
 
 #[test]

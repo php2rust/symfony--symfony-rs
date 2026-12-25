@@ -14,12 +14,18 @@ use php_value::compare::loose_equals;
 use php_value::vars::parse_str;
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
-use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
 use symfony_framework_bundle::controller::{Error, IgnoreAttributes, RedirectController};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::{Arguments, Route};
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_generator::{
+    ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
+};
 
 /// `UrlGeneratorInterface::ABSOLUTE_URL`.
 const ABSOLUTE_URL: i64 = 0;
@@ -711,5 +717,417 @@ fn testAmbiguousPathAndRouteParameter() {
             "_route" => "_redirect",
             "_route_params" => php_array!["path" => "/foo", "route" => "bar"],
         ])))
+    );
+}
+
+#[rstest]
+#[case("", "@foo.bar", "http://www.example.com/@foo.bar")]
+#[case("", ".foo.bar", "http://www.example.com/.foo.bar")]
+#[case("/base", "redirect-path", "http://www.example.com/base/redirect-path")]
+fn testPathWithoutLeadingSlash(
+    #[case] base_url: &str,
+    #[case] path: &str,
+    #[case] expected_url: &str,
+) {
+    let request =
+        create_request_object("http", "www.example.com", 80, base_url, "", PhpArray::new());
+    let controller = create_redirect_controller(None, None);
+
+    assert_redirect_url(
+        &url_redirect(&controller, &request, path, None),
+        expected_url,
+    );
+
+    set_route_params(&request, php_array!["path" => path]);
+    assert_redirect_url(&controller.invoke(&request).unwrap(), expected_url);
+}
+
+#[rstest]
+#[case("https:\\\\foo.bar", "http://www.example.com/https:\\\\foo.bar")]
+#[case("https:/foo.bar", "http://www.example.com/https:/foo.bar")]
+#[case("HTTP:foo.bar", "http://www.example.com/HTTP:foo.bar")]
+#[case("mailto:foo@bar.com", "mailto:foo@bar.com")]
+fn testUrlWithoutHost(#[case] path: &str, #[case] expected_url: &str) {
+    let request = create_request_object("http", "www.example.com", 80, "", "", PhpArray::new());
+    let controller = create_redirect_controller(None, None);
+
+    assert_redirect_url(
+        &url_redirect(&controller, &request, path, None),
+        expected_url,
+    );
+}
+
+#[rstest]
+#[case("https", "https://www.example.com/home")]
+#[case("HTTPS", "https://www.example.com/home")]
+#[case("https:evil.example#", "http://www.example.com/home")]
+#[case("javascript", "http://www.example.com/home")]
+#[case("", "http://www.example.com/home")]
+fn testUrlRedirectUsesOnlyHttpOrHttpsSchemes(#[case] scheme: &str, #[case] expected_url: &str) {
+    let request = create_request_object(
+        "http",
+        "www.example.com",
+        80,
+        "",
+        "",
+        php_array!["_route_params" => php_array!["path" => "/home", "scheme" => scheme]],
+    );
+    let controller = create_redirect_controller(None, None);
+
+    assert_redirect_url(
+        &url_redirect(&controller, &request, "/home", Some(scheme)),
+        expected_url,
+    );
+    assert_redirect_url(&controller.invoke(&request).unwrap(), expected_url);
+}
+
+/// `$controller->urlRedirectAction($request, $path, false, $scheme)`.
+fn url_redirect(
+    controller: &RedirectController,
+    request: &RequestHandle,
+    path: &str,
+    scheme: Option<&str>,
+) -> symfony_http_foundation::redirect_response::RedirectResponse {
+    controller
+        .url_redirect_action(request, path, false, scheme, None, None, false)
+        .unwrap()
+}
+
+/// `$request->attributes->set('_route_params', $params)`.
+fn set_route_params(request: &RequestHandle, params: PhpArray) {
+    request.with_mut(|request| {
+        request
+            .attributes_mut()
+            .set("_route_params", Value::Array(params));
+    });
+}
+
+/// `new RedirectControllerRouter($generator)`: `generate()` is the
+/// generator's, and the routes cannot be read.
+fn redirect_controller_router(generator: UrlGenerator) -> Value {
+    ServiceObject::new(
+        "Symfony\\Bundle\\FrameworkBundle\\Tests\\Controller\\RedirectControllerRouter",
+    )
+    .implements("Symfony\\Component\\Routing\\RouterInterface")
+    .method("generate", move |_, arguments| -> DiResult<Value> {
+        let [
+            Value::String(name),
+            Value::Array(parameters),
+            Value::Int(ABSOLUTE_URL),
+        ] = arguments
+        else {
+            panic!("generate($name, $parameters, ABSOLUTE_URL) expected: {arguments:?}");
+        };
+        generator
+            .generate(
+                name.as_bytes(),
+                parameters.clone(),
+                ReferenceType::AbsoluteUrl,
+            )
+            .map(Value::String)
+            .map_err(|e| {
+                DiError::new(
+                    ErrorKind::Other(e.class().name().to_owned()),
+                    e.message().to_string_lossy(),
+                )
+            })
+    })
+    .into_value()
+}
+
+/// `new RequestContext('', 'GET', 'www.example.com')`.
+fn context() -> RequestContext {
+    RequestContext::new("", "GET", "www.example.com", "http", 80, 443, "/", "", None)
+}
+
+/// `$controller->redirectAction($request, 'target', false, false, false,
+/// true)` of a request to `http://www.example.com` with `$queryString`.
+fn redirect_to_target(
+    generator: UrlGenerator,
+    query_string: &str,
+    route_params: PhpArray,
+) -> Result<symfony_http_foundation::redirect_response::RedirectResponse, Error> {
+    let request = create_request_object(
+        "http",
+        "www.example.com",
+        80,
+        "",
+        query_string,
+        PhpArray::new(),
+    );
+    set_route_params(&request, route_params);
+
+    RedirectController::new(Some(redirect_controller_router(generator)), None, None)
+        .redirect_action(
+            &request,
+            "target",
+            false,
+            &IgnoreAttributes::All(false),
+            false,
+            true,
+        )
+}
+
+/// `new Route($path, $defaults, $requirements, [], $host)`.
+fn route(path: &str, defaults: PhpArray, requirements: PhpArray, host: &str) -> Route {
+    Route::with(
+        path,
+        Arguments {
+            defaults,
+            requirements,
+            host: host.into(),
+            ..Arguments::default()
+        },
+    )
+    .unwrap()
+}
+
+#[rstest]
+// a host placeholder without a requirement takes any label, whatever strict_requirements is set to
+#[case::no_requirement_strict("{brand}.com", php_array![], "brand=attacker", Some(true), "http://example.com/", "/")]
+#[case::no_requirement_lax("{brand}.com", php_array![], "brand=attacker", Some(false), "http://example.com/", "/")]
+#[case::no_requirement_unchecked("{brand}.com", php_array![], "brand=attacker", None, "http://example.com/", "/")]
+#[case::digits("{brand}.com", php_array![], "brand=2130706433", None, "http://example.com/", "/")]
+// with a requirement, the check is skipped when strict_requirements is null
+#[case::requirement_unchecked("m.{domain}", php_array!["domain" => "example\\.com"], "domain=attacker.test", None, "http://m.example.com/", "/")]
+#[case::requirement_strict("{brand}.com", php_array!["brand" => "[a-z]{1,8}"], "brand=attacker", Some(true), "http://example.com/", "/")]
+#[case::ipv4_mapped_ipv6_literal_unchecked("{domain}", php_array!["domain" => ".+"], "domain=[::ffff:185.199.108.153]", None, "http://example.com/", "/")]
+#[case::ipv4_mapped_ipv6_literal_strict("{domain}", php_array!["domain" => ".+"], "domain=[::ffff:185.199.108.153]", Some(true), "http://example.com/", "/")]
+#[case::nat64_ipv6_literal("{domain}", php_array![], "domain=[64:ff9b::185.199.108.153]", None, "http://example.com/", "/")]
+#[case::unspecified_ipv6_literal("{domain}", php_array![], "domain=[::]", None, "http://example.com/", "/")]
+#[case::requirement_rejects_alternate_values("{domain}", php_array!["domain" => "example\\.com|[a-z]+[1-8]\\.[a-z.]+"], "domain=evil8.example", Some(true), "http://example.com/", "/")]
+// a query parameter that the host of the target route does not use is kept
+#[case::unrelated_param("m.{domain}", php_array!["domain" => "example\\.com"], "utm_source=mail", None, "http://m.example.com/?utm_source=mail", "/")]
+#[case::unrelated_param_and_host_param("m.{domain}", php_array!["domain" => "example\\.com"], "domain=attacker.test&utm_source=mail", None, "http://m.example.com/?utm_source=mail", "/")]
+#[case::unrelated_param_found_in_the_host("m.{domain}", php_array![], "utm_source=example", None, "http://m.example.com/?utm_source=example", "/")]
+// the query string can still fill a mandatory placeholder of the path, even one found in the host
+#[case::mandatory_path_placeholder("m.{domain}", php_array!["id" => "\\d+"], "domain=attacker.test&id=5", None, "http://m.example.com/post/5", "/post/{id}")]
+#[case::path_placeholder_found_in_the_host("m.{domain}", php_array!["domain" => "example\\.com", "section" => "[a-z]+"], "section=example", Some(true), "http://m.example.com/example", "/{section}")]
+fn testKeptQueryParamsCannotChooseTheHost(
+    #[case] host: &str,
+    #[case] requirements: PhpArray,
+    #[case] query_string: &str,
+    #[case] strict_requirements: Option<bool>,
+    #[case] expected_url: &str,
+    #[case] path: &str,
+) {
+    let mut routes = RouteCollection::new();
+    routes.add(
+        "target",
+        route(
+            path,
+            php_array!["domain" => "example.com", "brand" => "example"],
+            requirements,
+            host,
+        ),
+        0,
+    );
+
+    let mut generator = UrlGenerator::new(routes, context(), None, None);
+    generator.set_strict_requirements(strict_requirements);
+
+    assert_redirect_url(
+        &redirect_to_target(generator, query_string, PhpArray::new()).unwrap(),
+        expected_url,
+    );
+}
+
+#[test]
+fn testKeptQueryParamsCannotFillAHostPlaceholderWithoutDefault() {
+    let mut routes = RouteCollection::new();
+    routes.add(
+        "target",
+        route(
+            "/",
+            PhpArray::new(),
+            PhpArray::new(),
+            "{tenant}.example.com",
+        ),
+        0,
+    );
+
+    let generator = UrlGenerator::new(routes, context(), None, None);
+
+    match redirect_to_target(generator, "tenant=attacker", PhpArray::new()) {
+        Err(Error::DependencyInjection(e)) => assert_eq!(
+            "Symfony\\Component\\Routing\\Exception\\MissingMandatoryParametersException",
+            e.class()
+        ),
+        other => panic!("MissingMandatoryParametersException expected, got {other:?}"),
+    }
+}
+
+#[rstest]
+// a mandatory placeholder of the target route is still filled from the query string
+#[case::mandatory("/post/{id}", php_array![], php_array!["id" => "\\d+"], "id=5", "http://www.example.com/post/5")]
+#[case::with_a_default("/post/{id}", php_array!["id" => "1"], php_array!["id" => "\\d+"], "id=5", "http://www.example.com/post/5")]
+#[case::and_an_unrelated_param("/post/{id}", php_array![], php_array!["id" => "\\d+"], "id=5&utm_source=mail", "http://www.example.com/post/5?utm_source=mail")]
+#[case::locale("/{_locale}/home", php_array!["_locale" => "en"], php_array!["_locale" => "en|fr"], "_locale=fr", "http://www.example.com/fr/home")]
+fn testKeptQueryParamsStillFillThePath(
+    #[case] path: &str,
+    #[case] defaults: PhpArray,
+    #[case] requirements: PhpArray,
+    #[case] query_string: &str,
+    #[case] expected_url: &str,
+) {
+    let mut routes = RouteCollection::new();
+    routes.add("target", route(path, defaults, requirements, ""), 0);
+
+    let generator = UrlGenerator::new(routes, context(), None, None);
+
+    assert_redirect_url(
+        &redirect_to_target(generator, query_string, PhpArray::new()).unwrap(),
+        expected_url,
+    );
+}
+
+/// The hosts of the `en`, `fr` and `fr_CA` routes.
+const LOCALE_IN_HOST: [&str; 3] = [
+    "example.{_locale}",
+    "example.{_locale}",
+    "example.{_locale}",
+];
+const HOST_PER_LOCALE: [&str; 3] = ["www.example.com", "www.example.fr", "www.example.ca"];
+const HOST_PER_MARKET: [&str; 3] = [
+    "shop.example.{market}",
+    "{_locale}.example.com",
+    "{_locale}.example.com",
+];
+
+#[rstest]
+#[case::locale_in_the_host(LOCALE_IN_HOST, "_locale=fr", "http://example.fr/a-propos", None)]
+#[case::locale_with_a_suffix_in_the_host(
+    LOCALE_IN_HOST,
+    "_locale=fr_attacker.test",
+    "http://example.fr/a-propos",
+    None
+)]
+#[case::locale_left_to_the_default_one_in_the_host(
+    LOCALE_IN_HOST,
+    "_locale=0",
+    "http://example.en/about",
+    None
+)]
+#[case::regional_locale_in_the_host(
+    LOCALE_IN_HOST,
+    "_locale=fr_CA",
+    "http://example.fr_CA/a-propos-ca",
+    None
+)]
+#[case::regional_locale_with_a_suffix_in_the_host(
+    LOCALE_IN_HOST,
+    "_locale=fr_CA_attacker.test",
+    "http://example.fr/a-propos",
+    None
+)]
+#[case::host_per_locale(HOST_PER_LOCALE, "_locale=fr", "http://www.example.fr/a-propos", None)]
+#[case::host_per_locale_locale_with_a_region(
+    HOST_PER_LOCALE,
+    "_locale=fr_FR",
+    "http://www.example.fr/a-propos",
+    None
+)]
+#[case::host_per_regional_locale(
+    HOST_PER_LOCALE,
+    "_locale=fr_CA",
+    "http://www.example.ca/a-propos-ca",
+    None
+)]
+#[case::host_placeholder_of_the_default_locale(
+    HOST_PER_MARKET,
+    "market=attacker.test",
+    "http://shop.example.com/about",
+    None
+)]
+#[case::host_placeholder_of_another_locale(
+    HOST_PER_MARKET,
+    "_locale=fr_FR&market=attacker.test",
+    "http://fr.example.com/a-propos?market=attacker.test",
+    None
+)]
+#[case::locale_of_the_source_route_with_a_suffix(
+    LOCALE_IN_HOST,
+    "",
+    "http://example.fr/a-propos",
+    Some("fr_attacker.test")
+)]
+#[case::locale_of_the_source_route_with_a_suffix_and_a_query_string(
+    LOCALE_IN_HOST,
+    "utm_source=mail",
+    "http://example.fr/a-propos?utm_source=mail",
+    Some("fr_attacker.test")
+)]
+fn testParamsSelectingALocalizedRoute(
+    #[case] hosts: [&str; 3],
+    #[case] query_string: &str,
+    #[case] expected_url: &str,
+    #[case] locale_param: Option<&str>,
+) {
+    let mut routes = RouteCollection::new();
+    for ((locale, path), host) in [
+        ("en", "/about"),
+        ("fr", "/a-propos"),
+        ("fr_CA", "/a-propos-ca"),
+    ]
+    .into_iter()
+    .zip(hosts)
+    {
+        routes.add(
+            format!("target.{locale}").as_str(),
+            route(
+                path,
+                php_array!["_locale" => locale, "_canonical_route" => "target", "market" => "com"],
+                php_array!["_locale" => locale],
+                host,
+            ),
+            0,
+        );
+    }
+
+    let mut generator = UrlGenerator::new(routes, context(), None, Some("en".into()));
+    generator.set_strict_requirements(None);
+
+    let route_params = locale_param.map_or_default(|locale| php_array!["_locale" => locale]);
+    assert_redirect_url(
+        &redirect_to_target(generator, query_string, route_params).unwrap(),
+        expected_url,
+    );
+}
+
+#[test]
+fn testKeptQueryParamsAreCheckedAgainWhenOneIsLeftOut() {
+    let mut routes = RouteCollection::new();
+    routes.add(
+        "target",
+        route(
+            "/shop",
+            php_array!["market" => "com"],
+            PhpArray::new(),
+            "shop.example.{market}",
+        ),
+        0,
+    );
+    routes.add(
+        "target.fr",
+        route(
+            "/boutique",
+            php_array!["_locale" => "fr", "_canonical_route" => "target"],
+            php_array!["_locale" => "fr"],
+            "{_locale}.example.com",
+        ),
+        0,
+    );
+
+    let mut generator = UrlGenerator::new(routes, context(), None, Some("en".into()));
+    generator.set_strict_requirements(None);
+
+    assert_redirect_url(
+        &redirect_to_target(
+            generator,
+            "_locale=fr&market=attacker.test&utm_source=mail",
+            PhpArray::new(),
+        )
+        .unwrap(),
+        "http://shop.example.com/shop?utm_source=mail",
     );
 }

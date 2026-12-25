@@ -17,8 +17,10 @@ pub const HTML5_FORMAT: &str = "Y-m-d\\TH:i:s";
 /// `HTML5_FORMAT_NO_SECONDS`.
 pub const HTML5_FORMAT_NO_SECONDS: &str = "Y-m-d\\TH:i";
 
-/// `'/^(\d{4})-(\d{2})-(\d{2})[T ]\d{2}:\d{2}(?::\d{2})?/'`.
-const PATTERN: &[u8] = br"/^(\d{4})-(\d{2})-(\d{2})[T ]\d{2}:\d{2}(?::\d{2})?/";
+/// The pattern of a submitted date. To maintain backwards compatibility,
+/// RFC 3339 dates with a timezone offset are accepted too.
+const PATTERN: &[u8] =
+    br"/^(\d{4})-(\d{2})-(\d{2})[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/";
 
 /// `DateTimeToHtml5LocalDateTimeTransformer`: a date and the value of an
 /// HTML5 `datetime-local` input.
@@ -71,15 +73,18 @@ impl DataTransformerInterface for DateTimeToHtml5LocalDateTimeTransformer {
             return Ok(Value::Null);
         }
 
-        // to maintain backwards compatibility we do not strictly validate the submitted date
-        // see https://github.com/symfony/symfony/issues/28699
         let output_zone = self.base.output_zone()?;
-        local_date_time(
-            &self.base,
-            date_time_local.as_bytes(),
-            PATTERN,
-            Some(&output_zone),
-        )
-        .map(date_time_object)
+        let date_time = local_date_time(date_time_local.as_bytes(), PATTERN, Some(&output_zone))?;
+
+        // DateTime silently rolls hour 24 and second 60 over, and moves local times skipped by a daylight saving change forward
+        let text = date_time_local.to_string_lossy();
+        let submitted: String = text.chars().take(16).collect();
+        if date_time.format(HTML5_FORMAT_NO_SECONDS) != submitted.replace(' ', "T") {
+            return Err(Error::transformation_failed(format!(
+                "The date \"{text}\" is not a valid date."
+            )));
+        }
+
+        self.base.to_input(date_time).map(date_time_object)
     }
 }

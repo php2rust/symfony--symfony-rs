@@ -230,12 +230,31 @@ impl<R: RedirectableUrlMatcherInterface> RedirectableUrlMatcher<R> {
             .cloned()
             .unwrap_or(Value::Null);
         let route = string_argument(&route, REDIRECT, 2, "route")?;
-        let mut redirect = self
-            .redirector
-            .redirect_in(pathinfo, &route, scheme, context)?;
+        let mut redirect =
+            self.redirector
+                .redirect_in(&own_host_path(pathinfo), &route, scheme, context)?;
         redirect.union(ret);
         Ok(redirect)
     }
+}
+
+/// `preg_replace(['#^/[\t\n\r]*+\K/#', '#^/[\t\n\r]*+\K\\\\#'], ['%2F', '%5C'],
+/// $pathinfo)`: a leading "//" or "/\", even with tabs or newlines in
+/// between, would make the redirection point to another host.
+pub(crate) fn own_host_path(pathinfo: &[u8]) -> Vec<u8> {
+    if let Some(rest) = pathinfo.strip_prefix(b"/") {
+        let blanks = rest
+            .iter()
+            .take_while(|b| matches!(b, b'\t' | b'\n' | b'\r'))
+            .count();
+        let encoded: &[u8] = match rest.get(blanks) {
+            Some(b'/') => b"%2F",
+            Some(b'\\') => b"%5C",
+            _ => return pathinfo.to_vec(),
+        };
+        return [b"/", &rest[..blanks], encoded, &rest[blanks + 1..]].concat();
+    }
+    pathinfo.to_vec()
 }
 
 /// `rtrim($s, '/')`.

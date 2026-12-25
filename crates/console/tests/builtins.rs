@@ -1,5 +1,5 @@
 //! Replays tests/data/builtins.json, recorded from PHP 8.4.27 with
-//! symfony/console v8.1.9 (`scripts/record.sh console`,
+//! symfony/console v8.1.15 (`scripts/record.sh console`,
 //! `oracle/recorders/console_builtins.php`): `stripcslashes()`, `StringInput`'s
 //! tokens, `levenshtein()`, `strnatcasecmp()`, `<=>` of two strings,
 //! `OutputWrapper::wrap()`, and

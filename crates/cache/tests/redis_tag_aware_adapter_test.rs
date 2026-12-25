@@ -12,12 +12,15 @@
 
 use php_value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::php_redis;
 use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
 use symfony_cache::redis_trait::{self, RedisConnection};
+use symfony_cache::{TagAwareAdapterInterface, php_redis};
 use symfony_cache_contracts::ItemInterface;
 
-use crate::redis_adapter_test::{self as redis, namespace, options, redis_available, redis_host};
+use crate::redis_adapter_test::{
+    self as redis, delete_items_when_key_holds_another_type, namespace, options, redis_available,
+    redis_host,
+};
 use crate::{adapter_test_case as cases, tag_aware_test_trait as tag_cases};
 
 /// The namespace of upstream's pools.
@@ -102,6 +105,22 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if !redis_available() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(CLASS, &redis::shared_redis());
 }
 
 #[test]
@@ -307,4 +326,62 @@ fn deleting_a_tagged_item_removes_it_from_the_tag() {
     assert_eq!(Value::Int(1), set("t"));
     assert!(pool.delete_item(b"k").unwrap());
     assert_eq!(Value::Int(0), set("t"));
+}
+
+/// `StrictKeysRedis`: makes scripts fail when they access a key not
+/// passed in KEYS, like servers enforcing it (e.g. Dragonfly).
+const PRELUDE: &str = "\
+local __redis = redis
+local redis = setmetatable({
+    call = function(command, key, ...)
+        for _, k in ipairs(KEYS) do
+            if k == key then
+                return __redis.call(command, key, ...)
+            end
+        end
+        error('script tried accessing undeclared key: '..tostring(key))
+    end,
+}, {__index = __redis})
+";
+
+/// Upstream's subclass of `\Redis` adds the prelude in `eval()`; here the
+/// pool's two scripts run with it on the tag of an item, as
+/// `doInvalidate()` calls them.
+#[test]
+fn testInvalidateTagsOnlyAccessesDeclaredKeys() {
+    if !redis_available() {
+        return;
+    }
+    let redis = redis_trait::create_connection(&format!("redis://{}", redis_host()), &options(&[]))
+        .unwrap();
+    let pool = RedisTagAwareAdapter::create(redis.clone(), b"strict", 0, None).unwrap();
+    pool.clear();
+    let mut item = pool.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    item.tag(&Value::from("tag")).unwrap();
+    assert!(pool.save(&item));
+
+    let id: &[u8] = b"strict:\x01tags\x01tag";
+    let tmp: &[u8] = b"{strict:\x01tags\x01tag}strict:\x01tags\x01tag";
+    let eval = |script: &str, args: &[&[u8]]| {
+        let script = format!("{PRELUDE}{script}");
+        let args = [&[&b"2"[..], id, tmp], args].concat();
+        let reply = redis.call("EVAL", script.as_bytes(), &args).unwrap();
+        let Value::Array(reply) = reply.unwrap() else {
+            panic!("the reply of SSCAN");
+        };
+        let values: Vec<Value> = reply.values().cloned().collect();
+        (values[0].clone(), values[1].clone())
+    };
+    let zero = Value::from("0");
+    let invalidate = include_str!("../src/redis_tag_aware_adapter/invalidate.lua");
+    let next = include_str!("../src/redis_tag_aware_adapter/invalidate_next.lua");
+    let foo = Value::Array(php_value::PhpArray::list([Value::from("strict:foo")]));
+    assert_eq!((zero.clone(), foo), eval(invalidate, &[b"", b"1"]));
+    let none = Value::Array(php_value::PhpArray::new());
+    assert_eq!((zero, none), eval(next, &[b"strict:foo", b"0"]));
+
+    pool.save(&item);
+    assert!(pool.invalidate_tags(&[b"tag"]).unwrap());
+    assert!(!pool.get_item(b"foo").unwrap().is_hit());
 }

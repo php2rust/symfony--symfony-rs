@@ -3,8 +3,7 @@
 //! Upstream: none
 
 /// Implements `PhpObject` for a token class: its name, its parents and
-/// interfaces, the methods PHP code calls, and `__serialize()` as the
-/// properties `serialize()` writes.
+/// interfaces, the methods PHP code calls, and `__serialize()`.
 macro_rules! token_php_object {
     ($type:ty, $class:expr, [$($parent:expr),* $(,)?], $firewall:expr) => {
         impl php_value::PhpObject for $type {
@@ -14,6 +13,10 @@ macro_rules! token_php_object {
 
             fn properties(&self) -> php_value::PhpArray {
                 $crate::authentication::token::TokenInterface::serialize_data(self)
+            }
+
+            fn magic_serialize(&self) -> Option<php_value::PhpArray> {
+                Some($crate::authentication::token::TokenInterface::serialize_data(self))
             }
 
             fn to_php_string(&self) -> Option<php_value::PhpString> {

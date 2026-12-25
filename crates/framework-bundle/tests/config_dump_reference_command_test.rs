@@ -9,17 +9,32 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ConfigDumpReferenceCommandTest.php
 
-use php_value::{PhpArray, php_array};
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
+use symfony_config::definition::ConfigurationInterface;
+use symfony_config::definition::builder::TreeBuilder;
+use symfony_config::loader::LoaderInterface;
 use symfony_console::application::SharedCommand;
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::kernel::BundleInterface;
+use symfony_dependency_injection::loader::SharedContainer;
 use symfony_framework_bundle::command::config_dump_reference_command::ConfigDumpReferenceCommand;
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::test::{KernelTestCaseHooks as _, TestKernel};
+use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
+use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
 use super::functional_app::{Case, data, with_test_case};
+use super::micro_kernel_trait::TempDir;
 
 const CLASS: &str =
     "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ConfigDumpReferenceCommandTest";
@@ -335,5 +350,132 @@ fn the_completions_are_php_s() {
                 .collect();
             assert_eq!(expected, serde_json::json!(actual), "{key}");
         });
+    }
+}
+
+/// The extension of testDumpReferenceWithMarkup, its own configuration.
+#[derive(Clone, Copy)]
+struct MarkupExtension;
+
+impl ConfigurationInterface for MarkupExtension {
+    fn get_config_tree_builder(&self) -> std::result::Result<TreeBuilder, symfony_config::Error> {
+        let tree_builder = TreeBuilder::new("markup_test")?;
+        tree_builder
+            .get_root_node()
+            .children()
+            .scalar_node("value")?
+            .default_value(Value::from("<info>tag</info></error>"))?
+            .info("<info>hint</info></error>")
+            .end()
+            .end();
+
+        Ok(tree_builder)
+    }
+}
+
+impl ExtensionInterface for MarkupExtension {
+    fn class(&self) -> &'static str {
+        "MarkupTestExtension"
+    }
+
+    fn load(&self, _: &[PhpArray], _: &mut ContainerBuilder) -> Result<()> {
+        Ok(())
+    }
+
+    fn get_alias(&self) -> String {
+        "markup_test".to_owned()
+    }
+
+    fn get_configuration(
+        &self,
+        _: &[PhpArray],
+        _: &ContainerBuilder,
+    ) -> Option<Box<dyn ConfigurationInterface>> {
+        Some(Box::new(*self))
+    }
+}
+
+/// `MarkupTestBundle`.
+struct MarkupBundle;
+
+impl BundleSubclass for MarkupBundle {
+    fn file_name(&self) -> String {
+        file!().to_owned()
+    }
+
+    fn create_container_extension(_: &Bundle<Self>) -> Result<Option<Arc<dyn ExtensionInterface>>> {
+        Ok(Some(Arc::new(MarkupExtension)))
+    }
+}
+
+/// The kernel of testDumpReferenceWithMarkup.
+struct MarkupKernel {
+    dir: String,
+}
+
+impl KernelSubclass for MarkupKernel {
+    fn class(&self) -> &'static str {
+        "MarkupTestKernel"
+    }
+
+    fn register_bundles(&self, _: &AppKernel<Self>) -> Result<Vec<Arc<dyn BundleInterface>>> {
+        Ok(vec![Arc::new(Bundle::new(
+            "MarkupTestBundle",
+            MarkupBundle,
+        ))])
+    }
+
+    fn register_container_configuration(
+        &self,
+        _: &AppKernel<Self>,
+        _: &SharedContainer,
+        _: &Arc<dyn LoaderInterface>,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    fn get_project_dir(&self, _: &AppKernel<Self>) -> Result<String> {
+        Ok(self.dir.clone())
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        let mut classes = ClassRegistry::new();
+        classes.add_class(ClassMetadata::interface(
+            "Symfony\\Component\\HttpKernel\\KernelInterface",
+        ));
+        Some(Arc::new(classes))
+    }
+}
+
+#[rstest]
+#[case::yaml("yaml", ["    # <info>hint</info></error>", "    value:                '<info>tag</info></error>'"])]
+#[case::xml("xml", ["<!-- value: <info>hint</info></error> -->", "<config value=\"<info>tag</info></error>\" />"])]
+fn testDumpReferenceWithMarkup(#[case] format: &str, #[case] expected_lines: [&str; 2]) {
+    let dir = TempDir::new(&format!("sf_config_dump_markup_{format}"));
+    let kernel: TestKernel =
+        Kernel::create("test", false, MarkupKernel { dir: dir.0.clone() }).expect("the kernel");
+    let mut application = Application::new(kernel).expect("new Application");
+    application
+        .add_command(ConfigDumpReferenceCommand::command().expect("new ConfigDumpReferenceCommand"))
+        .expect("addCommand");
+    let command = application
+        .find("config:dump-reference")
+        .expect("config:dump-reference");
+    let mut tester = CommandTester::new(command);
+
+    let ret = tester
+        .execute(
+            php_array!["name" => "markup_test", "--format" => format],
+            ExecuteOptions {
+                decorated: Some(true),
+                ..ExecuteOptions::default()
+            },
+        )
+        .expect("execute");
+
+    assert_eq!(0, ret);
+    let display = display(&mut tester);
+    for expected in expected_lines {
+        assert!(display.contains(expected), "{expected}: {display}");
     }
 }

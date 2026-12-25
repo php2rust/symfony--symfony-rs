@@ -2900,17 +2900,6 @@ fn testCollectionItemsShareTheSameCacheKey() {
 
 #[test]
 fn testNestedObjectsShareTheCachesOfTheNameConverter() {
-    // 100 nested objects recurse deeper than a test thread's default
-    // stack in a debug build; PHP has no such limit.
-    std::thread::Builder::new()
-        .stack_size(64 * 1024 * 1024)
-        .spawn(nested_objects_share_the_caches_of_the_name_converter)
-        .unwrap()
-        .join()
-        .unwrap();
-}
-
-fn nested_objects_share_the_caches_of_the_name_converter() {
     declared::declare();
     let factory = attribute_factory();
     let name_converter = Arc::new(MetadataAwareNameConverter::new(factory.clone(), None));
@@ -4544,4 +4533,290 @@ fn testDenormalizeDiscriminatorMapDoesNotWriteATypePropertyOfOtherGroups(
     .unwrap();
 
     assert_eq!(Value::from("admin_type"), get(&object, "getType"));
+}
+
+/// `$normalizer->normalize($object, null, $context)`.
+fn norm_with(normalizer: &Component, object: &Object, context: &Context) -> Value {
+    crate::normalizer::support::normalize(normalizer, &Value::Object(object.clone()), None, context)
+        .unwrap()
+}
+
+/// `new $class()` with the name "foo".
+fn named_foo(class: &str) -> Object {
+    let object = declared::new(&local(class), &[]);
+    declared::call(&object, "setName", &["foo".into()]);
+    object
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapAcceptsATypePropertyThatTheContextLeavesOut(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+    #[values(
+        ("attributes", "name"),
+        ("ignored_attributes", "type")
+    )]
+    option: (&str, &str),
+) {
+    let normalizer = provided(which, None);
+    let child = named_foo("AdminTypeDiscriminatorChild");
+    let context = php_array![
+        option.0 => php_array![option.1],
+        "allow_extra_attributes" => false,
+    ];
+    let data = norm_with(&normalizer, &child, &context);
+
+    let expected = Value::from(php_array!["name" => "foo", "type" => "admin_type"]);
+    assert!(data.identical(&expected), "{data:?}");
+
+    let object = denorm_with(
+        &normalizer,
+        data.as_array().unwrap().clone(),
+        &local("RestrictedDiscriminatorBase"),
+        &context,
+    )
+    .unwrap();
+
+    assert!(is_instance(&object, &local("AdminTypeDiscriminatorChild")));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "middle", "nested_type" => "leaf", "name" => "foo"],
+        &local("NestedRestrictedDiscriminatorBase"),
+        &context,
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &object,
+        &local("NestedRestrictedDiscriminatorLeaf")
+    ));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+}
+
+#[rstest]
+fn testNormalizeNestedDiscriminatorMapWritesTheTypePropertyOfEachMap(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let strict = php_array!["allow_extra_attributes" => false];
+    let check = |leaf: &Object, nested_type: &str, context: &Context, classes: &[&str]| {
+        let data = norm_with(&normalizer, leaf, context);
+        let expected = Value::from(
+            php_array!["name" => "foo", "type" => "middle", "nested_type" => nested_type],
+        );
+        assert!(data.identical(&expected), "{data:?}");
+        for class in classes {
+            let object = denorm_with(
+                &normalizer,
+                data.as_array().unwrap().clone(),
+                &local(class),
+                context,
+            );
+            assert_equals(Value::Object(leaf.clone()), &object.unwrap());
+        }
+    };
+
+    let leaf = named_foo("NestedRestrictedDiscriminatorLeaf");
+    check(
+        &leaf,
+        "leaf",
+        &ctx(),
+        &["NestedRestrictedDiscriminatorBase"],
+    );
+    check(
+        &leaf,
+        "leaf",
+        &strict,
+        &[
+            "NestedRestrictedDiscriminatorBase",
+            "NestedRestrictedDiscriminatorMiddle",
+            "NestedRestrictedDiscriminatorLeaf",
+        ],
+    );
+    check(
+        &named_foo("NestedRestrictedDiscriminatorLeafWithIgnoredType"),
+        "leaf_with_ignored_type",
+        &strict,
+        &[
+            "NestedRestrictedDiscriminatorBase",
+            "NestedRestrictedDiscriminatorLeafWithIgnoredType",
+        ],
+    );
+}
+
+/// `new $normalizerClass($classMetadataFactory)`, with a type extractor
+/// where a test gives one.
+fn with_metadata(which: Provided, extractor: Option<Arc<dyn PropertyTypeExtractor>>) -> Component {
+    declared::declare();
+    let class_metadata_factory: Option<Arc<dyn ClassMetadataFactoryInterface>> =
+        Some(attribute_factory());
+    match which {
+        Provided::Object => Arc::new(
+            ObjectNormalizer::new(ObjectNormalizerArgs {
+                class_metadata_factory,
+                property_type_extractor: extractor,
+                ..ObjectNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+        Provided::Property => Arc::new(
+            PropertyNormalizer::new(PropertyNormalizerArgs {
+                class_metadata_factory,
+                property_type_extractor: extractor,
+                ..PropertyNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+        Provided::GetSetMethod => Arc::new(
+            GetSetMethodNormalizer::new(GetSetMethodNormalizerArgs {
+                class_metadata_factory,
+                property_type_extractor: extractor,
+                ..GetSetMethodNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+    }
+}
+
+#[rstest]
+fn testAttributeContextIsPartOfTheCacheKeyOfChildren(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let parent = |class: &str, name: &str, email: &str| {
+        let child = declared::value(&local("ChildWithGroups"), &[name.into(), email.into()]);
+        declared::value(&local(class), &[child])
+    };
+    let context = php_array!["groups" => php_array!["public"]];
+    let widening = parent("ParentWideningChildGroups", "Alice", "alice@example.com");
+    let plain = parent("ParentKeepingChildGroups", "Bob", "bob@example.com");
+    let alice = php_array![
+        "child" => php_array!["name" => "Alice", "email" => "alice@example.com"]
+    ];
+    let bob = php_array!["child" => php_array!["name" => "Bob"]];
+
+    for (data, expected) in [
+        (
+            php_array![widening.clone(), plain.clone()],
+            php_array![alice.clone(), bob.clone()],
+        ),
+        (php_array![plain, widening], php_array![bob, alice]),
+    ] {
+        let serializer = serializer(vec![with_metadata(which, None)]);
+        let actual = serializer.normalize(&data.into(), None, &context).unwrap();
+        assert!(actual.identical(&expected.into()), "{actual:?}");
+    }
+}
+
+#[rstest]
+fn testAttributeContextAppliesToOtherSpellingsOfTheAttribute(
+    #[values(Provided::Object, Provided::GetSetMethod)] which: Provided,
+    #[values("customer", "Customer", "CUSTOMER")] key: &str,
+) {
+    let extractor = Arc::new(ReflectionExtractor::default());
+    let serializer = serializer(vec![with_metadata(which, Some(extractor))]);
+
+    let order = serializer
+        .denormalize(
+            php_array![key => php_array!["name" => "Alice", "vip" => true]].into(),
+            &local("OrderWithCustomerContext"),
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    let customer = get(&order, "getCustomer");
+
+    assert_eq!(Value::from("Alice"), get(&customer, "getName"));
+    assert_eq!(Value::Bool(false), get(&customer, "isVip"));
+}
+
+#[rstest]
+fn testDeserializationPathKeepsTheSpellingOfTheKey(
+    #[values(Provided::Object, Provided::GetSetMethod)] which: Provided,
+    #[values("customer", "Customer", "CUSTOMER")] key: &str,
+) {
+    let extractor = Arc::new(ReflectionExtractor::default());
+    let serializer = serializer(vec![with_metadata(which, Some(extractor))]);
+
+    let error = expect_error(
+        serializer.denormalize(
+            php_array![key => php_array!["name" => PhpArray::new()]].into(),
+            &local("OrderWithCustomerContext"),
+            None,
+            &ctx(),
+        ),
+        "NotNormalizableValueException",
+        None,
+    );
+
+    assert_eq!(Some(format!("{key}.name")), path_of(&error));
+}
+
+/// `$e->getPath()`.
+fn path_of(error: &Error) -> Option<String> {
+    error.not_normalizable_value()?.path.clone()
+}
+
+/// `provideNormalizersWritingOtherSpellingsOfName()`.
+#[rstest]
+#[case(Provided::Object, &["name", "Name", "na_me"])]
+#[case(Provided::GetSetMethod, &["name", "Name"])]
+fn testCallbacksApplyToOtherSpellingsOfTheAttribute(
+    #[case] which: Provided,
+    #[case] keys: &[&str],
+) {
+    declared::declare();
+    let normalizer: Component = match which {
+        Provided::GetSetMethod => {
+            Arc::new(GetSetMethodNormalizer::new(GetSetMethodNormalizerArgs::default()).unwrap())
+        }
+        _ => Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
+    };
+    let lower = symfony_serializer::php::Callback::object(|args| {
+        let name = args[0].to_php_string().unwrap_or_default();
+        Ok(Value::from(name.to_string_lossy().to_ascii_lowercase()))
+    });
+    let context = php_array![CALLBACKS => php_array!["name" => lower]];
+
+    for key in keys {
+        let customer = denorm_with(
+            &normalizer,
+            php_array![*key => "ALICE"],
+            &local("CustomerWithWriteGroups"),
+            &context,
+        )
+        .unwrap();
+
+        assert_eq!(Value::from("alice"), get(&customer, "getName"), "{key}");
+    }
+}
+
+#[test]
+fn testDenormalizeStopsCollectingScalarCollectionElementErrorsOnceEnoughAreCollected() {
+    let normalizer: Component = typed();
+    let serializer = serializer(vec![normalizer]);
+
+    let error = expect_error(
+        serializer.denormalize(
+            php_array!["ints" => PhpArray::list(vec![Value::from("nope"); 10])].into(),
+            &scalar_collections(),
+            None,
+            &php_array![
+                COLLECT_DENORMALIZATION_ERRORS => true,
+                "_max_collected_denormalization_errors" => 3,
+            ],
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    let paths: Vec<_> = error
+        .partial()
+        .unwrap()
+        .not_normalizable_errors
+        .iter()
+        .filter_map(path_of)
+        .collect();
+    assert_eq!(vec!["ints[0]", "ints[1]", "ints[2]"], paths);
 }

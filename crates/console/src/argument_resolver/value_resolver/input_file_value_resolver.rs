@@ -16,6 +16,15 @@ use crate::exception::Result;
 use crate::input::file::input_file::{INPUT_FILE_CLASS, InputFile};
 use crate::input::input::Input;
 
+/// `null === $value || '' === $value`.
+pub(crate) fn is_missing(value: &Value) -> bool {
+    match value {
+        Value::Null => true,
+        Value::String(text) => text.as_bytes().is_empty(),
+        _ => false,
+    }
+}
+
 /// `InputFileValueResolver`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct InputFileValueResolver;
@@ -27,7 +36,7 @@ impl InputFileValueResolver {
 
     /// `resolveValue()`.
     fn resolve_value(value: Value, member: &ReflectionMember<'_>) -> Result<Vec<Value>> {
-        if !value.is_truthy() {
+        if is_missing(&value) {
             if member.is_nullable() {
                 return Ok(vec![Value::Null]);
             }

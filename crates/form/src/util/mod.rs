@@ -7,6 +7,7 @@ pub mod options_resolver_wrapper;
 pub mod ordered_hash_map;
 pub mod server_params;
 pub mod string_util;
+pub(crate) mod weak_map;
 
 pub use form_util::FormUtil;
 pub use options_resolver_wrapper::OptionsResolverWrapper;

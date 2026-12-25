@@ -302,6 +302,16 @@ impl Security {
         .ok_or_else(|| not_a(id, "user checker locator"))?;
         user_checker.check_pre_auth(user).map_err(security)?;
 
+        if let Some(current) = &current_firewall_config
+            && firewall_name != current.get_name()
+            && let Some(target) = self.get_named_firewall_config(&firewall_name)?
+            && let Some(target_context) = target.get_context()
+            && Some(target_context) != current.get_context()
+        {
+            // The current token was not read from the session of the target firewall, so it must not keep the login from migrating that session
+            self.token_storage()?.set_token(None).map_err(security)?;
+        }
+
         let id = "security.authenticator.managers_locator";
         let user_authenticator = user_authenticator_of(
             &self

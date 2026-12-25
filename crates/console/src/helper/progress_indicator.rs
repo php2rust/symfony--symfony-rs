@@ -122,7 +122,10 @@ impl ProgressIndicator {
     pub fn set_message(&mut self, message: Option<&str>) -> Result<()> {
         self.message = message.map(str::to_owned);
 
-        self.display()
+        if self.started {
+            self.display()?;
+        }
+        Ok(())
     }
 
     /// Starts the indicator output (`start($message)`).

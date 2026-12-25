@@ -1,5 +1,5 @@
 //! `ControllerResolver` against PHP 8.4.27 running the pinned
-//! symfony/http-kernel (v8.1.11), recorded by
+//! symfony/http-kernel (v8.1.15), recorded by
 //! `oracle/recorders/http_kernel_controller_resolver.php`
 //! (`scripts/record.sh http-kernel-controller-resolver`): 4,000 generated
 //! scripts, each a PHP program in its own namespace (classes, abstract

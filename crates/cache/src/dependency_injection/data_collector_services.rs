@@ -10,6 +10,7 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
+use symfony_cache_contracts::NamespacedPoolInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
@@ -92,10 +93,24 @@ impl PhpObject for TraceableTagAwareAdapterObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        pool_methods()
+        let mut methods = pool_methods();
+        methods.push("withSubNamespace".to_owned());
+        methods
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("withSubNamespace") {
+            let namespace = arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            return Some(
+                self.0
+                    .with_sub_namespace(namespace.as_bytes())
+                    .map(|pool| Value::new_object(Self(Arc::new(pool))))
+                    .map_err(|e| crate::abstract_adapter::to_thrown(&e)),
+            );
+        }
         call_pool_method(&*self.0, name, arguments)
     }
 }

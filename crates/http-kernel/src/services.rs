@@ -869,7 +869,8 @@ impl ValueResolverInterface for LazyValueResolver {
     }
 
     fn key_name(&self) -> Option<String> {
-        self.made().ok().and_then(|(name, _)| name.clone())
+        let (name, resolver) = self.made().ok()?;
+        name.clone().or_else(|| resolver.key_name())
     }
 }
 

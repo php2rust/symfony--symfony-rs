@@ -85,10 +85,14 @@ impl TraceableFirewallListener {
     }
 
     /// `reset()`.
-    pub fn reset(&self) {
-        let mut state = self.state();
-        state.wrapped_listeners.clear();
-        state.authenticator_manager_listener = None;
+    ///
+    /// # Errors
+    ///
+    /// What an exception listener throws.
+    pub fn reset(&self) -> Result<(), Throwable> {
+        *self.state() = State::default();
+
+        self.parent.reset()
     }
 
     /// `configureLogoutUrlGenerator($event)`: the parent's.
@@ -129,16 +133,19 @@ impl TraceableFirewallListener {
         listeners: &[Arc<dyn FirewallListenerInterface>],
     ) -> Result<(), Throwable> {
         let mut request_listeners: Vec<Arc<dyn FirewallListenerInterface>> = Vec::new();
+        let mut contexts = WrappedContexts::default();
         for listener in listeners {
             if let Some(context) = downcast::<LazyFirewallContext>(listener) {
+                let context_listeners = context.parent().get_listeners()?;
                 let mut context_wrapped_listeners = Vec::new();
                 let mut context_authenticator_manager_listener = None;
-                for listener in context.parent().get_listeners()? {
+                for listener in &context_listeners {
                     if context_authenticator_manager_listener.is_none() {
                         context_authenticator_manager_listener =
-                            downcast::<TraceableAuthenticatorManagerListener>(&listener);
+                            downcast::<TraceableAuthenticatorManagerListener>(listener);
                     }
-                    context_wrapped_listeners.push(Arc::new(WrappedLazyListener::new(listener)));
+                    context_wrapped_listeners
+                        .push(Arc::new(WrappedLazyListener::new(Arc::clone(listener))));
                 }
                 context.parent().set_listeners(
                     context_wrapped_listeners
@@ -152,6 +159,7 @@ impl TraceableFirewallListener {
                 }
                 state.wrapped_listeners.extend(context_wrapped_listeners);
                 drop(state);
+                contexts.0.push((context, context_listeners));
                 request_listeners.push(Arc::clone(listener));
             } else {
                 let mut state = self.state();
@@ -179,6 +187,25 @@ impl TraceableFirewallListener {
         }
 
         Ok(())
+    }
+}
+
+/// The lazy contexts of a request with the listeners they had. They outlive
+/// the request: dropping this puts their listeners back (upstream's
+/// `finally`), so that the next request does not wrap the wrapped ones.
+/// Listeners that run lazily keep their wrapper: the contexts captured them
+/// when they were called.
+#[derive(Default)]
+struct WrappedContexts(Vec<(Arc<LazyFirewallContext>, ContextListeners)>);
+
+/// `$contextListeners`: the listeners of a context, not wrapped.
+type ContextListeners = Vec<Arc<dyn FirewallListenerInterface>>;
+
+impl Drop for WrappedContexts {
+    fn drop(&mut self) {
+        for (context, listeners) in self.0.drain(..) {
+            context.parent().set_listeners(listeners);
+        }
     }
 }
 

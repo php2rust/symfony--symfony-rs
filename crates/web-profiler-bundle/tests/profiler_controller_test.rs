@@ -1,6 +1,6 @@
 //! Port of Symfony\Bundle\WebProfilerBundle\Tests\Controller\ProfilerControllerTest.php:
 //! the tests that build the controller with stubs and mocks. Those that
-//! run `WebProfilerBundleKernel` are not ported yet.
+//! run `WebProfilerBundleKernel` are in `profiler_controller_kernel_test`.
 //!
 //! The mocked `Profiler` and Twig `Environment` are [`ProfilerMock`] and
 //! [`TwigMock`]; `openAction()` reads upstream's bundle directory, and the
@@ -8,16 +8,23 @@
 //!
 //! Upstream: symfony/web-profiler-bundle Tests/Controller/ProfilerControllerTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its loader as Rc"
+)]
+
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, PhpArray, PhpString, Thrown, Value, php_array};
+use php_value::{Handle, Key, PhpArray, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::data_collector::dump_data_collector::FileLinkFormat;
 use symfony_http_kernel::data_collector::{
     DataCollectorInterface, DumpDataCollector, ExceptionDataCollector, RequestDataCollector,
 };
@@ -30,10 +37,15 @@ use symfony_twig_bridge::event_listener::TemplateRenderer;
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
 use symfony_var_dumper::cloner::var_cloner::VarCloner;
 use symfony_web_profiler_bundle::controller::ProfilerController;
-use symfony_web_profiler_bundle::controller::profiler_controller::ProfilerService;
+use symfony_web_profiler_bundle::controller::profiler_controller::{ProfilerService, TwigService};
 use symfony_web_profiler_bundle::csp::content_security_policy_handler::ContentSecurityPolicyHandler;
 use symfony_web_profiler_bundle::csp::nonce_generator::NonceGeneratorInterface;
 use symfony_web_profiler_bundle::profiler::template_manager::{ProfilerCollectors, TemplateExists};
+use twig::Environment;
+use twig::loader::CompiledArrayLoader;
+
+use super::support::content;
+use super::support::templates::TEMPLATES;
 
 /// `$this->createStub(UrlGeneratorInterface::class)`: `generate()` gives
 /// `''`.
@@ -177,7 +189,7 @@ fn controller_without_profiler() -> ProfilerController {
 /// `createController($profiler, $twig, $withCSP, $templates)`.
 fn create_controller(
     profiler: Arc<ProfilerMock>,
-    twig: Arc<TwigMock>,
+    twig: Arc<dyn TwigService>,
     with_csp: bool,
     templates: PhpArray,
 ) -> ProfilerController {
@@ -255,6 +267,152 @@ fn testToolbarStylesheetActionWithProfilerDisabled() {
     );
 }
 
+/// `Request::create('/_profiler/open', 'GET', $parameters)`.
+fn open_request(parameters: PhpArray) -> RequestHandle {
+    let create = Create {
+        parameters,
+        ..Create::default()
+    };
+    Handle::new(Request::create_with("/_profiler/open", create).unwrap())
+}
+
+/// A controller that opens the files of the crate's directory.
+fn opening_controller(
+    profiler: Option<Arc<dyn ProfilerService>>,
+    twig: Arc<TwigMock>,
+) -> ProfilerController {
+    ProfilerController::new(
+        url_generator(),
+        profiler,
+        twig,
+        PhpArray::new(),
+        None,
+        Some(env!("CARGO_MANIFEST_DIR").to_owned()),
+    )
+}
+
+#[test]
+fn testOpenActionWithProfilerDisabled() {
+    let controller = opening_controller(None, Arc::default());
+    assert_not_found(
+        controller.open_action(&open_request(php_array!["file" => "README.md"])),
+        PROFILER_DISABLED,
+    );
+}
+
+#[test]
+fn testOpeningWithoutFile() {
+    let controller = opening_controller(Some(Arc::new(ProfilerMock::default())), Arc::default());
+    assert_not_found(
+        controller.open_action(&open_request(PhpArray::new())),
+        "The file \"\" cannot be opened.",
+    );
+}
+
+#[test]
+fn testOpeningPassesTheLineAsAnInteger() {
+    let twig = Arc::new(TwigMock::default());
+    let controller = opening_controller(Some(Arc::new(ProfilerMock::default())), Arc::clone(&twig));
+    controller
+        .open_action(&open_request(
+            php_array!["file" => "README.md", "line" => "12"],
+        ))
+        .unwrap();
+    controller
+        .open_action(&open_request(php_array!["file" => "README.md"]))
+        .unwrap();
+
+    let lines: Vec<Value> = twig
+        .renders()
+        .into_iter()
+        .map(|(_, context)| context.get(&Key::from("line")).cloned().unwrap())
+        .collect();
+    assert_eq!(vec![Value::Int(12), Value::Int(0)], lines);
+}
+
+/// `new Environment(new ArrayLoader([...]))` with the compiled templates
+/// (`tests/fixtures/twig/templates.json`).
+struct ArrayTwig;
+
+impl TemplateRenderer for ArrayTwig {
+    fn render(&self, name: &str, context: PhpArray) -> Result<Vec<u8>, twig::Error> {
+        let twig = Environment::new(Vec::new())?;
+        twig.set_loader(Rc::new(CompiledArrayLoader {
+            templates: TEMPLATES,
+        }));
+        twig.render(name.as_bytes(), context)
+    }
+
+    fn render_block(&self, _: &str, _: &str, _: PhpArray) -> Result<Vec<u8>, twig::Error> {
+        Ok(Vec::new())
+    }
+}
+
+impl TemplateExists for ArrayTwig {
+    fn exists(&self, name: &str) -> Result<bool, twig::Error> {
+        Ok(["@WebProfiler/Profiler/toolbar.html.twig", "dump.html.twig"].contains(&name))
+    }
+}
+
+/// `provideDumpNonceRendering()`.
+#[rstest]
+fn testStoredDumpsUseTheCurrentResponseNonces(
+    #[values(true, false)] toolbar: bool,
+    #[values(true, false)] with_csp: bool,
+) {
+    let mut dump_collector =
+        DumpDataCollector::new(None, FileLinkFormat::None, None, None, None, None);
+    dump_collector.set_nonce(Some("old-script"), Some("old-style"));
+    dump_collector
+        .dump(&VarCloner::default().clone_var(&Value::from("dumped value")))
+        .unwrap();
+    let stored = DumpDataCollector::from_serialized(&dump_collector.serialize()).unwrap();
+    let profile = Arc::new(Profile::new("token"));
+    profile.add_collector(collector(Box::new(stored)));
+    let profiler = ProfilerMock {
+        load_profile: Some(Box::new(move |_| Some(Arc::clone(&profile)))),
+        has: vec!["dump".to_owned()],
+        ..ProfilerMock::default()
+    };
+    let controller = create_controller(
+        Arc::new(profiler),
+        Arc::new(ArrayTwig),
+        with_csp,
+        php_array![php_array!["dump", "dump.html.twig"]],
+    );
+    let mut request = Request::default();
+    for (name, nonce) in [
+        ("X-SymfonyProfiler-Script-Nonce", "current-script"),
+        ("X-SymfonyProfiler-Style-Nonce", "current-style"),
+    ] {
+        request
+            .headers_mut()
+            .set(name.as_bytes(), nonce, true)
+            .unwrap();
+    }
+    let request = Handle::new(request);
+
+    let response = if toolbar {
+        controller.toolbar_action(&request, Some("token"))
+    } else {
+        controller.panel_action(&request, "token")
+    };
+
+    let content = content(&response.unwrap()).unwrap();
+    let (script, style) = if with_csp {
+        (
+            "<script nonce=\"current-script\">",
+            "<style nonce=\"current-style\">",
+        )
+    } else {
+        ("<script>", "<style>")
+    };
+    assert!(content.contains(script), "{content}");
+    assert!(content.contains(style), "{content}");
+    assert!(!content.contains("old-script"));
+    assert!(!content.contains("old-style"));
+}
+
 /// The bundle's directory in upstream, or `None` when upstream is not
 /// fetched.
 fn bundle_dir() -> Option<PathBuf> {
@@ -276,6 +434,8 @@ fn bundle_dir() -> Option<PathBuf> {
 #[case::data_set_4("../TwigBundle/README.md", false)]
 #[case::data_set_5("Controller/../README.md", false)]
 #[case::data_set_6("Controller/./ProfilerController.php", false)]
+#[case::data_set_7("", false)]
+#[case::data_set_8("Controller", false)]
 fn testOpeningDisallowedPaths(#[case] path: &str, #[case] is_allowed: bool) {
     let Some(base_dir) = bundle_dir() else {
         return;
@@ -376,7 +536,7 @@ fn testSearchResultsAction(#[case] with_csp: bool) {
 
     let controller = create_controller(
         Arc::clone(&profiler),
-        Arc::clone(&twig),
+        Arc::<TwigMock>::clone(&twig),
         with_csp,
         PhpArray::new(),
     );
@@ -545,8 +705,13 @@ fn assert_default_panel(expected_panel: &str, profile: &ProfileRef) {
         Value::Array(php_array![name.as_str(), template])
     }));
 
-    let _ = create_controller(Arc::clone(&profiler), Arc::clone(&twig), false, templates)
-        .panel_action(&Handle::new(Request::default()), &profile.get_token());
+    let _ = create_controller(
+        Arc::clone(&profiler),
+        Arc::<TwigMock>::clone(&twig),
+        false,
+        templates,
+    )
+    .panel_action(&Handle::new(Request::default()), &profile.get_token());
 
     assert!(profiler.load_profile_calls.load(Ordering::SeqCst) >= 1);
     assert!(profiler.has_calls.load(Ordering::SeqCst) >= 1);

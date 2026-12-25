@@ -12,6 +12,7 @@ use symfony_config::Error as ConfigError;
 use symfony_config::loader::LoaderInterface;
 
 use super::traits::add_trait::AddContext;
+use super::traits::track_glob_resource;
 use super::{AddTrait, CollectionConfigurator, ErrorSlot, ImportConfigurator};
 use crate::loader::collection_argument;
 use crate::route_collection::{RouteCollection, RouteCollectionObject};
@@ -78,8 +79,11 @@ impl RoutingConfigurator {
             ));
         };
         file_loader.set_current_dir(&php_value::path::dirname(&self.path));
+        let resource = resource.into();
+        track_glob_resource(file_loader, &resource, &mut self.collection.lock())?;
+
         let imported = file_loader.import(
-            &resource.into(),
+            &resource,
             r#type.map(str::as_bytes),
             ignore_errors,
             Some(&self.file),

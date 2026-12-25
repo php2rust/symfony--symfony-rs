@@ -22,8 +22,8 @@ use symfony_php_mongodb::{
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
-    HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface, Ttl,
-    max_lifetime,
+    ExistingSession, HandlerResult, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface, Ttl, max_lifetime,
 };
 use crate::exception::{Class, Error};
 use crate::streamed_response::Throwable;
@@ -55,6 +55,7 @@ pub struct MongoDbSessionHandler {
     time_field: String,
     expiry_field: String,
     ttl: Option<Ttl>,
+    existing_session: ExistingSession,
 }
 
 fn mongo_error(error: MongoException) -> Throwable {
@@ -131,6 +132,7 @@ impl MongoDbSessionHandler {
             time_field: string_option(options, "time_field", "time"),
             expiry_field: string_option(options, "expiry_field", "expires_at"),
             ttl: option(options, "ttl").map(|ttl| Ttl::Seconds(php_value::numeric::int_cast(ttl))),
+            existing_session: ExistingSession::default(),
         })
     }
 
@@ -180,16 +182,16 @@ impl Backend for MongoDbSessionHandler {
             )
             .map_err(mongo_error)?;
         // Not found: ''
-        Ok(Some(
-            match documents
-                .first()
-                .and_then(|document| document.get(&self.data_field))
-            {
-                Some(Bson::Binary(_, data)) => PhpString::from(data.as_slice()),
-                Some(Bson::String(data)) => PhpString::from(data.as_str()),
-                _ => PhpString::default(),
-            },
-        ))
+        let data = match documents
+            .first()
+            .and_then(|document| document.get(&self.data_field))
+        {
+            Some(Bson::Binary(_, data)) => PhpString::from(data.as_slice()),
+            Some(Bson::String(data)) => PhpString::from(data.as_str()),
+            _ => PhpString::default(),
+        };
+        self.existing_session.set_read(session_id, data.as_bytes());
+        Ok(Some(data))
     }
 
     /// `doWrite($sessionId, $data)`: an upsert of the data, the time and
@@ -204,7 +206,8 @@ impl Backend for MongoDbSessionHandler {
         write.update(
             Document::new().with(&self.id_field, id(session_id)),
             Document::new().with("$set", fields),
-            true,
+            // A session destroyed after it was read, for example by a concurrent logout, must not be recreated
+            !self.existing_session.is(session_id),
         );
         self.execute_bulk_write(&write)?;
         Ok(true)
@@ -212,6 +215,7 @@ impl Backend for MongoDbSessionHandler {
 
     /// `doDestroy($sessionId)`.
     fn do_destroy(&self, session_id: &[u8]) -> HandlerResult<bool> {
+        self.existing_session.forget(session_id);
         let mut write = BulkWrite::new();
         write.delete(Document::new().with(&self.id_field, id(session_id)), true);
         self.execute_bulk_write(&write)?;

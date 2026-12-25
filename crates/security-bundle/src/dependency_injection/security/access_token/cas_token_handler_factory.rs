@@ -7,7 +7,7 @@
 
 use php_value::{Value, php_array};
 use symfony_config::Error as ConfigError;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
+use symfony_dependency_injection::{ContainerBuilder, Result};
 
 use super::{TokenHandlerFactoryInterface, TokenHandlerNodeBuilder};
 use crate::dependency_injection::security_extension::{get, ref_value, string};
@@ -22,11 +22,9 @@ pub struct CasTokenHandlerFactory;
 impl TokenHandlerFactoryInterface for CasTokenHandlerFactory {
     fn create(&self, container: &mut ContainerBuilder, id: &str, config: &Value) -> Result<()> {
         let config = config.as_array().cloned().unwrap_or_default();
-        container.set_definition(id, Definition::child("security.access_token_handler.cas"))?;
-
         let http_client = get(&config, "http_client");
         container
-            .register("security.access_token_handler.cas", Some(CAS2_HANDLER))?
+            .register(id, Some(CAS2_HANDLER))?
             .set_arguments(php_array![
                 ref_value("request_stack"),
                 get(&config, "validation_url").clone(),

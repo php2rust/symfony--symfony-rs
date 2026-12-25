@@ -156,6 +156,14 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         kernel.parent_shutdown()
     }
 
+    /// `getBundles()`.
+    fn get_bundles(
+        &self,
+        kernel: &AbstractKernel<Self>,
+    ) -> Vec<(String, Arc<dyn BundleInterface>)> {
+        kernel.bundles()
+    }
+
     /// `getBundle($name)`.
     fn get_bundle(
         &self,
@@ -835,7 +843,7 @@ impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
     }
 
     fn get_bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
-        self.bundles()
+        self.subclass.get_bundles(self)
     }
 
     fn get_bundle(&self, name: &str) -> Result<Arc<dyn BundleInterface>> {

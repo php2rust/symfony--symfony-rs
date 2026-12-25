@@ -72,6 +72,7 @@ pub(super) fn add_translator_section(root: &Root, env: &Env) -> Result<(), Error
         .end()
         .array_node("providers", Some("provider"))?
         .info("Translation providers you can read/write your translations from.")
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?
         .children()
@@ -98,7 +99,11 @@ pub(super) fn add_translator_section(root: &Root, env: &Env) -> Result<(), Error
         .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?
-        .accept_and_wrap(&[ExprType::String], Some(b"value"))?
+        .accept_and_wrap(&[ExprType::String, ExprType::Int], Some(b"value"))?
+        .before_normalization()
+        .if_true_with(|v| matches!(v, Value::Float(_)))
+        .then(|v| Ok(Value::Array(assoc([("value", v)]))))
+        .end()?
         .children()
         .variable_node("value")?
         .end()

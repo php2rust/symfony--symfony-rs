@@ -1,5 +1,5 @@
 //! FragmentHandlerTest.php and LazyLoadingFragmentHandlerTest.php at
-//! symfony/http-kernel v8.1.11, on `FragmentHandler`. Names and assertions
+//! symfony/http-kernel v8.1.15, on `FragmentHandler`. Names and assertions
 //! are PHPUnit's; the mocked renderer is a small struct that records what
 //! `render()` got, and the container holds it as a service, counting the
 //! times it is taken.

@@ -17,6 +17,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::{Class, Error};
+use crate::flow::form_flow::FormFlow;
 use crate::form_config_interface::FormConfigRef;
 use crate::form_error::FormErrorRef;
 use crate::form_error_iterator::{ErrorItem, FormErrorIterator};
@@ -373,7 +374,17 @@ impl Form {
                 if child_data.is_none() && !clear_missing {
                     continue;
                 }
-                child.submit(child_data.unwrap_or(Value::Null), clear_missing)?;
+                let child_data = child_data.unwrap_or_else(|| {
+                    // Browsers omit unchecked checkboxes: submit their first false value instead
+                    match child.get_config().get_option("false_values", Value::Null) {
+                        Value::Array(false_values) => false_values
+                            .get(&Key::Int(0))
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                        _ => Value::Null,
+                    }
+                });
+                child.submit(child_data, clear_missing)?;
                 submitted_array.remove(&key(&name));
 
                 if self.state().clicked_button.is_some() {
@@ -430,6 +441,69 @@ impl Form {
         data.0 = self.norm_to_model(norm_data.clone())?;
         data.2 = self.norm_to_view(norm_data)?;
         Ok(())
+    }
+
+    /// The `Form` that `form` is, or that it extends.
+    pub(crate) fn of(form: &FormRef) -> Option<&Self> {
+        form.as_any()
+            .downcast_ref::<Self>()
+            .or_else(|| FormFlow::of(form).map(FormFlow::form))
+    }
+
+    /// `addRenamed($child, $name, $propertyPath)`: adds back a submitted
+    /// child that was removed from this form, under another name and
+    /// property path. False when `child` is no `Form`.
+    ///
+    /// # Errors
+    ///
+    /// `AlreadySubmittedException` when this form is submitted.
+    pub(crate) fn add_renamed(
+        &self,
+        child: &FormRef,
+        name: &str,
+        property_path: PropertyPath,
+    ) -> Result<bool, Error> {
+        let Some(renamed) = Self::of(child) else {
+            return Ok(false);
+        };
+        if self.state().submitted {
+            return Err(Error::new(
+                Class::AlreadySubmitted,
+                "You cannot add children to a submitted form.",
+            ));
+        }
+        {
+            let mut state = renamed.state();
+            name.clone_into(&mut state.name);
+            state.property_path = Some(property_path);
+            state.parent = Some(self.this.clone());
+        }
+        let mut state = self.state();
+        match state.children.iter_mut().find(|(n, _)| n == name) {
+            Some(entry) => entry.1 = Arc::clone(child),
+            None => state.children.push((name.to_owned(), Arc::clone(child))),
+        }
+        Ok(true)
+    }
+
+    /// `hasErrors()`: whether this form or one of its children has an
+    /// error, without a list of the errors.
+    fn has_errors(&self) -> Result<bool, Error> {
+        if !self.state().errors.is_empty() {
+            return Ok(true);
+        }
+        for (_, child) in self.children() {
+            let has_errors = if let Some(form) = child.as_any().downcast_ref::<Self>() {
+                (!form.state().submitted || !form.is_disabled()) && form.has_errors()?
+            } else {
+                (!child.is_submitted() || !child.is_valid()?)
+                    && child.get_errors(true, true)?.count() != 0
+            };
+            if has_errors {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// `sort($children)`: by descending `priority` view variable, keeping
@@ -807,7 +881,7 @@ impl FormInterface for Form {
         if self.is_disabled() {
             return Ok(true);
         }
-        Ok(self.get_errors(true, true)?.count() == 0)
+        Ok(!self.has_errors()?)
     }
 
     fn is_required(&self) -> bool {

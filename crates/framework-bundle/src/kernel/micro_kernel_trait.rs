@@ -335,9 +335,12 @@ fn kernel_command<K: MicroKernelSubclass>(
 
 /// What `MicroKernelTrait` gives a kernel, for an override to call.
 pub mod micro {
+    use std::any::Any;
     use std::sync::Arc as RcArc;
 
     use symfony_config::Error as ConfigError;
+    use symfony_config::resource::FileExistenceResource;
+    use symfony_http_kernel::bundle::BundleAdapter;
     use symfony_routing::loader::configurator::{ErrorSlot, RoutingConfigurator};
     use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
@@ -444,6 +447,16 @@ pub mod micro {
             file_loader.set_current_dir(current_dir.as_bytes());
         }
         let collection = RouteCollectionObject::new(RouteCollection::new());
+        let config_dir = symfony_dependency_injection::kernel::KernelSubclass::get_config_dir(
+            kernel.subclass(),
+            kernel,
+        )
+        .map_err(|e| config_error(&e))?;
+        collection
+            .lock()
+            .add_resource(Arc::new(FileExistenceResource::new(
+                format!("{config_dir}/routes.yaml").as_bytes(),
+            )));
 
         let errors = ErrorSlot::default();
         {
@@ -629,6 +642,18 @@ pub mod micro {
         };
         for (name, bundle) in kernel.bundles() {
             let name = Key::from(name.as_str());
+            let adapter = bundle
+                .as_any()
+                .and_then(<dyn Any>::downcast_ref::<BundleAdapter>);
+            if let Some(adapter) = adapter
+                && let Some(Value::Array(bundles)) =
+                    parameters.get_mut(&Key::from("kernel.bundles"))
+            {
+                bundles.insert(
+                    name.clone(),
+                    Value::from(adapter.get_inner_bundle().class()),
+                );
+            }
             let mut bundle_metadata = match metadata.get(&name) {
                 Some(Value::Array(m)) => m.clone(),
                 _ => PhpArray::new(),

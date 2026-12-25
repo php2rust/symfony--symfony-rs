@@ -71,12 +71,11 @@ impl DataTransformerInterface for DateTimeToStringTransformer {
     }
 
     fn reverse_transform(&self, value: &Value) -> Result<Value, Error> {
-        if !value.is_truthy() {
-            return Ok(Value::Null);
-        }
-
-        let Value::String(value) = value else {
-            return Err(Error::transformation_failed("Expected a string."));
+        let value = match value {
+            Value::Null => return Ok(Value::Null),
+            Value::String(value) if value.is_empty() => return Ok(Value::Null),
+            Value::String(value) => value,
+            _ => return Err(Error::transformation_failed("Expected a string.")),
         };
 
         if value.as_bytes().contains(&0) {

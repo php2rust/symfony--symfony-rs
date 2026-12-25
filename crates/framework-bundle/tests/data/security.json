@@ -2,19 +2,19 @@
     "versions": {
         "symfony/framework-bundle": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/security-bundle": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/browser-kit": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/cache": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "psr/cache-implementation": {
             "dev_requirement": false,
@@ -34,7 +34,7 @@
         },
         "symfony/dependency-injection": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "psr/container-implementation": {
             "dev_requirement": false,
@@ -50,7 +50,7 @@
         },
         "symfony/error-handler": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/event-dispatcher": {
             "dev_requirement": false,
@@ -70,15 +70,15 @@
         },
         "symfony/finder": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/http-foundation": {
             "dev_requirement": false,
-            "version": "8.1.11.0"
+            "version": "8.1.15.0"
         },
         "symfony/http-kernel": {
             "dev_requirement": false,
-            "version": "8.1.11.0"
+            "version": "8.1.15.0"
         },
         "psr/log-implementation": {
             "dev_requirement": false,
@@ -98,7 +98,7 @@
         },
         "symfony/routing": {
             "dev_requirement": false,
-            "version": "8.1.11.0"
+            "version": "8.1.15.0"
         },
         "symfony/service-contracts": {
             "dev_requirement": false,
@@ -106,7 +106,7 @@
         },
         "symfony/var-exporter": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/clock": {
             "dev_requirement": true,
@@ -122,7 +122,7 @@
         },
         "symfony/security-core": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/security-csrf": {
             "dev_requirement": true,
@@ -134,7 +134,7 @@
         },
         "symfony/dom-crawler": {
             "dev_requirement": true,
-            "version": "8.1.5.0"
+            "version": "8.1.15.0"
         },
         "psr/cache": {
             "dev_requirement": false,
@@ -154,7 +154,7 @@
         },
         "symfony/var-dumper": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.14.0"
         },
         "symfony/event-dispatcher-contracts": {
             "dev_requirement": false,
@@ -174,7 +174,7 @@
         },
         "symfony/property-access": {
             "dev_requirement": true,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "psr/event-dispatcher": {
             "dev_requirement": false,
@@ -182,15 +182,15 @@
         },
         "symfony/property-info": {
             "dev_requirement": true,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/string": {
             "dev_requirement": true,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/type-info": {
             "dev_requirement": true,
-            "version": "8.1.10.0"
+            "version": "8.1.14.0"
         }
     },
     "extensions": [
@@ -293,7 +293,6 @@
                     "security.firewall.map.config.main",
                     "security.firewall.map.context.main",
                     "security.access_map",
-                    "security.channel_listener",
                     "security.event_dispatcher.main",
                     "security.context_listener.0",
                     "security.authenticator.manager.main",
@@ -304,6 +303,7 @@
                     "security.access_listener",
                     "kernel.controller_attributes_listener",
                     "exception_listener",
+                    "controller.cache_attribute_listener",
                     "response_listener",
                     "disallow_search_engine_index_response_listener"
                 ]
@@ -357,7 +357,6 @@
                     "security.firewall.map.config.main",
                     "security.firewall.map.context.main",
                     "security.access_map",
-                    "security.channel_listener",
                     "security.event_dispatcher.main",
                     "security.context_listener.0",
                     "security.authenticator.manager.main",
@@ -381,6 +380,7 @@
                     "clock",
                     "argument_resolver.datetime",
                     "argument_resolver.request_attribute",
+                    "controller.cache_attribute_listener",
                     "response_listener",
                     "disallow_search_engine_index_response_listener"
                 ]
@@ -433,7 +433,6 @@
                     "security.firewall.map.config.main",
                     "security.firewall.map.context.main",
                     "security.access_map",
-                    "security.channel_listener",
                     "security.event_dispatcher.main",
                     "security.context_listener.0",
                     "security.authenticator.manager.main",
@@ -455,6 +454,7 @@
                     "security.access.simple_role_voter",
                     ".debug.security.voter.security.access.simple_role_voter",
                     "debug.security.voter.vote_listener",
+                    "controller.cache_attribute_listener",
                     "response_listener",
                     "disallow_search_engine_index_response_listener"
                 ]
@@ -615,10 +615,10 @@
             "interfaces": []
         },
         {
-            "name": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "name": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/SecurityKernelTestDebugContainer.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/SecurityKernelTestDebugContainer.php",
             "abstract": false,
             "final": false,
             "parent": "Symfony\\Component\\DependencyInjection\\Container",
@@ -651,7 +651,7 @@
                             "type": "string",
                             "default": [
                                 "string",
-                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJXYUtCc0E4"
+                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJHUFdFeDhu"
                             ],
                             "optional": true,
                             "variadic": false,
@@ -925,6 +925,27 @@
                     ],
                     "return": null,
                     "doc": "/**\n     * Gets the private 'config_cache_factory' shared service.\n     *\n     * @return \\Symfony\\Component\\Config\\ResourceCheckerConfigCacheFactory\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getController_CacheAttributeListenerService",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * Gets the private 'controller.cache_attribute_listener' shared service.\n     *\n     * @return \\Symfony\\Component\\HttpKernel\\EventListener\\CacheAttributeListener\n     */",
                     "attributes": []
                 },
                 {
@@ -1915,10 +1936,10 @@
             ]
         },
         {
-            "name": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "name": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/SecurityKernelTestDebugContainer.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/SecurityKernelTestDebugContainer.php",
             "abstract": false,
             "final": false,
             "parent": "Symfony\\Component\\DependencyInjection\\Container",
@@ -1951,7 +1972,7 @@
                             "type": "string",
                             "default": [
                                 "string",
-                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJXYUtCc0E4"
+                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJHUFdFeDhu"
                             ],
                             "optional": true,
                             "variadic": false,
@@ -2225,6 +2246,27 @@
                     ],
                     "return": null,
                     "doc": "/**\n     * Gets the private 'config_cache_factory' shared service.\n     *\n     * @return \\Symfony\\Component\\Config\\ResourceCheckerConfigCacheFactory\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getController_CacheAttributeListenerService",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * Gets the private 'controller.cache_attribute_listener' shared service.\n     *\n     * @return \\Symfony\\Component\\HttpKernel\\EventListener\\CacheAttributeListener\n     */",
                     "attributes": []
                 },
                 {
@@ -3215,13 +3257,13 @@
             ]
         },
         {
-            "name": "ContainerWaKBsA8\\getArgumentResolver_DatetimeService",
+            "name": "ContainerGPWEx8n\\getArgumentResolver_DatetimeService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getArgumentResolver_DatetimeService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getArgumentResolver_DatetimeService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3265,13 +3307,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getCachePoolClearer_CacheWarmerService",
+            "name": "ContainerGPWEx8n\\getCachePoolClearer_CacheWarmerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getCachePoolClearer_CacheWarmerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getCachePoolClearer_CacheWarmerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3315,13 +3357,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getCacheWarmerService",
+            "name": "ContainerGPWEx8n\\getCacheWarmerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getCacheWarmerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getCacheWarmerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3365,13 +3407,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getCache_SystemClearerService",
+            "name": "ContainerGPWEx8n\\getCache_SystemClearerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getCache_SystemClearerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getCache_SystemClearerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3415,13 +3457,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getCache_SystemService",
+            "name": "ContainerGPWEx8n\\getCache_SystemService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getCache_SystemService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getCache_SystemService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3465,13 +3507,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getContainer_EnvVarProcessorService",
+            "name": "ContainerGPWEx8n\\getContainer_EnvVarProcessorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getContainer_EnvVarProcessorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getContainer_EnvVarProcessorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3515,13 +3557,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getContainer_EnvVarProcessorsLocatorService",
+            "name": "ContainerGPWEx8n\\getContainer_EnvVarProcessorsLocatorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getContainer_EnvVarProcessorsLocatorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getContainer_EnvVarProcessorsLocatorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3565,13 +3607,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getController_IsGrantedAttributeListenerService",
+            "name": "ContainerGPWEx8n\\getController_IsGrantedAttributeListenerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getController_IsGrantedAttributeListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getController_IsGrantedAttributeListenerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3615,13 +3657,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getDebug_ErrorHandlerConfiguratorService",
+            "name": "ContainerGPWEx8n\\getDebug_ErrorHandlerConfiguratorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getDebug_ErrorHandlerConfiguratorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getDebug_ErrorHandlerConfiguratorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3665,13 +3707,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getDebug_Security_Access_DecisionManagerService",
+            "name": "ContainerGPWEx8n\\getDebug_Security_Access_DecisionManagerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getDebug_Security_Access_DecisionManagerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getDebug_Security_Access_DecisionManagerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3715,13 +3757,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getDebug_Security_Access_DecisionManager_InnerService",
+            "name": "ContainerGPWEx8n\\getDebug_Security_Access_DecisionManager_InnerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getDebug_Security_Access_DecisionManager_InnerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getDebug_Security_Access_DecisionManager_InnerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3765,13 +3807,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getDebug_Security_Firewall_Authenticator_MainService",
+            "name": "ContainerGPWEx8n\\getDebug_Security_Firewall_Authenticator_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getDebug_Security_Firewall_Authenticator_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getDebug_Security_Firewall_Authenticator_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3815,13 +3857,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getDebug_Security_Firewall_Authenticator_Main_InnerService",
+            "name": "ContainerGPWEx8n\\getDebug_Security_Firewall_Authenticator_Main_InnerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getDebug_Security_Firewall_Authenticator_Main_InnerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getDebug_Security_Firewall_Authenticator_Main_InnerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3865,13 +3907,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getDebug_Security_Voter_VoteListenerService",
+            "name": "ContainerGPWEx8n\\getDebug_Security_Voter_VoteListenerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getDebug_Security_Voter_VoteListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getDebug_Security_Voter_VoteListenerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3915,13 +3957,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getErrorControllerService",
+            "name": "ContainerGPWEx8n\\getErrorControllerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getErrorControllerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getErrorControllerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3965,13 +4007,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getErrorHandler_ErrorRenderer_DefaultService",
+            "name": "ContainerGPWEx8n\\getErrorHandler_ErrorRenderer_DefaultService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getErrorHandler_ErrorRenderer_DefaultService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getErrorHandler_ErrorRenderer_DefaultService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4015,13 +4057,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getErrorHandler_ErrorRenderer_HtmlService",
+            "name": "ContainerGPWEx8n\\getErrorHandler_ErrorRenderer_HtmlService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getErrorHandler_ErrorRenderer_HtmlService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getErrorHandler_ErrorRenderer_HtmlService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4065,13 +4107,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouter_CacheWarmerService",
+            "name": "ContainerGPWEx8n\\getRouter_CacheWarmerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouter_CacheWarmerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouter_CacheWarmerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4115,13 +4157,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_LoaderService",
+            "name": "ContainerGPWEx8n\\getRouting_LoaderService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_LoaderService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_LoaderService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4165,13 +4207,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_Attribute_DirectoryService",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_Attribute_DirectoryService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_Attribute_DirectoryService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_Attribute_DirectoryService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4215,13 +4257,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_Attribute_FileService",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_Attribute_FileService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_Attribute_FileService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_Attribute_FileService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4265,13 +4307,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_ContainerService",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_ContainerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_ContainerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_ContainerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4315,13 +4357,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_DirectoryService",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_DirectoryService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_DirectoryService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_DirectoryService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4365,13 +4407,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_GlobService",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_GlobService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_GlobService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_GlobService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4415,13 +4457,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_PhpService",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_PhpService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_PhpService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_PhpService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4465,13 +4507,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_Psr4Service",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_Psr4Service",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_Psr4Service.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_Psr4Service.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4515,13 +4557,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_Loader_YmlService",
+            "name": "ContainerGPWEx8n\\getRouting_Loader_YmlService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_Loader_YmlService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_Loader_YmlService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4565,13 +4607,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getRouting_ResolverService",
+            "name": "ContainerGPWEx8n\\getRouting_ResolverService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getRouting_ResolverService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getRouting_ResolverService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4615,13 +4657,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_AccessListenerService",
+            "name": "ContainerGPWEx8n\\getSecurity_AccessListenerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_AccessListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_AccessListenerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4665,13 +4707,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_Access_AuthenticatedVoterService",
+            "name": "ContainerGPWEx8n\\getSecurity_Access_AuthenticatedVoterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_Access_AuthenticatedVoterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_Access_AuthenticatedVoterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4715,13 +4757,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_Authenticator_Manager_MainService",
+            "name": "ContainerGPWEx8n\\getSecurity_Authenticator_Manager_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_Authenticator_Manager_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_Authenticator_Manager_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4765,13 +4807,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_AuthorizationCheckerService",
+            "name": "ContainerGPWEx8n\\getSecurity_AuthorizationCheckerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_AuthorizationCheckerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_AuthorizationCheckerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4815,13 +4857,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_ChannelListenerService",
+            "name": "ContainerGPWEx8n\\getSecurity_ChannelListenerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_ChannelListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_ChannelListenerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4857,7 +4899,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * Gets the private 'security.channel_listener' shared service.\n     *\n     * @return \\Symfony\\Component\\Security\\Http\\Firewall\\ChannelListener\n     */",
+                    "doc": "/**\n     * Gets the private 'security.channel_listener' service.\n     *\n     * @return \\Symfony\\Component\\Security\\Http\\Firewall\\ChannelListener\n     */",
                     "attributes": []
                 }
             ],
@@ -4865,13 +4907,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_ExceptionListener_MainService",
+            "name": "ContainerGPWEx8n\\getSecurity_ExceptionListener_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_ExceptionListener_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_ExceptionListener_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4915,13 +4957,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_Firewall_Map_Config_MainService",
+            "name": "ContainerGPWEx8n\\getSecurity_Firewall_Map_Config_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_Firewall_Map_Config_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_Firewall_Map_Config_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4965,13 +5007,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_Firewall_Map_Context_MainService",
+            "name": "ContainerGPWEx8n\\getSecurity_Firewall_Map_Context_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_Firewall_Map_Context_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_Firewall_Map_Context_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5015,13 +5057,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_HttpUtilsService",
+            "name": "ContainerGPWEx8n\\getSecurity_HttpUtilsService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_HttpUtilsService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_HttpUtilsService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5065,13 +5107,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_SecurityTokenValueResolverService",
+            "name": "ContainerGPWEx8n\\getSecurity_SecurityTokenValueResolverService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_SecurityTokenValueResolverService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_SecurityTokenValueResolverService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5115,13 +5157,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_UserValueResolverService",
+            "name": "ContainerGPWEx8n\\getSecurity_UserValueResolverService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_UserValueResolverService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_UserValueResolverService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5165,13 +5207,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSecurity_User_Provider_Concrete_UsersService",
+            "name": "ContainerGPWEx8n\\getSecurity_User_Provider_Concrete_UsersService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSecurity_User_Provider_Concrete_UsersService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSecurity_User_Provider_Concrete_UsersService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5215,13 +5257,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getServicesResetterService",
+            "name": "ContainerGPWEx8n\\getServicesResetterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getServicesResetterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getServicesResetterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5265,13 +5307,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSession_FactoryService",
+            "name": "ContainerGPWEx8n\\getSession_FactoryService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSession_FactoryService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSession_FactoryService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5315,13 +5357,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getSession_Storage_Factory_MockFileService",
+            "name": "ContainerGPWEx8n\\getSession_Storage_Factory_MockFileService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getSession_Storage_Factory_MockFileService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getSession_Storage_Factory_MockFileService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5365,13 +5407,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getTest_ClientService",
+            "name": "ContainerGPWEx8n\\getTest_ClientService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getTest_ClientService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getTest_ClientService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5415,13 +5457,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getTest_PrivateServicesLocatorService",
+            "name": "ContainerGPWEx8n\\getTest_PrivateServicesLocatorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getTest_PrivateServicesLocatorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getTest_PrivateServicesLocatorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5465,13 +5507,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\getTest_ServiceContainerService",
+            "name": "ContainerGPWEx8n\\getTest_ServiceContainerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/getTest_ServiceContainerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/getTest_ServiceContainerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5515,13 +5557,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService",
+            "name": "ContainerGPWEx8n\\get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5565,13 +5607,13 @@
             "constants": []
         },
         {
-            "name": "ContainerWaKBsA8\\get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService",
+            "name": "ContainerGPWEx8n\\get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerWaKBsA8/get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerGPWEx8n/get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerWaKBsA8\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerGPWEx8n\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -11260,6 +11302,54 @@
                     "attributes": []
                 },
                 {
+                    "name": "getHostParameters",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "query",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "host",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the parameters of the query string that fill a placeholder of the host of the target route.\n     *\n     * A parameter fills the host when another value of the parameter changes the host. The routes are not\n     * read, because that would load all of them on each redirection in production.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "urlRedirectAction",
                     "returns": null,
                     "visibility": "public",
@@ -16577,6 +16667,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "debug",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\ErrorRendererInterface",
@@ -19646,6 +19748,45 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "addFirewallOptions",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "definition",
+                            "type": "Symfony\\Component\\DependencyInjection\\Definition",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallOptions",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Passes the options of the firewall to handlers that extend AbstractRememberMeHandler.\n     *\n     * The options set on the service definition, or as the default value of the parameter, win.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -20425,6 +20566,54 @@
                     "attributes": []
                 },
                 {
+                    "name": "getRememberMeUserProvider",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewall",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "defaultProvider",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "providerIds",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "createMissingUserProvider",
                     "returns": null,
                     "visibility": "private",
@@ -21067,7 +21256,86 @@
                     ]
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "AUTHENTICATORS_WITHOUT_REMEMBER_ME",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "YWNjZXNzX3Rva2Vu"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "aHR0cF9iYXNpYw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "aHR0cF9iYXNpY19sZGFw"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "bG9naW5fdGhyb3R0bGluZw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "cmVtZW1iZXJfbWU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "cmVtb3RlX3VzZXI="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "eDUwOQ=="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\AccessToken\\CasTokenHandlerFactory",
@@ -26580,6 +26848,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "isCrossOriginRedirect",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the current request follows a redirect to another scheme or authority than the main request.\n     *\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getMetaRefreshUrl",
                     "returns": null,
                     "visibility": "private",
@@ -26587,7 +26866,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "?string",
-                    "doc": "/**\n     * @see https://dev.w3.org/html5/spec-preview/the-meta-element.html#attr-meta-http-equiv-refresh\n     */",
+                    "doc": "/**\n     * @see https://html.spec.whatwg.org/multipage/semantics.html#shared-declarative-refresh-steps\n     */",
                     "attributes": []
                 },
                 {
@@ -26886,6 +27165,29 @@
                     "default": [
                         "bool",
                         true
+                    ]
+                },
+                {
+                    "name": "mainRequestOrigin",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "isCrossOriginRedirect",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
                     ]
                 }
             ],
@@ -27690,6 +27992,27 @@
                     "return": "bool",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "normalizeDomain",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "domain",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -28440,7 +28763,15 @@
                             "optional": true,
                             "variadic": false,
                             "reference": false,
-                            "attributes": []
+                            "attributes": [
+                                [
+                                    "SensitiveParameter",
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ]
+                            ]
                         }
                     ],
                     "return": "mixed",
@@ -30219,6 +30550,18 @@
                     ]
                 },
                 {
+                    "name": "nextExpiry",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "float",
+                    "attributes": [],
+                    "default": [
+                        "float",
+                        "7ff0000000000000"
+                    ]
+                },
+                {
                     "name": "subPools",
                     "visibility": "private",
                     "static": false,
@@ -30872,6 +31215,15 @@
                 },
                 {
                     "name": "syncItem",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "Closure",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "setExpiryMetadata",
                     "visibility": "private",
                     "static": true,
                     "readonly": false,
@@ -54184,6 +54536,18 @@
                         "array",
                         []
                     ]
+                },
+                {
+                    "name": "pendingIds",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
                 }
             ],
             "constants": [
@@ -60854,108 +61218,15 @@
                     "attributes": []
                 },
                 {
-                    "name": "collectCircularReferences",
+                    "name": "collectStronglyConnectedComponents",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
                     "abstract": false,
                     "parameters": [
                         {
-                            "name": "sourceId",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "edges",
+                            "name": "references",
                             "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "checkedNodes",
-                            "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": true,
-                            "attributes": []
-                        },
-                        {
-                            "name": "loops",
-                            "type": "array",
-                            "default": [
-                                "array",
-                                []
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": true,
-                            "attributes": []
-                        },
-                        {
-                            "name": "path",
-                            "type": "array",
-                            "default": [
-                                "array",
-                                []
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "byConstructor",
-                            "type": "bool",
-                            "default": [
-                                "bool",
-                                true
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "void",
-                    "doc": null,
-                    "attributes": []
-                },
-                {
-                    "name": "addCircularReferences",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "sourceId",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "currentPath",
-                            "type": "array",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "byConstructor",
-                            "type": "bool",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -60963,8 +61234,8 @@
                             "attributes": []
                         }
                     ],
-                    "return": "void",
-                    "doc": null,
+                    "return": "array",
+                    "doc": "/**\n     * Runs Tarjan's algorithm without recursion, so that deep service graphs cannot exhaust the stack.\n     *\n     * @param array<string, array<string, true>> $references\n     *\n     * @return array<string, int> The component of each service\n     */",
                     "attributes": []
                 },
                 {
@@ -63262,6 +63533,27 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "isLoadedByDotenv",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -64905,6 +65197,98 @@
                 }
             ],
             "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/dependency-injection/Kernel/FileLocator.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Config\\FileLocator",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * FileLocator uses the KernelInterface to locate resources in bundles.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "kernel",
+                            "type": "Symfony\\Component\\DependencyInjection\\Kernel\\KernelInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "locate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "file",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "currentPath",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "first",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array|string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "kernel",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\DependencyInjection\\Kernel\\KernelInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -76805,6 +77189,186 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\DependencyInjection\\ServicesResetter",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/dependency-injection/ServicesResetter.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\DependencyInjection\\ServicesResetterInterface",
+                "Symfony\\Contracts\\Service\\ResetInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Resets provided services.\n *\n * @author Alexander M. Turek <me@derrabus.de>\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "resettableServices",
+                            "type": "Traversable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "resetMethods",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "resetMap",
+                            "type": "?WeakMap",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param \\Traversable<string, object>   $resettableServices\n     * @param array<string, string|string[]> $resetMethods\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "reset",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "resetInstance",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "service",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "methods",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "throwable",
+                            "type": "?Throwable",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isUninitializedLazyObject",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "service",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "resettableServices",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Traversable",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "resetMethods",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "resetMap",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?WeakMap",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\DependencyInjection\\ServicesResetterInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/dependency-injection/ServicesResetterInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Contracts\\Service\\ResetInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Resets provided services.\n */",
+            "attributes": [],
+            "methods": [],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\DependencyInjection\\ServicesResetterInterface",
             "kind": "interface",
             "internal": false,
@@ -78263,10 +78827,82 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "namespaces",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "DOMXPath",
                     "doc": "/**\n     * @throws \\InvalidArgumentException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createDOMXPaths",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "xpath",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Generator",
+                    "doc": "/**\n     * Yields each node with a DOMXPath where the namespaces in scope of the node take precedence.\n     *\n     * DOMXPath::query() does the same when $registerNodeNS is true, but it then collects all the namespaces in scope on each call.\n     *\n     * @return \\Generator<\\DOMNode, \\DOMXPath>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "lookupNamespaceURI",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "DOMNode",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "prefix",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "inScope",
+                            "type": "SplObjectStorage",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Looks up the namespace of the prefix like $node->lookupNamespaceURI() does, and remembers the namespace in scope of each ancestor in $inScope.\n     *\n     * Looking up nodes that share ancestors then takes linear time, instead of walking the declarations of each ancestor again.\n     */",
                     "attributes": []
                 },
                 {
@@ -78318,6 +78954,123 @@
                     ],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "evaluateXPath",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "domxpath",
+                            "type": "DOMXPath",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "xpath",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "node",
+                            "type": "DOMNode",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "queryXPath",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "domxpath",
+                            "type": "DOMXPath",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "xpath",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "node",
+                            "type": "DOMNode",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "DOMNodeList|false",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "checkNamespacePrefixes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "domxpath",
+                            "type": "DOMXPath",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "xpath",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "node",
+                            "type": "DOMNode",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @throws \\InvalidArgumentException When the expression uses a prefix that has no namespace\n     */",
                     "attributes": []
                 },
                 {
@@ -78400,7 +79153,7 @@
                         }
                     ],
                     "return": "DOMNode",
-                    "doc": "/**\n     * Returns the topmost ancestor of the node, which is the document unless the node is detached from it.\n     */",
+                    "doc": "/**\n     * Returns the topmost ancestor of the node, which is the document unless the node is detached from it or is inside an entity declaration.\n     */",
                     "attributes": []
                 },
                 {
@@ -78451,6 +79204,57 @@
                         }
                     ],
                     "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hasMarkupDeclarations",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Before libxml 2.11 for entities and 2.12 for attribute defaults, the declarations of an internal subset make the\n     * cost of parsing a document and of reading its values grow much faster than the document itself. They are looked\n     * for in the text that libxml decodes, and a document whose encoding is ambiguous or can't be decoded is refused.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "decode",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "encoding",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
                     "doc": null,
                     "attributes": []
                 }
@@ -78511,6 +79315,18 @@
                 },
                 {
                     "name": "nodes",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "nodeIds",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
@@ -81850,7 +82666,7 @@
                             "attributes": []
                         }
                     ],
-                    "return": "array",
+                    "return": "array|string",
                     "doc": null,
                     "attributes": []
                 },
@@ -84402,7 +85218,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param array<string, string|true> $attributes\n     */",
                     "attributes": []
                 },
                 {
@@ -85856,6 +86672,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "isIncompletePhpFileEntry",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "entry",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether PHP built an entry with only some of the file keys.\n     *\n     * The values found under the other keys then come from the client, like file names\n     * or content types, and must not be read as file information.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "convertFileInformation",
                     "returns": null,
                     "visibility": "protected",
@@ -86428,6 +87265,27 @@
                     ],
                     "return": "array",
                     "doc": "/**\n     * Parses a Cache-Control HTTP header.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "parseHttpDate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?DateTimeImmutable",
+                    "doc": "/**\n     * Parses a date in one of the three formats of RFC 9110 Section 5.6.7, in any letter case.\n     *\n     * As with \\DATE_RFC2822, IMF-fixdate also accepts one-digit days and hours, zone abbreviations and numeric offsets.\n     */",
                     "attributes": []
                 }
             ],
@@ -89498,6 +90356,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "getSubRequestTrustedHeaderSet",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?int",
+                    "doc": "/**\n     * Returns the trusted header set of a request built by HttpKernel's SubRequestHandler, which comes from 127.0.0.1.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getTrustedValues",
                     "returns": null,
                     "visibility": "private",
@@ -89649,6 +90518,27 @@
                     ],
                     "return": "array",
                     "doc": "/**\n     * Combines host patterns into as few regexps as PCRE can compile.\n     *\n     * @return string[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "lowercaseMediaType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "mimeType",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Lowercases the type and subtype of a MIME type, but not its parameters.\n     *\n     * @see https://www.rfc-editor.org/rfc/rfc9110#section-8.3.1\n     */",
                     "attributes": []
                 }
             ],
@@ -90112,6 +91002,13 @@
                     [
                         "int",
                         62
+                    ]
+                ],
+                [
+                    "SUB_REQUEST_TRUSTED_HEADER_SET",
+                    [
+                        "string",
+                        "U1lNRk9OWV9TVUJfUkVRVUVTVF9UUlVTVEVEX0hFQURFUl9TRVQ="
                     ]
                 ],
                 [
@@ -99882,6 +100779,66 @@
                     "attributes": []
                 },
                 {
+                    "name": "wrapUploadedFiles",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "files",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Wraps uploaded files so that the serializer gives them only to properties and parameters typed for files.\n     *\n     * A file sent for a property whose native type accepts it stays as is, so that this also works without a type extractor.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "acceptsFile",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "type",
+                            "type": "?ReflectionType",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "file",
+                            "type": "Symfony\\Component\\HttpFoundation\\File\\UploadedFile",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "mergeParamsAndFiles",
                     "returns": null,
                     "visibility": "private",
@@ -100025,6 +100982,16 @@
                                     "bool",
                                     true
                                 ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "X21heF9jb2xsZWN0ZWRfZGVub3JtYWxpemF0aW9uX2Vycm9ycw=="
+                                ],
+                                [
+                                    "int",
+                                    50
+                                ]
                             ]
                         ]
                     ]
@@ -100042,6 +101009,16 @@
                                 [
                                     "bool",
                                     true
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "X21heF9jb2xsZWN0ZWRfZGVub3JtYWxpemF0aW9uX2Vycm9ycw=="
+                                ],
+                                [
+                                    "int",
+                                    50
                                 ]
                             ]
                         ]
@@ -101798,6 +102775,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "evaluateAttributes",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "onKernelControllerArguments",
                     "returns": null,
                     "visibility": "public",
@@ -101857,6 +102855,37 @@
                             [
                                 [
                                     "string",
+                                    "a2VybmVsLmNvbnRyb2xsZXJfYXJndW1lbnRz"
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "ZXZhbHVhdGVBdHRyaWJ1dGVz"
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                -10001
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
                                     "a2VybmVsLnJlc3BvbnNlLlN5bWZvbnlcQ29tcG9uZW50XEh0dHBLZXJuZWxcQXR0cmlidXRlXENhY2hl"
                                 ],
                                 [
@@ -101909,18 +102938,9 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
-                        },
-                        {
-                            "name": "event",
-                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
                         }
                     ],
-                    "return": "void",
+                    "return": "?Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
                     "attributes": []
                 },
@@ -101941,32 +102961,12 @@
                             "attributes": []
                         },
                         {
-                            "name": "request",
-                            "type": "Symfony\\Component\\HttpFoundation\\Request",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
                             "name": "response",
                             "type": "Symfony\\Component\\HttpFoundation\\Response",
                             "default": null,
                             "optional": false,
                             "variadic": false,
                             "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "hasVary",
-                            "type": "?bool",
-                            "default": [
-                                "null"
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": true,
                             "attributes": []
                         },
                         {
@@ -102085,9 +103085,48 @@
                     "return": "int",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "toDate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "date",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "DateTimeImmutable",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
+                {
+                    "name": "hasPublicOrPrivateCacheControlDirective",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "evaluatedAttributes",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
+                    "attributes": [],
+                    "default": null
+                },
                 {
                     "name": "expressionLanguage",
                     "visibility": "private",
@@ -104256,12 +105295,9 @@
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "array",
+                    "type": "WeakMap",
                     "attributes": [],
-                    "default": [
-                        "array",
-                        []
-                    ]
+                    "default": null
                 },
                 {
                     "name": "matcher",
@@ -108452,6 +109488,17 @@
                     ]
                 },
                 {
+                    "name": "remoteAddrTrustedProxy",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "bundleClasses",
                     "visibility": "private",
                     "static": false,
@@ -108469,14 +109516,14 @@
                     "VERSION",
                     [
                         "string",
-                        "OC4xLjEx"
+                        "OC4xLjE1"
                     ]
                 ],
                 [
                     "VERSION_ID",
                     [
                         "int",
-                        80111
+                        80115
                     ]
                 ],
                 [
@@ -108497,7 +109544,7 @@
                     "RELEASE_VERSION",
                     [
                         "int",
-                        11
+                        15
                     ]
                 ],
                 [
@@ -110528,6 +111575,99 @@
                     "attributes": []
                 },
                 {
+                    "name": "hasMagicGet",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether reading a property calls __get(), as PHP does for a static property read from an instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasMagicSet",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether writing a property calls __set(), as PHP does for a static property written from an instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasArrayAsProps",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether properties are read and written as array keys, so a static property doesn't get in the way.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isInitializedReadonlyProperty",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether the property is readonly and already initialized, so that it cannot be written anymore.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "allowsDynamicProperties",
                     "returns": null,
                     "visibility": "private",
@@ -110547,11 +111687,62 @@
                     "return": "bool",
                     "doc": "/**\n     * Returns whether the class or one of its parents has the #[AllowDynamicProperties] attribute.\n     *\n     * Internal classes are ignored: stdClass is handled separately, and the properties of __PHP_Incomplete_Class can't be accessed.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "isPersistable",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "info",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the info found for a property can be persisted in the cache pool.\n     *\n     * Magic methods accept any name, and a method can be found through many spellings of its name. Persisting all of them would let the pool grow with the input.\n     *\n     * @param PropertyReadInfo|PropertyWriteInfo|null $info\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
                 {
                     "name": "dynamicPropertiesCache",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "readonlyPropertiesCache",
                     "visibility": "private",
                     "static": true,
                     "readonly": false,
@@ -110736,13 +111927,6 @@
                     [
                         "string",
                         "dw=="
-                    ]
-                ],
-                [
-                    "CACHE_PREFIX_PROPERTY_PATH",
-                    [
-                        "string",
-                        "cA=="
                     ]
                 ],
                 [
@@ -112143,6 +113327,66 @@
                         }
                     ],
                     "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isSingularWithExactMutator",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "reflClass",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "camelized",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hasDistinctPluralProperty",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "reflClass",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "camelized",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 }
@@ -115677,6 +116921,53 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\GlobResourceTrait",
+            "kind": "trait",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/routing/Loader/Configurator/Traits/GlobResourceTrait.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "trackGlobResource",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "resource",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "collection",
+                            "type": "Symfony\\Component\\Routing\\RouteCollection",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\HostTrait",
             "kind": "trait",
             "internal": false,
@@ -117142,7 +118433,8 @@
             "parent": "Symfony\\Component\\Config\\Loader\\FileLoader",
             "interfaces": [],
             "traits": [
-                "Symfony\\Component\\Routing\\Loader\\ContentLoaderTrait"
+                "Symfony\\Component\\Routing\\Loader\\ContentLoaderTrait",
+                "Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\GlobResourceTrait"
             ],
             "doc": "/**\n * PhpFileLoader loads routes from a PHP file.\n *\n * The file must return a RouteCollection instance.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Nicolas grekas <p@tchwork.com>\n * @author Jules Pietri <jules@heahprod.com>\n */",
             "attributes": [],
@@ -117623,6 +118915,36 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "trackGlobResource",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "resource",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "collection",
+                            "type": "Symfony\\Component\\Routing\\RouteCollection",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -118025,7 +119347,8 @@
             "parent": "Symfony\\Component\\Config\\Loader\\FileLoader",
             "interfaces": [],
             "traits": [
-                "Symfony\\Component\\Routing\\Loader\\ContentLoaderTrait"
+                "Symfony\\Component\\Routing\\Loader\\ContentLoaderTrait",
+                "Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\GlobResourceTrait"
             ],
             "doc": "/**\n * YamlFileLoader loads Yaml routing files.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Tobias Schultze <http://tobion.de>\n */",
             "attributes": [],
@@ -118601,6 +119924,36 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "trackGlobResource",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "resource",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "collection",
+                            "type": "Symfony\\Component\\Routing\\RouteCollection",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @internal\n     */",
                     "attributes": []
                 }
             ],
@@ -119813,6 +121166,27 @@
                     ],
                     "return": "array",
                     "doc": "/**\n     * Gets the full and static common prefixes between two route patterns.\n     *\n     * The static prefix stops at last at the first opening bracket.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isFixedLength",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "subPattern",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether a sub-pattern always matches the same number of characters.\n     */",
                     "attributes": []
                 },
                 {
@@ -122691,7 +124065,58 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Routing\\CompiledRoute",
-                    "doc": "/**\n     * @throws \\InvalidArgumentException if a path variable is named _fragment\n     * @throws \\LogicException           if a variable is referenced more than once\n     * @throws \\DomainException          if a variable name starts with a digit or if it is too long to be successfully used as\n     *                                   a PCRE subpattern\n     */",
+                    "doc": "/**\n     * @throws \\InvalidArgumentException if a path variable is named _fragment, or if a host or path variable is named or mapped to _controller or _firewall_context,\n     *                                   or if a host or path variable is named like the default that holds the target of a redirection\n     * @throws \\LogicException           if a variable is referenced more than once\n     * @throws \\DomainException          if a variable name starts with a digit or if it is too long to be successfully used as\n     *                                   a PCRE subpattern\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getMappedReservedAttribute",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "Symfony\\Component\\Routing\\Route",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameter",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getRedirectTarget",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "Symfony\\Component\\Routing\\Route",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the name of the default that holds the target of the redirection of the route, if it redirects.\n     */",
                     "attributes": []
                 },
                 {
@@ -122868,6 +124293,250 @@
                     [
                         "int",
                         32
+                    ]
+                ],
+                [
+                    "REDIRECT_TARGETS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxCdW5kbGVcRnJhbWV3b3JrQnVuZGxlXENvbnRyb2xsZXJcUmVkaXJlY3RDb250cm9sbGVy"
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cm91dGU="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "string",
+                                                "cGF0aA=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxCdW5kbGVcRnJhbWV3b3JrQnVuZGxlXENvbnRyb2xsZXJcUmVkaXJlY3RDb250cm9sbGVyOjpfX2ludm9rZQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cm91dGU="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "string",
+                                                "cGF0aA=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxCdW5kbGVcRnJhbWV3b3JrQnVuZGxlXENvbnRyb2xsZXJcUmVkaXJlY3RDb250cm9sbGVyOjp1cmxSZWRpcmVjdEFjdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cGF0aA=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxCdW5kbGVcRnJhbWV3b3JrQnVuZGxlXENvbnRyb2xsZXJcUmVkaXJlY3RDb250cm9sbGVyOjpyZWRpcmVjdEFjdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cm91dGU="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xDb250cm9sbGVyXFJlZGlyZWN0Q29udHJvbGxlcg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cm91dGU="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "string",
+                                                "cGF0aA=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xDb250cm9sbGVyXFJlZGlyZWN0Q29udHJvbGxlcjo6X19pbnZva2U="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cm91dGU="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "string",
+                                                "cGF0aA=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xDb250cm9sbGVyXFJlZGlyZWN0Q29udHJvbGxlcjo6dXJsUmVkaXJlY3RBY3Rpb24="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cGF0aA=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xDb250cm9sbGVyXFJlZGlyZWN0Q29udHJvbGxlcjo6cmVkaXJlY3RBY3Rpb24="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "cm91dGU="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "RESERVED_ATTRIBUTES",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "X2NvbnRyb2xsZXI="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "X2ZpcmV3YWxsX2NvbnRleHQ="
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -125376,7 +127045,8 @@
             "final": false,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface"
+                "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                "Symfony\\Contracts\\Service\\ResetInterface"
             ],
             "traits": [],
             "doc": "/**\n * Decorates the original AccessDecisionManager class to log information\n * about the security voters and the decisions made by them.\n *\n * @author Javier Eguiluz <javier.eguiluz@gmail.com>\n *\n * @internal\n */",
@@ -125982,6 +127652,28 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "accessDecisionManager",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenStorage",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -126088,6 +127780,24 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "accessDecisionManager",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "tokenStorage",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -133596,7 +135306,20 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "fromValueDepth",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                }
+            ],
             "constants": []
         },
         {
@@ -134235,7 +135958,20 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "fromValueDepth",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                }
+            ],
             "constants": []
         },
         {
@@ -149564,7 +151300,7 @@
             "interfaces": []
         },
         {
-            "name": "class@anonymous\u0000/work/upstream/symfony/dependency-injection/Compiler/AutowirePass.php:55$4a",
+            "name": "class@anonymous\u0000/work/upstream/symfony/dependency-injection/Compiler/AutowirePass.php:55$49",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/dependency-injection/Compiler/AutowirePass.php",

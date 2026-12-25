@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/json-streamer StreamReaderInterface.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
@@ -16,9 +16,12 @@ use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
 use crate::data_model::read::{Node, Property};
 use crate::mapping::ValueTransformerRef;
-use crate::read::php_generator::can_be_decoded_with_json_decode;
-use crate::read::splitter::{self, Boundaries};
-use crate::read::{LazyInstantiator, decoder};
+use crate::read::php_generator::{
+    PhpGenerator, can_be_decoded_with_json_decode, collect_cyclic_nodes, collection_is_list,
+    enum_needs_try_from, has_list_and_other_collection, needs_float_cast,
+};
+use crate::read::splitter::{self, Boundaries, Nested};
+use crate::read::{LazyInstantiator, decoder, type_check};
 use crate::stream::Stream;
 use crate::transformers::{Transformer, Transformers, ValueObjectTransformerIds};
 use crate::{Error, Result};
@@ -145,14 +148,81 @@ fn to_object(value: Value) -> Value {
 }
 
 /// `generateValueFormat($node, $accessor)`, run.
-fn value_format(node: &Node, value: Value) -> Result<Value> {
+fn value_format(node: &Node, value: Value) -> Value {
     match node {
-        Node::BackedEnum(_) => symfony_php_classes::enum_from(&class_name(node), &value)
-            .map(Value::Object)
-            .map_err(Error::php),
-        Node::Scalar(ty) if identified_by(ty, TypeIdentifier::Null) => Ok(Value::Null),
-        Node::Scalar(ty) if identified_by(ty, TypeIdentifier::Object) => Ok(to_object(value)),
-        _ => Ok(value),
+        Node::Scalar(ty) if identified_by(ty, TypeIdentifier::Null) => Value::Null,
+        Node::Scalar(ty) if identified_by(ty, TypeIdentifier::Object) => to_object(value),
+        _ => value,
+    }
+}
+
+/// `generateFloatCast($node, $accessor)`, run.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "PHP's (float) cast of an int rounds the same way"
+)]
+fn float_cast(node: &Node, value: Value) -> Value {
+    match value {
+        Value::Int(i) if needs_float_cast(node) => Value::Float(i as f64),
+        other => other,
+    }
+}
+
+/// What `$enum::tryFrom($data)` gives in strict mode.
+enum TryFrom {
+    Case(Value),
+    NoCase,
+    /// The value is not of the backing type: a `\TypeError`.
+    WrongType,
+}
+
+/// `$enum::tryFrom($data)`.
+fn try_from(node: &Node, value: &Value) -> TryFrom {
+    let class = class_name(node);
+    // The enum decides, not the backing type of the node, which can be
+    // given apart.
+    let backing = symfony_php_classes::enum_cases(&class).and_then(|cases| {
+        cases
+            .first()?
+            .properties()
+            .get(&Key::from("value"))
+            .cloned()
+    });
+    let of_backing_type = match backing {
+        Some(Value::Int(_)) => matches!(value, Value::Int(_)),
+        Some(_) => matches!(value, Value::String(_)),
+        None => false,
+    };
+    if !of_backing_type {
+        return TryFrom::WrongType;
+    }
+    symfony_php_classes::enum_from(&class, value)
+        .map_or(TryFrom::NoCase, |case| TryFrom::Case(Value::Object(case)))
+}
+
+/// The provider of a scalar or of a backed enum, run.
+fn provide_value(node: &Node, data: Value) -> Result<Value> {
+    let data = null_guard(node, data, None)?;
+    if !matches!(node, Node::BackedEnum(_)) {
+        return Ok(value_format(node, data));
+    }
+    let class = class_name(node);
+    match try_from(node, &data) {
+        TryFrom::WrongType => Err(Error::unexpected_value(format!(
+            "Unexpected \"{}\" value for \"{class}\".",
+            debug_type(&data)
+        ))),
+        TryFrom::Case(case) => Ok(case),
+        TryFrom::NoCase => {
+            let data = match &data {
+                Value::String(s) => s.to_string_lossy().into_owned(),
+                Value::Int(i) => i.to_string(),
+                other => debug_type(other),
+            };
+            Err(Error::unexpected_value(format!(
+                "\"{data}\" is not a valid backing value for \"{class}\"."
+            )))
+        }
     }
 }
 
@@ -171,10 +241,17 @@ fn is_builtin(identifier: TypeIdentifier, value: &Value) -> bool {
     }
 }
 
+/// The branch of a union's provider: its value, or the node that reads it.
+enum Branch<'a> {
+    Value(Value),
+    Node(&'a Node),
+}
+
 /// The running reader: what the generated closures `use`.
 #[derive(Clone)]
 pub(crate) struct StreamReader {
     providers: Arc<Providers>,
+    cyclic_nodes: Arc<HashSet<String>>,
     transformers: Arc<dyn Transformers>,
     ids: Arc<ValueObjectTransformerIds>,
     options: Arc<PhpArray>,
@@ -189,6 +266,7 @@ impl StreamReader {
     ) -> Self {
         Self {
             providers: Arc::new(Providers::of(data_model)),
+            cyclic_nodes: Arc::new(collect_cyclic_nodes(data_model)),
             transformers,
             ids,
             options: Arc::new(options),
@@ -203,7 +281,7 @@ impl StreamReader {
     pub(crate) fn read_string(&self, data_model: &Node, string: &[u8]) -> Result<Value> {
         let data = decoder::decode_string(string)?;
         if can_be_decoded_with_json_decode(data_model, false) {
-            return null_guard(data_model, data, None);
+            return null_guard(data_model, data, None).map(|data| float_cast(data_model, data));
         }
         self.provide(data_model, data)
     }
@@ -212,14 +290,14 @@ impl StreamReader {
     pub(crate) fn read_stream(&self, data_model: &Node, stream: &Stream) -> Result<Value> {
         if can_be_decoded_with_json_decode(data_model, true) {
             let data = decoder::decode_stream(stream, 0, None)?;
-            return null_guard(data_model, data, None);
+            return null_guard(data_model, data, None).map(|data| float_cast(data_model, data));
         }
-        self.provide_stream(data_model, stream, 0, None)
+        self.provide_stream(data_model, stream, 0, None, &Nested::default())
     }
 
     /// `$property['accessor']($value)`, run: the value transformers.
-    fn transform(&self, property: &Property, mut value: Value) -> Result<Value> {
-        for transformer in &property.value_transformers {
+    fn transform(&self, class: &str, property: &Property, mut value: Value) -> Result<Value> {
+        for (i, transformer) in property.value_transformers.iter().enumerate() {
             value = match transformer {
                 ValueTransformerRef::Service(id) => match self.transformers.get(id) {
                     Some(Transformer::Property(t)) => t.transform(&value, &self.options)?,
@@ -233,6 +311,18 @@ impl StreamReader {
                     }
                 },
                 ValueTransformerRef::Closure(closure) => {
+                    // only the first value transformer gets the decoded JSON
+                    // value, which is not checked yet
+                    if i == 0
+                        && let Some(ty) = closure.first_parameter_type()
+                        && type_check::accepts(ty, &value) == Some(false)
+                    {
+                        return Err(Error::unexpected_value(format!(
+                            "Unexpected \"{}\" value for \"{class}::${}\".",
+                            debug_type(&value),
+                            property.name
+                        )));
+                    }
                     let mut arguments = vec![value];
                     if closure.is_user_defined() {
                         arguments.push(Value::Array((*self.options).clone()));
@@ -248,21 +338,14 @@ impl StreamReader {
     fn provide(&self, node: &Node, data: Value) -> Result<Value> {
         let node = self.providers.resolve(node);
         match node {
-            Node::Scalar(_) | Node::BackedEnum(_) => {
-                value_format(node, null_guard(node, data, None)?)
-            }
-            Node::Composite(nodes) => {
-                for n in nodes {
-                    if self.composite_node_item_condition(n, &data)? {
-                        return if can_be_decoded_with_json_decode(n, false) {
-                            value_format(n, data)
-                        } else {
-                            self.provide(n, data)
-                        };
-                    }
+            Node::Scalar(_) | Node::BackedEnum(_) => provide_value(node, data),
+            Node::Composite(nodes) => match self.composite_branch(node, nodes, &data, None)? {
+                Branch::Value(value) => Ok(value),
+                Branch::Node(n) if can_be_decoded_with_json_decode(n, false) => {
+                    Ok(value_format(n, data))
                 }
-                Err(unexpected_value(&data, node))
-            }
+                Branch::Node(n) => self.provide(n, data),
+            },
             Node::Collection { item, .. } => {
                 let Value::Array(array) = &data else {
                     return Err(unexpected_value(&data, node));
@@ -270,7 +353,7 @@ impl StreamReader {
                 let mut entries = Vec::new();
                 for (key, value) in array.iter() {
                     let value = if can_be_decoded_with_json_decode(item, false) {
-                        value.clone()
+                        float_cast(item, value.clone())
                     } else {
                         self.provide(item, value.clone())?
                     };
@@ -281,8 +364,7 @@ impl StreamReader {
             Node::Object { properties, .. } => {
                 let class = class_name(node);
                 if let Some(id) = self.value_object_transformer_id(&class) {
-                    let data = null_guard(node, data, None)?;
-                    return self.reverse_transform(&id, &data);
+                    return self.reverse_transform(node, &id, data);
                 }
                 let Value::Array(array) = &data else {
                     return Err(unexpected_value(&data, node));
@@ -311,12 +393,18 @@ impl StreamReader {
         if !can_be_decoded_with_json_decode(&property.value, false) {
             value = self.provide(&property.value, value)?;
         }
-        self.transform(property, value)
+        self.transform(class, property, value)
     }
 
-    fn reverse_transform(&self, id: &str, data: &Value) -> Result<Value> {
+    /// The provider of a value object, run: its transformer only gets
+    /// scalars.
+    fn reverse_transform(&self, node: &Node, id: &str, data: Value) -> Result<Value> {
+        let data = null_guard(node, data, None)?;
+        if matches!(data, Value::Array(_)) {
+            return Err(unexpected_value(&data, node));
+        }
         match self.transformers.get(id) {
-            Some(Transformer::ValueObject(t)) => t.reverse_transform(data, &self.options),
+            Some(Transformer::ValueObject(t)) => t.reverse_transform(&data, &self.options),
             _ => Err(Error::php(Thrown::new(
                 "Error",
                 format!("Call to undefined method {id}::reverseTransform()"),
@@ -325,45 +413,145 @@ impl StreamReader {
         }
     }
 
-    /// `$providers[$identifier]($stream, $offset, $length)`, run.
+    /// The branch of a union's provider that takes `data`; `json_list` tells
+    /// whether the JSON value is a list, when a stream is read.
+    fn composite_branch<'a>(
+        &self,
+        node: &Node,
+        nodes: &'a [Node],
+        data: &Value,
+        json_list: Option<&dyn Fn() -> Result<bool>>,
+    ) -> Result<Branch<'a>> {
+        let needs_float_cast = needs_float_cast(node);
+        let conditions = if nodes.iter().any(|n| matches!(n, Node::BackedEnum(_))) {
+            PhpGenerator::new(&*self.transformers, &self.ids).composite_conditions(nodes)?
+        } else {
+            Vec::new()
+        };
+        for (i, n) in nodes.iter().enumerate() {
+            // JSON integers are decoded as int
+            if let (Node::Scalar(ty), Value::Int(_)) = (n, data)
+                && needs_float_cast
+                && identified_by(ty, TypeIdentifier::Float)
+            {
+                return Ok(Branch::Value(float_cast(n, data.clone())));
+            }
+            if !self.composite_node_item_condition(n, data)? {
+                continue;
+            }
+            if matches!(n, Node::BackedEnum(_))
+                && enum_needs_try_from(&conditions[i], &conditions, needs_float_cast)
+            {
+                match try_from(n, data) {
+                    TryFrom::Case(case) => return Ok(Branch::Value(case)),
+                    TryFrom::NoCase | TryFrom::WrongType => continue,
+                }
+            }
+            if let Some(json_list) = json_list
+                && collection_is_list(n) == Some(true)
+                && has_list_and_other_collection(nodes)
+                && !json_list()?
+            {
+                continue;
+            }
+            return Ok(Branch::Node(n));
+        }
+        Err(unexpected_value(data, node))
+    }
+
+    /// `$nested` for a node, or `None` when it is not cyclic.
+    fn nested<'a>(&self, node: &Node, nested: &'a Nested) -> Option<&'a Nested> {
+        self.cyclic_nodes
+            .contains(&node.identifier())
+            .then_some(nested)
+    }
+
+    /// `generateCyclicCompositeCollectionBranches()`, run: the node of the
+    /// union that takes a JSON collection a split already described.
+    fn cyclic_composite_branch<'a>(
+        &self,
+        node: &Node,
+        nodes: &'a [Node],
+        (stream, offset, length): (&Stream, usize, Option<usize>),
+        nested: &Nested,
+    ) -> Result<&'a Node> {
+        // "json_decode" fails on collections nested this deep
+        if nested.depth() >= 512 {
+            return Err(Error::unexpected_value(
+                "JSON is not valid: Maximum stack depth exceeded",
+            ));
+        }
+        let mut data = PhpArray::new();
+        if nodes.iter().any(|n| collection_is_list(n) == Some(true))
+            && stream
+                .get_contents(Some(1), Some(offset))
+                .is_none_or(|c| c != b"[")
+            && (has_list_and_other_collection(nodes)
+                || !splitter::has_list_keys(stream, offset, length, nested)?)
+        {
+            data.insert(1, Value::Int(1));
+        }
+        let data = Value::Array(data);
+        for n in nodes {
+            if self.composite_node_item_condition(n, &data)? {
+                return Ok(n);
+            }
+        }
+        Err(unexpected_value(&data, node))
+    }
+
+    /// `$providers[$identifier]($stream, $offset, $length, $nested)`, run;
+    /// `nested` is empty when nothing is known of the value.
     fn provide_stream(
         &self,
         node: &Node,
         stream: &Stream,
         offset: usize,
         length: Option<usize>,
+        nested: &Nested,
     ) -> Result<Value> {
         let node = self.providers.resolve(node);
+        let nested = self.nested(node, nested);
         match node {
             Node::Scalar(_) | Node::BackedEnum(_) => {
-                let data = decoder::decode_stream(stream, offset, length)?;
-                value_format(node, null_guard(node, data, None)?)
+                provide_value(node, decoder::decode_stream(stream, offset, length)?)
             }
             Node::Composite(nodes) => {
+                if let Some(nested) = nested
+                    && nested.depth() > 0
+                {
+                    let position = (stream, offset, length);
+                    let n = self.cyclic_composite_branch(node, nodes, position, nested)?;
+                    return if can_be_decoded_with_json_decode(n, true) {
+                        decoder::decode_stream(stream, offset, length)
+                            .map(|data| value_format(n, data))
+                    } else {
+                        self.provide_stream(n, stream, offset, length, nested)
+                    };
+                }
                 let data = decoder::decode_stream(stream, offset, length)?;
-                for n in nodes {
-                    if self.composite_node_item_condition(n, &data)? {
-                        return if can_be_decoded_with_json_decode(n, true) {
-                            value_format(n, data)
-                        } else {
-                            self.provide_stream(n, stream, offset, length)
-                        };
+                let json_list = || splitter::is_list(stream, offset, length);
+                match self.composite_branch(node, nodes, &data, Some(&json_list))? {
+                    Branch::Value(value) => Ok(value),
+                    Branch::Node(n) if can_be_decoded_with_json_decode(n, true) => {
+                        Ok(value_format(n, data))
+                    }
+                    Branch::Node(n) => {
+                        self.provide_stream(n, stream, offset, length, &Nested::default())
                     }
                 }
-                Err(unexpected_value(&data, node))
             }
             Node::Collection { item, ty } => {
-                let entries = Self::split_collection(node, ty, stream, offset, length)?;
+                let entries = Self::split_collection(node, ty, (stream, offset, length), nested)?;
                 let mut out = Vec::new();
                 for entry in entries {
-                    let (key, item_offset, item_length) = entry?;
+                    let (key, item_offset, item_length, item_nested) = entry?;
                     let value = if can_be_decoded_with_json_decode(item, true) {
-                        value_format(
-                            item,
-                            decoder::decode_stream(stream, item_offset, Some(item_length))?,
-                        )?
+                        let data = decoder::decode_stream(stream, item_offset, Some(item_length))?;
+                        float_cast(item, value_format(item, data))
                     } else {
-                        self.provide_stream(item, stream, item_offset, Some(item_length))?
+                        let item_length = Some(item_length);
+                        self.provide_stream(item, stream, item_offset, item_length, &item_nested)?
                     };
                     out.push((key, value));
                 }
@@ -373,10 +561,9 @@ impl StreamReader {
                 let class = class_name(node);
                 if let Some(id) = self.value_object_transformer_id(&class) {
                     let data = decoder::decode_stream(stream, offset, length)?;
-                    let data = null_guard(node, data, None)?;
-                    return self.reverse_transform(&id, &data);
+                    return self.reverse_transform(node, &id, data);
                 }
-                let Some(boundaries) = splitter::split_dict(stream, offset, length)? else {
+                let Some(boundaries) = splitter::split_dict(stream, offset, length, nested)? else {
                     return Err(unexpected_value(&Value::Null, node));
                 };
                 let reader = self.clone();
@@ -396,36 +583,46 @@ impl StreamReader {
     /// The splitter of a collection node and its entries.
     #[expect(
         clippy::type_complexity,
-        reason = "the entries are (key, offset, length) results"
+        reason = "the entries are (key, offset, length, nested) results"
     )]
     fn split_collection(
         node: &Node,
         ty: &Type,
-        stream: &Stream,
-        offset: usize,
-        length: Option<usize>,
-    ) -> Result<Box<dyn Iterator<Item = Result<(Value, usize, usize)>>>> {
+        (stream, offset, length): (&Stream, usize, Option<usize>),
+        nested: Option<&Nested>,
+    ) -> Result<Box<dyn Iterator<Item = Result<(Value, usize, usize, Nested)>>>> {
         let key_type = match ty {
             Type::Collection(c) => Some(c.get_collection_key_type()),
             Type::ArrayShape(s) => Some(s.as_collection().get_collection_key_type()),
             _ => None,
         };
         let key_is = |identifier| matches!(&key_type, Some(Type::Builtin(b)) if b.get_type_identifier() == identifier);
-        let boundaries = if key_is(TypeIdentifier::Int) {
-            splitter::split_list(stream, offset, length)?.map(Boundaries::List)
+        let boundaries = if collection_is_list(node) == Some(true) {
+            splitter::split_list(stream, offset, length, nested)?.map(Boundaries::List)
         } else if key_is(TypeIdentifier::String) {
-            splitter::split_dict(stream, offset, length)?.map(Boundaries::Dict)
+            splitter::split_dict(stream, offset, length, nested)?.map(Boundaries::Dict)
         } else {
-            splitter::split_collection(stream, offset, length)?
+            splitter::split_collection(stream, offset, length, nested)?
         };
         let Some(boundaries) = boundaries else {
             return Err(unexpected_value(&Value::Null, node));
         };
         Ok(match boundaries {
-            Boundaries::List(list) => Box::new(list.enumerate().map(|(i, entry)| {
-                entry.map(|(o, l)| (Value::Int(i64::try_from(i).unwrap_or(i64::MAX)), o, l))
+            Boundaries::List(mut list) => {
+                let mut index = 0;
+                Box::new(std::iter::from_fn(move || {
+                    let key = Value::Int(index);
+                    index += 1;
+                    let entry = list.next()?;
+                    let nested = list.nested().unwrap_or_default();
+                    Some(entry.map(|(o, l)| (key, o, l, nested)))
+                }))
+            }
+            Boundaries::Dict(mut dict) => Box::new(std::iter::from_fn(move || {
+                let entry = dict.next()?;
+                let nested = dict.nested().unwrap_or_default();
+                Some(entry.map(|(key, o, l)| (key, o, l, nested)))
             })),
-            Boundaries::Dict(dict) => Box::new(dict),
         })
     }
 
@@ -436,11 +633,12 @@ impl StreamReader {
         object: &php_value::Object,
         properties: &[(Key, Property)],
         stream: &Stream,
-        boundaries: splitter::DictBoundaries,
+        mut boundaries: splitter::DictBoundaries,
     ) -> Result<()> {
         let mut values: Vec<(String, Value)> = Vec::new();
-        for entry in boundaries {
+        while let Some(entry) = boundaries.next() {
             let (key, offset, length) = entry?;
+            let nested = boundaries.nested().unwrap_or_default();
             let key = match &key {
                 Value::String(s) => s.to_string_lossy().into_owned(),
                 Value::Int(i) => i.to_string(),
@@ -458,15 +656,15 @@ impl StreamReader {
                 value_format(
                     &property.value,
                     null_guard(&property.value, data, Some(&subject))?,
-                )?
+                )
             } else if property.value.get_type().is_nullable() {
-                self.provide_stream(&property.value, stream, offset, Some(length))?
+                self.provide_stream(&property.value, stream, offset, Some(length), &nested)?
             } else if decoder::is_null(stream, offset) {
                 return Err(unexpected_null(&subject));
             } else {
-                self.provide_stream(&property.value, stream, offset, Some(length))?
+                self.provide_stream(&property.value, stream, offset, Some(length), &nested)?
             };
-            let value = self.transform(property, value)?;
+            let value = self.transform(class, property, value)?;
             if let Some(entry) = values.iter_mut().find(|(n, _)| *n == property.name) {
                 entry.1 = value;
             } else {

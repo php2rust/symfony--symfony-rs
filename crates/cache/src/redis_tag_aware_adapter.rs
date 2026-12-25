@@ -404,9 +404,13 @@ impl TagStorage for RedisTagAware {
 
     /// `doDeleteYieldTags()`: a script per item deletes it and gives the
     /// tags of its compact format.
-    fn do_delete_yield_tags(&self, ids: &[Vec<u8>]) -> Result<DeletedTags, Throwable> {
+    fn do_delete_yield_tags(
+        &self,
+        ids: &[Vec<u8>],
+        tags: &mut DeletedTags,
+    ) -> Result<(), Throwable> {
         if ids.is_empty() {
-            return Ok(Vec::new());
+            return Ok(());
         }
         let commands = ids
             .iter()
@@ -417,14 +421,14 @@ impl TagStorage for RedisTagAware {
                 )
             })
             .collect();
-        let mut tags = Vec::new();
+        let mut failed = false;
         for (id, result) in self.redis.pipeline(commands)? {
             let result = match result {
-                Ok(result) => result,
-                Err(message) => {
-                    log(&format!("Failed to delete key \"{{key}}\": {message}"), &id);
+                Ok(Value::Bool(false)) | Err(_) => {
+                    failed = true;
                     continue;
                 }
+                Ok(result) => result,
             };
             let list = match result {
                 Value::String(data) if !data.is_empty() => {
@@ -437,7 +441,11 @@ impl TagStorage for RedisTagAware {
             };
             tags.push((id, list));
         }
-        Ok(tags)
+        if failed {
+            // Make deleteItems() retry deleting the items one by one
+            return Err(Exception::cache("Failed to delete some keys."));
+        }
+        Ok(())
     }
 
     /// `doDeleteTagRelations()`: `sRem()` the ids from each tag.
@@ -459,6 +467,9 @@ impl TagStorage for RedisTagAware {
             return Ok(true);
         }
         let prefix = self.prefix()?;
+        // declared so that servers enforcing KEYS (e.g. Dragonfly) accept
+        // the script; same hash slot as the id
+        let tmp_id = |id: &[u8]| [b"{", prefix.as_slice(), id, b"}", id].concat();
         let commands = tag_ids
             .iter()
             .map(|id| {
@@ -466,8 +477,8 @@ impl TagStorage for RedisTagAware {
                     id.clone(),
                     Command::eval(
                         INVALIDATE_LUA,
-                        vec![id.clone(), prefix.clone(), b"1".to_vec()],
-                        1,
+                        vec![id.clone(), tmp_id(id), prefix.clone(), b"1".to_vec()],
+                        2,
                     ),
                 )
             })
@@ -492,12 +503,12 @@ impl TagStorage for RedisTagAware {
             while !ids.is_empty() || cursor != b"0" {
                 self.redis.do_delete(&ids)?;
 
-                let mut args = vec![id.clone()];
+                let mut args = vec![id.clone(), tmp_id(&id)];
                 args.append(&mut ids);
                 args.push(cursor);
                 let next = self.redis.pipeline(vec![(
                     id.clone(),
-                    Command::eval(INVALIDATE_NEXT_LUA, args, 1),
+                    Command::eval(INVALIDATE_NEXT_LUA, args, 2),
                 )])?;
                 let Some((next_cursor, next_ids)) = next
                     .into_iter()

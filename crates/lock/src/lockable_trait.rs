@@ -3,7 +3,9 @@
 //!
 //! A command keeps a [`LockableTrait`] (the trait's two properties) and
 //! calls [`LockableTrait::lock`] with its own name: the command's
-//! `getName()`, or the name of its `#[AsCommand]` attribute. The lock
+//! `getName()`. An invokable object that is no command calls
+//! [`LockableTrait::lock_invokable`] with itself and the name of its
+//! `#[AsCommand]` attribute. The lock
 //! factory is a [`LockFactoryInterface`] (upstream's `LockFactory`, which
 //! a test may replace); by default it is a `FlockStore`'s, since
 //! `SemaphoreStore::isSupported()` (the sysvsem extension) is false here.
@@ -17,7 +19,8 @@
 
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php_value::{Thrown, Value};
+use symfony_console::command::invokable_command::InvokableCommand;
 use symfony_console::exception::{ConsoleError, Result};
 
 use crate::exception::Exception as LockException;
@@ -28,12 +31,21 @@ use crate::store::flock_store::FlockStore;
 /// What `LockableTrait` asks of its `LockFactory`: `createLock($name)`.
 pub trait LockFactoryInterface: Send + Sync {
     /// `createLock($resource)`, with the default TTL and auto-release.
-    fn create_lock(&self, resource: &str) -> Box<dyn LockInterface>;
+    ///
+    /// # Errors
+    ///
+    /// What the lock factory throws.
+    fn create_lock(&self, resource: &str) -> Result<Box<dyn LockInterface>>;
 }
 
 impl LockFactoryInterface for LockFactory {
-    fn create_lock(&self, resource: &str) -> Box<dyn LockInterface> {
-        Box::new(Self::create_lock(self, resource, DEFAULT_TTL, true))
+    fn create_lock(&self, resource: &str) -> Result<Box<dyn LockInterface>> {
+        Ok(Box::new(Self::create_lock(
+            self,
+            resource,
+            DEFAULT_TTL,
+            true,
+        )))
     }
 }
 
@@ -112,13 +124,40 @@ impl LockableTrait {
             })?,
         };
 
-        let lock = lock_factory.create_lock(name);
+        let lock = lock_factory.create_lock(name)?;
         if !lock.acquire(blocking).map_err(|e| thrown(&e))? {
             return Ok(false);
         }
         self.lock = Some(lock);
 
         Ok(true)
+    }
+
+    /// `lock($name, $blocking)` of an invokable object that is no
+    /// `Command`: `this` is the object. Without a name, the lock takes the
+    /// name of the command that runs the object, or else that of its class's
+    /// `#[AsCommand]`, `attribute_name`, without the aliases.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::lock`].
+    pub fn lock_invokable(
+        &mut self,
+        name: Option<&str>,
+        blocking: bool,
+        this: &Value,
+        attribute_name: Option<&str>,
+    ) -> Result<bool> {
+        let running = InvokableCommand::get_running_command_name(this);
+        let command_name = match &running {
+            Some(name) => Some(name.as_str()),
+            None => attribute_name.map(|name| {
+                let name = name.trim_start_matches('|');
+                name.split_once('|').map_or(name, |(first, _)| first)
+            }),
+        };
+
+        self.lock(name, blocking, command_name)
     }
 
     /// `release()`: releases the command lock if there is one.

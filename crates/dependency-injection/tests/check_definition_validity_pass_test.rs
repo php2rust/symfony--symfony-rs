@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckDefinitionValidityPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's; a data provider's cases run in one test, in order. The
 //! anonymous `new class {}` attribute values are `stdClass` objects.
 //!

@@ -1,9 +1,9 @@
-# symfony/http-foundation at 30fa3efe6e736b0d06f5331cc6abe813582c0a26: upstream file	classes	code lines	status	rust files
-AcceptHeader.php	AcceptHeader	162	ported	crates/http-foundation/src/accept_header.rs
-AcceptHeaderItem.php	AcceptHeaderItem	78	ported	crates/http-foundation/src/accept_header.rs
-BinaryFileResponse.php	BinaryFileResponse	260	ported	crates/http-foundation/src/binary_file_response.rs
+# symfony/http-foundation at 0eabb884b775ca1a9013466573135ea94063c220: upstream file	classes	code lines	status	rust files
+AcceptHeader.php	AcceptHeader	173	ported	crates/http-foundation/src/accept_header.rs
+AcceptHeaderItem.php	AcceptHeaderItem	82	ported	crates/http-foundation/src/accept_header.rs
+BinaryFileResponse.php	BinaryFileResponse	253	ported	crates/http-foundation/src/binary_file_response.rs
 ChainRequestMatcher.php	ChainRequestMatcher	16	ported	crates/http-foundation/src/chain_request_matcher.rs
-Cookie.php	Cookie	278	ported	crates/http-foundation/src/cookie.rs crates/http-foundation/tests/cookie_recorded.rs
+Cookie.php	Cookie	280	ported	crates/http-foundation/src/cookie.rs crates/http-foundation/tests/cookie_recorded.rs
 EventStreamResponse.php	EventStreamResponse	59	ported	crates/http-foundation/src/event_stream_response.rs
 Exception/BadRequestException.php	BadRequestException	4	ported	crates/http-foundation/src/exception.rs
 Exception/ConflictingHeadersException.php	ConflictingHeadersException	4	ported	crates/http-foundation/src/exception.rs
@@ -30,41 +30,41 @@ File/Exception/NoTmpDirFileException.php	NoTmpDirFileException	4	ported	crates/h
 File/Exception/PartialFileException.php	PartialFileException	4	ported	crates/http-foundation/src/exception.rs
 File/Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	ported	crates/http-foundation/src/exception.rs
 File/Exception/UploadException.php	UploadException	4	ported	crates/http-foundation/src/exception.rs
-File/File.php	File	70	ported	crates/http-foundation/src/file.rs
+File/File.php	File	73	ported	crates/http-foundation/src/file.rs
 File/Stream.php	Stream	8	ported	crates/http-foundation/src/file_stream.rs
 File/UploadedFile.php	UploadedFile	148	ported	crates/http-foundation/src/uploaded_file.rs crates/http-foundation/tests/files_recorded.rs
-FileBag.php	FileBag	74	ported	crates/http-foundation/src/file_bag.rs crates/http-foundation/tests/files_recorded.rs
-HeaderBag.php	HeaderBag	146	ported	crates/http-foundation/src/header_bag.rs crates/http-foundation/tests/header_bags_recorded.rs
-HeaderUtils.php	HeaderUtils	170	ported	crates/http-foundation/src/header_utils.rs
+FileBag.php	FileBag	90	ported	crates/http-foundation/src/file_bag.rs crates/http-foundation/tests/files_recorded.rs
+HeaderBag.php	HeaderBag	170	ported	crates/http-foundation/src/header_bag.rs crates/http-foundation/tests/header_bags_recorded.rs
+HeaderUtils.php	HeaderUtils	179	ported	crates/http-foundation/src/header_utils.rs
 InputBag.php	InputBag	112	ported	crates/http-foundation/src/input_bag.rs crates/http-foundation/src/query.rs
-IpUtils.php	IpUtils	198	ported	crates/http-foundation/src/ip_utils.rs
-JsonResponse.php	JsonResponse	83	ported	crates/http-foundation/src/json_response.rs
-ParameterBag.php	ParameterBag	155	ported	crates/http-foundation/src/parameter_bag.rs
+IpUtils.php	IpUtils	214	ported	crates/http-foundation/src/ip_utils.rs
+JsonResponse.php	JsonResponse	89	ported	crates/http-foundation/src/json_response.rs
+ParameterBag.php	ParameterBag	161	ported	crates/http-foundation/src/parameter_bag.rs
 RateLimiter/AbstractRequestRateLimiter.php	AbstractRequestRateLimiter	48	ported	crates/http-foundation/src/rate_limiter/abstract_request_rate_limiter.rs
 RateLimiter/PeekableRequestRateLimiterInterface.php	PeekableRequestRateLimiterInterface	7	ported	crates/http-foundation/src/rate_limiter/mod.rs
 RateLimiter/RequestRateLimiterInterface.php	RequestRateLimiterInterface	8	ported	crates/http-foundation/src/rate_limiter/mod.rs
 RedirectResponse.php	RedirectResponse	43	ported	crates/http-foundation/src/redirect_response.rs
-Request.php	Request	1267	ported	crates/http-foundation/src/accept_language.rs crates/http-foundation/src/lib.rs crates/http-foundation/src/request.rs crates/http-foundation/src/scheme.rs
-RequestMatcher/AttributesRequestMatcher.php	AttributesRequestMatcher	22	ported	crates/http-foundation/src/request_matcher/attributes_request_matcher.rs
+Request.php	Request	1305	ported	crates/http-foundation/src/accept_language.rs crates/http-foundation/src/lib.rs crates/http-foundation/src/request.rs crates/http-foundation/src/scheme.rs
+RequestMatcher/AttributesRequestMatcher.php	AttributesRequestMatcher	26	ported	crates/http-foundation/src/request_matcher/attributes_request_matcher.rs
 RequestMatcher/ExpressionRequestMatcher.php	ExpressionRequestMatcher	24	ported	crates/http-foundation/src/request_matcher/expression_request_matcher.rs
 RequestMatcher/HeaderRequestMatcher.php	HeaderRequestMatcher	23	ported	crates/http-foundation/src/request_matcher/header_request_matcher.rs
-RequestMatcher/HostRequestMatcher.php	HostRequestMatcher	13	ported	crates/http-foundation/src/request_matcher/host_request_matcher.rs
+RequestMatcher/HostRequestMatcher.php	HostRequestMatcher	18	ported	crates/http-foundation/src/request_matcher/host_request_matcher.rs
 RequestMatcher/IpsRequestMatcher.php	IpsRequestMatcher	19	ported	crates/http-foundation/src/request_matcher/ips_request_matcher.rs
 RequestMatcher/IsJsonRequestMatcher.php	IsJsonRequestMatcher	10	ported	crates/http-foundation/src/request_matcher/is_json_request_matcher.rs
 RequestMatcher/MethodRequestMatcher.php	MethodRequestMatcher	21	ported	crates/http-foundation/src/request_matcher/method_request_matcher.rs
-RequestMatcher/PathRequestMatcher.php	PathRequestMatcher	13	ported	crates/http-foundation/src/request_matcher/path_request_matcher.rs
-RequestMatcher/PortRequestMatcher.php	PortRequestMatcher	13	ported	crates/http-foundation/src/request_matcher/port_request_matcher.rs
+RequestMatcher/PathRequestMatcher.php	PathRequestMatcher	18	ported	crates/http-foundation/src/request_matcher/path_request_matcher.rs
+RequestMatcher/PortRequestMatcher.php	PortRequestMatcher	17	ported	crates/http-foundation/src/request_matcher/port_request_matcher.rs
 RequestMatcher/QueryParameterRequestMatcher.php	QueryParameterRequestMatcher	18	ported	crates/http-foundation/src/request_matcher/query_parameter_request_matcher.rs
 RequestMatcher/SchemeRequestMatcher.php	SchemeRequestMatcher	18	ported	crates/http-foundation/src/request_matcher/scheme_request_matcher.rs
 RequestMatcherInterface.php	RequestMatcherInterface	5	ported	crates/http-foundation/src/request_matcher_interface.rs
 RequestStack.php	RequestStack	53	ported	crates/http-foundation/src/request_stack.rs
-Response.php	Response	689	ported	crates/http-foundation/src/response.rs crates/http-kernel/src/lib.rs
-ResponseHeaderBag.php	ResponseHeaderBag	171	ported	crates/http-foundation/src/header_bag.rs crates/http-foundation/tests/header_bags_recorded.rs
+Response.php	Response	692	ported	crates/http-foundation/src/response.rs crates/http-kernel/src/lib.rs
+ResponseHeaderBag.php	ResponseHeaderBag	173	ported	crates/http-foundation/src/header_bag.rs crates/http-foundation/tests/header_bags_recorded.rs
 ServerBag.php	ServerBag	48	ported	crates/http-foundation/src/server_bag.rs crates/http-foundation/tests/server_bag_recorded.rs
 ServerEvent.php	ServerEvent	90	ported	crates/http-foundation/src/server_event.rs
 Session/Attribute/AttributeBag.php	AttributeBag	72	ported	crates/http-foundation/src/session/attribute/attribute_bag.rs
 Session/Attribute/AttributeBagInterface.php	AttributeBagInterface	11	ported	crates/http-foundation/src/session/attribute/attribute_bag_interface.rs
-Session/Flash/AutoExpireFlashBag.php	AutoExpireFlashBag	78	ported	crates/http-foundation/src/session/flash/auto_expire_flash_bag.rs
+Session/Flash/AutoExpireFlashBag.php	AutoExpireFlashBag	79	ported	crates/http-foundation/src/session/flash/auto_expire_flash_bag.rs
 Session/Flash/FlashBag.php	FlashBag	73	ported	crates/http-foundation/src/session/flash/flash_bag.rs
 Session/Flash/FlashBagInterface.php	FlashBagInterface	14	ported	crates/http-foundation/src/session/flash/flash_bag_interface.rs
 Session/FlashBagAwareSessionInterface.php	FlashBagAwareSessionInterface	6	ported	crates/http-foundation/src/session/flash_bag_aware_session_interface.rs
@@ -77,14 +77,14 @@ Session/SessionInterface.php	SessionInterface	24	ported	crates/http-foundation/s
 Session/SessionUtils.php	SessionUtils	32	ported	crates/http-foundation/src/session/session_utils.rs
 Session/Storage/Handler/AbstractSessionHandler.php	AbstractSessionHandler	99	ported	crates/http-foundation/src/session/storage/handler/abstract_session_handler.rs
 Session/Storage/Handler/IdentityMarshaller.php	IdentityMarshaller	18	ported	crates/http-foundation/src/session/storage/handler/identity_marshaller.rs
-Session/Storage/Handler/MarshallingSessionHandler.php	MarshallingSessionHandler	69	ported	crates/http-foundation/src/session/storage/handler/marshalling_session_handler.rs
-Session/Storage/Handler/MemcachedSessionHandler.php	MemcachedSessionHandler	61	ported	crates/cache/src/session/memcached_session_handler.rs
+Session/Storage/Handler/MarshallingSessionHandler.php	MarshallingSessionHandler	77	ported	crates/http-foundation/src/session/storage/handler/marshalling_session_handler.rs
+Session/Storage/Handler/MemcachedSessionHandler.php	MemcachedSessionHandler	70	ported	crates/cache/src/session/memcached_session_handler.rs
 Session/Storage/Handler/MigratingSessionHandler.php	MigratingSessionHandler	73	ported	crates/http-foundation/src/session/storage/handler/migrating_session_handler.rs
-Session/Storage/Handler/MongoDbSessionHandler.php	MongoDbSessionHandler	113	ported	crates/http-foundation/src/session/storage/handler/mongo_db_session_handler.rs
+Session/Storage/Handler/MongoDbSessionHandler.php	MongoDbSessionHandler	120	ported	crates/http-foundation/src/session/storage/handler/mongo_db_session_handler.rs
 Session/Storage/Handler/NativeFileSessionHandler.php	NativeFileSessionHandler	23	ported	crates/http-foundation/src/session/storage/handler/native_file_session_handler.rs
 Session/Storage/Handler/NullSessionHandler.php	NullSessionHandler	28	ported	crates/http-foundation/src/session/storage/handler/null_session_handler.rs
-Session/Storage/Handler/PdoSessionHandler.php	PdoSessionHandler	615	ported	crates/http-foundation/src/session/storage/handler/pdo_session_handler.rs
-Session/Storage/Handler/RedisSessionHandler.php	RedisSessionHandler	61	ported	crates/cache/src/session/redis_session_handler.rs
+Session/Storage/Handler/PdoSessionHandler.php	PdoSessionHandler	635	ported	crates/http-foundation/src/session/storage/handler/pdo_session_handler.rs
+Session/Storage/Handler/RedisSessionHandler.php	RedisSessionHandler	78	ported	crates/cache/src/session/redis_session_handler.rs
 Session/Storage/Handler/SessionHandlerFactory.php	SessionHandlerFactory	69	ported	crates/cache/src/session/session_handler_factory.rs crates/http-foundation/src/session/storage/handler/session_handler_factory.rs
 Session/Storage/Handler/StrictSessionHandler.php	StrictSessionHandler	52	ported	crates/http-foundation/src/session/storage/handler/strict_session_handler.rs
 Session/Storage/MetadataBag.php	MetadataBag	68	ported	crates/http-foundation/src/session/storage/metadata_bag.rs
@@ -99,7 +99,7 @@ Session/Storage/Proxy/AbstractProxy.php	AbstractProxy	44	ported	crates/http-foun
 Session/Storage/Proxy/SessionHandlerProxy.php	SessionHandlerProxy	51	ported	crates/http-foundation/src/session/storage/proxy/session_handler_proxy.rs
 Session/Storage/SessionStorageFactoryInterface.php	SessionStorageFactoryInterface	6	ported	crates/http-foundation/src/session/storage/session_storage_factory_interface.rs
 Session/Storage/SessionStorageInterface.php	SessionStorageInterface	17	ported	crates/http-foundation/src/session/storage/session_storage_interface.rs
-StreamedJsonResponse.php	StreamedJsonResponse	79	ported	crates/http-foundation/src/streamed_json_response.rs
+StreamedJsonResponse.php	StreamedJsonResponse	89	ported	crates/http-foundation/src/streamed_json_response.rs
 StreamedResponse.php	StreamedResponse	75	ported	crates/http-foundation/src/streamed_response.rs
 Test/Constraint/RequestAttributeValueSame.php	RequestAttributeValueSame	23	ported	crates/http-foundation/src/test/constraint/request_attribute_value_same.rs
 Test/Constraint/ResponseCookieValueSame.php	ResponseCookieValueSame	43	ported	crates/http-foundation/src/test/constraint/response_cookie_value_same.rs
@@ -113,5 +113,5 @@ Test/Constraint/ResponseIsSuccessful.php	ResponseIsSuccessful	25	ported	crates/h
 Test/Constraint/ResponseIsUnprocessable.php	ResponseIsUnprocessable	25	ported	crates/http-foundation/src/test/constraint/response_is_unprocessable.rs
 Test/Constraint/ResponseStatusCodeSame.php	ResponseStatusCodeSame	27	ported	crates/http-foundation/src/test/constraint/response_status_code_same.rs
 Test/Constraint/SessionHasFlashMessage.php	SessionHasFlashMessage	52	ported	crates/http-foundation/src/test/constraint/session_has_flash_message.rs
-UriSigner.php	UriSigner	126	ported	crates/http-foundation/src/uri_signer.rs
+UriSigner.php	UriSigner	138	ported	crates/http-foundation/src/uri_signer.rs
 UrlHelper.php	UrlHelper	82	ported	crates/http-foundation/src/url_helper.rs

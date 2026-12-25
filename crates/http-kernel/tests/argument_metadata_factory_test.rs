@@ -1,4 +1,4 @@
-//! ArgumentMetadataFactoryTest.php at symfony/http-kernel v8.1.11. Names
+//! ArgumentMetadataFactoryTest.php at symfony/http-kernel v8.1.15. Names
 //! and assertions are PHPUnit's.
 //!
 //! PHP's factory reflects each signature; here each signature is declared

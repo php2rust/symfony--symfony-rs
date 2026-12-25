@@ -181,15 +181,6 @@ const WEBHOOK_REQUEST_PARSERS: &[(&str, &str, &str)] = &[
     ),
 ];
 
-/// `(array) $value`.
-fn array_cast(value: &Value) -> Value {
-    match value {
-        Value::Array(_) => value.clone(),
-        Value::Null => Value::Array(PhpArray::new()),
-        other => Value::Array(PhpArray::list([other.clone()])),
-    }
-}
-
 /// `registerMailerConfiguration($config, $container, $loader, $webhookEnabled)`.
 #[expect(
     clippy::too_many_lines,
@@ -269,11 +260,7 @@ pub(super) fn register_mailer_configuration(
         let headers = Definition::new(Some(HEADERS), PhpArray::new());
         for (name, data) in array(&config, "headers").iter() {
             let name = key_string(name);
-            let mut value = at(data, "value").clone();
-            if ["from", "to", "cc", "bcc", "reply-to"].contains(&name.to_ascii_lowercase().as_str())
-            {
-                value = array_cast(&value);
-            }
+            let value = at(data, "value").clone();
             headers.add_method_call("addHeader", php_array![name.as_str(), value], false)?;
         }
         c.get_definition("mailer.message_listener")?

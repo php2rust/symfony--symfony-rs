@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckTypeDeclarationsPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's. The fixture classes of `Tests/Fixtures/CheckTypeDeclarationsPass/`,
 //! those the test file declares and the internal classes they name
 //! (`stdClass`, `Closure`, `Stringable`, `DateTimeImmutable`, `WeakMap`,
@@ -959,6 +959,38 @@ fn testProcessHandleNotFoundEnvPlaceholder() {
 }
 
 #[test]
+fn testProcessHandleEnvPlaceholderFromExtensionConfig() {
+    let mut container = container_with_env(&[("container_param", "foo")]);
+
+    // the configuration of extensions is resolved with dedicated parameter bags, holding other parameters
+    let extension_bag = ParameterBag::env_placeholder(&PhpArray::new()).unwrap();
+    let placeholder = extension_bag.get("env(json:ARRAY)").unwrap();
+    container
+        .get_parameter_bag()
+        .merge_env_placeholders(&extension_bag);
+
+    let foobar = container
+        .register("foobar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&foobar, "setArray", vec![placeholder]);
+
+    process(&mut container).unwrap();
+}
+
+#[test]
+fn testProcessHandleSeveralEnvParameters() {
+    let mut container = container_with_env(&[]);
+
+    let foobar = container
+        .register("foobar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&foobar, "setArray", vec![s("%env(json:ARRAY)%")]);
+    call(&foobar, "setArray", vec![s("%env(csv:CSV)%")]);
+
+    process(&mut container).unwrap();
+}
+
+#[test]
 fn testProcessSkipSkippedIds() {
     let mut container = container();
     let foobar = container
@@ -1062,6 +1094,7 @@ fn testProcessDoesNotResolvePercentSpansWithWhitespace() {
         .unwrap();
     call(&foobar, "setString", vec![s("%foo bar%")]);
     call(&foobar, "setString", vec![s("%foo\nbar%")]);
+    call(&foobar, "setString", vec![s("%foo%\n")]);
 
     process(&mut container).unwrap();
 }

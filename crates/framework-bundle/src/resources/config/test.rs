@@ -50,11 +50,15 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![
             service_locator(php_array![
                 "session_factory" => service("session.factory").ignore_on_invalid(),
+                "logger" => service("logger").ignore_on_invalid(),
+                "session_collector" => service("data_collector.request.session_collector").ignore_on_invalid(),
+                "request_stack" => service("request_stack").ignore_on_invalid(),
             ])?,
             param("kernel.debug"),
             param("session.storage.options"),
         ])?
-        .tag("kernel.event_subscriber", PhpArray::new())?;
+        .tag("kernel.event_subscriber", PhpArray::new())?
+        .tag("kernel.reset", php_array!["method" => "reset"])?;
     services
         .set(
             Some("test.service_container"),

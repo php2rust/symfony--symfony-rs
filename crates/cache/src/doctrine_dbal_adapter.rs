@@ -316,6 +316,22 @@ impl Dbal {
         Ok(self.platform_name.get_or_init(|| name))
     }
 
+    /// `compareLifetime($operator)`: subtracting avoids overflowing 32-bit
+    /// integer columns, but MySQL fails when an unsigned subtraction is
+    /// negative.
+    fn compare_lifetime(&self, operator: &str) -> Result<String, Throwable> {
+        let Options {
+            lifetime_col,
+            time_col,
+            ..
+        } = &self.options;
+        Ok(if self.get_platform_name()? == "mysql" {
+            format!("{lifetime_col} + {time_col} {operator} ?")
+        } else {
+            format!("{lifetime_col} {operator} ? - {time_col}")
+        })
+    }
+
     /// `createTable()`.
     fn create_table(&self) -> Result<(), Throwable> {
         let schema = self.add_table_to_schema(
@@ -603,13 +619,14 @@ impl Backend for Dbal {
             id_col,
             data_col,
             lifetime_col,
-            time_col,
+            ..
         } = &self.options;
         let now = php_value::clock::time();
         let mut expired = Vec::new();
 
         let sql = format!(
-            "SELECT {id_col}, CASE WHEN {lifetime_col} IS NULL OR {lifetime_col} + {time_col} > ? THEN {data_col} ELSE NULL END FROM {table} WHERE {id_col} IN (?)"
+            "SELECT {id_col}, CASE WHEN {lifetime_col} IS NULL OR {} THEN {data_col} ELSE NULL END FROM {table} WHERE {id_col} IN (?)",
+            self.compare_lifetime(">")?
         );
         let param_types = types(&[
             ParameterType::Integer.into(),
@@ -648,7 +665,8 @@ impl Backend for Dbal {
 
         if !expired.is_empty() {
             let sql = format!(
-                "DELETE FROM {table} WHERE {lifetime_col} + {time_col} <= ? AND {id_col} IN (?)"
+                "DELETE FROM {table} WHERE {} AND {id_col} IN (?)",
+                self.compare_lifetime("<=")?
             );
             run(self.conn.execute_statement(
                 &sql,
@@ -664,11 +682,11 @@ impl Backend for Dbal {
             table,
             id_col,
             lifetime_col,
-            time_col,
             ..
         } = &self.options;
         let sql = format!(
-            "SELECT 1 FROM {table} WHERE {id_col} = ? AND ({lifetime_col} IS NULL OR {lifetime_col} + {time_col} > ?)"
+            "SELECT 1 FROM {table} WHERE {id_col} = ? AND ({lifetime_col} IS NULL OR {})",
+            self.compare_lifetime(">")?
         );
         let mut result = run(self.conn.execute_query(
             &sql,
@@ -783,14 +801,12 @@ impl Backend for Dbal {
 impl PruneableInterface for Dbal {
     /// `prune()`: deletes the expired rows of the namespace.
     fn prune(&self) -> bool {
-        let Options {
-            table,
-            id_col,
-            lifetime_col,
-            time_col,
-            ..
-        } = &self.options;
-        let mut delete_sql = format!("DELETE FROM {table} WHERE {lifetime_col} + {time_col} <= ?");
+        let Options { table, id_col, .. } = &self.options;
+        // upstream lets the platform's error through, which prune() cannot give
+        let Ok(expired) = self.compare_lifetime("<=") else {
+            return true;
+        };
+        let mut delete_sql = format!("DELETE FROM {table} WHERE {expired}");
         let mut params = vec![Value::Int(php_value::clock::time())];
         let mut param_types: Vec<WrapperParameterType> = vec![ParameterType::Integer.into()];
         if !self.namespace.is_empty() {

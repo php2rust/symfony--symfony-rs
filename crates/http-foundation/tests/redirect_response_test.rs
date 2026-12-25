@@ -1,4 +1,4 @@
-//! RedirectResponseTest.php at symfony/http-foundation v8.1.11. Names and
+//! RedirectResponseTest.php at symfony/http-foundation v8.1.15. Names and
 //! assertions are PHPUnit's; `expectException()` checks the class the
 //! error carries.
 //!

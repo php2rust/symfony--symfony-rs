@@ -98,5 +98,7 @@ compiled!(
     service_locator_argument,
     reentrant_service,
     env_parameters,
+    circular_integer_like_ids,
+    env_export,
     lazy_argument_provide_generator,
 );

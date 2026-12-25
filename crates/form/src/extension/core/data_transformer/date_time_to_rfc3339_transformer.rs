@@ -59,6 +59,8 @@ impl DataTransformerInterface for DateTimeToRfc3339Transformer {
             return Ok(Value::Null);
         }
 
-        local_date_time(&self.base, rfc3339.as_bytes(), PATTERN, None).map(date_time_object)
+        let date_time = local_date_time(rfc3339.as_bytes(), PATTERN, None)?;
+
+        self.base.to_input(date_time).map(date_time_object)
     }
 }

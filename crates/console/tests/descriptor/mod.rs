@@ -538,3 +538,17 @@ pub fn assert_application_descriptions<D: DescriptorInterface + Default>(
         assert_description(&mut D::default(), format, name, &mut object);
     }
 }
+
+/// `testDescribeInputOptionWithZeroShortcut()`.
+pub fn assert_zero_shortcut<D: DescriptorInterface + Default>() {
+    let option = option(
+        "zero",
+        Shortcut::One("0"),
+        input_option::VALUE_NONE,
+        "",
+        Value::Null,
+    );
+    let mut object = Object::InputOption(option);
+    let description = describe(&mut D::default(), &mut object, DescribeOptions::default());
+    assert!(description.contains("-0"), "{description}");
+}

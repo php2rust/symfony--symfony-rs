@@ -1,5 +1,5 @@
 //! Tests/Exception/InvalidParameterTypeExceptionTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's. The `\ReflectionParameter` of each case is given as what
 //! the exception reads from it: the declaring function (`Class::method`
 //! or a function name), the 0-based position and the declared type.

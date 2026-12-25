@@ -13,7 +13,7 @@
 //! Upstream: none
 
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{PhpString, Thrown, Value};
 
@@ -35,6 +35,33 @@ pub mod session_handler_factory;
 pub mod strict_session_handler;
 
 /// What a handler method returns, or what it threw.
+/// `?string $existingSessionId`: the id of the session that existed when it
+/// was read. A session destroyed after it was read, for example by a
+/// concurrent logout, must not be recreated by a write.
+#[derive(Debug, Default)]
+pub struct ExistingSession(Mutex<Option<Vec<u8>>>);
+
+impl ExistingSession {
+    fn id(&self) -> MutexGuard<'_, Option<Vec<u8>>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// After a read: the session exists when it has data.
+    pub fn set_read(&self, session_id: &[u8], data: &[u8]) {
+        *self.id() = (!data.is_empty()).then(|| session_id.to_vec());
+    }
+
+    /// Before the session is destroyed.
+    pub fn forget(&self, session_id: &[u8]) {
+        self.id().take_if(|id| id == session_id);
+    }
+
+    /// `$sessionId === $this->existingSessionId`.
+    pub fn is(&self, session_id: &[u8]) -> bool {
+        self.id().as_deref() == Some(session_id)
+    }
+}
+
 /// The `ttl` option: seconds, or a `\Closure` that returns them.
 #[derive(Clone)]
 pub enum Ttl {
@@ -128,6 +155,11 @@ pub trait SessionHandlerInterface: fmt::Debug + Send + Sync {
     /// arguments names (`AbstractSessionHandler` for its subclasses that
     /// keep its `write()`).
     fn write_class(&self) -> String {
+        self.class()
+    }
+
+    /// The same for `updateTimestamp()`.
+    fn update_timestamp_class(&self) -> String {
         self.class()
     }
 

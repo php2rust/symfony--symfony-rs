@@ -67,6 +67,25 @@ impl TokenHandlerFactoryInterface for OidcTokenHandlerFactory {
         signature.replace_argument(0, get(&config, "algorithms").clone())?;
         token_handler_definition.replace_argument(0, signature)?;
 
+        if nested(&config, "encryption", "enabled").is_truthy() {
+            let algorithm_manager =
+                Definition::child("security.access_token_handler.oidc.encryption");
+            algorithm_manager
+                .replace_argument(0, nested(&config, "encryption", "algorithms").clone())?;
+            let keyset = Definition::child("security.access_token_handler.oidc.jwkset");
+            keyset.replace_argument(0, nested(&config, "encryption", "keyset").clone())?;
+
+            token_handler_definition.add_method_call(
+                "enableJweSupport",
+                php_array![
+                    keyset,
+                    algorithm_manager,
+                    nested(&config, "encryption", "enforce").clone(),
+                ],
+                false,
+            )?;
+        }
+
         if isset(&config, "discovery") {
             if !container.will_be_available(
                 "symfony/http-client",
@@ -116,25 +135,6 @@ impl TokenHandlerFactoryInterface for OidcTokenHandlerFactory {
         let jwkset = Definition::child("security.access_token_handler.oidc.jwkset");
         jwkset.replace_argument(0, get(&config, "keyset").clone())?;
         token_handler_definition.replace_argument(1, jwkset)?;
-
-        if nested(&config, "encryption", "enabled").is_truthy() {
-            let algorithm_manager =
-                Definition::child("security.access_token_handler.oidc.encryption");
-            algorithm_manager
-                .replace_argument(0, nested(&config, "encryption", "algorithms").clone())?;
-            let keyset = Definition::child("security.access_token_handler.oidc.jwkset");
-            keyset.replace_argument(0, nested(&config, "encryption", "keyset").clone())?;
-
-            token_handler_definition.add_method_call(
-                "enableJweSupport",
-                php_array![
-                    keyset,
-                    algorithm_manager,
-                    nested(&config, "encryption", "enforce").clone(),
-                ],
-                false,
-            )?;
-        }
 
         // Generate command
         if container

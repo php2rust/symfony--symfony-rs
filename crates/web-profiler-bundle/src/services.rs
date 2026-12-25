@@ -43,7 +43,8 @@ use crate::event_listener::web_debug_toolbar_listener::{
     self, DumpNonceTarget, Options, SharedUrlGenerator, WebDebugToolbarListener,
 };
 use crate::profiler::code_extension::{CodeExtension, FileLinkFormat};
-use crate::twig::web_profiler_extension::WebProfilerExtension;
+use crate::twig::web_profiler_extension::{ResetSignal, WebProfilerExtension};
+use crate::views::declare_constants;
 
 /// `ProfilerController::class`.
 pub const PROFILER_CONTROLLER: &str = crate::controller::profiler_controller::CLASS;
@@ -468,7 +469,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .ok_or_else(|| type_error(CSP_HANDLER, 0, "nonceGenerator", NONCE_GENERATOR, &given))?;
         let handler =
             ContentSecurityPolicyHandler::new(generator as Arc<dyn NonceGeneratorInterface>);
-        Ok(ServiceObject::value(CSP_HANDLER, Arc::new(handler)))
+        Ok(ServiceObject::with_methods(
+            CSP_HANDLER,
+            Arc::new(handler),
+            &["reset"],
+            |handler, _, _| {
+                handler.reset();
+                Some(Ok(Value::Null))
+            },
+        ))
     });
 
     add(registry, HTML_DUMPER, |arguments| {
@@ -490,13 +499,22 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 })?,
             ),
         };
-        Ok(ExtensionObject::value(WEB_PROFILER_EXTENSION, move || {
+        // Each thread's environment has its own extension: a reset of the
+        // service reaches all of them.
+        let resets = ResetSignal::default();
+        let signal = resets.clone();
+        let make = move || {
             let dumper = dumper
                 .as_ref()
                 .map(|d| d.lock().unwrap_or_else(PoisonError::into_inner).build());
-            let extension: Rc<dyn Extension> = Rc::new(WebProfilerExtension::new(dumper));
+            let extension = WebProfilerExtension::new(dumper).with_reset_signal(signal.clone());
+            let extension: Rc<dyn Extension> = Rc::new(extension);
             Ok(extension)
-        }))
+        };
+        Ok(ExtensionObject::new(WEB_PROFILER_EXTENSION, make)
+            .with_reset(move || resets.reset())
+            .with_configuration(declare_constants)
+            .into_value())
     });
 
     add(registry, CODE_EXTENSION, |arguments| {

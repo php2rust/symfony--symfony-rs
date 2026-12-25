@@ -1,8 +1,8 @@
-//! Port of Symfony\Component\HttpFoundation\IpUtils.php (v8.1.11):
+//! Port of Symfony\Component\HttpFoundation\IpUtils.php (v8.1.15):
 //! `checkIp()`, `checkIp4()`, `checkIp6()`, `anonymize()`,
 //! `isPrivateIp()`, `PRIVATE_SUBNETS` and `PRIVATE_RANGES`.
 //!
-//! v8.1.11's hardening is ported: `PRIVATE_RANGES` (no prefix a remote
+//! v8.1.15's hardening is ported: `PRIVATE_RANGES` (no prefix a remote
 //! client can present as its own) and the IPv4-mapped check, where
 //! `::ffff:a.b.c.d` is also matched against IPv4 subnets as that host.
 //! The PHP built-ins it calls are `php_value::net`. A netmask is a string
@@ -23,17 +23,15 @@
 //! Upstream: symfony/http-foundation IpUtils.php
 
 use std::cell::RefCell;
-use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
 
-use php_value::numeric::{compare_string_with_int, int_argument, leading_numeric_value};
-use php_value::{Number, net};
+use php_value::net;
 
 use crate::exception::{Class, Error, Result};
 
 /// `IpUtils::PRIVATE_SUBNETS`: ranges a server must not connect to. A deny
 /// list for outgoing requests; not an allow list of trusted proxies.
-pub const PRIVATE_SUBNETS: [&str; 24] = [
+pub const PRIVATE_SUBNETS: [&str; 25] = [
     "127.0.0.0/8",     // RFC1700 (Loopback)
     "10.0.0.0/8",      // RFC1918
     "192.168.0.0/16",  // RFC1918
@@ -49,6 +47,7 @@ pub const PRIVATE_SUBNETS: [&str; 24] = [
     "::1/128",         // Loopback
     "fc00::/7",        // Unique Local Address
     "fe80::/10",       // Link Local Address
+    "fec0::/10",       // Site-Local Addresses, deprecated by RFC 3879
     "::ffff:0:0/96",   // IPv4-mapped IPv6 addresses (RFC 4291 section 2.5.5.2)
     "::/128",          // Unspecified address
     "::/96",           // IPv4-compatible IPv6 addresses (RFC 4291 section 2.5.5.1)
@@ -158,7 +157,7 @@ pub fn check_ip(request_ip: &str, ips: &[&str]) -> Result<bool> {
     }
     for ip in ips {
         let matched = if v6 {
-            check_ip6(request_ip, ip)?
+            check_ip6(request_ip, ip)
         } else {
             check_ip4(request_ip, ip)?
         };
@@ -190,15 +189,12 @@ pub fn check_ip4(request_ip: &str, ip: &str) -> Result<bool> {
                 let valid = net::validate_ip(address.as_bytes(), true, false);
                 return Ok(cache(key, valid));
             }
-            let netmask = netmask.as_bytes();
-            if compare_string_with_int(netmask, 0) == Ordering::Less
-                || compare_string_with_int(netmask, 32) == Ordering::Greater
-            {
-                return Ok(cache(key, false));
+            match netmask_bits(netmask) {
+                Some(bits @ 0..=32) => (address, bits),
+                _ => return Ok(cache(key, false)),
             }
-            (address, Some(netmask))
         }
-        None => (ip, None),
+        None => (ip, 32),
     };
     let Some(long) = net::ip2long(address.as_bytes()).map_err(value_error)? else {
         return Ok(cache(key, false));
@@ -206,84 +202,54 @@ pub fn check_ip4(request_ip: &str, ip: &str) -> Result<bool> {
     let request_long = net::ip2long(request_ip.as_bytes())
         .map_err(value_error)?
         .unwrap_or(0);
-    let length = match netmask {
-        None => 32,
-        Some(netmask) => int_argument(netmask).ok_or_else(|| {
-            Error::new(
-                Class::PhpTypeError,
-                "substr_compare(): Argument #4 ($length) must be of type ?int, string given",
-            )
-        })?,
-    };
     // substr_compare(sprintf('%032b', ...), sprintf('%032b', ...), 0, $netmask)
-    let bits = u32::try_from(length.clamp(0, 32)).unwrap_or(32);
-    let shift = 32 - bits;
-    let same = bits == 0 || (request_long >> shift) == (long >> shift);
+    let shift = 32 - netmask;
+    let same = netmask == 0 || (request_long >> shift) == (long >> shift);
     Ok(cache(key, same))
 }
 
 /// `IpUtils::checkIp6($requestIp, $ip)`.
-#[expect(clippy::cast_possible_truncation, reason = "PHP's float shift count")]
-pub fn check_ip6(request_ip: &str, ip: &str) -> Result<bool> {
+pub fn check_ip6(request_ip: &str, ip: &str) -> bool {
     let key = format!("{request_ip}-{ip}-v6");
     if let Some(value) = cached(&key) {
-        return Ok(value);
+        return value;
     }
     if !net::validate_ip(request_ip.as_bytes(), false, true) {
-        return Ok(cache(key, false));
+        return cache(key, false);
     }
     let (address, netmask) = if let Some((address, netmask)) = ip.split_once('/') {
         if !net::validate_ip(address.as_bytes(), false, true) {
-            return Ok(cache(key, false));
+            return cache(key, false);
         }
         if netmask == "0" {
-            // (bool) unpack('n*', @inet_pton($address)), not cached
-            return Ok(true);
+            // (bool) unpack('n*', @inet_pton($address))
+            return cache(key, true);
         }
-        let bytes = netmask.as_bytes();
-        if compare_string_with_int(bytes, 1) == Ordering::Less
-            || compare_string_with_int(bytes, 128) == Ordering::Greater
-        {
-            return Ok(cache(key, false));
+        match netmask_bits(netmask) {
+            Some(bits @ 1..=128) => (address, bits),
+            _ => return cache(key, false),
         }
-        let number = leading_numeric_value(bytes).ok_or_else(|| {
-            Error::new(
-                Class::PhpTypeError,
-                "Unsupported operand types: string / int",
-            )
-        })?;
-        (address, number)
     } else {
         if !net::validate_ip(ip.as_bytes(), false, true) {
-            return Ok(cache(key, false));
+            return cache(key, false);
         }
-        (ip, Number::Int(128))
+        (ip, 128)
     };
     let (Some(bytes_addr), Some(bytes_test)) = (
         net::parse_ipv6(address.as_bytes()),
         net::parse_ipv6(request_ip.as_bytes()),
     ) else {
-        return Ok(cache(key, false));
+        return cache(key, false);
     };
-    let word = |b: &[u8; 16], i: usize| u16::from_be_bytes([b[2 * i], b[2 * i + 1]]);
-    // for ($i = 1, $ceil = ceil($netmask / 16); $i <= $ceil; ++$i)
-    let groups = (netmask.as_f64() / 16.0).ceil();
-    let mut i = 1u32;
-    while f64::from(i) <= groups && i <= 8 {
-        let left = match netmask {
-            Number::Int(n) => (n - 16 * i64::from(i - 1)).min(16),
-            // a float shift count is truncated toward zero
-            Number::Float(n) => (n - 16.0 * f64::from(i - 1)).min(16.0).trunc() as i64,
-        };
-        let mask = !(0xffffu32 >> left.clamp(0, 31)) & 0xffff;
-        let index = (i - 1) as usize;
-        if u32::from(word(&bytes_addr, index)) & mask != u32::from(word(&bytes_test, index)) & mask
-        {
-            return Ok(cache(key, false));
-        }
-        i += 1;
-    }
-    Ok(cache(key, true))
+    let shift = 128 - netmask;
+    let same = u128::from_be_bytes(bytes_addr) >> shift == u128::from_be_bytes(bytes_test) >> shift;
+    cache(key, same)
+}
+
+/// `ctype_digit($netmask) ? (int) $netmask : null`.
+fn netmask_bits(netmask: &str) -> Option<u32> {
+    (!netmask.is_empty() && netmask.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| netmask.parse().unwrap_or(u32::MAX))
 }
 
 /// `IpUtils::anonymize($ip, $v4Bytes, $v6Bytes)`.
@@ -300,15 +266,11 @@ pub fn anonymize(ip: &str, v4_bytes: i64, v6_bytes: i64) -> Result<String> {
             "Cannot anonymize more than 4 bytes for IPv4 and 16 bytes for IPv6.",
         ));
     }
+    let unwrapped = ip.strip_prefix('[').and_then(|ip| ip.strip_suffix(']'));
+    let wrapped = unwrapped.is_some();
+    let ip = unwrapped.unwrap_or(ip);
     // RFC 4007 scope: only the address before `%` is kept.
-    let mut ip = match ip.find('%') {
-        Some(at) => &ip[..at],
-        None => ip,
-    };
-    let wrapped = ip.starts_with('[') && ip.ends_with(']') && ip.len() >= 2;
-    if wrapped {
-        ip = &ip[1..ip.len() - 1];
-    }
+    let ip = ip.split_once('%').map_or(ip, |(address, _)| address);
     // `@` silences inet_pton()'s warning but not its ValueError; `false`
     // then reaches `$packedAddress & inet_pton($mask)`, a TypeError.
     let Some(packed) = net::inet_pton(ip.as_bytes()).map_err(value_error)? else {
@@ -349,11 +311,35 @@ pub fn anonymize(ip: &str, v4_bytes: i64, v6_bytes: i64) -> Result<String> {
 
 /// `IpUtils::isPrivateIp($requestIp)`: whether it lies in
 /// `PRIVATE_SUBNETS`; a `ValueError` for a string that is not an IP.
+///
+/// An IPv4-mapped, 6to4, Teredo or NAT64 address is checked as the IPv4
+/// address it embeds: connecting to it reaches that IPv4 address, and a
+/// client can present it only when that IPv4 address is its own.
 pub fn is_private_ip(request_ip: &str) -> Result<bool> {
     if !net::validate_ip(request_ip.as_bytes(), false, false) {
         return Err(value_error(format!(
             "\"{request_ip}\" is not a valid IP address."
         )));
     }
-    check_ip(request_ip, &PRIVATE_SUBNETS)
+    let embedded = embedded_ip4(request_ip);
+    check_ip(embedded.as_deref().unwrap_or(request_ip), &PRIVATE_SUBNETS)
+}
+
+/// `getEmbeddedIp4($ip)`.
+fn embedded_ip4(ip: &str) -> Option<String> {
+    let packed = net::parse_ipv6(ip.as_bytes())?;
+    let octets = match packed {
+        // IPv4-mapped (::ffff:0:0/96): the last 32 bits
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, ip4 @ ..]
+        // NAT64 with the well-known prefix (64:ff9b::/96): the last 32 bits
+        | [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0, ip4 @ ..]
+        // 6to4 (2002::/16): the 32 bits after the prefix
+        | [0x20, 0x02, ip4 @ .., _, _, _, _, _, _, _, _, _, _] => ip4,
+        // Teredo (2001::/32): the public address of the client, inverted in the last 32 bits
+        [0x20, 0x01, 0, 0, _, _, _, _, _, _, _, _, inverted @ ..] => {
+            inverted.map(|octet: u8| !octet)
+        }
+        _ => return None,
+    };
+    net::inet_ntop(&octets)
 }

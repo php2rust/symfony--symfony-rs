@@ -191,28 +191,6 @@ pub(crate) fn from_string(class: &UidClass, value: &[u8]) -> Result<Uid, Throwab
     uid.map_err(|e| Arc::new(e) as Throwable)
 }
 
-/// `$uidClass::fromString($value)` of a value: a string, else the
-/// `\TypeError` of `fromString(string $uuid)` (or `$ulid`), which
-/// `Uuid` and `Ulid` declare.
-pub(crate) fn from_value(class: &UidClass, value: &Value) -> Result<Value, Throwable> {
-    let Value::String(text) = value else {
-        let (declaring, parameter) = match class.base {
-            Base::Ulid(_) => (UlidClass::Ulid.name(), "ulid"),
-            Base::Uuid(_) => (UuidClass::Uuid.name(), "uuid"),
-            Base::Abstract => (ABSTRACT_UID, "uid"),
-        };
-        return Err(PhpException::new(
-            PhpClass::TypeError,
-            format!(
-                "{declaring}::fromString(): Argument #1 (${parameter}) must be of type string, {} given",
-                value.debug_type()
-            ),
-        )
-        .throwable());
-    };
-    from_string(class, text.as_bytes()).map(UidValue::value)
-}
-
 impl ValueResolverInterface for UidValueResolver {
     fn class(&self) -> &str {
         Self::CLASS

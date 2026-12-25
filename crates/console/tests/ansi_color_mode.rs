@@ -64,10 +64,12 @@ fn testColorsConversionWithout3Characters() -> R {
 
 #[test]
 fn testInvalidHexCode() {
-    let error = AnsiColorMode::Ansi8
-        .convert_from_hex_to_ansi_color_code("#6666")
-        .expect_err("InvalidArgumentException");
+    for hex_color in ["#6666", "#gggggg", "#12345z"] {
+        let error = AnsiColorMode::Ansi8
+            .convert_from_hex_to_ansi_color_code(hex_color)
+            .expect_err("InvalidArgumentException");
 
-    assert!(matches!(error, ConsoleError::InvalidArgument(_)));
-    assert_eq!("Invalid \"#6666\" color.", error.message());
+        assert!(matches!(error, ConsoleError::InvalidArgument(_)));
+        assert_eq!(format!("Invalid \"{hex_color}\" color."), error.message());
+    }
 }

@@ -11,6 +11,7 @@
 //!
 //! Upstream: symfony/cache Traits/ContractsTrait.php
 
+use std::cell::Cell;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -21,17 +22,86 @@ use symfony_cache_contracts::{Callback, METADATA_CTIME, METADATA_EXPIRY, METADAT
 
 use crate::cache_item::{CacheItem, microtime};
 use crate::exception::Exception;
+use crate::lock_registry::SetMetadata;
 
 /// `setCallbackWrapper($callbackWrapper)`'s callable: called in place of
-/// the callback of `get()` with the callback, the item and the `save`
-/// flag. Upstream also passes the pool, `$setMetadata`, the logger and
-/// `$beta`, which only `LockRegistry::compute()` reads; it is not ported
-/// (the command line does not use it).
+/// the callback of `get()` with the callback, the item, the `save` flag
+/// and the rest of upstream's arguments ([`WrapperContext`]). The pool,
+/// which upstream passes too, is the one the wrapper was given to (the
+/// last pool of a [`ChainAdapter`](crate::ChainAdapter)).
 pub type CallbackWrapper = Arc<
-    dyn Fn(&mut Callback<'_, CacheItem>, &mut CacheItem, &mut bool) -> Result<Value, Throwable>
+    dyn Fn(
+            &mut Callback<'_, CacheItem>,
+            &mut CacheItem,
+            &mut bool,
+            &mut WrapperContext<'_>,
+        ) -> Result<Value, Throwable>
         + Send
         + Sync,
 >;
+
+/// What a [`CallbackWrapper`] gets beside the callback and the item.
+pub struct WrapperContext<'a> {
+    /// `$setMetadata`: adds the expiry and the computation time to the
+    /// item, before a wrapper saves it itself.
+    pub set_metadata: &'a mut SetMetadata<'a>,
+    /// `$logger`.
+    pub logger: Option<&'a dyn LoggerInterface>,
+    /// `$beta`.
+    pub beta: Option<f64>,
+    /// `ChainAdapterCallback::fromCallable($callback)`: the chain whose
+    /// `get()` runs the callback.
+    pub chain: Option<&'a ChainAdapterCallback>,
+}
+
+impl std::fmt::Debug for WrapperContext<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WrapperContext")
+            .field("beta", &self.beta)
+            .field("chain", &self.chain)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `Internal\ChainAdapterCallback`: whether the chain saves the computed
+/// value to its pools. Its `$callback` and `$pool` are what a Rust wrapper
+/// is written with.
+///
+/// Upstream: symfony/cache Internal/ChainAdapterCallback.php
+#[derive(Debug)]
+pub struct ChainAdapterCallback {
+    save: Cell<bool>,
+}
+
+impl ChainAdapterCallback {
+    pub(crate) const fn new() -> Self {
+        Self {
+            save: Cell::new(true),
+        }
+    }
+
+    /// `$this->save`.
+    pub const fn save(&self) -> bool {
+        self.save.get()
+    }
+
+    pub(crate) fn set_save(&self, save: bool) {
+        self.save.set(save);
+    }
+
+    /// `cancelSave()`: the chain does not save the value to its other
+    /// pools.
+    pub fn cancel_save(&self) {
+        self.save.set(false);
+    }
+}
+
+/// The wrapper of a `get()`, and the chain that runs it.
+#[derive(Clone, Copy)]
+pub(crate) struct Wrapping<'a> {
+    pub wrapper: &'a CallbackWrapper,
+    pub chain: Option<&'a ChainAdapterCallback>,
+}
 
 /// What `$setMetadata` did to `$metadata`.
 pub(crate) enum MetadataChange {
@@ -61,7 +131,7 @@ pub(crate) fn set_metadata(item: &mut CacheItem, start_time: f64) -> MetadataCha
 
 /// `ContractsTrait::doGet($pool, $key, $callback, $beta, &$metadata)`.
 /// `class` is `static::class`, `computing` is `$this->computing`,
-/// `callback_wrapper` is `$this->callbackWrapper` (`None`: the callback is called
+/// `wrapping` is `$this->callbackWrapper` (`None`: the callback is called
 /// directly).
 #[expect(
     clippy::too_many_arguments,
@@ -76,7 +146,7 @@ pub(crate) fn do_get<P>(
     callback: &mut Callback<'_, CacheItem>,
     beta: Option<f64>,
     metadata: &mut PhpArray,
-    callback_wrapper: Option<&CallbackWrapper>,
+    wrapping: Option<Wrapping<'_>>,
 ) -> Result<Value, Throwable>
 where
     P: CacheItemPoolInterface<Item = CacheItem> + ?Sized,
@@ -97,8 +167,20 @@ where
         }
         lock(computing).insert(key.to_vec());
         let start_time = microtime();
-        let result = match callback_wrapper {
-            Some(callback_wrapper) => callback_wrapper(callback, item, save),
+        let result = match wrapping {
+            Some(Wrapping { wrapper, chain }) => wrapper(
+                callback,
+                item,
+                save,
+                &mut WrapperContext {
+                    set_metadata: &mut |item| {
+                        set_metadata(item, start_time);
+                    },
+                    logger,
+                    beta: Some(beta),
+                    chain,
+                },
+            ),
             None => callback(item, save),
         };
         lock(computing).remove(key);

@@ -1,4 +1,4 @@
-//! Tests/DefinitionTest.php at symfony/dependency-injection 9b34cad8.
+//! Tests/DefinitionTest.php at symfony/dependency-injection 351e4d1b.
 //! Names and assertions are PHPUnit's; `assertSame($def, $def->setX())`
 //! (the fluent interface) is `ptr_eq`.
 //!

@@ -6,7 +6,6 @@
 //! filters `ParameterBag` is used with and refuses others
 //! ([`Class::NotPorted`]). `getEnum()` resolves the enum class in a
 //! `php_value` [`Registry`], as PHP's class table would. Not reproduced:
-//! the `E_DEPRECATED` PHP raises when `getEnum()` truncates a float, and
 //! `filterArray()`'s guard against PHP references (`&`), which php-value
 //! arrays cannot hold.
 //!
@@ -19,7 +18,8 @@ use php_value::filter::{
     FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
     FILTER_REQUIRE_SCALAR, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::object::{Closure, backed_enum_from};
+use php_value::numeric::{Number, numeric_value};
+use php_value::object::{Closure, EnumCase, backed_enum_from};
 use php_value::{Key, Object, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
@@ -55,36 +55,14 @@ fn debug_type(value: &Value) -> String {
     value.debug_type()
 }
 
-/// `is_array($options) || !$options` becomes `['flags' => $options]` when
-/// `$options` is truthy; `null` reads as an empty array. Other falsy
-/// non-arrays make PHP fail on `$options['flags'] ??= 0`; they are refused.
-pub(crate) fn normalize_options(options: &Value) -> Result<PhpArray> {
-    match options {
-        Value::Array(array) => Ok(array.clone()),
-        Value::Null => Ok(PhpArray::new()),
-        other if truthy(other) => {
-            let mut array = PhpArray::new();
-            array.insert("flags", other.clone());
-            Ok(array)
-        }
-        other => Err(Error::new(
-            Class::NotPorted,
-            format!("filter() options of {}", other.debug_type()),
-        )),
+/// `if (!is_array($options)) { $options = ['flags' => $options]; }`.
+pub(crate) fn normalize_options(options: &Value) -> PhpArray {
+    if let Value::Array(array) = options {
+        return array.clone();
     }
-}
-
-/// PHP's boolean conversion of a non-array.
-fn truthy(value: &Value) -> bool {
-    match value {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Int(i) => *i != 0,
-        Value::Float(f) => *f != 0.0,
-        Value::String(s) => !(s.is_empty() || s.as_bytes() == b"0"),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(_) | Value::Resource(_) => true,
-    }
+    let mut array = PhpArray::new();
+    array.insert("flags", options.clone());
+    array
 }
 
 /// `$options['flags']` as an int (`isset()` is false for null).
@@ -196,6 +174,42 @@ fn filter_array(
     Ok(out)
 }
 
+/// The value `getEnum()` gives to `$class::from()`: for an int-backed enum,
+/// a numeric string must be an integer in PHP's range, and a float must
+/// have no fraction.
+fn int_backing_value(key: &str, class: &str, cases: &[Object], value: &Value) -> Result<Value> {
+    let int = match value {
+        Value::String(s) => match numeric_value(s.as_bytes()) {
+            Some(Number::Int(int)) => {
+                let digits = s.as_bytes();
+                let digits = digits.strip_prefix(b"+").unwrap_or(digits);
+                let digits = digits.strip_prefix(b"-").unwrap_or(digits);
+                digits.iter().all(u8::is_ascii_digit).then_some(int)
+            }
+            Some(Number::Float(_)) => None,
+            None => return Ok(value.clone()),
+        },
+        Value::Float(float) if float.is_finite() && float.fract() != 0.0 => None,
+        _ => return Ok(value.clone()),
+    };
+    let int_backed = cases.iter().any(|case| {
+        case.downcast_ref::<EnumCase>()
+            .is_some_and(|case| matches!(case.value(), Some(Value::Int(_))))
+    });
+    if !int_backed {
+        return Ok(value.clone());
+    }
+    int.map(Value::Int).ok_or_else(|| {
+        let mut message =
+            format!("Parameter \"{key}\" cannot be converted to enum: \"").into_bytes();
+        message.extend_from_slice(value.to_php_string().unwrap_or_default().as_bytes());
+        message.extend_from_slice(
+            format!("\" is not a valid backing value for enum \"{class}\".").as_bytes(),
+        );
+        Error::new(Class::UnexpectedValue, PhpString::from(message))
+    })
+}
+
 /// `$class::from($value)` inside `getEnum()`, with its catch of
 /// `\ValueError|\TypeError`.
 pub(crate) fn enum_from(key: &str, enums: &Registry, class: &str, value: &Value) -> Result<Object> {
@@ -205,6 +219,7 @@ pub(crate) fn enum_from(key: &str, enums: &Registry, class: &str, value: &Value)
             format!("Class \"{class}\" not found"),
         ));
     };
+    let value = &int_backing_value(key, class, cases, value)?;
     match backed_enum_from(class, cases, value) {
         None => Err(Error::new(
             Class::PhpError,
@@ -388,7 +403,7 @@ impl ParameterBag {
     /// `FILTER_DEFAULT` and an empty array.
     pub fn filter(&self, key: &str, default: Value, filter: i64, options: &Value) -> Result<Value> {
         let value = self.get(key, default);
-        let mut options = normalize_options(options)?;
+        let mut options = normalize_options(options);
         if matches!(value, Value::Array(_)) && flags_of(&options)?.is_none() {
             options.insert("flags", Value::Int(FILTER_REQUIRE_ARRAY));
         }

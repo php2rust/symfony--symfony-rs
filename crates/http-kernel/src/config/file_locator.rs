@@ -2,9 +2,9 @@
 //! deprecated `HttpKernel` name of the dependency-injection kernel file
 //! locator.
 //!
-//! PHP triggers the deprecation when the class file loads; here
+//! PHP triggers the deprecation when the deprecated name is loaded; here
 //! [`FileLocator::new`] triggers it. [`register_classes`] gives a class
-//! registry the class, a subclass of the dependency-injection one.
+//! registry the name, an alias of the dependency-injection class.
 //!
 //! Upstream: symfony/http-kernel Config/FileLocator.php
 
@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::{Error as ConfigError, Located};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::kernel::KernelInterface;
 use symfony_dependency_injection::kernel::file_locator::{
     CLASS as BASE_CLASS, FileLocator as BaseFileLocator,
@@ -30,13 +30,13 @@ pub struct FileLocator(BaseFileLocator);
 impl FileLocator {
     /// `new FileLocator($kernel)`; triggers the class's deprecation.
     pub fn new(kernel: Arc<dyn KernelInterface>) -> Self {
-        trigger();
+        trigger_class_deprecation();
         Self(BaseFileLocator::new(kernel))
     }
 }
 
-/// What loading `Config/FileLocator.php` triggers.
-fn trigger() {
+/// What the first use of the deprecated name triggers.
+pub fn trigger_class_deprecation() {
     symfony_deprecation_contracts::trigger_deprecation(
         b"symfony/http-kernel",
         b"8.1",
@@ -63,10 +63,8 @@ impl FileLocatorInterface for FileLocator {
     }
 }
 
-/// The class for a container's class registry: `class FileLocator extends
-/// BaseFileLocator`.
+/// The deprecated name for a container's class registry, as
+/// `class_alias()` declares it.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    if registry.class(CLASS).is_none() {
-        registry.add_class(ClassMetadata::class(CLASS).with_parent(BASE_CLASS));
-    }
+    registry.add_class_alias(BASE_CLASS, CLASS);
 }

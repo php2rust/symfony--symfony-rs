@@ -37,6 +37,7 @@ use crate::map_payload_attribute::{
     MapPayloadAttribute, MapQueryString, MapRequestPayload, MapUploadedFile,
     REQUEST_PAYLOAD_VALUE_RESOLVER,
 };
+use crate::uploaded_file_reference::UploadedFileReference;
 
 /// `Symfony\Component\Validator\Constraints\All`.
 const ALL: &str = "Symfony\\Component\\Validator\\Constraints\\All";
@@ -120,6 +121,20 @@ pub trait PayloadSerializer: Send + Sync {
         format: &str,
         context: &PhpArray,
     ) -> Result<Value, PayloadError>;
+
+    /// `$serializer instanceof DecoderInterface &&
+    /// $serializer->supportsDecoding($format)`.
+    fn supports_decoding(&self, _format: &str) -> bool {
+        false
+    }
+
+    /// The names in the native type of a class's property
+    /// (`ReflectionProperty::getType()`: the named type, or those of a
+    /// union): the reflection is the serializer's. None for an unknown
+    /// class or property.
+    fn native_type_names(&self, _class: &str, _property: &str) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 /// `new ConstraintViolation($message, $messageTemplate, $parameters, null,
@@ -242,10 +257,17 @@ impl fmt::Debug for RequestPayloadValueResolver {
     }
 }
 
+/// `_max_collected_denormalization_errors` of the two contexts.
+const MAX_COLLECTED_ERRORS: u16 = 50;
+
 /// `CONTEXT_DENORMALIZE` and `CONTEXT_DESERIALIZE`.
 fn collect_errors_context() -> PhpArray {
     let mut context = PhpArray::new();
     context.insert("collect_denormalization_errors", Value::Bool(true));
+    context.insert(
+        "_max_collected_denormalization_errors",
+        Value::Int(MAX_COLLECTED_ERRORS.into()),
+    );
     context
 }
 
@@ -417,6 +439,9 @@ impl RequestPayloadValueResolver {
                 if let Some(extra_attributes) = extra_attributes {
                     let template = "This attribute was not expected.";
                     for extra_attribute in extra_attributes {
+                        if violations.count() >= MAX_COLLECTED_ERRORS.into() {
+                            break;
+                        }
                         let message = self.trans(template, &PhpArray::new())?;
                         violations.add(PayloadViolation {
                             message,
@@ -570,7 +595,7 @@ impl RequestPayloadValueResolver {
         })?;
 
         if matches!(&data, Value::String(s) if s.as_bytes().is_empty()) {
-            if attribute.map_when_empty {
+            if attribute.map_when_empty || request.with(|r| !r.files().all().is_empty()) {
                 data = Value::Array(PhpArray::new());
             } else if metadata.is_nullable() || metadata.has_default_value() {
                 return Ok(Value::Null);
@@ -580,39 +605,15 @@ impl RequestPayloadValueResolver {
         let Some(format) = request.with(Request::get_content_type_format) else {
             return Err(PayloadError::Other(http(415, "Unsupported format.", None)));
         };
-        let format = format.to_string_lossy().into_owned();
+        let mut format = format.to_string_lossy().into_owned();
 
-        let accept_formats = attribute.accept_formats();
-        if !accept_formats.is_empty()
-            && !accept_formats
-                .iter()
-                .any(|f| matches!(f, Value::String(s) if s.as_bytes() == format.as_bytes()))
+        let suffix_format = suffix_format(request);
+        check_format(&format, &attribute.accept_formats(), suffix_format)?;
+
+        if let Some(suffix_format) = suffix_format
+            && !self.serializer.supports_decoding(&format)
         {
-            let listed = accept_formats
-                .iter()
-                .map(|f| {
-                    f.to_php_string()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                        .into_owned()
-                })
-                .collect::<Vec<_>>()
-                .join("\", \"");
-            return Err(PayloadError::Other(http(
-                415,
-                format!("Unsupported format, expects \"{listed}\", but \"{format}\" given."),
-                None,
-            )));
-        }
-
-        if accept_formats.is_empty() && !["form", "json", "xml"].contains(&format.as_str()) {
-            return Err(PayloadError::Other(http(
-                415,
-                format!(
-                    "Unsupported format, \"{format}\" must be explicitly listed in \"acceptFormat\"."
-                ),
-                None,
-            )));
+            suffix_format.clone_into(&mut format);
         }
 
         let argument_type = metadata.get_type().unwrap_or_default();
@@ -628,7 +629,7 @@ impl RequestPayloadValueResolver {
 
         if let Value::Array(params) = data {
             let files = request.with(|r| r.files().all().clone());
-            let data = merge_params_and_files(params, files);
+            let data = merge_params_and_files(params, self.wrap_uploaded_files(&files, &type_));
             let mut extra = collect_errors_context();
             if "form" == format {
                 extra.insert("filter_bool", Value::Bool(true));
@@ -657,6 +658,37 @@ impl RequestPayloadValueResolver {
 
         let content = data.to_php_string().unwrap_or_default();
         self.deserialize(&content, &type_, &format, attribute)
+    }
+
+    /// `wrapUploadedFiles($files, $type)`: the serializer gives a wrapped
+    /// file only to properties and parameters typed for files. A file sent
+    /// for a property whose native type accepts it stays as is, so that
+    /// this also works without a type extractor.
+    fn wrap_uploaded_files(&self, files: &PhpArray, type_: &str) -> PhpArray {
+        let mut wrapped = PhpArray::new();
+        for (key, file) in files.iter() {
+            let accepted = is_instance(file, UPLOADED_FILE)
+                && matches!(key, Key::Str(property)
+                    if self.accepts_file(type_, &property.to_string_lossy(), file));
+            wrapped.insert(
+                key.clone(),
+                if accepted {
+                    file.clone()
+                } else {
+                    wrap_uploaded_file(file)
+                },
+            );
+        }
+        wrapped
+    }
+
+    /// `acceptsFile($class->getProperty($property)->getType(), $file)`.
+    fn accepts_file(&self, class: &str, property: &str, file: &Value) -> bool {
+        self.serializer
+            .native_type_names(class, property)
+            .iter()
+            // is_a($name, \SplFileInfo::class, true)
+            .any(|name| !name.eq_ignore_ascii_case("Stringable") && is_instance(file, name))
     }
 
     /// The `deserialize()` part of `mapRequestPayload()`.
@@ -835,16 +867,99 @@ fn merge_params_and_files(mut params: PhpArray, mut files: PhpArray) -> PhpArray
     params
 }
 
+/// The checks of `mapRequestPayload()` that the format is an accepted one.
+fn check_format(
+    format: &str,
+    accept_formats: &[Value],
+    suffix_format: Option<&str>,
+) -> Result<(), PayloadError> {
+    if !accept_formats.is_empty()
+        && !accept_formats
+            .iter()
+            .any(|f| matches!(f, Value::String(s) if s.as_bytes() == format.as_bytes()))
+    {
+        let listed = accept_formats
+            .iter()
+            .map(|f| {
+                f.to_php_string()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect::<Vec<_>>()
+            .join("\", \"");
+        return Err(PayloadError::Other(http(
+            415,
+            format!("Unsupported format, expects \"{listed}\", but \"{format}\" given."),
+            None,
+        )));
+    }
+
+    if accept_formats.is_empty()
+        && suffix_format.is_none()
+        && !["form", "json", "xml"].contains(&format)
+    {
+        return Err(PayloadError::Other(http(
+            415,
+            format!(
+                "Unsupported format, \"{format}\" must be explicitly listed in \"acceptFormat\"."
+            ),
+            None,
+        )));
+    }
+    Ok(())
+}
+
+/// The format of the `+json` or `+xml` suffix of an `application/` content
+/// type.
+fn suffix_format(request: &RequestHandle) -> Option<&'static str> {
+    let content_type = request
+        .with(|r| r.headers().get("CONTENT_TYPE", None))
+        .unwrap_or_default();
+    let content_type = content_type.to_string_lossy();
+    let content_type = content_type.split(';').next().unwrap_or_default().trim();
+    if !content_type.starts_with("application/") {
+        return None;
+    }
+    match content_type.rsplit_once('+')?.1 {
+        "json" => Some("json"),
+        "xml" => Some("xml"),
+        _ => None,
+    }
+}
+
+/// `UploadedFile::class`.
+const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";
+
+/// `$file instanceof UploadedFile ? new UploadedFileReference($file) :
+/// $file`, in arrays too.
+fn wrap_uploaded_file(file: &Value) -> Value {
+    match file {
+        Value::Array(files) => {
+            let mut wrapped = PhpArray::new();
+            for (key, file) in files.iter() {
+                wrapped.insert(key.clone(), wrap_uploaded_file(file));
+            }
+            Value::Array(wrapped)
+        }
+        _ if is_instance(file, UPLOADED_FILE) => {
+            Value::new_object(UploadedFileReference::new(file.clone()))
+        }
+        _ => file.clone(),
+    }
+}
+
 /// `hasNonStringScalar()`: uploaded files are merged into the payload of
-/// a "form" request; being objects, they are not scalars and must not
-/// make the payload look like a typed one.
+/// a "form" request, as objects or as null when the file input is left
+/// empty; they are not scalars and must not make the payload look like a
+/// typed one.
 fn has_non_string_scalar(data: &PhpArray) -> bool {
     let mut stack = vec![data.clone()];
     while let Some(array) = stack.pop() {
         for value in array.values() {
             match value {
                 Value::Array(inner) => stack.push(inner.clone()),
-                Value::String(_) | Value::Object(_) => {}
+                Value::Null | Value::String(_) | Value::Object(_) => {}
                 _ => return true,
             }
         }

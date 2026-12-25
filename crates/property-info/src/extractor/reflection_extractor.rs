@@ -219,29 +219,32 @@ impl ReflectionExtractor {
             }
         }
 
-        if allow_magic_get
-            && let Some(r) = class.get_method("__get")
-            && modifier(r.visibility) & self.method_reflection_flags != 0
+        let magic_get = class.get_method("__get").filter(|r| {
+            allow_magic_get && modifier(r.visibility) & self.method_reflection_flags != 0
+        });
+
+        if has_property
+            && let Some(r) = class.get_property(property)
+            && modifier(r.visibility) & self.property_reflection_flags != 0
+            && (magic_get.is_none()
+                || r.visibility == Visibility::Public && r.is_virtual() && !r.hooks.has_get())
         {
+            return Some(PropertyReadInfo::new(
+                ReadType::Property,
+                property,
+                read_visibility_for_property(r),
+                property_binding(r),
+                true,
+            ));
+        }
+
+        if let Some(magic_get) = magic_get {
             return Some(PropertyReadInfo::new(
                 ReadType::Property,
                 property,
                 Visibility::Public,
                 Binding::Instance,
-                r.returns_reference,
-            ));
-        }
-
-        if has_property
-            && let Some(r) = class.get_property(property)
-            && modifier(r.visibility) & self.property_reflection_flags != 0
-        {
-            return Some(PropertyReadInfo::new(
-                ReadType::Property,
-                property,
-                r.visibility,
-                property_binding(r),
-                true,
+                magic_get.returns_reference,
             ));
         }
 
@@ -308,6 +311,7 @@ impl ReflectionExtractor {
             && let (Some(adder), Some(remover)) = (&adder_access_name, &remover_access_name)
             && let (Some(adder_method), Some(remover_method)) =
                 (class.get_method(adder), class.get_method(remover))
+            && !self.is_singular_with_exact_mutator(class, &camelized)
         {
             let mut mutator = PropertyWriteInfo::new(WriteType::AdderAndRemover, None, None, None);
             mutator.set_adder_info(PropertyWriteInfo::named(
@@ -421,7 +425,26 @@ impl ReflectionExtractor {
         if let Some(refl_property) = class.get_property(property)
             && modifier(refl_property.visibility) & self.property_reflection_flags != 0
         {
-            if !refl_property.is_readonly() {
+            let is_public = refl_property.visibility == Visibility::Public;
+            // readonly properties are also protected(set), unless declared
+            // public(set)
+            if refl_property.is_readonly()
+                && (!is_public
+                    || refl_property.is_protected_set()
+                    || refl_property.is_private_set())
+            {
+                errors.push(vec![format!(
+                    "The property \"{property}\" in class \"{}\" is a promoted readonly property.",
+                    class.name
+                )]);
+                allow_magic_set = false;
+                allow_magic_call = false;
+            } else if is_public
+                || !allow_magic_set
+                || !self.is_method_accessible(class, "__set", 2).0
+            {
+                // PHP calls __set() for non-public properties, but never for
+                // public properties, even with private(set) or protected(set)
                 return PropertyWriteInfo::named(
                     WriteType::Property,
                     property,
@@ -429,13 +452,6 @@ impl ReflectionExtractor {
                     property_binding(refl_property),
                 );
             }
-
-            errors.push(vec![format!(
-                "The property \"{property}\" in class \"{}\" is a promoted readonly property.",
-                class.name
-            )]);
-            allow_magic_set = false;
-            allow_magic_call = false;
         }
 
         if allow_magic_set {
@@ -491,6 +507,28 @@ impl ReflectionExtractor {
         none_property.set_errors(errors.into_iter().flatten().collect());
 
         none_property
+    }
+
+    /// `isSingularWithExactMutator()`: whether the property has its own
+    /// mutator next to a property with its plural name, whose adder and
+    /// remover these are.
+    fn is_singular_with_exact_mutator(&self, class: &ClassInfo, camelized: &str) -> bool {
+        self.mutator_prefixes
+            .iter()
+            .filter(|prefix| !self.array_mutator_prefixes.contains(prefix))
+            .any(|prefix| {
+                self.is_method_accessible(class, &format!("{prefix}{camelized}"), 1)
+                    .0
+            })
+            && self.has_distinct_plural_property(class, camelized)
+    }
+
+    /// `hasDistinctPluralProperty()`.
+    fn has_distinct_plural_property(&self, class: &ClassInfo, camelized: &str) -> bool {
+        class.properties.iter().any(|property| {
+            let name = camelize(&property.name);
+            name != camelized && self.singularize(&name).iter().any(|s| s == camelized)
+        })
     }
 
     /// The singular forms of a word; none when the inflector fails.
@@ -628,6 +666,14 @@ const fn methods_flags(access_flags: i64) -> i64 {
 /// `getPropertyFlags()`.
 const fn property_flags(access_flags: i64) -> i64 {
     methods_flags(access_flags)
+}
+
+/// `getReadVisibilityForProperty()`.
+fn read_visibility_for_property(property: &PropertyInfo) -> Visibility {
+    if property.is_virtual() && !property.hooks.has_get() {
+        return Visibility::Private;
+    }
+    property.visibility
 }
 
 /// `getWriteVisibilityForProperty()`.

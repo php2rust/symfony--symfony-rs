@@ -337,6 +337,7 @@ fn testGenerateRelativePath() {
         ("../foo.png", "/foo.png", "/foo/bar.html"),
         ("../baz/foo.png", "/baz/foo.png", "/foo/bar.html"),
         ("baz/foo.png", "baz/foo.png", "/foo/bar.html"),
+        (r"./\\example.com", r"/foo/\\example.com", "/foo/bar.html"),
         ("http://example.com/baz", "http://example.com/baz", "/"),
         ("https://example.com/baz", "https://example.com/baz", "/"),
         ("//example.com/baz", "//example.com/baz", "/"),

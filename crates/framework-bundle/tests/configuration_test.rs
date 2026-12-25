@@ -14,6 +14,7 @@ use std::sync::Arc;
 use php_value::object::EnumCase;
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_config::{Error, Processor};
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassMetadata, ClassRegistry};
 use symfony_framework_bundle::dependency_injection::{Configuration, Platform};
@@ -68,6 +69,7 @@ fn classes() -> Arc<ClassRegistry> {
         "Symfony\\Component\\WebLink\\HttpHeaderSerializer",
         "Symfony\\Component\\Workflow\\WorkflowEvents",
         SELF_CLASS,
+        "stdClass",
     ] {
         registry.add_class(ClassMetadata::class(class));
     }
@@ -1479,5 +1481,314 @@ fn testTerminateOnCacheHitDeprecation() {
         deprecations.iter().any(|d| d.message
             == b"Since symfony/framework-bundle 8.1: Setting the \"framework.http_cache.terminate_on_cache_hit\" configuration option is deprecated. It will be removed in version 9.0."),
         "{deprecations:?}"
+    );
+}
+
+/// `processConfiguration(new Configuration(true), [[$key => $value]])`.
+#[track_caller]
+fn processed(key: &str, value: PhpArray) -> PhpArray {
+    process(true, php_array![php_array![key => value]])
+        .unwrap_or_else(|e| panic!("{}", String::from_utf8_lossy(e.get_message())))
+}
+
+/// `[$method]` for each code.
+fn code_methods(codes: &[(i64, &[&str])]) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (code, methods) in codes {
+        let methods = PhpArray::list(methods.iter().map(|m| Value::from(*m)));
+        array.insert(
+            Key::Int(*code),
+            Value::Array(php_array!["methods" => methods]),
+        );
+    }
+    array
+}
+
+#[test]
+fn testHttpClientRetryFailedHttpCodesKeyedByCode() {
+    let mut http_codes = PhpArray::new();
+    for (code, value) in [
+        (
+            429,
+            Value::Array(php_array!["methods" => php_array!["get"]]),
+        ),
+        (500, Value::Array(php_array!["methods" => "HEAD"])),
+        (502, Value::Array(php_array!["GET"])),
+        (503, Value::Bool(true)),
+        (
+            504,
+            Value::Array(php_array!["code" => 504, "methods" => php_array!["GET"]]),
+        ),
+        (507, Value::from("get")),
+    ] {
+        http_codes.insert(Key::Int(code), value);
+    }
+
+    let config = processed(
+        "http_client",
+        php_array![
+            "default_options" => php_array![
+                "retry_failed" => php_array!["http_codes" => http_codes.clone()],
+            ],
+            "scoped_clients" => php_array![
+                "foo" => php_array![
+                    "base_uri" => "http://example.com",
+                    "retry_failed" => php_array!["http_codes" => http_codes],
+                ],
+            ],
+        ],
+    );
+
+    let expected = code_methods(&[
+        (429, &["GET"]),
+        (500, &["HEAD"]),
+        (502, &["GET"]),
+        (503, &[]),
+        (504, &["GET"]),
+        (507, &["GET"]),
+    ]);
+    assert_same(
+        expected.clone(),
+        &at(
+            &config,
+            &[
+                "http_client",
+                "default_options",
+                "retry_failed",
+                "http_codes",
+            ],
+        ),
+    );
+    assert_same(
+        expected,
+        &at(
+            &config,
+            &[
+                "http_client",
+                "scoped_clients",
+                "foo",
+                "retry_failed",
+                "http_codes",
+            ],
+        ),
+    );
+}
+
+#[test]
+fn testHttpClientRetryFailedHttpCodesListItemsRequireTheCode() {
+    assert_invalid(
+        process(
+            true,
+            php_array![php_array![
+                "http_client" => php_array![
+                    "default_options" => php_array![
+                        "retry_failed" => php_array![
+                            "http_codes" => php_array![
+                                php_array!["code" => 429],
+                                php_array!["methods" => php_array!["GET"]],
+                            ],
+                        ],
+                    ],
+                ],
+            ]],
+        ),
+        "The attribute \"code\" must be set for path \"framework.http_client.default_options.retry_failed.http_codes\".",
+    );
+}
+
+/// `['services' => $services]`.
+fn services(services: &[&str]) -> PhpArray {
+    php_array!["services" => PhpArray::list(services.iter().map(|s| Value::from(*s)))]
+}
+
+#[test]
+fn testValidationAutoMappingAcceptsTheServicesKey() {
+    let mut auto_mapping = php_array![
+        "App\\Entity\\" => services(&[]),
+        "App\\Model\\" => services(&["foo", "bar"]),
+        "App\\Dto\\" => php_array!["baz"],
+    ];
+    auto_mapping.push(Value::from("Foo\\")).unwrap();
+
+    let config = processed("validation", php_array!["auto_mapping" => auto_mapping]);
+
+    assert_same(
+        php_array![
+            "App\\Entity\\" => services(&[]),
+            "App\\Model\\" => services(&["foo", "bar"]),
+            "App\\Dto\\" => services(&["baz"]),
+            "Foo\\" => services(&[]),
+        ],
+        &at(&config, &["validation", "auto_mapping"]),
+    );
+}
+
+#[test]
+fn testValidationAutoMappingAcceptsNullForANamespace() {
+    let mut auto_mapping = php_array!["App\\Entity\\" => Value::Null];
+    auto_mapping.push(Value::from("Foo\\")).unwrap();
+
+    let config = processed("validation", php_array!["auto_mapping" => auto_mapping]);
+
+    assert_same(
+        php_array!["App\\Entity\\" => services(&[]), "Foo\\" => services(&[])],
+        &at(&config, &["validation", "auto_mapping"]),
+    );
+}
+
+#[test]
+#[expect(clippy::approx_constant, reason = "the node's own example")]
+fn testTranslatorGlobalsAcceptScalarValues() {
+    // the example of the "translator.globals" node
+    let config = processed(
+        "translator",
+        php_array![
+            "globals" => php_array![
+                "app_version" => 3.14,
+                "{app_name}" => "My application",
+                "{year}" => 2025,
+                "{ratio}" => 0.5,
+            ],
+        ],
+    );
+
+    let global = |value: Value| php_array!["value" => value, "parameters" => php_array![]];
+    assert_same(
+        php_array![
+            "app_version" => global(Value::Float(3.14)),
+            "{app_name}" => global(Value::from("My application")),
+            "{year}" => global(Value::Int(2025)),
+            "{ratio}" => global(Value::Float(0.5)),
+        ],
+        &at(&config, &["translator", "globals"]),
+    );
+}
+
+/// A workflow of `provideNamesWithDashes()`.
+fn dashed_workflow() -> PhpArray {
+    php_array![
+        "supports" => php_array!["stdClass"],
+        "places" => php_array!["draft", "done"],
+        "transitions" => php_array![
+            php_array!["name" => "finish", "from" => "draft", "to" => "done"],
+        ],
+    ]
+}
+
+#[rstest]
+#[case::cache_pools("cache", php_array!["pools" => php_array!["cache.my-pool" => php_array!["adapter" => "cache.adapter.array"], "my-other-pool" => Value::Null]], &["cache", "pools"], &["cache.my-pool", "my-other-pool"])]
+#[case::cache_pool_adapters("cache", php_array!["pools" => php_array!["cache.pool" => php_array!["adapters" => php_array!["app.my-provider" => "cache.adapter.redis"]]]], &["cache", "pools", "cache.pool", "adapters"], &["app.my-provider"])]
+#[case::workflows("workflows", php_array!["workflows" => php_array!["my-workflow" => dashed_workflow()]], &["workflows", "workflows"], &["my-workflow"])]
+#[case::workflows_without_the_workflows_key("workflows", php_array!["my-workflow" => dashed_workflow()], &["workflows", "workflows"], &["my-workflow"])]
+#[case::request_formats("request", php_array!["formats" => php_array!["my-format" => "application/x-my-format"]], &["request", "formats"], &["my-format"])]
+#[case::translation_providers("translator", php_array!["providers" => php_array!["my-provider" => php_array!["dsn" => "null://null"]]], &["translator", "providers"], &["my-provider"])]
+#[case::named_serializers("serializer", php_array!["named_serializers" => php_array!["my-serializer" => php_array![]]], &["serializer", "named_serializers"], &["my-serializer"])]
+#[case::lock_resources_without_the_resources_key("lock", php_array!["my-resource" => "flock"], &["lock", "resources"], &["my-resource"])]
+#[case::semaphore_resources_without_the_resources_key("semaphore", php_array!["my-resource" => "flock"], &["semaphore", "resources"], &["my-resource"])]
+#[case::mailer_transports("mailer", php_array!["transports" => php_array!["my-transport" => "null://null"]], &["mailer", "transports"], &["my-transport"])]
+#[case::notifier_chatter_transports("notifier", php_array!["chatter_transports" => php_array!["my-transport" => "null://null"]], &["notifier", "chatter_transports"], &["my-transport"])]
+#[case::notifier_texter_transports("notifier", php_array!["texter_transports" => php_array!["my-transport" => "null://null"]], &["notifier", "texter_transports"], &["my-transport"])]
+#[case::notifier_channel_policy("notifier", php_array!["channel_policy" => php_array!["very-high" => "chat"]], &["notifier", "channel_policy"], &["very-high"])]
+#[case::rate_limiters("rate_limiter", php_array!["limiters" => php_array!["my-limiter" => php_array!["policy" => "no_limit"]]], &["rate_limiter", "limiters"], &["my-limiter"])]
+#[case::rate_limiters_without_the_limiters_key("rate_limiter", php_array!["my-limiter" => php_array!["policy" => "no_limit"]], &["rate_limiter", "limiters"], &["my-limiter"])]
+#[case::html_sanitizers("html_sanitizer", php_array!["sanitizers" => php_array!["my-sanitizer" => php_array![]]], &["html_sanitizer", "sanitizers"], &["my-sanitizer"])]
+fn testNamesWithDashesAreNotNormalized(
+    #[case] key: &str,
+    #[case] config: PhpArray,
+    #[case] path: &[&str],
+    #[case] expected_keys: &[&str],
+) {
+    let config = processed(key, config);
+
+    let config = at(&config, path);
+    let keys: Vec<Key> = config.as_array().unwrap().keys().cloned().collect();
+    let expected: Vec<Key> = expected_keys.iter().map(|k| Key::from(*k)).collect();
+    assert_eq!(expected, keys);
+}
+
+/// `array_column($array, 'name')`.
+fn names(config: &Value) -> Value {
+    Value::Array(PhpArray::list(
+        config
+            .as_array()
+            .unwrap()
+            .values()
+            .map(|v| at(v.as_array().unwrap(), &["name"])),
+    ))
+}
+
+#[test]
+fn testWorkflowPlaceAndTransitionNamesWithDashesAreNotNormalized() {
+    let config = processed(
+        "workflows",
+        php_array![
+            "article" => php_array![
+                "supports" => php_array!["stdClass"],
+                "places" => php_array!["in-review" => Value::Null, "done" => Value::Null],
+                "transitions" => php_array![
+                    "to-done" => php_array!["from" => "in-review", "to" => "done"],
+                ],
+            ],
+        ],
+    );
+
+    let article = ["workflows", "workflows", "article"];
+    assert_same(
+        php_array!["in-review", "done"],
+        &names(&at(&config, &[&article[..], &["places"]].concat())),
+    );
+    assert_same(
+        php_array!["to-done"],
+        &names(&at(&config, &[&article[..], &["transitions"]].concat())),
+    );
+}
+
+#[test]
+fn testMessengerMiddlewareIdsWithDashesAreNotNormalized() {
+    let config = processed(
+        "messenger",
+        php_array![
+            "default_bus" => "command_bus",
+            "buses" => php_array![
+                "command_bus" => php_array![
+                    "middleware" => php_array!["app.my-middleware" => php_array!["foo"]],
+                ],
+                "query_bus" => php_array![
+                    "middleware" => php_array![
+                        php_array!["app.my-middleware" => php_array!["bar"]],
+                    ],
+                ],
+            ],
+        ],
+    );
+
+    for (bus, name) in [("command_bus", "foo"), ("query_bus", "bar")] {
+        assert_same(
+            php_array![php_array!["id" => "app.my-middleware", "arguments" => php_array![name]],],
+            &at(&config, &["messenger", "buses", bus, "middleware"]),
+        );
+    }
+}
+
+#[rstest]
+#[case(Value::Null, "null")]
+#[case(Value::Bool(true), "bool")]
+fn testMailerHeaderWithoutValue(#[case] value: Value, #[case] type_name: &str) {
+    let result = process(
+        true,
+        php_array![base(
+            "mailer",
+            php_array![
+                "dsn" => "null://null",
+                "headers" => php_array!["X-Foo" => value],
+            ],
+        )],
+    );
+
+    assert_invalid(
+        result,
+        &format!(
+            "Invalid type for path \"framework.mailer.headers.X-Foo\". Expected \"array\", but got \"{type_name}\""
+        ),
     );
 }

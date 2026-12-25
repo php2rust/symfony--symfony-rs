@@ -20,6 +20,7 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::uri_signer::{UriOrRequest, UriSigner};
 
+use crate::attribute::http_methods;
 use crate::controller_attribute_event::{AttributeKernelEvent, ControllerAttributeEvent};
 use crate::controller_attributes_listener;
 use crate::event::ControllerArgumentsEvent;
@@ -44,11 +45,9 @@ impl IsSignatureValid {
 
     /// `new IsSignatureValid($methods)`.
     pub fn new(methods: &[&str]) -> Self {
-        let mut methods: Vec<String> = methods.iter().map(|m| m.to_ascii_uppercase()).collect();
-        if methods.iter().any(|m| m == "GET") {
-            methods.push("HEAD".to_owned());
+        Self {
+            methods: http_methods(methods),
         }
-        Self { methods }
     }
 
     /// As an attribute object.

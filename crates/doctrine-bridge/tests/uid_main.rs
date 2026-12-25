@@ -52,10 +52,10 @@ pub fn register_uid_types() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
         abstract_uid_type::declare_subclass(CUSTOM_UUID_ID_TYPE);
-        let custom = UidDbalType::new(
+        let custom = UidDbalType::new(AbstractUidType::new(
             CUSTOM_UUID_ID_TYPE,
-            AbstractUidType::new(CUSTOM_UUID_ID_TYPE, UidClass::UuidSubclass(CUSTOM_UUID_ID)),
-        );
+            UidClass::UuidSubclass(CUSTOM_UUID_ID),
+        ));
         for (name, r#type) in [
             ("uuid", uuid_type::uuid_type()),
             ("ulid", ulid_type::ulid_type()),

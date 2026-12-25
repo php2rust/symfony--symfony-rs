@@ -427,8 +427,7 @@ impl<'a> SymfonyStyle<'a> {
         for message in messages {
             self.output
                 .write_messages(&[message.as_ref()], true, kind)?;
-            self.buffered_output
-                .write_messages(&[message.as_ref()], true, kind)?;
+            self.write_buffer(message.as_ref(), true, kind)?;
         }
         Ok(())
     }
@@ -444,8 +443,7 @@ impl<'a> SymfonyStyle<'a> {
         for message in messages {
             self.output
                 .write_messages(&[message.as_ref()], newline, kind)?;
-            self.buffered_output
-                .write_messages(&[message.as_ref()], newline, kind)?;
+            self.write_buffer(message.as_ref(), newline, kind)?;
         }
         Ok(())
     }
@@ -543,10 +541,10 @@ impl<'a> SymfonyStyle<'a> {
                 // newLine() here would leave a doubled blank line below the answer; only
                 // keep the buffer in sync so autoPrependBlock() spaces the next block.
                 section.add_new_line_of_input_submit();
-                self.buffered_output.write("\n\n")?;
+                self.write_buffer("\n\n", false, OUTPUT_NORMAL)?;
             } else {
                 self.new_line(1)?;
-                self.buffered_output.write("\n")?;
+                self.write_buffer("\n", false, OUTPUT_NORMAL)?;
             }
         }
 
@@ -558,8 +556,15 @@ impl<'a> SymfonyStyle<'a> {
         // OutputStyle::newLine()
         self.output
             .write_messages(&["\n".repeat(count).as_str()], false, OUTPUT_NORMAL)?;
+        self.write_buffer(&"\n".repeat(count), false, OUTPUT_NORMAL)
+    }
+
+    /// `writeBuffer($message, $newLine, $type)`.
+    fn write_buffer(&mut self, message: &str, newline: bool, kind: i64) -> Result<()> {
         self.buffered_output
-            .write_messages(&["\n".repeat(count).as_str()], false, OUTPUT_NORMAL)
+            .set_verbosity(self.output.get_verbosity());
+        self.buffered_output
+            .write_messages(&[message], newline, kind)
     }
 
     /// `getErrorStyle()`: a new style on the error output of a
@@ -877,7 +882,10 @@ impl<'a> SymfonyStyle<'a> {
             }
 
             if let Some(style) = style.filter(|s| truthy(Some(s))) {
-                *line = format!("<{style}>{line}</>");
+                *line = format!(
+                    "<{style}>{}</>",
+                    OutputFormatter::escape_trailing_backslash(line)
+                );
             }
         }
 
@@ -952,7 +960,10 @@ impl<'a> SymfonyStyle<'a> {
                 " ".repeat((content_width - line_content_width).max(0) as usize)
             );
             result.push(match style.filter(|s| truthy(Some(s))) {
-                Some(style) => format!("<{style}> │ </>{padded}<{style}> │</>"),
+                Some(style) => format!(
+                    "<{style}> │ </>{}<{style}> │</>",
+                    OutputFormatter::escape_trailing_backslash(&padded)
+                ),
                 None => format!(" │ {padded} │"),
             });
         }

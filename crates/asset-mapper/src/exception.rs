@@ -32,8 +32,8 @@ pub enum Class {
     Json,
     /// `\Error`: a typed property read before it was set.
     PhpError,
-    /// `\ValueError`: `version_compare()` with an unknown operator.
-    ValueError,
+    /// `\UnhandledMatchError`: a version range with an unknown operator.
+    UnhandledMatchError,
     /// symfony/process's `ProcessFailedException` (a compressor's
     /// command failed).
     ProcessFailed,
@@ -72,7 +72,7 @@ impl Class {
             Self::PhpRuntime => "RuntimeException",
             Self::Json => "JsonException",
             Self::PhpError => "Error",
-            Self::ValueError => "ValueError",
+            Self::UnhandledMatchError => "UnhandledMatchError",
             Self::ProcessFailed => "Symfony\\Component\\Process\\Exception\\ProcessFailedException",
             Self::ProcessSignaled => {
                 "Symfony\\Component\\Process\\Exception\\ProcessSignaledException"
@@ -111,7 +111,7 @@ impl Class {
             | Self::PhpLogic
             | Self::Json
             | Self::PhpError
-            | Self::ValueError
+            | Self::UnhandledMatchError
             | Self::Unsupported => false,
         }
     }

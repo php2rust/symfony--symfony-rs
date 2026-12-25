@@ -7790,49 +7790,7 @@
                             "ZmlsZQ=="
                         ],
                         [
-                            "array",
-                            [
-                                [
-                                    [
-                                        "string",
-                                        "bmFtZQ=="
-                                    ],
-                                    [
-                                        "string",
-                                        "YQ=="
-                                    ]
-                                ],
-                                [
-                                    [
-                                        "string",
-                                        "dHlwZQ=="
-                                    ],
-                                    [
-                                        "string",
-                                        "Yg=="
-                                    ]
-                                ],
-                                [
-                                    [
-                                        "string",
-                                        "dG1wX25hbWU="
-                                    ],
-                                    [
-                                        "string",
-                                        "QEZJWEAvdGVzdC5naWY="
-                                    ]
-                                ],
-                                [
-                                    [
-                                        "string",
-                                        "ZXJyb3I="
-                                    ],
-                                    [
-                                        "int",
-                                        0
-                                    ]
-                                ]
-                            ]
+                            "null"
                         ]
                     ]
                 ]
@@ -8625,7 +8583,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #2 ($originalName) must be of type string, null given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #2 ($originalName) must be of type string, null given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -8778,7 +8736,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #1 ($path) must be of type string, null given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #1 ($path) must be of type string, null given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -9006,7 +8964,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #3 ($mimeType) must be of type ?string, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #3 ($mimeType) must be of type ?string, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -9079,7 +9037,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, string given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, string given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -9728,7 +9686,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, string given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, string given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -9801,7 +9759,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -9874,7 +9832,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, float given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #4 ($error) must be of type ?int, float given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -14950,7 +14908,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #1 ($path) must be of type string, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #1 ($path) must be of type string, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [
@@ -15056,7 +15014,7 @@
             [
                 "throws",
                 "TypeError",
-                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #1 ($path) must be of type string, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 75"
+                "Symfony\\Component\\HttpFoundation\\File\\UploadedFile::__construct(): Argument #1 ($path) must be of type string, array given, called in \/demo\/vendor\/symfony\/http-foundation\/FileBag.php on line 103"
             ]
         ],
         [

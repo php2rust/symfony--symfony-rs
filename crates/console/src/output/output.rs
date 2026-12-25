@@ -10,7 +10,9 @@
 //!
 //! Upstream: symfony/console Output/Output.php Output/OutputInterface.php Output/StreamOutput.php Output/BufferedOutput.php
 
-use std::io::Write;
+use std::io::{ErrorKind, Write};
+use std::thread;
+use std::time::Duration;
 
 use crate::env::{getenv, server};
 use crate::exception::Result;
@@ -28,6 +30,20 @@ pub const VERBOSITY_DEBUG: i64 = 256;
 pub const OUTPUT_NORMAL: i64 = 1;
 pub const OUTPUT_RAW: i64 = 2;
 pub const OUTPUT_PLAIN: i64 = 4;
+
+/// The verbosity in `$options`: `$verbosities & $options ?:
+/// self::VERBOSITY_NORMAL`.
+pub(crate) fn message_verbosity(options: i64) -> i64 {
+    let verbosities = VERBOSITY_QUIET
+        | VERBOSITY_NORMAL
+        | VERBOSITY_VERBOSE
+        | VERBOSITY_VERY_VERBOSE
+        | VERBOSITY_DEBUG;
+    match verbosities & options {
+        0 => VERBOSITY_NORMAL,
+        verbosity => verbosity,
+    }
+}
 
 /// `OutputInterface`.
 pub trait OutputInterface {
@@ -47,16 +63,7 @@ pub trait OutputInterface {
         newline: bool,
         options: i64,
     ) -> Result<()> {
-        let verbosities = VERBOSITY_QUIET
-            | VERBOSITY_NORMAL
-            | VERBOSITY_VERBOSE
-            | VERBOSITY_VERY_VERBOSE
-            | VERBOSITY_DEBUG;
-        let verbosity = match verbosities & options {
-            0 => VERBOSITY_NORMAL,
-            v => v,
-        };
-        if verbosity > self.get_verbosity() {
+        if message_verbosity(options) > self.get_verbosity() {
             return Ok(());
         }
         let messages: Vec<String> = messages.collect();
@@ -278,13 +285,31 @@ pub struct Stream<W> {
 
 impl<W: Write> Sink for Stream<W> {
     fn do_write(&mut self, message: &str, newline: bool) {
-        // @fwrite(): a failed write is silent.
-        let _ = self.stream.write_all(message.as_bytes());
-        if newline {
-            let _ = self.stream.write_all(b"\n");
-        }
-        let _ = self.stream.flush();
+        write_message(&mut self.stream, message, newline);
     }
+}
+
+/// `StreamOutput::doWrite($message, $newline)`: a failed write is silent.
+pub(super) fn write_message(stream: &mut dyn Write, message: &str, newline: bool) {
+    let mut message = message.as_bytes().to_vec();
+    if newline {
+        message.push(b'\n');
+    }
+    let mut rest = message.as_slice();
+    while !rest.is_empty() {
+        match stream.write(rest) {
+            Ok(0) => break,
+            Ok(written) => rest = &rest[written..],
+            Err(error) if error.kind() == ErrorKind::Interrupted => {}
+            // A non-blocking stream accepts only what fits in its buffer, so wait until it can accept the rest
+            // (PHP waits in stream_select(), which a `Write` does not offer)
+            Err(error) if error.kind() == ErrorKind::WouldBlock => {
+                thread::sleep(Duration::from_millis(1));
+            }
+            Err(_) => break,
+        }
+    }
+    let _ = stream.flush();
 }
 
 pub type StreamOutput<W> = Output<Stream<W>>;

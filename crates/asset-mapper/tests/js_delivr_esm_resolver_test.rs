@@ -14,6 +14,7 @@ use symfony_asset_mapper::import_map::resolver::{
     IMPORT_REGEX, JsDelivrEsmResolver, PackageResolverInterface,
 };
 use symfony_asset_mapper::import_map::{ImportMapEntry, ImportMapType, PackageRequireOptions};
+use symfony_asset_mapper::{Class, Error};
 use symfony_http_client::{FactoryItem, MockHttpClient, MockResponse, ResponseFactory, Returned};
 
 use crate::common::{TestResult, bytes, opt_bytes, provider, s};
@@ -274,9 +275,19 @@ fn remote_css(import_name: &str, version: &str) -> (Vec<u8>, ImportMapEntry) {
     )
 }
 
+/// `downloadPackages()` of the CSS file of bootstrap-icons.
+fn download_css(
+    expected_requests: &[(&str, &str)],
+) -> Result<Vec<(String, String)>, Box<dyn std::error::Error + Send + Sync>> {
+    let import_name = "bootstrap-icons/font/bootstrap-icons.min.css";
+    download_css_of(import_name, "1.1.1", expected_requests)
+}
+
 /// Runs `downloadPackages()` of one CSS entry against the requests and
 /// answers the extra files.
-fn download_css(
+fn download_css_of(
+    import_name: &str,
+    version: &str,
     expected_requests: &[(&str, &str)],
 ) -> Result<Vec<(String, String)>, Box<dyn std::error::Error + Send + Sync>> {
     let urls: Vec<Vec<u8>> = expected_requests
@@ -291,13 +302,7 @@ fn download_css(
     let http_client = mock_client(bodies, &requests);
 
     let provider = JsDelivrEsmResolver::new(Some(Arc::clone(&http_client) as _))?;
-    let actual_return = provider.download_packages(
-        &[remote_css(
-            "bootstrap-icons/font/bootstrap-icons.min.css",
-            "1.1.1",
-        )],
-        None,
-    )?;
+    let actual_return = provider.download_packages(&[remote_css(import_name, version)], None)?;
     assert_requests("css", &requests, &urls);
     assert_eq!(
         usize::try_from(http_client.get_requests_count())?,
@@ -306,7 +311,7 @@ fn download_css(
 
     let (_, package_data) = actual_return
         .iter()
-        .find(|(key, _)| key == b"bootstrap-icons/font/bootstrap-icons.min.css")
+        .find(|(key, _)| key == import_name.as_bytes())
         .ok_or("no package data")?;
     Ok(package_data
         .extra_files
@@ -432,5 +437,91 @@ fn testImportRegex() -> TestResult {
         assert_eq!(actual_names, expected_names, "{name}");
         assert_eq!(actual_versions, expected_versions, "{name}");
     }
+    Ok(())
+}
+
+#[test]
+fn testDownloadCssFileAtPackageRootWithUrlReferences() -> TestResult {
+    let extra_files = download_css_of(
+        "some-css-package",
+        "1.0.0",
+        &[
+            (
+                "/npm/some-css-package@1.0.0",
+                r#"@font-face{src:url("fonts/a.woff2") format("woff2"),url("../b.woff2") format("woff2")}"#,
+            ),
+            (
+                "/npm/some-css-package@1.0.0/fonts/a.woff2",
+                "a font contents",
+            ),
+            ("/npm/some-css-package@1.0.0/b.woff2", "b font contents"),
+        ],
+    )?;
+
+    assert_eq!(
+        pairs_of(&[
+            ("/fonts/a.woff2", "a font contents"),
+            ("/b.woff2", "b font contents"),
+        ]),
+        extra_files
+    );
+    Ok(())
+}
+
+const DOT_SEGMENTS: &[u8] = br#"import "/npm/foo@1.0.0/../../bar@1.0.0/bar.js/+esm";"#;
+
+fn assert_rejects_dot_segments(error: &Error) {
+    assert_eq!(Class::Runtime, error.class());
+    assert_eq!(
+        "Invalid import \"foo/../../bar@1.0.0/bar.js\": \".\" and \"..\" path segments are not allowed.",
+        error.message_lossy()
+    );
+}
+
+#[test]
+fn testResolvePackagesRejectsDotSegmentsInImports() -> TestResult {
+    let factory = |_: &str, url: &[u8], _: &PhpArray| {
+        let url = s(url);
+        let body: &[u8] = if url.contains("/resolved") {
+            br#"{"version":"1.0.0"}"#
+        } else if url.contains("/entrypoints") {
+            br#"{"entrypoints":[]}"#
+        } else {
+            DOT_SEGMENTS
+        };
+        Ok(Returned::from(MockResponse::new(
+            body.to_vec(),
+            PhpArray::new(),
+        )))
+    };
+    let http_client = MockHttpClient::new(ResponseFactory::callback(factory), None);
+    let provider = JsDelivrEsmResolver::new(Some(Arc::new(http_client)))?;
+
+    let foo = PackageRequireOptions::new("foo", None, None, None, false);
+    let error = provider.resolve_packages(&[foo]).expect_err("no exception");
+
+    assert_rejects_dot_segments(&error);
+    Ok(())
+}
+
+#[test]
+fn testDownloadPackagesRejectsDotSegmentsInImports() -> TestResult {
+    let http_client = mock_client(vec![DOT_SEGMENTS.to_vec()], &Requests::default());
+    let provider = JsDelivrEsmResolver::new(Some(http_client))?;
+
+    let foo = ImportMapEntry::create_remote(
+        "foo",
+        ImportMapType::Js,
+        "does not matter",
+        "1.0.0",
+        "foo",
+        false,
+    );
+    let error = provider
+        .download_packages(&[(b"foo".to_vec(), foo)], None)
+        .map(|_| ())
+        .expect_err("no exception");
+
+    assert_rejects_dot_segments(&error);
     Ok(())
 }

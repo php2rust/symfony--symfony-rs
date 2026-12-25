@@ -749,8 +749,47 @@ impl PhpObject for Data {
         .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
     }
 
+    /// The public methods that templates call on a clone.
+    fn methods(&self) -> Vec<String> {
+        [
+            "getType",
+            "getValue",
+            "withMaxDepth",
+            "withMaxItemsPerDepth",
+            "withRefHandles",
+            "withContext",
+            "getContext",
+            "seek",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let argument = |i: usize| arguments.get(i).unwrap_or(&Value::Null);
+        let int = |i: usize| php_value::ops::to_int(argument(i));
+        let nullable = |data: Option<Self>| data.map_or(Value::Null, |data| data.to_value());
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "gettype" => self
+                .get_type()
+                .map_or(Value::Null, |kind| Value::from(kind.as_str())),
+            "getvalue" => self.get_value(argument(0).is_truthy()),
+            "withmaxdepth" => self.with_max_depth(int(0)).to_value(),
+            "withmaxitemsperdepth" => self.with_max_items_per_depth(int(0)).to_value(),
+            "withrefhandles" => self.with_ref_handles(argument(0).is_truthy()).to_value(),
+            "withcontext" => self
+                .with_context(argument(0).as_array().cloned().unwrap_or_default())
+                .to_value(),
+            "getcontext" => Value::Array(self.get_context().clone()),
+            "seek" => nullable(self.seek(&Key::from_value(argument(0))?)),
+            _ => return None,
+        }))
+    }
+
+    /// `__isset()` and `__get()`: `None` for a key the data does not have.
     fn property(&self, name: &[u8]) -> Option<Value> {
-        Some(self.get(&Key::from_bytes(name)))
+        let key = Key::from_bytes(name);
+        self.isset(&key).then(|| self.get(&key))
     }
 
     fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {

@@ -83,12 +83,12 @@ fn this() -> Value {
 }
 
 /// `#[Argument]`.
-fn argument() -> Argument {
+pub fn argument() -> Argument {
     Argument::default()
 }
 
 /// `#[Option]`.
-fn option() -> OptionAttribute {
+pub fn option() -> OptionAttribute {
     OptionAttribute::default()
 }
 
@@ -98,14 +98,14 @@ fn suggested_roles() -> SuggestedValues {
 }
 
 /// `new Command('foo')` with `setCode($function)`.
-fn command(function: Function) -> Command {
+pub fn command(function: Function) -> Command {
     let mut command = Command::new(Some("foo"), None).expect("new Command");
     command.set_code(Code::from(function));
     command
 }
 
 /// `$command->run(new ArrayInput($parameters), new NullOutput())`.
-fn run(command: &mut Command, parameters: PhpArray) -> Result<i64, ConsoleError> {
+pub fn run(command: &mut Command, parameters: PhpArray) -> Result<i64, ConsoleError> {
     let mut input = Input::array(parameters, None)?;
     command.run(&mut input, &mut NullOutput::new())
 }
@@ -115,7 +115,7 @@ fn run(command: &mut Command, parameters: PhpArray) -> Result<i64, ConsoleError>
     clippy::unnecessary_wraps,
     reason = "a command code callback returns a Result"
 )]
-fn returns_zero(_: &mut Invocation<'_>) -> Result<Value, ConsoleError> {
+pub fn returns_zero(_: &mut Invocation<'_>) -> Result<Value, ConsoleError> {
     Ok(Value::Int(0))
 }
 
@@ -129,10 +129,10 @@ fn values(suggestions: &CompletionSuggestions) -> Vec<String> {
 }
 
 /// What a closure received, for the assertions after `run()`.
-type Received = Arc<Mutex<Vec<Value>>>;
+pub type Received = Arc<Mutex<Vec<Value>>>;
 
 /// A closure that keeps its arguments' values in `received`.
-fn receiving(
+pub fn receiving(
     received: &Received,
 ) -> impl Fn(&mut Invocation<'_>) -> Result<Value, ConsoleError> + use<> {
     let received = received.clone();
@@ -862,10 +862,10 @@ fn testNullableApplicationInjectionWithoutApplication() {
 }
 
 /// `StringEnum::class`.
-const STRING_ENUM: &str = "Symfony\\Component\\Console\\Tests\\Command\\StringEnum";
+pub const STRING_ENUM: &str = "Symfony\\Component\\Console\\Tests\\Command\\StringEnum";
 
 /// `enum StringEnum: string { case Image = 'image'; case Video = 'video'; }`.
-fn declare_string_enum() {
+pub fn declare_string_enum() {
     register_enum(
         STRING_ENUM,
         &[
@@ -876,7 +876,7 @@ fn declare_string_enum() {
 }
 
 /// `StringEnum::$name`.
-fn string_enum(name: &str) -> Value {
+pub fn string_enum(name: &str) -> Value {
     declare_string_enum();
     enum_cases(STRING_ENUM)
         .and_then(|cases| cases.into_iter().find(|c| c.name() == name))
@@ -885,7 +885,7 @@ fn string_enum(name: &str) -> Value {
 }
 
 /// The case name of an enum value, `null` for another value.
-fn case_name(value: &Value) -> Option<String> {
+pub fn case_name(value: &Value) -> Option<String> {
     let Value::Object(object) = value else {
         return None;
     };

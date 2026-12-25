@@ -49,6 +49,8 @@ struct State<R> {
     use_default_themes: HashMap<String, bool>,
     resources: HashMap<String, HashMap<String, Option<R>>>,
     resource_hierarchy_levels: HashMap<String, HashMap<String, Option<usize>>>,
+    /// The block name hierarchies by cache key and root block name.
+    resource_hierarchies: HashMap<String, HashMap<String, Vec<String>>>,
     resource_inheritability: HashMap<String, HashMap<String, bool>>,
 }
 
@@ -59,8 +61,19 @@ impl<R> Default for State<R> {
             use_default_themes: HashMap::new(),
             resources: HashMap::new(),
             resource_hierarchy_levels: HashMap::new(),
+            resource_hierarchies: HashMap::new(),
             resource_inheritability: HashMap::new(),
         }
+    }
+}
+
+impl<R> State<R> {
+    /// Unsets what is cached for a cache key.
+    fn forget_resources(&mut self, cache_key: &str) {
+        self.resources.remove(cache_key);
+        self.resource_hierarchy_levels.remove(cache_key);
+        self.resource_hierarchies.remove(cache_key);
+        self.resource_inheritability.remove(cache_key);
     }
 }
 
@@ -189,9 +202,7 @@ impl<R: Clone> AbstractRendererEngine<R> {
         // Unset instead of resetting to an empty array, in order to allow
         // implementations (like TwigRendererEngine) to check whether $cacheKey
         // is set at all.
-        state.resources.remove(&cache_key);
-        state.resource_hierarchy_levels.remove(&cache_key);
-        state.resource_inheritability.remove(&cache_key);
+        state.forget_resources(&cache_key);
         Ok(())
     }
 
@@ -272,6 +283,7 @@ impl<R: Clone> AbstractRendererEngine<R> {
         hierarchy_level: usize,
     ) -> Result<Option<R>, L::Error> {
         let cache_key = cache_key(view)?;
+        self.prepare_cache_for_block_hierarchy(&cache_key, block_name_hierarchy);
         let block_name = block_at(block_name_hierarchy, hierarchy_level)?;
 
         if self.resource(&cache_key, block_name).is_none() {
@@ -301,6 +313,7 @@ impl<R: Clone> AbstractRendererEngine<R> {
         hierarchy_level: usize,
     ) -> Result<Option<usize>, L::Error> {
         let cache_key = cache_key(view)?;
+        self.prepare_cache_for_block_hierarchy(&cache_key, block_name_hierarchy);
         let block_name = block_at(block_name_hierarchy, hierarchy_level)?;
 
         if self.resource(&cache_key, block_name).is_none() {
@@ -395,6 +408,30 @@ impl<R: Clone> AbstractRendererEngine<R> {
         self.set_resource_inheritability(cache_key, block_name, true);
 
         Ok(false)
+    }
+
+    /// `prepareCacheForBlockHierarchy($cacheKey, $blockNameHierarchy)`:
+    /// drops the cached resources when the root block had another
+    /// hierarchy.
+    fn prepare_cache_for_block_hierarchy(&self, cache_key: &str, hierarchy: &[String]) {
+        let Some(root_block_name) = hierarchy.first() else {
+            return;
+        };
+        let mut state = self.state();
+        let known = state
+            .resource_hierarchies
+            .get(cache_key)
+            .and_then(|hierarchies| hierarchies.get(root_block_name));
+        match known {
+            Some(known) if known == hierarchy => return,
+            Some(_) => state.forget_resources(cache_key),
+            None => {}
+        }
+        state
+            .resource_hierarchies
+            .entry(cache_key.to_owned())
+            .or_default()
+            .insert(root_block_name.clone(), hierarchy.to_vec());
     }
 
     /// `reset()`.

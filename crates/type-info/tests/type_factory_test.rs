@@ -9,11 +9,11 @@ use symfony_type_info::ty::{
     ArrayShapeType, BackedEnumType, BuiltinType, CollectionType, EnumType, GenericType,
     IntersectionType, NullableType, ObjectShapeType, ObjectType, TemplateType, UnionType,
 };
-use symfony_type_info::{IsList, Type, TypeIdentifier};
+use symfony_type_info::{Exception, IsList, Type, TypeIdentifier};
 
 use crate::common::{
-    ARRAY_ACCESS_CLASS, DUMMY_BACKED_ENUM, DUMMY_ENUM, TestResult, arr, dummy_backed_enum_one,
-    dummy_enum_one, fixtures, i, instance, item, k, list, s,
+    ARRAY_ACCESS_CLASS, DUMMY_BACKED_ENUM, DUMMY_ENUM, Entries, TestResult, arr,
+    dummy_backed_enum_one, dummy_enum_one, fixtures, i, instance, item, k, list, s,
 };
 
 const SELF: &str = "Symfony\\Component\\TypeInfo\\Tests\\TypeFactoryTest";
@@ -442,6 +442,10 @@ fn testCreateArrayKey() -> TestResult {
 }
 
 /// `createFromValueProvider()`.
+#[expect(
+    clippy::too_many_lines,
+    reason = "upstream's data provider, case by case"
+)]
 fn create_from_value_provider() -> Result<Vec<(Type, Value)>, Box<dyn std::error::Error>> {
     fixtures();
     let std_class = || StdClass::object(PhpArray::new());
@@ -520,7 +524,112 @@ fn create_from_value_provider() -> Result<Vec<(Type, Value)>, Box<dyn std::error
             Type::collection(Type::object_of(ARRAY_ACCESS_CLASS), None, None, IsList::No)?,
             instance(ARRAY_ACCESS_CLASS),
         ),
+        // "count" is a function: a string key is never a callable
+        (
+            Type::dict(Some(Type::int()))?,
+            arr(&[(k("count"), Value::Int(5))]),
+        ),
+        (
+            Type::collection(
+                Type::object_of("ArrayIterator"),
+                Some(Type::int()),
+                Some(Type::string()),
+                IsList::No,
+            )?,
+            array_iterator("count", 5),
+        ),
+        (
+            Type::collection(
+                Type::object_of("Generator"),
+                Some(Type::int()),
+                Some(Type::object_of("DateTimeImmutable")),
+                IsList::No,
+            )?,
+            Generator::object(std::iter::once(Ok((date(), Value::Int(1))))),
+        ),
+        (
+            Type::collection(
+                Type::object_of("Generator"),
+                Some(Type::int()),
+                Some(Type::bool()),
+                IsList::No,
+            )?,
+            Generator::object(
+                [(true, 1), (false, 2)]
+                    .into_iter()
+                    .map(|(key, value)| Ok((Value::Bool(key), Value::Int(value)))),
+            ),
+        ),
     ])
+}
+
+/// `new \ArrayIterator([$key => $value])`.
+fn array_iterator(key: &str, value: i64) -> Value {
+    let mut array = PhpArray::new();
+    array.insert(key, Value::Int(value));
+    Value::new_object(ArrayIterator::new(array))
+}
+
+/// `$value['self'] = &$value`: a php-value array holds no references, so
+/// this one is nested deeper than the limit instead.
+fn deeply_nested_array() -> Value {
+    (0..600).fold(Value::Int(1), |inner, _| arr(&[(k("self"), inner)]))
+}
+
+#[track_caller]
+fn assert_too_deep(value: &Value) {
+    match Type::from_value(value) {
+        Err(Exception::InvalidArgument(message)) => assert_eq!(
+            message,
+            "Cannot create a type from a value nested more than 512 levels deep, it may contain a reference cycle."
+        ),
+        other => panic!("expected an InvalidArgumentException, got {other:?}"),
+    }
+}
+
+#[test]
+fn testCreateFromSharedTraversable() -> TestResult {
+    let value = array_iterator("foo", 1);
+    let ty = Type::collection(
+        Type::object_of("ArrayIterator"),
+        Some(Type::int()),
+        Some(Type::string()),
+        IsList::No,
+    )?;
+    assert_eq!(
+        Type::list(Some(ty))?,
+        Type::from_value(&list(vec![value.clone(), value]))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testCannotCreateFromSelfReferencingArray() {
+    assert_too_deep(&deeply_nested_array());
+}
+
+#[test]
+fn testCannotCreateFromSelfReferencingTraversable() {
+    let value = Entries::object("ArrayIterator", "Iterator", vec![]);
+    Entries::of(&value).push(s("self"), value.clone());
+    assert_too_deep(&value);
+}
+
+#[test]
+fn testCannotCreateFromTraversableYieldingItselfAsKey() {
+    let value = Entries::object("IteratorAggregate@anonymous", "IteratorAggregate", vec![]);
+    Entries::of(&value).push(value.clone(), Value::Int(1));
+    assert_too_deep(&value);
+}
+
+#[test]
+fn testDepthIsResetAfterException() -> TestResult {
+    assert_too_deep(&deeply_nested_array());
+    assert_eq!(
+        Type::list(Some(Type::int()))?,
+        Type::from_value(&list(vec![Value::Int(1)]))?
+    );
+    Ok(())
 }
 
 #[test]

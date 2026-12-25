@@ -375,7 +375,7 @@ impl Route {
     /// `addDefaults()`.
     pub fn add_defaults(&mut self, defaults: &PhpArray) -> Result<&mut Self, Error> {
         let mut defaults = defaults.clone();
-        if php::isset(&defaults, b"_locale") && self.is_localized()? {
+        if defaults.contains_key(&Key::from("_locale")) && self.is_localized()? {
             defaults.remove(&Key::from("_locale"));
         }
         for (name, default) in defaults.iter() {

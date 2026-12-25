@@ -290,7 +290,7 @@ fn testCompileHandlesCircularBareImportAssets() -> TestResult {
     );
     let popper_asset = Arc::new(asset(
         "@popperjs/core",
-        "anythingpopper",
+        "/path/to/vendor/@popperjs/core.js",
         Some("/assets/popper.js"),
     ));
 
@@ -475,5 +475,111 @@ fn testErrorMessageAvoidsCircularException() -> TestResult {
     // htmx.js asset, which will throw a CircularAssetsException. This
     // should not be caught.
     assert_eq!(s(&output), s(content));
+    Ok(())
+}
+
+#[test]
+fn testImportPathsCanUpdateForSeveralImports() -> TestResult {
+    let asset = asset(
+        "app.js",
+        "/path/to/assets/app.js",
+        Some("/assets/js/app.js"),
+    );
+    let asset_mapper = FnAssetMapper::default().on_source_path(|path| {
+        Ok(match path {
+            b"/path/to/assets/other.js" => imported("other.js", "/assets/other.js"),
+            b"/path/to/assets/subdir/foo.js" => {
+                imported("subdir/foo.js", "/assets/js/subdir/foo.js")
+            }
+            b"/path/to/assets/bar.js" => imported("bar.js", "/assets/js/vendor/bar.js"),
+            _ => None,
+        })
+    });
+
+    let input = r#"import './other.js';
+import foo from './subdir/foo.js';
+console.log('./other.js', "./bar.js");
+export * from './bar.js';
+import('./other.js').then(() => import("./bar.js"));"#;
+
+    let expected_output = r#"import '../other.js';
+import foo from './subdir/foo.js';
+console.log('./other.js', "./bar.js");
+export * from './vendor/bar.js';
+import('../other.js').then(() => import("./vendor/bar.js"));"#;
+
+    let compiler = compiler(FnImportMapConfig::default());
+    let output = compiler.compile(input.as_bytes(), &asset, &asset_mapper)?;
+    assert_eq!(expected_output, s(&output));
+    Ok(())
+}
+
+#[test]
+fn testCompileHandlesCircularBareImportAssetsFoundByLogicalPath() -> TestResult {
+    let app_asset = asset("app.js", "/project/assets/app.js", Some("/assets/app.js"));
+    let lib_asset = Arc::new(asset(
+        "lib.js",
+        "/project/assets/lib.js",
+        Some("/assets/lib.js"),
+    ));
+    let config = FnImportMapConfig::default().on_find_root(|_| {
+        let entry = ImportMapEntry::create_local("lib", ImportMapType::Js, "lib.js", false);
+        Some(entry)
+    });
+    let calls = Arc::new(AtomicUsize::new(0));
+    let counter = Arc::clone(&calls);
+    let asset_mapper = FnAssetMapper::default().on_get_asset(move |path| {
+        counter.fetch_add(1, Ordering::SeqCst);
+        assert_eq!(b"lib.js", path);
+        Err(Error::circular(Arc::clone(&lib_asset), ""))
+    });
+
+    compiler(config).compile(br#"import "lib";"#, &app_asset, &asset_mapper)?;
+
+    assert_eq!(1, calls.load(Ordering::SeqCst));
+    let imports = app_asset.java_script_imports();
+    assert_eq!(1, imports.len());
+    assert_eq!("lib.js", s(&imports[0].asset_logical_path));
+    Ok(())
+}
+
+#[test]
+fn testCompileRethrowsCircularReferencesFoundInBareImportAssets() {
+    let app_asset = asset("app.js", "/project/assets/app.js", Some("/assets/app.js"));
+    let circular_asset = Arc::new(asset(
+        "circular1.css",
+        "/project/assets/circular1.css",
+        Some("/assets/circular1.css"),
+    ));
+    let config = FnImportMapConfig::default()
+        .on_find_root(|_| {
+            let entry =
+                ImportMapEntry::create_local("styles", ImportMapType::Css, "styles.css", false);
+            Some(entry)
+        })
+        .on_convert_path(|_| Ok(b"styles.css".to_vec()));
+    let message = "Circular reference detected while creating asset for \"circular1.css\".";
+    let asset_mapper = FnAssetMapper::default()
+        .on_get_asset(move |_| Err(Error::circular(Arc::clone(&circular_asset), message)));
+
+    let error = compiler(config)
+        .compile(br#"import "styles";"#, &app_asset, &asset_mapper)
+        .expect_err("no exception");
+
+    assert_eq!(Class::CircularAssets, error.class());
+    assert_eq!(message, error.message_lossy());
+}
+
+/// The scanner uses no regular expression: PCRE's limits do not matter.
+#[test]
+fn testCompileDoesNotDependOnPcreLimits() -> TestResult {
+    let asset = asset("app.js", "/project/assets/app.js", Some("/assets/app.js"));
+    let content = "foo \"import *  ".repeat(50);
+    let output = compiler(FnImportMapConfig::default()).compile(
+        content.as_bytes(),
+        &asset,
+        &FnAssetMapper::default(),
+    )?;
+    assert_eq!(content, s(&output));
     Ok(())
 }

@@ -31,7 +31,7 @@ use crate::{Context, Result, SerializerComponent, php};
 /// `File::class` and `UploadedFile::class` in the class table, as
 /// subclasses of `\SplFileInfo`, once (`class_exists(File::class)`).
 #[cfg(feature = "http-foundation")]
-fn declare_file_classes() {
+pub(crate) fn declare_file_classes() {
     use php_value::reflection::ClassInfo;
     use symfony_type_info::class_table;
 
@@ -47,15 +47,17 @@ fn declare_file_classes() {
             uploaded.parents = vec![FILE.to_owned(), SPL_FILE_INFO.to_owned()];
             class_table::declare_class(uploaded);
         }
+        #[cfg(feature = "http-kernel")]
+        crate::http_kernel::declare_reference_class();
     });
 }
 
 #[cfg(not(feature = "http-foundation"))]
-const fn declare_file_classes() {}
+pub(crate) const fn declare_file_classes() {}
 
 /// `UploadedFile::class`.
 #[cfg(feature = "http-foundation")]
-const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";
+pub(crate) const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";
 
 /// Whether an exception of `class` is a `\LogicException`: symfony/mime's
 /// `InvalidArgumentException` and `LogicException` are.

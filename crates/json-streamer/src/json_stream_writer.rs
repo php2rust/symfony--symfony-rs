@@ -113,11 +113,7 @@ impl JsonStreamWriter {
         stream_writers_dir: Option<&[u8]>,
     ) -> Self {
         let stream_writers_dir = stream_writers_dir.map_or_else(
-            || {
-                let mut dir = php_value::path::from_path(&std::env::temp_dir());
-                dir.extend_from_slice(b"/json_streamer/write");
-                dir
-            },
+            || crate::streamer_dumper::default_dir("write"),
             <[u8]>::to_vec,
         );
         let transformers: Arc<dyn Transformers> = Arc::new(default_transformers(transformers));

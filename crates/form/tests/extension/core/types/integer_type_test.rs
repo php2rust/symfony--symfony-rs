@@ -4,9 +4,6 @@
 //! `IntlTestHelper::requireIntl()` passes and sets the default locale to
 //! `en`.
 //!
-//! `testArabicLocaleNonHtml5` is not ported: it fails in PHP with ICU
-//! 78.3, where `ar` writes Latin digits (`123,456`) since CLDR 42.
-//!
 //! Upstream: symfony/form Tests/Extension/Core/Type/IntegerTypeTest.php
 
 use php_intl::Locale;
@@ -26,12 +23,24 @@ fn set_up() {
 #[test]
 fn testArabicLocale() -> Result<(), Error> {
     set_up();
-    Locale::set_default("ar");
+    Locale::set_default("ar@numbers=arab");
     let form = base::factory().create(CASE.tested_type, Value::Null, PhpArray::new())?;
     form.submit(Value::from("123456"), true)?;
 
     assert_identical(&Value::Int(123_456), &form.get_data()?);
     assert_identical(&Value::from("123456"), &form.get_view_data()?);
+    Ok(())
+}
+
+#[test]
+fn testArabicLocaleNonHtml5() -> Result<(), Error> {
+    set_up();
+    Locale::set_default("ar@numbers=arab");
+    let form = base::factory().create(CASE.tested_type, Value::Null, arr!["grouping" => true])?;
+    form.submit(Value::from("123456"), true)?;
+
+    assert_identical(&Value::Int(123_456), &form.get_data()?);
+    assert_identical(&Value::from("١٢٣٬٤٥٦"), &form.get_view_data()?);
     Ok(())
 }
 
@@ -85,9 +94,20 @@ fn testSubmittedLargeIntegersAreNotCastToFloat() -> Result<(), Error> {
 fn testTooSmallIntegersAreNotValid() -> Result<(), Error> {
     set_up();
     let form = base::factory().create(CASE.tested_type, Value::Null, PhpArray::new())?;
-    form.submit(Value::from("-9223372036854775808"), true)?;
+    form.submit(Value::from("-9223372036854775809"), true)?;
 
     assert!(!form.is_synchronized());
+    Ok(())
+}
+
+#[test]
+fn testMinimumIntegerIsValid() -> Result<(), Error> {
+    set_up();
+    let form = base::factory().create(CASE.tested_type, Value::Null, PhpArray::new())?;
+    form.submit(Value::from(i64::MIN.to_string()), true)?;
+
+    assert!(form.is_synchronized());
+    assert_identical(&Value::Int(i64::MIN), &form.get_data()?);
     Ok(())
 }
 

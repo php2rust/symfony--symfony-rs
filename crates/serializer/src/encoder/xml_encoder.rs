@@ -20,7 +20,7 @@ use php_pcre::{Pcre, PcreError};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_php_call_stack::with_room;
 
-use super::{DecoderInterface, EncoderInterface};
+use super::{DecoderInterface, EncoderInterface, document_type};
 use crate::exception::Error;
 use crate::mapping::array_merge;
 use crate::php::dom::{
@@ -340,15 +340,39 @@ impl XmlEncoder {
 
     /// `isElementNameValid($name)`.
     fn is_element_name_valid(name: &[u8]) -> Result<bool> {
-        let truthy = !name.is_empty() && name != b"0";
-        Ok(truthy
-            && !name.contains(&b' ')
-            && preg_match(&Value::from("#^[\\pL_][\\pL0-9._:-]*$#ui"), name)?)
+        // `#^[a-zA-Z_][a-zA-Z0-9._-]*(?::[a-zA-Z_][a-zA-Z0-9._-]*)?$#D`
+        let is_plain = |part: &[u8]| {
+            part.first()
+                .is_some_and(|b| b.is_ascii_alphabetic() || *b == b'_')
+                && part
+                    .iter()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+        };
+        let mut parts = name.splitn(2, |b| *b == b':');
+        if parts.all(is_plain) {
+            return Ok(true);
+        }
+
+        // \pL also matches letters that XML names don't allow, like "µ"
+        Ok(
+            preg_match(&Value::from("#^[\\pL_][\\pL0-9._:-]*$#ui"), name)?
+                && Self::can_create_element(name)?,
+        )
+    }
+
+    /// `canCreateElement($document, $name)`.
+    fn can_create_element(name: &[u8]) -> Result<bool> {
+        // decode() rejects names that are not qualified names, like ":a", "a:" or "a:1"
+        let qualified = Value::from(
+            "#^[^:]+(?::[^:\\-.0-9\\x{B7}\\x{300}-\\x{36F}\\x{203F}\\x{2040}][^:]*)?$#Du",
+        );
+        Ok(preg_match(&qualified, name)? && Element::create(name).is_ok())
     }
 
     /// `needsCdataWrapping($name, $val, $context)`.
     fn needs_cdata_wrapping(&self, name: &[u8], value: &[u8], context: &Context) -> Result<bool> {
-        if !self.option(context, CDATA_WRAPPING).is_truthy() {
+        // Parsers replace carriage returns with line feeds and CDATA sections can't contain references to keep them
+        if value.contains(&b'\r') || !self.option(context, CDATA_WRAPPING).is_truthy() {
             return Ok(false);
         }
         if preg_match(&self.option(context, CDATA_WRAPPING_PATTERN), value)? {
@@ -495,10 +519,19 @@ impl XmlEncoder {
                             &format!("{CLASS}::appendComment"),
                             "#2 ($data)",
                         )?;
+                        // comments are written as is: "-->" would end the comment and turn what follows into markup
+                        if comment.windows(2).any(|pair| pair == b"--") || comment.ends_with(b"-") {
+                            return Err(Error::not_encodable(
+                                "An XML comment cannot contain \"--\" nor end with \"-\".",
+                            ));
+                        }
                         parent.append(Node::Comment(comment));
                         append = true;
                     }
-                } else if let (Value::Array(array), false) = (&data, key_is_numeric) {
+                } else if let (Value::Array(array), false) = (&data, key_is_numeric)
+                    && (Self::is_element_name_valid(&key_bytes)?
+                        || Self::can_create_element(&key_bytes)?)
+                {
                     // Is this array fully numeric keys?
                     let list = !preserve_numeric_keys
                         && !array.is_empty()
@@ -768,9 +801,8 @@ impl XmlEncoder {
         Ok(Value::Array(value))
     }
 
-    /// `addXmlNamespaces($data, $node, $document)`: the namespaces in
-    /// scope at the document element (`namespace::*`: `xml`, then its
-    /// declarations from the last), without `xmlns:xml`.
+    /// `addXmlNamespaces($data, $node, $document)`: the namespaces that the
+    /// document element declares, from the last, without `xmlns:xml`.
     fn add_xml_namespaces(mut data: PhpArray, document: &XmlDocument, id: NodeId) -> PhpArray {
         for attribute in document
             .attributes(id)
@@ -780,7 +812,10 @@ impl XmlEncoder {
         {
             data.insert(
                 Key::from_bytes(format!("@{}", attribute.name).as_bytes()),
-                Value::from(attribute.value.as_str()),
+                match (attribute.name.as_str(), attribute.value.as_str()) {
+                    ("xmlns", "") => Value::Null,
+                    (_, uri) => Value::from(uri),
+                },
             );
         }
         data.remove(&Key::from("@xmlns:xml"));
@@ -845,6 +880,12 @@ impl DecoderInterface for XmlEncoder {
             ));
         }
 
+        if !self.ignores(context, DECODER_IGNORED_NODE_TYPES, XML_DOCUMENT_TYPE_NODE)?
+            && document_type::has_document_type(data)
+        {
+            return Err(Error::not_encodable("Document types are not allowed."));
+        }
+
         let load_options = php_value::ops::to_int(&self.option(context, LOAD_OPTIONS));
         let unsupported = load_options & !(LIBXML_NONET | LIBXML_NOBLANKS | LIBXML_COMPACT);
         if unsupported != 0 {
@@ -853,6 +894,7 @@ impl DecoderInterface for XmlEncoder {
             )));
         }
 
+        let data = &*document_type::with_known_encoding(data);
         let loaded = load_xml(data, LoadOptions::default())
             .map_err(|e| Error::not_encodable(e.to_string()))?;
         if let Some(error) = loaded.errors.last() {

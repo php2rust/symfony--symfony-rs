@@ -43,6 +43,7 @@ use symfony_dependency_injection::compiler::{
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{RequiredBundle, SERVICES_BUNDLE};
+use symfony_dependency_injection::parameter_bag::unescape_value;
 use symfony_dependency_injection::{ContainerBuilder, Error, Result};
 use symfony_event_dispatcher::dependency_injection::AddEventAliasesPass;
 use symfony_http_foundation::binary_file_response;
@@ -350,11 +351,12 @@ impl BundleSubclass for FrameworkBundle {
             BeforeOptimization,
             0,
         )?;
+        // must run before ResettableServicePass, registered by ServicesBundle with priority -32
         add(
             container,
             Pass::new(LoggerPass::new()),
             BeforeOptimization,
-            -32,
+            -16,
         )?;
         add(
             container,
@@ -583,7 +585,9 @@ impl BundleSubclass for FrameworkBundle {
             if container.has_parameter(".kernel.config_dir")
                 && container.has_parameter(".kernel.bundles_definition")
             {
-                let config_dir = string_of(&container.get_parameter(".kernel.config_dir")?);
+                let config_dir = string_of(&unescape_value(
+                    &container.get_parameter(".kernel.config_dir")?,
+                ));
                 let bundles_definition = match container
                     .get_parameter(".kernel.bundles_definition")?
                 {

@@ -837,7 +837,10 @@ impl<B: Backend> CacheInterface for AbstractAdapter<B> {
             callback,
             beta,
             metadata,
-            wrapper.as_ref(),
+            wrapper.as_ref().map(|wrapper| contracts_trait::Wrapping {
+                wrapper,
+                chain: None,
+            }),
         )
     }
 

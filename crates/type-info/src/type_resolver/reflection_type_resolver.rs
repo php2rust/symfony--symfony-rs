@@ -8,6 +8,7 @@ use php_value::Value;
 use php_value::reflection::Type as ReflectionType;
 
 use crate::reflection::{Subject, named};
+use crate::ty::without_equal;
 use crate::type_context::TypeContext;
 use crate::type_resolver::TypeResolverInterface;
 use crate::{Exception, IsList, Type, TypeIdentifier, class_table};
@@ -33,20 +34,26 @@ impl ReflectionTypeResolver {
             return Err(unsupported("null"));
         };
         let Some((identifier, nullable)) = named(subject) else {
-            return match subject {
-                ReflectionType::Intersection(members) => Type::intersection(
+            if let ReflectionType::Intersection(members) = subject {
+                return Type::intersection(
                     members
                         .iter()
                         .map(|t| Self::resolve_type(Some(t), type_context))
                         .collect::<Result<_, _>>()?,
-                ),
-                _ => Type::union(
-                    subject
-                        .union_members()
-                        .into_iter()
-                        .map(|t| Self::resolve_type(Some(t), type_context))
-                        .collect::<Result<_, _>>()?,
-                ),
+                );
+            }
+            let types = subject
+                .union_members()
+                .into_iter()
+                .map(|t| Self::resolve_type(Some(t), type_context))
+                .collect::<Result<_, _>>()?;
+            // "self|static" means "self" when the called class is the
+            // declaring class
+            let mut types = without_equal(types);
+            return if types.len() == 1 {
+                Ok(types.remove(0))
+            } else {
+                Type::union(types)
             };
         };
         let nullable_if = |ty: Type| if nullable { Type::nullable(ty) } else { Ok(ty) };

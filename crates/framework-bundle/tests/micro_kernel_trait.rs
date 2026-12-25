@@ -17,18 +17,23 @@ use php_value::constants::Registry;
 use php_value::object::StdClass;
 use php_value::value::Thrown;
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use symfony_config::definition::ConfigurableInterface;
+use symfony_config::definition::configurator::DefinitionConfigurator;
 use symfony_config::loader::LoaderInterface;
+use symfony_dependency_injection::InvalidBehavior;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
 };
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::extension::{ConfigurableExtensionInterface, ExtensionInterface};
 use symfony_dependency_injection::kernel::{
-    AbstractKernel, BundleClasses, BundleInterface, KernelInterface as _, KernelSubclass as _,
+    AbstractBundle, AbstractBundleSubclass, AbstractKernel, BundleClasses, BundleInterface,
+    KernelInterface as _, KernelSubclass as _,
 };
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{ClosureLoader, SharedContainer};
+use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dotenv::Globals;
 use symfony_event_dispatcher::EventObject;
 use symfony_framework_bundle::FrameworkBundle;
@@ -802,18 +807,60 @@ fn testAllowedEnvsThrowsWhenCurrentEnvNotAllowed() {
     );
 }
 
+/// `EnvDirKernel::class`.
+const ENV_DIR_KERNEL: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\EnvDirKernel";
+
 /// `EnvDirKernel`.
 struct EnvDirKernel {
     project_dir: String,
+    /// The classes, for a kernel that boots.
+    classes: Option<Arc<ClassRegistry>>,
+}
+
+impl EnvDirKernel {
+    fn new(project_dir: impl Into<String>) -> Self {
+        Self {
+            project_dir: project_dir.into(),
+            classes: None,
+        }
+    }
+
+    /// `new EnvDirKernel($projectDir, true)`, which can boot.
+    fn debug(project_dir: &str) -> Arc<MicroAppKernel<Self>> {
+        let mut class = ClassMetadata::class(ENV_DIR_KERNEL)
+            .with_parent("Symfony\\Component\\HttpKernel\\Kernel");
+        class.traits =
+            vec!["Symfony\\Bundle\\FrameworkBundle\\Kernel\\MicroKernelTrait".to_owned()];
+        let subclass = Self {
+            project_dir: project_dir.to_owned(),
+            classes: Some(Arc::new(bootable_classes(&[class]))),
+        };
+        AbstractKernel::with_globals(
+            "test",
+            true,
+            Kernel::wrap(MicroKernel::new(subclass)),
+            globals(&[]),
+        )
+        .unwrap()
+    }
 }
 
 impl MicroKernelSubclass for EnvDirKernel {
     fn class(&self) -> &'static str {
-        "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\EnvDirKernel"
+        ENV_DIR_KERNEL
     }
 
     fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
         Ok(self.project_dir.clone())
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        console_bundle_classes()
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        self.classes.clone()
     }
 }
 
@@ -825,9 +872,7 @@ fn testRelativeEnvDirsAreResolvedFromProjectDir() {
         .replace('\\', "/");
     let kernel = kernel(
         "test",
-        EnvDirKernel {
-            project_dir: project_dir.clone(),
-        },
+        EnvDirKernel::new(project_dir.as_str()),
         &[
             ("APP_CACHE_DIR", "var/custom-cache"),
             ("APP_BUILD_DIR", "var/custom-build"),
@@ -846,6 +891,240 @@ fn testRelativeEnvDirsAreResolvedFromProjectDir() {
     assert_eq!(
         Some(format!("{project_dir}/var/custom-share/test")),
         kernel.get_share_dir()
+    );
+}
+
+/// The bundle classes of an install with symfony/console.
+fn console_bundle_classes() -> BundleClasses {
+    BundleClasses::new().with(
+        symfony_console_dependency_injection::CONSOLE_BUNDLE,
+        symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+        || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+    )
+}
+
+/// A project directory with an empty `config/`.
+fn project_dir(name: &str) -> TempDir {
+    let dir = TempDir::new(name);
+    std::fs::create_dir_all(format!("{}/config", dir.0)).unwrap();
+    dir
+}
+
+#[test]
+fn testPercentSignInProjectDir() {
+    let dir = project_dir("sf_micro_kernel_%2Fpercent%2F");
+    let kernel = EnvDirKernel::debug(&dir.0);
+
+    kernel.boot().unwrap();
+
+    assert!(std::path::Path::new(&format!("{}/config/reference.php", dir.0)).is_file());
+}
+
+/// Upstream's first kernel has a `config/services.php` and a
+/// `config/routes.php` that do nothing: here there are no such files.
+#[test]
+fn testAddingYamlConfigNextToPhpConfigInvalidatesTheCaches() {
+    let router = |kernel: &MicroAppKernel<EnvDirKernel>| {
+        kernel
+            .get_container()
+            .unwrap()
+            .get("router", InvalidBehavior::Exception)
+            .unwrap()
+            .unwrap()
+    };
+    let dir = project_dir("sf_micro_kernel_yaml_config");
+    let kernel = EnvDirKernel::debug(&dir.0);
+    kernel.boot().unwrap();
+    let Value::Object(object) = router(&kernel) else {
+        panic!("the router");
+    };
+    let not_found = object
+        .call_method("match", &[Value::from("/foo")])
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(
+        "Symfony\\Component\\Routing\\Exception\\ResourceNotFoundException",
+        not_found.class
+    );
+    kernel.shutdown().unwrap();
+
+    std::fs::write(
+        format!("{}/config/routes.yaml", dir.0),
+        "foo:\n    path: /foo\n",
+    )
+    .unwrap();
+
+    let kernel = EnvDirKernel::debug(&dir.0);
+    kernel.boot().unwrap();
+
+    let Value::Object(object) = router(&kernel) else {
+        panic!("the router");
+    };
+    let parameters = object
+        .call_method("match", &[Value::from("/foo")])
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        Some(&Value::from("foo")),
+        parameters.as_array().and_then(|p| p.get(&"_route".into()))
+    );
+}
+
+/// The kernel of testDefaultLoggerIsResetBetweenRequests: the
+/// `framework` extension and a public alias of the default logger.
+struct DefaultLoggerKernel {
+    dir: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for DefaultLoggerKernel {
+    fn class(&self) -> &'static str {
+        ENV_DIR_KERNEL
+    }
+
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.dir.clone())
+    }
+
+    fn bundle_classes(&self) -> BundleClasses {
+        console_bundle_classes()
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+
+    fn configure_container(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        c: &ContainerConfigurator,
+        _loader: &Arc<dyn LoaderInterface>,
+        _builder: &SharedContainer,
+    ) -> Result<()> {
+        c.extension("framework", PhpArray::new(), false)?;
+        let _ = c.services()?.alias("test.logger", "logger")?.public();
+        Ok(())
+    }
+}
+
+/// The line of the logged error goes to the standard error (upstream
+/// gives `error_log` the null device).
+#[test]
+fn testDefaultLoggerIsResetBetweenRequests() {
+    let dir = TempDir::new("default_logger");
+    let subclass = DefaultLoggerKernel {
+        dir: dir.0.clone(),
+        classes: Arc::new(bootable_classes(&[ClassMetadata::class(ENV_DIR_KERNEL)
+            .with_parent("Symfony\\Component\\HttpKernel\\Kernel")])),
+    };
+    let kernel = kernel("test", subclass, &[]);
+    kernel.boot().unwrap();
+    let container = kernel.get_container().unwrap();
+    let get = |id: &str| {
+        container
+            .get(id, InvalidBehavior::Exception)
+            .unwrap()
+            .unwrap()
+    };
+
+    let logger = get("test.logger");
+    let object = logger.as_object().unwrap();
+    assert_eq!(symfony_http_kernel::log::LOGGER, object.class());
+    object.call_method("enableDebug", &[]).unwrap().unwrap();
+    logger_of(&logger).unwrap().error(
+        "An error of the previous request",
+        psr_log::Context::default(),
+    );
+    let debug_logger = symfony_http_kernel::log::debug_logger_of(&logger).unwrap();
+    assert_eq!(1, debug_logger.get_logs(None).len());
+
+    get("services_resetter")
+        .as_object()
+        .unwrap()
+        .call_method("reset", &[])
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(Vec::<PhpArray>::new(), debug_logger.get_logs(None));
+    assert_eq!(0, debug_logger.count_errors(None));
+}
+
+/// `InnerBundle::class`.
+const INNER_BUNDLE: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\InnerBundle";
+
+/// `class InnerBundle extends AbstractBundle` (the DI component's).
+struct InnerBundle;
+
+impl ConfigurableInterface for InnerBundle {
+    fn configure(
+        &self,
+        _: &DefinitionConfigurator,
+    ) -> std::result::Result<(), symfony_config::Error> {
+        Ok(())
+    }
+
+    fn file_name(&self) -> Vec<u8> {
+        file!().as_bytes().to_vec()
+    }
+}
+
+impl ConfigurableExtensionInterface for InnerBundle {
+    fn prepend_extension(&self, _: &ContainerConfigurator, _: &SharedContainer) -> Result<()> {
+        Ok(())
+    }
+
+    fn load_extension(
+        &self,
+        _: &PhpArray,
+        _: &ContainerConfigurator,
+        _: &SharedContainer,
+    ) -> Result<()> {
+        Ok(())
+    }
+}
+
+impl AbstractBundleSubclass for InnerBundle {}
+
+/// `InnerBundleKernel`.
+struct InnerBundleKernel {
+    dir: String,
+}
+
+impl MicroKernelSubclass for InnerBundleKernel {
+    fn class(&self) -> &'static str {
+        "Symfony\\Bundle\\FrameworkBundle\\Tests\\Kernel\\InnerBundleKernel"
+    }
+
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(self.dir.clone())
+    }
+
+    fn register_bundles(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+    ) -> Result<Vec<Arc<dyn BundleInterface>>> {
+        Ok(vec![Arc::new(AbstractBundle::new(
+            INNER_BUNDLE,
+            InnerBundle,
+        ))])
+    }
+}
+
+#[test]
+fn testGetKernelParametersListsInnerBundleClass() {
+    let dir = TempDir::new("sf_inner_bundle_kernel");
+    let kernel = kernel("test", InnerBundleKernel { dir: dir.0.clone() }, &[]);
+
+    kernel.subclass().initialize_bundles(&kernel).unwrap();
+
+    let parameters = parameters(&kernel).unwrap();
+    let bundles = parameters
+        .get(&"kernel.bundles".into())
+        .and_then(Value::as_array)
+        .unwrap();
+    assert_eq!(
+        Some(&Value::from(INNER_BUNDLE)),
+        bundles.get(&"InnerBundle".into())
     );
 }
 
@@ -872,20 +1151,12 @@ fn register_bundles_without_a_bundles_file_gives_the_framework_bundle() {
 fn get_log_dir_reads_app_log_dir() {
     let with_env = kernel(
         "test",
-        EnvDirKernel {
-            project_dir: "/project".to_owned(),
-        },
+        EnvDirKernel::new("/project"),
         &[("APP_LOG_DIR", "relative/logs")],
     );
     assert_eq!(Some("relative/logs".to_owned()), with_env.get_log_dir());
 
-    let without = kernel(
-        "test",
-        EnvDirKernel {
-            project_dir: "/project".to_owned(),
-        },
-        &[],
-    );
+    let without = kernel("test", EnvDirKernel::new("/project"), &[]);
     assert_eq!(Some("/project/var/log".to_owned()), without.get_log_dir());
 }
 

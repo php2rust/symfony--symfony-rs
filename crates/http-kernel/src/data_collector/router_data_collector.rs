@@ -105,6 +105,15 @@ impl RouterDataCollector {
         }
     }
 
+    /// The data of no redirect.
+    fn reset_data(&mut self) {
+        let mut data = PhpArray::new();
+        data.insert("redirect", Value::Bool(false));
+        data.insert("url", Value::Null);
+        data.insert("route", Value::Null);
+        self.base.data = Value::Array(data);
+    }
+
     /// `guessRoute($request, $controller)`: the subclass's, else `'n/a'`.
     fn guess_route(&self, request: &Request, controller: &Controller) -> PhpString {
         self.guess_route
@@ -163,6 +172,8 @@ impl RouterDataCollector {
 impl DataCollectorInterface for RouterDataCollector {
     /// `collect($request, $response, $exception)`.
     fn collect(&mut self, request: &Request, response: &Response, _exception: Option<&Throwable>) {
+        self.reset_data();
+
         let key = address(request);
         if let Some(url) = response.redirect_target_url() {
             self.set_data("redirect", Value::Bool(true));
@@ -190,12 +201,7 @@ impl DataCollectorInterface for RouterDataCollector {
     /// `reset()`.
     fn reset(&mut self) {
         self.controllers.clear();
-
-        let mut data = PhpArray::new();
-        data.insert("redirect", Value::Bool(false));
-        data.insert("url", Value::Null);
-        data.insert("route", Value::Null);
-        self.base.data = Value::Array(data);
+        self.reset_data();
     }
 }
 

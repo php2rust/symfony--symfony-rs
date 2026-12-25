@@ -63,16 +63,17 @@ pub(super) fn write_prompt(
                 .as_bytes()
                 .split(|&b| b == b',')
                 .map(|value| {
-                    // $choices[trim($value)]: a missing key is null
-                    let key = Key::from_value(&Value::string(string::trim(value)));
-                    key.and_then(|k| choices.get(&k))
-                        .map_or_else(|| Ok(String::new()), text)
+                    let value = Value::string(string::trim(value));
+                    let choice = Key::from_value(&value)
+                        .and_then(|k| choices.get(&k))
+                        .filter(|v| !v.is_null());
+                    text(choice.unwrap_or(&value))
                 })
                 .collect::<Result<Vec<_>>>()?;
 
             format!(
                 " <info>{text_}</info> [<comment>{}</comment>]:",
-                defaults.join(", ")
+                OutputFormatter::escape_trailing_backslash(&defaults.join(", "))
             )
         }
         (default, Kind::Choice(choice)) => {
@@ -83,7 +84,7 @@ pub(super) fn write_prompt(
                 .unwrap_or(default);
             format!(
                 " <info>{text_}</info> [<comment>{}</comment>]:",
-                text(shown)?
+                OutputFormatter::escape_trailing_backslash(&text(shown)?)
             )
         }
         (default, _) => format!(

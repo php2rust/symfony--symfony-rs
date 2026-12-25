@@ -199,6 +199,15 @@ fn declare() {
                 .iter()
                 .filter_map(|t| t.as_str().map(str::to_owned))
                 .collect(),
+            method_traits: list(class, "method_traits")
+                .iter()
+                .filter_map(|m| Some((m[0].as_str()?.to_owned(), m[1].as_str()?.to_owned())))
+                .collect(),
+            abstract_methods: list(class, "methods")
+                .iter()
+                .filter(|m| flag(m, "abstract"))
+                .map(|m| text(m, "name"))
+                .collect(),
             doc_comment: class["doc"].as_str().map(str::to_owned),
             method_doc_comments: doc_comments(class, "methods"),
             property_doc_comments: doc_comments(class, "properties"),

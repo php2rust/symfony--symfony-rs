@@ -186,6 +186,8 @@ impl FileLoader {
             IgnoreErrors::Bool(b) => (false, b),
         };
 
+        self.track_glob(resource)?;
+
         self.state().importing += 1;
         let result = self
             .base
@@ -209,6 +211,37 @@ impl FileLoader {
                 }
             }
         }
+    }
+
+    /// The part of `import()` that adds the resource of a glob to the
+    /// container, so that a new file that matches it is found.
+    fn track_glob(&self, resource: &Value) -> std::result::Result<(), ConfigError> {
+        let Value::String(resource) = resource else {
+            return Ok(());
+        };
+        let resource = resource.as_bytes();
+        if !resource.iter().any(|b| b"*?{[".contains(b)) || resource.contains(&b'\n') {
+            return Ok(());
+        }
+
+        let (_, tracked) = self
+            .base
+            .glob(resource, false, true, false, PhpArray::new())?;
+        let mut container = self
+            .container
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        match tracked {
+            GlobResult::Glob(resource) => {
+                container.add_resource(Arc::new(resource));
+            }
+            GlobResult::Existence(resources) => {
+                for resource in resources {
+                    container.add_resource(Arc::new(resource));
+                }
+            }
+        }
+        Ok(())
     }
 
     /// `registerClasses($prototype, $namespace, $resource, $exclude,

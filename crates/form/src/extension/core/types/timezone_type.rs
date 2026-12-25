@@ -16,7 +16,9 @@ use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_intl::Timezones;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
-use super::intl_choices::{array_flip, closure_error, intl_error, loader, optional_string};
+use super::intl_choices::{
+    array_flip, choice_translation_locale, closure_error, intl_error, loader,
+};
 use super::{choice_type, option, resolver_error};
 use crate::callable::Callable;
 use crate::choice_list::ChoiceList;
@@ -62,8 +64,9 @@ fn get_php_timezones(input: &str) -> Result<PhpArray, Error> {
 }
 
 /// `getIntlTimezones($input, $locale)`.
-fn get_intl_timezones(input: &str, locale: Option<&str>) -> Result<PhpArray, Error> {
-    let mut timezones = array_flip(&Timezones::get_names(locale).map_err(|e| intl_error(&e))?);
+fn get_intl_timezones(input: &str, locale: &str) -> Result<PhpArray, Error> {
+    let mut timezones =
+        array_flip(&Timezones::get_names(Some(locale)).map_err(|e| intl_error(&e))?);
 
     if input == "intltimezone" {
         for (name, timezone) in timezones.clone().iter() {
@@ -118,17 +121,14 @@ impl FormTypeInterface for TimezoneType {
                 .into_owned();
 
             if options.offset_get("intl")?.is_truthy() {
-                let choice_translation_locale =
-                    optional_string(options, "choice_translation_locale")?;
+                let choice_translation_locale = choice_translation_locale(options)?;
                 let vary = Value::from(PhpArray::list([
                     Value::from(input.as_str()),
-                    choice_translation_locale
-                        .clone()
-                        .map_or(Value::Null, Value::from),
+                    Value::from(choice_translation_locale.as_str()),
                 ]));
                 return Ok(loader(
                     this,
-                    move || get_intl_timezones(&input, choice_translation_locale.as_deref()),
+                    move || get_intl_timezones(&input, &choice_translation_locale),
                     &vary,
                 ));
             }

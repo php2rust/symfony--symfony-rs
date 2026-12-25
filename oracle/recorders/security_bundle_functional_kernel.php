@@ -57,6 +57,16 @@
 // kernel) and ['use_client', index]; ['cache_directive', name];
 // ['follow_redirects'] (followRedirects(true)); ['profile_user'] (the
 // security collector's user of the profile of the last response);
+// ['create_login_link', path, user, password]
+// (LoginLinkAuthenticationTest::createLoginLink()), ['link_as_cookie', name]
+// and ['cookie_as_link', name, path] (the parts of the link as a
+// remember-me cookie, and of the cookie as a link); ['same_cookie', name]
+// (whether the jar's cookie has the saved cookie's value);
+// ['profile_authenticated'] and ['access_decisions'] (the security
+// collector's isAuthenticated() and number of access decisions);
+// ['session_cookie', name, value], ['replaced_token_storage'],
+// ['expression_decisions'], ['expression_checks'], ['failing_request',
+// path] and ['deny_main_requests'] (SecurityTest's steps, below);
 // ['usage_index'] (the session usage index of request_tracker_subscriber's
 // last request). A
 // kernel that does not boot gives one result: the error chain.
@@ -191,7 +201,28 @@ $cases = [
                 ['request_link'],
                 ['request_link'],
             ], true],
+            'testLoginLinkIsNotAcceptedAsRememberMeCookie' => ['LoginLink', 'remember_me.yml', [
+                ['create_login_link', '/get-login-link', 'weaverryan', 'foo'],
+                ['link_as_cookie', 'REMEMBERME'],
+                ['request', 'GET', '/profile', [], []],
+            ]],
+            'testRememberMeCookieIsNotAcceptedAsLoginLink' => ['LoginLink', 'remember_me.yml', [
+                ['create_login_link', '/get-login-link', 'weaverryan', 'foo'],
+                ['request_link'],
+                ['jar_get', 'REMEMBERME'],
+                ['cookie_as_link', 'REMEMBERME', '/login-link-check'],
+                ['request', 'GET', '/account', [], []],
+            ]],
         ],
+    ],
+    'PreAuthenticatedTest' => [
+        'scenarios' => array_combine(
+            ['testSessionAloneDoesNotAuthenticate #0', 'testSessionAloneDoesNotAuthenticate #1', 'testSessionAloneDoesNotAuthenticate #2', 'testSessionAloneDoesNotAuthenticate #3'],
+            array_map(static fn (string $firewall, array $credentials): array => ['PreAuthenticated', 'config.yml', [
+                ['request', 'GET', '/'.$firewall.'/profile', [], $credentials],
+                ['request', 'GET', '/'.$firewall.'/profile', [], []],
+            ]], ['x509', 'x509_lazy', 'remote_user', 'remote_user_lazy'], [['SSL_CLIENT_S_DN_CN' => 'alice'], ['SSL_CLIENT_S_DN_CN' => 'alice'], ['REMOTE_USER' => 'alice'], ['REMOTE_USER' => 'alice']]),
+        ),
     ],
     'RememberMeTest' => [
         'scenarios' => [
@@ -230,10 +261,84 @@ $cases = [
                 ['request', 'GET', '/logout', [], []],
                 ['jar_get', 'REMEMBERME'],
             ]],
+            'testRememberMeTokenIsRefusedByTheFirewallOfAnotherUserProvider' => ['RememberMe', 'two_user_providers_persistent_config.yml', [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['jar_get', 'REMEMBERME'],
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', '/admin/profile', [], []],
+            ]],
+            'testRememberMeUsesTheProviderThatAuthenticatedTheUser #0' => ['RememberMe', 'two_user_providers_firewalls_persistent_config.yml', $providers = [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['jar_get', 'REMEMBERME'],
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', '/profile', [], []],
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', '/admin/profile', [], []],
+            ]],
+            'testRememberMeUsesTheProviderThatAuthenticatedTheUser #1' => ['RememberMe', 'two_user_providers_firewalls_signature_config.yml', $providers],
+            'testRememberMeUsesTheProviderThatAuthenticatedTheUser #2' => ['RememberMe', 'two_user_providers_single_persistent_config.yml', $providers],
+            'testRememberMeUsesTheProviderThatAuthenticatedTheUser #3' => ['RememberMe', 'two_user_providers_single_signature_config.yml', $providers],
+            'testRememberMeUsesTheProviderThatAuthenticatedTheUser #4' => ['RememberMe', 'two_user_providers_http_basic_config.yml', $providers],
+            'testLogoutOnAnotherFirewallOfTheContextClearsCookie' => ['RememberMe', 'shared_context_logout_config.yml', [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['jar_get', 'REMEMBERME'],
+                ['request', 'GET', '/admin/logout', [], []],
+                ['jar_get', 'REMEMBERME'],
+                ['request', 'GET', '/profile', [], []],
+            ]],
+            'testUserChangeOnAnotherFirewallOfTheContextClearsCookie' => ['RememberMe', 'shared_context_clear_on_change_config.yml', [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['jar_get', 'REMEMBERME'],
+                ['change_password'],
+                ['request', 'GET', '/profile', [], []],
+                ['jar_get', 'REMEMBERME'],
+            ]],
+            'testStatelessRouteDoesNotUseSession' => ['RememberMe', ['config.yml', 'config_session.yml'], [
+                ['catch_exceptions', false],
+                ['request', 'GET', '/stateless', [], []],
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['request', 'GET', '/stateless', [], []],
+            ], true],
+            'testProfilerDoesNotTriggerLazyFirewallOnStatelessRoute' => ['RememberMe', 'lazy_config.yml', [
+                ['catch_exceptions', false],
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['save_cookie', 'default_auth_profile_token'],
+                ['request', 'GET', '/stateless', [], []],
+                ['same_cookie', 'default_auth_profile_token'],
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', '/stateless', [], []],
+                ['profile_authenticated'],
+                ['same_cookie', 'default_auth_profile_token'],
+                ['request', 'GET', '/profile', [], []],
+            ], true],
         ],
     ],
     'SecurityTest' => [
+        'requires' => ['symfony/twig-bundle', 'symfony/expression-language'],
         'scenarios' => [
+            'testTokenStorageCanBeReplacedByOneWithoutUsageTracking' => ['SecurityHelper', 'config.yml', [['replaced_token_storage']]],
+            'testLoginFromStatelessFirewallChangesTheSessionId' => ['SecurityHelper', 'config.yml', [
+                ['session_cookie', 'foo', 'bar'],
+                ['set_property', 'Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\ForceLoginController', 'firewallName', 'main'],
+                ['request', 'GET', '/stateless/force-login', [], ['PHP_AUTH_USER' => 'chalasr', 'PHP_AUTH_PW' => 'the-password']],
+                ['same_cookie', 'MOCKSESSID'],
+                ['request', 'GET', '/main/logged-in', [], []],
+            ]],
+            'testExpressionsDecideForTheTokenPassedToTheAccessDecisionManager' => ['SecurityHelper', 'config.yml', [['expression_decisions'], ['expression_checks']]],
+            'testProfileListsOnlyTheAccessDecisionsOfItsRequest' => ['StandardFormLogin', 'base_config.yml', [
+                ['disable_reboot'],
+                ['request', 'GET', '/profile', [], []],
+                ['access_decisions'],
+                ['request', 'GET', '/profile', [], []],
+                ['access_decisions'],
+            ], true],
+            'testFirewallOfAnUnfinishedRequestDoesNotHandleTheExceptionsOfLaterRequests #0' => ['StandardFormLogin', 'base_config.yml', $unfinished = [
+                ['disable_reboot'],
+                ['failing_request', '/secure-but-not-covered-by-access-control'],
+                ['deny_main_requests'],
+                ['request', 'GET', '/login', [], []],
+            ]],
+            'testFirewallOfAnUnfinishedRequestDoesNotHandleTheExceptionsOfLaterRequests #1' => ['StandardFormLogin', 'base_config.yml', $unfinished, true],
             'testServiceIsFunctional' => ['SecurityHelper', 'config.yml', [['helper_checks', 'service']]],
             'testUserAuthorizationChecker' => ['SecurityHelper', 'config.yml', [['helper_checks', 'authorization']]],
             'testUserWillBeMarkedAsChangedIfRolesHasChanged #0' => ['AbstractTokenCompareRoles', 'config.yml', [
@@ -445,6 +550,11 @@ $cases = [
                 $get('/protected-via-expression'),
             ]];
         }
+        $scenarios['testChannelRedirectDoesNotUseThePortOfAPreviousRequest'] = ['StandardFormLogin', 'base_config.yml', [
+            ['disable_reboot'],
+            $get('https://localhost:8443/en/'),
+            $get('http://localhost/secured-by-https'),
+        ]];
         $scenarios['testInvalidIpsInAccessControl'] = ['StandardFormLogin', 'invalid_ip_access_control.yml', []];
         $scenarios['testPublicHomepage'] = ['StandardFormLogin', 'base_config.yml', [$get('/en/'), ['cache_directive', 'public'], ['usage_index']]];
 
@@ -584,7 +694,7 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
     [$testCase, $rootConfig, $steps] = $scenario;
     $debug = $scenario[3] ?? false;
     $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
-    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), $debug);
+    $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment($testCase), $debug);
     $loginLink = null;
     $savedCookie = null;
     if (class_exists(Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::class, false)) {
@@ -619,6 +729,95 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 $handler = $client->getContainer()->get('test.service_container')->get(Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface::class);
                 $loginLink = $handler->createLoginLink(new Symfony\Component\Security\Core\User\InMemoryUser($step[2], $step[3]));
                 $results[] = array_map(static fn ($part) => str_contains($loginLink->getUrl(), $part), ['user='.$step[2], 'hash=', 'expires=']);
+                break;
+            case 'create_login_link':
+                // LoginLinkAuthenticationTest::createLoginLink().
+                $requestStack = $client->getContainer()->get('test.service_container')->get(Symfony\Component\HttpFoundation\RequestStack::class);
+                $requestStack->push(Symfony\Component\HttpFoundation\Request::create($step[1]));
+                $loginLink = $client->getContainer()->get('test.service_container')->get(Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface::class)->createLoginLink(new Symfony\Component\Security\Core\User\InMemoryUser($step[2], $step[3]));
+                $requestStack->pop();
+                $results[] = null;
+                break;
+            case 'link_as_cookie':
+                parse_str(parse_url($loginLink->getUrl(), \PHP_URL_QUERY), $query);
+                $client->getCookieJar()->set(new Symfony\Component\BrowserKit\Cookie($step[1], ':'.base64_encode($query['user']).':'.$query['expires'].':'.$query['hash']));
+                $results[] = null;
+                break;
+            case 'cookie_as_link':
+                [, $user, $expires, $hash] = explode(':', $client->getCookieJar()->get($step[1])->getValue(), 4);
+                $client->getCookieJar()->clear();
+                $client->request('GET', $step[2].'?'.http_build_query(['user' => base64_decode($user), 'expires' => $expires, 'hash' => $hash]));
+                $results[] = $responseOf($client->getResponse());
+                break;
+            case 'same_cookie':
+                $results[] = $savedCookie?->getValue() === $client->getCookieJar()->get($step[1])?->getValue();
+                break;
+            case 'profile_authenticated':
+                $results[] = $client->getProfile()->getCollector('security')->isAuthenticated();
+                break;
+            case 'access_decisions':
+                $results[] = count($client->getProfile()->getCollector('security')->getAccessDecisionLog());
+                break;
+            case 'session_cookie':
+                // A saved session with an attribute, whose cookie the jar gets.
+                $session = $client->getContainer()->get('test.service_container')->get('session.factory')->createSession();
+                $session->set($step[1], $step[2]);
+                $session->save();
+                $savedCookie = new Symfony\Component\BrowserKit\Cookie($session->getName(), $session->getId(), null, null, 'localhost');
+                $client->getCookieJar()->set($savedCookie);
+                $results[] = null;
+                break;
+            case 'replaced_token_storage':
+                // testTokenStorageCanBeReplacedByOneWithoutUsageTracking()'s
+                // steps: whether the untracked storage is empty after the reset.
+                $container = $client->getContainer()->get('test.service_container');
+                $container->get('security.untracked_token_storage')->setToken(new Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(new Symfony\Component\Security\Core\User\InMemoryUser('foo', 'pass'), 'provider'));
+                $container->set('security.token_storage', new Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage());
+                $container->get('services_resetter')->reset();
+                $results[] = null === $container->get('security.untracked_token_storage')->getToken();
+                break;
+            case 'expression_decisions':
+                // The decisions of testExpressionsDecideForTheTokenPassedToTheAccessDecisionManager();
+                // 'expression_checks' gives what the decorated checker was asked.
+                $container = $client->getContainer();
+                $tokenStorage = $container->get('functional.test.security.token_storage');
+                $manager = $container->get('functional.test.security.access_decision_manager');
+                $checker = new class(new Symfony\Component\Security\Core\Authorization\AuthorizationChecker($tokenStorage, $manager)) implements Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface {
+                    public array $checks = [];
+                    public function __construct(private Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface $inner) {}
+                    public function isGranted(mixed $attribute, mixed $subject = null, ?Symfony\Component\Security\Core\Authorization\AccessDecision $accessDecision = null): bool
+                    {
+                        $this->checks[] = $attribute;
+
+                        return $this->inner->isGranted(...func_get_args());
+                    }
+                };
+                $container->get('test.service_container')->set('security.authorization_checker', $checker);
+                $tokenOf = static fn (string $name, string $role) => new Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(new Symfony\Component\Security\Core\User\InMemoryUser($name, null, [$role]), 'main', [$role]);
+                $tokenStorage->setToken($admin = $tokenOf('admin', 'ROLE_ADMIN'));
+                $expression = new Symfony\Component\ExpressionLanguage\Expression('is_granted("ROLE_ADMIN")');
+                $results[] = [$manager->decide($admin, [$expression]), $manager->decide($tokenOf('user', 'ROLE_USER'), [$expression])];
+                break;
+            case 'expression_checks':
+                $results[] = $checker->checks;
+                break;
+            case 'failing_request':
+                // A request that a kernel.request listener fails, as does its error page.
+                $dispatcher = $client->getContainer()->get('test.service_container')->get(Symfony\Component\EventDispatcher\EventDispatcherInterface::class);
+                $fail = static fn () => throw new RuntimeException('Failing request.');
+                $dispatcher->addListener('kernel.request', $fail);
+                try {
+                    $client->request('GET', $step[1]);
+                    $results[] = $responseOf($client->getResponse());
+                } catch (Throwable $e) {
+                    $results[] = $chain($e);
+                } finally {
+                    $dispatcher->removeListener('kernel.request', $fail);
+                }
+                break;
+            case 'deny_main_requests':
+                $dispatcher->addListener('kernel.request', static fn ($event) => $event->isMainRequest() ? throw new Symfony\Component\Security\Core\Exception\AccessDeniedException() : null);
+                $results[] = null;
                 break;
             case 'request_link':
                 $client->request('GET', $loginLink->getUrl());
@@ -682,7 +881,7 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 // ensureKernelShutdown(), then createClient($options,
                 // $server): the clients made before keep their kernel.
                 $kernel->shutdown();
-                $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), $debug);
+                $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment($testCase), $debug);
                 $kernel->boot();
                 $clients[] = $client = $kernel->getContainer()->get('test.client');
                 $client->setServerParameters($step[1]);
@@ -854,7 +1053,7 @@ foreach ($case['kernels'] ?? [] as $key => [$rootConfig, $debug]) {
     if (isset($case['requests'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
-    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), $debug);
+    $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment($testCase), $debug);
     $kernel->boot();
     $container = $kernel->getContainer();
     $property = static fn (string $name): array => array_keys((new ReflectionProperty(Container::class, $name))->getValue($container));

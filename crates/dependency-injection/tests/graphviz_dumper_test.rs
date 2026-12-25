@@ -1,5 +1,5 @@
 //! Tests/Dumper/GraphvizDumperTest.php at symfony/dependency-injection
-//! 9b34cad8. The fixture containers are built in Rust
+//! 351e4d1b. The fixture containers are built in Rust
 //! (support/containers.rs); the expected files are what PHP's
 //! GraphvizDumper writes for the same containers
 //! (tests/data/dumpers.json, `scripts/record.sh di-dumpers`), which are
@@ -82,6 +82,29 @@ fn testDumpWithFrozenCustomClassContainer() {
 fn testDumpWithUnresolvedParameter() {
     // ->dump() dumps services
     assert_recorded("dot:container17", container17());
+}
+
+#[test]
+fn testDumpMatchesNumericLikeAliasesStrictly() {
+    let mut container = ContainerBuilder::new();
+    container.register("1", Some("stdClass")).unwrap();
+    container.register("01", Some("stdClass")).unwrap();
+    container.set_alias("001", "1").unwrap();
+    container.set_alias("0001", "01").unwrap();
+
+    let dump = GraphvizDumper::new(&mut container)
+        .dump(&PhpArray::new())
+        .unwrap();
+    let dump = String::from_utf8_lossy(dump.as_ref());
+
+    assert!(
+        dump.contains(r#"node_1 [label="1 (001)\nstdClass\n""#),
+        "{dump}"
+    );
+    assert!(
+        dump.contains(r#"node_01 [label="01 (0001)\nstdClass\n""#),
+        "{dump}"
+    );
 }
 
 #[test]

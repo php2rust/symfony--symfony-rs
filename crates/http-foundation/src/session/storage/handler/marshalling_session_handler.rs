@@ -71,6 +71,21 @@ impl MarshallingSessionHandler {
         })
     }
 
+    /// `$this->marshaller->marshall(['data' => $data], $failed)['data']`,
+    /// or `None` when it failed.
+    fn marshall(&self, data: &[u8]) -> HandlerResult<Option<Value>> {
+        let mut values = PhpArray::new();
+        values.insert("data", Value::String(PhpString::from(data)));
+        let mut failed = PhpArray::new();
+        let marshalled = self.marshaller.marshall(&values, &mut failed)?;
+        let key = Key::from_bytes(b"data");
+        // isset($failed['data']): a key, though symfony/cache's marshallers list the failed keys as values
+        if failed.get(&key).is_some_and(|v| !v.is_null()) {
+            return Ok(None);
+        }
+        Ok(Some(marshalled.get(&key).cloned().unwrap_or(Value::Null)))
+    }
+
     fn timestamp(&self) -> HandlerResult<&dyn SessionUpdateTimestampHandlerInterface> {
         self.handler.as_update_timestamp().ok_or_else(|| {
             Arc::new(Error::new(
@@ -139,16 +154,9 @@ impl SessionHandlerInterface for MarshallingSessionHandler {
         if data.is_empty() {
             return self.handler.write(session_id, data);
         }
-        let mut values = PhpArray::new();
-        values.insert("data", Value::String(PhpString::from(data)));
-        let mut failed = PhpArray::new();
-        let marshalled = self.marshaller.marshall(&values, &mut failed)?;
-        let key = Key::from_bytes(b"data");
-        // isset($failed['data']): a key, though symfony/cache's marshallers list the failed keys as values
-        if failed.get(&key).is_some_and(|v| !v.is_null()) {
+        let Some(value) = self.marshall(data)? else {
             return Ok(false);
-        }
-        let value = marshalled.get(&key).cloned().unwrap_or(Value::Null);
+        };
         let data = string_argument(&format!("{}::write", self.handler.write_class()), &value)?;
         self.handler.write(session_id, data.as_bytes())
     }
@@ -176,7 +184,17 @@ impl SessionUpdateTimestampHandlerInterface for MarshallingSessionHandler {
     }
 
     fn update_timestamp(&self, session_id: &[u8], data: &[u8]) -> HandlerResult<bool> {
-        self.timestamp()?.update_timestamp(session_id, data)
+        // empty data must reach the inner handler unchanged so that it destroys the session
+        if data.is_empty() {
+            return self.timestamp()?.update_timestamp(session_id, data);
+        }
+        let Some(value) = self.marshall(data)? else {
+            return Ok(false);
+        };
+        let method = format!("{}::updateTimestamp", self.handler.update_timestamp_class());
+        let data = string_argument(&method, &value)?;
+        self.timestamp()?
+            .update_timestamp(session_id, data.as_bytes())
     }
 }
 

@@ -10,6 +10,7 @@
 use php_intl::Locale;
 use php_intl_format::{Number, NumberFormatter};
 use php_value::Value;
+use rstest::rstest;
 use symfony_form::DataTransformerInterface;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_transformer::PercentToLocalizedStringTransformer;
@@ -148,6 +149,41 @@ fn testReverseTransform() -> Result<(), Error> {
             (Value::Float(0.12), "12"),
             (Value::Int(2), "200"),
         ],
+    )
+}
+
+/// `assertSame($expected, $transformer->reverseTransform($text))`.
+#[track_caller]
+fn assert_reverses_to(
+    expected: &Value,
+    transformer: &PercentToLocalizedStringTransformer,
+    text: &str,
+) -> Result<(), Error> {
+    let actual = transformer.reverse_transform(&Value::from(text))?;
+    assert!(expected.identical(&actual), "{text}: {actual:?}");
+    Ok(())
+}
+
+/// `new PercentToLocalizedStringTransformer($scale, $type)`.
+fn transformer(
+    scale: Option<i64>,
+    ty: Option<&str>,
+) -> Result<PercentToLocalizedStringTransformer, Error> {
+    PercentToLocalizedStringTransformer::new(scale, ty, None, None)
+}
+
+#[test]
+fn testReverseTransformWithNegativeExponent() -> Result<(), Error> {
+    set_up();
+    assert_reverses_to(
+        &Value::Float(0.0001),
+        &transformer(Some(4), Some("fractional"))?,
+        "1e-2",
+    )?;
+    assert_reverses_to(
+        &Value::Float(0.01),
+        &transformer(Some(2), Some("integer"))?,
+        "1E-2",
     )
 }
 
@@ -411,6 +447,20 @@ fn reverse_transform_with_rounding() -> Vec<(Option<&'static str>, i64, &'static
             Value::Float(0.0201),
             NumberFormatter::ROUND_DOWN,
         ),
+        (
+            Some(PercentToLocalizedStringTransformer::INTEGER),
+            2,
+            "1234567890123.45",
+            Value::Float(1_234_567_890_123.45),
+            NumberFormatter::ROUND_DOWN,
+        ),
+        (
+            None,
+            2,
+            "1234567890123.45",
+            Value::Float(12_345_678_901.234_5),
+            NumberFormatter::ROUND_DOWN,
+        ),
         // round halves (.5) to the next even number
         (
             Some(PercentToLocalizedStringTransformer::INTEGER),
@@ -637,6 +687,27 @@ fn reverse_transform_with_rounding() -> Vec<(Option<&'static str>, i64, &'static
             Value::Float(0.034),
             NumberFormatter::ROUND_HALFUP,
         ),
+        (
+            Some(PercentToLocalizedStringTransformer::INTEGER),
+            2,
+            "1234567890123.45",
+            Value::Float(1_234_567_890_123.45),
+            NumberFormatter::ROUND_HALFUP,
+        ),
+        (
+            Some(PercentToLocalizedStringTransformer::INTEGER),
+            2,
+            "60000000000000.00",
+            Value::Float(60_000_000_000_000.0),
+            NumberFormatter::ROUND_HALFUP,
+        ),
+        (
+            None,
+            2,
+            "1234567890123.45",
+            Value::Float(12_345_678_901.234_5),
+            NumberFormatter::ROUND_HALFUP,
+        ),
         // round halves (.5) towards zero
         (
             Some(PercentToLocalizedStringTransformer::INTEGER),
@@ -763,6 +834,72 @@ fn testReverseTransformWithInteger() -> Result<(), Error> {
             (Value::Int(200), "200"),
         ],
     )
+}
+
+#[test]
+fn testReverseTransformBigInt() -> Result<(), Error> {
+    set_up();
+    let integer = transformer(Some(0), Some("integer"))?;
+    for (expected, text) in [
+        (i64::MAX, "9223372036854775807"),
+        (i64::MIN, "-9223372036854775808"),
+        (9_223_372_036_854_774_785, "9223372036854774785"),
+        (9_223_372_036_854_774_784, "9223372036854774784.0"),
+        (-9_223_372_036_854_774_784, "-9223372036854774784.0"),
+    ] {
+        assert_reverses_to(&Value::Int(expected), &integer, text)?;
+    }
+    assert_reverses_to(
+        &Value::Float(12_345_678_901_234.56),
+        &transformer(None, None)?,
+        "1234567890123456",
+    )?;
+    assert_reverses_to(
+        &Value::Float(9_223_372_036_854_775_808.0),
+        &transformer(Some(2), Some("integer"))?,
+        "9223372036854775808.0",
+    )
+}
+
+#[rstest]
+#[case("9223372036854775807.0")]
+#[case("9223372036854775808.0")]
+#[case("-9223372036854775809.0")]
+fn testReverseTransformDisallowsIntegerOverflow(#[case] value: &str) -> Result<(), Error> {
+    set_up();
+    assert_exception(
+        "TransformationFailedException",
+        transformer(Some(0), Some("integer"))?.reverse_transform(&Value::from(value)),
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testReverseTransformDisallowsNaN(
+    #[values("NaN", "nan", "NAN", "-NaN")] value: &str,
+) -> Result<(), Error> {
+    set_up();
+    assert_exception(
+        "TransformationFailedException",
+        transformer(None, None)?.reverse_transform(&Value::from(value)),
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case(None, None, "1.0e400")]
+#[case(Some(2), Some("integer"), "-1.0e400")]
+fn testReverseTransformDisallowsInfinity(
+    #[case] scale: Option<i64>,
+    #[case] ty: Option<&str>,
+    #[case] value: &str,
+) -> Result<(), Error> {
+    set_up();
+    assert_exception(
+        "TransformationFailedException",
+        transformer(scale, ty)?.reverse_transform(&Value::from(value)),
+    );
+    Ok(())
 }
 
 #[test]

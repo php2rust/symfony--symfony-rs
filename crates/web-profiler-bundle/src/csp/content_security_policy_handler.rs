@@ -247,22 +247,27 @@ impl ContentSecurityPolicyHandler {
         header
     }
 
+    /// `reset()`: the policies of the next request are updated again, not
+    /// removed.
+    pub fn reset(&self) {
+        self.csp_disabled.store(false, Ordering::SeqCst);
+    }
+
     /// `parseDirectives($header)`.
     fn parse_directives(header: &[u8]) -> Directives {
         let mut directives: Directives = Vec::new();
 
         for directive in header.split(|b| *b == b';') {
-            let mut parts = php_trim(directive)
-                .split(|b| *b == b' ')
-                .map(<[u8]>::to_vec);
-            // explode() always gives at least one part.
+            let mut parts = directive
+                .split(|b| matches!(b, b'\t' | b'\n' | 0x0c | b'\r' | b' '))
+                .filter(|part| !part.is_empty());
             let Some(name) = parts.next() else {
                 continue;
             };
-            let parts: Vec<Vec<u8>> = parts.collect();
-            match directives.iter_mut().find(|(n, _)| *n == name) {
-                Some((_, sources)) => *sources = parts,
-                None => directives.push((name, parts)),
+            let name = name.to_ascii_lowercase();
+            // The first of duplicate directives counts.
+            if !directives.iter().any(|(n, _)| *n == name) {
+                directives.push((name, parts.map(<[u8]>::to_vec).collect()));
             }
         }
 
@@ -332,15 +337,6 @@ impl ContentSecurityPolicyHandler {
 
         headers
     }
-}
-
-/// `trim($s)`: PHP's default characters (space, tab, newline, carriage
-/// return, NUL, vertical tab).
-fn php_trim(s: &[u8]) -> &[u8] {
-    let blank = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b);
-    let start = s.iter().position(|b| !blank(b)).unwrap_or(s.len());
-    let end = s.iter().rposition(|b| !blank(b)).map_or(start, |i| i + 1);
-    &s[start..end]
 }
 
 impl CspHandlerInterface for ContentSecurityPolicyHandler {

@@ -251,3 +251,32 @@ fn testResolvesInputFileInNonInteractiveMode() {
     );
     assert!(display.contains("Valid: yes"), "{display}");
 }
+
+/// Upstream runs in the directory of a file `0`; the tests here share one
+/// working directory, so the name must be looked for, and not be found.
+#[test]
+fn testResolvesFileNamedZero() {
+    let input = input(
+        php_array!["file" => "0", "--other" => "0"],
+        vec![
+            file_argument(None),
+            InputOption::simple("other", None, Some(VALUE_REQUIRED), "")
+                .expect("option")
+                .into(),
+        ],
+    );
+    let class = format!("?{INPUT_FILE_CLASS}");
+    let file = Parameter::new("file")
+        .typed(&class)
+        .with(Argument::default());
+    let other = Parameter::new("other")
+        .typed(&class)
+        .optional(Value::Null)
+        .with(OptionAttribute::default());
+
+    for (name, parameter) in [("file", file), ("other", other)] {
+        let error = resolve(name, &input, &parameter, &invoke()).expect_err("no file \"0\"");
+        assert_eq!(INVALID_FILE_EXCEPTION_CLASS, error.class());
+        assert!(error.message().contains("\"0\""), "{}", error.message());
+    }
+}

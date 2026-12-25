@@ -80,12 +80,14 @@ fn is_separator(value: &Value) -> bool {
 pub fn table_row(value: &Value) -> Row {
     match value.as_array() {
         Some(cells) => Row::Cells(Arr::keyed(
+            // the string keys are at the positions that setHeaders() and addRow() give them
             cells
                 .iter()
-                .map(|(k, v)| {
+                .zip(0..)
+                .map(|((k, v), position)| {
                     let key = match k {
                         Key::Int(i) => *i,
-                        Key::Str(_) => panic!("string keys are not supported"),
+                        Key::Str(_) => position,
                     };
                     (key, cell(v))
                 })

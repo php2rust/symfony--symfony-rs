@@ -330,7 +330,10 @@ impl ReflectionExtractor {
 
         reflection_class(class)
             .and_then(|entry| self.read_info(&entry.info, property, context))
-            .is_some()
+            .is_some_and(|read_info| {
+                read_info.get_type() != crate::ReadType::Property
+                    || read_info.get_visibility() == Visibility::Public
+            })
     }
 
     /// `isWritable()`.
@@ -424,6 +427,8 @@ impl ReflectionExtractor {
             if reflection_property.is_virtual() && !reflection_property.hooks.has_set() {
                 return false;
             }
+        } else if reflection_property.is_virtual() && !reflection_property.hooks.has_get() {
+            return false;
         }
 
         modifier(reflection_property.visibility) & self.property_reflection_flags != 0

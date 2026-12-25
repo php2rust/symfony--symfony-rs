@@ -167,15 +167,8 @@ impl AskChoice {
         question.set_prompt(self.prompt.clone());
         question.set_max_attempts(self.max_attempts)?;
 
-        let validator = match &self.validator {
-            None if member.is_property && !self.is_backed_enum && !is_array => {
-                member.property_setter(this)
-            }
-            validator => validator.clone(),
-        };
-
-        if validator.is_some() {
-            question.set_validator(validator);
+        if self.validator.is_some() {
+            question.set_validator(self.validator.clone());
         }
 
         let mut value = SymfonyStyle::new(input, output)?.ask_question(&question)?;

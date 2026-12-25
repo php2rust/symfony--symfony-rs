@@ -1905,7 +1905,8 @@ security_core_signature() {
 framework_bundle_functional_kernel() {
     local dir=crates/framework-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
-    for case in TestServiceContainer MimeType AnnotatedController Psr4Routing RoutingConditionService Session Security CacheAttributeListener ControllerServiceResolution CachePoolClear CachePools RouterDebug ConfigDump ContainerDebug ContainerLint BundlePaths RunCommand ConsoleArgumentResolver Serializer AutowiringTypes ContainerDump ErrorHandler Profiler ProfilerCollectParameter ConsoleProfiler HttpClient Uid TypeInfo Fragment ApiAttributesTest Mailer ObjectMapper Scheduler JsonStreamer Notifier TransDebug Slugger; do
+    # FUNCTIONAL_CASES: only these test cases.
+    for case in ${FUNCTIONAL_CASES:-TestServiceContainer MimeType AnnotatedController Psr4Routing RoutingConditionService Session SessionNative Security CacheAttributeListener ControllerServiceResolution CachePoolClear CachePools CachePoolsEarlyExpiration RouterDebug ConfigDump ContainerDebug ContainerLint BundlePaths RunCommand ConsoleArgumentResolver Serializer AutowiringTypes ContainerDump ErrorHandler Profiler ProfilerCollectParameter ConsoleProfiler HttpClient Uid TypeInfo Fragment ApiAttributesTest Mailer ObjectMapper Scheduler JsonStreamer Notifier TransDebug Slugger}; do
         tmp=$(mktemp -p oracle/out)
         docker run --rm -v "$PWD":/work:ro -w /work \
             php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_functional_kernel.php "$case" > "$tmp"
@@ -2092,7 +2093,7 @@ security_http_jwe() {
 security_bundle_functional_kernel() {
     local dir=crates/security-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
-    for case in MissingUserProviderTest AutowiringTypesTest EventAliasTest FirewallEntryPointTest LogoutTest RememberMeCookieTest JsonLoginTest LoginLinkAuthenticationTest RememberMeTest AuthenticatorTest SecurityTest AccessTokenTest FormLoginTest AuthenticationCommencingTest SecurityRoutingIntegrationTest LocalizedRoutesAsPathTest SwitchUserTest CsrfFormLoginTest JsonLoginLdapTest; do
+    for case in ${FUNCTIONAL_CASES:-MissingUserProviderTest AutowiringTypesTest EventAliasTest FirewallEntryPointTest LogoutTest RememberMeCookieTest JsonLoginTest LoginLinkAuthenticationTest PreAuthenticatedTest RememberMeTest AuthenticatorTest SecurityTest AccessTokenTest FormLoginTest AuthenticationCommencingTest SecurityRoutingIntegrationTest LocalizedRoutesAsPathTest SwitchUserTest CsrfFormLoginTest JsonLoginLdapTest}; do
         tmp=$(mktemp -p oracle/out)
         docker run --rm -v "$PWD":/work:ro -w /work \
             php:8.4.27-cli-bookworm php oracle/recorders/security_bundle_functional_kernel.php "$case" > "$tmp"

@@ -11,6 +11,7 @@
 )]
 
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo};
+use rstest::rstest;
 use symfony_property_info::extractor::PhpDocExtractor;
 use symfony_property_info::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor,
@@ -390,6 +391,7 @@ fn testInvalid() {
         ("pub", None, None),
         ("stat", None, None),
         ("bar", Some("Bar."), None),
+        ("invalidKeyType", None, None),
     ] {
         assert_eq!(
             (None, short_description.map(str::to_owned), long_description),
@@ -583,6 +585,10 @@ fn testPropertiesDefinedByTraits() {
                     "propertyInExternalTraitObjectDifferentNamespace",
                     Some(fobj("TraitUsage\\DummyUsedInTrait")),
                 ),
+                (
+                    "redeclaredPropertyInTraitInAnotherNamespace",
+                    Some(fobj("TraitUsage\\DummyUsedInTrait")),
+                ),
             ],
         ),
     );
@@ -609,6 +615,38 @@ fn testMethodsDefinedByTraits() {
                 (
                     "methodInExternalTraitObjectDifferentNamespace",
                     Some(fobj("TraitUsage\\DummyUsedInTrait")),
+                ),
+                (
+                    "methodInTraitInAnotherNamespace",
+                    Some(fobj(
+                        "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                    )),
+                ),
+                (
+                    "aliasedMethodInTraitInAnotherNamespace",
+                    Some(fobj(
+                        "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                    )),
+                ),
+                (
+                    "overriddenMethodInTraitInAnotherNamespace",
+                    Some(fobj("TraitUsage\\DummyUsedInTrait")),
+                ),
+                (
+                    "abstractMethodInTraitInAnotherNamespace",
+                    Some(fobj(
+                        "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                    )),
+                ),
+                (
+                    "overriddenAbstractMethodInTraitInAnotherNamespace",
+                    Some(fobj("TraitUsage\\DummyUsedInTrait")),
+                ),
+                (
+                    "mutatorInTraitInAnotherNamespace",
+                    Some(fobj(
+                        "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                    )),
                 ),
             ],
         ),
@@ -1038,4 +1076,72 @@ fn testPromotedPropertyDocBlock() {
             "{property}"
         );
     }
+}
+
+#[test]
+fn testAbstractMethodInTraitAfterUseDocBlock() {
+    assert_eq!(
+        Some(fobj(
+            "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace"
+        )),
+        get_type(
+            &extractor(),
+            &fixture("TraitUsage\\DummyUsingTraitWithUseDocBlock"),
+            "abstractMethodInTraitInAnotherNamespace"
+        )
+    );
+}
+
+#[test]
+fn testConstructorDefinedByTrait() {
+    check_constructor_rows(
+        &fixture("TraitUsage\\DummyUsingTrait"),
+        vec![(
+            "dummyInConstructor",
+            Some(fobj(
+                "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+            )),
+        )],
+    );
+}
+
+#[test]
+fn testIntersectionTypesAreIgnored() {
+    check_rows(
+        &extractor(),
+        rows_of(
+            &fixture("DummyIntersectionType"),
+            vec![
+                ("objects", None),
+                ("arrayShapes", None),
+                ("nullable", None),
+                ("orNull", None),
+                ("orString", None),
+                ("collection", Some(array_any())),
+            ],
+        ),
+    );
+}
+
+/// `Type::iterable($value, $key)`.
+fn iterable(value: Option<Type>, key: Option<Type>) -> Type {
+    Type::iterable(value, key).unwrap()
+}
+
+fn iterable_of_dummies() -> Type {
+    iterable(Some(fobj("Dummy")), Some(Type::int()))
+}
+
+#[rstest]
+#[case("keyAndValue", iterable_of_dummies())]
+#[case("value", iterable(Some(fobj("Dummy")), None))]
+#[case("plain", iterable(None, None))]
+#[case("nullable", nullable(iterable_of_dummies()))]
+#[case("nested", iterable(Some(iterable_of_dummies()), Some(Type::string())))]
+#[case("arrayKey", iterable(Some(fobj("Dummy")), None))]
+fn testIterableTypes(#[case] property: &str, #[case] ty: Type) {
+    assert_eq!(
+        Some(ty),
+        get_type(&extractor(), &fixture("DummyIterableType"), property)
+    );
 }

@@ -157,6 +157,13 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
 }
 
 #[test]
+fn testInvalidKeyWithoutAssertions() {
+    if available() {
+        cases::test_invalid_key_without_assertions::<Case>();
+    }
+}
+
+#[test]
 fn testNullByteInKey() {
     if available() {
         cases::test_null_byte_in_key::<Case>();

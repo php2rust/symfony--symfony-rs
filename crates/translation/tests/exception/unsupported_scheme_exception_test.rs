@@ -1,4 +1,4 @@
-//! UnsupportedSchemeExceptionTest.php at symfony/translation v8.1.5.
+//! UnsupportedSchemeExceptionTest.php at symfony/translation v8.1.15.
 //! Names and assertions are PHPUnit's; the providers' data sets are rstest
 //! cases. Upstream mocks `class_exists()` of the bridge factories to
 //! `false`; no bridge is ported here, so none exists.

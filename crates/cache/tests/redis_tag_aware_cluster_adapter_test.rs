@@ -9,11 +9,12 @@
 
 use php_value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::php_redis;
 use symfony_cache::php_redis_cluster::REDIS_CLUSTER_PROXY_CLASS;
 use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
+use symfony_cache::{TagAwareAdapterInterface, php_redis, redis_trait};
+use symfony_cache_contracts::ItemInterface;
 
-use crate::redis_adapter_test::namespace;
+use crate::redis_adapter_test::{delete_items_when_key_holds_another_type, namespace, options};
 use crate::redis_cluster_adapter_test::{self as redis_cluster, cluster_hosts, shared_cluster};
 use crate::{adapter_test_case as cases, tag_aware_test_trait as tag_cases};
 
@@ -99,6 +100,22 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if cluster_hosts().is_none() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(CLASS, &shared_cluster());
 }
 
 #[test]
@@ -232,4 +249,25 @@ fn testClearWithPrefix() {
 #[test]
 fn testFailedCreateConnection() {
     redis_cluster::failed_create_connection();
+}
+
+#[test]
+fn testInvalidateTagsWithHashTagInPrefix() {
+    let Some(hosts) = cluster_hosts() else {
+        return;
+    };
+    let dsn = format!("redis:?host[{}]", hosts.replace(' ', "]&host["));
+    let redis =
+        redis_trait::create_connection(&dsn, &options(&[("redis_cluster", Value::Bool(true))]))
+            .unwrap();
+    redis.set_option(php_redis::OPT_PREFIX, &Value::from("{app}:"));
+    let pool = RedisTagAwareAdapter::create(redis, CLASS.as_bytes(), 0, None).unwrap();
+
+    let mut item = pool.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    item.tag(&Value::from("tag")).unwrap();
+    assert!(pool.save(&item));
+
+    assert!(pool.invalidate_tags(&[b"tag"]).unwrap());
+    assert!(!pool.get_item(b"foo").unwrap().is_hit());
 }

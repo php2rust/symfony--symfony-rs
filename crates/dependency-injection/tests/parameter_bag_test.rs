@@ -1,5 +1,5 @@
 //! Tests/ParameterBag/ParameterBagTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's. `testSetNumericName`
+//! 351e4d1b. Names and assertions are PHPUnit's. `testSetNumericName`
 //! and `testConstructorNumericName` pass the names as PHP converts them
 //! to strings (`1001`, `10.0` as "10").
 //!
@@ -69,6 +69,27 @@ fn testClear() {
         "->resolve() unescapes parameters added after clear() only once"
     );
     assert!(bag.is_resolved());
+}
+
+#[test]
+fn testClearNonEmptyParameters() {
+    let mut bag = bag(php_array!["bar" => "value"]);
+    bag.cannot_be_empty("bar", "Parameter \"bar\" cannot be empty.")
+        .unwrap();
+
+    bag.clear().unwrap();
+
+    assert_eq!(bag.all_non_empty(), []);
+
+    for value in [Value::Null, s(""), Value::Array(PhpArray::new())] {
+        bag.set("bar", value.clone()).unwrap();
+        assert_eq!(value, bag.get("bar").unwrap());
+    }
+
+    bag.cannot_be_empty("bar", "New constraint.").unwrap();
+    let e = bag.get("bar").unwrap_err();
+    assert!(e.is(&ErrorKind::EmptyParameterValue));
+    assert!(e.message().contains("New constraint."), "{}", e.message());
 }
 
 #[test]
@@ -528,5 +549,28 @@ fn testResolveStringWithSpacesReturnsString() {
         let bag_ = bag(php_array!["foo" => "bar"]);
         let result = bag_.resolve_string(&test.into(), &[]);
         assert_eq!(s(expected), result.unwrap(), "{description}");
+    }
+}
+
+#[test]
+fn testResolveParameterWithTrailingNewline() {
+    let mut bag = bag(php_array!["foo" => "bar", "number" => 42]);
+
+    for resolved in [false, true] {
+        if resolved {
+            bag.resolve().unwrap();
+        }
+
+        for (expected, value) in [
+            (s("bar"), "%foo%"),
+            (Value::Int(42), "%number%"),
+            (s("bar\n"), "%foo%\n"),
+            (s("42\n"), "%number%\n"),
+            (s("bar\r\n"), "%foo%\r\n"),
+            (s("bar\n\n"), "%foo%\n\n"),
+            (s("prefix bar\n"), "prefix %foo%\n"),
+        ] {
+            assert_eq!(expected, bag.resolve_value(&s(value), &[]).unwrap());
+        }
     }
 }

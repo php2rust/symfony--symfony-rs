@@ -253,3 +253,11 @@ fn testContextExceptionKeyCanBeExceptionOrOtherValues() {
     let expected = vec!["warning Random message", "critical Uncaught Exception!"];
     assert_eq!(expected, output.get_logs());
 }
+
+#[test]
+fn testMessageWithATrailingBackslash() {
+    let (logger, output) = get_logger();
+    logger.error("Cannot write to {dir}", context([("dir", "C:\\")]));
+
+    assert_eq!(["error Cannot write to C:\\"], *output.get_logs());
+}

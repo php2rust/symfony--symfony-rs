@@ -11,6 +11,7 @@ pub mod data_model;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
+mod indistinguishable_types;
 pub mod json_stream_reader;
 pub mod json_stream_writer;
 pub mod mapping;

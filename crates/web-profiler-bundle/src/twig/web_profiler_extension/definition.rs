@@ -51,6 +51,11 @@ pub fn functions() -> Vec<TwigCallable> {
             vec![Parameter::required("part")],
         ),
         function(
+            "profiler_mailer_body_part",
+            "mailerBodyPart",
+            vec![Parameter::required("message")],
+        ),
+        function(
             "profiler_mailer_as_string",
             "mailerAsString",
             vec![Parameter::required("message")],

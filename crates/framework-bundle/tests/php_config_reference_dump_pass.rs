@@ -446,14 +446,6 @@ fn testProcessGeneratesExpectedReferenceFile() {
         return;
     };
 
-    // symfony/config 8.1.15 writes `array<` for a prototyped list, as
-    // symfony/framework-bundle 8.1.15 expects; drop this when that package
-    // moves to 8.1.15.
-    let fixture = fixture.replace(
-        "PrototypedConfigConfig = array<string, array{",
-        "PrototypedConfigConfig = array<%Sarray{",
-    );
-
     let dirs = Dirs::new("fixture");
     let mut container = container();
     known_envs(&mut container, &["dev", "prod", "test"]);

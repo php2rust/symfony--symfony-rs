@@ -14,7 +14,7 @@ use symfony_validator::constraint::{Constraint, ConstraintRef};
 use symfony_validator::constraints::Names;
 use symfony_validator::constraints::file::File;
 use symfony_validator::constraints::image::Image;
-use symfony_validator::constraints::length::Length;
+use symfony_validator::constraints::length::{CountUnit, Length};
 use symfony_validator::constraints::range::Range;
 use symfony_validator::constraints::regex::Regex;
 use symfony_validator::constraints::type_constraint::Type;
@@ -220,7 +220,9 @@ impl ValidatorTypeGuesser {
         constraint: &dyn Constraint,
     ) -> Result<Option<ValueGuess>, Error> {
         if let Some(length) = constraint.downcast_ref::<Length>() {
-            if let Some(max) = length.max {
+            if let Some(max) = length.max
+                && length.count_unit != CountUnit::Graphemes
+            {
                 return ValueGuess::new(Value::Int(max), HIGH_CONFIDENCE).map(Some);
             }
         } else if let Some(type_) = constraint.downcast_ref::<Type>() {
@@ -247,7 +249,10 @@ impl ValidatorTypeGuesser {
         constraint: &dyn Constraint,
     ) -> Result<Option<ValueGuess>, Error> {
         if let Some(length) = constraint.downcast_ref::<Length>() {
-            if let Some(min) = length.min {
+            if let Some(min) = length.min
+                && length.count_unit != CountUnit::Bytes
+                && length.charset.eq_ignore_ascii_case("UTF-8")
+            {
                 return ValueGuess::new(Value::from(format!(".{{{min},}}")), LOW_CONFIDENCE)
                     .map(Some);
             }

@@ -1,4 +1,4 @@
-//! Tests/EnvVarProcessorTest.php at symfony/dependency-injection 9b34cad8.
+//! Tests/EnvVarProcessorTest.php at symfony/dependency-injection 351e4d1b.
 //! Names and assertions are PHPUnit's; a data provider's rows run in a
 //! loop. `Container` and a compiled `ContainerBuilder` are a small test
 //! container (`Container.php` is ported elsewhere): its parameters are
@@ -31,7 +31,7 @@ use symfony_dependency_injection::{
     ContainerInterface, EnvVarLoaderInterface, EnvVarLoaders, EnvVarProcessor,
     EnvVarProcessorInterface, Error, ErrorKind, InvalidBehavior, Result,
 };
-use symfony_dotenv::Globals;
+use symfony_dotenv::{Dotenv, Globals};
 
 /// A compiled container's parameters.
 #[derive(Default)]
@@ -308,7 +308,17 @@ fn testGetEnvNot() {
 
 #[test]
 fn testGetEnvInt() {
-    for (value, processed) in [("1", 1), ("1.1", 1), ("1e1", 10)] {
+    let (max, min) = (i64::MAX.to_string(), i64::MIN.to_string());
+    for (value, processed) in [
+        ("1", 1),
+        ("1.1", 1),
+        ("1e1", 10),
+        ("1.0", 1),
+        (" 1", 1),
+        ("1\n", 1),
+        (&max, i64::MAX),
+        (&min, i64::MIN),
+    ] {
         let result = processor().get_env("int", "foo", &returns("foo", s(value)));
         assert_eq!(Value::Int(processed), result.unwrap());
     }
@@ -316,7 +326,14 @@ fn testGetEnvInt() {
 
 #[test]
 fn testGetEnvIntInvalid() {
-    for value in ["foo", "true", "null"] {
+    for value in [
+        "foo",
+        "true",
+        "null",
+        "9223372036854775808",
+        "1e20",
+        "-1e20",
+    ] {
         assert_error(
             processor().get_env("int", "foo", &returns("foo", s(value))),
             &ErrorKind::Runtime,
@@ -584,6 +601,42 @@ fn testGetEnvEnumInvalidBackedValue() {
         &ErrorKind::Runtime,
         &format!("Enum value \"bogus\" is not backed by \"{STRING_BACKED_ENUM}\"."),
     );
+}
+
+#[test]
+fn testGetEnvEnumInvalidIntegerBackedValue() {
+    let processor = processor().with_constants(constants());
+    let max = i64::MAX.to_string();
+    // provideInvalidIntBackedEnumValues()
+    for value in [
+        "bogus",
+        "",
+        "9.5",
+        "95e-1",
+        "999999999999999999999999999999",
+        "-999999999999999999999999999999",
+        "9223372036854775808",
+        "1e20",
+        &max,
+        "+8",
+    ] {
+        assert_error(
+            processor.get_env("enum", &format!("{INT_BACKED_ENUM}:foo"), &|_| Ok(s(value))),
+            &ErrorKind::Runtime,
+            &format!("Enum value \"{value}\" is not backed by \"{INT_BACKED_ENUM}\"."),
+        );
+    }
+}
+
+#[test]
+fn testGetEnvEnumNumericString() {
+    let processor = processor().with_constants(constants());
+    for value in ["9", "+9", "009", "9.0", "9e0", "90e-1", " 9", "9 ", "9\n"] {
+        let result =
+            processor.get_env("enum", &format!("{INT_BACKED_ENUM}:foo"), &|_| Ok(s(value)));
+        let nine = EnumCase::new(INT_BACKED_ENUM, "Nine", Some(Value::Int(9)));
+        assert_eq!(Value::Object(nine.object()), result.unwrap(), "{value:?}");
+    }
 }
 
 #[test]
@@ -960,8 +1013,101 @@ fn testQueryStringEnvVarProcessor() {
             "foo=bar&test=1",
             php_array!["foo" => "bar", "test" => "1"],
         ),
+        (
+            "url_with_zero_query",
+            "https://example.com?0",
+            php_array![0 => ""],
+        ),
+        (
+            "url_with_zero_query_and_fragment",
+            "https://example.com?0#fragment",
+            php_array![0 => ""],
+        ),
+        (
+            "url_with_numeric_key",
+            "https://example.com?0=value",
+            php_array![0 => "value"],
+        ),
+        ("raw_zero_query", "0", php_array![0 => ""]),
+        ("zero_query_with_separator", "?0", php_array![0 => ""]),
+        ("empty_query_with_separator", "?", PhpArray::new()),
     ] {
         let result = processor().get_env("query_string", "MY_VAR", &|_| Ok(s(env_value)));
         assert_eq!(Value::Array(expected), result.unwrap(), "{label}");
     }
+}
+
+/// `testGetEnvIgnoresRequestHeaders`' loader.
+struct HttpLoader;
+
+impl EnvVarLoaderInterface for HttpLoader {
+    fn load_env_vars(&self) -> Result<PhpArray> {
+        Ok(php_array!["HTTP_SF_TEST_FOO" => "loader"])
+    }
+}
+
+#[test]
+fn testGetEnvIgnoresRequestHeaders() {
+    // provideHttpEnvVars()
+    for (expected, process_value, dotenv_value, with_loader) in [
+        ("process", Some("process"), None, true),
+        ("dotenv", Some("process"), Some("dotenv"), true),
+        ("loader", None, None, true),
+        ("parameter", None, None, false),
+    ] {
+        let mut globals = Globals::new();
+        // FastCGI SAPIs expose request headers as HTTP_* vars in $_ENV too
+        globals
+            .server
+            .insert("HTTP_SF_TEST_FOO", s("request header"));
+        globals.env.insert("HTTP_SF_TEST_FOO", s("request header"));
+
+        if let Some(value) = process_value {
+            globals.putenv(format!("HTTP_SF_TEST_FOO={value}").as_bytes());
+        }
+        if let Some(value) = dotenv_value {
+            let vars = s("APP_ENV,HTTP_SF_TEST_FOO");
+            globals.server.insert("SYMFONY_DOTENV_VARS", vars.clone());
+            globals.env.insert("SYMFONY_DOTENV_VARS", vars);
+            Dotenv::new().populate(
+                &mut globals,
+                &php_array!["HTTP_SF_TEST_FOO" => value],
+                false,
+            );
+        }
+
+        let loaders: Vec<Arc<dyn EnvVarLoaderInterface>> = if with_loader {
+            vec![Arc::new(HttpLoader)]
+        } else {
+            Vec::new()
+        };
+        let container = TestContainer::with(&[("env(HTTP_SF_TEST_FOO)", s("parameter"))]);
+        let result = EnvVarProcessor::new(container, Some(Arc::new(loaders)))
+            .with_globals(Arc::new(RwLock::new(globals)))
+            .get_env("string", "HTTP_SF_TEST_FOO", &fail);
+
+        assert_eq!(s(expected), result.unwrap());
+    }
+}
+
+#[test]
+fn testGetEnvIgnoresRequestHeadersListedByTheEnvWithoutDotenv() {
+    let globals = globals();
+    {
+        // SYMFONY_DOTENV_VARS can come from the env of the process when Dotenv doesn't run
+        let mut globals = globals.write().unwrap();
+        let vars = s("APP_ENV,HTTP_SF_TEST_LISTED");
+        globals.server.insert("SYMFONY_DOTENV_VARS", vars.clone());
+        globals.env.insert("SYMFONY_DOTENV_VARS", vars);
+        let header = s("request header");
+        globals.server.insert("HTTP_SF_TEST_LISTED", header.clone());
+        globals.env.insert("HTTP_SF_TEST_LISTED", header);
+    }
+
+    let container = TestContainer::with(&[("env(HTTP_SF_TEST_LISTED)", s("parameter"))]);
+    let result = EnvVarProcessor::new(container, None)
+        .with_globals(globals)
+        .get_env("string", "HTTP_SF_TEST_LISTED", &fail);
+
+    assert_eq!(s("parameter"), result.unwrap());
 }

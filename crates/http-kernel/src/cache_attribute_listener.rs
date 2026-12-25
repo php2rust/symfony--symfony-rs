@@ -12,9 +12,9 @@
 //! ([`crate::controller_attributes_listener::is_loaded`]). `strtotime()`
 //! and `idate('Z')` use the default time zone, through `DateTimeImmutable`.
 
-use std::sync::{Arc, LazyLock, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Value, WeakHandle};
 use sha2::{Digest, Sha256};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
@@ -63,6 +63,10 @@ fn type_error(message: String) -> Throwable {
 #[derive(Default)]
 pub struct CacheAttributeListener {
     expression_language: OnceLock<ExpressionLanguage>,
+    /// `$hasPublicOrPrivateCacheControlDirective`: whether the public or
+    /// private directive of a response was set by the controller or by a
+    /// more specific attribute.
+    has_visibility: Mutex<Vec<(WeakHandle<Response>, bool)>>,
 }
 
 impl CacheAttributeListener {
@@ -93,27 +97,62 @@ impl CacheAttributeListener {
         };
 
         match &event.kernel_event {
-            AttributeKernelEvent::ControllerArguments(kernel_event) => {
-                let request = kernel_event.get_request();
-                if let Some(variables) = self.get_variables(&cache.get(), &request, kernel_event) {
-                    cache.with(|c| c.variables = Some(variables));
+            AttributeKernelEvent::ControllerArguments(_) => {
+                // Evaluated by evaluate_attributes() once all the attributes of the controller have been handled,
+                // so that the 304 response doesn't skip an attribute declared after this one, like #[IsGranted]
+                if cache.evaluated().is_none() {
+                    cache.set_evaluated(false);
                 }
-                self.process_attribute_before_controller(cache, &request, kernel_event)
+                Ok(())
             }
             AttributeKernelEvent::Response(kernel_event) => {
+                // An attribute that wasn't evaluated before the controller doesn't apply,
+                // e.g. when another attribute, like #[IsGranted], denied the request
+                if cache.evaluated() != Some(true) {
+                    return Ok(());
+                }
+
                 let response = kernel_event.get_response();
                 if !CACHEABLE_STATUSES.contains(&response.with(Response::get_status_code)) {
                     return Ok(());
                 }
-                self.process_attribute_after_controller(
-                    &cache.get(),
-                    kernel_event.get_request(),
-                    response,
-                    &mut None,
-                )
+                self.process_attribute_after_controller(&cache.get(), response)
             }
             _ => Ok(()),
         }
+    }
+
+    /// `evaluateAttributes($event)` (internal).
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::on_kernel_controller_attribute`].
+    pub fn evaluate_attributes(&self, event: &ControllerArgumentsEvent) -> Result<(), Throwable> {
+        let request = event.get_request();
+        let mut variables: Option<PhpArray> = None;
+        let mut not_modified_response = None;
+
+        let attributes = Value::Array(event.get_attributes(Some(cache_attribute::CLASS)));
+        for cache in caches(&attributes) {
+            if cache.evaluated() != Some(false) {
+                continue;
+            }
+
+            if variables.is_none() {
+                variables = self.get_variables(&cache.get(), &request, event);
+            }
+            if let Some(variables) = &variables {
+                cache.with(|c| c.variables = Some(variables.clone()));
+            }
+            let response = self.process_attribute_before_controller(cache, &request)?;
+            not_modified_response = not_modified_response.or(response);
+            cache.set_evaluated(true);
+        }
+
+        if let Some(response) = not_modified_response {
+            answer(event, response);
+        }
+        Ok(())
     }
 
     /// `onKernelControllerArguments($event)` (internal since 8.1).
@@ -146,7 +185,10 @@ impl CacheAttributeListener {
             if let Some(variables) = &variables {
                 cache.with(|c| c.variables = Some(variables.clone()));
             }
-            self.process_attribute_before_controller(cache, &request, event)?;
+
+            if let Some(response) = self.process_attribute_before_controller(cache, &request)? {
+                answer(event, response);
+            }
         }
         Ok(())
     }
@@ -171,15 +213,9 @@ impl CacheAttributeListener {
             return Ok(());
         }
 
-        let mut has_vary = None;
         let caches: Vec<&CacheObject> = caches(&attributes).collect();
         for cache in caches.iter().rev() {
-            self.process_attribute_after_controller(
-                &cache.get(),
-                request,
-                response,
-                &mut has_vary,
-            )?;
+            self.process_attribute_after_controller(&cache.get(), response)?;
         }
         Ok(())
     }
@@ -204,6 +240,11 @@ impl CacheAttributeListener {
                 CONTROLLER_ARGUMENTS_EVENT.as_str(),
                 Subscription::Method("onKernelControllerAttribute"),
             ),
+            // after ControllerAttributesListener and before RequestPayloadValueResolver
+            (
+                KernelEvents::CONTROLLER_ARGUMENTS,
+                Subscription::Prioritized("evaluateAttributes", -10001),
+            ),
             (
                 RESPONSE_EVENT.as_str(),
                 Subscription::Method("onKernelControllerAttribute"),
@@ -222,8 +263,7 @@ impl CacheAttributeListener {
         &self,
         cache: &CacheObject,
         request: &RequestHandle,
-        event: &ControllerArgumentsEvent,
-    ) -> Result<(), Throwable> {
+    ) -> Result<Option<ResponseHandle>, Throwable> {
         let current = cache.get();
         let variables = current.variables.clone().unwrap_or_default();
         let condition = match &current.r#if {
@@ -244,7 +284,7 @@ impl CacheAttributeListener {
         };
 
         if !condition {
-            return Ok(());
+            return Ok(None);
         }
 
         let mut response: Option<Response> = None;
@@ -269,57 +309,51 @@ impl CacheAttributeListener {
         }
 
         let Some(mut response) = response else {
-            return Ok(());
+            return Ok(None);
         };
         let not_modified = request
             .with_mut(|r| response.is_not_modified(r))
             .map_err(error)?;
-        if not_modified {
-            let response: ResponseHandle = php_value::Handle::new(response);
-            let controller =
-                Controller::new(move |_| Ok(ControllerResult::Response(response.clone())));
-            event.set_controller(controller, Some(event.get_attributes(Some("*"))));
-            event.clone().stop_propagation();
-        }
-        Ok(())
+        Ok(not_modified.then(|| php_value::Handle::new(response)))
     }
 
-    /// `processAttributeAfterController()`: `has_vary` is computed once
-    /// for all the attributes of a response.
-    #[expect(
-        clippy::unused_self,
-        reason = "mirrors the upstream PHP instance method"
-    )]
+    /// `$this->hasPublicOrPrivateCacheControlDirective[$response] ??=
+    /// $default()`.
+    fn has_visibility(&self, response: &ResponseHandle, default: impl FnOnce() -> bool) -> bool {
+        let mut known = self.visibilities();
+        known.retain(|(known, _)| known.upgrade().is_some());
+        if let Some((_, has)) = known.iter().find(|(known, _)| known.is(response)) {
+            return *has;
+        }
+        let has = default();
+        known.push((response.downgrade(), has));
+        has
+    }
+
+    fn visibilities(&self) -> MutexGuard<'_, Vec<(WeakHandle<Response>, bool)>> {
+        self.has_visibility
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `processAttributeAfterController()`.
     fn process_attribute_after_controller(
         &self,
         cache: &Cache,
-        request: &RequestHandle,
         response: &ResponseHandle,
-        has_vary: &mut Option<bool>,
     ) -> Result<(), Throwable> {
         if !matches!(cache.r#if, Dynamic::Value(Value::Bool(true))) {
             return Ok(());
         }
 
-        let has_vary = *has_vary.get_or_insert_with(|| {
-            let accept_language_only = response.with(|r| {
-                let vary = r.get_vary();
-                vary.len() == 1 && vary[0].as_bytes() == b"Accept-Language"
-            });
-            if accept_language_only {
-                !request.with(|r| {
-                    r.attributes()
-                        .get("_vary_by_language", Value::Null)
-                        .is_truthy()
-                })
-            } else {
-                response.with(Response::has_vary)
-            }
-        });
         // `array_key_exists($key, $headerBag->cacheControl)`: a directive
         // set by hand, not a computed one.
         let has_directive =
             |key: &str| response.with(|r| r.headers().has_own_cache_control_directive(key));
+        // Checked before the attributes are applied, since set_shared_max_age() makes the response public
+        let has_visibility = self.has_visibility(response, || {
+            has_directive("public") || has_directive("private")
+        });
 
         response.with_mut(|r| -> Result<(), Throwable> {
             if let Some(last_modified) = &cache.last_modified
@@ -341,9 +375,14 @@ impl CacheAttributeListener {
             && !has_directive("s-maxage")
         {
             let seconds = to_seconds(smaxage);
-            response
-                .with_mut(|r| r.set_shared_max_age(seconds).map(|_| ()))
-                .map_err(error)?;
+            // set_shared_max_age() would make public a response that the controller or a more specific attribute made private
+            if has_directive("private") {
+                add_directive(response, "s-maxage", Value::string(seconds.to_string()))?;
+            } else {
+                response
+                    .with_mut(|r| r.set_shared_max_age(seconds).map(|_| ()))
+                    .map_err(error)?;
+            }
         }
 
         if cache.must_revalidate {
@@ -380,26 +419,25 @@ impl CacheAttributeListener {
                 .map_err(error)?;
         }
 
-        if !has_vary && !cache.vary.is_empty() {
-            let vary: Vec<&str> = cache.vary.iter().map(String::as_str).collect();
-            response
-                .with_mut(|r| r.set_vary(vary, false).map(|_| ()))
-                .map_err(error)?;
-        }
+        add_vary(response, &cache.vary)?;
 
-        let has_public_or_private_directive =
-            cache.public.is_some() && (has_directive("public") || has_directive("private"));
-
-        if cache.public == Some(true) && !has_public_or_private_directive {
+        if let Some(public) = cache.public
+            && !has_visibility
+        {
             response
-                .with_mut(|r| r.set_public().map(|_| ()))
+                .with_mut(|r| {
+                    if public {
+                        r.set_public()
+                    } else {
+                        r.set_private()
+                    }
+                    .map(|_| ())
+                })
                 .map_err(error)?;
-        }
-
-        if cache.public == Some(false) && !has_public_or_private_directive {
-            response
-                .with_mut(|r| r.set_private().map(|_| ()))
-                .map_err(error)?;
+            // The attributes are applied from the most specific one, which wins
+            for (known, has) in self.visibilities().iter_mut() {
+                *has |= known.is(response);
+            }
         }
 
         if cache.no_store == Some(true) {
@@ -492,6 +530,43 @@ impl CacheAttributeListener {
         self.expression_language
             .get_or_init(ExpressionLanguage::new)
     }
+}
+
+/// `$response->setVary($vary, false)` of the names of `$cache->vary` that
+/// the response does not vary on yet.
+fn add_vary(response: &ResponseHandle, names: &[String]) -> Result<(), Throwable> {
+    let current = response.with(Response::get_vary);
+    if names.is_empty() || current.iter().any(|name| name.as_bytes() == b"*") {
+        return Ok(());
+    }
+    if names.iter().any(|name| name == "*") {
+        return response
+            .with_mut(|r| r.set_vary("*", true).map(|_| ()))
+            .map_err(error);
+    }
+    let missing: Vec<&str> = names
+        .iter()
+        .map(String::as_str)
+        .filter(|name| {
+            !current
+                .iter()
+                .any(|known| known.as_bytes().eq_ignore_ascii_case(name.as_bytes()))
+        })
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    response
+        .with_mut(|r| r.set_vary(missing, false).map(|_| ()))
+        .map_err(error)
+}
+
+/// `$event->setController(static fn () => $response,
+/// $event->getAttributes('*'))` and `stopPropagation()`.
+fn answer(event: &ControllerArgumentsEvent, response: ResponseHandle) {
+    let controller = Controller::new(move |_| Ok(ControllerResult::Response(response.clone())));
+    event.set_controller(controller, Some(event.get_attributes(Some("*"))));
+    event.clone().stop_propagation();
 }
 
 /// The `Cache` attributes in a list of attributes.
@@ -611,8 +686,21 @@ fn array_merge(into: &mut PhpArray, from: &PhpArray) {
 }
 
 /// `strtotime($time, $now)` in the default time zone; `None` is `false`.
+/// A text with a year, a month, a day or a time zone gives its own date; a
+/// relative one is `modify()` of the current time, which keeps the DST
+/// offset of the current time during the repeated hour of a DST change (see
+/// [`expires_date`]; [`to_seconds`] takes the offsets out).
 fn strtotime(time: &str, now: i64) -> Option<i64> {
     let zone = php_date::date_default_timezone_get();
+    let parsed = php_date::date_parse(time).ok()?;
+    let date = php_date::DateTimeImmutable::new(time, Some(&zone)).ok()?;
+    if parsed.year.is_some()
+        || parsed.month.is_some()
+        || parsed.day.is_some()
+        || date.get_timezone().get_name() != zone.get_name()
+    {
+        return Some(date.get_timestamp());
+    }
     php_date::DateTimeImmutable::from_parts(now, 0, zone)
         .modify(time)
         .ok()
@@ -642,7 +730,7 @@ fn to_seconds(time: &Time) -> i64 {
     }
 }
 
-/// `new \DateTimeImmutable('@'.strtotime($expires, time()))`.
+/// `toDate($expires)`.
 fn expires_date(expires: &str) -> Result<php_value::datetime::DateTimeImmutable, Throwable> {
     let Some(timestamp) = strtotime(expires, php_value::clock::time()) else {
         // `'@'.false` is `'@'`, which the constructor refuses.
@@ -682,6 +770,10 @@ impl Callable for CacheAttributeListener {
                     None => Err(argument_error(method, ControllerArgumentsEvent::CLASS)),
                 }
             }
+            "evaluateAttributes" => match event.downcast_ref::<ControllerArgumentsEvent>() {
+                Some(event) => self.evaluate_attributes(event),
+                None => Err(argument_error(method, ControllerArgumentsEvent::CLASS)),
+            },
             "onKernelResponse" => match event.downcast_ref::<ResponseEvent>() {
                 Some(event) => self.on_kernel_response(event),
                 None => Err(argument_error(

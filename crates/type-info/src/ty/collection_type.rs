@@ -4,11 +4,12 @@
 //!
 //! Upstream: symfony/type-info Type/CollectionType.php
 
+use std::collections::HashSet;
 use std::fmt;
 
 use php_value::{Thrown, Value};
 
-use crate::ty::{Identifier, base_accepts, unique};
+use crate::ty::{Identifier, base_accepts};
 use crate::{Exception, Type, TypeIdentifier, php};
 
 const COLLECTION_TYPE: &str = "Symfony\\Component\\TypeInfo\\Type\\CollectionType";
@@ -99,6 +100,7 @@ impl CollectionType {
         let mut normalized = Vec::new();
         let mut bool_types = Vec::new();
         let mut object_types = Vec::new();
+        let mut seen = HashSet::new();
         for ty in types {
             let parts = match ty {
                 Type::Union(union) => union.get_types(),
@@ -106,6 +108,9 @@ impl CollectionType {
                 other => std::slice::from_ref(other),
             };
             for t in parts {
+                if !seen.insert(t) {
+                    continue;
+                }
                 if t.is_identified_by(&[TypeIdentifier::Mixed.into()]) {
                     return Ok(Type::mixed());
                 }
@@ -124,8 +129,6 @@ impl CollectionType {
                 normalized.push(t.clone());
             }
         }
-        let bool_types = unique(bool_types);
-        let object_types = unique(object_types);
         if let Some(first) = bool_types.first() {
             normalized.push(if bool_types.len() > 1 {
                 Type::bool()
@@ -143,7 +146,6 @@ impl CollectionType {
                 normalized.extend(object_types);
             }
         }
-        let mut normalized = unique(normalized);
         if normalized.len() > 1 {
             Type::union(normalized)
         } else {
@@ -191,7 +193,9 @@ impl CollectionType {
         }
         let key_type = self.get_collection_key_type();
         let value_type = self.get_collection_value_type();
-        if php::is_iterable(value) {
+        // only iterate values that can be traversed again: other iterators may
+        // be one-shot (generators) or destructive (heaps)
+        if php::is_traversable_again(value) {
             for (k, v) in php::iterate(value)? {
                 if !key_type.accepts(&k)? || !value_type.accepts(&v)? {
                     return Ok(false);

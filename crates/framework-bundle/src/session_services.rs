@@ -1,8 +1,8 @@
 //! The constructors of the session services of `FrameworkBundle`
 //! (`Resources/config/session.php`): `session.factory` (a
 //! `SessionFactory` whose usage reporter is a `[$object, 'method']`
-//! callable), the `session.storage.factory.mock_file` storage factory and
-//! its inline `MetadataBag`, and the session handlers: `SessionHandler`,
+//! callable), the `session.storage.factory.*` storage factories and their
+//! inline `MetadataBag`, and the session handlers: `SessionHandler`,
 //! `NativeFileSessionHandler`, `StrictSessionHandler`,
 //! `SessionHandlerFactory::createHandler()` (`session.abstract_handler`)
 //! and, with the feature `pdo`, `PdoSessionHandler`. Not upstream's.
@@ -31,6 +31,9 @@ use symfony_http_foundation::session::storage::handler::strict_session_handler::
 use symfony_http_foundation::session::storage::handler::{session_handler_factory, thrown};
 use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
 use symfony_http_foundation::session::storage::mock_file_session_storage_factory::MockFileSessionStorageFactory;
+use symfony_http_foundation::session::storage::native_session_storage::SaveHandler;
+use symfony_http_foundation::session::storage::native_session_storage_factory::NativeSessionStorageFactory;
+use symfony_http_foundation::session::storage::php_bridge_session_storage_factory::PhpBridgeSessionStorageFactory;
 use symfony_http_foundation::session::storage::session_storage_factory_interface::SessionStorageFactoryInterface;
 use symfony_http_foundation::session_object::{
     SESSION_FACTORY, SessionFactoryObject, SessionHandlerObject,
@@ -43,6 +46,14 @@ pub const METADATA_BAG: &str = "Symfony\\Component\\HttpFoundation\\Session\\Sto
 /// `Symfony\Component\HttpFoundation\Session\Storage\MockFileSessionStorageFactory`.
 pub const MOCK_FILE_SESSION_STORAGE_FACTORY: &str =
     "Symfony\\Component\\HttpFoundation\\Session\\Storage\\MockFileSessionStorageFactory";
+
+/// `Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorageFactory`.
+pub const NATIVE_SESSION_STORAGE_FACTORY: &str =
+    "Symfony\\Component\\HttpFoundation\\Session\\Storage\\NativeSessionStorageFactory";
+
+/// `Symfony\Component\HttpFoundation\Session\Storage\PhpBridgeSessionStorageFactory`.
+pub const PHP_BRIDGE_SESSION_STORAGE_FACTORY: &str =
+    "Symfony\\Component\\HttpFoundation\\Session\\Storage\\PhpBridgeSessionStorageFactory";
 
 /// `Symfony\Component\HttpFoundation\Session\Storage\SessionStorageFactoryInterface`.
 pub const SESSION_STORAGE_FACTORY_INTERFACE: &str =
@@ -128,6 +139,15 @@ fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
         .or_else(|| arguments.get(&Key::from(name)))
         .cloned()
         .unwrap_or_default()
+}
+
+/// A string argument; `None` when it is missing or `null`, whose text is
+/// the empty string.
+fn string_argument(arguments: &PhpArray, position: i64, name: &str) -> Option<PhpString> {
+    match argument(arguments, position, name) {
+        Value::Null => None,
+        value => value.to_php_string(),
+    }
 }
 
 /// A `callable` argument that PHP would call with no arguments: a
@@ -271,18 +291,69 @@ fn register_handlers(registry: &mut ClassRegistry) {
     );
 }
 
-/// Declares to `registry` the constructors of `SessionFactory`,
-/// `MockFileSessionStorageFactory`, `MetadataBag` and the session
-/// handlers.
+/// The `TypeError` of the constructor argument `$name` of `class`.
+fn argument_error(class: &str, position: i64, name: &str, type_name: &str) -> Error {
+    Error::new(
+        ErrorKind::Other("TypeError".to_owned()),
+        format!(
+            "{class}::__construct(): Argument #{} (${name}) must be of type {type_name}",
+            position + 1
+        ),
+    )
+}
+
+/// The `?MetadataBag $metaBag` argument of the storage factory `class`.
+fn meta_bag(
+    arguments: &PhpArray,
+    position: i64,
+    class: &str,
+) -> Result<Option<Arc<MetadataBag>>, Error> {
+    let value = argument(arguments, position, "metaBag");
+    if value.is_null() {
+        return Ok(None);
+    }
+    Wrapped::<MetadataBag>::of(&value)
+        .map(Some)
+        .ok_or_else(|| argument_error(class, position, "metaBag", &format!("?{METADATA_BAG}")))
+}
+
+/// The `AbstractProxy|\SessionHandlerInterface|null $handler` argument of
+/// the storage factory `class` (a proxy is no container value here).
+fn save_handler(
+    arguments: &PhpArray,
+    position: i64,
+    class: &str,
+) -> Result<Option<SaveHandler>, Error> {
+    let value = argument(arguments, position, "handler");
+    if value.is_null() {
+        return Ok(None);
+    }
+    SessionHandlerObject::handler(&value)
+        .map(|handler| Some(SaveHandler::Handler(handler)))
+        .ok_or_else(|| {
+            argument_error(
+                class,
+                position,
+                "handler",
+                "Symfony\\Component\\HttpFoundation\\Session\\Storage\\Proxy\\AbstractProxy|SessionHandlerInterface|null",
+            )
+        })
+}
+
+/// The storage factory of `class`, as a value.
+fn storage_factory(class: &'static str, factory: Arc<dyn SessionStorageFactoryInterface>) -> Value {
+    Wrapped::value(class, &[SESSION_STORAGE_FACTORY_INTERFACE], factory)
+}
+
+/// Declares to `registry` the constructors of `SessionFactory`, the
+/// storage factories, `MetadataBag` and the session handlers.
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_handlers(registry);
     add(registry, METADATA_BAG, |arguments| {
-        let storage_key = argument(arguments, 0, "storageKey")
-            .to_php_string()
-            .map_or_else(
-                || "_sf2_meta".to_owned(),
-                |s| s.to_string_lossy().into_owned(),
-            );
+        let storage_key = string_argument(arguments, 0, "storageKey").map_or_else(
+            || "_sf2_meta".to_owned(),
+            |s| s.to_string_lossy().into_owned(),
+        );
         let threshold = php_value::ops::to_int(&argument(arguments, 1, "updateThreshold"));
         let lifetime = argument(arguments, 2, "cookieLifetime");
         let lifetime = (!lifetime.is_null()).then(|| php_value::ops::to_int(&lifetime));
@@ -293,33 +364,42 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
     add(registry, MOCK_FILE_SESSION_STORAGE_FACTORY, |arguments| {
-        let save_path = argument(arguments, 0, "savePath")
-            .to_php_string()
-            .map(|s| s.as_bytes().to_vec());
-        let name = argument(arguments, 1, "name").to_php_string().map_or_else(
+        let save_path = string_argument(arguments, 0, "savePath").map(|s| s.as_bytes().to_vec());
+        let name = string_argument(arguments, 1, "name").map_or_else(
             || "MOCKSESSID".to_owned(),
             |s| s.to_string_lossy().into_owned(),
         );
-        let meta_bag = argument(arguments, 2, "metaBag");
-        let meta_bag = if meta_bag.is_null() {
-            None
-        } else {
-            Some(Wrapped::<MetadataBag>::of(&meta_bag).ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Other("TypeError".to_owned()),
-                    format!(
-                        "{MOCK_FILE_SESSION_STORAGE_FACTORY}::__construct(): Argument #3 ($metaBag) must be of type ?{METADATA_BAG}"
-                    ),
-                )
-            })?)
-        };
-        let factory: Arc<dyn SessionStorageFactoryInterface> = Arc::new(
-            MockFileSessionStorageFactory::new(save_path, name, meta_bag),
-        );
-        Ok(Wrapped::value(
+        let meta_bag = meta_bag(arguments, 2, MOCK_FILE_SESSION_STORAGE_FACTORY)?;
+        Ok(storage_factory(
             MOCK_FILE_SESSION_STORAGE_FACTORY,
-            &[SESSION_STORAGE_FACTORY_INTERFACE],
-            factory,
+            Arc::new(MockFileSessionStorageFactory::new(
+                save_path, name, meta_bag,
+            )),
+        ))
+    });
+    add(registry, NATIVE_SESSION_STORAGE_FACTORY, |arguments| {
+        let options = match argument(arguments, 0, "options") {
+            Value::Array(options) => options,
+            _ => PhpArray::new(),
+        };
+        Ok(storage_factory(
+            NATIVE_SESSION_STORAGE_FACTORY,
+            Arc::new(NativeSessionStorageFactory::new(
+                options,
+                save_handler(arguments, 1, NATIVE_SESSION_STORAGE_FACTORY)?,
+                meta_bag(arguments, 2, NATIVE_SESSION_STORAGE_FACTORY)?,
+                argument(arguments, 3, "secure").is_truthy(),
+            )),
+        ))
+    });
+    add(registry, PHP_BRIDGE_SESSION_STORAGE_FACTORY, |arguments| {
+        Ok(storage_factory(
+            PHP_BRIDGE_SESSION_STORAGE_FACTORY,
+            Arc::new(PhpBridgeSessionStorageFactory::new(
+                save_handler(arguments, 0, PHP_BRIDGE_SESSION_STORAGE_FACTORY)?,
+                meta_bag(arguments, 1, PHP_BRIDGE_SESSION_STORAGE_FACTORY)?,
+                argument(arguments, 2, "secure").is_truthy(),
+            )),
         ))
     });
     add(registry, SESSION_FACTORY, |arguments| {

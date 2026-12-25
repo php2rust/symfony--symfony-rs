@@ -47,7 +47,7 @@ data-collector = [
 
 # The serializer as RequestPayloadValueResolver's serializer
 # (symfony/http-kernel uses symfony/serializer when it is installed).
-http-kernel = ["dep:symfony-http-kernel"]
+http-kernel = ["dep:symfony-http-kernel", "http-foundation"]
 
 # DataUriNormalizer's default MIME type guesser, MimeTypes::getDefault()
 # (symfony/mime is in upstream's require-dev only).
@@ -68,6 +68,8 @@ uid = ["dep:symfony-uid"]
 [dependencies]
 # base64_encode() of DataUriNormalizer (PLAN.md stack table).
 base64 = "0.23.1"
+# iconv() for the encodings of XML documents that libxml does not decode.
+encoding_rs = "0.8.44"
 # The trace ids of TraceableSerializer (`random_bytes()`; PLAN.md stack table).
 getrandom = { version = "0.4.3", optional = true }
 # PHP's `\GMP` integers (NumberNormalizer; PLAN.md stack table).
@@ -85,6 +87,8 @@ symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 # PHP's \SplFileInfo and \SplFileObject (DataUriNormalizer).
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+# More stack for deeply nested data: PHP keeps its call frames on the heap.
+stacker = "0.1.25"
 symfony-mime = { path = "../mime", optional = true }
 symfony-deprecation-contracts = { workspace = true }
 # Recursion as deep as the data, as PHP's call stack permits: the

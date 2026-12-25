@@ -230,6 +230,11 @@ impl PasswordHasherListener {
         Ok(())
     }
 
+    /// `reset()`: forgets the registered passwords.
+    pub fn reset(&self) {
+        self.passwords().clear();
+    }
+
     /// `$this->propertyAccessor->setValue($user, $propertyPath, $value)`.
     fn set_value(
         &self,

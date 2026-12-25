@@ -15,9 +15,12 @@ use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_http_foundation::uploaded_file::UploadedFile;
+use symfony_http_kernel::program;
 
 use super::functional_api_attributes::api_attributes_program;
 use super::functional_app::{Case, data, with_test_case};
+use super::micro_kernel_trait::TempDir;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ApiAttributesTest";
 
@@ -272,5 +275,66 @@ fn testSerialize(#[case] index: usize) {
             );
         }
         assert_recorded(set, &answer);
+    });
+}
+
+#[test]
+fn testMapRequestPayloadWithUploadedFiles() {
+    program::declare(api_attributes_program());
+    with_test_case(CLASS, "testMapRequestPayloadWithUploadedFiles", |case| {
+        let client = case
+            .create_client(
+                &php_array!["test_case" => "ApiAttributesTest", "debug" => false],
+                &PhpArray::new(),
+            )
+            .expect("createClient");
+        let dir = TempDir::new("sf_api_attributes_uploads");
+        let path = format!("{}/php1234", dir.0);
+        std::fs::write(&path, "Lyon").expect("the file");
+        let file = |name: &str| {
+            Value::new_object(
+                UploadedFile::new(path.as_str(), name, None, None, true).expect("UploadedFile"),
+            )
+        };
+        let post = |files: PhpArray| {
+            client.with_mut(|browser| {
+                browser
+                    .request(
+                        "POST",
+                        "/map-request-with-uploaded-files",
+                        RequestOptions {
+                            parameters: php_array!["title" => "Lyon"],
+                            files,
+                            server: php_array!["HTTP_ACCEPT" => "application/json"],
+                            ..RequestOptions::default()
+                        },
+                    )
+                    .expect("request");
+                browser.get_response().expect("getResponse").with(|r| {
+                    let content = r.get_content().map_or_default(PhpString::to_string_lossy);
+                    (r.get_status_code(), content.into_owned())
+                })
+            })
+        };
+
+        let (status, content) = post(php_array![
+            "image" => file("lyon.txt"),
+            "gallery" => Value::Array(PhpArray::list([file("paris.txt")])),
+        ]);
+
+        assert_eq!(200, status, "{content}");
+        assert_eq!(
+            r#"{"title":"Lyon","image":"lyon.txt","gallery":["paris.txt"]}"#,
+            content
+        );
+
+        let (status, content) = post(php_array!["nickname" => file("lyon.txt")]);
+
+        assert_eq!(422, status, "{content}");
+        assert!(
+            content.contains(r#""propertyPath":"nickname""#),
+            "{content}"
+        );
+        assert!(!content.contains("php1234"), "{content}");
     });
 }

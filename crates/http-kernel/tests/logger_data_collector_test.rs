@@ -489,3 +489,112 @@ fn testWarningCount() {
 
     assert_eq!(2, c.count_warnings());
 }
+
+/// `WakingPayload` is read as `__PHP_Incomplete_Class`: the port has no
+/// class that the log could wake.
+#[test]
+fn testDeprecationsLogIsReadWithoutInstantiatingObjects() {
+    let dir = CacheDir::new();
+    std::fs::create_dir_all(&dir.0).unwrap();
+    std::fs::write(
+        dir.0.join("Deprecations.log"),
+        concat!(
+            "a:1:{i:0;a:6:{s:4:\"type\";i:16384;",
+            "s:7:\"message\";s:30:\"The \"Foo\" class is deprecated.\";",
+            "s:4:\"file\";s:41:\"/app/src/Controller/DefaultController.php\";",
+            "s:4:\"line\";i:9;s:5:\"trace\";a:1:{i:0;a:3:{",
+            "s:4:\"file\";s:19:\"/app/src/Kernel.php\";s:4:\"line\";i:9;",
+            "s:4:\"args\";a:1:{i:0;O:13:\"WakingPayload\":0:{}}}}",
+            "s:5:\"count\";i:1;}}",
+        ),
+    )
+    .unwrap();
+
+    let logger = MockLogger::new(0, Vec::new());
+    let mut c = LoggerDataCollector::new(
+        Some(logger.clone()),
+        Some(format!("{}/", dir.0.to_string_lossy())),
+        None,
+    );
+    c.late_collect();
+
+    assert_eq!(1, c.get_processed_logs().len());
+    let (count_errors, get_logs) = logger.calls(None);
+    assert_eq!((1, 2), (count_errors.len(), get_logs.len()));
+}
+
+/// A logger whose logs change, and the requests `getLogs()` got.
+#[derive(Default)]
+struct ChangingLogger {
+    logs: Mutex<Vec<PhpArray>>,
+    seen_requests: Mutex<Vec<Option<RequestHandle>>>,
+}
+
+impl ChangingLogger {
+    fn set(&self, second: i64, message: &str) {
+        let mut log = PhpArray::new();
+        log.insert(
+            "timestamp_rfc3339",
+            s(&format!("2026-01-01T00:00:0{second}.000+00:00")),
+        );
+        log.insert("priority", Value::Int(200));
+        log.insert("priorityName", s("INFO"));
+        log.insert("channel", s("app"));
+        log.insert("message", s(message));
+        log.insert("context", Value::Array(PhpArray::new()));
+        *self.logs.lock().unwrap() = vec![log];
+        self.seen_requests.lock().unwrap().clear();
+    }
+
+    fn first_request(&self) -> Option<RequestHandle> {
+        self.seen_requests.lock().unwrap()[0].clone()
+    }
+}
+
+impl DebugLoggerInterface for ChangingLogger {
+    fn get_logs(&self, request: Option<&RequestHandle>) -> Vec<PhpArray> {
+        self.seen_requests.lock().unwrap().push(request.cloned());
+        self.logs.lock().unwrap().clone()
+    }
+
+    fn count_errors(&self, _: Option<&RequestHandle>) -> i64 {
+        0
+    }
+
+    fn clear(&self) {}
+}
+
+#[test]
+fn testResetClearsProcessedLogsAndCurrentRequest() {
+    let request_stack = RequestStack::default();
+    request_stack.push(Handle::new(Request::default()));
+    let sub_request = Handle::new(Request::default());
+    let logger = Arc::new(ChangingLogger::default());
+    logger.set(0, "first");
+    let message = |c: &mut LoggerDataCollector| {
+        let message = c.get_processed_logs()[0]
+            .get(&Key::from("message"))
+            .cloned()
+            .unwrap();
+        Data::from_value(&message).unwrap().get_value(false)
+    };
+
+    let mut c = LoggerDataCollector::new(Some(logger.clone()), None, Some(request_stack));
+    c.collect_handle(&sub_request, &mut Response::default(), None);
+    c.late_collect();
+
+    assert_eq!(s("first"), message(&mut c));
+    assert!(logger.first_request().unwrap().same(&sub_request));
+
+    c.reset();
+    assert_eq!(0, c.get_processed_logs().len());
+
+    logger.set(1, "second");
+    c.collect_handle(&sub_request, &mut Response::default(), None);
+    c.reset();
+    assert_eq!(0, c.get_processed_logs().len());
+    c.late_collect();
+
+    assert!(logger.first_request().is_none());
+    assert_eq!(s("second"), message(&mut c));
+}

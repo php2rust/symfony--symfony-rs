@@ -68,6 +68,26 @@ fn testReverseTransform() -> Result<(), Error> {
     Ok(())
 }
 
+#[rstest::rstest]
+#[case("0999-W01")]
+#[case("0071-W53")]
+fn testRoundTripWithLeadingZerosInYear(#[case] week: &str) -> Result<(), Error> {
+    assert_round_trip(week)
+}
+
+#[test]
+fn testRoundTripWithMoreThanFourDigitsInYear() -> Result<(), Error> {
+    assert_round_trip("10000-W05")
+}
+
+/// `assertSame($week, $transformer->reverseTransform($transformer->transform($week)))`.
+fn assert_round_trip(week: &str) -> Result<(), Error> {
+    let transformer = WeekToArrayTransformer;
+    let array = transformer.transform(&Value::from(week))?;
+    assert_eq!(Value::from(week), transformer.reverse_transform(&array)?);
+    Ok(())
+}
+
 #[test]
 fn testReverseTransformCompletelyEmpty() -> Result<(), Error> {
     let transformer = WeekToArrayTransformer;
@@ -122,6 +142,26 @@ fn testReverseTransformFailures() {
         (
             Value::from(arr!["year" => 2019, "week" => 66]),
             "Week \"66\" does not exist for year \"2019\".",
+        ),
+        (
+            Value::from(arr!["year" => 70, "week" => 53]),
+            "Week \"53\" does not exist for year \"70\".",
+        ),
+        (
+            Value::from(arr!["year" => 2019, "week" => 0]),
+            "Week \"0\" does not exist for year \"2019\".",
+        ),
+        (
+            Value::from(arr!["year" => 2019, "week" => -1]),
+            "Week \"-1\" does not exist for year \"2019\".",
+        ),
+        (
+            Value::from(arr!["year" => 0, "week" => 1]),
+            "Year \"0\" is not a valid year.",
+        ),
+        (
+            Value::from(arr!["year" => -5, "week" => 1]),
+            "Year \"-5\" is not a valid year.",
         ),
         (
             Value::from(arr!["year" => Value::Null, "week" => 1]),

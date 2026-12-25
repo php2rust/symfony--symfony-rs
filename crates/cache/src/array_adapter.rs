@@ -71,13 +71,28 @@ impl Expiry {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct State {
     values: IndexMap<Vec<u8>, StoredValue>,
     tags: HashMap<Vec<u8>, PhpArray>,
     expiries: HashMap<Vec<u8>, Expiry>,
+    /// The first time an item can expire, with `maxItems`.
+    next_expiry: f64,
     explicit_expiries: HashMap<Vec<u8>, f64>,
     sub_pools: IndexMap<Vec<u8>, ArrayAdapter>,
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            values: IndexMap::new(),
+            tags: HashMap::new(),
+            expiries: HashMap::new(),
+            next_expiry: f64::INFINITY,
+            explicit_expiries: HashMap::new(),
+            sub_pools: IndexMap::new(),
+        }
+    }
 }
 
 impl State {
@@ -92,6 +107,41 @@ impl State {
     fn touch(&mut self, key: &[u8]) {
         if let Some(value) = self.values.shift_remove(key) {
             self.values.insert(key.to_vec(), value);
+        }
+    }
+
+    /// Makes room for one item among `max_items`: expired items leave
+    /// first, then the least recently used one.
+    fn evict(&mut self, now: f64, max_items: usize) {
+        // Vacuum expired items while they come first in access order
+        while let Some((key, _)) = self.values.first()
+            && self.expiries.get(key).is_none_or(|e| !e.after(now))
+        {
+            let key = key.clone();
+            self.delete(&key);
+        }
+        // Access order and expiry order can differ. Only scan a full pool when an item could have expired.
+        if self.next_expiry <= now && self.values.len() >= max_items {
+            let expired: Vec<Vec<u8>> = self
+                .expiries
+                .iter()
+                .filter(|(_, e)| !e.after(now))
+                .map(|(key, _)| key.clone())
+                .collect();
+            for key in expired {
+                self.delete(&key);
+            }
+            self.next_expiry = self
+                .expiries
+                .values()
+                .map(|e| e.as_f64())
+                .fold(f64::INFINITY, f64::min);
+        }
+        if self.values.len() >= max_items
+            && let Some((key, _)) = self.values.first()
+        {
+            let key = key.clone();
+            self.delete(&key);
         }
     }
 }
@@ -245,6 +295,9 @@ impl ArrayAdapter {
                     *is_hit = false;
                     if self.0.max_items == 0 {
                         state.values.insert(key.to_vec(), StoredValue::Miss);
+                        state.tags.remove(key);
+                        state.expiries.remove(key);
+                        state.explicit_expiries.remove(key);
                     }
                     Value::Null
                 }
@@ -481,16 +534,10 @@ impl CacheItemPoolInterface for ArrayAdapter {
         if self.0.max_items > 0 {
             state.values.shift_remove(key);
             state.tags.remove(key);
-            // Iterate items and vacuum expired ones while we are at it
-            let keys: Vec<Vec<u8>> = state.values.keys().cloned().collect();
-            for k in keys {
-                if state.expiries.get(&k).is_some_and(|e| e.after(now))
-                    && state.values.len() < self.0.max_items
-                {
-                    break;
-                }
-                state.delete(&k);
-            }
+            state.evict(now, self.0.max_items);
+            state.next_expiry = state
+                .next_expiry
+                .min(expiry.map_or(f64::INFINITY, Expiry::as_f64));
         }
         let stored = expiry.unwrap_or(Expiry::Never);
         state.values.insert(key.to_vec(), value);
@@ -543,11 +590,18 @@ impl AdapterInterface for ArrayAdapter {
             }
             return true;
         }
-        let sub_pools: Vec<Self> = self.state().sub_pools.values().cloned().collect();
-        for pool in sub_pools {
+        let mut state = self.state();
+        let mut sub_pools = std::mem::take(&mut state.sub_pools);
+        // Keep a cleared namespace only while a caller still holds it or
+        // one of its children.
+        sub_pools.retain(|_, pool| {
             pool.clear();
-        }
-        *self.state() = State::default();
+            !pool.state().sub_pools.is_empty() || Arc::strong_count(&pool.0) > 1
+        });
+        *state = State {
+            sub_pools,
+            ..State::default()
+        };
         true
     }
 

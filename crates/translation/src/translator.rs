@@ -258,11 +258,15 @@ impl Translator {
             Some((_, list)) => list.push(entry),
             None => state.resources.push((locale.clone(), vec![entry])),
         }
-        if state.fallback_locales.contains(&locale) {
-            state.catalogues.clear();
-        } else {
-            state.unset_catalogue(&locale);
-        }
+        state.global_translated_parameters.clear();
+        // Loaded catalogues hold their own copies of explicit and implicit fallbacks.
+        state.catalogues.retain(|(_, catalogue)| {
+            let mut chain = std::iter::successors(
+                Some(catalogue.clone()),
+                MessageCatalogue::get_fallback_catalogue,
+            );
+            !chain.any(|c| c.get_locale().as_bytes() == locale.as_bytes())
+        });
         Ok(())
     }
 
@@ -300,6 +304,7 @@ impl Translator {
         );
         state.fallback_locales = locales;
         state.catalogues.clear();
+        state.global_translated_parameters.clear();
         Ok(())
     }
 
@@ -365,29 +370,16 @@ impl Translator {
             globals
         } else {
             let _loading = self.begin_loading();
-            // `$globalParameters = &$this->globalTranslatedParameters[$locale]`
-            // is set before its values are translated: a translation
-            // made meanwhile sees the untranslated ones
-            let mut globals = {
-                let mut state = self.lock();
-                let globals = state.global_parameters.clone();
-                state
+            let globals = self.translate_global_parameters(&locale);
+            let mut state = self.lock();
+            match &globals {
+                Ok(globals) => state
                     .global_translated_parameters
-                    .insert(locale.clone(), globals.clone());
-                globals
+                    .insert(locale.clone(), globals.clone()),
+                Err(_) => state.global_translated_parameters.remove(&locale),
             };
-            let translatable: Vec<(Key, Arc<TranslatableMessage>)> = globals
-                .iter()
-                .filter_map(|(k, v)| TranslatableMessage::of(v).map(|m| (k.clone(), m)))
-                .collect();
-            for (key, message) in translatable {
-                let value = message.trans(self, Some(&locale))?;
-                globals.insert(key, Value::String(value));
-            }
-            self.lock()
-                .global_translated_parameters
-                .insert(locale.clone(), globals.clone());
-            globals
+            drop(state);
+            globals?
         };
         if !global_parameters.is_empty() {
             parameters.union(&global_parameters);
@@ -405,6 +397,47 @@ impl Translator {
         }
         self.formatter
             .format(message.as_bytes(), &locale, &parameters)
+    }
+
+    /// The global parameters with the translatable ones translated. A
+    /// translation made meanwhile sees the values so far, as with PHP's
+    /// `$globalParameters = &$this->globalTranslatedParameters[$locale]`.
+    fn translate_global_parameters(&self, locale: &str) -> Result<PhpArray, Thrown> {
+        let mut globals = PhpArray::new();
+        let mut translatables: Vec<(Key, Arc<TranslatableMessage>)> = Vec::new();
+        for (key, value) in self.lock().global_parameters.iter() {
+            match TranslatableMessage::of(value) {
+                Some(message) => translatables.push((key.clone(), message)),
+                None => globals.insert(key.clone(), value.clone()),
+            }
+        }
+
+        // Nested translations see the values of the previous pass, so the
+        // registration order does not matter
+        let mut changed = PhpArray::new();
+        for _ in 0..=translatables.len() {
+            self.lock()
+                .global_translated_parameters
+                .insert(locale.to_owned(), globals.clone());
+            changed = PhpArray::new();
+            let mut translated = globals.clone();
+            for (key, message) in &translatables {
+                let value = Value::String(message.trans(self, Some(locale))?);
+                if globals.get(key) != Some(&value) {
+                    changed.insert(key.clone(), key_value(key));
+                }
+                translated.insert(key.clone(), value);
+            }
+            globals = translated;
+            if changed.is_empty() {
+                break;
+            }
+        }
+
+        // Values that still change after one pass per global come from
+        // circular references
+        changed.union(&globals);
+        Ok(changed)
     }
 
     /// `getCatalogue($locale)`.
@@ -674,6 +707,14 @@ impl TranslatorInterface for Translator {
 
     fn get_locale(&self) -> String {
         Self::get_locale(self)
+    }
+}
+
+/// `$key` as a value.
+fn key_value(key: &Key) -> Value {
+    match key {
+        Key::Int(i) => Value::Int(*i),
+        Key::Str(s) => Value::String(s.clone()),
     }
 }
 

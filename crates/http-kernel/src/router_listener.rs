@@ -45,7 +45,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::numeric::{leading_numeric_value, numeric_value};
-use php_value::{Handle, Key, Number, PhpArray, PhpString, Value};
+use php_value::{Handle, Key, Number, PhpArray, PhpString, Value, WeakHandle};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
@@ -179,8 +179,8 @@ pub struct RouterListener {
     project_dir: Option<PhpString>,
     debug: bool,
     /// `$parentContexts`: the parent's context when a sub-request
-    /// started, by sub-request (`spl_object_id()`).
-    parent_contexts: Mutex<Vec<(RequestHandle, RequestContext)>>,
+    /// started, by sub-request (a `\WeakMap`).
+    parent_contexts: Mutex<Vec<(WeakHandle<Request>, RequestContext)>>,
 }
 
 impl std::fmt::Debug for RouterListener {
@@ -250,7 +250,7 @@ impl RouterListener {
         }
     }
 
-    fn parent_contexts(&self) -> MutexGuard<'_, Vec<(RequestHandle, RequestContext)>> {
+    fn parent_contexts(&self) -> MutexGuard<'_, Vec<(WeakHandle<Request>, RequestContext)>> {
         self.parent_contexts
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -274,7 +274,7 @@ impl RouterListener {
         let request = event.get_request();
         let parent_context = {
             let mut parent_contexts = self.parent_contexts();
-            let Some(at) = parent_contexts.iter().position(|(r, _)| r.same(request)) else {
+            let Some(at) = parent_contexts.iter().position(|(r, _)| r.is(request)) else {
                 return Ok(());
             };
             parent_contexts.remove(at).1
@@ -301,10 +301,8 @@ impl RouterListener {
         if self.request_stack.get_parent_request().is_some() {
             let context = self.context.get();
             let mut parent_contexts = self.parent_contexts();
-            match parent_contexts.iter_mut().find(|(r, _)| r.same(&request)) {
-                Some(entry) => entry.1 = context,
-                None => parent_contexts.push((request.clone(), context)),
-            }
+            parent_contexts.retain(|(r, _)| !r.is(&request) && r.upgrade().is_some());
+            parent_contexts.push((request.downgrade(), context));
         }
 
         self.set_current_request(Some(&request))?;

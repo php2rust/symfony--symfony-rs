@@ -12,9 +12,9 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 
+use crate::choice_list::ChoiceListRef;
 use crate::choice_list::loader::ChoiceLoaderRef;
 use crate::choice_list::view::ChoiceListViewRef;
-use crate::choice_list::{ChoiceListInterface, ChoiceListRef};
 use crate::exception::Error;
 
 /// A shared choice list factory.
@@ -92,7 +92,7 @@ pub trait ChoiceListFactoryInterface: Any + Send + Sync {
     /// What loading the list or the callables throw.
     fn create_view(
         &self,
-        list: &dyn ChoiceListInterface,
+        list: &ChoiceListRef,
         options: &ViewOptions,
     ) -> Result<ChoiceListViewRef, Error>;
 }

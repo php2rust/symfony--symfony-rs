@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveInstanceofConditionalsPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's. `self::class` is the test class (a `TestCase`),
 //! `parent::class` is `PHPUnit\Framework\TestCase`; these, `Reference`,
 //! `TypedReference`, `\Stringable`, `DecoratorWithBehavior` and the

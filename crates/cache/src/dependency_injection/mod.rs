@@ -20,6 +20,8 @@ pub use cache_collector_pass::CacheCollectorPass;
 pub use cache_pool_clearer_pass::CachePoolClearerPass;
 pub use cache_pool_pass::CachePoolPass;
 pub use cache_pool_pruner_pass::CachePoolPrunerPass;
+#[cfg(feature = "data-collector")]
+pub use data_collector_services::{TraceableAdapterObject, TraceableTagAwareAdapterObject};
 use php_value::{Key, PhpArray, Value};
 pub use system_cache::{pool_of, register_classes};
 

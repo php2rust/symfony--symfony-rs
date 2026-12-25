@@ -333,7 +333,7 @@ pub(super) fn register_session_configuration(config: &PhpArray, ctx: &Ctx) -> Re
         }
 
         if !config.contains_key(&Key::from("save_path")) {
-            config.insert("save_path", Value::from("%kernel.cache_dir%/sessions"));
+            config.insert("save_path", Value::from("%kernel.share_dir%/sessions"));
         }
         let handler_id = get(&config, "handler_id").clone();
         let mut used_envs = Vec::new();

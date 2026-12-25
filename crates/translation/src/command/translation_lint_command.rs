@@ -18,6 +18,7 @@ use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::Cell;
 use symfony_console::input::SuggestedValues;
@@ -112,15 +113,7 @@ impl CommandHandler for TranslationLintCommand {
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
         let locales: Vec<String> = match input.get_option("locale")? {
-            Value::Array(array) => array
-                .values()
-                .map(|v| {
-                    v.to_php_string()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                        .into_owned()
-                })
-                .collect(),
+            Value::Array(array) => array.values().map(text).collect(),
             _ => Vec::new(),
         };
         let mut io = SymfonyStyle::new(input, output)?;
@@ -135,16 +128,7 @@ impl CommandHandler for TranslationLintCommand {
                 .get_catalogue(Some(&locale))
                 .map_err(ConsoleError::Thrown)?;
             let catalogue_locale = catalogue.get_locale().to_string_lossy().into_owned();
-            let domains: Vec<String> = catalogue
-                .get_domains()
-                .values()
-                .map(|d| {
-                    d.to_php_string()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                        .into_owned()
-                })
-                .collect();
+            let domains: Vec<String> = catalogue.get_domains().values().map(text).collect();
             for domain in &domains {
                 for (id, _) in catalogue.all(Some(domain.as_bytes())).iter() {
                     let id = match id {
@@ -186,7 +170,11 @@ impl CommandHandler for TranslationLintCommand {
                 } else {
                     "<info>Yes</>"
                 };
-                Row::cells([locale.clone(), domains.join(", "), valid.to_owned()])
+                Row::cells([
+                    OutputFormatter::escape(locale),
+                    OutputFormatter::escape(&domains.join(", ")),
+                    valid.to_owned(),
+                ])
             })
             .collect();
         io.table(
@@ -202,10 +190,15 @@ impl CommandHandler for TranslationLintCommand {
             for (locale, domains) in &errors {
                 for (domain, domain_errors) in domains {
                     io.section(&format!(
-                        "Errors for locale \"{locale}\" and domain \"{domain}\""
+                        "Errors for locale \"{}\" and domain \"{}\"",
+                        OutputFormatter::escape(locale),
+                        OutputFormatter::escape(domain)
                     ))?;
                     for (id, message) in domain_errors {
-                        io.text(&[&format!("Translation key \"{id}\" is invalid:")])?;
+                        io.text(&[&format!(
+                            "Translation key \"{}\" is invalid:",
+                            OutputFormatter::escape(id)
+                        )])?;
                         io.error(&[message])?;
                     }
                 }
@@ -245,4 +238,13 @@ fn entry<'a, T: Default>(list: &'a mut Ordered<T>, key: &str) -> &'a mut T {
         list.len() - 1
     });
     &mut list[at].1
+}
+
+/// A value as text.
+fn text(value: &Value) -> String {
+    value
+        .to_php_string()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
 }

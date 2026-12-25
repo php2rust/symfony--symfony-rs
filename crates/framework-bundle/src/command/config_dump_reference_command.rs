@@ -22,7 +22,7 @@ use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
 use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::loader::lock;
@@ -200,7 +200,7 @@ impl CommandHandler for ConfigDumpReferenceCommand {
 
         let dumped = match format.as_str() {
             "yaml" => {
-                io.writeln_all(&[format!("# {message}")], 0)?;
+                io.writeln_all(&[format!("# {message}")], OUTPUT_RAW)?;
                 let mut dumper = YamlReferenceDumper::new();
                 match &path {
                     None => dumper.dump(configuration.as_ref()),
@@ -208,7 +208,7 @@ impl CommandHandler for ConfigDumpReferenceCommand {
                 }
             }
             "xml" => {
-                io.writeln_all(&[format!("<!-- {message} -->")], 0)?;
+                io.writeln_all(&[format!("<!-- {message} -->")], OUTPUT_RAW)?;
                 XmlReferenceDumper::new().dump(configuration.as_ref(), None)
             }
             _ => {
@@ -221,7 +221,7 @@ impl CommandHandler for ConfigDumpReferenceCommand {
         }
         .map_err(|e| config_error(&e))?;
 
-        io.writeln_all(&[String::from_utf8_lossy(&dumped).into_owned()], 0)?;
+        io.writeln_all(&[String::from_utf8_lossy(&dumped).into_owned()], OUTPUT_RAW)?;
 
         Ok(0)
     }

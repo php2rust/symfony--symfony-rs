@@ -104,6 +104,18 @@ fn cache_resources_case(case: &str) -> (Type, Vec<String>) {
             Type::list(Some(classic())).unwrap(),
             names(&["ClassicDummy"]),
         ),
+        "nullable collection of objects" => (
+            Type::nullable(Type::list(Some(classic())).unwrap()).unwrap(),
+            names(&["ClassicDummy"]),
+        ),
+        "union with collection of objects" => (
+            Type::union(vec![Type::int(), Type::list(Some(classic())).unwrap()]).unwrap(),
+            names(&["ClassicDummy"]),
+        ),
+        "object with nullable collection properties" => (
+            Type::object_of(&model("SelfReferencingDummyWithCollections")),
+            names(&["SelfReferencingDummyWithCollections", "ClassicDummy"]),
+        ),
         "generic with objects" => (
             Type::generic(classic(), vec![with_array()]).unwrap(),
             names(&["DummyWithArray", "ClassicDummy"]),
@@ -142,12 +154,15 @@ fn cache_resources_case(case: &str) -> (Type, Vec<String>) {
 #[case::enum_("enum")]
 #[case::object("object")]
 #[case::collection_of_objects("collection of objects")]
+#[case::nullable_collection_of_objects("nullable collection of objects")]
+#[case::union_with_collection_of_objects("union with collection of objects")]
 #[case::generic_with_objects("generic with objects")]
 #[case::union_with_objects("union with objects")]
 #[case::intersection_with_objects("intersection with objects")]
 #[case::object_with_object_properties("object with object properties")]
 #[case::object_with_repeated_object_properties("object with repeated object properties")]
 #[case::object_with_self_reference("object with self reference")]
+#[case::object_with_nullable_collection_properties("object with nullable collection properties")]
 fn testGetCacheResources(#[case] case: &str) {
     crate::declared::declare();
     let (r#type, expected_class_names) = cache_resources_case(case);
@@ -161,15 +176,47 @@ fn testGetCacheResources(#[case] case: &str) {
         .dump(&r#type, &bytes(&path), || Ok("CONTENT".to_owned()))
         .unwrap();
 
+    assert_eq!(expected_class_names, class_names(&dir));
+}
+
+/// `array_column($resources, 'className')` of `streamer.php.meta.json`.
+#[cfg(feature = "config")]
+fn class_names(dir: &std::path::Path) -> Vec<String> {
     let meta: serde_json::Value =
         serde_json::from_slice(&std::fs::read(dir.join("streamer.php.meta.json")).unwrap())
             .unwrap();
-    let class_names: Vec<String> = meta["resources"]
+    meta["resources"]
         .as_array()
         .unwrap()
         .iter()
         .filter_map(|resource| resource["className"].as_str().map(str::to_owned))
-        .collect();
+        .collect()
+}
 
-    assert_eq!(expected_class_names, class_names);
+#[cfg(feature = "config")]
+#[test]
+fn testGetCacheResourcesOfObjectCollection() {
+    crate::declared::declare();
+    let dir = cache_dir("cache_resources_of_object_collection");
+    let path = dir.join("streamer.php");
+    let dumper = StreamerDumper::new(
+        crate::write::stream_writer_generator_test::generic_loader(),
+        dir.to_string_lossy().as_bytes(),
+    )
+    .with_cache_factory(Some(Arc::new(symfony_config::ConfigCacheFactory::new(
+        true,
+    ))));
+    let dummy = crate::declared::model("ClassicDummy");
+    let ty = Type::collection(
+        Type::object_of("ArrayObject"),
+        Some(Type::object_of(&dummy)),
+        Some(Type::int()),
+        symfony_type_info::IsList::No,
+    )
+    .unwrap();
+    dumper
+        .dump(&ty, &bytes(&path), || Ok("CONTENT".to_owned()))
+        .unwrap();
+
+    assert_eq!(vec![dummy], class_names(&dir));
 }

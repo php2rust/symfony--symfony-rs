@@ -9,11 +9,12 @@
 //! Upstream: symfony/http-kernel Tests/EventListener/CacheAttributeListenerTest.php
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::datetime::{self, DateTimeImmutable, TimeZone};
 use php_value::{Handle, Key, PhpArray, PhpObject, Thrown, Value};
 use rstest::rstest;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -24,11 +25,13 @@ use symfony_http_kernel::cache_attribute_listener::CacheAttributeListener;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, ResponseHandle};
 use symfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
 use symfony_http_kernel::controller_resolver::{ClassRegistry, ClosureObject, ControllerResolver};
-use symfony_http_kernel::event::{ControllerArgumentsEvent, ResponseEvent};
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::event::{ControllerArgumentsEvent, ExceptionEvent, ResponseEvent};
+use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_http_kernel::http_kernel::{
     HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
 };
+
+use crate::event_fixtures::{BAZ, baz};
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 
@@ -759,7 +762,7 @@ fn testConfigurationDoesNotOverrideAlreadySetResponseHeaders() {
     );
     assert_eq!(directive(&response, "s-maxage"), Value::from("30"));
     assert_eq!(max_age(&response), Some(30));
-    assert_eq!(vary(&response), ["foobaz"]);
+    assert_eq!(vary(&response), ["foobaz", "foobar"]);
 }
 
 #[test]
@@ -801,39 +804,31 @@ fn testAttribute() {
 }
 
 #[rstest]
-#[case::no_vary_headers_at_all(&[], &["X-Foo"], false, &["X-Foo"])]
-#[case::response_vary_accept_language_only_vary_by_language_true_append_new(
+#[case::no_vary_headers_at_all(&[], &["X-Foo"], &["X-Foo"])]
+#[case::response_varies_on_accept_language(
     &["Accept-Language"],
     &["X-Bar"],
-    true,
     &["Accept-Language", "X-Bar"]
 )]
-#[case::response_vary_accept_language_only_vary_by_language_false_no_append(
-    &["Accept-Language"],
-    &["X-Bar"],
-    false,
-    &["Accept-Language"]
-)]
-#[case::response_vary_multiple_including_accept_language_vary_by_language_true_no_append(
-    &["Accept-Language", "User-Agent"],
+#[case::response_varies_on_several_headers(
+    &["Accept", "User-Agent"],
     &["X-Baz"],
-    true,
-    &["Accept-Language", "User-Agent"]
+    &["Accept", "User-Agent", "X-Baz"]
 )]
-#[case::cache_vary_is_empty(&["X-Existing"], &[], true, &["X-Existing"])]
-#[case::vary_star_no_append_vary_by_language_true(&["*"], &["X-Foo"], true, &["*"])]
-#[case::vary_star_no_append_vary_by_language_false(&["*"], &["X-Foo"], false, &["*"])]
-fn testHasRelevantVaryHeaderBehavior(
+#[case::header_names_are_compared_case_insensitively(
+    &["accept"],
+    &["Accept", "Origin"],
+    &["accept", "Origin"]
+)]
+#[case::cache_vary_is_empty(&["X-Existing"], &[], &["X-Existing"])]
+#[case::response_varies_on_star(&["*"], &["X-Foo"], &["*"])]
+#[case::cache_varies_on_star(&["Accept"], &["*"], &["*"])]
+fn testVaryHeaderIsMerged(
     #[case] response_vary: &[&str],
     #[case] cache_vary: &[&str],
-    #[case] vary_by_language: bool,
     #[case] expected_vary: &[&str],
 ) {
-    let request = create_request(vec![Cache {
-        vary: cache_vary.iter().map(|&v| v.to_owned()).collect(),
-        ..Cache::default()
-    }]);
-    set_attribute(&request, "_vary_by_language", Value::Bool(vary_by_language));
+    let request = create_request(vec![varying(cache_vary)]);
 
     let response = Handle::new(Response::default());
     response
@@ -846,6 +841,146 @@ fn testHasRelevantVaryHeaderBehavior(
         .unwrap();
 
     assert_eq!(vary(&response), expected_vary);
+}
+
+/// `new Cache(vary: $vary)`.
+fn varying(vary: &[&str]) -> Cache {
+    Cache {
+        vary: vary.iter().map(|&v| v.to_owned()).collect(),
+        ..Cache::default()
+    }
+}
+
+/// `new Cache(smaxage: 60)`.
+fn smaxage_60() -> Cache {
+    Cache {
+        smaxage: Some(60.into()),
+        ..Cache::default()
+    }
+}
+
+/// `new Cache(public: false)`.
+fn public_false() -> Cache {
+    Cache {
+        public: Some(false),
+        ..Cache::default()
+    }
+}
+
+#[test]
+fn testVaryHeaderOfSeveralAttributesIsMerged() {
+    let f = Fixture::new();
+    let request = create_request(vec![varying(&["Accept"]), varying(&["accept", "Origin"])]);
+
+    f.listener
+        .on_kernel_response(&create_event_mock(&request, &f.response))
+        .unwrap();
+
+    assert_eq!(vary(&f.response), ["accept", "Origin"]);
+}
+
+#[test]
+fn testSharedMaxAgeDoesNotMakeAPrivateResponsePublic() {
+    let f = Fixture::new();
+    f.response
+        .with_mut(|r| r.set_private().map(|_| ()))
+        .unwrap();
+
+    f.listener
+        .on_kernel_response(&create_event_mock(
+            &create_request(vec![smaxage_60()]),
+            &f.response,
+        ))
+        .unwrap();
+
+    assert!(has_directive(&f.response, "private"));
+    assert!(!has_directive(&f.response, "public"));
+    assert_eq!(directive(&f.response, "s-maxage"), Value::from("60"));
+}
+
+/// The response of `$cache` is private, not public.
+fn assert_private(caches: Vec<Cache>) {
+    let f = Fixture::new();
+    f.listener
+        .on_kernel_response(&create_event_mock(&create_request(caches), &f.response))
+        .unwrap();
+
+    assert!(has_directive(&f.response, "private"));
+    assert!(!has_directive(&f.response, "public"));
+}
+
+#[test]
+fn testResponseIsPrivateIfConfigurationIsPublicFalseAndSharedMaxAgeIsSet() {
+    assert_private(vec![Cache {
+        public: Some(false),
+        ..smaxage_60()
+    }]);
+}
+
+#[test]
+fn testResponseIsPrivateIfClassConfigurationIsPublicFalseAndMethodConfigurationSetsSharedMaxAge() {
+    assert_private(vec![public_false(), smaxage_60()]);
+}
+
+#[test]
+fn testResponseIsPrivateIfMethodConfigurationIsPublicFalseAndClassConfigurationSetsSharedMaxAge() {
+    assert_private(vec![smaxage_60(), public_false()]);
+}
+
+#[rstest]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "+30 seconds",
+    "Sun, 25 Oct 2026 00:30:30 GMT"
+)]
+#[case(
+    "America/Los_Angeles",
+    "2026-11-01 01:10:00 -08:00",
+    "+30 minutes",
+    "Sun, 01 Nov 2026 09:40:00 GMT"
+)]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "tomorrow",
+    "Sun, 25 Oct 2026 23:00:00 GMT"
+)]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "2026-12-01",
+    "Mon, 30 Nov 2026 23:00:00 GMT"
+)]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "Fri, 24 Aug 2029 00:00:00 GMT",
+    "Fri, 24 Aug 2029 00:00:00 GMT"
+)]
+fn testExpiresDuringTheRepeatedHourOfADaylightSavingTimeChange(
+    #[case] timezone: &str,
+    #[case] now: &str,
+    #[case] expires: &str,
+    #[case] expected: &str,
+) {
+    let _timezone = DefaultTimezone::save();
+    let f = Fixture::new();
+    datetime::date_default_timezone_set(timezone);
+    let _clock = php_value::clock::mock(
+        php_date::DateTimeImmutable::new(now, None)
+            .unwrap()
+            .get_timestamp(),
+    );
+
+    f.set_cache(Cache {
+        expires: Some(expires.to_owned()),
+        ..Cache::default()
+    });
+
+    f.listener.on_kernel_response(&f.event).unwrap();
+
+    assert_eq!(header(&f.response, "Expires").as_deref(), Some(expected));
 }
 
 #[test]
@@ -999,14 +1134,13 @@ fn testErrorIsThrownWhenIfEvaluatesToNonBool() {
     );
 }
 
-/// `createKernel()`.
-fn create_kernel(listener: CacheAttributeListener) -> Arc<HttpKernel> {
-    let dispatcher = Arc::new(EventDispatcher::new());
+/// `createKernel($dispatcher)`.
+fn create_kernel(dispatcher: Arc<EventDispatcher>) -> Arc<HttpKernel> {
     dispatcher
         .add_subscriber(Arc::new(ControllerAttributesListener::new(vec![
             (
                 KernelEvents::CONTROLLER_ARGUMENTS.to_owned(),
-                vec![cache_attribute::CLASS.to_owned()],
+                vec![cache_attribute::CLASS.to_owned(), BAZ.to_owned()],
             ),
             (
                 KernelEvents::RESPONSE.to_owned(),
@@ -1014,7 +1148,9 @@ fn create_kernel(listener: CacheAttributeListener) -> Arc<HttpKernel> {
             ),
         ])))
         .unwrap();
-    dispatcher.add_subscriber(Arc::new(listener)).unwrap();
+    dispatcher
+        .add_subscriber(Arc::new(CacheAttributeListener::new()))
+        .unwrap();
 
     HttpKernel::new(
         dispatcher,
@@ -1032,7 +1168,6 @@ fn create_kernel(listener: CacheAttributeListener) -> Arc<HttpKernel> {
 
 #[test]
 fn testKernelSetsTheCacheHeadersOnANotModifiedResponse() {
-    let f = Fixture::new();
     let request = Handle::new(Request::default());
     set_header(&request, "If-None-Match", &format!("\"{SHA256_12345}\""));
     let attribute = Cache {
@@ -1050,7 +1185,7 @@ fn testKernelSetsTheCacheHeadersOnANotModifiedResponse() {
         Value::new_object(ClosureObject::anonymous(controller, Vec::<String>::new())),
     );
 
-    let response = create_kernel(f.listener)
+    let response = create_kernel(Arc::new(EventDispatcher::new()))
         .handle(&request, MAIN_REQUEST, true)
         .unwrap();
 
@@ -1076,4 +1211,207 @@ fn expression_objects_are_evaluated() {
 
     let response = run_controller(&listener, &request, &event);
     assert!(header(&response, "Etag").unwrap().contains(SHA256_12345));
+}
+
+/// Handles a request whose controller is a closure with `attributes` that
+/// returns `response()`.
+fn handle_with(
+    dispatcher: EventDispatcher,
+    request: &RequestHandle,
+    attributes: Vec<Value>,
+    response: fn() -> Response,
+) -> ResponseHandle {
+    let controller =
+        Controller::new(move |_| Ok(ControllerResult::Response(Handle::new(response()))))
+            .with_attributes(attributes);
+    set_attribute(
+        request,
+        "_controller",
+        Value::new_object(ClosureObject::anonymous(controller, Vec::<String>::new())),
+    );
+    create_kernel(Arc::new(dispatcher))
+        .handle(request, MAIN_REQUEST, true)
+        .unwrap()
+}
+
+/// `(new Response())->setPrivate()`.
+fn private_response() -> Response {
+    let mut response = Response::default();
+    response.set_private().unwrap();
+    response
+}
+
+#[rstest]
+#[case::private_response(vec![smaxage_60()], private_response)]
+#[case::public_false(vec![Cache { public: Some(false), ..smaxage_60() }], Response::default)]
+#[case::public_false_first(vec![public_false(), smaxage_60()], Response::default)]
+#[case::public_false_last(vec![smaxage_60(), public_false()], Response::default)]
+fn testKernelKeepsTheResponsePrivateWhenAnAttributeSetsSharedMaxAge(
+    #[case] attributes: Vec<Cache>,
+    #[case] response: fn() -> Response,
+) {
+    let response = handle_with(
+        EventDispatcher::new(),
+        &Handle::new(Request::default()),
+        attributes.into_iter().map(Cache::value).collect(),
+        response,
+    );
+
+    assert_eq!(
+        header(&response, "Cache-Control").as_deref(),
+        Some("private, s-maxage=60")
+    );
+}
+
+/// The dispatcher whose `Baz` listener throws `new
+/// NotFoundHttpException()`, answered with `new Response('', 404)`.
+fn denying_dispatcher() -> EventDispatcher {
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_listener(
+            &format!("{}.{BAZ}", KernelEvents::CONTROLLER_ARGUMENTS),
+            Listener::closure(|_, _, _| {
+                Err(Box::new(
+                    HttpException::new(404, HttpArgs::default()).throwable(),
+                ))
+            }),
+            0,
+        )
+        .unwrap();
+    dispatcher
+        .add_listener(
+            KernelEvents::EXCEPTION,
+            Listener::closure(|event, _, _| {
+                let mut response = Response::default();
+                response.set_status_code(404, None).unwrap();
+                event
+                    .downcast_mut::<ExceptionEvent>()
+                    .unwrap()
+                    .set_response(Handle::new(response));
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+    dispatcher
+}
+
+fn assert_denied(response: &ResponseHandle) {
+    assert_eq!(404, response.with(Response::get_status_code));
+    assert!(!has_directive(response, "public"));
+    assert!(!has_directive(response, "s-maxage"));
+    assert_eq!(None, header(response, "ETag"));
+}
+
+/// `new Cache(etag: '"12345"')`.
+fn etag_12345() -> Cache {
+    Cache {
+        etag: Some("\"12345\"".into()),
+        ..Cache::default()
+    }
+}
+
+#[test]
+fn testKernelIgnoresTheAttributesDeclaredAfterOneThatDeniesTheRequest() {
+    let shared = Cache {
+        public: Some(true),
+        smaxage: Some(600.into()),
+        r#if: "false".into(),
+        ..Cache::default()
+    };
+    let response = handle_with(
+        denying_dispatcher(),
+        &Handle::new(Request::default()),
+        vec![baz(), shared.value(), etag_12345().value()],
+        Response::default,
+    );
+
+    assert_denied(&response);
+}
+
+#[rstest]
+#[case(None)]
+#[case(Some("*"))]
+fn testKernelIgnoresTheAttributesDeclaredBeforeOneThatDeniesTheRequest(
+    #[case] if_none_match: Option<&str>,
+) {
+    let request = Handle::new(Request::default());
+    if let Some(value) = if_none_match {
+        set_header(&request, "If-None-Match", value);
+    }
+    let cache = Cache {
+        public: Some(true),
+        smaxage: Some(600.into()),
+        ..etag_12345()
+    };
+    let response = handle_with(
+        denying_dispatcher(),
+        &request,
+        vec![cache.value(), baz()],
+        Response::default,
+    );
+
+    assert_denied(&response);
+}
+
+#[test]
+fn testKernelHandlesTheAttributesDeclaredAfterCacheBeforeAnsweringNotModified() {
+    let dispatcher = EventDispatcher::new();
+    let handled = Arc::new(AtomicBool::new(false));
+    let seen = Arc::clone(&handled);
+    dispatcher
+        .add_listener(
+            &format!("{}.{BAZ}", KernelEvents::CONTROLLER_ARGUMENTS),
+            Listener::closure(move |_, _, _| {
+                seen.store(true, Ordering::SeqCst);
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+
+    let request = Handle::new(Request::default());
+    set_header(&request, "If-None-Match", "*");
+    let response = handle_with(
+        dispatcher,
+        &request,
+        vec![etag_12345().value(), baz()],
+        Response::default,
+    );
+
+    assert!(handled.load(Ordering::SeqCst));
+    assert_eq!(304, response.with(Response::get_status_code));
+    assert_eq!(
+        header(&response, "ETag"),
+        Some(format!("\"{SHA256_12345}\""))
+    );
+}
+
+#[test]
+fn testKernelEvaluatesAllTheAttributesBeforeAnsweringNotModified() {
+    let request = Handle::new(Request::default());
+    set_header(&request, "If-None-Match", &format!("\"{SHA256_12345}\""));
+    set_attribute(&request, "date", aug_23_2013());
+    let dated = Cache {
+        maxage: Some(60.into()),
+        public: Some(true),
+        last_modified: Some("request.attributes.get(\"date\")".into()),
+        ..Cache::default()
+    };
+    let response = handle_with(
+        EventDispatcher::new(),
+        &request,
+        vec![etag_12345().value(), dated.value()],
+        Response::default,
+    );
+
+    assert_eq!(304, response.with(Response::get_status_code));
+    assert_eq!(
+        header(&response, "Cache-Control").as_deref(),
+        Some("max-age=60, public")
+    );
+    assert_eq!(
+        header(&response, "Last-Modified").as_deref(),
+        Some("Fri, 23 Aug 2013 00:00:00 GMT")
+    );
 }

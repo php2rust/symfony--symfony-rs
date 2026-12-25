@@ -3,18 +3,19 @@
 //! Upstream: symfony/form Tests/Extension/HttpFoundation/HttpFoundationRequestHandlerTest.php
 
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_form::exception::Error;
+use symfony_form::extension::core::types::collection_type;
 use symfony_form::extension::http_foundation::{
     FormTypeHttpFoundationExtension, HttpFoundationRequestHandler,
 };
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
-use symfony_form::forms;
 use symfony_form::request_handler_interface::RequestHandlerRef;
 use symfony_form::util::server_params::ServerParams;
+use symfony_form::{Callable, forms};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::uploaded_file::UploadedFile;
@@ -110,6 +111,53 @@ fn testRequestShouldBeInstanceOfRequest() -> Result<(), Error> {
         test.request_handler
             .handle_request(&form, &object(PhpArray::new())),
     );
+    Ok(())
+}
+
+#[test]
+fn testPatchSkipsDeleteEmptyForUnsubmittedCollectionEntries() -> Result<(), Error> {
+    let mut test = Test::<Subject>::set_up();
+    let checked = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&checked);
+    let delete_empty = Callable::new(move |arguments| {
+        let value = arguments.first().cloned().unwrap_or_default();
+        let is_null = value.is_null();
+        if let Ok(mut seen) = seen.lock() {
+            seen.push(value);
+        }
+        Ok(Value::Bool(is_null))
+    });
+    let factory = <Subject as base::Subject>::form_factory(&test.request_handler)
+        .unwrap_or_else(|| panic!("no factory"));
+    let form = factory.create_named(
+        "collection",
+        collection_type::CLASS,
+        Value::from(list!["kept", "", "original"]),
+        arr![
+            "method" => "PATCH",
+            "allow_add" => true,
+            "delete_empty" => delete_empty.to_value(),
+        ],
+    )?;
+
+    test.set_request_data(
+        "PATCH",
+        arr!["collection" => arr![2 => "updated", 3 => ""]],
+        PhpArray::new(),
+    );
+    form.handle_request(&test.request)?;
+
+    assert_eq!(Value::from(list!["kept", "", "updated"]), form.get_data()?);
+    let checked = checked.lock().map(|checked| checked.clone());
+    assert_eq!(
+        Some(vec![Value::from("updated"), Value::Null]),
+        checked.ok()
+    );
+    assert!(!form.get("0")?.is_submitted());
+    assert!(!form.get("1")?.is_submitted());
+    assert!(form.get("2")?.is_submitted());
+    assert!(!form.has("3"));
+    assert!(form.is_valid()?);
     Ok(())
 }
 
@@ -256,4 +304,61 @@ fn testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest() -> Re
     base::test_submit_named_form_with_missing_checkboxes_when_form_key_is_present_in_request::<
         Subject,
     >()
+}
+
+#[test]
+fn testMissingCheckboxIsNotExtraDataWhenItsParentIsReplacedOnSubmit() -> Result<(), Error> {
+    base::test_missing_checkbox_is_not_extra_data_when_its_parent_is_replaced_on_submit::<Subject>()
+}
+
+#[test]
+fn testSubmitMissingCheckboxWithNonNullFalseValue() -> Result<(), Error> {
+    base::test_submit_missing_checkbox_with_non_null_false_value::<Subject>()
+}
+
+#[test]
+fn testSubmitExpandedChoiceWithoutSelectionUsesEmptyData() -> Result<(), Error> {
+    base::test_submit_expanded_choice_without_selection_uses_empty_data::<Subject>()
+}
+
+#[test]
+fn testDoNotSubmitUnnamedFormWithCheckboxWhenRequestContainsNoneOfItsFields() -> Result<(), Error> {
+    base::test_do_not_submit_unnamed_form_with_checkbox_when_request_contains_none_of_its_fields::<
+        Subject,
+    >()
+}
+
+#[test]
+fn testSubmitUnnamedFormWithCheckboxWhenRequestContainsOneOfItsFields() -> Result<(), Error> {
+    base::test_submit_unnamed_form_with_checkbox_when_request_contains_one_of_its_fields::<Subject>(
+    )
+}
+
+#[test]
+fn testDoNotSubmitUnnamedFormHoldingOnlyCheckboxesOnEmptyRequest() -> Result<(), Error> {
+    base::test_do_not_submit_unnamed_form_holding_only_checkboxes_on_empty_request::<Subject>()
+}
+
+#[test]
+fn testDoNotSubmitUnnamedFormHoldingOnlyCheckboxesOfACollectionWithAllowDelete() -> Result<(), Error>
+{
+    base::test_do_not_submit_unnamed_form_holding_only_checkboxes_of_a_collection_with_allow_delete::<
+        Subject,
+    >()
+}
+
+#[test]
+fn testMissingCheckboxIsNotExtraDataWhenItsParentIsReplacedOnSubmitInUnnamedForm()
+-> Result<(), Error> {
+    base::test_missing_checkbox_is_not_extra_data_when_its_parent_is_replaced_on_submit_in_unnamed_form::<Subject>()
+}
+
+#[test]
+fn testSubmitZeroStringToSimpleForm() -> Result<(), Error> {
+    base::test_submit_zero_string_to_simple_form::<Subject>()
+}
+
+#[test]
+fn testPostMaxSizeErrorReplacesTheErrorsOfTheDiscardedSubmission() -> Result<(), Error> {
+    base::test_post_max_size_error_replaces_the_errors_of_the_discarded_submission::<Subject>()
 }

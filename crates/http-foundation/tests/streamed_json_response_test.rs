@@ -1,4 +1,4 @@
-//! StreamedJsonResponseTest.php at symfony/http-foundation v8.1.11. Names
+//! StreamedJsonResponseTest.php at symfony/http-foundation v8.1.15. Names
 //! and assertions are PHPUnit's.
 //!
 //! PHP arrays are php-value arrays; a generator is a [`Generator`], the
@@ -10,9 +10,13 @@
 
 use std::sync::Arc;
 
-use php_value::json::{JSON_NUMERIC_CHECK, JSON_UNESCAPED_SLASHES};
+use php_value::json::{
+    JSON_FORCE_OBJECT, JSON_HEX_QUOT, JSON_NUMERIC_CHECK, JSON_PRETTY_PRINT,
+    JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
+};
 use php_value::object::{ArrayObject, StdClass};
 use php_value::{PhpArray, PhpObject, Thrown, Value};
+use rstest::rstest;
 use symfony_http_foundation::generator::Generator;
 use symfony_http_foundation::header_bag::HeaderValues;
 use symfony_http_foundation::json_response::JsonResponse;
@@ -391,6 +395,112 @@ fn testEncodingOptions() -> TestResult {
     assert_eq!(
         r#"{"_embedded":{"count":2,"values":{"with/unescaped/slash":"With/a/slash","3":3}}}"#,
         content
+    );
+    Ok(())
+}
+
+#[test]
+fn testPlaceholderAsKeyOfNestedArray() -> TestResult {
+    let content = create_send_response(map(vec![
+        ("__symfony_json__", map(vec![("title", s("Example"))])),
+        ("items", generator_simple("Item", 1)),
+    ]))?;
+
+    assert_eq!(
+        r#"{"__symfony_json__":{"title":"Example"},"items":["Item 1"]}"#,
+        content
+    );
+    Ok(())
+}
+
+/// `provideStringsContainingThePlaceholder()`.
+#[rstest]
+#[case::value_ends_with_a_quote_and_the_placeholder(list(vec![s(r#"say "__symfony_json__"#)]))]
+#[case::quoted_placeholder_inside_a_value(list(vec![s(r#"a"__symfony_json__"b"#)]))]
+#[case::key_ends_with_a_quote_and_the_placeholder(map(vec![(r#"a"__symfony_json__"#, Value::Int(1))]))]
+#[case::backslash_quote_and_placeholder(list(vec![s(r#"say \"__symfony_json__"#)]))]
+#[case::value_ends_with_a_backslash_before_a_real_placeholder(list(vec![s(r"path\")]))]
+fn testStringsContainingThePlaceholderAreNotSplit(
+    #[case] data: Value,
+    #[values(
+        0,
+        JSON_HEX_QUOT,
+        JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+        JSON_PRETTY_PRINT
+    )]
+    encoding_options: i64,
+) -> TestResult {
+    let with_items = |items: Value| {
+        let mut array = data.as_array().cloned().unwrap_or_default();
+        array.insert("items", items);
+        Value::Array(array)
+    };
+    let expected = with_items(list(vec![s("Item 1")]));
+
+    let mut response = streamed_json_response::new(
+        with_items(generator_simple("Item", 1)),
+        200,
+        NO_HEADERS,
+        encoding_options,
+    )?;
+    let content = send(&mut response)?;
+
+    // streamed generators are not pretty printed, so compare the decoded data
+    let decoded = php_value::json::decode_assoc(content.as_bytes(), 512, false)
+        .map_err(|error| format!("{error:?}: {content}"))?;
+    assert!(expected.identical(&decoded), "{content}");
+    Ok(())
+}
+
+/// Arrays hold no references here: the object of the caller's array is
+/// the one that is streamed, and it stays as it is.
+#[test]
+fn testStreamingDoesNotReplaceReferencedObjects() -> TestResult {
+    let mut title = PhpArray::new();
+    title.insert("title", s("Example"));
+    let item = StdClass::object(title);
+    let data = map(vec![("items", list(vec![item.clone()]))]);
+
+    assert_eq!(
+        r#"{"items":[{"title":"Example"}]}"#,
+        create_send_response(data.clone())?
+    );
+    assert!(data.identical(&map(vec![("items", list(vec![item]))])));
+    Ok(())
+}
+
+/// An array cannot hold itself here: one that is nested too deep stands
+/// for it.
+#[test]
+fn testSelfReferencingArrayRespectsTheJsonDepthLimit() -> TestResult {
+    let nested = (0..512).fold(map(vec![("title", s("Example"))]), |inner, _| {
+        map(vec![("title", s("Example")), ("self", inner)])
+    });
+
+    let error = create_send_response(nested).err().ok_or("JsonException")?;
+
+    assert!(
+        error.to_string().contains("Maximum stack depth exceeded"),
+        "{error}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testForceObjectAppliesToGenerators() -> TestResult {
+    let mut response = streamed_json_response::new(
+        map(vec![
+            ("list", generator_simple("Item", 2)),
+            ("empty", generator_simple("Item", 0)),
+        ]),
+        200,
+        NO_HEADERS,
+        JSON_FORCE_OBJECT,
+    )?;
+
+    assert_eq!(
+        r#"{"list":{"0":"Item 1","1":"Item 2"},"empty":{}}"#,
+        send(&mut response)?
     );
     Ok(())
 }

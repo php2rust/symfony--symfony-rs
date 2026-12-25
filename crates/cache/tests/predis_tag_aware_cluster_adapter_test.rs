@@ -15,7 +15,9 @@ use symfony_cache::redis_trait::{PREDIS_CLIENT_CLASS, RedisConnection};
 
 use crate::adapter_test_case::{self as cases, Case as _};
 use crate::predis_adapter_test::shared_predis;
-use crate::redis_adapter_test::{namespace, redis_available};
+use crate::redis_adapter_test::{
+    delete_items_when_key_holds_another_type, namespace, redis_available,
+};
 use crate::tag_aware_test_trait as tag_cases;
 
 /// The namespace of upstream's pools.
@@ -100,6 +102,25 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if !redis_available() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(
+        CLASS,
+        &RedisConnection::Predis(shared_predis()),
+    );
 }
 
 #[test]

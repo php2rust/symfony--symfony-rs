@@ -1,4 +1,4 @@
-//! IcuResFileLoaderTest.php at symfony/translation v8.1.5. Names and
+//! IcuResFileLoaderTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's. The `.res` fixtures are binary, which this
 //! repository does not hold: the tests read them from the fetched
 //! `upstream/` checkout and skip, with a note, when it is not fetched.

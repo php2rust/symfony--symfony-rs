@@ -1,4 +1,4 @@
-//! RouteTest.php at symfony/routing f3fefc6cad3748d538be970ca81b71f06d7aa8b3.
+//! RouteTest.php at symfony/routing dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643.
 //! Names and assertions are PHPUnit's; a data provider's cases run in a
 //! loop inside one test. `assertSame()` on routes or compiled routes
 //! compares values (a Route is not a shared handle here), and "compiles
@@ -967,6 +967,21 @@ fn testLocaleDefaultWithLocalizedRoutes() -> TestResult {
         assert_ne!(Some(Value::string("fr")), expected);
         route.set_default(b"_locale", Value::string("fr"))?;
         assert_eq!(expected.as_ref(), route.default_value(b"_locale"));
+    }
+    Ok(())
+}
+
+#[test]
+fn testNullLocaleDefaultWithLocalizedRoutes() -> TestResult {
+    for mut route in provide_localized_routes()? {
+        let expected = route.default_value(b"_locale").cloned();
+        assert!(matches!(expected, Some(Value::String(_))));
+        route.add_defaults(&values(vec![
+            ("_locale", Value::Null),
+            ("foo", Value::string("bar")),
+        ]))?;
+        assert_eq!(expected.as_ref(), route.default_value(b"_locale"));
+        assert_eq!(Some(&Value::string("bar")), route.default_value(b"foo"));
     }
     Ok(())
 }

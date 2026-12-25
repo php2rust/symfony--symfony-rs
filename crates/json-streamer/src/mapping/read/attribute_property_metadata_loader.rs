@@ -82,13 +82,21 @@ impl PropertyMetadataLoaderInterface for AttributePropertyMetadataLoader {
                             key_string(&initial_streamed_name)
                         )));
                     };
-                    let ty = self.type_resolver.resolve(
-                        &Subject::Parameter {
-                            function,
-                            parameter,
-                        },
-                        None,
-                    )?;
+                    let ty = self
+                        .type_resolver
+                        .resolve(
+                            &Subject::Parameter {
+                                function,
+                                parameter,
+                            },
+                            None,
+                        )
+                        .map_err(|e| {
+                            Error::from(e).cannot_resolve(&format!(
+                            "the type of \"{class_name}::${}\" from its streamToNative callable",
+                            initial_metadata.name().unwrap_or_default()
+                        ))
+                        })?;
                     result.set(
                         streamed_name,
                         initial_metadata

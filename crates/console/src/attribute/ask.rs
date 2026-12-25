@@ -19,6 +19,9 @@ use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::argument_resolver::value_resolver::backed_enum_value_resolver::invalid_argument_enum;
+use crate::argument_resolver::value_resolver::builtin_type_value_resolver::invalid_argument_type;
+use crate::attribute::argument::Argument;
+use crate::attribute::map_input::assign;
 use crate::attribute::reflection::reflection_member::{
     AttributeKind, MemberAttribute, ReflectionMember,
 };
@@ -103,7 +106,7 @@ impl InteractiveMember {
 
         if self.is_property {
             if let Some(this) = this {
-                set_property(this, &self.member_name, value);
+                set_property(this, &self.member_name, value)?;
             }
             Ok(())
         } else {
@@ -111,14 +114,42 @@ impl InteractiveMember {
         }
     }
 
-    /// `fn (mixed $value): mixed => $this->{$name} = $value`, the
-    /// validator of a property's question that has none.
-    pub(crate) fn property_setter(&self, this: Option<&Value>) -> Option<Callback> {
+    /// The validator of a property's question that has none: it sets the
+    /// property, and says so when the answer does not fit its type.
+    fn property_setter(&self, this: Option<&Value>) -> Option<Callback> {
         let this = this?.clone();
-        let name = self.member_name.clone();
+        let member = self.clone();
         Some(Arc::new(move |value: Value| {
-            set_property(&this, &name, value.clone());
-            Ok(value)
+            let text = match &value {
+                Value::String(text) => Some(text.to_string_lossy().into_owned()),
+                _ => None,
+            };
+            if member.type_name == "int"
+                && let Value::String(string) = &value
+                && Argument::to_int(string.as_bytes()).is_none()
+            {
+                return Err(invalid_argument_type(
+                    &member.name,
+                    &string.to_string_lossy(),
+                    "int",
+                ));
+            }
+
+            let is_null = value.is_null();
+            set_property(&this, &member.member_name, value).map_err(|error| {
+                if error.class() != "TypeError" {
+                    error
+                } else if is_null {
+                    ConsoleError::InvalidArgument(format!(
+                        "The \"{}\" argument requires a value.",
+                        member.name
+                    ))
+                } else if let Some(text) = &text {
+                    invalid_argument_type(&member.name, text, &member.type_name)
+                } else {
+                    error
+                }
+            })
         }))
     }
 }
@@ -143,13 +174,17 @@ pub(crate) fn property(this: &Value, name: &str) -> Option<Value> {
     }
 }
 
-/// `$this->{$name} = $value`.
-pub(crate) fn set_property(this: &Value, name: &str, value: Value) {
+/// `$this->{$name} = $value`: the value the property got.
+fn set_property(this: &Value, name: &str, value: Value) -> Result<Value> {
     if let Value::Object(object) = this
         && let Some(store) = object.property_store()
     {
-        store.set(name, value);
+        if let Some(class) = object.class_info() {
+            return assign(class, store, name, value);
+        }
+        store.set(name, value.clone());
     }
+    Ok(value)
 }
 
 /// `#[Ask]`.
@@ -371,42 +406,41 @@ impl Ask {
             SymfonyStyle::new(input, output)?.ask_question(&question)?
         };
 
+        // $this->{$name} ??= $value
+        if member.is_property && member.is_answered(this, input)? {
+            return Ok(());
+        }
+
         member.store(this, input, value)
     }
 }
 
-/// `static fn (string|int $value) => $backedType::tryFrom($value) ?? throw
-/// InvalidArgumentException::fromEnumValue($name, $value, $values)`.
+/// `static function (string|int|null $value): ?\BackedEnum`: the case of
+/// the answer, or `InvalidArgumentException::fromEnumValue()`.
 fn enum_normalizer(type_name: &str, name: &str) -> Callback {
     let type_name = type_name.to_owned();
     let name = name.to_owned();
     Arc::new(move |value: Value| {
+        if value.is_null() {
+            return Ok(Value::Null);
+        }
+
         if !matches!(value, Value::String(_) | Value::Int(_)) {
             return Err(ConsoleError::Thrown(php_value::Thrown::new(
                 "TypeError",
                 format!(
-                    "{{closure}}(): Argument #1 ($value) must be of type string|int, {} given",
+                    "{{closure}}(): Argument #1 ($value) must be of type string|int|null, {} given",
                     value.debug_type()
                 ),
                 0,
             )));
         }
-        match crate::php::backed_enum_from(&type_name, &value) {
-            Some(Ok(case)) => Ok(case),
-            Some(Err(php_value::object::EnumFromError::TypeError(message))) => Err(
-                ConsoleError::Thrown(php_value::Thrown::new("TypeError", message, 0)),
-            ),
-            _ => {
-                let text = value
-                    .to_php_string()
-                    .map_or_default(|s| s.to_string_lossy().into_owned());
-                let values = crate::php::backed_enum_values(&type_name).unwrap_or_default();
-                Err(invalid_argument_enum(
-                    &name,
-                    &text,
-                    &SuggestedValues::list(values),
-                ))
-            }
-        }
+        Argument::resolve_backed_enum(&type_name, &value).ok_or_else(|| {
+            let text = value
+                .to_php_string()
+                .map_or_default(|s| s.to_string_lossy().into_owned());
+            let values = crate::php::backed_enum_values(&type_name).unwrap_or_default();
+            invalid_argument_enum(&name, &text, &SuggestedValues::list(values))
+        })
     })
 }

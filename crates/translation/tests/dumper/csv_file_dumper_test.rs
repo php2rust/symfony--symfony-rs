@@ -4,9 +4,11 @@
 //! Upstream: symfony/translation Tests/Dumper/CsvFileDumperTest.php
 
 use php_value::PhpArray;
+use symfony_translation::CsvFileLoader;
 use symfony_translation::dumper::CsvFileDumper;
 
 use super::{assert_equals_fixture, catalogue_with, format};
+use crate::common::{load_contents, messages};
 
 #[test]
 fn testFormatCatalogue() {
@@ -20,5 +22,27 @@ fn testFormatCatalogue() {
     assert_equals_fixture(
         "valid.csv",
         &format(&dumper, &catalogue, "messages", &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testRoundTripWithBackslashesAndEnclosures() {
+    let pairs = [
+        (r#"key\"suffix"#, r#"value\"suffix"#),
+        ("path", r"C:\temp\"),
+        ("quoted", r#""quoted"; value"#),
+    ];
+    let catalogue = catalogue_with("en", &pairs);
+
+    let contents = format(
+        &CsvFileDumper::new(),
+        &catalogue,
+        "messages",
+        &PhpArray::new(),
+    );
+
+    assert_eq!(
+        messages(&pairs),
+        load_contents(&CsvFileLoader::default(), &contents)
     );
 }

@@ -42,18 +42,36 @@ impl Lexer {
 
     /// `getTokens($stream, $offset, $length)`: the tokens, read lazily;
     /// the first error ends them.
+    pub fn get_tokens(self, stream: &Stream, offset: usize, length: Option<usize>) -> Tokens {
+        self.get_tokens_around(stream, offset, length, None)
+    }
+
+    /// `getTokens($stream, $offset, $length, $skip)`: `skip` is the offset
+    /// and the length of a collection that was validated already, which is
+    /// returned as an empty one instead of being read again.
     #[expect(
         clippy::unused_self,
         reason = "upstream's instance method; the lexer keeps no state"
     )]
-    pub fn get_tokens(self, stream: &Stream, offset: usize, length: Option<usize>) -> Tokens {
+    pub fn get_tokens_around(
+        self,
+        stream: &Stream,
+        offset: usize,
+        length: Option<usize>,
+        skip: Option<(usize, usize)>,
+    ) -> Tokens {
         Tokens {
             chunks: Chunks {
                 stream: stream.clone(),
                 offset,
-                length,
+                length: skip.map_or(length, |(start, _)| Some(start.saturating_sub(offset))),
                 started: false,
             },
+            skipped: skip.map(|(start, skipped)| Skipped {
+                offset: start,
+                end: start + skipped,
+                remaining: length.map(|l| (offset + l).saturating_sub(start + skipped)),
+            }),
             chunk: Vec::new(),
             index: 0,
             current_token_position: offset,
@@ -325,9 +343,18 @@ enum InString {
     Escaping,
 }
 
+/// A collection the lexer returns as an empty one, and the length to read
+/// after it.
+struct Skipped {
+    offset: usize,
+    end: usize,
+    remaining: Option<usize>,
+}
+
 /// The tokens of [`Lexer::get_tokens`].
 pub struct Tokens {
     chunks: Chunks,
+    skipped: Option<Skipped>,
     chunk: Vec<u8>,
     index: usize,
     current_token_position: usize,
@@ -340,6 +367,26 @@ pub struct Tokens {
 }
 
 impl Tokens {
+    /// `getSkippedCollectionTokens()`, then the chunks after the
+    /// collection. It follows a structure or a whitespace character, so no
+    /// token is pending.
+    fn skip_collection(&mut self, skipped: &Skipped) -> Result<()> {
+        let start = self
+            .chunks
+            .stream
+            .get_contents(Some(1), Some(skipped.offset))
+            .ok_or_else(|| Error::runtime("Failed to read JSON stream."))?;
+        let end = if start == b"{" { b"}" } else { b"]" };
+        self.context.validate(&start)?;
+        self.pending.push_back((start, skipped.offset));
+        self.context.validate(end)?;
+        self.pending.push_back((end.to_vec(), skipped.end - 1));
+        self.current_token_position = skipped.end;
+        self.chunks.offset = skipped.end;
+        self.chunks.length = skipped.remaining;
+        Ok(())
+    }
+
     fn step(&mut self) -> Result<()> {
         loop {
             if !self.pending.is_empty() {
@@ -349,6 +396,10 @@ impl Tokens {
                 if let Some(chunk) = self.chunks.next_chunk()? {
                     self.chunk = chunk;
                     self.index = 0;
+                    continue;
+                }
+                if let Some(skipped) = self.skipped.take() {
+                    self.skip_collection(&skipped)?;
                     continue;
                 }
                 if !self.token.is_empty() {

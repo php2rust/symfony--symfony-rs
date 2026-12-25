@@ -394,7 +394,7 @@ foreach ($names as $name) {
             'name' => $p->name,
             'class' => $p->class,
             'visibility' => visibility($p),
-            'set_visibility' => $p->isPrivateSet() ? 'private' : ($p->isProtectedSet() ? 'protected' : null),
+            'set_visibility' => $p->isPrivateSet() ? 'private' : ($p->isProtectedSet() ? 'protected' : ($p->isReadOnly() && $p->isPublic() ? 'public' : null)),
             'static' => $p->isStatic(),
             'readonly' => $p->isReadOnly(),
             'virtual' => $p->isVirtual(),

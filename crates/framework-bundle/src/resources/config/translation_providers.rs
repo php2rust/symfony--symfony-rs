@@ -69,8 +69,9 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             "create",
         ])?
         .args(php_array![
-            PhpArray::new(), // default options
-            10,              // max host connections
+            // default options: HTTP/2 multiplexing would bypass the max host connections limit
+            php_array!["http_version" => "1.1"],
+            10, // max host connections
         ])?
         .call("setLogger", php_array![service("logger")], false)?
         .tag("http_client.client", PhpArray::new())?

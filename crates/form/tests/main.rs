@@ -34,7 +34,6 @@ mod form_renderer_csrf_test;
 mod form_renderer_test;
 mod form_view_object;
 mod guess;
-mod missing_data_handler_test;
 mod mocks;
 mod native_request_handler_test;
 mod resolved_form_type_test;

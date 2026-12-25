@@ -20,9 +20,10 @@ use php2rs_compatibility_tools::value::vectors::decode;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
-use php2rs_rustfony_console::helper::table::{Row, Table};
+use php2rs_rustfony_console::helper::helper::Helper;
+use php2rs_rustfony_console::helper::table::{Arr, Row, Table};
 use php2rs_rustfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
-use php2rs_rustfony_console::helper::table_style::TableStyle;
+use php2rs_rustfony_console::helper::table_style::{PadType, TableStyle};
 use php2rs_rustfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
@@ -45,6 +46,28 @@ fn output_content(output: &mut StreamOutput<Vec<u8>>) -> String {
 
 fn colspan(value: &str, n: i64) -> Cell {
     Cell::Table(TableCell::with_options(value, &[("colspan", CellOption::Int(n))]).expect("cell"))
+}
+
+fn rowspan(value: &str, n: i64) -> Cell {
+    Cell::Table(TableCell::with_options(value, &[("rowspan", CellOption::Int(n))]).expect("cell"))
+}
+
+fn styled(value: &str, style: &TableCellStyle) -> Cell {
+    let style = CellOption::Style(style.clone());
+    Cell::Table(TableCell::with_options(value, &[("style", style)]).expect("cell"))
+}
+
+/// What a table renders on `getOutputStream($decorated)` once `build` has
+/// filled it.
+fn render(
+    decorated: bool,
+    build: impl FnOnce(&mut Table<'_>) -> R,
+) -> Result<String, ConsoleError> {
+    let mut output = output_stream(decorated);
+    let mut table = Table::new(&mut output);
+    build(&mut table)?;
+    table.render()?;
+    Ok(output_content(&mut output))
 }
 
 fn boxed() -> TableStyle {
@@ -951,4 +974,656 @@ fn testSectionOutputHandlesZeroRowsAfterRender() {
     );
 
     assert_eq!(expected, memory_content(&memory));
+}
+
+// 8.1.10 to 8.1.15
+
+#[test]
+fn testRenderWithZeroPadding() -> R {
+    let content = render(false, |table| {
+        let mut style = TableStyle::new();
+        style
+            .set_cell_row_content_format("%s")
+            .set_padding_char("0")?
+            .set_pad_type(PadType::Left.value())?;
+        table
+            .set_table_style(style)
+            .set_rows(vec![row(&["7"]), row(&["123"])]);
+        Ok(())
+    })?;
+
+    assert_eq!("+---+\n|007|\n|123|\n+---+\n", content);
+    Ok(())
+}
+
+#[test]
+fn testStyleWithoutPaddingAfterACellEndingWithABackslash() -> R {
+    let content = render(false, |table| {
+        let mut style = TableStyle::new();
+        style
+            .set_horizontal_border_chars("", None)
+            .set_vertical_border_chars("", None)
+            .set_default_crossing_char("")
+            .set_cell_row_content_format("%s")
+            .set_pad_type(PadType::Left.value())?;
+        table
+            .set_headers(["C:\\", "D:\\"])
+            .set_rows(vec![row(&["abcd", "ef"])])
+            .set_table_style(style);
+        Ok(())
+    })?;
+
+    assert_eq!(" C:\\D:\\\nabcd ef\n", content);
+    Ok(())
+}
+
+#[test]
+fn testRenderHeaderCellWithRowspanWithNonListKeys() -> R {
+    let content = render(false, |table| {
+        table
+            .set_header_rows(vec![Row::Cells(Arr::keyed(vec![
+                (1, "ISBN".into()),
+                (2, rowspan("Title\n(original)", 2)),
+                (3, "Author".into()),
+            ]))])
+            .set_rows(vec![row(&[
+                "9971-5-0210-0",
+                "Divine Comedy",
+                "Dante Alighieri",
+            ])]);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+---------------+---------------+-----------------+\n| ISBN          | Title         | Author          |\n+---------------+---------------+-----------------+\n|               | (original)    |                 |\n+---------------+---------------+-----------------+\n| 9971-5-0210-0 | Divine Comedy | Dante Alighieri |\n+---------------+---------------+-----------------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testRenderHeaderCellWithColspanWithNamedKeys() -> R {
+    let content = render(false, |table| {
+        // a row holds no string keys: they are positions, as array_values() makes them
+        table
+            .set_header_rows(vec![
+                Row::cells([colspan("Book", 2)]),
+                row(&["ISBN", "Title"]),
+            ])
+            .set_rows(vec![row(&["9971-5-0210-0", "Divine Comedy"])]);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+-------------------------------+\n| Book                          |\n+---------------+---------------+\n| ISBN          | Title         |\n+---------------+---------------+\n| 9971-5-0210-0 | Divine Comedy |\n+---------------+---------------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnStyleWithAnotherCellRowContentFormat() -> R {
+    let content = render(false, |table| {
+        table
+            .set_headers(["Name", "Value"])
+            .set_rows(vec![row(&["a", "c"])]);
+        let mut style = TableStyle::new();
+        style.set_cell_row_content_format("  %s  ");
+        table.set_column_table_style(1, style);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+------+---------+\n| Name |  Value  |\n+------+---------+\n| a    |  c      |\n+------+---------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testStyledCellKeepsItsAlignmentAcrossLines() -> R {
+    let content = render(false, |table| {
+        let style = TableCellStyle::new(&[("align", Some("right"))])?;
+        table
+            .set_headers(["Name", "Amount"])
+            .set_column_max_width(1, 6)
+            .add_row(Row::cells([Cell::from("A"), styled("42\n7", &style)]))
+            .add_row(Row::cells([Cell::from("B"), styled("12 34 56", &style)]));
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+------+--------+\n| Name | Amount |\n+------+--------+\n| A    |     42 |\n|      |      7 |\n| B    |  12 34 |\n|      |     56 |\n+------+--------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testRenderWithNamedRows() -> R {
+    let content = render(false, |table| {
+        table
+            .set_headers(["City", "Store"])
+            .set_named_row("first", row(&["London", "A"]))
+            .set_named_row("second", row(&["Paris", "B"]))
+            .set_named_row("first", row(&["Oslo", "A\nC"]));
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+-------+-------+\n| City  | Store |\n+-------+-------+\n| Oslo  | A     |\n|       | C     |\n| Paris | B     |\n+-------+-------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testSetRowWithStringKeys() -> R {
+    let content = render(false, |table| {
+        // a row holds no string keys: they are positions, as array_values() makes them
+        table
+            .set_headers(["ISBN", "Title"])
+            .set_row(0, row(&["9971-5-0210-0", "Divine Comedy"]));
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+---------------+---------------+\n| ISBN          | Title         |\n+---------------+---------------+\n| 9971-5-0210-0 | Divine Comedy |\n+---------------+---------------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowOnlyRewritesTheLinesThatChanged() -> R {
+    let (mut output, memory) = section_output(true);
+
+    let mut table = Table::new(&mut output);
+    table.set_headers(["ISBN", "Title"]);
+
+    table.append_row(row(&["1", "aa"]))?;
+    table.append_row(row(&["2", "bb"]))?;
+
+    assert_eq!(
+        "+------+-------+\n|\u{1b}[32m ISBN \u{1b}[39m|\u{1b}[32m Title \u{1b}[39m|\n+------+-------+\n| 1    | aa    |\n+------+-------+\n\u{1b}[1A\u{1b}[0J| 2    | bb    |\n+------+-------+\n",
+        memory_content(&memory)
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowRewritesTheTableWhenAColumnGetsWider() -> R {
+    let (mut output, memory) = section_output(true);
+
+    let mut table = Table::new(&mut output);
+    table.set_headers(["ISBN", "Title"]);
+
+    table.append_row(row(&["1", "aa"]))?;
+    table.append_row(row(&["2", "bbbbbb"]))?;
+
+    assert_eq!(
+        "+------+-------+\n|\u{1b}[32m ISBN \u{1b}[39m|\u{1b}[32m Title \u{1b}[39m|\n+------+-------+\n| 1    | aa    |\n+------+-------+\n\u{1b}[5A\u{1b}[0J+------+--------+\n|\u{1b}[32m ISBN \u{1b}[39m|\u{1b}[32m Title  \u{1b}[39m|\n+------+--------+\n| 1    | aa     |\n| 2    | bbbbbb |\n+------+--------+\n",
+        memory_content(&memory)
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowAfterRenderOnlyRewritesTheLinesThatChanged() -> R {
+    let (mut output, memory) = section_output(true);
+
+    let mut table = Table::new(&mut output);
+    table
+        .set_headers(["ISBN", "Title"])
+        .set_rows(vec![row(&["0", "zz"])]);
+
+    table.render()?;
+    table.append_row(row(&["1", "aa"]))?;
+    table.append_row(row(&["2", "bb"]))?;
+
+    assert_eq!(
+        "+------+-------+\n|\u{1b}[32m ISBN \u{1b}[39m|\u{1b}[32m Title \u{1b}[39m|\n+------+-------+\n| 0    | zz    |\n+------+-------+\n\u{1b}[1A\u{1b}[0J| 1    | aa    |\n+------+-------+\n\u{1b}[1A\u{1b}[0J| 2    | bb    |\n+------+-------+\n",
+        memory_content(&memory)
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowAfterRenderingAgainUpdatesTheLastRendering() -> R {
+    let (mut output, memory) = section_output(true);
+
+    let mut table = Table::new(&mut output);
+    table.set_headers(["ID"]);
+
+    table.append_row(row(&["1"]))?;
+    table.render()?;
+    table.append_row(row(&["2"]))?;
+
+    assert_eq!(
+        "+----+\n|\u{1b}[32m ID \u{1b}[39m|\n+----+\n| 1  |\n+----+\n+----+\n|\u{1b}[32m ID \u{1b}[39m|\n+----+\n| 1  |\n+----+\n\u{1b}[1A\u{1b}[0J| 2  |\n+----+\n",
+        memory_content(&memory)
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowKeepsWhatIsAboveTheTable() -> R {
+    let (mut output, _) = section_output(true);
+    output.writeln("My Table")?;
+    let mut table = Table::new(&mut output);
+    table.set_headers(["ID"]);
+
+    table.append_row(row(&["1"]))?;
+    table.append_row(row(&["2"]))?;
+
+    assert_eq!(
+        "My Table\n+----+\n|\u{1b}[32m ID \u{1b}[39m|\n+----+\n| 1  |\n| 2  |\n+----+\n",
+        output.get_content()
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowKeepsTheSectionContentInSync() -> R {
+    let (mut output, _) = section_output(true);
+    output.set_max_height(3);
+    let mut table = Table::new(&mut output);
+    table.set_headers(["ID"]);
+
+    for id in ["1", "2", "3", "4", "5"] {
+        table.append_row(row(&[id]))?;
+    }
+
+    assert_eq!(
+        "+----+\n|\u{1b}[32m ID \u{1b}[39m|\n+----+\n| 1  |\n| 2  |\n| 3  |\n| 4  |\n| 5  |\n+----+\n",
+        output.get_content()
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowAfterTheSectionWasClearedRendersTheWholeTable() -> R {
+    let (mut output, memory) = section_output(true);
+    let mut handle = output.handle();
+    let mut table = Table::new(&mut output);
+    table.set_headers(["ID"]);
+
+    table.append_row(row(&["1"]))?;
+    handle.clear(None);
+    table.append_row(row(&["2"]))?;
+
+    assert_eq!(
+        "+----+\n|\u{1b}[32m ID \u{1b}[39m|\n+----+\n| 1  |\n+----+\n\u{1b}[5A\u{1b}[0J+----+\n|\u{1b}[32m ID \u{1b}[39m|\n+----+\n| 1  |\n| 2  |\n+----+\n",
+        memory_content(&memory)
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowAfterRenderWithARowspan() -> R {
+    let (mut output, _) = section_output(true);
+
+    let mut table = Table::new(&mut output);
+    table.set_rows(vec![Row::cells([rowspan("a", 2), "b".into()]), row(&["c"])]);
+
+    table.render()?;
+    table.append_row(row(&["d", "e"]))?;
+
+    assert_eq!(
+        "+---+---+\n| a | b |\n|   | c |\n| d | e |\n+---+---+\n",
+        output.get_content()
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowAfterRenderKeepsWhatIsAboveAVerticalTable() -> R {
+    let (mut output, _) = section_output(true);
+    output.writeln("My Table")?;
+    let mut table = Table::new(&mut output);
+    table
+        .set_vertical(true)
+        .set_headers(["ID", "Name"])
+        .set_rows(vec![row(&["1", "one"])]);
+
+    table.render()?;
+    table.append_row(row(&["2", "two"]))?;
+
+    assert_eq!(
+        "My Table\n+-----------+\n| \u{1b}[33m  ID\u{1b}[39m: 1   |\n| \u{1b}[33mName\u{1b}[39m: one |\n|-----------|\n| \u{1b}[33m  ID\u{1b}[39m: 2   |\n| \u{1b}[33mName\u{1b}[39m: two |\n+-----------+\n",
+        output.get_content()
+    );
+    Ok(())
+}
+
+#[test]
+fn testAppendRowAfterRenderKeepsWhatIsAboveTheTableWhenRowsWereAddedInBetween() -> R {
+    let (mut output, _) = section_output(true);
+    output.writeln("My Table")?;
+    let mut table = Table::new(&mut output);
+    table.set_headers(["ID"]).set_rows(vec![row(&["1"])]);
+
+    table.render()?;
+    table.add_row(row(&["2"]));
+    table.append_row(row(&["3"]))?;
+
+    assert_eq!(
+        "My Table\n+----+\n|\u{1b}[32m ID \u{1b}[39m|\n+----+\n| 1  |\n| 2  |\n| 3  |\n+----+\n",
+        output.get_content()
+    );
+    Ok(())
+}
+
+#[test]
+fn testEscapedCharacters() -> R {
+    let content = render(false, |table| {
+        table.set_rows(vec![
+            row(&[&OutputFormatter::escape("a->b")]),
+            row(&["abcd"]),
+        ]);
+        Ok(())
+    })?;
+
+    assert_eq!("+------+\n| a->b |\n| abcd |\n+------+\n", content);
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthsWithWindowsLineEndings() -> R {
+    let content = render(false, |table| {
+        table.set_column_max_width(0, 5).set_rows(vec![
+            row(&["Lorem ipsum\r\ndolor sit amet", "x"]),
+            row(&["foo\r\nbar\nbaz", "y"]),
+            row(&["<info>ab</info>cde\r\nfgh", "z"]),
+            row(&["abcde \r\n", "w"]),
+        ]);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+-------+---+\n| Lorem | x |\n| ipsum |   |\n| dolor |   |\n| sit   |   |\n| amet  |   |\n| foo   | y |\n| bar   |   |\n| baz   |   |\n| abcde | z |\n| fgh   |   |\n| abcde | w |\n|       |   |\n+-------+---+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthsWithWideCharacters() -> R {
+    let content = render(false, |table| {
+        table.set_column_max_width(0, 4).set_rows(vec![
+            row(&["字字字字字", "x"]),
+            row(&["ab 字字 c", "y"]),
+            row(&["a字\\<字", "z"]),
+        ]);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+------+---+\n| 字字 | x |\n| 字字 |   |\n| 字   |   |\n| ab   | y |\n| 字字 |   |\n| c    |   |\n| a字< | z |\n| 字   |   |\n+------+---+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthsWithControlCharacters() -> R {
+    let content = render(false, |table| {
+        table.set_column_max_width(0, 5).set_rows(vec![
+            row(&["abcdefg\n\u{1b}[32m\t\u{1b}[39m", "x"]),
+            row(&["12\\\n34567\n1\\\\", "y"]),
+        ]);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+-------+---+\n| abcde | x |\n| fg    |   |\n| \u{1b}[32m\t\u{1b}[39m     |   |\n| 12\\   | y |\n| 34567 |   |\n| 1\\\\   |   |\n+-------+---+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthsWithTrailingWhitespace() -> R {
+    let content = render(false, |table| {
+        table
+            .set_column_max_width(0, 6)
+            .set_rows(vec![row(&["abcdef ", "x"])]);
+        Ok(())
+    })?;
+
+    assert_eq!("+--------+---+\n| abcdef | x |\n+--------+---+\n", content);
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthsWithStyledLineFollowedByWhitespace() -> R {
+    let content = render(false, |table| {
+        table
+            .set_column_max_width(0, 6)
+            .set_rows(vec![row(&["<info>abcdef</info> ", "x"])]);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+--------+---+\n| abcdef | x |\n|        |   |\n+--------+---+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthsWithMarkdownStyle() -> R {
+    let content = render(false, |table| {
+        let right = TableCellStyle::new(&[("align", Some("right"))])?;
+        table
+            .set_style("markdown")?
+            .set_headers(["Name", "Value"])
+            .set_column_max_width(1, 5)
+            .set_rows(vec![
+                row(&["pipe", "abcd|efgh"]),
+                row(&["newline", "abc\ndefgh"]),
+                Row::cells(["styled".into(), styled("ab cdefg", &right)]),
+            ]);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "| Name    | Value          |\n|---------|----------------|\n| pipe    | abcd\\|<br>efgh |\n| newline | abc<br>defgh   |\n| styled  |    ab<br>cdefg |\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testRenderHorizontalWithMarkdownStyle() -> R {
+    let content = render(false, |table| {
+        table
+            .set_style("markdown")?
+            .set_headers(["foo", "bar", "baz"])
+            .set_rows(vec![row(&["one", "two", "tree"]), row(&["1", "2", "3"])])
+            .set_horizontal(true);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "|     |      |   |\n|-----|------|---|\n| foo | one  | 1 |\n| bar | two  | 2 |\n| baz | tree | 3 |\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthOfCellAfterColspan() -> R {
+    let content = render(false, |table| {
+        table
+            .set_headers(["ISBN", "Title", "Author"])
+            .set_rows(vec![Row::cells([
+                colspan("Divine Comedy", 2),
+                "Dante Alighieri".into(),
+            ])])
+            .set_column_max_width(2, 9);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+---------+--------+-----------+\n| ISBN    | Title  | Author    |\n+---------+--------+-----------+\n| Divine Comedy    | Dante     |\n|                  | Alighieri |\n+------------------+-----------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthOfCellWithColspanAfterColspan() -> R {
+    let content = render(false, |table| {
+        table
+            .set_headers(["ISBN", "Title", "Author", "Year"])
+            .set_rows(vec![Row::cells([
+                colspan("Divine Comedy", 2),
+                colspan("Dante Alighieri, 1265-1321", 2),
+            ])])
+            .set_column_max_width(2, 8);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+---------+--------+----------+----------+\n| ISBN    | Title  | Author   | Year     |\n+---------+--------+----------+----------+\n| Divine Comedy    | Dante Alighieri,    |\n|                  | 1265-1321           |\n+------------------+---------------------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testWithHyperlinkAndEscapedLessThanAndMaxWidth() -> R {
+    let content = render(true, |table| {
+        table
+            .set_rows(vec![row(&["<href=Lorem>abcd\\<x</>"])])
+            .set_column_max_width(0, 4);
+        Ok(())
+    })?;
+
+    assert_eq!(
+        "+------+\n| \u{1b}]8;;Lorem\u{1b}\\abcd\u{1b}]8;;\u{1b}\\ |\n| \u{1b}]8;;Lorem\u{1b}\\<x\u{1b}]8;;\u{1b}\\   |\n+------+\n",
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testColumnMaxWidthPreservesAnsiSequences() -> R {
+    let result = render(true, |table| {
+        table
+            .set_column_max_width(0, 5)
+            .set_rows(vec![row(&["\u{1b}[0;38;5;208mhello world\u{1b}[m"])]);
+        Ok(())
+    })?;
+
+    assert!(result.contains("\u{1b}[0;38;5;208m"), "{result}");
+    assert_eq!(
+        "+-------+\n| hello |\n| world |\n+-------+\n",
+        Helper::remove_decoration(&mut OutputFormatter::new(true, vec![]), &result)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testCellStyles() -> R {
+    for p in provider("testCellStyles") {
+        let mut output = output_stream(matches!(p.args[3], Value::Bool(true)));
+        let mut table = Table::new(&mut output);
+        set_headers(&mut table, &p.args[1]);
+        table.set_rows(rows(&p.args[2]));
+        match p.args.get(4).map(text).as_deref() {
+            Some("vertical") => {
+                table.set_vertical(true);
+            }
+            Some("horizontal") => {
+                table.set_horizontal(true);
+            }
+            _ => {}
+        }
+        if let Some(Value::Int(max_width)) = p.args.get(5)
+            && *max_width != 0
+        {
+            table.set_column_max_width(0, *max_width);
+        }
+
+        table.render()?;
+
+        assert_eq!(
+            text(&p.args[0]),
+            output_content(&mut output),
+            "row {}",
+            p.name
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testClosingTagDoesNotCloseStyleOfAnotherCell() -> R {
+    let red = TableCellStyle::new(&[("fg", Some("red"))])?;
+    let error = render(false, |table| {
+        // the style of the second cell is open around its content
+        table.set_rows(vec![Row::cells([
+            "<comment>a".into(),
+            styled("</comment>b", &red),
+        ])]);
+        Ok(())
+    })
+    .expect_err("InvalidArgumentException");
+
+    assert!(error.is_invalid_argument());
+    assert_eq!("Incorrectly nested style tag found.", error.message());
+    Ok(())
+}
+
+#[test]
+fn testDefaultColorsOpenedInStyledCellSpanningRows() -> R {
+    let blue = TableCellStyle::new(&[("bg", Some("blue"))])?;
+    render(false, |table| {
+        let cell = TableCell::with_options(
+            "<fg=default;bg=default>a\nb",
+            &[
+                ("rowspan", CellOption::Int(2)),
+                ("style", CellOption::Style(blue)),
+            ],
+        )?;
+        table.set_rows(vec![
+            Row::cells([Cell::Table(cell), "x".into()]),
+            row(&["y"]),
+        ]);
+        Ok(())
+    })?;
+    Ok(())
+}
+
+#[test]
+fn testStyleOpenedAfterLongRunsOfEscapedTagDelimitersIsClosed() -> R {
+    let content = render(true, |table| {
+        let long = OutputFormatter::escape(&"array<int> ".repeat(10_000));
+        table.set_rows(vec![row(&[&format!("{long}<info>foo"), "bar"])]);
+        Ok(())
+    })?;
+
+    assert!(content.contains("\u{1b}[32mfoo\u{1b}[39m | bar |\n"));
+    Ok(())
+}
+
+// TableStyleTest
+
+#[test]
+fn testSetEmptyPaddingChar() {
+    let mut style = TableStyle::new();
+    let error = style
+        .set_padding_char("")
+        .map(|_| ())
+        .expect_err("LogicException");
+    assert_eq!("The padding char must not be empty.", error.message());
+}
+
+#[test]
+fn testSetZeroPaddingChar() -> R {
+    let mut style = TableStyle::new();
+    assert_eq!("0", style.set_padding_char("0")?.get_padding_char());
+    Ok(())
 }

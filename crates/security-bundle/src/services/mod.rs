@@ -348,6 +348,7 @@ fn token_checks(arguments: &PhpArray, class: &str, position: i64) -> Result<Opti
 pub fn authorization_checker_of(value: &Value) -> Option<Arc<dyn AuthorizationCheckerInterface>> {
     ServiceObject::<AuthorizationChecker>::of(value)
         .map(|checker| checker as Arc<dyn AuthorizationCheckerInterface>)
+        .or_else(|| ServiceObject::<dyn AuthorizationCheckerInterface>::of(value))
 }
 
 /// The firewall listener a value holds: a listener service, a context
@@ -416,6 +417,46 @@ impl FirewallContextLocator for Contexts {
     }
 }
 
+/// The security components' exceptions, as the kernel knows them.
+fn register_throwables() {
+    use symfony_http_kernel::exception::{ThrowableConversion, register_throwable_conversion};
+    use symfony_security_core::exception::Error;
+    use symfony_security_http::entry_point::{
+        NOT_AN_ENTRY_POINT_EXCEPTION, NotAnEntryPointException,
+    };
+
+    register_throwable_conversion(ThrowableConversion {
+        to_thrown: |e| e.downcast_ref::<Error>().map(Error::to_thrown),
+        instance_of: |e, class| {
+            e.downcast_ref::<Error>()
+                .is_some_and(|e| e.is_a(&format!("\\{class}")))
+        },
+        http_status: |e| {
+            let e = e.downcast_ref::<Error>()?;
+            if e.is_a("AccessDeniedException") {
+                Some(403)
+            } else {
+                e.is_authentication_exception().then_some(401)
+            }
+        },
+    });
+    register_throwable_conversion(ThrowableConversion {
+        to_thrown: |e| {
+            e.downcast_ref::<NotAnEntryPointException>()
+                .map(|e| Thrown::new(NOT_AN_ENTRY_POINT_EXCEPTION, e.message.as_str(), 0))
+        },
+        instance_of: |_, class| {
+            [
+                NOT_AN_ENTRY_POINT_EXCEPTION,
+                "RuntimeException",
+                "Exception",
+            ]
+            .contains(&class)
+        },
+        http_status: |_| Some(401),
+    });
+}
+
 /// The class's metadata with the constructor `constructor`.
 fn add(
     registry: &mut ClassRegistry,
@@ -439,6 +480,13 @@ fn subscriber(subscriber: Arc<dyn EventSubscriber>, interfaces: &'static [&'stat
     CallableObject::subscriber(subscriber)
         .with_interfaces(interfaces)
         .into_value()
+}
+
+/// What `reset()` of a firewall gives PHP code.
+fn reset_result(result: Result<(), Throwable>) -> Result<Value, Thrown> {
+    result
+        .map(|()| Value::Null)
+        .map_err(|e| symfony_http_kernel::exception::to_thrown(&*e))
 }
 
 /// The token storage methods PHP code calls: the services resetter's
@@ -595,11 +643,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     );
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
-    // security-core's exceptions, as the kernel's browser passes them on
-    symfony_http_kernel::exception::register_throwable_conversion(|e| {
-        e.downcast_ref::<symfony_security_core::exception::Error>()
-            .map(symfony_security_core::exception::Error::to_thrown)
-    });
+    register_throwables();
     // security-core
     add(registry, TOKEN_STORAGE, |_| {
         Ok(ServiceObject::with_methods(
@@ -1436,20 +1480,19 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                 let methods = Arc::clone(&listener);
                 Ok(CallableObject::subscriber(listener)
                     .with_interfaces(&[RESET_INTERFACE])
-                    .with_methods(&["reset"], move |_, _| {
-                        methods.reset();
-                        Some(Ok(Value::Null))
-                    })
+                    .with_methods(&["reset"], move |_, _| Some(reset_result(methods.reset())))
                     .into_value())
             } else {
-                Ok(subscriber(
-                    Arc::new(FirewallListener::new(
-                        Map::Bundle(map),
-                        dispatcher,
-                        generator,
-                    )),
-                    &[],
-                ))
+                let listener = Arc::new(FirewallListener::new(
+                    Map::Bundle(map),
+                    dispatcher,
+                    generator,
+                ));
+                let methods = Arc::clone(&listener);
+                Ok(CallableObject::subscriber(listener)
+                    .with_interfaces(&[RESET_INTERFACE])
+                    .with_methods(&["reset"], move |_, _| Some(reset_result(methods.reset())))
+                    .into_value())
             }
         });
     }

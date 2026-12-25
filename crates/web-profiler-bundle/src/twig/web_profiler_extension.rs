@@ -19,6 +19,7 @@ use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::fmt;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, PhpString, Thrown, Value};
@@ -40,6 +41,22 @@ mod definition;
 /// The bytes the dumper wrote since the last read.
 type Buffer = Arc<Mutex<Vec<u8>>>;
 
+/// The resets of a `WebProfilerExtension` service, which the extension of
+/// each environment made from it follows.
+#[derive(Debug, Clone, Default)]
+pub struct ResetSignal(Arc<AtomicU64>);
+
+impl ResetSignal {
+    /// Each extension that has this signal is reset before its next use.
+    pub fn reset(&self) {
+        self.0.fetch_add(1, Ordering::SeqCst);
+    }
+
+    fn count(&self) -> u64 {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
 /// `class WebProfilerExtension extends ProfilerExtension`.
 pub struct WebProfilerExtension {
     dumper: RefCell<HtmlDumper>,
@@ -47,6 +64,9 @@ pub struct WebProfilerExtension {
     output: RefCell<Buffer>,
     /// `$stackLevel`.
     stack_level: Cell<i64>,
+    /// The resets asked for, and how many of them are done.
+    signal: ResetSignal,
+    resets: Cell<u64>,
 }
 
 impl fmt::Debug for WebProfilerExtension {
@@ -79,7 +99,37 @@ impl WebProfilerExtension {
             dumper: RefCell::new(dumper),
             output: RefCell::new(output),
             stack_level: Cell::new(0),
+            signal: ResetSignal::default(),
+            resets: Cell::new(0),
         }
+    }
+
+    /// The extension, reset by `signal` too.
+    #[must_use]
+    pub fn with_reset_signal(mut self, signal: ResetSignal) -> Self {
+        self.resets = Cell::new(signal.count());
+        self.signal = signal;
+        self
+    }
+
+    /// `reset()`: no template is entered, and the dumper has a new output.
+    pub fn reset(&self) {
+        self.stack_level.set(0);
+        self.new_output();
+    }
+
+    /// The reset that the service asked for since the last use.
+    fn follow_signal(&self) {
+        let count = self.signal.count();
+        if self.resets.replace(count) != count {
+            self.reset();
+        }
+    }
+
+    fn new_output(&self) {
+        let output = Buffer::default();
+        self.dumper.borrow_mut().set_output(buffer_output(&output));
+        *self.output.borrow_mut() = output;
     }
 
     /// `dumpData($env, $data, $maxDepth)`.
@@ -93,6 +143,7 @@ impl WebProfilerExtension {
         data: &Data,
         max_depth: i64,
     ) -> Result<PhpString, Thrown> {
+        self.follow_signal();
         {
             let mut dumper = self.dumper.borrow_mut();
             dumper.set_charset(&env.charset_string().to_string_lossy());
@@ -189,6 +240,7 @@ impl WebProfilerExtension {
 impl ProfilerHooks for WebProfilerExtension {
     /// `enter($profile)`.
     fn enter(&self, _profile: &Rc<Profile>) {
+        self.follow_signal();
         self.stack_level.set(self.stack_level.get() + 1);
     }
 
@@ -198,9 +250,7 @@ impl ProfilerHooks for WebProfilerExtension {
         let level = self.stack_level.get() - 1;
         self.stack_level.set(level);
         if level == 0 {
-            let output = Buffer::default();
-            self.dumper.borrow_mut().set_output(buffer_output(&output));
-            *self.output.borrow_mut() = output;
+            self.new_output();
         }
     }
 }
@@ -359,9 +409,9 @@ pub fn profiler_dump_log(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |e| e.dump_log(call.env, message.as_bytes(), context)).map(Value::String)
 }
 
-/// `$part->getBody()` or `$message->toString()`; `null` when it throws the
-/// mime `InvalidArgumentException` (a file that cannot be read anymore).
-fn mime_call(value: &Value, method: &str) -> R {
+/// `$part->getBody()`, `$message->getBody()` or `$message->toString()`;
+/// `null` when it throws one of the exceptions `caught`.
+fn mime_call(value: &Value, method: &str, caught: &[&str]) -> R {
     let Value::Object(object) = value else {
         return Err(Error::exception(
             "TypeError",
@@ -373,7 +423,7 @@ fn mime_call(value: &Value, method: &str) -> R {
     };
     match object.call_method(method, &[]) {
         Some(Ok(value)) => Ok(value),
-        Some(Err(e)) if e.class == MIME_INVALID_ARGUMENT => Ok(Value::Null),
+        Some(Err(e)) if caught.contains(&&*e.class) => Ok(Value::Null),
         Some(Err(e)) => Err(thrown(&e)),
         None => Err(Error::exception(
             "Error",
@@ -381,6 +431,9 @@ fn mime_call(value: &Value, method: &str) -> R {
         )),
     }
 }
+
+/// `Symfony\Component\Mime\Exception\LogicException`.
+const MIME_LOGIC: &str = "Symfony\\Component\\Mime\\Exception\\LogicException";
 
 /// `Symfony\Component\Mime\Exception\InvalidArgumentException`.
 const MIME_INVALID_ARGUMENT: &str = "Symfony\\Component\\Mime\\Exception\\InvalidArgumentException";
@@ -395,19 +448,46 @@ const MIME_INVALID_ARGUMENT: &str = "Symfony\\Component\\Mime\\Exception\\Invali
     reason = "the signature compiled templates call"
 )]
 pub fn profiler_mailer_body(_call: &Call<'_>, arguments: Vec<Value>) -> R {
-    mime_call(&arguments.first().cloned().unwrap_or_default(), "getBody")
+    mime_call(
+        &arguments.first().cloned().unwrap_or_default(),
+        "getBody",
+        &[MIME_INVALID_ARGUMENT],
+    )
 }
 
-/// `profiler_mailer_as_string(message)`: `mailerAsString()`.
+/// `profiler_mailer_body_part(message)`: `mailerBodyPart()`, `null` when
+/// the message has no body.
+///
+/// # Errors
+///
+/// What the message throws, other than the mime `LogicException`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn profiler_mailer_body_part(_call: &Call<'_>, arguments: Vec<Value>) -> R {
+    mime_call(
+        &arguments.first().cloned().unwrap_or_default(),
+        "getBody",
+        &[MIME_LOGIC],
+    )
+}
+
+/// `profiler_mailer_as_string(message)`: `mailerAsString()`, `null` when
+/// the message cannot be generated.
 ///
 /// # Errors
 ///
 /// What the message throws, other than the mime
-/// `InvalidArgumentException`.
+/// `InvalidArgumentException` and `LogicException`.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "the signature compiled templates call"
 )]
 pub fn profiler_mailer_as_string(_call: &Call<'_>, arguments: Vec<Value>) -> R {
-    mime_call(&arguments.first().cloned().unwrap_or_default(), "toString")
+    mime_call(
+        &arguments.first().cloned().unwrap_or_default(),
+        "toString",
+        &[MIME_INVALID_ARGUMENT, MIME_LOGIC],
+    )
 }

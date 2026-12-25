@@ -130,17 +130,27 @@ pub(crate) fn unique(types: Vec<Type>) -> Vec<Type> {
         .collect()
 }
 
-/// `usort($types, fn ($a, $b) => (string) $a <=> (string) $b)` then
-/// `array_values(array_unique($types))`.
+/// The first of the types that are equal in structure, not only in their
+/// string form, sorted by string form.
 pub(crate) fn sort_unique(types: Vec<Type>) -> Vec<Type> {
-    let mut keyed: Vec<(String, Type)> = types.into_iter().map(|t| (t.to_string(), t)).collect();
-    keyed.sort_by(|(a, _), (b, _)| a.as_bytes().cmp(b.as_bytes()));
-    keyed.dedup_by(|(a, _), (b, _)| a == b);
-    keyed.into_iter().map(|(_, t)| t).collect()
+    let mut types = without_equal(types);
+    types.sort_by_cached_key(ToString::to_string);
+    types
+}
+
+/// The first of the types that are equal (`in_array($type, $types)`).
+pub(crate) fn without_equal(types: Vec<Type>) -> Vec<Type> {
+    let mut unique = Vec::with_capacity(types.len());
+    for ty in types {
+        if !unique.contains(&ty) {
+            unique.push(ty);
+        }
+    }
+    unique
 }
 
 /// `Type::accepts()` as the base class has it, for a wrapping type
-/// without its own (generic, template) and as `parent::accepts()`.
+/// without its own (generic) and as `parent::accepts()`.
 pub(crate) fn base_accepts(this: &Type, value: &Value) -> Result<bool, Thrown> {
     fn specification(t: &Type, value: &Value) -> Result<bool, Thrown> {
         if let Some(wrapped) = t.get_wrapped_type() {
@@ -365,7 +375,8 @@ impl Type {
                 }
                 Ok(true)
             }
-            Self::Generic(_) | Self::Template(_) => base_accepts(self, value),
+            Self::Template(t) => t.get_bound().accepts(value),
+            Self::Generic(_) => base_accepts(self, value),
         }
     }
 
@@ -661,7 +672,15 @@ impl Type {
 
     /// `fromValue($value)`: the type of a value; for an iterable value,
     /// with the types of its keys and values.
+    ///
+    /// # Errors
+    ///
+    /// The value is nested more than 512 levels deep.
     pub fn from_value(value: &Value) -> Result<Self, Exception> {
+        Self::from_nested_value(value, 0)
+    }
+
+    fn from_nested_value(value: &Value, depth: u16) -> Result<Self, Exception> {
         match value {
             Value::Null => return Ok(Self::null()),
             Value::Bool(true) => return Ok(Self::true_type()),
@@ -685,17 +704,26 @@ impl Type {
             _ => return Ok(Self::mixed()),
         };
         if php::is_iterable(value) {
+            let depth = depth + 1;
+            if depth > 512 {
+                return Err(Exception::invalid_argument(
+                    "Cannot create a type from a value nested more than 512 levels deep, it may contain a reference cycle.",
+                ));
+            }
             let mut key_types = Vec::new();
             let mut value_types = Vec::new();
             for (k, v) in php::iterate(value)? {
-                key_types.push(Self::from_value(&k)?);
-                value_types.push(Self::from_value(&v)?);
+                key_types.push(if matches!(k, Value::String(_)) {
+                    Self::string()
+                } else {
+                    Self::from_nested_value(&k, depth)?
+                });
+                value_types.push(Self::from_nested_value(&v, depth)?);
             }
-            let mut key_types = unique(key_types);
-            let key_type = match key_types.len() {
-                0 => Self::array_key(),
-                1 => key_types.remove(0),
-                _ => Self::union(key_types)?,
+            let key_type = if key_types.is_empty() {
+                Self::array_key()
+            } else {
+                CollectionType::merge_collection_value_types(&key_types)?
             };
             let value_type = if value_types.is_empty() {
                 Self::mixed()

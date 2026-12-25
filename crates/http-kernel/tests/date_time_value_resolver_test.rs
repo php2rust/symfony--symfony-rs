@@ -1,4 +1,4 @@
-//! DateTimeValueResolverTest.php at symfony/http-kernel v8.1.11, with
+//! DateTimeValueResolverTest.php at symfony/http-kernel v8.1.15, with
 //! the `FooDateTime` fixture class declared to the resolver.
 //!
 //! The default timezone is per thread in this port, so a test sets it
@@ -497,6 +497,7 @@ fn testWithFormatAndClock(
 #[case::invalid_date(None, "Invalid DateTime Format")]
 #[case::invalid_format(Some("d.m.Y"), "2012-07-21")]
 #[case::invalid_ymd_format(Some("Y-m-d"), "2012-21-07")]
+#[case::null_byte_with_format(Some("Y-m-d"), "2012-07-21\0")]
 fn test404Exception(#[case] format: Option<&str>, #[case] value: &str) {
     let attributes = format.map_or_else(Vec::new, |format| {
         vec![MapDateTime::new(Some(format)).object()]
@@ -518,4 +519,39 @@ fn test404Exception(#[case] format: Option<&str>, #[case] value: &str) {
             "Invalid date given for parameter \"dummy\".".to_owned()
         )
     );
+}
+
+#[rstest]
+#[case::string_zero(Value::string("0"), (false, false), None, "1970-01-01 00:00:00", "+00:00")]
+#[case::int_zero(Value::Int(0), (false, false), None, "1970-01-01 00:00:00", "+00:00")]
+#[case::nullable_string_zero(Value::string("0"), (true, false), None, "1970-01-01 00:00:00", "+00:00")]
+#[case::nullable_int_zero(Value::Int(0), (true, false), None, "1970-01-01 00:00:00", "+00:00")]
+#[case::string_zero_with_clock(Value::string("0"), (false, true), None, "1970-01-01 00:00:00", "+00:00")]
+#[case::string_zero_with_u_format_and_clock(Value::string("0"), (false, true), Some("U"), "1970-01-01 00:00:00", "+00:00")]
+#[case::int_zero_with_u_format_and_clock(Value::Int(0), (false, true), Some("U"), "1970-01-01 00:00:00", "+00:00")]
+#[case::string_zero_with_g_format_and_clock(Value::string("0"), (false, true), Some("G"), "2022-02-20 00:00:00", "Pacific/Honolulu")]
+fn testZeroValue(
+    #[case] value: Value,
+    #[case] (nullable, with_clock): (bool, bool),
+    #[case] format: Option<&str>,
+    #[case] expected: &str,
+    #[case] expected_timezone: &str,
+) {
+    let _default_timezone = default_timezone();
+    assert!(date_default_timezone_set("UTC"));
+    let clock = with_clock.then(|| mock_clock("2022-02-20 22:20:02", Some("Pacific/Honolulu")));
+    let attributes = format.map_or_else(Vec::new, |format| {
+        vec![MapDateTime::new(Some(format)).object()]
+    });
+    let argument = argument("DateTimeImmutable", nullable, attributes);
+
+    let results = resolve(&resolver(clock), &argument, value);
+
+    assert_eq!(1, results.len());
+    assert!(instance_of(&results[0], "DateTimeInterface"));
+    assert_eq!(
+        expected_timezone,
+        date(&results[0]).get_timezone().get_name()
+    );
+    assert_eq!(expected, date(&results[0]).format("Y-m-d H:i:s"));
 }

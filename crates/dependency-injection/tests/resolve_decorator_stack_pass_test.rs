@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveDecoratorStackPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveDecoratorStackPassTest.php
@@ -344,4 +344,53 @@ fn tag_decorator_clones_the_stack_per_tagged_service() {
     // Each clone has its own definitions.
     assert!(!outer.ptr_eq(&a));
     assert!(!outer.ptr_eq(&container.get_definition("..stack.bar.my_stack.0").unwrap()));
+}
+
+/// `(new ChildDefinition(''))->addTag('container.stack')->setArguments([$argument])`.
+fn stack_of(argument: Value) -> Definition {
+    let stack = Definition::child("");
+    stack
+        .add_tag("container.stack", PhpArray::new())
+        .set_arguments(PhpArray::list([argument]));
+    stack
+}
+
+#[test]
+fn testProcessWithNumericLookingIds() {
+    let mut container = ContainerBuilder::new();
+    container
+        .set_definition("01", stack_of(Reference::new("001").into()))
+        .unwrap();
+    container
+        .set_definition(
+            "001",
+            stack_of(Definition::with_class("stdClass").to_value()),
+        )
+        .unwrap();
+
+    ResolveDecoratorStackPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert!(container.has_alias("01"));
+    assert!(container.has_alias("001"));
+}
+
+#[test]
+fn testProcessDetectsCircularStackWithIntegerLikeId() {
+    let mut container = ContainerBuilder::new();
+    container
+        .set_definition("1", stack_of(Reference::new("01").into()))
+        .unwrap();
+    container
+        .set_definition("01", stack_of(Reference::new("1").into()))
+        .unwrap();
+
+    let e = ResolveDecoratorStackPass::new()
+        .process(&mut container)
+        .unwrap_err();
+    assert_eq!(
+        "Circular reference detected for service \"1\", path: \"1 -> 01 -> 1\".",
+        e.message()
+    );
 }

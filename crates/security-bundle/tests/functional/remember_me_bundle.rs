@@ -1,9 +1,10 @@
 //! `RememberMeBundle` (`Tests/Functional/Bundle/RememberMeBundle`): the
-//! `ProfileController` the `RememberMe` test case routes to, the
+//! `ProfileController` and `StatelessController` the `RememberMe` test
+//! case routes to, the
 //! `StaticTokenProvider` of its persistent configs and the
 //! `UserChangingUserProvider` of its `clear_on_change` configs.
 //!
-//! Upstream: symfony/security-bundle Tests/Functional/Bundle/RememberMeBundle/RememberMeBundle.php Tests/Functional/Bundle/RememberMeBundle/Controller/ProfileController.php Tests/Functional/Bundle/RememberMeBundle/Security/StaticTokenProvider.php Tests/Functional/Bundle/RememberMeBundle/Security/UserChangingUserProvider.php
+//! Upstream: symfony/security-bundle Tests/Functional/Bundle/RememberMeBundle/RememberMeBundle.php Tests/Functional/Bundle/RememberMeBundle/Controller/ProfileController.php Tests/Functional/Bundle/RememberMeBundle/Controller/StatelessController.php Tests/Functional/Bundle/RememberMeBundle/Security/StaticTokenProvider.php Tests/Functional/Bundle/RememberMeBundle/Security/UserChangingUserProvider.php
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -35,6 +36,9 @@ pub const BUNDLE: &str = "RememberMeBundle\\RememberMeBundle";
 /// `ProfileController::class`.
 const PROFILE_CONTROLLER: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\RememberMeBundle\\Controller\\ProfileController";
 
+/// `StatelessController::class`.
+const STATELESS_CONTROLLER: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\RememberMeBundle\\Controller\\StatelessController";
+
 /// `StaticTokenProvider::class`.
 const STATIC_TOKEN_PROVIDER: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\RememberMeBundle\\Security\\StaticTokenProvider";
 
@@ -55,8 +59,9 @@ pub fn set_change_password(change: bool) {
     CHANGE_PASSWORD.set(change);
 }
 
-/// The program `ProfileController` is: `__invoke(UserInterface $user)`
-/// answers the user's identifier.
+/// The program `ProfileController` and `StatelessController` are:
+/// `__invoke(UserInterface $user)` answers the user's identifier, and
+/// `__invoke()` answers `stateless`.
 pub fn program() -> Program {
     let name = format!("{PROFILE_CONTROLLER}::__invoke");
     let message = format!("Non-static method {name}() cannot be called statically");
@@ -75,8 +80,28 @@ pub fn program() -> Program {
         Ok(ControllerResult::Response(Handle::new(response)))
     });
     let mut classes = ClassRegistry::new();
-    if let Err(error) = classes.declare_class(Class::new(PROFILE_CONTROLLER).with_method(invoke)) {
-        panic!("ProfileController: {error:?}");
+    let stateless = Method::new(
+        "__invoke",
+        Controller::new(|_| {
+            let message = format!(
+                "Non-static method {STATELESS_CONTROLLER}::__invoke() cannot be called statically"
+            );
+            Err(PhpException::new(PhpClass::Error, message).throwable())
+        })
+        .with_name(format!("{STATELESS_CONTROLLER}::__invoke")),
+    )
+    .with_this(|_, _| {
+        let response = Response::new(Some("stateless"), 200, ResponseHeaderBag::empty())
+            .map_err(|e| Arc::new(e) as Throwable)?;
+        Ok(ControllerResult::Response(Handle::new(response)))
+    });
+    for (class, method) in [
+        (PROFILE_CONTROLLER, invoke),
+        (STATELESS_CONTROLLER, stateless),
+    ] {
+        if let Err(error) = classes.declare_class(Class::new(class).with_method(method)) {
+            panic!("{class}: {error:?}");
+        }
     }
     Program::new(classes, Registry::default())
 }

@@ -95,6 +95,24 @@ fn annotations_format_provider() -> Vec<Annotation> {
             Some(4),
             "::warning::A warning",
         ),
+        (
+            "with markup",
+            "error",
+            "An <comment>error</comment>",
+            None,
+            None,
+            None,
+            "::error::An <comment>error</comment>",
+        ),
+        (
+            "with markup and meta",
+            "error",
+            "An <comment>error</comment>",
+            Some("foo/<info>bar.php"),
+            Some(2),
+            Some(4),
+            "::error file=foo/<info>bar.php,line=2,col=4::An <comment>error</comment>",
+        ),
     ]
 }
 

@@ -21,7 +21,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use php_value::datetime::gmdate;
 use php_value::path::from_path;
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value, clock, php_array};
 use symfony_dependency_injection::closure::Closure;
@@ -1276,7 +1275,6 @@ fn testResponseHeadersMaxAgeAndExpiresNotBeOverriddenIfSessionStarted() {
     get_session(&request);
 
     let response = new_response();
-    let expires_header = format!("{} GMT", gmdate("D, d M Y H:i:s", clock::time() + 600));
     response.with_mut(|r| {
         r.set_private().unwrap();
         r.set_max_age(600).unwrap();
@@ -1284,7 +1282,7 @@ fn testResponseHeadersMaxAgeAndExpiresNotBeOverriddenIfSessionStarted() {
     on_kernel_response(&listener, &request, &response).unwrap();
 
     assert!(has_header(&response, "expires"));
-    assert_eq!(Some(expires_header), header(&response, "expires"));
+    assert!((clock::time() + 600 - expires(&response)).abs() <= 1);
     assert!(!has_header(&response, "max-age"));
     assert_eq!(Value::string("600"), directive(&response, "max-age"));
     assert!(!has_directive(&response, "public"));
@@ -1312,17 +1310,51 @@ fn testResponseHeadersMaxAgeAndExpiresDefaultValuesIfSessionStarted() {
     listener.on_kernel_request(&request_event(&request, MAIN_REQUEST));
 
     let response = new_response();
-    let expires_header = format!("{} GMT", gmdate("D, d M Y H:i:s", clock::time()));
     on_kernel_response(&listener, &request, &response).unwrap();
 
     assert!(has_header(&response, "expires"));
-    assert_eq!(Some(expires_header), header(&response, "expires"));
+    assert!((clock::time() - expires(&response)).abs() <= 1);
     assert!(!has_header(&response, "max-age"));
     assert_eq!(Value::string("0"), directive(&response, "max-age"));
     assert!(!has_directive(&response, "public"));
     assert!(has_directive(&response, "private"));
     assert!(has_directive(&response, "must-revalidate"));
     assert!(!has_header(&response, NO_AUTO_CACHE_CONTROL_HEADER));
+    assert_eq!(1, session.calls().get_usage_index);
+}
+
+/// `$response->getExpires()->getTimestamp()`.
+fn expires(response: &ResponseHandle) -> i64 {
+    response.with(|r| r.get_expires().unwrap().unwrap().timestamp())
+}
+
+/// PHP sets the default time zone to `America/Los_Angeles`; the port makes
+/// the date from the timestamp and never reads a local time.
+#[test]
+fn testResponseHeadersExpiresDuringTheRepeatedHourOfADaylightSavingTimeChange() {
+    // 2026-11-01 01:38:00 PST, the second 01:38:00 of that day
+    let _clock = clock::mock(1_793_525_880);
+
+    let session = Arc::new(MockSession {
+        usage_indexes: vec![1],
+        ..MockSession::default()
+    });
+    let listener = listener(&container(Vec::new()), false);
+
+    let request = new_request();
+    set_session(&request, &session);
+    listener.on_kernel_request(&request_event(&request, MAIN_REQUEST));
+
+    let response = new_response();
+    response
+        .with_mut(|r| r.set_max_age(600).map(|_| ()))
+        .unwrap();
+    on_kernel_response(&listener, &request, &response).unwrap();
+
+    assert_eq!(
+        Some("Sun, 01 Nov 2026 09:48:00 GMT".to_owned()),
+        header(&response, "expires")
+    );
     assert_eq!(1, session.calls().get_usage_index);
 }
 

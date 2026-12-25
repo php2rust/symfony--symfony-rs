@@ -46,6 +46,7 @@ pub const ERROR_LISTENER: &str = "Symfony\\Component\\Console\\EventListener\\Er
 pub const DOTENV_DEBUG_COMMAND: &str = "Symfony\\Component\\Dotenv\\Command\\DebugCommand";
 
 /// `return static function (ContainerConfigurator $container) { ... }`.
+#[expect(clippy::too_many_lines, reason = "upstream's file")]
 fn configure(container: &ContainerConfigurator) -> Result<()> {
     let services = container.services()?;
 
@@ -115,7 +116,9 @@ fn configure(container: &ContainerConfigurator) -> Result<()> {
             service("console.argument_resolver.builtin_type"),
             service("console.argument_resolver.backed_enum"),
             service("console.argument_resolver.datetime"),
-            service("validator").null_on_invalid()
+            service("validator").null_on_invalid(),
+            service("console.argument_resolver.input_file"),
+            service("console.argument_resolver.uid")
         ])?
         .tag(
             "console.argument_value_resolver",

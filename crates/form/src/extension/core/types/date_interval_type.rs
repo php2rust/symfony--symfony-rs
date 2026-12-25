@@ -10,9 +10,11 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
+use super::date_type::part_empty_data;
 use super::{
     array_option, checkbox_type, choice_type, integer_type, option, resolver_error, text_type,
 };
+use crate::callable::Callable;
 use crate::exception::{Class, Error};
 use crate::extension::core::data_transformer::{
     DateIntervalToArrayTransformer, DateIntervalToStringTransformer,
@@ -77,7 +79,8 @@ fn add_children(
     widget: &str,
 ) -> Result<(), Error> {
     let labels = array_option(options, "labels");
-    let empty_data = option(options, "empty_data");
+    let empty_data = builder.get_empty_data();
+    let lazy = Callable::from_value(&empty_data).is_some();
     let placeholder = array_option(options, "placeholder");
     for part in TIME_PARTS {
         if !flag(options, &format!("with_{part}")) {
@@ -95,7 +98,11 @@ fn add_children(
         // when compound the array entries are ignored, we need to cascade the configuration here
         child_options.insert(
             "empty_data",
-            php::isset_offset(&empty_data, &Key::from(part)).unwrap_or(Value::Null),
+            if lazy {
+                part_empty_data(&empty_data, part)
+            } else {
+                php::isset_offset(&empty_data, &Key::from(part)).unwrap_or(Value::Null)
+            },
         );
         if widget == "choice" {
             child_options.insert("choice_translation_domain", Value::Bool(false));

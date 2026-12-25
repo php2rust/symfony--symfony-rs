@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ConfigDebugCommandTest.php
 
-use php_value::{PhpArray, php_array};
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_console::exception::ConsoleError;
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
@@ -19,7 +19,7 @@ use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::test::TestKernel;
 
-use super::functional_app::{Case, data, with_test_case};
+use super::functional_app::{Case, data, project_dir, with_test_case};
 use super::functional_test_bundle::StatefulEnvVarLoader;
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ConfigDebugCommandTest";
@@ -157,6 +157,56 @@ fn testDumpBundleOption() {
         assert_eq!(0, ret, "Returns 0 in case of success");
         assert!(display(&mut tester).contains("foo"));
     });
+}
+
+#[test]
+fn testDumpBundleOptionPrintsTitleOnlyForTxt() {
+    test(
+        "testDumpBundleOptionPrintsTitleOnlyForTxt",
+        |case, debug| {
+            let mut tester = create_command_tester(case, debug);
+            let storage_factory = Some(Value::from("session.storage.factory.native"));
+            let of = |parsed: Value| {
+                let array = parsed.as_array().expect("an array");
+                array.get(&Key::from("storage_factory_id")).cloned()
+            };
+
+            let ret = execute(
+                &mut tester,
+                php_array!["name" => "framework", "path" => "session", "--format" => "json"],
+            );
+
+            assert_eq!(0, ret, "Returns 0 in case of success");
+            let json = php_value::json::decode_assoc(display(&mut tester).as_bytes(), 512, false)
+                .expect("valid JSON");
+            assert_eq!(storage_factory, of(json));
+
+            let ret = execute(
+                &mut tester,
+                php_array!["name" => "framework", "path" => "session", "--format" => "yaml"],
+            );
+
+            assert_eq!(0, ret, "Returns 0 in case of success");
+            let yaml = symfony_yaml::parse(
+                display(&mut tester).as_bytes(),
+                symfony_yaml::Flags::default(),
+            )
+            .expect("valid YAML");
+            assert_eq!(storage_factory, of(yaml));
+
+            let ret = execute(
+                &mut tester,
+                php_array!["name" => "framework", "path" => "session"],
+            );
+
+            assert_eq!(0, ret, "Returns 0 in case of success");
+            let display = display(&mut tester);
+            assert!(
+                display.contains("Current configuration for \"framework.session\""),
+                "{display}"
+            );
+        },
+    );
 }
 
 #[test]
@@ -495,6 +545,148 @@ fn testEnvVarsResolvedFromRunningContainerProcessor() {
             );
         },
     );
+}
+
+/// `touch($file, $mtime)`.
+fn touch(file: &str, modified: std::time::SystemTime) {
+    std::fs::File::options()
+        .write(true)
+        .open(file)
+        .and_then(|file| file.set_modified(modified))
+        .expect("touch");
+}
+
+/// `touch($configFile, $mtime)` of the test's `finally`.
+struct RestoreModified<'a>(&'a str, std::time::SystemTime);
+
+impl Drop for RestoreModified<'_> {
+    fn drop(&mut self) {
+        touch(self.0, self.1);
+    }
+}
+
+#[test]
+fn testDumpWhenTheCachedContainerIsStale() {
+    with_test_case(CLASS, "testDumpWhenTheCachedContainerIsStale", |case| {
+        // a resource dated in the future keeps the cached container stale, so the command's copy of the kernel builds the container again when it boots
+        let project = project_dir().expect("the project");
+        let config_file = format!("{project}/ConfigDump/config.yml");
+        let modified = std::fs::metadata(&config_file)
+            .and_then(|m| m.modified())
+            .expect("filemtime");
+        touch(
+            &config_file,
+            std::time::SystemTime::now() + std::time::Duration::from_secs(10),
+        );
+        let _restore = RestoreModified(&config_file, modified);
+
+        // the kernel does not check a container again once it found it fresh in this process, so this test needs its own environment
+        let kernel = case
+            .boot_kernel(&php_array![
+                "debug" => true,
+                "test_case" => "ConfigDump",
+                "root_config" => "config.yml",
+                "environment" => "stale_container",
+            ])
+            .expect("bootKernel");
+        let mut application = Application::new(kernel).expect("new Application");
+        let mut input = Input::array(PhpArray::new(), None).expect("ArrayInput");
+        application
+            .do_run(&mut input, &mut NullOutput::new())
+            .expect("doRun");
+        let command = application.find("debug:config").expect("debug:config");
+        let mut tester = CommandTester::new(command);
+        let ret = execute(
+            &mut tester,
+            php_array!["name" => "framework", "path" => "secret"],
+        );
+
+        assert_eq!(0, ret, "Returns 0 in case of success");
+        assert!(display(&mut tester).contains("test"));
+    });
+}
+
+/// `StatefulEnvVarLoader::setEnvVar()` until the test's `finally`.
+struct VaultSecret;
+
+impl VaultSecret {
+    fn new(value: impl Into<PhpString>) -> Self {
+        StatefulEnvVarLoader::set_env_var("TEST_VAULT_SECRET", value);
+        Self
+    }
+}
+
+impl Drop for VaultSecret {
+    fn drop(&mut self) {
+        StatefulEnvVarLoader::reset();
+    }
+}
+
+#[test]
+fn testResolveEnvDoesNotEscapePercentSigns() {
+    test("testResolveEnvDoesNotEscapePercentSigns", |case, debug| {
+        let _secret = VaultSecret::new("p%40ss");
+        let mut tester = create_command_tester(case, debug);
+        let ret = execute(
+            &mut tester,
+            php_array!["name" => "foo", "--resolve-env" => true],
+        );
+
+        assert_eq!(0, ret);
+        let display = display(&mut tester);
+        assert!(display.contains("vault_test_secret: p%40ss"), "{display}");
+    });
+}
+
+#[test]
+fn testDumpWithMarkupAndInvalidUtf8() {
+    with_test_case(CLASS, "testDumpWithMarkupAndInvalidUtf8", |case| {
+        let secret = VaultSecret::new("<info>val</info></error>");
+        let mut tester = create_command_tester(case, true);
+        for (input, expected) in [
+            (
+                php_array!["name" => "foo", "--resolve-env" => true, "--format" => "yaml"],
+                "vault_test_secret: '<info>val</info></error>'",
+            ),
+            (
+                php_array!["name" => "foo", "path" => "vault_test_secret", "--resolve-env" => true],
+                "\n'<info>val</info></error>'\n",
+            ),
+            (
+                php_array!["name" => "foo", "--resolve-env" => true, "--format" => "json"],
+                "\"vault_test_secret\": \"<info>val</info></error>\"",
+            ),
+        ] {
+            let ret = tester
+                .execute(
+                    input,
+                    ExecuteOptions {
+                        decorated: Some(true),
+                        ..ExecuteOptions::default()
+                    },
+                )
+                .expect("execute");
+
+            assert_eq!(0, ret);
+            let display = display(&mut tester).replace("\r\n", "\n");
+            assert!(display.contains(expected), "{expected}: {display}");
+        }
+        drop(secret);
+
+        let _secret = VaultSecret::new(b"bad\xFF".to_vec());
+        let mut tester = create_command_tester(case, true);
+        let ret = execute(
+            &mut tester,
+            php_array!["name" => "foo", "--resolve-env" => true, "--format" => "json"],
+        );
+
+        assert_eq!(0, ret);
+        let display = display(&mut tester);
+        assert!(
+            display.contains("\"vault_test_secret\": \"bad\u{FFFD}\""),
+            "{display}"
+        );
+    });
 }
 
 /// The recorder's runs, in its order.

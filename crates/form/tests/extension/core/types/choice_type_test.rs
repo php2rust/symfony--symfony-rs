@@ -9,7 +9,7 @@ use symfony_form::callable::Callable;
 use symfony_form::choice_list::loader::CallbackChoiceLoader;
 use symfony_form::choice_list::values::choice_loader_value;
 use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
-use symfony_form::exception::Error;
+use symfony_form::exception::{Error, error_of};
 use symfony_form::extension::core::types::choice_type;
 use symfony_form::form_interface::{Child, FormRef};
 use symfony_form::form_view::FormViewRef;
@@ -975,6 +975,33 @@ fn testSubmitMultipleNonExpandedInvalidArrayChoice() -> Result<(), Error> {
     assert_equals(&Value::from(list!["a"]), &form.get_data()?);
     assert_equals(&Value::from(list!["a"]), &form.get_view_data()?);
     assert!(!form.is_valid()?);
+    Ok(())
+}
+
+#[rstest::rstest]
+fn testSubmitMultipleInvalidScalarChoiceIgnoresUnknownValuesOfOtherForms(
+    #[values(false, true)] expanded: bool,
+) -> Result<(), Error> {
+    let builder = base::factory().create_builder(
+        CASE.tested_type,
+        Value::Null,
+        arr!["multiple" => true, "expanded" => expanded, "choices" => choices()],
+    )?;
+    let first = builder.get_form()?;
+    let second = builder.get_form()?;
+
+    first.submit(Value::from(list!["a", "foobar"]), true)?;
+    second.submit(Value::from("b"), true)?;
+
+    let errors = second.get_errors(false, true)?;
+    assert_eq!(1, errors.count());
+    let cause = errors
+        .iter()
+        .find_map(|item| item.error().and_then(|error| error_of(error.get_cause())));
+    assert_eq!(
+        Some("Expected an array."),
+        cause.as_ref().map(|cause| cause.message.as_str())
+    );
     Ok(())
 }
 

@@ -1,6 +1,8 @@
-//! Compiles the templates of the `CodeExtension` tests
-//! (`tests/fixtures/code_extension/templates.json`, from upstream's
-//! `CodeExtensionTest`) with the extension's filters ([`definition`]).
+//! Compiles the bundle's views, and the templates of the tests: those of
+//! the `CodeExtension` (`tests/fixtures/code_extension/templates.json`,
+//! from upstream's `CodeExtensionTest`) and the `ArrayLoader` templates of
+//! the Twig `WebProfilerExtension` and of the profiler controller
+//! (`tests/fixtures/twig/templates.json`).
 //!
 //! Upstream: none
 
@@ -58,11 +60,23 @@ impl Extension for WebProfilerExtension {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
-    let root = Path::new("tests/fixtures/code_extension");
-    println!("cargo:rerun-if-changed={}", root.display());
+    println!("cargo:rerun-if-changed=tests/fixtures");
     println!("cargo:rerun-if-changed=src/profiler/code_extension/definition.rs");
     // The icon tests have one case per file (rstest `#[files]`).
     println!("cargo:rerun-if-changed=resources/views");
+    compile_fixture("code_extension", vec![Rc::new(CodeExtension)]);
+    compile_fixture("twig", vec![Rc::new(WebProfilerExtension)]);
+    compile_views();
+}
+
+/// Compiles `tests/fixtures/{fixture}/templates.json` (template name to
+/// code) into `{fixture}_templates.rs`.
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_fixture(fixture: &str, extensions: Vec<Rc<dyn Extension>>) {
+    let root = Path::new("tests/fixtures").join(fixture);
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("templates.json")).unwrap()).unwrap();
     let sources: Vec<(Vec<u8>, Vec<u8>)> = json
@@ -76,16 +90,14 @@ fn main() {
             )
         })
         .collect();
-    let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(CodeExtension)];
     let environment = Environment::new(extensions).unwrap();
-    let module = compiler::compile_set(&environment, &sources)
-        .unwrap_or_else(|e| panic!("code_extension: {e}"));
+    let module =
+        compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("{fixture}: {e}"));
     fs::write(
-        Path::new(&env::var("OUT_DIR").unwrap()).join("code_extension_templates.rs"),
+        Path::new(&env::var("OUT_DIR").unwrap()).join(format!("{fixture}_templates.rs")),
         module,
     )
     .unwrap();
-    compile_views();
 }
 
 /// Compiles the bundle's views (`resources/views`, as

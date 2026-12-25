@@ -19,6 +19,8 @@ use php_dom::{Document, ErrorLevel, Refusal, libxml_use_internal_errors, schema_
 
 use crate::exception::{Class, Error};
 
+const XLIFF_20_NS: &str = "urn:oasis:names:tc:xliff:document:2.0";
+const XLIFF_22_NS: &str = "urn:oasis:names:tc:xliff:document:2.2";
 const XLIFF_12: &[u8] = include_bytes!("../../resources/schemas/xliff-core-1.2-transitional.xsd");
 const XLIFF_20: &[u8] = include_bytes!("../../resources/schemas/xliff-core-2.0.xsd");
 const XLIFF_22: &[u8] = include_bytes!("../../resources/schemas/xliff-core-2.2.xsd");
@@ -76,6 +78,14 @@ impl XliffUtils {
         let internal_errors = libxml_use_internal_errors(Some(true));
 
         let schema = match get_schema(&version) {
+            // Keep accepting XLIFF 2.2 files written with the legacy 2.0 namespace.
+            Ok(schema)
+                if version == "2.2"
+                    && dom.document_element().and_then(|e| dom.namespace_uri(e))
+                        == Some(XLIFF_20_NS) =>
+            {
+                str_replace(&schema, XLIFF_22_NS.as_bytes(), XLIFF_20_NS.as_bytes())
+            }
             Ok(schema) => schema,
             Err(e) => {
                 // upstream throws with the setting still on

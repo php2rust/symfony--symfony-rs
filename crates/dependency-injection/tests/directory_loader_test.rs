@@ -1,5 +1,5 @@
 //! Tests/Loader/DirectoryLoaderTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's. `directory/simple.php`
+//! 351e4d1b. Names and assertions are PHPUnit's. `directory/simple.php`
 //! is ported as a Rust function, registered on the `PhpFileLoader` under
 //! its path. Tests skip, with a note, when `upstream/` is not fetched.
 //!

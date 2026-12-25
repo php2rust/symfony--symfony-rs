@@ -19,14 +19,15 @@ use symfony_form::extension::core::data_mapper::DataMapper;
 use symfony_form::extension::core::types::{
     checkbox_type, choice_type, collection_type, form_type, text_type,
 };
-use symfony_form::form_builder_interface::FormBuilderInterface;
+use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
 use symfony_form::form_error_iterator::ErrorItem;
+use symfony_form::form_event::listener;
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::form_interface::{Child, FormRef};
 use symfony_form::request_handler_interface::RequestHandlerRef;
 use symfony_form::util::server_params::ServerParams;
-use symfony_form::{FormBuilder, FormError, forms};
+use symfony_form::{FormBuilder, FormError, form_events, forms};
 
 use crate::common::{assert_equals, assert_same};
 use crate::fixtures::extension_types::{self, CheckboxCollectionEntryType, ItemFileType};
@@ -174,6 +175,9 @@ pub const METHODS_EXCEPT_GET: [&str; 4] = ["POST", "PUT", "DELETE", "PATCH"];
 
 /// `methodProvider()`.
 pub const METHODS: [&str; 5] = ["GET", "POST", "PUT", "DELETE", "PATCH"];
+
+/// `methodExceptGetAndPatchProvider()`.
+const METHODS_EXCEPT_GET_AND_PATCH: [&str; 3] = ["POST", "PUT", "DELETE"];
 
 pub fn test_submit_checkbox_in_collection_form_with_empty_data<S: Subject>() -> Result<(), Error> {
     for method in METHODS_EXCEPT_PATCH {
@@ -371,6 +375,341 @@ pub fn test_submit_named_form_with_missing_checkboxes_when_form_key_is_present_i
             &form.get("displayedColumns")?.get_data()?,
         );
     }
+    Ok(())
+}
+
+/// A form `name` with the text field `type` and the form `details` with
+/// `checkboxes`; when `type` is submitted, `details` is replaced by a form
+/// with the field `text` only.
+fn form_with_replaced_details<S: Subject>(
+    test: &Test<S>,
+    name: &str,
+    method: &str,
+    checkboxes: &[(&str, PhpArray)],
+) -> Result<FormRef, Error> {
+    let builder = test.factory.create_named_builder(
+        name,
+        form_type::CLASS,
+        Value::Null,
+        arr!["method" => method],
+    )?;
+    builder.add(
+        BuilderChild::from("type"),
+        Some(text_type::CLASS),
+        PhpArray::new(),
+    )?;
+    builder.add(
+        BuilderChild::from("details"),
+        Some(form_type::CLASS),
+        PhpArray::new(),
+    )?;
+    let details = builder.get("details")?;
+    for (name, options) in checkboxes {
+        details.add(
+            BuilderChild::from(*name),
+            Some(checkbox_type::CLASS),
+            options.clone(),
+        )?;
+    }
+    builder.get("type")?.add_event_listener(
+        form_events::POST_SUBMIT,
+        listener(|event| {
+            let parent = event
+                .get_form()
+                .get_parent()
+                .unwrap_or_else(|| panic!("no parent"));
+            add_named(&parent, "details", form_type::CLASS, &PhpArray::new())?;
+            add_named(
+                &parent.get("details")?,
+                "text",
+                text_type::CLASS,
+                &PhpArray::new(),
+            )
+        }),
+        0,
+    )?;
+    builder.get_form()
+}
+
+/// `$form->getExtraData()` is `[]`.
+#[track_caller]
+fn assert_no_extra_data(form: &FormRef) {
+    assert_identical(
+        &Value::from(PhpArray::new()),
+        &Value::from(form.get_extra_data()),
+    );
+}
+
+pub fn test_missing_checkbox_is_not_extra_data_when_its_parent_is_replaced_on_submit<S: Subject>()
+-> Result<(), Error> {
+    for method in METHODS_EXCEPT_PATCH {
+        let mut test = Test::<S>::set_up();
+        let checkboxes = [
+            ("checkbox", PhpArray::new()),
+            ("custom", arr!["false_values" => list!["0"]]),
+        ];
+        let form = form_with_replaced_details(&test, "form", method, &checkboxes)?;
+
+        test.set_request_data(
+            method,
+            arr!["form" => arr!["type" => "text", "details" => arr!["text" => "value"]]],
+            PhpArray::new(),
+        );
+
+        test.handle_request(&form)?;
+
+        assert!(form.is_submitted());
+        let details = form.get("details")?;
+        assert!(!details.has("checkbox"));
+        assert_no_extra_data(&details);
+        assert_identical(&Value::from(arr!["text" => "value"]), &details.get_data()?);
+    }
+    Ok(())
+}
+
+pub fn test_submit_missing_checkbox_with_non_null_false_value<S: Subject>() -> Result<(), Error> {
+    for method in METHODS_EXCEPT_PATCH {
+        let mut test = Test::<S>::set_up();
+        let form = test.factory.create_named(
+            "form",
+            form_type::CLASS,
+            Value::from(arr!["checkbox" => true]),
+            arr!["method" => method],
+        )?;
+        add_named(&form, "text", text_type::CLASS, &PhpArray::new())?;
+        add_named(
+            &form,
+            "checkbox",
+            checkbox_type::CLASS,
+            &arr!["false_values" => list!["0"]],
+        )?;
+
+        test.set_request_data(
+            method,
+            arr!["form" => arr!["text" => "value"]],
+            PhpArray::new(),
+        );
+
+        test.handle_request(&form)?;
+
+        assert!(form.get("checkbox")?.is_synchronized());
+        assert_identical(&Value::Bool(false), &form.get("checkbox")?.get_data()?);
+    }
+    Ok(())
+}
+
+pub fn test_submit_expanded_choice_without_selection_uses_empty_data<S: Subject>()
+-> Result<(), Error> {
+    for method in METHODS_EXCEPT_PATCH {
+        let mut test = Test::<S>::set_up();
+        let form = test.factory.create_named(
+            "form",
+            form_type::CLASS,
+            Value::Null,
+            arr!["method" => method],
+        )?;
+        add_named(&form, "text", text_type::CLASS, &PhpArray::new())?;
+        add_named(
+            &form,
+            "choice",
+            choice_type::CLASS,
+            &arr![
+                "choices" => arr!["foo" => "foo", "bar" => "bar"],
+                "expanded" => true,
+                "multiple" => true,
+                "empty_data" => list!["bar"],
+            ],
+        )?;
+
+        test.set_request_data(
+            method,
+            arr!["form" => arr!["text" => "value"]],
+            PhpArray::new(),
+        );
+
+        test.handle_request(&form)?;
+
+        assert_identical(&Value::from(list!["bar"]), &form.get("choice")?.get_data()?);
+    }
+    Ok(())
+}
+
+/// The unnamed form with the fields `text` and `checkbox`.
+fn unnamed_form<S: Subject>(test: &Test<S>, data: Value, method: &str) -> Result<FormRef, Error> {
+    let form = test
+        .factory
+        .create_named("", form_type::CLASS, data, arr!["method" => method])?;
+    add_named(&form, "text", text_type::CLASS, &PhpArray::new())?;
+    add_named(&form, "checkbox", checkbox_type::CLASS, &PhpArray::new())?;
+    Ok(form)
+}
+
+pub fn test_do_not_submit_unnamed_form_with_checkbox_when_request_contains_none_of_its_fields<
+    S: Subject,
+>() -> Result<(), Error> {
+    for method in METHODS {
+        let mut test = Test::<S>::set_up();
+        let form = unnamed_form(&test, Value::Null, method)?;
+
+        test.set_request_data(method, arr!["other" => "value"], PhpArray::new());
+
+        test.handle_request(&form)?;
+
+        assert!(!form.is_submitted(), "{method}");
+    }
+    Ok(())
+}
+
+pub fn test_submit_unnamed_form_with_checkbox_when_request_contains_one_of_its_fields<
+    S: Subject,
+>() -> Result<(), Error> {
+    for method in METHODS_EXCEPT_PATCH {
+        let mut test = Test::<S>::set_up();
+        let form = unnamed_form(&test, Value::from(arr!["checkbox" => true]), method)?;
+
+        test.set_request_data(
+            method,
+            arr!["text" => "value", "other" => "value"],
+            PhpArray::new(),
+        );
+
+        test.handle_request(&form)?;
+
+        assert!(form.is_submitted(), "{method}");
+        assert_identical(
+            &Value::from(arr!["checkbox" => false, "text" => "value"]),
+            &form.get_data()?,
+        );
+    }
+    Ok(())
+}
+
+/// An empty request does not submit the unnamed form whose only field is
+/// `name`, and leaves `data`.
+fn do_not_submit_unnamed_form_on_empty_request<S: Subject>(
+    data: &PhpArray,
+    name: &str,
+    type_: &str,
+    options: &PhpArray,
+) -> Result<(), Error> {
+    for method in METHODS_EXCEPT_GET_AND_PATCH {
+        let mut test = Test::<S>::set_up();
+        let data = Value::from(data.clone());
+        let form = test.factory.create_named(
+            "",
+            form_type::CLASS,
+            data.clone(),
+            arr!["method" => method],
+        )?;
+        add_named(&form, name, type_, options)?;
+
+        test.set_request_data(method, PhpArray::new(), PhpArray::new());
+
+        test.handle_request(&form)?;
+
+        assert!(!form.is_submitted(), "{method}");
+        assert_identical(&data, &form.get_data()?);
+    }
+    Ok(())
+}
+
+pub fn test_do_not_submit_unnamed_form_holding_only_checkboxes_on_empty_request<S: Subject>()
+-> Result<(), Error> {
+    do_not_submit_unnamed_form_on_empty_request::<S>(
+        &arr!["checkbox" => true],
+        "checkbox",
+        checkbox_type::CLASS,
+        &PhpArray::new(),
+    )
+}
+
+pub fn test_do_not_submit_unnamed_form_holding_only_checkboxes_of_a_collection_with_allow_delete<
+    S: Subject,
+>() -> Result<(), Error> {
+    do_not_submit_unnamed_form_on_empty_request::<S>(
+        &arr!["items" => list![true, true]],
+        "items",
+        collection_type::CLASS,
+        &arr!["entry_type" => checkbox_type::CLASS, "allow_delete" => true],
+    )
+}
+
+pub fn test_missing_checkbox_is_not_extra_data_when_its_parent_is_replaced_on_submit_in_unnamed_form<
+    S: Subject,
+>() -> Result<(), Error> {
+    for method in METHODS_EXCEPT_GET_AND_PATCH {
+        let mut test = Test::<S>::set_up();
+        let checkboxes = [("checkbox", PhpArray::new())];
+        let form = form_with_replaced_details(&test, "", method, &checkboxes)?;
+
+        test.set_request_data(
+            method,
+            arr!["type" => "text", "details" => arr!["text" => "value"]],
+            PhpArray::new(),
+        );
+
+        test.handle_request(&form)?;
+
+        assert!(form.is_submitted());
+        assert_no_extra_data(&form.get("details")?);
+    }
+    Ok(())
+}
+
+pub fn test_submit_zero_string_to_simple_form<S: Subject>() -> Result<(), Error> {
+    for method in METHODS_EXCEPT_GET {
+        let mut test = Test::<S>::set_up();
+        let form = test.create_form("param1", Some(method), false)?;
+
+        test.set_request_data(method, arr!["param1" => "0"], PhpArray::new());
+
+        test.handle_request(&form)?;
+
+        assert!(form.is_submitted());
+        assert_identical(&Value::from("0"), &form.get_data()?);
+    }
+    Ok(())
+}
+
+pub fn test_post_max_size_error_replaces_the_errors_of_the_discarded_submission<S: Subject>()
+-> Result<(), Error> {
+    let mut test = Test::<S>::with_server_params(server_params(Some(1024 + 1), "1K"));
+    let builder = test.factory.create_named_builder(
+        "name",
+        form_type::CLASS,
+        Value::Null,
+        arr!["post_max_size_message" => "Max {{ max }}!"],
+    )?;
+    builder.add_event_listener(
+        form_events::PRE_SUBMIT,
+        listener(|event| {
+            event
+                .get_form()
+                .add_error(FormError::message("Invalid CSRF token."))
+                .map(drop)
+        }),
+        0,
+    )?;
+    let form = builder.get_form()?;
+    test.set_request_data("POST", PhpArray::new(), PhpArray::new());
+
+    test.handle_request(&form)?;
+
+    let error = FormError::new(
+        "Max 1K!",
+        Some("Max {{ max }}!"),
+        arr!["{{ max }}" => "1K"],
+        None,
+        Value::Null,
+    );
+    error.set_origin(&form)?;
+
+    let errors = form.get_errors(false, true)?;
+    let errors: Vec<_> = errors.iter().filter_map(ErrorItem::error).collect();
+    assert_eq!(1, errors.len());
+    assert!(*errors[0] == error, "{:?}", errors[0]);
+    assert!(form.is_submitted());
+    assert!(!form.is_valid()?);
     Ok(())
 }
 
@@ -756,7 +1095,7 @@ pub fn test_submit_file_with_nameless_form<S: Subject>() -> Result<(), Error> {
 
 /// `getPostMaxSizeFixtures()`: content length, `post_max_size`, whether
 /// the form fails.
-const POST_MAX_SIZE_FIXTURES: [(Option<i64>, &str, bool); 9] = [
+const POST_MAX_SIZE_FIXTURES: [(Option<i64>, &str, bool); 10] = [
     (Some(1024_i64.pow(3) + 1), "1G", true),
     (Some(1024_i64.pow(3)), "1G", false),
     (Some(1024_i64.pow(2) + 1), "1M", true),
@@ -766,6 +1105,7 @@ const POST_MAX_SIZE_FIXTURES: [(Option<i64>, &str, bool); 9] = [
     (None, "1K", false),
     (Some(1024), "", false),
     (Some(1024), "0", false),
+    (Some(1024), "-1", false),
 ];
 
 pub fn test_add_form_error_if_post_max_size_exceeded<S: Subject>() -> Result<(), Error> {

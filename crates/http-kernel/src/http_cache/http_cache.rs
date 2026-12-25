@@ -26,16 +26,19 @@ use php_value::numeric::int_cast;
 use php_value::{Handle, PhpString, Value, clock};
 use symfony_http_foundation::exception::Class as FoundationClass;
 use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::request::{ContentValue, Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
+use super::abstract_surrogate::server_with_headers;
 use super::response_cache_strategy_interface::ResponseCacheStrategyInterface;
 use super::store_interface::{Lock, StoreInterface};
 use super::sub_request_handler;
 use super::surrogate_interface::{SurrogateCache, SurrogateInterface};
 use crate::controller::ResponseHandle;
-use crate::exception::{PhpClass, PhpException, Throwable, instance_of};
+use crate::exception::{
+    PhpClass, PhpException, REQUEST_EXCEPTION_INTERFACE, Throwable, instance_of,
+};
 use crate::http_kernel::{HttpKernelInterface, TerminableInterface};
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
@@ -301,6 +304,9 @@ impl HttpCache {
                 .map_err(foundation)?
         {
             self.pass(request, catch)?
+        } else if has_only_parsed_body(request)? {
+            // PHP parsed the body, like a multipart/form-data one, and left no raw content to build the cache key from
+            self.pass(request, catch)?
         } else if self.options.allow_reload && request.with(Request::is_no_cache) {
             // If allow_reload is configured and the client requests "Cache-Control: no-cache",
             // reload the cache by fetching a fresh response and caching it (if possible).
@@ -411,18 +417,19 @@ impl HttpCache {
             let attempt = || -> Result<(), Throwable> {
                 self.store.invalidate(request)?;
 
+                let server = request.with(server_with_headers);
+
                 // As per the RFC, invalidate Location and Content-Location URLs if present
                 for header in ["Location", "Content-Location"] {
                     let uri = response
                         .with(|r| r.headers().get(header, None))
                         .filter(|u| !u.is_empty() && u.as_bytes() != b"0");
                     if let Some(uri) = uri {
-                        let server = request.with(|r| r.server().all().clone());
                         let sub_request = Request::create_with(
                             uri.as_bytes(),
                             Create {
                                 method: Some(PhpString::from("get")),
-                                server,
+                                server: server.clone(),
                                 ..Create::default()
                             },
                         )
@@ -458,7 +465,9 @@ impl HttpCache {
             Err(e) if instance_of(e.as_ref(), "Exception") => {
                 self.record(request, "lookup-failed");
 
-                if self.options.debug {
+                // Request throws on an invalid host or conflicting forwarded headers only once,
+                // so passing the request on would hide the error from the application
+                if self.options.debug || instance_of(e.as_ref(), REQUEST_EXCEPTION_INTERFACE) {
                     return Err(e);
                 }
 
@@ -476,7 +485,11 @@ impl HttpCache {
         if !self.is_fresh_enough(request, &entry)? {
             self.record(request, "stale");
 
-            return self.validate(request, &entry, catch);
+            let response = self.validate(request, &entry, catch);
+            // release the lock taken by is_fresh_enough(), even when nothing was stored
+            self.store.unlock(request)?;
+
+            return response;
         }
 
         if entry.with(|r| r.headers().has_cache_control_directive("no-cache")) {
@@ -515,6 +528,13 @@ impl HttpCache {
             sub_request.with_mut(|r| r.set_method("GET"));
         }
 
+        // Send our cached validators only: a 304 for the ones of the client
+        // would not tell whether the cache entry is still valid
+        sub_request.with_mut(|r| {
+            r.headers_mut().remove("If-Modified-Since");
+            r.headers_mut().remove("If-None-Match");
+        });
+
         // add our cached last-modified validator
         let last_modified = entry.with(|r| {
             r.headers()
@@ -533,30 +553,15 @@ impl HttpCache {
                 .map_err(foundation)?;
         }
 
-        // Add our cached etag validator to the environment.
-        // We keep the etags from the client to handle the case when the client
-        // has a different private valid entry which is not cached here.
-        let cached_etags: Vec<PhpString> = entry
+        // add our cached etag validator
+        let etag = entry
             .with(Response::get_etag)
-            .filter(|e| !e.is_empty() && e.as_bytes() != b"0")
-            .into_iter()
-            .collect();
-        let request_etags = request.with(Request::get_etags);
-        let mut etags: Vec<PhpString> = Vec::new();
-        for etag in cached_etags.iter().chain(&request_etags) {
-            if !etags.contains(etag) {
-                etags.push(etag.clone());
-            }
-        }
-        if !etags.is_empty() {
-            let joined: Vec<String> = etags
-                .iter()
-                .map(|e| e.to_string_lossy().into_owned())
-                .collect();
+            .filter(|e| !e.is_empty() && e.as_bytes() != b"0");
+        if let Some(etag) = etag {
             sub_request
                 .with_mut(|r| {
                     r.headers_mut()
-                        .set(b"If-None-Match", joined.join(", ").as_str(), true)
+                        .set(b"If-None-Match", HeaderValues::One(Some(etag)), true)
                 })
                 .map_err(foundation)?;
         }
@@ -565,17 +570,6 @@ impl HttpCache {
 
         if response.with(Response::get_status_code) == 304 {
             self.record(request, "valid");
-
-            // return the response and not the cache entry if the response is valid but not cached
-            let etag = response
-                .with(Response::get_etag)
-                .filter(|e| !e.is_empty() && e.as_bytes() != b"0");
-            if let Some(etag) = etag
-                && request_etags.contains(&etag)
-                && !cached_etags.contains(&etag)
-            {
-                return Ok(response);
-            }
 
             let new_entry = entry.deep_clone();
             new_entry.with_mut(|r| r.headers_mut().remove("Date"));
@@ -737,6 +731,9 @@ impl HttpCache {
                 r.headers()
                     .get_cache_control_directive("must-revalidate")
                     .is_truthy()
+                    // marked as private, as opposed to the "private" directive that
+                    // ResponseHeaderBag adds when no other directive says so
+                    || r.headers().has_own_cache_control_directive("private")
             })
         {
             response
@@ -803,6 +800,12 @@ impl HttpCache {
         if self.wait_for_lock(request)? {
             return Err(Arc::new(CacheWasLockedException)); // unwind back to handle(), try again
         }
+
+        // a no-cache entry must be validated anyway, call the backend
+        if entry.with(|r| r.headers().has_cache_control_directive("no-cache")) {
+            return Ok(false);
+        }
+
         // backend is slow as hell, send a 503 response (to avoid the dog pile effect)
         entry
             .with_mut(|r| {
@@ -1054,6 +1057,10 @@ impl HttpCache {
     /// response may be served as "stale" when a revalidation is currently
     /// in progress.
     fn may_serve_stale_while_revalidate(&self, entry: &ResponseHandle) -> Result<bool, Throwable> {
+        if entry.with(Response::must_revalidate) {
+            return Ok(false);
+        }
+
         let timeout = match entry.with(|r| {
             r.headers()
                 .get_cache_control_directive("stale-while-revalidate")
@@ -1083,6 +1090,20 @@ impl HttpCache {
 
         Ok(wait < 100)
     }
+}
+
+/// Whether the request is a `QUERY` one with parsed fields or files, but
+/// no raw content.
+fn has_only_parsed_body(request: &RequestHandle) -> Result<bool, Throwable> {
+    request
+        .with_mut(|r| {
+            if r.get_method()?.as_bytes() != b"QUERY" {
+                return Ok(false);
+            }
+            let empty = matches!(r.get_content(false)?, ContentValue::String(content) if content.is_empty());
+            Ok(empty && (r.request().count() > 0 || !r.files().all().is_empty()))
+        })
+        .map_err(foundation)
 }
 
 /// `usleep()`: the mocked clock moves forward in `time-sensitive` tests.

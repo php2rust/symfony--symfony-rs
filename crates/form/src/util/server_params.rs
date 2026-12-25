@@ -72,7 +72,7 @@ impl ServerParams {
             Number::Float(f) => Value::Float(f),
         };
 
-        max.is_truthy() && ops::less(&max, &content_length)
+        ops::less(&Value::Int(0), &max) && ops::less(&max, &content_length)
     }
 
     /// `getPostMaxSize()`: `None` is `null`.

@@ -116,6 +116,7 @@ struct Builder {
     constructor: Vec<ParameterInfo>,
     attributes: ClassAttributes,
     bodies: HashMap<String, Body>,
+    doc_comments: Vec<(String, String)>,
 }
 
 fn property(class: &str, visibility: Visibility, ty: &str, name: &str) -> PropertyInfo {
@@ -132,6 +133,7 @@ impl Builder {
             constructor: Vec::new(),
             attributes: ClassAttributes::default(),
             bodies: HashMap::new(),
+            doc_comments: Vec::new(),
         }
     }
 
@@ -166,6 +168,49 @@ impl Builder {
                 .properties
                 .push((name.to_owned(), attributes));
         }
+        self
+    }
+
+    /// `public $name;`.
+    fn untyped(mut self, name: &str) -> Self {
+        let mut property = PropertyInfo::new(name).default_value(Value::Null);
+        self.info.name.clone_into(&mut property.class);
+        self.info = self.info.property(property);
+        self
+    }
+
+    /// The doc comment of the property `name`.
+    fn doc_comment(mut self, name: &str, comment: &str) -> Self {
+        self.doc_comments
+            .push((name.to_owned(), comment.to_owned()));
+        self
+    }
+
+    /// `public function $method($class $item): void`: `body` gets the
+    /// object's `$property` list and the item.
+    fn mutator(
+        mut self,
+        method: &str,
+        parameter: ParameterInfo,
+        property: &str,
+        body: fn(&mut PhpArray, Value),
+    ) -> Self {
+        self.info = self
+            .info
+            .method(MethodInfo::new(method).parameter(parameter).returns("void"));
+        let property = property.to_owned();
+        self.bodies.insert(
+            method.to_ascii_lowercase(),
+            Arc::new(move |this: &Declared, arguments: &[Value]| {
+                if let (Some(Value::Array(mut list)), Some(item)) =
+                    (this.store.get(&property), arguments.first())
+                {
+                    body(&mut list, item.clone());
+                    this.store.set(&property, Value::Array(list));
+                }
+                Ok(Value::Null)
+            }),
+        );
         self
     }
 
@@ -245,6 +290,7 @@ impl Builder {
         });
         let source = ClassSource {
             promoted_properties: model.promoted.clone(),
+            property_doc_comments: self.doc_comments,
             ..ClassSource::default()
         };
         class_table::declare_with_source(model.info.clone(), ClassKind::Class, source);
@@ -265,6 +311,62 @@ impl Builder {
 
 fn constraint(name: &str) -> Attribute {
     Attribute::new(&format!("{ASSERT}{name}"))
+}
+
+/// `RequestPayloadWithTypedUploads`, `RequestPayloadProfile` and
+/// `RequestPayloadWithLooseUploads`.
+fn declare_uploads() {
+    let nullable = |class: &str| format!("?{class}");
+    let uploaded_file = nullable(UPLOADED_FILE);
+    let null = || Some(Value::Null);
+
+    Builder::new("RequestPayloadProfile")
+        .property("string", "name", Some(Value::string("")), vec![])
+        .property(&uploaded_file, "avatar", null(), vec![])
+        .declare();
+
+    Builder::new("RequestPayloadWithTypedUploads")
+        .property("string", "title", Some(Value::string("")), vec![])
+        .property("?SplFileInfo", "document", null(), vec![])
+        .property(&nullable(FILE), "attachment", null(), vec![])
+        .property(
+            "array",
+            "images",
+            Some(Value::Array(PhpArray::new())),
+            vec![],
+        )
+        .doc_comment("images", &format!("/** @var list<\\{UPLOADED_FILE}> */"))
+        .property(
+            &nullable(&class("RequestPayloadProfile")),
+            "profile",
+            null(),
+            vec![],
+        )
+        .property(&uploaded_file, "coverImage", null(), vec![])
+        .promoted(
+            Visibility::Public,
+            false,
+            &uploaded_file,
+            "avatar",
+            null(),
+            vec![],
+        )
+        .declare();
+
+    Builder::new("RequestPayloadWithLooseUploads")
+        .property("string", "title", Some(Value::string("")), vec![])
+        .property("mixed", "nickname", null(), vec![])
+        .untyped("untyped")
+        .property("array", "tags", Some(Value::Array(PhpArray::new())), vec![])
+        .property("?object", "anything", null(), vec![])
+        .property(
+            "mixed",
+            "label",
+            null(),
+            vec![constraint("Length").named("max", Argument::Value(Value::Int(3)))],
+        )
+        .property("?SplFileObject", "scan", null(), vec![])
+        .declare();
 }
 
 /// Declares the classes once.
@@ -351,6 +453,30 @@ pub fn declare() {
             .getter("getEmail", "string", "email")
             .getter("getPassword", "string", "password")
             .declare();
+
+        Builder::new("UserList")
+            .property(
+                "array",
+                "users",
+                Some(Value::Array(PhpArray::new())),
+                vec![],
+            )
+            .mutator(
+                "addUser",
+                ParameterInfo::new("user").typed(&class("User")),
+                "users",
+                |users, user| {
+                    users.push(user).unwrap();
+                },
+            )
+            .mutator(
+                "removeUser",
+                ParameterInfo::new("user").typed(&class("User")),
+                "users",
+                |_, _| {},
+            )
+            .declare();
+        declare_uploads();
 
         symfony_serializer::php::register_enum(
             &class("RequestMethod"),

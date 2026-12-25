@@ -16,7 +16,9 @@ use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use super::output::{Output, OutputInterface, Sink};
+use unicode_segmentation::UnicodeSegmentation;
+
+use super::output::{Output, OutputInterface, Sink, write_message};
 use crate::exception::Result;
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::helper::helper::Helper;
@@ -78,12 +80,7 @@ struct SectionStream(SharedStream);
 impl Sink for SectionStream {
     fn do_write(&mut self, message: &str, newline: bool) {
         let mut stream = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        // @fwrite(): a failed write is silent.
-        let _ = stream.write_all(message.as_bytes());
-        if newline {
-            let _ = stream.write_all(EOL.as_bytes());
-        }
-        let _ = stream.flush();
+        write_message(&mut *stream, message, newline);
     }
 }
 
@@ -184,7 +181,7 @@ impl ConsoleSectionOutput {
             });
 
         let visible = self.get_visible_content();
-        self.parent_do_write(&visible, false);
+        self.parent_do_write(&visible, !visible.is_empty() && !visible.ends_with(EOL));
         self.parent_do_write(&existing_content, false);
     }
 
@@ -194,25 +191,42 @@ impl ConsoleSectionOutput {
             return;
         }
 
-        let (lines, max_height) = self.with_state(|s| {
+        let width = self.terminal.get_width();
+        let (lines, previous_lines, max_height) = self.with_state(|s| {
             let lines = if let Some(lines) = lines.filter(|&l| l != 0) {
                 let keep = s
                     .content
                     .len()
                     .saturating_sub(usize::try_from(lines).unwrap_or(0));
-                s.content.truncate(keep);
+                let removed = s.content.split_off(keep);
                 lines
+                    + removed
+                        .iter()
+                        .map(|line| get_display_height(line, width) - 1)
+                        .sum::<i64>()
             } else {
                 s.content.clear();
                 s.lines
             };
 
+            let previous_lines = s.lines;
+
             // callers may ask to clear more lines than this section tracks (e.g. ProgressBar
             // counts "\n"-separated lines while addContent() splits on PHP_EOL), so keep the
             // counter from going negative, which would break the max-height bookkeeping
             s.lines = (s.lines - lines).max(0);
-            (lines, s.max_height)
+            (lines, previous_lines, s.max_height)
         });
+
+        if max_height != 0 && previous_lines > max_height {
+            // the section was scrolled: redraw it to show the lines that are visible again
+            let erased = self.pop_stream_content_until_current_section(max_height);
+            let visible = self.get_visible_content();
+            self.parent_do_write(&visible, false);
+            self.parent_do_write(&erased, false);
+
+            return;
+        }
 
         let erased = self.pop_stream_content_until_current_section(if max_height != 0 {
             max_height.min(lines)
@@ -244,7 +258,7 @@ impl ConsoleSectionOutput {
 
         for line in message {
             let formatted = self.output.get_formatter().format(Some(line))?;
-            self.add_content(&formatted, true)?;
+            self.add_content(&formatted, true);
         }
 
         let erased_content = self.pop_stream_content_until_current_section(if max_height != 0 {
@@ -270,12 +284,8 @@ impl ConsoleSectionOutput {
     }
 
     /// `addContent($input, $newline)`: the number of lines added.
-    ///
-    /// # Errors
-    ///
-    /// What the formatter throws.
-    pub fn add_content(&mut self, input: &str, newline: bool) -> Result<i64> {
-        let width = self.terminal.get_width().max(1);
+    pub fn add_content(&mut self, input: &str, newline: bool) -> i64 {
+        let width = self.terminal.get_width();
         let lines: Vec<&str> = input.split(EOL).collect();
         let mut lines_added = 0;
         let count = lines.len() - 1;
@@ -299,7 +309,7 @@ impl ConsoleSectionOutput {
             match last_line {
                 Some(last_line) if 0 == i && !last_line.ends_with(EOL) => {
                     // deduct the line count of the previous line
-                    let deducted = line_count(self.get_display_length(&last_line)?, width);
+                    let deducted = get_display_height(&last_line, width);
                     // concatenate previous and new line
                     line_content = last_line + &line_content;
                     let content = line_content.clone();
@@ -318,12 +328,12 @@ impl ConsoleSectionOutput {
                 }
             }
 
-            lines_added += line_count(self.get_display_length(&line_content)?, width);
+            lines_added += get_display_height(&line_content, width);
         }
 
         self.with_state(|s| s.lines += lines_added);
 
-        Ok(lines_added)
+        lines_added
     }
 
     /// `addNewLineOfInputSubmit()`.
@@ -335,7 +345,7 @@ impl ConsoleSectionOutput {
     }
 
     /// `doWrite($message, $newline)`.
-    fn do_write(&mut self, message: &str, newline: bool) -> Result<()> {
+    fn do_write(&mut self, message: &str, newline: bool) {
         let mut message = message;
         let mut newline = newline;
         // Simulate newline behavior for consistent output formatting, avoiding extra logic
@@ -347,40 +357,39 @@ impl ConsoleSectionOutput {
         if !self.is_decorated() {
             self.parent_do_write(message, newline);
 
-            return Ok(());
+            return;
+        }
+
+        if message.is_empty() && !newline {
+            return;
         }
 
         // Check if the previous line (last entry of `$this->content`) needs to be continued
         // (i.e. does not end with a line break). In which case, it needs to be erased first.
-        let last_line = self
-            .with_state(|s| s.content.last().cloned())
-            .unwrap_or_default();
+        let (last_line, previous_lines) =
+            self.with_state(|s| (s.content.last().cloned().unwrap_or_default(), s.lines));
         let delete_last_line = !last_line.is_empty() && !last_line.ends_with(EOL);
-        let mut lines_to_clear = i64::from(delete_last_line);
+        let lines_to_clear = if delete_last_line {
+            get_display_height(&last_line, self.terminal.get_width())
+        } else {
+            0
+        };
 
-        let lines_added = self.add_content(message, newline)?;
+        self.add_content(message, newline);
 
         let (lines, max_height) = self.with_state(|s| (s.lines, s.max_height));
-        let line_overflow = max_height > 0 && lines > max_height;
-        if line_overflow {
-            // on overflow, clear the whole section and redraw again (to remove the first lines)
-            lines_to_clear = max_height;
+        if max_height > 0 && lines > max_height {
+            // on overflow, clear the lines displayed so far and redraw the section (to remove the first lines)
+            let erased_content =
+                self.pop_stream_content_until_current_section(max_height.min(previous_lines));
+            let visible = self.get_visible_content();
+            self.parent_do_write(&visible, !visible.ends_with(EOL));
+            self.parent_do_write(&erased_content, false);
+
+            return;
         }
 
         let erased_content = self.pop_stream_content_until_current_section(lines_to_clear);
-
-        if line_overflow {
-            // redraw existing lines of the section
-            let previous_lines_of_section = self.with_state(|s| {
-                slice(
-                    &s.content,
-                    s.lines - s.max_height,
-                    s.max_height - lines_added,
-                )
-                .concat()
-            });
-            self.parent_do_write(&previous_lines_of_section, false);
-        }
 
         // if the last line was removed, re-print its content together with the new content.
         // otherwise, just print the new content.
@@ -390,7 +399,6 @@ impl ConsoleSectionOutput {
             self.parent_do_write(message, true);
         }
         self.parent_do_write(&erased_content, false);
-        Ok(())
     }
 
     /// `popStreamContentUntilCurrentSection($numberOfLinesToClearFromCurrentSection)`.
@@ -430,50 +438,51 @@ impl ConsoleSectionOutput {
         erased_content.reverse();
         erased_content.concat()
     }
-
-    /// `getDisplayLength($text)`.
-    fn get_display_length(&mut self, text: &str) -> Result<usize> {
-        Ok(Helper::width(&Helper::remove_decoration(
-            self.output.get_formatter(),
-            &text.replace('\t', "        "),
-        )?))
-    }
 }
 
-/// `(int) ceil($length / $width) ?: 1`.
-fn line_count(length: usize, width: i64) -> i64 {
-    let length = i64::try_from(length).unwrap_or(i64::MAX);
-    match (length + width - 1) / width {
-        0 => 1,
-        n => n,
-    }
-}
+/// `getDisplayHeight($line, $width)`: the number of rows of the terminal
+/// that a line takes.
+fn get_display_height(line: &str, width: i64) -> i64 {
+    let Some(width) = usize::try_from(width).ok().filter(|&width| width > 0) else {
+        return 1;
+    };
 
-/// `array_slice($array, $offset, $length)` for a positive or negative
-/// offset and length.
-fn slice(array: &[String], offset: i64, length: i64) -> &[String] {
-    let len = i64::try_from(array.len()).unwrap_or(i64::MAX);
-    let start = if offset < 0 {
-        (len + offset).max(0)
-    } else {
-        offset.min(len)
-    };
-    let end = if length < 0 {
-        (len + length).max(start)
-    } else {
-        (start + length).min(len)
-    };
-    let (start, end) = (
-        usize::try_from(start).unwrap_or(0),
-        usize::try_from(end).unwrap_or(0),
-    );
-    &array[start..end]
+    // the line break must not count as a column, or a line as wide as the terminal would count as two
+    let line = line.strip_suffix(EOL).unwrap_or(line);
+
+    // formatting the line again would remove literal tags, so only the ANSI sequences are removed
+    let line = Helper::remove_ansi_sequences(line);
+    let line_width = Helper::width(&line.replace('\t', "        "));
+
+    if line_width <= width || line.bytes().all(|b| b.is_ascii() && b != b'\t') {
+        return i64::try_from(line_width.div_ceil(width).max(1)).unwrap_or(i64::MAX);
+    }
+
+    // a wide character that does not fit at the end of a row is moved to the next one
+    let mut rows = 1;
+    let mut column = 0;
+    for char in line.graphemes(true) {
+        if char == "\t" {
+            // a tab moves the cursor to the next multiple of 8 columns, but never past the last column
+            column = (column - column % 8 + 8).min(width - 1);
+            continue;
+        }
+
+        let char_width = Helper::width(char);
+        if column + char_width > width {
+            rows += 1;
+            column = 0;
+        }
+        column += char_width;
+    }
+
+    rows
 }
 
 impl OutputInterface for ConsoleSectionOutput {
     fn write_messages(&mut self, messages: &[&str], newline: bool, options: i64) -> Result<()> {
         for message in self.output.format_messages(messages, options)? {
-            self.do_write(&message, newline)?;
+            self.do_write(&message, newline);
         }
         Ok(())
     }

@@ -7,18 +7,19 @@
 
 use std::sync::Arc;
 
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES};
+use php_value::json::{JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES};
 use php_value::{PhpArray, PhpString, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::Row;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{IS_ARRAY, OPTIONAL};
 use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
-use symfony_console::output::output::{OUTPUT_NORMAL, OutputInterface};
+use symfony_console::output::output::{OUTPUT_NORMAL, OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::{Result, console_error, json_encode, strings, text};
@@ -172,9 +173,9 @@ impl CommandHandler for ImportMapOutdatedCommand {
             io.writeln_all(
                 &[json_encode(
                     &Value::Array(list),
-                    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
+                    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE,
                 )],
-                OUTPUT_NORMAL,
+                OUTPUT_RAW,
             )?;
         } else {
             let mut table = io.create_table()?;
@@ -182,11 +183,14 @@ impl CommandHandler for ImportMapOutdatedCommand {
             for datum in &display_data {
                 let color = color(datum.latest_status);
                 table.add_row(Row::cells([
-                    format!("<fg={color}>{}</>", text(&datum.name)),
+                    format!(
+                        "<fg={color}>{}</>",
+                        OutputFormatter::escape(&text(&datum.name))
+                    ),
                     text(&datum.current),
                     format!(
                         "<fg={color}>{}</>",
-                        text(datum.latest.as_deref().unwrap_or_default())
+                        OutputFormatter::escape(&text(datum.latest.as_deref().unwrap_or_default()))
                     ),
                 ]));
             }

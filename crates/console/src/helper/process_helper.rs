@@ -22,6 +22,7 @@ use symfony_process::Process;
 use super::debug_formatter_helper::DebugFormatterHelper;
 use super::helper_set::{HelperInterface, HelperSet};
 use crate::exception::{ConsoleError, Result};
+use crate::formatter::output_formatter::OutputFormatter;
 use crate::output::output::OutputInterface;
 
 /// The command that `run()` takes: PHP's `array|Process $cmd`.
@@ -91,7 +92,7 @@ fn process_error(error: &symfony_process::Error) -> ConsoleError {
 
 /// `escapeString($str)`.
 fn escape_string(string: &str) -> String {
-    string.replace('<', "\\<")
+    OutputFormatter::escape_trailing_backslash(&string.replace('<', "\\<"))
 }
 
 /// `spl_object_id($process)`.

@@ -58,9 +58,6 @@ impl CompilerPassInterface for RegisterTokenUsageTrackingPass {
             container
                 .set_alias("security.token_storage", "security.untracked_token_storage")?
                 .set_public(true);
-            container
-                .get_definition("security.untracked_token_storage")?
-                .add_tag("kernel.reset", php_value::php_array!["method" => "reset"]);
         } else if container.has_definition("security.context_listener") {
             let class = container.find_definition("security.token_storage")?.class();
             let class = class.map_or(Value::Null, |c| Value::from(c.as_str()));

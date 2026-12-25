@@ -176,6 +176,7 @@ fn add_role_hierarchy_section(root_node: &Root) -> Result<(), Error> {
     root_node
         .children()
         .array_node("role_hierarchy", Some("role"))?
+        .normalize_keys(false)
         .use_attribute_as_key("id", true)
         .array_prototype()?
         .perform_no_deep_merging()
@@ -221,6 +222,7 @@ fn add_access_control_section(root_node: &Root) -> Result<(), Error> {
         .end()
         .end()
         .array_node("attributes", Some("attribute"))?
+        .normalize_keys(false)
         .use_attribute_as_key("key", true)
         .prototype("scalar")?
         .end()
@@ -237,6 +239,10 @@ fn add_access_control_section(root_node: &Root) -> Result<(), Error> {
         .end()
         .end()
         .scalar_node("allow_if")?
+        .before_normalization()
+        .if_true_with(|v| matches!(v, Value::Bool(_)))
+        .then(|v| Ok(Value::from(if v.is_truthy() { "true" } else { "false" })))
+        .end()?
         .default_null()?
         .end()
         .end();
@@ -423,6 +429,7 @@ impl MainConfiguration {
             .is_required()?
             .requires_at_least_one_element()
             .disallow_new_keys_in_subsequent_configs()
+            .normalize_keys(false)
             .use_attribute_as_key("name", true)
             .array_prototype()?;
         let firewall_node_builder = firewall.children();
@@ -654,6 +661,7 @@ impl MainConfiguration {
             .array_node("providers", Some("provider"))?
             .example(example)?
             .requires_at_least_one_element()
+            .normalize_keys(false)
             .use_attribute_as_key("name", true)
             .array_prototype()?;
 
@@ -740,6 +748,7 @@ fn add_password_hashers_section(root_node: &Root) -> Result<(), Error> {
         .array_node("password_hashers", Some("password_hasher"))?
         .example(Value::Array(example))?
         .requires_at_least_one_element()
+        .normalize_keys(false)
         .use_attribute_as_key("class", true)
         .array_prototype()?
         .can_be_unset(true)

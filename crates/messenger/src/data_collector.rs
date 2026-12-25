@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{
@@ -265,6 +265,27 @@ impl DataCollectorInterface for MessengerDataCollector {
 impl symfony_http_kernel::profiler::collector::ProfiledCollector for MessengerDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    fn template_methods(&self) -> Vec<&'static str> {
+        vec!["getExceptionsCount", "getMessages", "getBuses"]
+    }
+
+    fn call_template_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, Thrown>> {
+        let bus = arguments.first().filter(|bus| !bus.is_null());
+        let bus = bus
+            .and_then(Value::to_php_string)
+            .map(|bus| bus.to_string_lossy().into_owned());
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getexceptionscount" => Value::Int(self.get_exceptions_count(bus.as_deref())),
+            "getmessages" => Value::Array(self.get_messages(bus.as_deref())),
+            "getbuses" => Value::Array(self.get_buses()),
+            _ => return None,
+        }))
     }
 
     fn serialize(&self) -> PhpArray {

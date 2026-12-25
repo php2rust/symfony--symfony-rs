@@ -14,11 +14,12 @@ use php_value::Value;
 use symfony_config::FileLocator;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_config::resource::FileResource;
+use symfony_routing::loader::configurator::{ErrorSlot, RoutingConfigurator};
 use symfony_routing::loader::{PhpFileLoader, YamlFileLoader};
 use symfony_routing::route::Route;
-use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
-use crate::common::{assert_collection_eq, loaded, routing_fixtures};
+use crate::common::{assert_collection_eq, has_glob_resource, loaded, routing_fixtures};
 use crate::loader_fixtures::{self, register_php_fixtures};
 
 /// A `PhpFileLoader` on `new FileLocator([$dir])` with the fixtures'
@@ -451,6 +452,37 @@ fn testRoutingConfiguratorCanImportGlobPatterns() {
         Some("AppBundle:Baz:view".to_owned()),
         s(route.default_value(b"_controller"))
     );
+    assert!(has_glob_resource(
+        &route_collection,
+        &format!("{f}/glob"),
+        "/php_dsl_ba?.php"
+    ));
+}
+
+#[test]
+fn testRoutingConfiguratorTracksGlobMatchingNoFiles() {
+    let Some(f) = routing_fixtures() else { return };
+    let collection = RouteCollectionObject::new(RouteCollection::new());
+    let file = format!("{f}/../Loader/PhpFileLoaderTest.php");
+    let routes = RoutingConfigurator::new(
+        Arc::clone(&collection),
+        PhpFileLoader::new(Arc::new(FileLocator::new(Vec::<&str>::new())), None),
+        file.as_bytes(),
+        file.as_bytes(),
+        None,
+        ErrorSlot::default(),
+    );
+    routes
+        .import(format!("{f}/glob/*.missing"), None, false, &Value::Null)
+        .unwrap();
+
+    let collection = collection.lock();
+    assert_eq!(1, collection.resources().len());
+    assert!(has_glob_resource(
+        &collection,
+        &format!("{f}/glob"),
+        "/*.missing"
+    ));
 }
 
 /// `(new Route($path))->setDefaults(['_locale' => $locale,

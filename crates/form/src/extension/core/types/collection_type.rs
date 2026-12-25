@@ -33,6 +33,13 @@ fn string_option(options: &PhpArray, name: &str) -> Result<String, Error> {
         .into_owned())
 }
 
+/// The place of the `collection_entry` prefix of an entry: before its own
+/// prefix and, when its options define one, its block prefix.
+fn prefix_offset(entry: &FormRef) -> i64 {
+    let block_prefix = entry.get_config().get_option("block_prefix", Value::Null);
+    if block_prefix.is_truthy() { -3 } else { -2 }
+}
+
 /// `array_splice($view->vars['block_prefixes'], $offset, 0, 'collection_entry')`.
 fn insert_collection_entry(view: &FormViewRef, offset: i64) {
     view.with_vars(|vars| {
@@ -141,19 +148,10 @@ impl FormTypeInterface for CollectionType {
         options: &PhpArray,
     ) -> Result<(), Error> {
         let _ = options;
-        let mut prefix_offset = -2;
-        // check if the entry type also defines a block prefix
-        if let Some((_name, entry)) = form.all().first()
-            && entry
-                .get_config()
-                .get_option("block_prefix", Value::Null)
-                .is_truthy()
-        {
-            prefix_offset -= 1;
-        }
-
-        for (_name, entry_view) in view.children() {
-            insert_collection_entry(&entry_view, prefix_offset);
+        for (name, entry_view) in view.children() {
+            if form.has(&name) {
+                insert_collection_entry(&entry_view, prefix_offset(&form.get(&name)?));
+            }
         }
 
         if let Some(prototype) = form_of(&form.get_config().get_attribute("prototype", Value::Null))
@@ -165,16 +163,7 @@ impl FormTypeInterface for CollectionType {
                 view.set_var("multipart", Value::Bool(true));
             }
 
-            if prefix_offset > -3
-                && prototype
-                    .get_config()
-                    .get_option("block_prefix", Value::Null)
-                    .is_truthy()
-            {
-                prefix_offset -= 1;
-            }
-
-            insert_collection_entry(&prototype_view, prefix_offset);
+            insert_collection_entry(&prototype_view, prefix_offset(&prototype));
         }
         Ok(())
     }

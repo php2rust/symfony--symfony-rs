@@ -313,7 +313,6 @@ impl<K: KernelSubclass> AbstractKernel<K> {
 
         let mut container = self.get_container_builder()?;
         container.add_object_resource(self.subclass().class())?;
-        container.file_exists(&self.get_bundles_path()?, &TrackContents::Yes)?;
         self.prepare_container(&mut container)?;
         let container = shared(container);
         let loader = self.get_container_loader(&container)?;
@@ -516,6 +515,13 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         container: &SharedContainer,
         loader: &Arc<dyn LoaderInterface>,
     ) -> Result<()> {
+        {
+            let mut builder = lock(container);
+            builder.file_exists(&self.get_bundles_path()?, &TrackContents::Yes)?;
+            let services = format!("{}/services.yaml", self.get_config_dir()?);
+            builder.file_exists(&services, &TrackContents::Yes)?;
+        }
+
         // `get_parent_class()` of an anonymous kernel class
         let kernel_class = self.subclass().class().to_owned();
         let kernel_class = if kernel_class.contains("@anonymous\0") {

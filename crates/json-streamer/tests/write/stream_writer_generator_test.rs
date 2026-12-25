@@ -18,9 +18,9 @@ use symfony_json_streamer::php::Closure;
 use symfony_json_streamer::transformer::DateTimeValueObjectTransformer;
 use symfony_json_streamer::write::StreamWriterGenerator;
 use symfony_json_streamer::{Error, Result};
-use symfony_type_info::Type;
 use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::type_resolver::StringTypeResolver;
+use symfony_type_info::{IsList, Type};
 
 use crate::declared::{declare, model, upstream_tests};
 use crate::fixtures::{
@@ -131,12 +131,15 @@ pub(crate) fn nullable(ty: Type) -> Type {
 #[case::dict("dict", Type::dict(None).unwrap(), None)]
 #[case::scalar_dict("scalar_dict", dict(Type::int()), None)]
 #[case::scalar_dict_list("scalar_dict_list", list(dict(Type::int())), None)]
+#[case::scalar_dict_array("scalar_dict_array", Type::array(Some(dict(Type::int())), None, IsList::No).unwrap(), None)]
 #[case::object_dict("object_dict", dict(object("DummyWithNameAttributes")), None)]
 #[case::nullable_object_dict(
     "nullable_object_dict",
     nullable(dict(object("DummyWithNameAttributes"))),
     None
 )]
+#[case::object_int_keyed_array("object_int_keyed_array", int_keyed(object("ClassicDummy")), None)]
+#[case::object_int_keyed_array_or_dict("object_int_keyed_array_or_dict", Type::union(vec![int_keyed(object("ClassicDummy")), dict(object("ClassicDummy"))]).unwrap(), None)]
 #[case::iterable("iterable", Type::iterable(None, None).unwrap(), None)]
 #[case::object_iterable("object_iterable", Type::iterable(Some(object("ClassicDummy")), None).unwrap(), None)]
 #[case::object("object", object("DummyWithNameAttributes"), None)]
@@ -162,6 +165,11 @@ pub(crate) fn nullable(ty: Type) -> Type {
 #[case::self_referencing_object_dict(
     "self_referencing_object_dict",
     object("SelfReferencingDummyDict"),
+    None
+)]
+#[case::self_referencing_object_with_collections(
+    "self_referencing_object_with_collections",
+    object("SelfReferencingDummyWithCollections"),
     None
 )]
 #[case::object_with_dollar_named_properties(
@@ -194,6 +202,11 @@ fn testGeneratedStreamWriter(
     let path = generator.generate(&ty, &PhpArray::new()).unwrap();
     let actual = std::fs::read_to_string(String::from_utf8(path).unwrap()).unwrap();
     assert_eq!(expected, actual);
+}
+
+/// `Type::array($type, Type::int())`.
+pub(crate) fn int_keyed(ty: Type) -> Type {
+    Type::array(Some(ty), Some(Type::int()), IsList::No).unwrap()
 }
 
 fn plain_generator(

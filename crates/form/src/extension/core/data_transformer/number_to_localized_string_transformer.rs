@@ -6,7 +6,7 @@
 
 use php_intl_format::{Number as IntlNumber, NumberFormatter};
 use php_value::Value;
-use php_value::numeric::{Number, float_to_string, numeric_value};
+use php_value::numeric::{Number, numeric_value};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
@@ -88,9 +88,12 @@ impl NumberToLocalizedStringTransformer {
         Ok(Value::string(text.replace(['\u{a0}', '\u{202f}'], " ")))
     }
 
-    /// `reverseTransform()`, with `castParsedValue()` (`cast`: false for
-    /// `IntegerToLocalizedStringTransformer`, which keeps an int).
-    pub(crate) fn reverse_number(&self, value: &Value, cast: bool) -> Result<Value, Error> {
+    /// `reverseTransform()`, with the class's `castParsedValue()`.
+    pub(crate) fn reverse_number(
+        &self,
+        value: &Value,
+        cast_parsed_value: impl FnOnce(Number) -> Result<Number, Error>,
+    ) -> Result<Value, Error> {
         let text = match value {
             Value::Null => return Ok(Value::Null),
             Value::String(s) => s.to_string_lossy().into_owned(),
@@ -99,14 +102,10 @@ impl NumberToLocalizedStringTransformer {
         if text.is_empty() {
             return Ok(Value::Null);
         }
-        if ["NaN", "NAN", "nan"].contains(&text.as_str()) {
-            return Err(Error::transformation_failed(
-                "\"NaN\" is not a valid number.",
-            ));
-        }
         let formatter = self.number_formatter()?;
         let group_sep = symbol(&formatter, NumberFormatter::GROUPING_SEPARATOR_SYMBOL)?;
         let dec_sep = symbol(&formatter, NumberFormatter::DECIMAL_SEPARATOR_SYMBOL)?;
+        check_nan(&text, &formatter)?;
         let mut text = text;
         if dec_sep != "." && (!self.grouping || group_sep != ".") {
             text = text.replace('.', &dec_sep);
@@ -135,15 +134,9 @@ impl NumberToLocalizedStringTransformer {
             None => Number::Int(0),
         };
         if at_least_int_max(result) {
-            return Err(Error::transformation_failed(
-                "I don't have a clear idea what infinity looks like.",
-            ));
+            return Err(infinity());
         }
-        let result = if cast {
-            cast_parsed_value(result)
-        } else {
-            result
-        };
+        let result = cast_parsed_value(result)?;
         let position = php::byte_offset_to_chars(&text, position);
         let length = text.chars().count();
         // After parsing, position holds the index of the character where the
@@ -176,15 +169,26 @@ impl NumberToLocalizedStringTransformer {
     }
 }
 
+/// `(float) \sprintf('%.15H', $number)`: 15 significant digits.
+pub(crate) fn significant_digits(number: f64) -> f64 {
+    format!("{number:.14e}").parse().unwrap_or(number)
+}
+
 /// The body of the transformers' `round()`: `$number` times `$roundingCoef`
-/// written as a string, rounded in the mode, then divided again.
+/// rounded in the mode, then divided again.
 pub(crate) fn round_scaled(number: Number, coef: Number, rounding_mode: i32) -> Number {
-    // string representation to avoid rounding errors, similar to bcmul()
-    let shifted = match multiply(number, coef) {
-        Number::Int(int) => int.to_string(),
-        Number::Float(float) => float_to_string(float),
-    };
-    let shifted = numeric_value(shifted.as_bytes()).map_or(0.0, Number::as_f64);
+    let shifted = multiply(number, coef).as_f64();
+    // a float has 15 significant digits, so a shifted number of 1e15 or more has no decimals left to round
+    if shifted.abs() >= 1e15 {
+        return match (coef, number) {
+            (Number::Int(1), Number::Float(float)) => {
+                Number::Int(php_value::numeric::float_to_int(float))
+            }
+            _ => number,
+        };
+    }
+    // keep 15 significant digits to avoid rounding errors, similar to bcmul()
+    let shifted = significant_digits(shifted);
     let towards = |ceil: bool| {
         if ceil {
             shifted.ceil()
@@ -243,16 +247,35 @@ pub(crate) fn pow10(scale: i64) -> Number {
     Number::Float(10_f64.powf(scale as f64))
 }
 
-/// `$result >= PHP_INT_MAX || $result <= -PHP_INT_MAX`.
+/// `\is_float($result) && ($result >= PHP_INT_MAX || $result <=
+/// -PHP_INT_MAX)`: with ext-intl, an integer overflow is an error or a
+/// float.
 #[expect(
     clippy::cast_precision_loss,
     reason = "PHP compares a float with (float) PHP_INT_MAX"
 )]
 pub(crate) fn at_least_int_max(number: Number) -> bool {
     match number {
-        Number::Int(i) => i == i64::MAX || i <= -i64::MAX,
+        Number::Int(_) => false,
         Number::Float(f) => f >= i64::MAX as f64 || f <= -(i64::MAX as f64),
     }
+}
+
+/// The error of a number that is too large.
+pub(crate) fn infinity() -> Error {
+    Error::transformation_failed("I don't have a clear idea what infinity looks like.")
+}
+
+/// Refuses a text with the locale's symbol for "not a number", in any
+/// case.
+pub(crate) fn check_nan(text: &str, formatter: &NumberFormatter) -> Result<(), Error> {
+    let nan = symbol(formatter, NumberFormatter::NAN_SYMBOL)?;
+    if text.to_lowercase().contains(&nan.to_lowercase()) {
+        return Err(Error::transformation_failed(
+            "\"NaN\" is not a valid number.",
+        ));
+    }
+    Ok(())
 }
 
 /// The intl number of a PHP number.
@@ -267,14 +290,18 @@ pub(crate) const fn intl_number(number: Number) -> IntlNumber {
 /// float.
 #[expect(clippy::cast_precision_loss, reason = "PHP's (float) cast")]
 #[expect(clippy::cast_possible_truncation, reason = "PHP's (int) cast")]
-fn cast_parsed_value(value: Number) -> Number {
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a subclass's castParsedValue() can fail"
+)]
+pub(crate) fn cast_parsed_value(value: Number) -> Result<Number, Error> {
     if let Number::Int(int) = value {
         let float = int as f64;
-        if float < i64::MAX as f64 && int == float as i64 {
-            return Number::Float(float);
+        if float < i64::MAX as f64 && float > i64::MIN as f64 && int == float as i64 {
+            return Ok(Number::Float(float));
         }
     }
-    value
+    Ok(value)
 }
 
 pub(crate) fn number_value(number: Number) -> Value {
@@ -308,6 +335,6 @@ impl DataTransformerInterface for NumberToLocalizedStringTransformer {
     }
 
     fn reverse_transform(&self, value: &Value) -> Result<Value, Error> {
-        self.reverse_number(value, true)
+        self.reverse_number(value, cast_parsed_value)
     }
 }

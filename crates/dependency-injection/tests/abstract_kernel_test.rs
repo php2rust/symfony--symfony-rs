@@ -22,10 +22,10 @@
 #![allow(non_snake_case, clippy::unwrap_used)]
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::InvalidBehavior;
@@ -38,8 +38,8 @@ use symfony_dependency_injection::kernel::{
     AbstractBundle, AbstractBundleSubclass, AbstractKernel, BundleClasses, BundleInterface,
     KernelSubclass, RequiredBundle,
 };
-use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use symfony_dependency_injection::loader::{PhpFile, PhpFileLoader, Returned, SharedContainer};
 use symfony_dotenv::Globals;
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\";
@@ -278,6 +278,8 @@ impl BundleInterface for MockBundle {
 /// The PHP kernel subclasses.
 #[derive(Clone)]
 enum Variant {
+    /// `ParentBuildContainerKernel`, whose config directory is `etc`.
+    ParentBuildContainer,
     Test,
     BuildHook,
     PercentProjectDir,
@@ -314,6 +316,9 @@ impl KernelSubclass for TestKernel {
             }
             Variant::BundleTest(_) => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\BundleTestKernel"
+            }
+            Variant::ParentBuildContainer => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\ParentBuildContainerKernel"
             }
             Variant::RequiredBundle(_) => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\RequiredBundleKernel"
@@ -389,12 +394,38 @@ impl KernelSubclass for TestKernel {
         }
     }
 
+    fn get_config_dir(&self, kernel: &AbstractKernel<Self>) -> Result<String> {
+        match self.variant {
+            Variant::ParentBuildContainer => Ok(format!("{}/etc", kernel.project_dir()?)),
+            _ => kernel.do_get_config_dir(),
+        }
+    }
+
+    /// The Rust port of the `config/services.php` a test writes.
+    fn register_php_files(&self, loader: &PhpFileLoader) {
+        let path = PathBuf::from(&self.dir).join("config/services.php");
+        if path.is_file() {
+            let path = php_value::path::realpath(path.to_string_lossy().as_bytes()).unwrap();
+            loader.register(
+                &String::from_utf8_lossy(&path),
+                PhpFile::new(|scope| {
+                    let mut container = scope.container.lock().unwrap();
+                    container.set_parameter("from_php", true)?;
+                    Ok(Returned::Nothing)
+                }),
+            );
+        }
+    }
+
     fn bundle_classes(&self) -> &BundleClasses {
         classes()
     }
 
     fn bundles_file(&self, _path: &str) -> Option<PhpArray> {
-        self.bundles_php.clone()
+        match self.variant {
+            Variant::ParentBuildContainer => Some(PhpArray::new()),
+            _ => self.bundles_php.clone(),
+        }
     }
 }
 
@@ -681,6 +712,52 @@ fn testSerialize() {
     assert!(unserialized.debug());
 }
 
+/// `AbstractKernelTestToStringGadget`: `$fired` is set by `__toString()`.
+#[derive(Debug, Default)]
+struct AbstractKernelTestToStringGadget {
+    fired: AtomicBool,
+}
+
+impl PhpObject for AbstractKernelTestToStringGadget {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\DependencyInjection\\Tests\\AbstractKernelTestToStringGadget"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        self.fired.store(true, Ordering::SeqCst);
+        Some(PhpString::from("test"))
+    }
+}
+
+#[test]
+fn testUnserializeRejectsStringableEnvironment() {
+    let gadget = Arc::new(AbstractKernelTestToStringGadget::default());
+    let mut data = PhpArray::new();
+    data.insert("environment", Value::Object(gadget.clone()));
+    data.insert("debug", Value::Bool(true));
+
+    let Err(e) = AbstractKernel::unserialize(
+        &data,
+        TestKernel {
+            variant: Variant::Test,
+            dir: String::new(),
+            bundles_php: None,
+        },
+    ) else {
+        panic!("Expected BadMethodCallException.")
+    };
+
+    assert!(is_class(&e, "BadMethodCallException"));
+    assert!(
+        !gadget.fired.load(Ordering::SeqCst),
+        "__toString gadget must not fire during unserialize"
+    );
+}
+
 #[test]
 fn testBootSetsContainerOnBundles() {
     let var_dir = VarDir::new("sets_container");
@@ -874,6 +951,66 @@ fn testDefaultContainerConfigurationLoadsServicesYaml() {
     kernel.parent_boot().unwrap();
 
     assert_eq!(Value::Bool(true), parameter(&kernel, "from_yaml"));
+}
+
+#[test]
+fn testOverriddenBuildContainerCallingParentTracksTheBundlesFileOfTheKernel() {
+    let var_dir = VarDir::new("parent_build_container");
+    std::fs::create_dir_all(var_dir.0.join("etc")).unwrap();
+    let bundles = var_dir.0.join("etc/bundles.php");
+    std::fs::write(&bundles, "<?php return [];").unwrap();
+
+    let kernel = kernel_of(Variant::ParentBuildContainer, "test", true, &var_dir.path()).unwrap();
+    let container = kernel.build_container().unwrap();
+
+    let expected = php_value::path::realpath(bundles.to_string_lossy().as_bytes()).unwrap();
+    assert!(
+        container
+            .lock()
+            .unwrap()
+            .get_resources()
+            .iter()
+            .any(|resource| resource.to_string() == expected)
+    );
+}
+
+/// The Rust kernel builds its container at each boot; the resource that
+/// makes PHP's container stale is checked too.
+#[test]
+fn testAddingServicesYamlNextToServicesPhpInvalidatesTheContainer() {
+    let var_dir = VarDir::new("services_yaml_added");
+    let config = var_dir.0.join("config");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::write(config.join("services.php"), "<?php").unwrap();
+
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+    assert_eq!(Value::Bool(true), parameter(&kernel, "from_php"));
+    kernel.parent_shutdown().unwrap();
+
+    let services = format!("existence.{}/config/services.yaml", var_dir.path());
+    let container = create_kernel(&var_dir, "test", true)
+        .build_container()
+        .unwrap();
+    assert!(
+        container
+            .lock()
+            .unwrap()
+            .get_resources()
+            .iter()
+            .any(|resource| resource.to_string() == services.as_bytes())
+    );
+
+    std::fs::write(
+        config.join("services.yaml"),
+        "parameters:\n    added_yaml: true\n",
+    )
+    .unwrap();
+
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(Value::Bool(true), parameter(&kernel, "added_yaml"));
 }
 
 #[test]

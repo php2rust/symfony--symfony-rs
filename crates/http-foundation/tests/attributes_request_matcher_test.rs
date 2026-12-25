@@ -1,4 +1,4 @@
-//! RequestMatcher/AttributesRequestMatcherTest.php at symfony/http-foundation v8.1.11. Names
+//! RequestMatcher/AttributesRequestMatcherTest.php at symfony/http-foundation v8.1.15. Names
 //! and assertions are PHPUnit's; each data set of a provider is a case
 //! of the same test.
 //!
@@ -7,6 +7,8 @@
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+
+use crate::common::assert_bad_request;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -65,5 +67,49 @@ fn test() -> TestResult {
 
         assert_eq!(expected, matches(&matcher, &mut request)?, "{name}");
     }
+    Ok(())
+}
+
+#[test]
+fn testWithNewLines() -> TestResult {
+    let mut request = Request::create("/")?;
+
+    request.attributes_mut().set("foo", Value::string("foo\n"));
+    let matcher = AttributesRequestMatcher::new([("foo", "^foo$")]);
+    assert!(!matches(&matcher, &mut request)?);
+
+    request
+        .attributes_mut()
+        .set("foo", Value::string("foo\nbar"));
+    let matcher = AttributesRequestMatcher::new([("foo", "^foo.*$")]);
+    assert!(matches(&matcher, &mut request)?);
+    Ok(())
+}
+
+#[test]
+fn testPcreErrorIsNotReadAsNoMatch() -> TestResult {
+    let matcher = AttributesRequestMatcher::new([("slug", r"^\w+(-\w+)*$")]);
+    let mut request = Request::create("/reports/42")?;
+    request
+        .attributes_mut()
+        .set("slug", Value::string(format!("q3{}", "-a".repeat(200))));
+
+    assert!(matches(&matcher, &mut request)?);
+
+    assert_bad_request(
+        &matcher,
+        &mut request,
+        r#"Cannot match the "slug" attribute of the request against "^\w+(-\w+)*$": "#,
+    );
+    Ok(())
+}
+
+#[test]
+fn testInvalidPatternDoesNotMatch() -> TestResult {
+    let mut request = Request::create("/admin")?;
+    request.attributes_mut().set("slug", Value::string("admin"));
+
+    let matcher = AttributesRequestMatcher::new([("slug", "admin(")]);
+    assert!(!matches(&matcher, &mut request)?);
     Ok(())
 }

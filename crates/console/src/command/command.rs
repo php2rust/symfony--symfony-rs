@@ -186,6 +186,13 @@ pub trait CommandHandler: std::any::Any + Send {
     /// closure).
     fn set_application(&mut self, _application: Option<&ApplicationHandle>) {}
 
+    /// Whether the command's options win over the application's ones with
+    /// the same name or shortcut (`CompleteCommand` overrides
+    /// `mergeApplicationDefinition()` for it), instead of an exception.
+    fn keeps_own_options(&self) -> bool {
+        false
+    }
+
     /// The subclass's `__invoke()`, as a declared method; `None` when it
     /// has none.
     fn invoke(&self) -> Option<Function> {
@@ -300,6 +307,9 @@ pub struct Command {
     description: String,
     full_definition: Option<InputDefinition>,
     ignore_validation_errors: bool,
+    /// [`CommandHandler::keeps_own_options`]: the handler is away while the
+    /// command runs.
+    keeps_own_options: bool,
     code: Option<Code>,
     synopsis_short: Option<String>,
     synopsis_long: Option<String>,
@@ -346,6 +356,7 @@ impl Command {
         code: Option<Code>,
     ) -> Result<Self> {
         let mut command = Self {
+            keeps_own_options: handler.keeps_own_options(),
             handler: Some(handler),
             application: None,
             name: None,
@@ -765,7 +776,21 @@ impl Command {
 
         let mut full = InputDefinition::default();
         full.set_options(self.definition.get_options().to_vec())?;
-        full.add_options(app_definition.get_options().to_vec())?;
+        if self.keeps_own_options {
+            for option in app_definition.get_options() {
+                let conflicts = self.definition.has_option(option.get_name())
+                    || option.get_shortcut().is_some_and(|shortcuts| {
+                        shortcuts
+                            .split('|')
+                            .any(|s| self.definition.has_shortcut(s))
+                    });
+                if !conflicts {
+                    full.add_option(option.clone())?;
+                }
+            }
+        } else {
+            full.add_options(app_definition.get_options().to_vec())?;
+        }
 
         if merge_args {
             full.set_arguments(app_definition.get_arguments().to_vec())?;

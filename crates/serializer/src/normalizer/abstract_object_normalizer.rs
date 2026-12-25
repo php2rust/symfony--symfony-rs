@@ -17,7 +17,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::reflection::{ClassInfo, ParameterInfo, ParameterKind};
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_property_access::{
     PathArg, PropertyAccess, PropertyAccessorInterface, PropertyPath, PropertyPathInterface,
 };
@@ -28,9 +28,11 @@ use symfony_type_info::type_resolver::{ReflectionTypeResolver, TypeResolverInter
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
 use super::abstract_normalizer::{
-    self as base_fns, ALLOW_EXTRA_ATTRIBUTES, AbstractNormalizer, AllowedAttributes,
-    CIRCULAR_REFERENCE_LIMIT_COUNTERS, FILTER_BOOL, IGNORED_ATTRIBUTES,
+    self as base_fns, ALLOW_EXTRA_ATTRIBUTES, AbstractNormalizer, AllowedAttributes, CALLBACKS,
+    CIRCULAR_REFERENCE_LIMIT_COUNTERS, DENORMALIZED_CONSTRUCTOR_ARGUMENTS,
+    EXTRA_ATTRIBUTES_EXCEPTIONS, FILTER_BOOL, IGNORED_ATTRIBUTES,
     NOT_NORMALIZABLE_VALUE_EXCEPTIONS, NormalizerBehavior, OBJECT_TO_POPULATE, collector,
+    has_enough_errors,
 };
 use crate::exception::{Class, Error};
 use crate::mapping::factory::ClassMetadataFactoryInterface;
@@ -52,6 +54,66 @@ pub const MAX_DEPTH_HANDLER: &str = "max_depth_handler";
 pub const EXCLUDE_FROM_CACHE_KEY: &str = "exclude_from_cache_key";
 pub const DEEP_OBJECT_TO_POPULATE: &str = "deep_object_to_populate";
 pub const PRESERVE_EMPTY_OBJECTS: &str = "preserve_empty_objects";
+
+/// `AbstractObjectNormalizer::MAX_UNION_REDO_RATIO`: the next types of a
+/// union are skipped once the nested values that were denormalized again
+/// exceed this many times the size of the value.
+const MAX_UNION_REDO_RATIO: i64 = 16;
+/// The context key of the [`UnionWork`].
+const UNION_WORK: &str = "_union_work";
+
+/// `$context['_union_work']`: counters that a union shares with its nested
+/// values (by reference in PHP).
+#[derive(Debug, Default)]
+struct UnionWork(Mutex<WorkCounts>);
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct WorkCounts {
+    /// The denormalized objects.
+    objects: i64,
+    /// Their size.
+    size: i64,
+    /// The size that other types of a union denormalized again.
+    redone: i64,
+    /// The types that were skipped.
+    skipped: i64,
+}
+
+impl WorkCounts {
+    /// The size that was denormalized for the first time since `start`.
+    const fn new_size_since(self, start: Self) -> i64 {
+        self.size - start.size - self.redone + start.redone
+    }
+}
+
+impl UnionWork {
+    /// The counters in `context`, if a union set them.
+    fn of(context: &Context) -> Option<Arc<Self>> {
+        let Some(Value::Object(object)) = context.get_str(UNION_WORK) else {
+            return None;
+        };
+        let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
+        any.downcast().ok()
+    }
+
+    fn get(&self) -> WorkCounts {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn update(&self, change: impl FnOnce(&mut WorkCounts)) {
+        change(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner));
+    }
+}
+
+impl PhpObject for UnionWork {
+    fn class(&self) -> &'static str {
+        "array"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
 
 /// `XmlEncoder::FORMAT`.
 const XML: &str = "xml";
@@ -110,6 +172,8 @@ pub struct AbstractObjectNormalizer {
     type_cache: Mutex<Cache<Option<Type>>>,
     attributes_cache: Mutex<Cache<Vec<String>>>,
     type_properties_cache: Mutex<HashMap<String, HashSet<String>>>,
+    /// The type properties of the outer maps, with their types, by class.
+    discriminator_types_cache: Mutex<HashMap<String, Vec<(String, String)>>>,
 }
 
 impl fmt::Debug for AbstractObjectNormalizer {
@@ -172,7 +236,142 @@ impl AbstractObjectNormalizer {
             type_cache: Mutex::new(Cache::new()),
             attributes_cache: Mutex::new(Cache::new()),
             type_properties_cache: Mutex::new(HashMap::new()),
+            discriminator_types_cache: Mutex::new(HashMap::new()),
         })
+    }
+
+    /// `getAttributeNormalizationContext($object, $attribute, $context)`:
+    /// the normalization context merged with the current one. Metadata
+    /// always wins over the global context, as more specific.
+    fn get_attribute_normalization_context(
+        &self,
+        object: &Object,
+        attribute: &str,
+        context: &Context,
+    ) -> Result<Context> {
+        let Some(metadata) = self
+            .base
+            .get_attribute_metadata(ClassOrObject::Object(object), attribute)?
+        else {
+            return Ok(context.clone());
+        };
+        let metadata_context =
+            metadata.get_normalization_context_for_groups(&self.base.get_groups(context));
+        if metadata_context.is_empty() {
+            return Ok(context.clone());
+        }
+        let mut context = context.clone();
+        // the attributes cached for the children depend on the options that the metadata changes
+        if context.get_str("cache_key").is_some_and(Value::is_truthy) {
+            let key = match self.get_cache_key(None, &metadata_context) {
+                Value::String(metadata_key) => Value::from(format!(
+                    "{}-{}",
+                    cache_key(&context),
+                    metadata_key.to_string_lossy()
+                )),
+                _ => Value::Bool(false),
+            };
+            context.insert("cache_key", key);
+        }
+        Ok(crate::mapping::array_merge(&context, &metadata_context))
+    }
+
+    /// `getAttributeForMetadata($class, $attribute, $context)`: the
+    /// attribute that the metadata or the callbacks declare for the key.
+    ///
+    /// Setters and adders are also reached through other spellings of their
+    /// attribute, like a different case.
+    fn get_attribute_for_metadata(
+        &self,
+        class: &str,
+        attribute: &str,
+        context: &Context,
+    ) -> Result<String> {
+        let mut declared_attributes: Vec<String> = Vec::new();
+        if let Some(factory) = &self.base.class_metadata_factory {
+            declared_attributes.extend(
+                factory
+                    .get_metadata_for(ClassOrObject::Class(class))?
+                    .get_attributes_metadata()
+                    .iter()
+                    .map(|metadata| metadata.get_name().to_owned()),
+            );
+        }
+        for context in [context, &self.base.default_context] {
+            if let Some(Value::Array(callbacks)) = context.get_str(CALLBACKS) {
+                declared_attributes.extend(callbacks.keys().map(key_name));
+            }
+        }
+        if declared_attributes.iter().any(|name| name == attribute) {
+            return Ok(attribute.to_owned());
+        }
+        let folded = |name: &str| name.replace(['_', ' '], "").to_ascii_lowercase();
+        let folded_attribute = folded(attribute);
+        Ok(declared_attributes
+            .into_iter()
+            .find(|name| folded(name) == folded_attribute)
+            .unwrap_or_else(|| attribute.to_owned()))
+    }
+
+    /// `getDiscriminatorTypes($classOrObject)`: the types of the
+    /// discriminator maps the class takes part in, by type property, from
+    /// the outermost map to the innermost one.
+    fn get_discriminator_types(
+        &self,
+        class_or_object: ClassOrObject<'_>,
+    ) -> Result<Vec<(String, Option<String>)>> {
+        let Some(resolver) = &self.class_discriminator_resolver else {
+            return Ok(Vec::new());
+        };
+        let Some(mapping) = resolver.get_mapping_for_mapped_object(class_or_object)? else {
+            return Ok(Vec::new());
+        };
+        let class = class_or_object.class();
+        let cached = self
+            .discriminator_types_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(class)
+            .cloned();
+        let outer_types = if let Some(cached) = cached {
+            cached
+        } else {
+            let mut types: Vec<(String, String)> = Vec::new();
+            // getMappingForMappedObject() returns the innermost map only, while nested maps read one type property per level
+            if let Some(info) = php::class_info(class) {
+                for mapped_class in info.interfaces.iter().chain(info.parents.iter().rev()) {
+                    let Some(outer_mapping) = resolver.get_mapping_for_class(mapped_class)? else {
+                        continue;
+                    };
+                    let Some(ty) =
+                        outer_mapping.get_mapped_object_type(ClassOrObject::Class(class))
+                    else {
+                        continue;
+                    };
+                    let property = outer_mapping.get_type_property();
+                    match types.iter_mut().find(|(name, _)| name == property) {
+                        Some(entry) => ty.clone_into(&mut entry.1),
+                        None => types.push((property.to_owned(), ty.to_owned())),
+                    }
+                }
+            }
+            self.discriminator_types_cache
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .insert(class.to_owned(), types.clone());
+            types
+        };
+        let type_property = mapping.get_type_property();
+        let mut types: Vec<(String, Option<String>)> = outer_types
+            .into_iter()
+            .filter(|(property, _)| property != type_property)
+            .map(|(property, ty)| (property, Some(ty)))
+            .collect();
+        types.push((
+            type_property.to_owned(),
+            resolver.get_type_for_mapped_object(class_or_object)?,
+        ));
+        Ok(types)
     }
 
     /// How many entries `$attributesCache` holds (its size is kept under
@@ -284,7 +483,9 @@ impl AbstractObjectNormalizer {
             EXCLUDE_FROM_CACHE_KEY,
             OBJECT_TO_POPULATE,
             "cache_key",
+            UNION_WORK,
             NOT_NORMALIZABLE_VALUE_EXCEPTIONS,
+            EXTRA_ATTRIBUTES_EXCEPTIONS,
             "debug_trace_id",
             "deserialization_path",
         ] {
@@ -739,6 +940,7 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
         return base.handle_circular_reference(object, format, &context);
     }
     let attributes = get_attributes(this, object, format, &context)?;
+    let discriminator_types = state.get_discriminator_types(ClassOrObject::Object(object))?;
     let class = state.object_class(object)?;
     let class_metadata = match &base.class_metadata_factory {
         Some(factory) => Some(factory.get_metadata_for(ClassOrObject::Class(&class))?),
@@ -756,11 +958,7 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
             }
             Some(handler.clone())
         }
-        None => None,
-    };
-    let mapping = match &state.class_discriminator_resolver {
-        Some(resolver) => resolver.get_mapping_for_mapped_object(ClassOrObject::Object(object))?,
-        None => None,
+        None => php::non_null(&base.default_context, MAX_DEPTH_HANDLER).cloned(),
     };
     let mut stack: Vec<(String, Value)> = Vec::new();
     for attribute in &attributes {
@@ -773,17 +971,12 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
             }
         }
         let attribute_context =
-            base.get_attribute_normalization_context(object, attribute, &context)?;
-        let attribute_value = if mapping
-            .as_ref()
-            .is_some_and(|m| m.get_type_property() == attribute)
+            state.get_attribute_normalization_context(object, attribute, &context)?;
+        let attribute_value = if let Some((_, ty)) = discriminator_types
+            .iter()
+            .find(|(property, _)| property == attribute)
         {
-            match &state.class_discriminator_resolver {
-                Some(resolver) => resolver
-                    .get_type_for_mapped_object(ClassOrObject::Object(object))?
-                    .map_or(Value::Null, Value::from),
-                None => Value::Null,
-            }
+            ty.as_deref().map_or(Value::Null, Value::from)
         } else {
             match this.get_attribute_value(object, attribute, format, &attribute_context) {
                 Ok(value) => value,
@@ -826,7 +1019,7 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
     let mut normalized_data = PhpArray::new();
     for (attribute, attribute_value) in stack {
         let attribute_context =
-            base.get_attribute_normalization_context(object, &attribute, &context)?;
+            state.get_attribute_normalization_context(object, &attribute, &context)?;
         let serializer = base.serializer.get();
         let Some(normalizer) = serializer.as_ref().and_then(|s| s.as_normalizer()) else {
             if matches!(
@@ -951,13 +1144,12 @@ pub fn get_attributes<B: ObjectNormalizerBehavior + ?Sized>(
         }
         return Ok(allowed);
     }
-    let mut attributes = this.extract_attributes(object, format, context)?;
-    if let Some(resolver) = &state.class_discriminator_resolver
-        && let Some(mapping) =
-            resolver.get_mapping_for_mapped_object(ClassOrObject::Object(object))?
-    {
-        attributes.insert(0, mapping.get_type_property().to_owned());
-    }
+    let mut attributes: Vec<String> = state
+        .get_discriminator_types(ClassOrObject::Object(object))?
+        .into_iter()
+        .map(|(property, _)| property)
+        .collect();
+    attributes.extend(this.extract_attributes(object, format, context)?);
     if caching && !class.eq_ignore_ascii_case("stdClass") {
         state
             .attributes_cache
@@ -984,12 +1176,11 @@ pub fn get_allowed_attributes<B: ObjectNormalizerBehavior + ?Sized>(
     else {
         return Ok(None);
     };
-    if let Some(resolver) = &this
+    for (type_property, _) in this
         .abstract_object_normalizer()
-        .class_discriminator_resolver
-        && let Some(mapping) = resolver.get_mapping_for_mapped_object(class_or_object)?
+        .get_discriminator_types(class_or_object)?
     {
-        allowed_attributes.push(AttributeMetadata::new(mapping.get_type_property()));
+        allowed_attributes.push(AttributeMetadata::new(&type_property));
     }
     Ok(Some(allowed_attributes))
 }
@@ -1043,7 +1234,7 @@ pub fn create_child_context(
     attribute: &str,
     format: Option<&str>,
 ) -> Context {
-    let mut context = base_fns::create_child_context(parent_context, attribute);
+    let mut context = base_fns::create_child_context(&state.base, parent_context, attribute);
     match context.get_str("cache_key") {
         Some(key) if key.is_truthy() => {
             let key = format!(
@@ -1146,6 +1337,12 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
     }
     let mut normalized_data = this.prepare_for_denormalization(&data)?;
     let mut extra_attributes: Vec<String> = Vec::new();
+    if let Some(work) = UnionWork::of(&context) {
+        work.update(|work| {
+            work.objects += 1;
+            work.size += 1 + i64::try_from(normalized_data.len()).unwrap_or(i64::MAX - 1);
+        });
+    }
     let mut mapped_class = state.get_mapped_class(&normalized_data, ty, format, &context)?;
 
     let nested_attributes = state.get_nested_attributes(&mapped_class)?;
@@ -1197,12 +1394,11 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         allowed_attributes.as_mut(),
         &state.class_discriminator_resolver,
     ) {
-        let mut type_properties = Vec::new();
-        if let Some(mapping) =
-            resolver.get_mapping_for_mapped_object(ClassOrObject::Class(&mapped_class))?
-        {
-            type_properties.push(mapping.get_type_property().to_owned());
-        }
+        let mut type_properties: Vec<String> = state
+            .get_discriminator_types(ClassOrObject::Class(&mapped_class))?
+            .into_iter()
+            .map(|(property, _)| property)
+            .collect();
         for declaring_class in class_and_ancestors(&mapped_class) {
             if php::is_a(&declaring_class, ty)
                 && let Some(mapping) = resolver.get_mapping_for_class(&declaring_class)?
@@ -1211,23 +1407,28 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 type_properties.push(mapping.get_type_property().to_owned());
             }
         }
-        // A type property is read to pick the class, but it's written only when the metadata of the class allows it
+        // A type property is read to pick the class, but it's written only when the metadata of the class and the context allow it
         let groups = base.get_groups(&context);
         for type_property in &type_properties {
             let attribute_metadata =
                 base.get_attribute_metadata(ClassOrObject::Class(&mapped_class), type_property)?;
-            if let Some(attribute_metadata) = attribute_metadata
-                && (attribute_metadata.is_ignored()
+            let excluded = !this.is_allowed_attribute(
+                ClassOrObject::Class(&mapped_class),
+                type_property,
+                format,
+                &context,
+            )? || attribute_metadata.is_some_and(|metadata| {
+                metadata.is_ignored()
                     || (!groups.is_empty()
-                        && !attribute_metadata.get_groups().is_empty()
-                        && !attribute_metadata
+                        && !metadata.get_groups().is_empty()
+                        && !metadata
                             .get_groups()
                             .iter()
                             .map(String::as_str)
                             .chain(["*"])
-                            .any(|g| groups.iter().any(|x| x == g))))
-                && !excluded_type_properties.contains(type_property)
-            {
+                            .any(|g| groups.iter().any(|x| x == g)))
+            });
+            if excluded && !excluded_type_properties.contains(type_property) {
                 excluded_type_properties.push(type_property.clone());
             }
         }
@@ -1239,6 +1440,7 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         .as_ref()
         .map(|names| names.iter().map(|n| AttributeMetadata::new(n)).collect());
     let info = reflection_class(&mapped_class)?;
+    context.unset(DENORMALIZED_CONSTRUCTOR_ARGUMENTS);
     let object = this.instantiate_object(
         &mut normalized_data,
         &mapped_class,
@@ -1248,6 +1450,12 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         format,
     )?;
     let resolved_class = state.object_class(&object)?;
+    // the arguments of a constructor that failed are denormalized already
+    let denormalized_arguments = match context.get_str(DENORMALIZED_CONSTRUCTOR_ARGUMENTS) {
+        Some(Value::Array(arguments)) => arguments.clone(),
+        _ => PhpArray::new(),
+    };
+    context.unset(DENORMALIZED_CONSTRUCTOR_ARGUMENTS);
     let in_allowed = |attribute: &str, is_int: bool| {
         allowed_attributes
             .as_ref()
@@ -1259,6 +1467,10 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
     for (key, value) in entries {
+        if has_enough_errors(&context) {
+            break;
+        }
+        let denormalized = denormalized_arguments.get(&key).cloned();
         let mut attribute = key_name(&key);
         let mut is_int = matches!(key, Key::Int(_));
         if let Some(converter) = &base.name_converter {
@@ -1296,8 +1508,6 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             }
         }
 
-        let mut attribute_context =
-            base.get_attribute_denormalization_context(&resolved_class, &attribute, &context)?;
         if (allowed_attributes.is_some() && !in_allowed(&attribute, is_int))
             || !this.is_allowed_attribute(
                 ClassOrObject::Class(&resolved_class),
@@ -1313,6 +1523,22 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             }
             continue;
         }
+
+        let declared_attribute =
+            state.get_attribute_for_metadata(&resolved_class, &attribute, &context)?;
+        let mut attribute_context = base.get_attribute_denormalization_context(
+            &resolved_class,
+            &declared_attribute,
+            &context,
+        )?;
+        // errors report the key as it was sent
+        attribute_context.insert(
+            "deserialization_path",
+            Value::from(match deserialization_path(&context) {
+                Some(path) if !path.is_empty() && path != "0" => format!("{path}.{attribute}"),
+                _ => attribute.clone(),
+            }),
+        );
 
         let attribute_type = state.get_type(&resolved_class, &attribute)?;
         // normalizers without a type extractor may resolve types themselves and use the current value;
@@ -1350,8 +1576,11 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             }
         }
 
-        let mut value = value;
-        if let Some(attribute_type) = &attribute_type {
+        let is_denormalized = denormalized.is_some();
+        let mut value = denormalized.unwrap_or(value);
+        if let Some(attribute_type) = &attribute_type
+            && !is_denormalized
+        {
             match validate_and_denormalize(
                 this,
                 attribute_type,
@@ -1373,13 +1602,15 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             }
         }
 
-        let value = base.apply_callbacks(
-            value,
-            ClassOrObject::Class(&resolved_class),
-            &attribute,
-            format,
-            &attribute_context,
-        )?;
+        if !is_denormalized {
+            value = base.apply_callbacks(
+                value,
+                ClassOrObject::Class(&resolved_class),
+                &declared_attribute,
+                format,
+                &attribute_context,
+            )?;
+        }
         match this.set_attribute_value(&object, &attribute, value, format, &attribute_context) {
             Ok(()) => {}
             Err(exception) if base_fns::is_not_normalizable(&exception) => {
@@ -1393,7 +1624,10 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         }
     }
 
-    if !extra_attributes.is_empty() {
+    let extra_attributes_collector = collector(&context, EXTRA_ATTRIBUTES_EXCEPTIONS);
+    if !extra_attributes.is_empty()
+        && (extra_attributes_collector.is_none() || !has_enough_errors(&context))
+    {
         let path = deserialization_path(&context).unwrap_or_default();
         let extra_attribute_exception = Error::extra_attributes(
             extra_attributes
@@ -1401,7 +1635,7 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 .map(|extra_attribute| PropertyPath::append(&path, extra_attribute))
                 .collect(),
         );
-        match collector(&context, base_fns::EXTRA_ATTRIBUTES_EXCEPTIONS) {
+        match extra_attributes_collector {
             Some(errors) => errors.push(extra_attribute_exception),
             None => return Err(extra_attribute_exception),
         }
@@ -1533,12 +1767,37 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
     let original_data = data;
     let mut data = original_data.clone();
 
+    let is_union_type = types.len()
+        > if matches!(ty, Type::Nullable(_)) {
+            2
+        } else {
+            1
+        };
+    let work = is_union_type.then(|| UnionWork::of(context).unwrap_or_default());
+    let union_context = work.as_ref().map(|work| {
+        let object: Object = work.clone();
+        let mut shared = context.clone();
+        shared.insert(UNION_WORK, Value::Object(object));
+        shared
+    });
+    let context = union_context.as_ref().unwrap_or(context);
+    let counts = || work.as_ref().map_or_default(|work| work.get());
+    let start = counts();
+    let mut redo = 0;
+
     for candidate in &types {
         // each type of a union gets the data as given, not as changed for the previous type
         data = original_data.clone();
         if matches!(data, Value::Null) && ty.is_nullable() {
             return Ok(Value::Null);
         }
+        let before = counts();
+        // A type is skipped when a nested union skipped one, or when too many nested values were denormalized again
+        let skip = redo != 0
+            && (before.skipped > start.skipped
+                || before.redone - start.redone
+                    > MAX_UNION_REDO_RATIO.max(i64::try_from(types.len()).unwrap_or(i64::MAX))
+                        * before.new_size_since(start));
         let (collection_key_type, collection_value_type) = match candidate.as_collection() {
             Some(collection) => (
                 Some(collection.get_collection_key_type()),
@@ -1759,6 +2018,10 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                             .count()
                             == 1;
                     for (key, value) in elements.iter() {
+                        if collect_element_errors && has_enough_errors(context) {
+                            // the errors collected so far are reported without denormalizing the remaining items
+                            break;
+                        }
                         // values that already have the expected type are the common case, keep them as is
                         let keep = if matches!(value, Value::Null) {
                             value_is_nullable
@@ -1888,10 +2151,22 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                     // object normalizers leave a scalar to the other types of the union instead of building an empty object from it
                     child_context.insert("_union_member", Value::Bool(true));
                 }
-                if denormalizer.supports_denormalization(&data, class, format, &child_context)? {
-                    return denormalizer
-                        .denormalize(data.clone(), class, format, &child_context)
-                        .map(Step::Return);
+                if skip {
+                    if let Some(work) = &work {
+                        work.update(|work| work.skipped += 1);
+                    }
+                } else if denormalizer.supports_denormalization(
+                    &data,
+                    class,
+                    format,
+                    &child_context,
+                )? {
+                    let value =
+                        denormalizer.denormalize(data.clone(), class, format, &child_context)?;
+                    if let Some(work) = &work {
+                        work.update(|work| work.redone += redo.min(work.new_size_since(before)));
+                    }
+                    return Ok(Step::Return(value));
                 }
             }
 
@@ -1989,6 +2264,16 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 e = Some(error);
             }
             Err(error) => return Err(error),
+        }
+
+        if let Some(work) = &work {
+            let after = work.get();
+            let size = after.new_size_since(before);
+            work.update(|work| work.redone += redo.min(size));
+            if after.objects - before.objects > 1 {
+                // This type failed after it denormalized nested objects, so the next types denormalize these objects again
+                redo = redo.max(size);
+            }
         }
     }
 

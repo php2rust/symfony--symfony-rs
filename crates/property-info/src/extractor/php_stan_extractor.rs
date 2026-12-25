@@ -5,16 +5,14 @@
 //!
 //! Upstream's constructor checks that phpdocumentor/type-resolver and
 //! phpstan/phpdoc-parser are installed; here they are dependencies, so
-//! the `LogicException` cannot happen. Its private `createTypeContext()`
-//! is not called, so it is not ported.
+//! the `LogicException` cannot happen.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/property-info Extractor/PhpStanExtractor.php
 
-use std::collections::HashMap;
 use std::fmt;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 
 use php_value::Thrown;
 use php_value::reflection::{MethodInfo, PropertyInfo, Visibility};
@@ -26,10 +24,13 @@ use phpdoc_parser::lexer::{Lexer, TokenKind};
 use phpdoc_parser::parser::{
     ConstExprParser, ParserException, PhpDocParser, TokenIterator, TypeParser,
 };
+use symfony_type_info::class_table::{ClassEntry, ClassKind};
+use symfony_type_info::type_context::TypeContext;
 use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::type_resolver::StringTypeResolver;
 use symfony_type_info::{Exception, Type, class_table};
 
+use super::cache::Cache;
 use super::reflection_extractor::{
     DEFAULT_ACCESSOR_PREFIXES, DEFAULT_ARRAY_MUTATOR_PREFIXES, DEFAULT_MUTATOR_PREFIXES, ucfirst,
 };
@@ -46,13 +47,15 @@ enum Source {
 }
 
 /// What `getDocBlock()` returns: the doc node, its source, the method
-/// prefix and the declaring class.
+/// prefix, the class or trait where the doc block is written, and the class
+/// that `self` means.
 #[derive(Debug, Clone, Default)]
 struct DocBlock {
     doc_node: Option<Arc<PhpDocNode>>,
     source: Option<Source>,
     prefix: Option<String>,
     declaring_class: Option<String>,
+    self_class: Option<String>,
 }
 
 /// The property's own doc node and the constructor's.
@@ -64,6 +67,24 @@ struct PropertyDocBlock {
     constructor_doc_node: Option<Arc<PhpDocNode>>,
     source: Source,
     declaring_class: String,
+    self_class: String,
+}
+
+/// What `getDocBlockFromMethod()` returns.
+struct MethodDocBlock {
+    doc_node: Arc<PhpDocNode>,
+    prefix: String,
+    declaring_class: String,
+    self_class: String,
+}
+
+/// What `getDocBlockFromConstructor()` finds: the `@param` tag of the
+/// property, the class or trait where the constructor is written, and the
+/// class that declares it.
+struct ConstructorDocBlock {
+    tag: ParamTagValueNode,
+    declaring_class: String,
+    self_class: String,
 }
 
 /// Extracts data using the `PHPStan` parser.
@@ -71,8 +92,8 @@ pub struct PhpStanExtractor {
     php_doc_parser: PhpDocParser,
     lexer: Lexer,
     string_type_resolver: Arc<StringTypeResolver>,
-    type_context_factory: TypeContextFactory,
-    doc_blocks: Mutex<HashMap<String, DocBlock>>,
+    type_context_factory: Arc<TypeContextFactory>,
+    doc_blocks: Cache<DocBlock>,
     mutator_prefixes: Vec<String>,
     accessor_prefixes: Vec<String>,
     array_mutator_prefixes: Vec<String>,
@@ -234,6 +255,35 @@ fn filter_doc_block_params<'a>(
         })
 }
 
+/// `getDeclaringTrait($method)?->name ?? $method->class`: where the method
+/// is written.
+pub(super) fn declaring_trait_or_class(method: &MethodInfo) -> String {
+    class_table::get(&method.class)
+        .and_then(|entry| entry.source.method_trait(&method.name).map(str::to_owned))
+        .unwrap_or_else(|| method.class.clone())
+}
+
+/// The trait of `reflector` that declares `property` with the same doc
+/// comment: a class can declare a property of its traits again, with
+/// another doc comment.
+pub(super) fn trait_of_property<'a>(
+    reflector: &'a ClassEntry,
+    property: &PropertyInfo,
+) -> Option<&'a str> {
+    let doc_comment = reflector.source.property_doc_comment(&property.name);
+    reflector
+        .source
+        .traits
+        .iter()
+        .find(|name| {
+            class_table::get(name).is_some_and(|t| {
+                t.info.has_property(&property.name)
+                    && t.source.property_doc_comment(&property.name) == doc_comment
+            })
+        })
+        .map(String::as_str)
+}
+
 /// `getDocComment()` of a property, from the class that declares it.
 fn property_doc_comment(property: &PropertyInfo) -> Option<String> {
     class_table::get(&property.class).and_then(|entry| {
@@ -270,9 +320,34 @@ impl PhpStanExtractor {
         array_mutator_prefixes: Option<Vec<String>>,
         access: AccessFilter,
     ) -> Self {
+        let string_type_resolver = Arc::new(StringTypeResolver::default());
+        let type_context_factory = Arc::new(TypeContextFactory::with_string_type_resolver(
+            Arc::clone(&string_type_resolver),
+            Vec::new(),
+        ));
+        Self::with_type_resolver(
+            mutator_prefixes,
+            accessor_prefixes,
+            array_mutator_prefixes,
+            access,
+            string_type_resolver,
+            type_context_factory,
+        )
+    }
+
+    /// `new PhpStanExtractor($mutatorPrefixes, $accessorPrefixes,
+    /// $arrayMutatorPrefixes, $allowPrivateAccess, $stringTypeResolver,
+    /// $typeContextFactory)`, for example with extra type aliases.
+    pub fn with_type_resolver(
+        mutator_prefixes: Option<Vec<String>>,
+        accessor_prefixes: Option<Vec<String>>,
+        array_mutator_prefixes: Option<Vec<String>>,
+        access: AccessFilter,
+        string_type_resolver: Arc<StringTypeResolver>,
+        type_context_factory: Arc<TypeContextFactory>,
+    ) -> Self {
         let config = ParserConfig::default();
         let const_expr_parser = ConstExprParser::new(config);
-        let string_type_resolver = Arc::new(StringTypeResolver::default());
         Self {
             php_doc_parser: PhpDocParser::new(
                 config,
@@ -280,12 +355,9 @@ impl PhpStanExtractor {
                 const_expr_parser,
             ),
             lexer: Lexer::new(config),
-            type_context_factory: TypeContextFactory::with_string_type_resolver(
-                Arc::clone(&string_type_resolver),
-                Vec::new(),
-            ),
+            type_context_factory,
             string_type_resolver,
-            doc_blocks: Mutex::new(HashMap::new()),
+            doc_blocks: Cache::default(),
             mutator_prefixes: strings(mutator_prefixes, &DEFAULT_MUTATOR_PREFIXES),
             accessor_prefixes: strings(accessor_prefixes, &DEFAULT_ACCESSOR_PREFIXES),
             array_mutator_prefixes: strings(
@@ -314,12 +386,35 @@ impl PhpStanExtractor {
         self.allow_private_access || visibility == Visibility::Public
     }
 
-    /// `getDocBlockFromProperty()`; `self_class` is not kept, as upstream
-    /// reads it only in `createTypeContext()`.
+    /// `createTypeContext()`: a type context that reads class names where
+    /// the doc block is written, and that resolves `self` to the class using
+    /// a trait.
+    fn create_type_context(
+        &self,
+        class: &str,
+        declaring_class: Option<&str>,
+        self_class: Option<&str>,
+    ) -> Result<Arc<TypeContext>, Exception> {
+        let type_context = self
+            .type_context_factory
+            .create_from_class_name(class, declaring_class)?;
+        Ok(match self_class {
+            Some(self_class) if self_class != type_context.declaring_class_name => {
+                Arc::new(TypeContext {
+                    declaring_class_name: self_class.to_owned(),
+                    ..TypeContext::clone(&type_context)
+                })
+            }
+            _ => type_context,
+        })
+    }
+
+    /// `getDocBlockFromProperty()`.
     fn doc_block_from_property(
         &self,
         class: &str,
         property: &str,
+        self_class: Option<&str>,
     ) -> Result<Option<PropertyDocBlock>, Exception> {
         // A ReflectionProperty instead of $class, to get the parent class
         // if applicable.
@@ -333,11 +428,17 @@ impl PhpStanExtractor {
             return Ok(None);
         }
 
-        let reflector = class_table::get(&reflection_property.class);
-        for trait_name in reflector.iter().flat_map(|r| &r.source.traits) {
-            if class_table::get(trait_name).is_some_and(|t| t.info.has_property(property)) {
-                return self.doc_block_from_property(trait_name, property);
-            }
+        let Some(reflector) = class_table::get(&reflection_property.class) else {
+            return Ok(None);
+        };
+        let is_trait = reflector.kind == ClassKind::Trait;
+        if let Some(trait_name) = trait_of_property(&reflector, reflection_property) {
+            let self_class = if is_trait {
+                self_class
+            } else {
+                Some(reflector.info.name.as_str())
+            };
+            return self.doc_block_from_property(trait_name, property, self_class);
         }
 
         let php_doc_node = property_doc_comment(reflection_property)
@@ -346,13 +447,15 @@ impl PhpStanExtractor {
             .transpose()?;
 
         let is_promoted = reflector
-            .as_ref()
-            .is_some_and(|r| r.source.promoted_properties.iter().any(|p| p == property));
+            .source
+            .promoted_properties
+            .iter()
+            .any(|p| p == property);
         let constructor_php_doc_node = if is_promoted {
-            entry
+            reflector
                 .info
                 .get_method("__construct")
-                .and_then(|constructor| method_doc_comment(class, constructor))
+                .and_then(|constructor| method_doc_comment(&reflector.info.name, constructor))
                 .map(|doc| self.php_doc_node(&doc))
                 .transpose()?
         } else {
@@ -377,17 +480,21 @@ impl PhpStanExtractor {
             constructor_doc_node: constructor_php_doc_node,
             source,
             declaring_class: reflection_property.class.clone(),
+            self_class: if is_trait {
+                self_class.unwrap_or(class).to_owned()
+            } else {
+                reflection_property.class.clone()
+            },
         }))
     }
 
-    /// `getDocBlockFromMethod()`: the doc node, the prefix and the
-    /// declaring class.
+    /// `getDocBlockFromMethod()`.
     fn doc_block_from_method(
         &self,
         class: &str,
         uc_first_property: &str,
         source: Source,
-    ) -> Result<Option<(Arc<PhpDocNode>, String, String)>, Exception> {
+    ) -> Result<Option<MethodDocBlock>, Exception> {
         let prefixes = if source == Source::Accessor {
             &self.accessor_prefixes
         } else {
@@ -426,26 +533,25 @@ impl PhpStanExtractor {
         let Some(raw_doc_node) = method_doc_comment(class, method) else {
             return Ok(None);
         };
-        let php_doc_node = self.php_doc_node(&raw_doc_node)?;
 
-        Ok(Some((php_doc_node, prefix.clone(), method.class.clone())))
+        Ok(Some(MethodDocBlock {
+            doc_node: self.php_doc_node(&raw_doc_node)?,
+            prefix: prefix.clone(),
+            declaring_class: declaring_trait_or_class(method),
+            self_class: method.class.clone(),
+        }))
     }
 
     /// `getDocBlock()`, cached per class and property.
     fn doc_block(&self, class: &str, property: &str) -> Result<DocBlock, Exception> {
         let property_hash = format!("{class}::{property}");
-        if let Some(cached) = self
-            .doc_blocks
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(&property_hash)
-        {
-            return Ok(cached.clone());
+        if let Some(cached) = self.doc_blocks.get(&property_hash) {
+            return Ok(cached);
         }
 
         let uc_first_property = ucfirst(property);
 
-        let data = if let Some(found) = self.doc_block_from_property(class, property)? {
+        let data = if let Some(found) = self.doc_block_from_property(class, property, None)? {
             let has_var = found
                 .doc_node
                 .as_ref()
@@ -459,43 +565,42 @@ impl PhpStanExtractor {
                 source: Some(found.source),
                 prefix: None,
                 declaring_class: Some(found.declaring_class),
+                self_class: Some(found.self_class),
             }
-        } else if let Some((doc_node, _, declaring_class)) =
+        } else if let Some(found) =
             self.doc_block_from_method(class, &uc_first_property, Source::Accessor)?
         {
             DocBlock {
-                doc_node: Some(doc_node),
+                doc_node: Some(found.doc_node),
                 source: Some(Source::Accessor),
                 prefix: None,
-                declaring_class: Some(declaring_class),
+                declaring_class: Some(found.declaring_class),
+                self_class: Some(found.self_class),
             }
-        } else if let Some((doc_node, prefix, declaring_class)) =
+        } else if let Some(found) =
             self.doc_block_from_method(class, &uc_first_property, Source::Mutator)?
         {
             DocBlock {
-                doc_node: Some(doc_node),
+                doc_node: Some(found.doc_node),
                 source: Some(Source::Mutator),
-                prefix: Some(prefix),
-                declaring_class: Some(declaring_class),
+                prefix: Some(found.prefix),
+                declaring_class: Some(found.declaring_class),
+                self_class: Some(found.self_class),
             }
         } else {
             DocBlock::default()
         };
 
-        self.doc_blocks
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(property_hash, data.clone());
+        self.doc_blocks.insert(property_hash, data.clone());
         Ok(data)
     }
 
-    /// `getDocBlockFromConstructor()`: the `@param` tag of the property
-    /// and the class that declares the constructor.
+    /// `getDocBlockFromConstructor()`.
     fn doc_block_from_constructor(
         &self,
         class: &str,
         property: &str,
-    ) -> Result<Option<(ParamTagValueNode, String)>, Exception> {
+    ) -> Result<Option<ConstructorDocBlock>, Exception> {
         let Some(entry) = class_table::get(class) else {
             return Ok(None);
         };
@@ -507,8 +612,13 @@ impl PhpStanExtractor {
         };
         let php_doc_node = self.php_doc_node(&raw_doc_node)?;
 
-        Ok(filter_doc_block_params(&php_doc_node, property)
-            .map(|tag| (tag.clone(), constructor.class.clone())))
+        Ok(
+            filter_doc_block_params(&php_doc_node, property).map(|tag| ConstructorDocBlock {
+                tag: tag.clone(),
+                declaring_class: declaring_trait_or_class(constructor),
+                self_class: constructor.class.clone(),
+            }),
+        )
     }
 
     /// `isPromotedProperty()`.
@@ -529,7 +639,7 @@ impl PhpStanExtractor {
     /// The doc nodes `getShortDescription()` and `getLongDescription()`
     /// read; a doc comment the parser rejects counts as none.
     fn description_doc_nodes(&self, class: &str, property: &str) -> Option<DocNodes> {
-        self.doc_block_from_property(class, property)
+        self.doc_block_from_property(class, property, None)
             .ok()
             .flatten()
             .map(|found| (found.doc_node, found.constructor_doc_node))
@@ -548,14 +658,14 @@ impl PropertyTypeExtractor for PhpStanExtractor {
             source,
             prefix,
             declaring_class,
+            self_class,
         } = self.doc_block(class, property)?;
         let Some(doc_node) = doc_node else {
             return Ok(None);
         };
 
-        let type_context = self
-            .type_context_factory
-            .create_from_class_name(class, declaring_class.as_deref())?;
+        let type_context =
+            self.create_type_context(class, declaring_class.as_deref(), self_class.as_deref())?;
 
         let tag = match source {
             Some(Source::Property) => "@var",
@@ -584,7 +694,7 @@ impl PropertyTypeExtractor for PhpStanExtractor {
                 .resolve_string(&type_node.to_string(), Some(&type_context))
             {
                 Ok(ty) => types.push(ty),
-                Err(Exception::Unsupported(_)) => {}
+                Err(Exception::Unsupported(_) | Exception::InvalidArgument(_)) => {}
                 Err(error) => return Err(error),
             }
         }
@@ -610,9 +720,7 @@ impl ConstructorArgumentTypeExtractor for PhpStanExtractor {
         class: &str,
         property: &str,
     ) -> Result<Option<Type>, Exception> {
-        let Some((tag_doc_node, declaring_class)) =
-            self.doc_block_from_constructor(class, property)?
-        else {
+        let Some(found) = self.doc_block_from_constructor(class, property)? else {
             // The doc block of a promoted property describes the
             // constructor argument, the one of a plain property does not.
             return if Self::is_promoted_property(class, property) {
@@ -622,13 +730,17 @@ impl ConstructorArgumentTypeExtractor for PhpStanExtractor {
             };
         };
 
-        let type_context = self
-            .type_context_factory
-            .create_from_class_name(class, Some(&declaring_class))?;
+        let type_context =
+            self.create_type_context(class, Some(&found.declaring_class), Some(&found.self_class))?;
 
-        self.string_type_resolver
-            .resolve_string(&tag_doc_node.r#type.to_string(), Some(&type_context))
-            .map(Some)
+        match self
+            .string_type_resolver
+            .resolve_string(&found.tag.r#type.to_string(), Some(&type_context))
+        {
+            Ok(ty) => Ok(Some(ty)),
+            Err(Exception::Unsupported(_) | Exception::InvalidArgument(_)) => Ok(None),
+            Err(error) => Err(error),
+        }
     }
 }
 
@@ -668,5 +780,31 @@ impl PropertyDescriptionExtractor for PhpStanExtractor {
         constructor_doc_node
             .as_deref()
             .and_then(|node| descriptions(node).1)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use php_value::reflection::ClassInfo;
+
+    use super::*;
+
+    #[test]
+    #[expect(non_snake_case, reason = "the test name is PHPUnit's")]
+    fn testDocBlocksCacheSizeLimit() {
+        let class = "PhpStanExtractorCacheDummy";
+        class_table::declare_class(ClassInfo::new(class));
+        let extractor = PhpStanExtractor::default();
+        for i in 0..2000 {
+            let ty = extractor.get_type(class, &format!("unknown{i}"), &Context::default());
+            assert_eq!(ty.unwrap(), None);
+        }
+        assert!(extractor.doc_blocks.len() <= 1001);
+        assert!(
+            extractor
+                .doc_blocks
+                .get(&format!("{class}::unknown1999"))
+                .is_some()
+        );
     }
 }

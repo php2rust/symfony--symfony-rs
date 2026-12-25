@@ -13,8 +13,12 @@
 //!
 //! Upstream: symfony/cache Adapter/MemcachedAdapter.php
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
+use php_value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOLEAN, FILTER_VALIDATE_INT, filter_var,
+};
 use php_value::{Key, PhpArray, PhpString, Value};
 use psr_cache::Throwable;
 
@@ -111,11 +115,6 @@ fn encode_key(key: &[u8]) -> Vec<u8> {
     translate(key, RESERVED_MEMCACHED, RESERVED_PSR6)
 }
 
-/// `strtr($key, RESERVED_PSR6, RESERVED_MEMCACHED)`.
-fn decode_key(key: &[u8]) -> Vec<u8> {
-    translate(key, RESERVED_PSR6, RESERVED_MEMCACHED)
-}
-
 fn translate(key: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
     key.iter()
         .map(|b| from.iter().position(|f| f == b).map_or(*b, |i| to[i]))
@@ -150,11 +149,16 @@ impl Backend for MemcachedBackend {
         let result = self.client.get_multi(&keys);
         self.check_result_code()?;
         let mut values = Vec::new();
+        // array_combine($encodedIds, $ids)
+        let by_key: HashMap<&[u8], &Vec<u8>> = keys.iter().copied().zip(ids).collect();
         for (key, value) in result.unwrap_or_default() {
             let bytes = value.to_php_string().unwrap_or_default();
             let value = self.marshaller.unmarshall(bytes.as_bytes())?;
             if let Some(packed) = marshaller::unpack(value) {
-                values.push((decode_key(&key), packed));
+                let id = by_key
+                    .get(key.as_slice())
+                    .map_or_else(|| key.clone(), |id| (*id).clone());
+                values.push((id, packed));
             }
         }
         Ok(values)
@@ -195,11 +199,7 @@ impl Backend for MemcachedBackend {
         if values.is_empty() {
             return Ok(failed.is_empty());
         }
-        let lifetime = if lifetime > 30 * 86400 {
-            lifetime + php_value::clock::time()
-        } else {
-            lifetime
-        };
+        let lifetime = expiration(lifetime);
         let encoded: Vec<(Vec<u8>, Value)> = values
             .into_iter()
             .map(|(key, value)| (encode_key(&key), Value::String(value)))
@@ -442,6 +442,8 @@ fn option_ids(
             value = Value::Int(memcached::constant(&constant).ok_or_else(|| {
                 PhpException::thrown("Error", format!("Undefined constant Memcached::{constant}"))
             })?);
+        } else if let Value::String(string) = &value {
+            value = dsn_option(&name, string)?;
         }
         options.remove(&Key::from(name.as_str()));
         if let Some(option) = memcached::constant(&format!("OPT_{name}")) {
@@ -455,6 +457,62 @@ fn option_ids(
     );
     options.union(&serializer);
     Ok(options)
+}
+
+/// The options that `createConnection()` reads as booleans.
+const BOOLEAN_OPTIONS: [&str; 16] = [
+    "AUTO_EJECT_HOSTS",
+    "BINARY_PROTOCOL",
+    "BUFFER_WRITES",
+    "CACHE_LOOKUPS",
+    "COMPRESSION",
+    "HASH_WITH_PREFIX_KEY",
+    "LIBKETAMA_COMPATIBLE",
+    "NO_BLOCK",
+    "NOREPLY",
+    "RANDOMIZE_REPLICA_READ",
+    "REMOVE_FAILED_SERVERS",
+    "SORT_HOSTS",
+    "TCP_KEEPALIVE",
+    "TCP_NODELAY",
+    "USE_UDP",
+    "VERIFY_KEY",
+];
+
+/// The value of an option given as a string: the constant it names
+/// (`COMPRESSION_TYPE`, `LIBKETAMA_HASH`), a boolean or an integer.
+/// ext-memcached reads the other options as integers, which turns strings
+/// like `"true"` into 0.
+fn dsn_option(name: &str, string: &PhpString) -> Result<Value, Throwable> {
+    let prefix = match name {
+        "COMPRESSION_TYPE" => Some("COMPRESSION_"),
+        "LIBKETAMA_HASH" => Some("HASH_"),
+        _ => None,
+    };
+    let value = Value::String(string.clone());
+    if let Some(prefix) = prefix
+        && let Some(id) = memcached::constant(&format!(
+            "{prefix}{}",
+            string.to_string_lossy().to_uppercase()
+        ))
+    {
+        return Ok(Value::Int(id));
+    }
+    if name == "PREFIX_KEY" || memcached::constant(&format!("OPT_{name}")).is_none() {
+        return Ok(value);
+    }
+    let (filter, kind) = if BOOLEAN_OPTIONS.contains(&name) {
+        (FILTER_VALIDATE_BOOLEAN, "a boolean")
+    } else {
+        (FILTER_VALIDATE_INT, "an integer")
+    };
+    match filter_var(&value, filter, &Value::Int(FILTER_NULL_ON_FAILURE)) {
+        Ok(value) if !value.is_null() => Ok(value),
+        _ => Err(Exception::invalid_argument(format!(
+            "Invalid Memcached DSN: parameter \"{}\" must be {kind}.",
+            name.to_lowercase()
+        ))),
+    }
 }
 
 /// Adds the servers, or replaces a persistent client's different server list.
@@ -483,5 +541,34 @@ fn use_servers(client: &Memcached, list: &[Vec<Value>]) {
             client.reset_server_list();
             client.add_servers(&servers);
         }
+    }
+}
+
+/// The expiration that memcached gets for a lifetime: it reads one longer
+/// than 30 days as a Unix timestamp, which its text protocol parses as a
+/// 32-bit signed integer.
+fn expiration(lifetime: i64) -> i64 {
+    if lifetime > 30 * 86400 {
+        lifetime
+            .saturating_add(php_value::clock::time())
+            .min(i64::from(i32::MAX))
+    } else {
+        lifetime
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::expiration;
+
+    /// `testLifetimeEndingAfter2038()` of `MemcachedAdapterTest.php`,
+    /// whose stub of `\Memcached` records the expiration.
+    #[test]
+    #[expect(non_snake_case, reason = "the test name is PHPUnit's")]
+    fn testLifetimeEndingAfter2038() {
+        let _clock = php_value::clock::mock(1_700_000_000);
+        assert_eq!(2_147_483_647, expiration(100 * 365 * 86400));
+        assert_eq!(1_702_592_001, expiration(30 * 86400 + 1));
+        assert_eq!(30 * 86400, expiration(30 * 86400));
     }
 }

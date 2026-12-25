@@ -1,5 +1,5 @@
 //! Tests/Compiler/AutowirePassTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's; a data provider's cases
+//! 351e4d1b. Names and assertions are PHPUnit's; a data provider's cases
 //! run in one test, in order. `assertEquals()` is PHP's `==`
 //! (`loose_equals`); `assertEquals($class, $reference)` compares the
 //! reference's id. The fixture classes of `autowiring_classes.php` (and
@@ -47,7 +47,8 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::compiler::{
     AutowireAsDecoratorPass, AutowirePass, AutowireRequiredMethodsPass, CompilerPassInterface,
-    DecoratorServicePass, ResolveClassPass, TagDecoratorPass, new_autowire_attribute,
+    DecoratorServicePass, ResolveClassPass, ResolveReferencesToAliasesPass, TagDecoratorPass,
+    new_autowire_attribute,
 };
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::service_object::call_method;
@@ -692,6 +693,12 @@ fn fixtures() -> Arc<ClassRegistry> {
         k("LazyAutowireServiceAttributesAutowiring").with_method(ctor(vec![with(
             with(p("a", &c("A")), attribute("Lazy", PhpArray::new())),
             attribute("Autowire", php_array!["lazy" => true]),
+        )])),
+    );
+    add(
+        k("LazyAutowireServiceAttributeOnUntypedArgument").with_method(ctor(vec![with(
+            p("a", ""),
+            attribute("Autowire", php_array!["service" => "a", "lazy" => true]),
         )])),
     );
     add(i("AsTagDecoratorInterface"));
@@ -2173,6 +2180,34 @@ fn testArgumentWithTypoTarget() {
 }
 
 #[test]
+fn testArgumentWithTargetThatHasTheSameParsedNameAsAnotherOne() {
+    let mut container = container();
+
+    for id in ["image.storage", "image_storage"] {
+        container.register(id, Some(&fx("BarInterface"))).unwrap();
+    }
+    for id in ["image.storage", "image_storage"] {
+        container
+            .register_alias_for_argument(id, &fx("BarInterface"), None, None)
+            .unwrap();
+    }
+    container
+        .register("with_target", Some(&fx("WithTarget")))
+        .unwrap()
+        .set_autowired(true);
+
+    autowire(&mut container).unwrap();
+    ResolveReferencesToAliasesPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_eq!(
+        "image.storage",
+        string(&argument(&container, "with_target", 0))
+    );
+}
+
+#[test]
 fn testArgumentWithTypoTargetAnonymous() {
     let mut container = container();
 
@@ -2680,6 +2715,24 @@ fn testLazyServiceAttribute() {
 
     let expected = Reference::new(format!(".lazy.{}", c("A")));
     assert_equals(Value::from(expected), argument(&container, "foo", 0));
+}
+
+#[test]
+fn testLazyAutowireServiceAttributeOnUntypedArgument() {
+    let mut container = container();
+    container.register("a", Some(&c("A"))).unwrap();
+    container
+        .register(
+            "foo",
+            Some(&c("LazyAutowireServiceAttributeOnUntypedArgument")),
+        )
+        .unwrap()
+        .set_autowired(true);
+
+    assert_fails_containing(
+        &mut container,
+        "Cannot use #[Autowire] with option \"lazy: true\" on untyped argument \"$a\" for service \"foo\"; set the option to the interface(s) that should be proxied instead.",
+    );
 }
 
 #[test]

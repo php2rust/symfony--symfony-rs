@@ -4,11 +4,12 @@
 //! Upstream: symfony/translation Tests/Dumper/QtFileDumperTest.php
 
 use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_translation::MessageCatalogue;
 use symfony_translation::dumper::QtFileDumper;
 
 use super::{assert_equals_fixture, format};
-use crate::common::messages;
+use crate::common::{catalogue, messages};
 
 fn list(values: &[&str]) -> Value {
     Value::Array(PhpArray::list(values.iter().map(|v| Value::from(*v))))
@@ -46,4 +47,42 @@ fn testFormatCatalogue() {
         "resources.ts",
         &format(&dumper, &catalogue, "resources", &PhpArray::new()),
     );
+}
+
+fn xml(domain: &str, pairs: &[(&str, &str)]) -> String {
+    let catalogue = catalogue(&[(domain, messages(pairs))]);
+    let xml = format(&QtFileDumper::new(), &catalogue, domain, &PhpArray::new());
+    String::from_utf8(xml).unwrap()
+}
+
+#[test]
+fn testFormatCatalogueWithControlCharacters() {
+    let xml = xml("messages", &[("a\x01b", "c\x1fd\re\tf")]);
+
+    assert!(
+        xml.contains(r#"<source>a<byte value="x1"/>b</source>"#),
+        "{xml}"
+    );
+    assert!(
+        xml.contains("<translation>c<byte value=\"x1f\"/>d&#13;e\tf</translation>"),
+        "{xml}"
+    );
+}
+
+#[rstest]
+#[case("<name>sales &amp; support</name>")]
+#[case("<source>save&amp;close</source>")]
+#[case("<translation>Save &amp; Close</translation>")]
+#[case("<source>&amp;lt;b&amp;gt;</source>")]
+#[case("<translation>&amp;#169; &amp;nbsp;</translation>")]
+fn testFormatCatalogueWithAmpersands(#[case] expected: &str) {
+    let xml = xml(
+        "sales & support",
+        &[
+            ("save&close", "Save & Close"),
+            ("&lt;b&gt;", "&#169; &nbsp;"),
+        ],
+    );
+
+    assert!(xml.contains(expected), "{xml}");
 }

@@ -5,6 +5,7 @@
 //! Upstream: symfony/form Tests/CompoundFormTest.php
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, DateTimeZone};
@@ -189,6 +190,100 @@ fn testSubmitForwardsNullIfNotClearMissingButValueIsExplicitlyNull() -> Result<(
     form.submit(Value::from(arr!["firstName" => Value::Null]), false)?;
 
     assert_null(&form.get("firstName")?.get_data()?);
+    Ok(())
+}
+
+/// `createChildForm(false, $disabled)`: a form is a `Form`, there is no
+/// subclass.
+fn create_child_form(disabled: bool) -> Result<FormRef, Error> {
+    let builder = builder("name")?;
+    builder.set_disabled(disabled)?;
+    builder.get_form()
+}
+
+#[test]
+fn testValidIfDisabledChildHasErrors() -> Result<(), Error> {
+    let form = create_form()?;
+    let child = create_child_form(true)?;
+    add(&form, &child)?;
+
+    form.submit(Value::from(arr!["name" => "Jacques Doe"]), true)?;
+
+    child.add_error(FormError::message("Invalid"))?;
+
+    assert!(child.is_submitted());
+    assert!(form.is_valid()?);
+    Ok(())
+}
+
+#[rstest::rstest]
+fn testInvalidIfUnsubmittedChildHasErrors(
+    #[values(false, true)] disabled: bool,
+) -> Result<(), Error> {
+    let form = create_form()?;
+    let child = create_child_form(disabled)?;
+    add(&form, &child)?;
+
+    form.submit(Value::from(PhpArray::new()), false)?;
+
+    child.add_error(FormError::message("Invalid"))?;
+
+    assert!(!child.is_submitted());
+    assert!(!form.is_valid()?);
+    Ok(())
+}
+
+#[test]
+fn testSubmitForwardsNullIfValueIsMissingAndFalseValuesIsNotAnArray() -> Result<(), Error> {
+    let form = create_form()?;
+    let child = builder_with("firstName", None, arr!["false_values" => "no"])?.get_form()?;
+    add(&form, &child)?;
+
+    form.submit(Value::from(PhpArray::new()), true)?;
+
+    assert_null(&form.get("firstName")?.get_data()?);
+    Ok(())
+}
+
+/// The names `level0` to `level17`.
+fn levels() -> impl Iterator<Item = String> {
+    (0..18).map(|i| format!("level{i}"))
+}
+
+#[test]
+fn testValidityOfDeeplyNestedInvalidForm() -> Result<(), Error> {
+    let factory = forms::create_form_factory();
+    let builder =
+        factory.create_named_builder("root", form_type::CLASS, Value::Null, PhpArray::new())?;
+    let mut parent = Arc::clone(&builder);
+    for level in levels() {
+        let child = parent.create(&level, Some(form_type::CLASS), PhpArray::new())?;
+        parent.add(
+            BuilderChild::Builder(Arc::clone(&child)),
+            None,
+            PhpArray::new(),
+        )?;
+        parent = child;
+    }
+    parent.add(
+        BuilderChild::from("leaf"),
+        Some(text_type::CLASS),
+        PhpArray::new(),
+    )?;
+
+    let form = builder.get_form()?;
+    form.submit(Value::from(PhpArray::new()), true)?;
+
+    let mut leaf = Arc::clone(&form);
+    for level in levels() {
+        leaf = leaf.get(&level)?;
+    }
+    leaf.get("leaf")?.add_error(FormError::message("Error!"))?;
+
+    let start = Instant::now();
+    assert!(!form.is_valid()?);
+    assert_eq!(1, form.get_errors(true, true)?.count());
+    assert!(start.elapsed() < Duration::from_secs(1));
     Ok(())
 }
 

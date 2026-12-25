@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::{Key, PhpArray, Value};
 use symfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapVersionChecker, PackageDownloader,
-    PackageVersionProblem, VersionChecker,
+    PackageVersionProblem, VersionChecker, compare_versions,
 };
 use symfony_asset_mapper::{Class, Error};
 use symfony_http_client::{FactoryItem, MockHttpClient, MockResponse, ResponseFactory, Returned};
@@ -182,4 +182,43 @@ fn testNpmSpecificConstraints() -> TestResult {
         );
     }
     Ok(())
+}
+
+#[test]
+fn testCompareVersions() {
+    let mut versions = [
+        "1.0.0",
+        "1.0.0-rc.10",
+        "1.0.0-rc.1",
+        "1.0.0-preview.7",
+        "1.0.0-pre.1",
+        "1.0.0-beta.11",
+        "1.0.0-beta.2",
+        "1.0.0-beta",
+        "1.0.0-alpha.beta",
+        "1.0.0-alpha.1",
+        "1.0.0-alpha",
+        "1.0.0-1",
+        "0.9.0",
+    ];
+    versions.sort_by(|a, b| compare_versions(a.as_bytes(), b.as_bytes()));
+
+    assert_eq!(
+        [
+            "0.9.0",
+            "1.0.0-1",
+            "1.0.0-alpha",
+            "1.0.0-alpha.1",
+            "1.0.0-alpha.beta",
+            "1.0.0-beta",
+            "1.0.0-beta.2",
+            "1.0.0-beta.11",
+            "1.0.0-pre.1",
+            "1.0.0-preview.7",
+            "1.0.0-rc.1",
+            "1.0.0-rc.10",
+            "1.0.0",
+        ],
+        versions
+    );
 }

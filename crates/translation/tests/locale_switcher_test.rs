@@ -1,4 +1,4 @@
-//! LocaleSwitcherTest.php at symfony/translation v8.1.5. Names and
+//! LocaleSwitcherTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's. `DummyLocaleAware` is a PHP object here, as
 //! the switcher calls its services' `setLocale()` by name; the request
 //! context is the routing component's `RequestContextObject`.

@@ -10,7 +10,8 @@ use php_value::{PhpArray, Value};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::date_interval_type;
 use symfony_form::form_error::FormError;
-use symfony_form::{FormRef, php};
+use symfony_form::form_interface::form_object;
+use symfony_form::{Callable, FormRef, php};
 
 use super::base_type_test_case::{
     self as base, Case, assert_date_interval_equals, assert_identical, child, var,
@@ -131,6 +132,45 @@ fn testSubmitWithWeeks() -> Result<(), Error> {
     form.submit(Value::Array(arr!["weeks" => "30"]), true)?;
 
     assert_date_interval_equals(&interval("P30W")?, &form.get_data()?);
+    Ok(())
+}
+
+/// The options of a field that has weeks only.
+fn weeks_only(name: &str, value: &str) -> PhpArray {
+    arr![
+        name => value,
+        "with_years" => false,
+        "with_months" => false,
+        "with_weeks" => true,
+        "with_days" => false,
+    ]
+}
+
+#[test]
+fn testSubmitStringWithWeeks() -> Result<(), Error> {
+    let form = create(Value::Null, weeks_only("input", "string"))?;
+
+    form.submit(Value::Array(arr!["weeks" => "2"]), true)?;
+
+    assert_identical(&Value::from("P2W"), &form.get_data()?);
+    Ok(())
+}
+
+#[rstest::rstest]
+#[case("P0W")]
+#[case("P2W")]
+fn testSingleTextWithWeeks(#[case] duration: &str) -> Result<(), Error> {
+    let form = create(
+        Value::new_object(interval(duration)?),
+        weeks_only("widget", "single_text"),
+    )?;
+
+    assert_identical(&Value::from(duration), &form.get_view_data()?);
+
+    form.submit(form.get_view_data()?, true)?;
+
+    assert!(form.is_synchronized());
+    assert_date_interval_equals(&interval(duration)?, &form.get_data()?);
     Ok(())
 }
 
@@ -644,6 +684,19 @@ fn testSubmitNullUsesDateEmptyData() -> Result<(), Error> {
         form.submit(Value::Null, true)?;
 
         assert!(empty_data.identical(&form.get_view_data()?), "{name}");
+        assert_date_interval_equals(&expected_data, &form.get_norm_data()?);
+        assert_date_interval_equals(&expected_data, &form.get_data()?);
+
+        // The same data from a closure ("... lazy").
+        let lazy = Callable::new(move |_| Ok(empty_data.clone()));
+        let form = create(
+            Value::Null,
+            arr!["widget" => widget, "empty_data" => lazy.to_value()],
+        )?;
+        let empty_data = lazy.call(&[form_object(&form)])?;
+        form.submit(Value::Null, true)?;
+
+        assert!(empty_data.identical(&form.get_view_data()?), "{name} lazy");
         assert_date_interval_equals(&expected_data, &form.get_norm_data()?);
         assert_date_interval_equals(&expected_data, &form.get_data()?);
     }

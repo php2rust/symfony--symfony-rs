@@ -21,7 +21,10 @@ use php_value::PhpString;
 use php_value::clock::{self, MockClock, time};
 use php_value::dateparse::strtotime;
 use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use rstest::rstest;
 use symfony_http_foundation::cookie::{Cookie, Expire, Options, SameSite};
+
+use crate::common;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -1310,4 +1313,61 @@ fn testExpiredWithMaxAge() {
         ),
         cookie.to_string()
     );
+}
+
+#[rstest]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "+30 seconds",
+    "2026-10-25 00:30:30"
+)]
+#[case(
+    "America/Los_Angeles",
+    "2026-11-01 01:10:00 -08:00",
+    "+30 minutes",
+    "2026-11-01 09:40:00"
+)]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "tomorrow",
+    "2026-10-25 23:00:00"
+)]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "2026-12-01",
+    "2026-11-30 23:00:00"
+)]
+#[case(
+    "Europe/Paris",
+    "2026-10-25 02:30:00 +02:00",
+    "Fri, 24 Aug 2029 00:00:00 GMT",
+    "2029-08-24 00:00:00"
+)]
+fn testGetExpiresTimeDuringTheRepeatedHourOfADaylightSavingTimeChange(
+    #[case] timezone: &str,
+    #[case] now: &str,
+    #[case] value: &str,
+    #[case] expected: &str,
+) {
+    let _timezone = common::DefaultTimezone::set(timezone);
+    let now = php_date::DateTimeImmutable::new(now, None)
+        .unwrap()
+        .get_timestamp();
+    let _clock = clock::mock(now);
+
+    let options = Options {
+        value: Some("bar".into()),
+        expire: value.into(),
+        ..Options::default()
+    };
+    let cookie = Cookie::create("foo", options).unwrap();
+    assert_eq!(expected, gmdate("Y-m-d H:i:s", cookie.expires_time()));
+    let cookie = Cookie::create("foo", Options::default())
+        .unwrap()
+        .with_expires(value)
+        .unwrap();
+    assert_eq!(expected, gmdate("Y-m-d H:i:s", cookie.expires_time()));
 }

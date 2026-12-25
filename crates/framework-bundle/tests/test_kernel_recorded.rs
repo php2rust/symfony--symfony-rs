@@ -46,9 +46,13 @@ static ROOT: LazyLock<String> = LazyLock::new(|| {
     String::from_utf8_lossy(&real).replace('\\', "/")
 });
 
-/// The kernel's project directory when PHP ran it, which the recording
+/// The fixture directory when PHP ran the kernel, which the recording
 /// writes as `ROOT/project`.
-const PHP_PROJECT_DIR: &str = "/work/upstream/symfony/asset-mapper/Tests/Fixtures";
+const PHP_FIXTURES: &str = "/work/upstream/symfony/asset-mapper/Tests/Fixtures";
+
+/// The kernel's project directory when PHP ran it:
+/// `sys_get_temp_dir().'/sf_asset-mapper_'.hash('xxh32', __FILE__)`.
+const PHP_PROJECT_DIR: &str = "/tmp/sf_asset-mapper_56152656";
 
 /// The classes PHP declared, with the Rust constructors of the compiler
 /// passes the bundles create by class and of the run-time classes the
@@ -156,7 +160,14 @@ impl KernelSubclass for RecordedTestKernel {
                 "http_client" => true,
                 "assets" => php_value::Value::Null,
                 "asset_mapper" => php_array![
-                    "paths" => php_array!["dir1", "dir2", "non_ascii", "assets"],
+                    "paths" => php_array![
+                        format!("{PHP_FIXTURES}/dir1"),
+                        format!("{PHP_FIXTURES}/dir2"),
+                        format!("{PHP_FIXTURES}/non_ascii"),
+                        format!("{PHP_FIXTURES}/assets"),
+                    ],
+                    "importmap_path" => format!("{PHP_FIXTURES}/importmap.php"),
+                    "vendor_dir" => format!("{PHP_FIXTURES}/assets/vendor"),
                     "public_prefix" => "assets",
                 ],
                 "test" => true,
@@ -196,7 +207,7 @@ fn the_compiled_container_is_the_one_php_compiles() {
     // The port reads the packages' own files from `vendor://`.
     let xml = xml
         .to_string_lossy()
-        .replace(PHP_PROJECT_DIR, "ROOT/project")
+        .replace(PHP_FIXTURES, "ROOT/project")
         .replace(ROOT.as_str(), "ROOT")
         .replace("vendor://", "ROOT/vendor/");
 

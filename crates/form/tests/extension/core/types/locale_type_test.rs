@@ -2,9 +2,13 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/LocaleTypeTest.php
 
-use php_value::Value;
+use std::collections::HashSet;
+
+use php_value::{PhpArray, Value};
+use symfony_form::choice_list::view::ChoiceView;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::locale_type;
+use symfony_intl::Locales;
 
 use super::base_type_test_case::{self as base, Case};
 use super::intl_type_test_case::{assert_contains_choice, choices};
@@ -29,6 +33,42 @@ fn testLocalesAreSelectable() -> Result<(), Error> {
         "zh_Hant_HK",
         "Chinese (Traditional, Hong Kong SAR China)",
     );
+    Ok(())
+}
+
+#[test]
+fn testLocalesWithTheSameTranslatedName() -> Result<(), Error> {
+    set_up();
+    let form = base::factory().create(
+        CASE.tested_type,
+        Value::Null,
+        arr!["choice_translation_locale" => "zh_TW", "multiple" => true],
+    )?;
+    // Some versions of the locale data give gsw and de_CH the same name.
+    let codes: Vec<String> = Locales::get_names(Some("zh_TW"))
+        .unwrap_or_else(|error| panic!("{error:?}"))
+        .keys()
+        .map(|code| String::from_utf8_lossy(&code.bytes()).into_owned())
+        .collect();
+    let Value::Array(choices) = form.create_view(None)?.var("choices") else {
+        panic!("no choices");
+    };
+    let labels: HashSet<String> = choices
+        .values()
+        .filter_map(|choice| {
+            let view = choice.as_object()?.downcast_ref::<ChoiceView>()?;
+            Some(view.label.to_php_string()?.to_string_lossy().into_owned())
+        })
+        .collect();
+    let data = Value::from(PhpArray::list(
+        codes.iter().map(|code| Value::from(code.as_str())),
+    ));
+
+    form.submit(data.clone(), true)?;
+
+    assert!(form.is_valid()?);
+    assert!(data.identical(&form.get_data()?));
+    assert_eq!(codes.len(), labels.len());
     Ok(())
 }
 

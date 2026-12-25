@@ -25,6 +25,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             Some("security.channel_listener"),
             Some("Symfony\\Component\\Security\\Http\\Firewall\\ChannelListener"),
         )?
+        .share(false)?
         .args(php_array![
             service("security.access_map"),
             service("logger").null_on_invalid(),

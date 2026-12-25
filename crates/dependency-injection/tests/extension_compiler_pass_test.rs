@@ -1,5 +1,5 @@
 //! Tests/Compiler/ExtensionCompilerPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's. `DummyExtension` and `CompilerPassExtension` are Rust
 //! extensions; the second is also a pass (`as_compiler_pass()`), as is
 //! the anonymous extension of

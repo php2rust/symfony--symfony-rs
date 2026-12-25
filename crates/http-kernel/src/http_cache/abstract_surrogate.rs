@@ -9,11 +9,12 @@
 //!
 //! Upstream: symfony/http-kernel HttpCache/AbstractSurrogate.php
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_pcre::Pcre;
-use php_value::{Handle, PhpString};
-use symfony_http_foundation::request::{Create, Request};
+use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
@@ -97,15 +98,114 @@ pub(crate) fn tag_options(pattern: &Pcre, chunk: &[u8]) -> Result<TagOptions, Th
     Ok(options)
 }
 
-/// The `static $cookie` of `generateBodyEvalBoundary()`, shared by all
-/// surrogates.
-static COOKIE: Mutex<Option<[u8; 16]>> = Mutex::new(None);
+/// `$request->server->all()` with the request's headers:
+/// `Request::create()` derives headers from the server parameters, so
+/// headers set on the request must be copied there.
+pub(crate) fn server_with_headers(request: &Request) -> PhpArray {
+    let mut server = request.server().all().clone();
+    for (name, values) in request.headers().all().iter() {
+        let name = name.to_value().to_php_string().unwrap_or_default();
+        let name = name.as_bytes().to_ascii_uppercase();
+        let name: Vec<u8> = name
+            .into_iter()
+            .map(|c| if c == b'-' { b'_' } else { c })
+            .collect();
+        let name = match name.as_slice() {
+            b"CONTENT_TYPE" | b"CONTENT_LENGTH" | b"CONTENT_MD5" => name,
+            _ => [b"HTTP_", name.as_slice()].concat(),
+        };
+        let values: Vec<&[u8]> = values
+            .iter()
+            .map(|value| value.as_ref().map_or_default(PhpString::as_bytes))
+            .collect();
+        server.insert(
+            Key::from_bytes(&name),
+            Value::string(values.join(&b", "[..])),
+        );
+    }
+    server
+}
 
-/// `AbstractSurrogate`'s state: the content types to parse.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Masked sections, each after its placeholder.
+pub(crate) type MaskedSections = Vec<(Vec<u8>, Vec<u8>)>;
+
+/// The position of `needle` in `haystack`, from `from`.
+fn find(haystack: &[u8], needle: &[u8], from: usize) -> Option<usize> {
+    haystack
+        .get(from..)?
+        .windows(needle.len())
+        .position(|window| window == needle)
+        .map(|at| at + from)
+}
+
+/// `maskCdataSections($content, $maskComments)`: replaces CDATA sections,
+/// and comments when `mask_comments` is true, by placeholders so that the
+/// tags they contain are not processed.
+///
+/// As in Varnish, `<!--esi` comments are not masked, and an unclosed CDATA
+/// section or comment runs until the end of the content. The placeholders
+/// contain a line break so that no tag can span over them.
+pub(crate) fn mask_cdata_sections(
+    content: &[u8],
+    mask_comments: bool,
+) -> Result<(Vec<u8>, MaskedSections), Throwable> {
+    const CDATA: &[u8] = b"<![CDATA[";
+    const COMMENT: &[u8] = b"<!--";
+
+    let mut sections = MaskedSections::new();
+    let mut masked = Vec::new();
+    let mut offset = 0;
+    let prefix = AbstractSurrogate::generate_body_eval_boundary()? + "\n";
+    let mut from = 0;
+    while let Some(start) = find(content, b"<!", from) {
+        let rest = &content[start..];
+        let (open, close) = if rest.starts_with(CDATA) {
+            (CDATA, &b"]]>"[..])
+        } else if mask_comments && rest.starts_with(COMMENT) && !rest[4..].starts_with(b"esi") {
+            (COMMENT, &b"-->"[..])
+        } else {
+            from = start + 1;
+            continue;
+        };
+        let end = find(content, close, start + open.len()).map_or(content.len(), |end| end + 3);
+        let placeholder = format!("{prefix}{};", sections.len()).into_bytes();
+        masked.extend_from_slice(&content[offset..start]);
+        masked.extend_from_slice(&placeholder);
+        sections.push((placeholder, content[start..end].to_vec()));
+        offset = end;
+        from = end;
+    }
+    masked.extend_from_slice(&content[offset..]);
+
+    Ok((masked, sections))
+}
+
+/// `strtr($content, $sections)`: the masked sections in the place of their
+/// placeholders.
+pub(crate) fn unmask(content: &[u8], sections: &MaskedSections) -> Vec<u8> {
+    let mut out = Vec::with_capacity(content.len());
+    let mut offset = 0;
+    // The placeholders are in the content in their order; one that was
+    // removed with the text around it is not there.
+    for (placeholder, section) in sections {
+        if let Some(at) = find(content, placeholder, offset) {
+            out.extend_from_slice(&content[offset..at]);
+            out.extend_from_slice(section);
+            offset = at + placeholder.len();
+        }
+    }
+    out.extend_from_slice(&content[offset..]);
+    out
+}
+
+/// `AbstractSurrogate`'s state: the content types to parse, and how deep
+/// the include that is rendered is.
+#[derive(Debug)]
 pub struct AbstractSurrogate {
     /// `$this->contentTypes`.
     pub content_types: Vec<PhpString>,
+    /// `$this->depth`.
+    depth: AtomicUsize,
 }
 
 impl Default for AbstractSurrogate {
@@ -124,10 +224,32 @@ impl Default for AbstractSurrogate {
     }
 }
 
+/// Includes one level more until it is dropped (`finally`).
+struct Include<'a>(&'a AtomicUsize);
+
+impl<'a> Include<'a> {
+    fn enter(depth: &'a AtomicUsize) -> Self {
+        depth.fetch_add(1, Ordering::Relaxed);
+        Self(depth)
+    }
+}
+
+impl Drop for Include<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
 impl AbstractSurrogate {
+    /// `self::MAX_DEPTH`.
+    const MAX_DEPTH: usize = 15;
+
     /// `__construct($contentTypes)`.
     pub const fn new(content_types: Vec<PhpString>) -> Self {
-        Self { content_types }
+        Self {
+            content_types,
+            depth: AtomicUsize::new(0),
+        }
     }
 
     /// `hasSurrogateCapability($request)`.
@@ -172,14 +294,14 @@ impl AbstractSurrogate {
 
     /// `handle($cache, $uri, $alt, $ignoreErrors)`.
     pub fn handle(
+        &self,
         cache: &dyn SurrogateCache,
         uri: &[u8],
         alt: &[u8],
         ignore_errors: bool,
     ) -> Result<PhpString, Throwable> {
         let main = cache.get_request();
-        let (cookies, server) =
-            main.with(|r| (r.cookies().all().clone(), r.server().all().clone()));
+        let (cookies, server) = main.with(|r| (r.cookies().all().clone(), server_with_headers(r)));
         let attempt = || -> Result<PhpString, Throwable> {
             let sub_request = Request::create_with(
                 uri,
@@ -187,13 +309,26 @@ impl AbstractSurrogate {
                     method: Some(PhpString::from("GET")),
                     cookies,
                     server,
+                    // an empty content keeps the sub-request from reading the body of the main request from php://input
+                    content: Content::String(PhpString::default()),
                     ..Create::default()
                 },
             )
             .map_err(foundation)?;
             let sub_request = Handle::new(sub_request);
+            if Self::MAX_DEPTH <= self.depth.load(Ordering::Relaxed) {
+                let uri = sub_request.with_mut(Request::get_uri).map_err(foundation)?;
+                return Err(runtime(format!(
+                    "Error when rendering \"{}\" (Maximum include depth of {} reached).",
+                    uri.to_string_lossy(),
+                    Self::MAX_DEPTH
+                )));
+            }
+
+            let include = Include::enter(&self.depth);
             let response =
                 cache.handle(&sub_request, <dyn HttpKernelInterface>::SUB_REQUEST, true)?;
+            drop(include);
 
             let (successful, status) = response.with(|r| (r.is_successful(), r.get_status_code()));
             if !successful && Response::HTTP_NOT_MODIFIED != status {
@@ -211,7 +346,7 @@ impl AbstractSurrogate {
             Ok(content) => Ok(content),
             Err(e) if instance_of(e.as_ref(), "Exception") => {
                 if !alt.is_empty() && alt != b"0" {
-                    return Self::handle(cache, alt, b"", ignore_errors);
+                    return self.handle(cache, alt, b"", ignore_errors);
                 }
                 if !ignore_errors {
                     return Err(e);
@@ -258,24 +393,16 @@ impl AbstractSurrogate {
     ///
     /// # Errors
     ///
-    /// When the system has no randomness to start from.
+    /// When the system has no randomness.
     pub fn generate_body_eval_boundary() -> Result<String, Throwable> {
-        let mut cookie = COOKIE.lock().unwrap_or_else(PoisonError::into_inner);
-        let seed = if let Some(previous) = *cookie {
-            previous
-        } else {
-            let mut bytes = [0u8; 16];
-            getrandom::fill(&mut bytes).map_err(|e| {
-                PhpException::new(
-                    PhpClass::Exception,
-                    format!("Could not gather sufficient random data: {e}"),
-                )
-                .throwable()
-            })?;
-            bytes
-        };
-        let next = twox_hash::XxHash3_128::oneshot(&seed).to_be_bytes();
-        *cookie = Some(next);
-        Ok(php_value::base64::encode(&next))
+        let mut bytes = [0u8; 16];
+        getrandom::fill(&mut bytes).map_err(|e| {
+            PhpException::new(
+                PhpClass::Exception,
+                format!("Could not gather sufficient random data: {e}"),
+            )
+            .throwable()
+        })?;
+        Ok(php_value::base64::encode(&bytes))
     }
 }

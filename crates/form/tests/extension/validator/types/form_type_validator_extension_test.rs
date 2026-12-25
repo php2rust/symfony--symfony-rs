@@ -5,7 +5,10 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
-use symfony_form::extension::core::types::{collection_type, form_type, text_type};
+use rstest::rstest;
+use symfony_form::Callable;
+use symfony_form::extension::core::types::{collection_type, form_type, integer_type, text_type};
+use symfony_form::extension::validator::constraints::Form;
 use symfony_form::extension::validator::validator_extension::{FORM_CLASS, validator_extension};
 use symfony_form::form_error_iterator::FormErrorIterator;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
@@ -15,6 +18,8 @@ use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraint_violation::ViolationObject;
 use symfony_validator::constraint_violation_list::ViolationRef;
 use symfony_validator::constraints::Common;
+use symfony_validator::constraints::all::All;
+use symfony_validator::constraints::composite::Nested;
 use symfony_validator::constraints::group_sequence::GroupSequence;
 use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
@@ -357,6 +362,160 @@ fn testManyFieldsGroupSequenceWithConstraintsOption() -> Result {
             .is_some_and(|constraint| constraint.downcast_ref::<Length>().is_some())
     );
     assert_eq!("children[lastName].data", violation.get_property_path());
+    Ok(())
+}
+
+#[test]
+fn testValidationGroupsCallbackReturningFalseKeepsTransformationFailures() -> Result {
+    let groups = Callable::new(|_| Ok(Value::Bool(false)));
+    let form = factory_with(None)?.create(
+        form_type::CLASS,
+        Value::Null,
+        arr!["validation_groups" => groups.to_value()],
+    )?;
+    add(&form, "number", integer_type::CLASS, PhpArray::new())?;
+    add(
+        &form,
+        "name",
+        text_type::CLASS,
+        arr!["constraints" => list![ConstraintObject::value(not_blank(Common::default()))]],
+    )?;
+
+    form.submit(Value::from(arr!["number" => "abc", "name" => ""]), true)?;
+
+    let errors = form.get_errors(true, true)?;
+
+    assert_eq!(1, errors.count());
+    let origin = errors
+        .offset_get(0)?
+        .error()
+        .and_then(|error| error.get_origin())
+        .unwrap_or_else(|| panic!("no origin"));
+    assert_eq!("number", origin.get_name());
+    assert_eq!(
+        Some(Form::NOT_SYNCHRONIZED_ERROR),
+        cause(&errors, 0).get_code()
+    );
+    Ok(())
+}
+
+/// A collection of text entries with `keep_as_list` and `options`.
+fn text_collection(data: PhpArray, options: &PhpArray) -> Result<FormRef> {
+    let mut all = arr!["entry_type" => text_type::CLASS, "keep_as_list" => true];
+    for (key, value) in options.iter() {
+        all.insert(key.clone(), value.clone());
+    }
+    Ok(factory_with(None)?.create(collection_type::CLASS, data.into(), all)?)
+}
+
+/// `new Length(max: 1)`.
+fn length_max_1() -> ConstraintRef {
+    Arc::new(
+        Length::new(LengthOptions {
+            max: Some(1),
+            ..LengthOptions::default()
+        })
+        .unwrap_or_else(|e| panic!("{e}")),
+    )
+}
+
+/// `['constraints' => [$constraint]]`.
+fn constraints(constraint: ConstraintRef) -> PhpArray {
+    arr!["constraints" => list![ConstraintObject::value(constraint)]]
+}
+
+/// `new All([new Length(max: 1)])`.
+fn all_length_max_1() -> ConstraintRef {
+    Arc::new(
+        All::new(vec![Nested::Constraint(length_max_1())], Common::default())
+            .unwrap_or_else(|e| panic!("{e}")),
+    )
+}
+
+/// The number of errors of the entry `name`.
+fn entry_errors(form: &FormRef, name: &str) -> Result<usize> {
+    Ok(form.get(name)?.get_errors(false, true)?.count())
+}
+
+#[test]
+fn testCollectionTypeKeepAsListValidatesTheEntries() -> Result {
+    let form = text_collection(
+        PhpArray::new(),
+        &arr![
+            "entry_options" => constraints(not_blank(Common::default())),
+            "allow_add" => true,
+        ],
+    )?;
+
+    form.submit(Value::from(list!["foo", ""]), true)?;
+
+    assert!(!form.is_valid()?);
+    assert_eq!(1, form.get_errors(true, true)?.count());
+    assert_eq!(0, entry_errors(&form, "0")?);
+    assert_eq!(1, entry_errors(&form, "1")?);
+    Ok(())
+}
+
+#[test]
+fn testCollectionTypeKeepAsListValidatesTheEntriesBeforeAGap() -> Result {
+    let mut options = constraints(all_length_max_1());
+    options.insert(
+        "entry_options",
+        constraints(not_blank(Common::default())).into(),
+    );
+    options.insert("allow_delete", true.into());
+    let form = text_collection(list!["a", "b", "c"], &options)?;
+
+    form.submit(Value::from(arr![0 => "", 2 => "zz"]), true)?;
+
+    assert_eq!(Value::from(list![Value::Null, "zz"]), form.get_data()?);
+    assert!(!form.has("2"));
+    assert_eq!(1, entry_errors(&form, "0")?);
+    assert_eq!(Value::from("zz"), form.get("1")?.get_data()?);
+    assert_eq!(1, entry_errors(&form, "1")?);
+    Ok(())
+}
+
+#[test]
+fn testCollectionTypeKeepAsListMapsTheViolationsOfTheEntriesFollowingADeletedEmptyOne() -> Result {
+    let mut options = constraints(all_length_max_1());
+    options.insert("allow_add", true.into());
+    options.insert("delete_empty", true.into());
+    let form = text_collection(PhpArray::new(), &options)?;
+
+    form.submit(Value::from(list!["a", "", "b", "cc"]), true)?;
+
+    assert_eq!(Value::from(list!["a", "b", "cc"]), form.get_data()?);
+    assert!(!form.has("3"));
+    assert_eq!(0, entry_errors(&form, "1")?);
+    assert_eq!(Value::from("cc"), form.get("2")?.get_data()?);
+    assert_eq!(1, entry_errors(&form, "2")?);
+    Ok(())
+}
+
+#[rstest]
+#[case::added_at_another_index(PhpArray::new(), arr!["allow_add" => true], arr![1 => "zz"])]
+#[case::after_a_deleted_entry(list!["a", "b"], arr!["allow_delete" => true], arr![1 => "zz"])]
+#[case::after_a_deleted_empty_entry(
+    PhpArray::new(),
+    arr!["allow_add" => true, "delete_empty" => true],
+    list!["", "zz"],
+)]
+#[case::initial_data_that_is_not_a_list(arr![1 => "a"], PhpArray::new(), arr![1 => "zz"])]
+fn testCollectionTypeKeepAsListValidatesTheRenumberedEntries(
+    #[case] initial_data: PhpArray,
+    #[case] mut options: PhpArray,
+    #[case] submitted_data: PhpArray,
+) -> Result {
+    options.insert("entry_options", constraints(length_max_1()).into());
+    let form = text_collection(initial_data, &options)?;
+
+    form.submit(submitted_data.into(), true)?;
+
+    assert_eq!(Value::from(list!["zz"]), form.get_data()?);
+    assert!(form.get("0")?.is_submitted());
+    assert!(!form.is_valid()?);
+    assert_eq!(1, entry_errors(&form, "0")?);
     Ok(())
 }
 

@@ -421,7 +421,22 @@ impl ContainerAwareEventManager {
 
                 match listener {
                     ListenerRef::Service(id) => {
-                        let listener = (self.container)(&id)?;
+                        let listener = match (self.container)(&id) {
+                            Ok(listener) => listener,
+                            Err(error) => {
+                                listeners.push((hash, ListenerRef::Service(id)));
+                                let mut state = self.lock();
+                                state.initialized.remove(event_name);
+                                let left = std::mem::take(state.event_entry(event_name));
+                                for (hash, listener) in left {
+                                    if !listeners.iter().any(|(h, _)| *h == hash) {
+                                        listeners.push((hash, listener));
+                                    }
+                                }
+                                *state.event_entry(event_name) = listeners;
+                                return Err(error);
+                            }
+                        };
                         let new_hash = ListenerHash::Object(ListenerId::of(&listener));
 
                         self.lock()

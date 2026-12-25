@@ -34,6 +34,14 @@ impl PadType {
     }
 }
 
+/// Whether a style is the one registered as "markdown", which `Table`
+/// compares by identity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum StyleKind {
+    Markdown,
+    Other,
+}
+
 /// `TableStyle`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableStyle {
@@ -62,6 +70,7 @@ pub struct TableStyle {
     border_format: String,
     display_outside_border: bool,
     pad_type: PadType,
+    pub(super) kind: StyleKind,
 }
 
 impl Default for TableStyle {
@@ -93,6 +102,7 @@ impl Default for TableStyle {
             border_format: "%s".to_owned(),
             display_outside_border: true,
             pad_type: PadType::Right,
+            kind: StyleKind::Other,
         }
     }
 }
@@ -102,9 +112,9 @@ impl TableStyle {
         Self::default()
     }
 
-    /// `setPaddingChar($paddingChar)`: `!$paddingChar` refuses "" and "0".
+    /// `setPaddingChar($paddingChar)`.
     pub fn set_padding_char(&mut self, padding_char: &str) -> Result<&mut Self> {
-        if padding_char.is_empty() || padding_char == "0" {
+        if padding_char.is_empty() {
             return Err(ConsoleError::Logic(
                 "The padding char must not be empty.".to_owned(),
             ));

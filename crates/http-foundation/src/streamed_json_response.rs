@@ -15,10 +15,10 @@
 //! is encoded with each object replaced by the placeholder
 //! `"__symfony_json__"` and split there, and the objects are streamed
 //! between the parts. A placeholder already in the structure, as a value
-//! or as the key of a value that is not an array, is written back as
-//! itself. As the key of an array it is not counted, so the parts no
-//! longer line up, as in PHP. An iterable is a JSON list when its first
-//! key is `0`, otherwise an object, whatever its later keys.
+//! or as a key, is written back as itself; one inside a longer string is
+//! not split. An iterable is a JSON list when its first key is `0`,
+//! otherwise (or with `JSON_FORCE_OBJECT`) an object, whatever its later
+//! keys.
 //!
 //! Not reproduced: a key that is an array is written as `"Array"`
 //! without PHP's warning; the `\TypeError` for data that is not iterable
@@ -30,7 +30,9 @@
 
 use std::sync::Arc;
 
-use php_value::json::{EncodeFailure, JSON_NUMERIC_CHECK, JSON_THROW_ON_ERROR, encode};
+use php_value::json::{
+    EncodeFailure, JSON_FORCE_OBJECT, JSON_NUMERIC_CHECK, JSON_THROW_ON_ERROR, JsonError, encode,
+};
 use php_value::{PhpArray, PhpObject, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
@@ -123,34 +125,38 @@ fn stream_data(
     }
 }
 
-/// `array_walk_recursive()`'s pass: each object leaf replaced by the
-/// placeholder, and what will be streamed in the placeholders' places
+/// `prepareArray($data, $generators, $depth)`: each object leaf replaced by
+/// the placeholder, and what will be streamed in the placeholders' places
 /// collected in order.
-fn replace_objects(array: &PhpArray, streamed: &mut Vec<Value>) -> PhpArray {
+fn prepare_array(
+    array: &PhpArray,
+    streamed: &mut Vec<Value>,
+    depth: usize,
+) -> std::result::Result<PhpArray, Throwable> {
+    if DEPTH < depth {
+        return Err(Arc::new(json_exception(JsonError::Depth)));
+    }
+
     let mut out = PhpArray::new();
     for (key, item) in array.iter() {
+        if key.bytes().as_ref() == PLACEHOLDER.as_bytes() {
+            streamed.push(Value::string(PLACEHOLDER));
+        }
         let item = match item {
-            Value::Array(inner) => Value::Array(replace_objects(inner, streamed)),
-            leaf => {
-                if matches!(key, php_value::Key::Str(k) if k.as_bytes() == PLACEHOLDER.as_bytes()) {
-                    streamed.push(Value::string(PLACEHOLDER));
-                }
-                match leaf {
-                    Value::Object(_) => {
-                        streamed.push(leaf.clone());
-                        Value::string(PLACEHOLDER)
-                    }
-                    Value::String(s) if s.as_bytes() == PLACEHOLDER.as_bytes() => {
-                        streamed.push(leaf.clone());
-                        leaf.clone()
-                    }
-                    _ => leaf.clone(),
-                }
+            Value::Array(inner) => Value::Array(prepare_array(inner, streamed, depth + 1)?),
+            Value::Object(_) => {
+                streamed.push(item.clone());
+                Value::string(PLACEHOLDER)
             }
+            Value::String(s) if s.as_bytes() == PLACEHOLDER.as_bytes() => {
+                streamed.push(item.clone());
+                item.clone()
+            }
+            _ => item.clone(),
         };
         out.insert(key.clone(), item);
     }
-    out
+    Ok(out)
 }
 
 fn stream_array(
@@ -159,9 +165,9 @@ fn stream_array(
     key_options: i64,
 ) -> std::result::Result<(), Throwable> {
     let mut streamed = Vec::new();
-    let structure = replace_objects(array, &mut streamed);
+    let structure = prepare_array(array, &mut streamed, 1)?;
     let json = json_encode(&Value::Array(structure), json_options)?;
-    let parts = explode(json.as_bytes(), format!("\"{PLACEHOLDER}\"").as_bytes());
+    let parts = split_placeholders(json.as_bytes());
 
     for (index, item) in streamed.iter().enumerate() {
         // A part PHP lacks is null, which echoes nothing.
@@ -178,7 +184,11 @@ fn stream_iterable(
     key_options: i64,
 ) -> std::result::Result<(), Throwable> {
     let mut is_first_item = true;
-    let mut start_tag = b'[';
+    let mut start_tag = if json_options & JSON_FORCE_OBJECT == 0 {
+        b'['
+    } else {
+        b'{'
+    };
     let mut item = |key: Value, value: Value| -> std::result::Result<(), Throwable> {
         if is_first_item {
             is_first_item = false;
@@ -213,7 +223,7 @@ fn stream_iterable(
 
     if is_first_item {
         // The iterable was empty.
-        echo("[");
+        echo(PhpString::from(vec![start_tag]));
     }
     echo(if start_tag == b'[' { "]" } else { "}" });
     Ok(())
@@ -258,29 +268,45 @@ fn json_encode(value: &Value, options: i64) -> std::result::Result<String, Throw
     }
 }
 
-/// `explode($separator, $string)`.
-fn explode<'a>(string: &'a [u8], separator: &[u8]) -> Vec<&'a [u8]> {
+/// `preg_split('/(?<!\\\\)"'.self::PLACEHOLDER.'"/', $json)`: a quote after a
+/// backslash belongs to a string that contains the placeholder text, not
+/// to a placeholder.
+fn split_placeholders(json: &[u8]) -> Vec<&[u8]> {
+    let placeholder = format!("\"{PLACEHOLDER}\"");
     let mut parts = Vec::new();
-    let mut rest = string;
-    while let Some(at) = rest
-        .windows(separator.len())
-        .position(|window| window == separator)
-    {
-        parts.push(&rest[..at]);
-        rest = &rest[at + separator.len()..];
+    let mut start = 0;
+    let mut at = 0;
+    while at < json.len() {
+        if json[at..].starts_with(placeholder.as_bytes()) && (at == 0 || json[at - 1] != b'\\') {
+            parts.push(&json[start..at]);
+            at += placeholder.len();
+            start = at;
+        } else {
+            at += 1;
+        }
     }
-    parts.push(rest);
+    parts.push(&json[start..]);
     parts
 }
 
 #[cfg(test)]
 mod tests {
-    use super::explode;
+    use super::split_placeholders;
 
     #[test]
-    fn explode_splits_as_php_does() {
-        assert_eq!(explode(b"a,b,,c", b","), [&b"a"[..], b"b", b"", b"c"]);
-        assert_eq!(explode(b"", b","), [&b""[..]]);
-        assert_eq!(explode(b"\"x\"\"x\"", b"\"x\""), [&b""[..], b"", b""]);
+    fn splits_as_preg_split() {
+        assert_eq!(split_placeholders(b""), [&b""[..]]);
+        assert_eq!(
+            split_placeholders(br#"[1,"__symfony_json__",2]"#),
+            [&b"[1,"[..], b",2]"]
+        );
+        assert_eq!(
+            split_placeholders(br#""__symfony_json__""__symfony_json__""#),
+            [&b""[..], b"", b""]
+        );
+        assert_eq!(
+            split_placeholders(br#"["a\"__symfony_json__"]"#),
+            [&br#"["a\"__symfony_json__"]"#[..]]
+        );
     }
 }

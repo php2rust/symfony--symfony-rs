@@ -3,9 +3,11 @@
 //! Upstream: symfony/property-info Tests/Extractor/ReflectionExtractorTest.php
 
 use php_value::reflection::{ClassInfo, Visibility};
+use rstest::rstest;
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_property_info::extractor::reflection_extractor::{
-    ALLOW_MAGIC_GET, ALLOW_MAGIC_SET, ALLOW_PRIVATE, ALLOW_PROTECTED, ALLOW_PUBLIC, camelize,
+    ALLOW_MAGIC_GET, ALLOW_MAGIC_SET, ALLOW_PRIVATE, ALLOW_PROTECTED, ALLOW_PUBLIC,
+    DISALLOW_MAGIC_METHODS, camelize,
 };
 use symfony_property_info::{Context, PropertyReadInfo, PropertyWriteInfo, ReadType, WriteType};
 use symfony_type_info::{Exception, Type};
@@ -752,6 +754,19 @@ fn testGetWriteMutator() -> TestResult {
             Mutator::Method("setSnake_method", Public, false),
         ),
         ("SnakeCaseDummy", "snake_readonly", false, Mutator::None),
+        // PHP calls __set() for these
+        (
+            "DummyWithMagicSet",
+            "protected",
+            false,
+            Mutator::Property("protected", Public, false),
+        ),
+        (
+            "DummyWithMagicSet",
+            "private",
+            false,
+            Mutator::Property("private", Public, false),
+        ),
     ];
     for (class_name, property, allow_construct, expected) in cases {
         let write_mutator = write_info(
@@ -927,6 +942,18 @@ fn testVirtualProperties() {
         Some(true),
         extractor.is_writable(&class_name, "virtualHook", &context)
     );
+    assert!(!extractor.is_readable(&class_name, "virtualSetOnly", &context));
+    assert_eq!(
+        Some(true),
+        extractor.is_writable(&class_name, "virtualSetOnly", &context)
+    );
+
+    let extractor = all_access();
+    assert!(!extractor.is_readable(&class_name, "virtualSetOnly", &context));
+    assert_eq!(
+        Some(false),
+        extractor.is_writable(&class_name, "virtualNoSetHook", &context)
+    );
 }
 
 #[test]
@@ -1013,6 +1040,7 @@ fn testVirtualPropertiesMutator() -> TestResult {
         ("virtualNoSetHook", Public, Private),
         ("virtualSetHookOnly", Public, Public),
         ("virtualHook", Public, Public),
+        ("virtualSetOnly", Private, Public),
     ] {
         assert_eq!(
             (
@@ -1422,4 +1450,134 @@ fn testSingularPropertyTypeComesFromTheAdder() -> TestResult {
         .get_name()?
     );
     Ok(())
+}
+
+#[test]
+fn testGetWriteInfoKeepsTheNonPublicPropertyWhenMagicSetIsDisabled() -> TestResult {
+    let context = Context {
+        enable_magic_methods_extraction: Some(DISALLOW_MAGIC_METHODS),
+        ..Context::default()
+    };
+    let write_mutator = write_info(&all_access(), "DummyWithMagicSet", "private", &context);
+    assert_eq!(
+        Mutator::Property("private", Visibility::Private, false),
+        mutator(&write_mutator)?
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case("publicSet", Mutator::Property("publicSet", Visibility::Public, false))]
+#[case("public", Mutator::None)]
+#[case("privateSet", Mutator::None)]
+#[case(
+    "promotedPublicSet",
+    Mutator::Property("promotedPublicSet", Visibility::Public, false)
+)]
+#[case("promoted", Mutator::None)]
+fn testReadonlyPropertiesMutator(
+    #[case] property: &str,
+    #[case] expected: Mutator<'_>,
+) -> TestResult {
+    let context = Context {
+        enable_constructor_extraction: Some(false),
+        ..Context::default()
+    };
+    let write_mutator = write_info(&extractor(), "ReadonlyPublicSet", property, &context);
+    assert_eq!(expected, mutator(&write_mutator)?);
+    Ok(())
+}
+
+#[rstest]
+#[case("virtualSetOnly", Visibility::Private, false)]
+#[case("privateVirtualSetOnly", Visibility::Public, true)]
+fn testVirtualPropertiesWithMagicGet(
+    #[case] property: &str,
+    #[case] read_visibility: Visibility,
+    #[case] expected_readable: bool,
+) -> TestResult {
+    let class_name = "Php84DummyWithMagicGet";
+    let extractor = extractor();
+    let context = Context {
+        enable_magic_methods_extraction: Some(ALLOW_MAGIC_GET),
+        ..Context::default()
+    };
+    let info = read_info(&extractor, class_name, property, &context).ok_or("no read info")?;
+    assert_eq!(ReadType::Property, info.get_type());
+    assert_eq!(read_visibility, info.get_visibility());
+    assert_eq!(
+        expected_readable,
+        extractor.is_readable(&fixture(class_name), property, &context)
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case("publicPrivate", Visibility::Private)]
+#[case("publicProtected", Visibility::Protected)]
+#[case("protectedPrivate", Visibility::Public)]
+#[case("virtualNoSetHook", Visibility::Private)]
+fn testAsymmetricVisibilityAndVirtualPropertiesWithMagicSet(
+    #[case] property: &str,
+    #[case] write_visibility: Visibility,
+) -> TestResult {
+    let write_mutator = write_info(
+        &all_access(),
+        "Php84DummyWithMagicSet",
+        property,
+        &Context::default(),
+    );
+    assert_eq!(WriteType::Property, write_mutator.get_type());
+    assert_eq!(write_visibility, write_mutator.get_visibility()?);
+    Ok(())
+}
+
+/// The write info of a property of `DummyWithSingularAndPlural`.
+#[track_caller]
+fn check_singular_and_plural(property: &str, expected: &Mutator<'_>) -> TestResult {
+    let write_mutator = write_info(
+        &extractor(),
+        "DummyWithSingularAndPlural",
+        property,
+        &Context::default(),
+    );
+    assert_eq!(*expected, mutator(&write_mutator)?);
+    Ok(())
+}
+
+#[test]
+fn testGetWriteInfoPrefersTheSetterForASingularPropertyNextToItsPluralProperty() -> TestResult {
+    check_singular_and_plural(
+        "network",
+        &Mutator::Method("setNetwork", Visibility::Public, false),
+    )
+}
+
+#[test]
+fn testGetWriteInfoKeepsTheAdderAndRemoverForThePluralProperty() -> TestResult {
+    check_singular_and_plural(
+        "networks",
+        &Mutator::AdderAndRemover("addNetwork", "removeNetwork"),
+    )
+}
+
+#[test]
+fn testGetWriteInfoKeepsTheAdderAndRemoverWhenASingularPropertyHasNoSetter() -> TestResult {
+    check_singular_and_plural("tag", &Mutator::AdderAndRemover("addTag", "removeTag"))
+}
+
+#[test]
+fn testGetWriteInfoKeepsTheAdderAndRemoverWhenTheSingularAndPluralAreTheSame() -> TestResult {
+    check_singular_and_plural(
+        "aircraft",
+        &Mutator::AdderAndRemover("addAircraft", "removeAircraft"),
+    )
+}
+
+#[test]
+fn testGetWriteInfoKeepsTheAdderAndRemoverWhenNoDistinctPluralPropertyExists() -> TestResult {
+    check_singular_and_plural(
+        "staff",
+        &Mutator::AdderAndRemover("addStaff", "removeStaff"),
+    )
 }

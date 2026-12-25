@@ -13,7 +13,9 @@ use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
 use symfony_cache::{php_redis, redis_trait};
 
-use crate::redis_adapter_test::{namespace, redis_available};
+use crate::redis_adapter_test::{
+    delete_items_when_key_holds_another_type, namespace, redis_available,
+};
 use crate::redis_array_adapter_test::{redis_array, shared_redis_array};
 use crate::{adapter_test_case as cases, tag_aware_test_trait as tag_cases};
 
@@ -99,6 +101,22 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if !redis_available() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(CLASS, &shared_redis_array());
 }
 
 #[test]

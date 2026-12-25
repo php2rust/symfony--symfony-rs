@@ -12,6 +12,8 @@ use php_value::filter::{
 };
 use php_value::object::{Closure, EnumCase, StdClass};
 use php_value::{PhpArray, PhpString, Value, php_array};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 
 pub const FOO_ENUM: &str = "Symfony\\Component\\HttpFoundation\\Tests\\Fixtures\\FooEnum";
 
@@ -270,4 +272,50 @@ pub fn x_sendfile_lock() -> php2rust_test_support::GlobalLock {
     php2rust_test_support::global_lock(
         "symfony/http-foundation BinaryFileResponse::$trustXSendfileTypeHeader",
     )
+}
+
+/// `date_default_timezone_set($timezone)` until the drop.
+pub struct DefaultTimezone(String);
+
+impl DefaultTimezone {
+    pub fn set(timezone: &str) -> Self {
+        let previous = php_date::date_default_timezone_get().get_name();
+        assert!(php_date::date_default_timezone_set(timezone));
+        Self(previous)
+    }
+}
+
+impl Drop for DefaultTimezone {
+    fn drop(&mut self) {
+        php_date::date_default_timezone_set(&self.0);
+    }
+}
+
+/// `ini_set('pcre.backtrack_limit', '100')` until the drop.
+pub struct BacktrackLimit(String);
+
+impl BacktrackLimit {
+    pub fn lowered() -> Self {
+        Self(php_pcre::ini_set("pcre.backtrack_limit", "100").unwrap_or_default())
+    }
+}
+
+impl Drop for BacktrackLimit {
+    fn drop(&mut self) {
+        php_pcre::ini_set("pcre.backtrack_limit", &self.0);
+    }
+}
+
+/// The match fails with a `BadRequestException` when PCRE stops.
+pub fn assert_bad_request(
+    matcher: &dyn RequestMatcherInterface,
+    request: &mut Request,
+    message: &str,
+) {
+    let _limit = BacktrackLimit::lowered();
+    let Err(error) = matcher.matches(request) else {
+        panic!("no BadRequestException");
+    };
+    let error = error.to_string();
+    assert!(error.contains(message), "{error}");
 }

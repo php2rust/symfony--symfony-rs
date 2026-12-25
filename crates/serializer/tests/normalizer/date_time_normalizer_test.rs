@@ -6,12 +6,17 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/DateTimeNormalizerTest.php
 
+use std::sync::Arc;
+
 use php_date::object::{DateTime, date_of};
 use php_date::{DateTimeImmutable, DateTimeZone, FormatError};
 use php_value::object::StdClass;
 use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_deprecation_contracts::{Deprecation, collect};
+use symfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
+use symfony_serializer::encoder::xml_encoder::XmlEncoder;
 use symfony_serializer::exception::Class;
 use symfony_serializer::normalizer::date_time_normalizer::{
     CAST_KEY, FORCE_TIMEZONE_KEY, FORMAT_KEY, TIMEZONE_KEY,
@@ -20,6 +25,7 @@ use symfony_serializer::normalizer::{
     DateTimeNormalizer, DenormalizerInterface, NormalizerInterface,
 };
 use symfony_serializer::php::date_child::DateChild;
+use symfony_serializer::{Serializer, SerializerInterface};
 use symfony_type_info::class_table;
 
 fn zone(name: &str) -> DateTimeZone {
@@ -281,6 +287,18 @@ fn normalize_using_cast_cases() -> Vec<(Value, &'static str, Value, Value)> {
             "U.u",
             Value::from("float"),
             Value::Float(1_703_071_202.388_811),
+        ),
+        (
+            immutable_value("@-0.123456", None),
+            "U.u",
+            Value::from("float"),
+            Value::Float(-0.123_456),
+        ),
+        (
+            immutable_value("@-0.250", None),
+            "U.v",
+            Value::from("float"),
+            Value::Float(-0.25),
         ),
     ]
 }
@@ -838,4 +856,82 @@ fn testDenormalizeAndShowDeprecationForDateTimeChild() {
         messages(&deprecations)
     );
     assert_equals(&child(DATE_TIME_CHILD, true), &result.unwrap());
+}
+
+#[rstest]
+#[case("@-0.25", Value::Float(-0.25), "DateTimeImmutable", php_array![FORMAT_KEY => "U.u"])]
+#[case("@-1.1", Value::Float(-1.1), "DateTime", php_array![FORMAT_KEY => "U.u"])]
+#[case("@-2", Value::Float(-2.0), "DateTimeImmutable", php_array![FORMAT_KEY => "U.u"])]
+#[case("@-0.9", Value::from("-1.100000"), "DateTimeImmutable", php_array![FORMAT_KEY => "U.u"])]
+#[case(
+    "@-1.1",
+    Value::from("-1.100000"),
+    "DateTimeImmutable",
+    php_array![FORMAT_KEY => "U.u", CAST_KEY => "float"]
+)]
+#[case("@-0.25", Value::Float(-0.25), "DateTimeImmutable", php_array![FORMAT_KEY => "U.v"])]
+fn testDenormalizeNegativeFractionalTimestamps(
+    #[case] expected: &str,
+    #[case] data: Value,
+    #[case] ty: &str,
+    #[case] context: PhpArray,
+) {
+    let actual = DateTimeNormalizer::default()
+        .denormalize(data, ty, None, &context)
+        .unwrap();
+
+    assert_eq!(ty, actual.as_object().unwrap().class());
+    assert_eq!(
+        date_of(&immutable_value(expected, None))
+            .unwrap()
+            .format("U.u"),
+        date_of(&actual).unwrap().format("U.u")
+    );
+}
+
+#[rstest]
+fn testFloatCastRoundTripThroughStringEncoders(
+    #[values("csv", "xml")] format: &str,
+    #[values("U.u", "U.v")] date_time_format: &str,
+    #[values("@-0.25", "@-2", "@1703071202", "@1703071202.388")] date: &str,
+) {
+    let serializer = Serializer::new(
+        vec![Arc::new(DateTimeNormalizer::default())],
+        vec![
+            Arc::new(CsvEncoder::default()),
+            Arc::new(XmlEncoder::default()),
+        ],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let context = php_array![
+        FORMAT_KEY => date_time_format,
+        CAST_KEY => "float",
+        AS_COLLECTION_KEY => false,
+    ];
+    let date = immutable_value(date, None);
+
+    let text = serializer
+        .serialize(&php_array!["date" => date.clone()].into(), format, &context)
+        .unwrap();
+    let data = serializer
+        .decode(text.as_bytes(), format, &context)
+        .unwrap();
+    let actual = serializer
+        .denormalize(
+            data.as_array()
+                .unwrap()
+                .get(&Key::from("date"))
+                .unwrap()
+                .clone(),
+            "DateTimeImmutable",
+            Some(format),
+            &context,
+        )
+        .unwrap();
+
+    assert_eq!(
+        date_of(&date).unwrap().format("U.u"),
+        date_of(&actual).unwrap().format("U.u")
+    );
 }

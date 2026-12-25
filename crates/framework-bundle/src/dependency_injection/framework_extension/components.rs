@@ -111,6 +111,13 @@ impl FrameworkExtension {
                 "property_info.constructor_extractor",
                 php_array!["priority" => -1000],
             );
+
+            if c.has_definition("type_info.resolver.string") {
+                definition.set_arguments(php_array![
+                    "$stringTypeResolver" => Reference::new("type_info.resolver.string"),
+                    "$typeContextFactory" => Reference::new("type_info.type_context_factory"),
+                ]);
+            }
         }
 
         if classes.will_be_available(

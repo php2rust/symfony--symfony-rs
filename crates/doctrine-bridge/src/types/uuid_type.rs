@@ -23,7 +23,7 @@ pub const NAME: &str = "uuid";
 /// `new UuidType()`.
 #[must_use]
 pub const fn uuid_type() -> UidDbalType {
-    UidDbalType::new(CLASS, AbstractUidType::new(NAME, UidClass::Uuid))
+    UidDbalType::new(AbstractUidType::new(CLASS, UidClass::Uuid).named(NAME))
 }
 
 /// `UuidType::class` as `Type::addType()` takes it.

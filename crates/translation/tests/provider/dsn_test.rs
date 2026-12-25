@@ -1,4 +1,4 @@
-//! DsnTest.php at symfony/translation v8.1.5. Names and assertions are
+//! DsnTest.php at symfony/translation v8.1.15. Names and assertions are
 //! PHPUnit's; the providers' data sets are rstest cases (the user and
 //! password of `testConstruct()` as one pair).
 //!

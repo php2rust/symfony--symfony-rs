@@ -22,7 +22,7 @@ mod extended_choice_type_test;
 mod file_type_test;
 mod form_type_test;
 mod integer_type_test;
-mod intl_type_test_case;
+pub mod intl_type_test_case;
 mod language_type_test;
 mod locale_type_test;
 mod money_type_test;

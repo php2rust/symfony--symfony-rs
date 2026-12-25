@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
+use php_value::url::rawurlencode;
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, InvalidBehavior, Reference, Result,
@@ -27,7 +28,33 @@ const CACHING_HTTP_CLIENT: &str = "Symfony\\Component\\HttpClient\\CachingHttpCl
 const LIMITER_INTERFACE: &str = "Symfony\\Component\\RateLimiter\\LimiterInterface";
 const THROTTLING_HTTP_CLIENT: &str = "Symfony\\Component\\HttpClient\\ThrottlingHttpClient";
 const GENERIC_RETRY_STRATEGY: &str = "Symfony\\Component\\HttpClient\\Retry\\GenericRetryStrategy";
+const TAG_AWARE_CACHE_INTERFACE: &str = "Symfony\\Contracts\\Cache\\TagAwareCacheInterface";
 const RETRYABLE_HTTP_CLIENT: &str = "Symfony\\Component\\HttpClient\\RetryableHttpClient";
+
+/// `$cachingOptions['cache_pool']`.
+fn cache_pool(caching_options: &Value) -> String {
+    caching_options
+        .as_array()
+        .map_or_default(|options| string(get(options, "cache_pool")))
+}
+
+/// Clients of the same cache pool don't share cached responses, since the
+/// cache key doesn't contain all their options, like custom headers.
+fn separate_cached_responses(c: &ContainerBuilder, cache_pools: &[(String, String)]) -> Result<()> {
+    for (name, cache_pool) in cache_pools {
+        if cache_pools.iter().filter(|(_, p)| p == cache_pool).count() > 1 {
+            let pool = Definition::new(Some(TAG_AWARE_CACHE_INTERFACE), PhpArray::new());
+            pool.set_factory(php_array![
+                Reference::new(cache_pool.as_str()),
+                "withSubNamespace"
+            ])
+            .set_arguments(php_array![Value::string(rawurlencode(name.as_bytes()))]);
+            c.get_definition(&format!("{name}.caching"))?
+                .replace_argument(1, pool)?;
+        }
+    }
+    Ok(())
+}
 
 /// `$array[$key] ?? $default`, removed from the array (`unset()`).
 fn take(array: &mut PhpArray, key: &str, default: Value) -> Value {
@@ -93,7 +120,10 @@ impl FrameworkExtension {
             c.remove_alias(HTTP_CLIENT);
         }
 
+        let mut cache_pools: Vec<(String, String)> = Vec::new();
+
         if self.read_config_enabled("http_client.caching", ctx, &caching_options)? {
+            cache_pools.push(("http_client".to_owned(), cache_pool(&caching_options)));
             register_caching_http_client(ctx, &caching_options, &options, "http_client")?;
         }
 
@@ -242,7 +272,9 @@ impl FrameworkExtension {
                 ctx,
                 &caching_options,
             )? {
-                register_caching_http_client(ctx, &caching_options, &scope_config, &name)?;
+                // ScopingHttpClient applies the options of the scope, and only to the URLs in the scope
+                register_caching_http_client(ctx, &caching_options, &PhpArray::new(), &name)?;
+                cache_pools.push((name.clone(), cache_pool(&caching_options)));
             }
 
             if !rate_limiter.is_null() {
@@ -292,7 +324,7 @@ impl FrameworkExtension {
                 c.register_alias_for_argument(&httplug, HTTP_ASYNC_CLIENT, Some(&name), None)?;
             }
         }
-        Ok(())
+        separate_cached_responses(&ctx.c(), &cache_pools)
     }
 
     /// `registerThrottlingHttpClient($rateLimiter, $name, $container)`.

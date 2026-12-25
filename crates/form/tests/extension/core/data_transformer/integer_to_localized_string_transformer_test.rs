@@ -291,218 +291,13 @@ fn testReverseTransformWithGrouping() -> Result<(), Error> {
     Ok(())
 }
 
-/// `reverseTransformWithRoundingProvider()`.
-#[expect(clippy::too_many_lines, reason = "the data provider\'s rows")]
-fn reverse_transform_with_rounding() -> Vec<(Value, Value, i32)> {
-    vec![
-        // towards positive infinity (1.6 -> 2, -1.6 -> -1)
-        (
-            Value::from("1234,5"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_CEILING,
-        ),
-        (
-            Value::from("1234,4"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_CEILING,
-        ),
-        (
-            Value::from("-1234,5"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_CEILING,
-        ),
-        (
-            Value::from("-1234,4"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_CEILING,
-        ),
-        // towards negative infinity (1.6 -> 1, -1.6 -> -2)
-        (
-            Value::from("1234,5"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_FLOOR,
-        ),
-        (
-            Value::from("1234,4"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_FLOOR,
-        ),
-        (
-            Value::from("-1234,5"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_FLOOR,
-        ),
-        (
-            Value::from("-1234,4"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_FLOOR,
-        ),
-        // away from zero (1.6 -> 2, -1.6 -> 2)
-        (
-            Value::from("1234,5"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_UP,
-        ),
-        (
-            Value::from("1234,4"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_UP,
-        ),
-        (
-            Value::from("-1234,5"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_UP,
-        ),
-        (
-            Value::from("-1234,4"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_UP,
-        ),
-        // towards zero (1.6 -> 1, -1.6 -> -1)
-        (
-            Value::from("1234,5"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_DOWN,
-        ),
-        (
-            Value::from("1234,4"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_DOWN,
-        ),
-        (
-            Value::from("-1234,5"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_DOWN,
-        ),
-        (
-            Value::from("-1234,4"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_DOWN,
-        ),
-        // round halves (.5) to the next even number
-        (
-            Value::from("1234,6"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("1234,5"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("1234,4"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("1233,5"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("1232,5"),
-            Value::Int(1232),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("-1234,6"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("-1234,5"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("-1234,4"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("-1233,5"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        (
-            Value::from("-1232,5"),
-            Value::Int(-1232),
-            NumberFormatter::ROUND_HALFEVEN,
-        ),
-        // round halves (.5) away from zero
-        (
-            Value::from("1234,6"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_HALFUP,
-        ),
-        (
-            Value::from("1234,5"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_HALFUP,
-        ),
-        (
-            Value::from("1234,4"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_HALFUP,
-        ),
-        (
-            Value::from("-1234,6"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_HALFUP,
-        ),
-        (
-            Value::from("-1234,5"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_HALFUP,
-        ),
-        (
-            Value::from("-1234,4"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_HALFUP,
-        ),
-        // round halves (.5) towards zero
-        (
-            Value::from("1234,6"),
-            Value::Int(1235),
-            NumberFormatter::ROUND_HALFDOWN,
-        ),
-        (
-            Value::from("1234,5"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_HALFDOWN,
-        ),
-        (
-            Value::from("1234,4"),
-            Value::Int(1234),
-            NumberFormatter::ROUND_HALFDOWN,
-        ),
-        (
-            Value::from("-1234,6"),
-            Value::Int(-1235),
-            NumberFormatter::ROUND_HALFDOWN,
-        ),
-        (
-            Value::from("-1234,5"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_HALFDOWN,
-        ),
-        (
-            Value::from("-1234,4"),
-            Value::Int(-1234),
-            NumberFormatter::ROUND_HALFDOWN,
-        ),
-    ]
-}
-
 #[test]
-fn testReverseTransformWithRounding() -> Result<(), Error> {
+fn testReverseTransformIntegerLimits() -> Result<(), Error> {
     set_up();
-    for (input, output, rounding_mode) in reverse_transform_with_rounding() {
-        assert_equals(
-            &output,
-            &with_rounding(rounding_mode).reverse_transform(&input)?,
-        );
+    let transformer = transformer();
+    for number in [i64::MAX, -i64::MAX, i64::MIN] {
+        let text = transformer.transform(&Value::Int(number))?;
+        assert_eq!(Value::Int(number), transformer.reverse_transform(&text)?);
     }
     Ok(())
 }
@@ -534,7 +329,15 @@ fn testReverseTransformExpectsValidNumber() {
 #[test]
 fn testReverseTransformExpectsInteger() {
     // floatNumberProvider()
-    for (number, locale) in [("12345.912", "en"), ("1.234,5", "de_DE")] {
+    for (number, locale) in [
+        ("12345.912", "en"),
+        ("1.234,5", "de_DE"),
+        ("1,5", "en"),
+        ("1.5", "de_DE"),
+        ("1.5", "fr"),
+        ("15e-1", "en"),
+        ("15E-1", "en"),
+    ] {
         set_up();
         Locale::set_default(locale);
         assert_reverse_fails(number);

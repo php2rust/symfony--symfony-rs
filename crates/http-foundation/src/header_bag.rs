@@ -15,7 +15,7 @@
 //! other scalar inside a list of values as given; here a value is a
 //! string or null (callers cast with `(string)` first).
 //! `ResponseHeaderBag::makeDisposition()` is not ported: it calls
-//! `HeaderUtils::makeDisposition()`, which waits for the v8.1.11 version
+//! `HeaderUtils::makeDisposition()`, which waits for the v8.1.15 version
 //! move (PLAN.md decision 16).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -23,12 +23,13 @@
 //! Upstream: symfony/http-foundation HeaderBag.php ResponseHeaderBag.php
 
 use std::fmt;
-use std::ops::{Deref, DerefMut};
+use std::ops::{Deref, DerefMut, RangeInclusive};
 
 use php_value::array::compare_keys;
 use php_value::clock::time;
 use php_value::dateparse::create_from_format_rfc2822;
-use php_value::datetime::{DateTimeImmutable, gmdate};
+use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use php_value::string::trim;
 use php_value::{Key, PhpArray, PhpString, Value};
 
 use crate::cookie::{Cookie, Options};
@@ -175,6 +176,124 @@ pub struct HeaderBag {
     response: Option<Response>,
 }
 
+/// `parseHttpDate($value)`: a date in one of the three formats of RFC 9110
+/// Section 5.6.7, in any letter case: IMF-fixdate (which also accepts
+/// one-digit days and hours, zone abbreviations and numeric offsets), RFC
+/// 850 and asctime. Days or times out of range and weekday names that do
+/// not match the date are refused.
+fn parse_http_date(value: &[u8]) -> Option<DateTimeImmutable> {
+    let value = std::str::from_utf8(trim(value)).ok()?;
+    let tokens: Vec<&str> = value.split(' ').collect();
+    let (weekday, day, month, year, time, zone) = match tokens[..] {
+        [weekday, day, month, year, time, zone]
+            if is_digits(day, 1..=2) && is_digits(year, 4..=4) =>
+        {
+            let weekday = weekday.strip_suffix(',').filter(|w| w.len() == 3)?;
+            (weekday, day, month, year.parse().ok()?, time, zone)
+        }
+        [weekday, date, time, zone] => {
+            let weekday = weekday
+                .strip_suffix(',')
+                .filter(|w| (6..=9).contains(&w.len()))?;
+            let [day, month, year] = date.split('-').collect::<Vec<_>>()[..] else {
+                return None;
+            };
+            if !is_digits(day, 2..=2) || !is_digits(year, 2..=2) || time.len() != 8 {
+                return None;
+            }
+            (
+                weekday,
+                day,
+                month,
+                full_year(year.parse().ok()?)?,
+                time,
+                zone,
+            )
+        }
+        [weekday, month, day, time, year] if is_digits(day, 2..=2) && is_digits(year, 4..=4) => {
+            asctime(weekday, month, day, time, year)?
+        }
+        [weekday, month, "", day, time, year]
+            if is_digits(day, 1..=1) && is_digits(year, 4..=4) =>
+        {
+            asctime(weekday, month, day, time, year)?
+        }
+        _ => return None,
+    };
+    let is_offset = zone
+        .strip_prefix(['+', '-'])
+        .is_some_and(|offset| is_digits(offset, 4..=4));
+    let is_name = !zone.is_empty() && zone.bytes().all(|b| b.is_ascii_alphabetic());
+    if !is_offset && !is_name || month.len() != 3 {
+        return None;
+    }
+    let [hour, minute, second] = time.split(':').collect::<Vec<_>>()[..] else {
+        return None;
+    };
+    let in_range = |text: &str, digits, max: u32| {
+        is_digits(text, digits) && text.parse::<u32>().is_ok_and(|number| number <= max)
+    };
+    if !in_range(hour, 1..=2, 23) || !in_range(minute, 2..=2, 59) || !in_range(second, 2..=2, 59) {
+        return None;
+    }
+
+    let written = |weekday: &str| {
+        let text = format!("{weekday}, {day} {month} {year:04} {time} {zone}");
+        create_from_format_rfc2822(text.as_bytes())
+            .ok()
+            .flatten()
+            .or_else(|| with_zone_abbreviation(&text))
+    };
+    // Only the right weekday leaves the date as it is written
+    let short_name = weekday.get(..3)?;
+    let date = written(short_name)?;
+    let is_same_day = date.format("j").parse() == day.parse::<u32>()
+        && date.format("M").eq_ignore_ascii_case(month);
+    let full_name = date.format(if weekday.len() > 3 { "l" } else { "D" });
+    (is_same_day && full_name.eq_ignore_ascii_case(weekday)).then_some(date)
+}
+
+/// A date with a zone abbreviation that php-value does not know: php-date
+/// has PHP's table. The date keeps its offset, not its zone's name.
+fn with_zone_abbreviation(text: &str) -> Option<DateTimeImmutable> {
+    let date = php_date::DateTimeImmutable::new(text, None).ok()?;
+    Some(DateTimeImmutable::from_timestamp(
+        date.get_timestamp(),
+        0,
+        TimeZone::Offset(date.get_offset()),
+    ))
+}
+
+/// The parts of a date that `asctime()` wrote, which is in GMT.
+fn asctime<'a>(
+    weekday: &'a str,
+    month: &'a str,
+    day: &'a str,
+    time: &'a str,
+    year: &str,
+) -> Option<(&'a str, &'a str, &'a str, i64, &'a str, &'static str)> {
+    (weekday.len() == 3 && time.len() == 8)
+        .then(|| year.parse().ok())
+        .flatten()
+        .map(|year| (weekday, day, month, year, time, "GMT"))
+}
+
+/// A two-digit year that is more than 50 years in the future is in the
+/// past century.
+fn full_year(year: i64) -> Option<i64> {
+    let current: i64 = gmdate("Y", time()).parse().ok()?;
+    let year = year + 100 * (current / 100);
+    Some(if year > current + 50 {
+        year - 100
+    } else {
+        year
+    })
+}
+
+fn is_digits(text: &str, count: RangeInclusive<usize>) -> bool {
+    count.contains(&text.len()) && text.bytes().all(|b| b.is_ascii_digit())
+}
+
 /// `strtr($key, self::UPPER, self::LOWER)`: `_` to `-`, ASCII to lower
 /// case.
 fn normalize(key: &[u8]) -> Key {
@@ -294,8 +413,11 @@ impl HeaderBag {
     ) -> Result<()> {
         if let Some(response) = &mut self.response {
             response.header_names = Ordered::default();
+            response.cookies = CookieTree::default();
+            response.computed_cache_control = PhpArray::new();
         }
         self.headers = Ordered::default();
+        self.cache_control = PhpArray::new();
         self.add(headers)?;
         self.response_defaults()
     }
@@ -446,7 +568,7 @@ impl HeaderBag {
         }
     }
 
-    /// `getDate($key, $default)`: the header read as an RFC 2822 date.
+    /// `getDate($key, $default)`: the header read as an HTTP date.
     pub fn get_date(
         &self,
         key: &str,
@@ -455,17 +577,12 @@ impl HeaderBag {
         let Some(value) = self.get(key, None) else {
             return Ok(default);
         };
-        match create_from_format_rfc2822(value.as_bytes()) {
-            Ok(Some(date)) => Ok(Some(date)),
-            Ok(None) => {
-                let mut message =
-                    format!("The \"{key}\" HTTP header is not parseable (").into_bytes();
-                message.extend_from_slice(value.as_bytes());
-                message.extend_from_slice(b").");
-                Err(Error::new(Class::PhpRuntime, message))
-            }
-            Err(unsupported) => Err(Error::new(Class::NotPorted, unsupported.to_string())),
-        }
+        parse_http_date(value.as_bytes()).map(Some).ok_or_else(|| {
+            let mut message = format!("The \"{key}\" HTTP header is not parseable (").into_bytes();
+            message.extend_from_slice(value.as_bytes());
+            message.extend_from_slice(b").");
+            Error::new(Class::PhpRuntime, message)
+        })
     }
 
     /// `addCacheControlDirective($key, $value)`: `value` is `true` or a

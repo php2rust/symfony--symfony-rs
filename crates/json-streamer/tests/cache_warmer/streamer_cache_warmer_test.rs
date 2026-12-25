@@ -100,3 +100,29 @@ fn testWarmUp() {
         glob(&stream_readers_dir)
     );
 }
+
+#[test]
+fn testWarmUpSkipsTypesThatCannotBeResolved() {
+    declare();
+    let stream_writers_dir = emptied("unresolved_stream_writer");
+    let stream_readers_dir = emptied("unresolved_stream_reader");
+    let streamable = ["DummyWithUnresolvableType", "ClassicDummy"].map(|name| {
+        (
+            model(name),
+            Streamable {
+                object: true,
+                list: false,
+            },
+        )
+    });
+    cache_warmer(
+        streamable.to_vec(),
+        &stream_writers_dir,
+        &stream_readers_dir,
+    )
+    .warm_up("useless", None)
+    .unwrap();
+
+    assert_eq!(1, glob(&stream_writers_dir).len());
+    assert_eq!(2, glob(&stream_readers_dir).len());
+}

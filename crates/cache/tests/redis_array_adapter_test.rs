@@ -15,7 +15,9 @@ use symfony_cache::redis_adapter::RedisAdapter;
 use symfony_cache::redis_trait::{self, RedisArray, RedisConnection};
 
 use crate::adapter_test_case as cases;
-use crate::redis_adapter_test::{namespace, redis_available, redis_host};
+use crate::redis_adapter_test::{
+    delete_items_when_key_holds_another_type, namespace, redis_available, redis_host,
+};
 
 /// `new \RedisArray([getenv('REDIS_HOST')], ['lazy_connect' => true])`
 /// with `setOption(\Redis::OPT_PREFIX, 'prefix_')`.
@@ -117,6 +119,22 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if !redis_available() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(CLASS, &shared_redis_array());
 }
 
 #[test]

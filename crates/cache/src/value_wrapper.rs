@@ -153,7 +153,10 @@ impl ValueWrapper {
         let ctime = i64::from(u16::from_be_bytes([pack[4], pack[5]]));
 
         let mut metadata = PhpArray::new();
-        metadata.insert(METADATA_EXPIRY, Value::Int(expiry + EXPIRY_OFFSET));
+        // INT32_MAX: the item has no expiry, see serialize()
+        if expiry != INT32_MAX {
+            metadata.insert(METADATA_EXPIRY, Value::Int(expiry + EXPIRY_OFFSET));
+        }
         let ctime = (((0x4000 | ctime) << 16) >> (0x1f & ctime)) - 1;
         if ctime != 0 {
             metadata.insert(METADATA_CTIME, Value::Int(ctime));

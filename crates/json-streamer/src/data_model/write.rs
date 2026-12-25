@@ -87,8 +87,9 @@ impl Node {
     }
 
     /// `new CompositeNode($accessor, $nodes)`: at least 2 nodes, none of
-    /// them composite, sorted collections first, then objects, backed
-    /// enums and scalars (a stable sort, as PHP's `usort()`).
+    /// them composite, sorted collections first, then objects and backed
+    /// enums, subtypes before their supertypes, then scalars (a stable sort,
+    /// as PHP's `usort()`).
     pub fn composite(accessor: impl Into<String>, mut nodes: Vec<Self>) -> Result<Self> {
         if nodes.len() < 2 {
             return Err(Error::invalid_argument(format!(
@@ -100,20 +101,32 @@ impl Node {
                 "Cannot set \"{COMPOSITE_NODE}\" as a \"{COMPOSITE_NODE}\" node."
             )));
         }
-        nodes.sort_by_key(|n| std::cmp::Reverse(n.precision()));
+        nodes.sort_by_key(|n| std::cmp::Reverse((n.precision(), n.count_ancestors())));
         Ok(Self::Composite {
             accessor: accessor.into(),
             nodes,
         })
     }
 
-    /// `NODE_PRECISION`: collections, then objects, backed enums and
+    /// `countAncestors()`: the parents and interfaces of a node's class.
+    fn count_ancestors(&self) -> usize {
+        if !matches!(self, Self::Object { .. } | Self::BackedEnum { .. }) {
+            return 0;
+        }
+        self.get_type()
+            .get_class_name()
+            .and_then(symfony_type_info::class_table::get)
+            .map_or(0, |entry| {
+                entry.info.parents.len() + entry.info.interfaces.len()
+            })
+    }
+
+    /// `NODE_PRECISION`: collections, then objects and backed enums, then
     /// scalars.
     const fn precision(&self) -> u8 {
         match self {
             Self::Collection { .. } => 3,
-            Self::Object { .. } => 2,
-            Self::BackedEnum { .. } => 1,
+            Self::Object { .. } | Self::BackedEnum { .. } => 1,
             Self::Scalar { .. } | Self::Composite { .. } => 0,
         }
     }

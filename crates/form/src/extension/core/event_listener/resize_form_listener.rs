@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Core/EventListener/ResizeFormListener.php
 
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
@@ -11,11 +12,15 @@ use symfony_event_dispatcher::{
     Callable as DispatcherCallable, EventDispatcherInterface, EventObject, EventSubscriber,
     Subscription, Throwable, UndefinedMethod,
 };
+use symfony_property_access::PropertyPath;
 
 use crate::callable::Callable;
 use crate::exception::Error;
+use crate::form::Form;
+use crate::form_config_builder::FormConfigBuilder;
 use crate::form_event::FormEvent;
-use crate::form_interface::{Child, FormRef};
+use crate::form_interface::{Child, FormInterface, FormRef};
+use crate::util::weak_map::WeakMap;
 use crate::{form_events, php};
 
 /// `ResizeFormListener::class`.
@@ -72,6 +77,9 @@ pub struct ResizeFormListener {
     keep_as_list: bool,
     /// `$preSetDataChildrenStack`.
     pre_set_data_children_stack: Mutex<Vec<Vec<(String, FormRef)>>>,
+    /// `$initialKeys`: the keys of a form's data before it is submitted
+    /// that are not `null`.
+    initial_keys: WeakMap<dyn FormInterface, HashSet<Key>>,
 }
 
 impl std::fmt::Debug for ResizeFormListener {
@@ -168,6 +176,11 @@ fn entry_options(name: &str, options: &PhpArray) -> PhpArray {
     php::array_replace(&entry, &[options])
 }
 
+/// `new PropertyPath('['.$name.']')`.
+fn index_path(name: &str) -> Result<PropertyPath, Error> {
+    PropertyPath::new(&format!("[{name}]")).map_err(|e| Error::php(e.to_thrown()))
+}
+
 impl ResizeFormListener {
     /// `new ResizeFormListener($type, $options, $allowAdd, $allowDelete,
     /// $deleteEmpty, $prototypeOptions, $keepAsList)`.
@@ -193,6 +206,7 @@ impl ResizeFormListener {
             delete_empty,
             keep_as_list,
             pre_set_data_children_stack: Mutex::default(),
+            initial_keys: WeakMap::default(),
         }
     }
 
@@ -267,15 +281,26 @@ impl ResizeFormListener {
     /// What changing the form throws.
     pub fn pre_submit(&self, event: &FormEvent) -> Result<(), Error> {
         let form = Arc::clone(event.get_form());
+        if self.delete_empty.is_set() {
+            let previous_data = form.get_data()?;
+            let mut keys = HashSet::new();
+            for (key, _value) in entries(&previous_data)? {
+                if isset(&previous_data, &key)? {
+                    keys.insert(key);
+                }
+            }
+            self.initial_keys.insert(&form, keys);
+        }
+
         let data = match event.get_data() {
-            data @ Value::Array(_) => data.clone(),
-            _ => Value::Array(PhpArray::new()),
+            Value::Array(data) => data.clone(),
+            _ => PhpArray::new(),
         };
 
-        // Remove all empty rows
+        // Remove all rows missing from the submitted data
         if self.allow_delete {
             for (name, _child) in form.all() {
-                if php::isset_offset(&data, &Key::from(name.as_str())).is_none() {
+                if !data.contains_key(&Key::from(name.as_str())) {
                     form.remove(&name)?;
                 }
             }
@@ -283,10 +308,12 @@ impl ResizeFormListener {
 
         // Add all additional rows
         if self.allow_add {
-            for (key, _value) in entries(&data)? {
-                let key = &key;
+            for key in data.keys() {
                 let name = name_of(key);
-                if !form.has(&name) {
+                if !form.has(&name)
+                    && !name.is_empty()
+                    && FormConfigBuilder::is_valid_name(Some(&name))
+                {
                     form.add(
                         Child::Name(name.clone()),
                         Some(&self.type_),
@@ -320,14 +347,14 @@ impl ResizeFormListener {
         }
 
         if self.delete_empty.is_set() {
-            let previous_data = form.get_data()?;
             for (name, child) in form.all() {
-                if !child.is_valid()? || !child.is_synchronized() {
+                if !child.is_submitted() || !child.is_valid()? || !child.is_synchronized() {
                     continue;
                 }
 
                 let key = Key::from(name.as_str());
-                let is_new = !isset(&previous_data, &key)?;
+                let was_set = self.initial_keys.read(&form, |keys| keys.contains(&key));
+                let is_new = was_set != Some(true);
                 let is_empty = match &self.delete_empty {
                     DeleteEmpty::Callback(callback) => {
                         callback.call(&[child.get_data()?])?.is_truthy()
@@ -335,8 +362,6 @@ impl ResizeFormListener {
                     DeleteEmpty::Bool(_) => child.is_empty()?,
                 };
 
-                // $isNew can only be true if allowAdd is true, so we don't
-                // need to check allowAdd again
                 if is_empty && (is_new || self.allow_delete) {
                     unset(&mut data, &key)?;
                     form.remove(&name)?;
@@ -363,17 +388,31 @@ impl ResizeFormListener {
             for key in &data_keys {
                 unset(&mut data, key)?;
             }
-            let mut form_reindex = Vec::new();
-            for (name, child) in form.all() {
-                form_reindex.push(child);
-                form.remove(&name)?;
+            let mut form_reindex: Vec<(i64, FormRef)> = Vec::new();
+            for (index, (_name, child)) in (0_i64..).zip(form.all()) {
+                set(&mut data, Key::Int(index), child.get_data()?)?;
+                // only the entries from the first misplaced entry are renumbered, the previous entries are left untouched
+                if !form_reindex.is_empty() || child.get_name() != index.to_string() {
+                    form_reindex.push((index, child));
+                }
             }
-            for (index, child) in (0_i64..).zip(form_reindex) {
+            for (_, child) in &form_reindex {
+                form.remove(&child.get_name())?;
+            }
+            for (index, child) in form_reindex {
                 let name = index.to_string();
+                // the entry is renamed rather than replaced by a new form, which would be neither submitted nor validated
+                let renamed = match Form::of(&form) {
+                    Some(form) => form.add_renamed(&child, &name, index_path(&name)?)?,
+                    None => false,
+                };
+                if renamed {
+                    continue;
+                }
+
                 let mut options = entry_options(&name, &self.options);
                 options.insert(Key::from("data"), child.get_data()?);
                 form.add(Child::Name(name), Some(&self.type_), &options)?;
-                set(&mut data, Key::Int(index), child.get_data()?)?;
             }
         }
 

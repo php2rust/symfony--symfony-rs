@@ -13,6 +13,7 @@ use common::{
 use php_value::filter::{FILTER_CALLBACK, FILTER_DEFAULT, FILTER_FORCE_ARRAY, FILTER_VALIDATE_INT};
 use php_value::object::{Closure, GenericObject, StringableObject};
 use php_value::{PhpArray, PhpString, Value, php_array};
+use rstest::rstest;
 use symfony_http_foundation::exception::Error;
 use symfony_http_foundation::input_bag::InputBag;
 
@@ -175,6 +176,28 @@ fn testGetDoesNotUseDeepByDefault() -> TestResult {
 
     assert!(bag.get("foo[bar]", Value::Null)?.is_null());
     Ok(())
+}
+
+#[test]
+fn testFilterWithZeroFlags() -> TestResult {
+    let bag = InputBag::new(php_array!["foo" => "42"]);
+
+    assert_eq!(
+        Value::Int(42),
+        bag.filter("foo", Value::Null, FILTER_VALIDATE_INT, &Value::Int(0))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testFilterWithZeroFlagsAndInvalidValue() {
+    let bag = InputBag::new(php_array!["foo" => "invalid"]);
+
+    expect(
+        bag.filter("foo", Value::Null, FILTER_VALIDATE_INT, &Value::Int(0)),
+        BAD_REQUEST,
+        "Input value \"foo\" is invalid and flag \"FILTER_NULL_ON_FAILURE\" was not set.",
+    );
 }
 
 #[test]
@@ -379,6 +402,23 @@ fn testGetEnumThrowsExceptionWithInvalidValue() {
         bag.get_enum("invalid-value", &enums, FOO_ENUM, None),
         BAD_REQUEST,
         "Parameter \"invalid-value\" cannot be converted to enum: 2 is not a valid backing value for enum Symfony\\Component\\HttpFoundation\\Tests\\Fixtures\\FooEnum.",
+    );
+}
+
+/// `provideInvalidNumericEnumValues()`.
+#[rstest]
+#[case::float_with_fraction("1.5")]
+#[case::float_with_zero_fraction("1.0")]
+fn testGetEnumThrowsBadRequestOnNonIntegerNumericValue(#[case] value: &str) {
+    let enums = foo_enum_registry();
+    let bag = InputBag::new(php_array!["invalid-value" => value]);
+
+    expect(
+        bag.get_enum("invalid-value", &enums, FOO_ENUM, None),
+        BAD_REQUEST,
+        &format!(
+            "Parameter \"invalid-value\" cannot be converted to enum: \"{value}\" is not a valid backing value for enum \"{FOO_ENUM}\"."
+        ),
     );
 }
 

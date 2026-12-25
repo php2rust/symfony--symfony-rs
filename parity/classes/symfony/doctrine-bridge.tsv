@@ -1,11 +1,11 @@
-# symfony/doctrine-bridge at 1ada49a9fd7484e39b6831472a62a2c3d61000dc: upstream file	classes	code lines	status	rust files
-ArgumentResolver/Console/EntityValueResolver.php	EntityValueResolver	136	ported	crates/doctrine-bridge/src/argument_resolver/console/entity_value_resolver.rs
+# symfony/doctrine-bridge at 6824aed4cdc0c1d26065b4ee46bb8a336dcab92c: upstream file	classes	code lines	status	rust files
+ArgumentResolver/Console/EntityValueResolver.php	EntityValueResolver	142	ported	crates/doctrine-bridge/src/argument_resolver/console/entity_value_resolver.rs
 ArgumentResolver/EntityValueResolver.php	EntityValueResolver	106	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
-ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	90	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
+ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	93	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
 Attribute/MapEntity.php	MapEntity	51	ported	crates/doctrine-bridge/src/attribute/map_entity.rs
 CacheWarmer/ProxyCacheWarmer.php	ProxyCacheWarmer	38	ported	crates/doctrine-bridge/src/cache_warmer/proxy_cache_warmer.rs
-ContainerAwareEventManager.php	ContainerAwareEventManager	160	ported	crates/doctrine-bridge/src/container_aware_event_manager.rs
-DataCollector/DoctrineDataCollector.php	DoctrineDataCollector	167	ported	crates/doctrine-bridge/src/data_collector/doctrine_data_collector.rs
+ContainerAwareEventManager.php	ContainerAwareEventManager	166	ported	crates/doctrine-bridge/src/container_aware_event_manager.rs
+DataCollector/DoctrineDataCollector.php	DoctrineDataCollector	182	ported	crates/doctrine-bridge/src/data_collector/doctrine_data_collector.rs
 DataCollector/ObjectParameter.php	ObjectParameter	29	ported	crates/doctrine-bridge/src/data_collector/object_parameter.rs
 DependencyInjection/CompilerPass/DoctrineValidationPass.php	DoctrineValidationPass	29	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/doctrine_validation_pass.rs
 DependencyInjection/CompilerPass/RegisterDatePointTypePass.php	RegisterDatePointTypePass	24	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_date_point_type_pass.rs
@@ -16,7 +16,7 @@ DependencyInjection/Security/UserProvider/EntityFactory.php	EntityFactory	40	por
 Form/ChoiceList/DoctrineChoiceLoader.php	DoctrineChoiceLoader	63	ported	crates/doctrine-bridge/src/form/choice_list/doctrine_choice_loader.rs
 Form/ChoiceList/EntityLoaderInterface.php	EntityLoaderInterface	6	ported	crates/doctrine-bridge/src/form/choice_list/entity_loader_interface.rs
 Form/ChoiceList/IdReader.php	IdReader	58	ported	crates/doctrine-bridge/src/form/choice_list/id_reader.rs
-Form/ChoiceList/ORMQueryBuilderLoader.php	ORMQueryBuilderLoader	68	ported	crates/doctrine-bridge/src/form/choice_list/orm_query_builder_loader.rs
+Form/ChoiceList/ORMQueryBuilderLoader.php	ORMQueryBuilderLoader	73	ported	crates/doctrine-bridge/src/form/choice_list/orm_query_builder_loader.rs
 Form/DataTransformer/CollectionToArrayTransformer.php	CollectionToArrayTransformer	31	ported	crates/doctrine-bridge/src/form/data_transformer/collection_to_array_transformer.rs
 Form/DoctrineOrmExtension.php	DoctrineOrmExtension	22	ported	crates/doctrine-bridge/src/form/doctrine_orm_extension.rs
 Form/DoctrineOrmTypeGuesser.php	DoctrineOrmTypeGuesser	147	ported	crates/doctrine-bridge/src/form/doctrine_orm_type_guesser.rs
@@ -41,18 +41,19 @@ Middleware/Debug/Statement.php	Statement	37	ported	crates/doctrine-bridge/src/mi
 Middleware/IdleConnection/Driver.php	Driver	22	ported	crates/doctrine-bridge/src/middleware/idle_connection/mod.rs
 Middleware/IdleConnection/Listener.php	Listener	37	ported	crates/doctrine-bridge/src/middleware/idle_connection/listener.rs
 PropertyInfo/DoctrineExtractor.php	DoctrineExtractor	186	ported	crates/doctrine-bridge/src/property_info/doctrine_extractor.rs
-SchemaListener/AbstractSchemaListener.php	AbstractSchemaListener	117	ported	crates/doctrine-bridge/src/schema_listener/mod.rs
-SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php	DoctrineDbalCacheAdapterSchemaListener	22	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
-SchemaListener/LockStoreSchemaListener.php	LockStoreSchemaListener	26	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
-SchemaListener/MessengerTransportDoctrineSchemaListener.php	MessengerTransportDoctrineSchemaListener	26	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+SchemaListener/AbstractSchemaListener.php	AbstractSchemaListener	145	ported	crates/doctrine-bridge/src/schema_listener/mod.rs
+SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php	DoctrineDbalCacheAdapterSchemaListener	25	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+SchemaListener/LockStoreSchemaListener.php	LockStoreSchemaListener	29	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+SchemaListener/MessengerTransportDoctrineSchemaListener.php	MessengerTransportDoctrineSchemaListener	29	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
 SchemaListener/PdoSessionHandlerSchemaListener.php	PdoSessionHandlerSchemaListener	27	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
-SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php	RememberMeTokenProviderDoctrineSchemaListener	29	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
-Security/RememberMe/DoctrineTokenProvider.php	DoctrineTokenProvider	167	ported	crates/doctrine-bridge/src/security/remember_me/doctrine_token_provider.rs
+SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php	RememberMeTokenProviderDoctrineSchemaListener	32	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+Security/RememberMe/DoctrineTokenProvider.php	DoctrineTokenProvider	174	ported	crates/doctrine-bridge/src/security/remember_me/doctrine_token_provider.rs
 Security/User/EntityUserProvider.php	EntityUserProvider	111	ported	crates/doctrine-bridge/src/security/user/entity_user_provider.rs
 Security/User/UserLoaderInterface.php	UserLoaderInterface	6	ported	crates/doctrine-bridge/src/security/user/user_loader_interface.rs
-Types/AbstractUidType.php	AbstractUidType	69	ported	crates/doctrine-bridge/src/types/abstract_uid_type.rs
+Types/AbstractUidType.php	AbstractUidType	73	ported	crates/doctrine-bridge/src/types/abstract_uid_type.rs
 Types/DatePointType.php	DatePointType	20	ported	crates/doctrine-bridge/src/types/date_point_type.rs
 Types/DayPointType.php	DayPointType	20	ported	crates/doctrine-bridge/src/types/date_point_type.rs
+Types/PlatformHelper.php	PlatformHelper	9	ported	crates/doctrine-bridge/src/types/platform_helper.rs
 Types/TimePointType.php	TimePointType	20	ported	crates/doctrine-bridge/src/types/date_point_type.rs
 Types/UlidType.php	UlidType	14	ported	crates/doctrine-bridge/src/types/ulid_type.rs
 Types/UuidType.php	UuidType	14	ported	crates/doctrine-bridge/src/types/uuid_type.rs

@@ -173,7 +173,7 @@ impl CompiledUrlMatcherDumper {
                 }
                 let mut prefix = vec![b'/'];
                 prefix.extend(reversed);
-                prefix
+                group_host(&prefix, route)?
             } else {
                 b"/(.*)".to_vec()
             };
@@ -221,6 +221,59 @@ impl CompiledUrlMatcherDumper {
             check_condition,
         })
     }
+}
+
+/// The requirements that can only match a part of a host label.
+static LABEL_REQUIREMENT: LazyLock<Result<Pcre, PcreError>> = LazyLock::new(|| {
+    Pcre::new(
+        br"#^(?:[\w|?*+{},:)-]|\((?!\?)|\(\?[:|]|\\[dw]|\[(?:\w|\\[dw]|(?<=\w)-(?=\w)|(?<=\[)-|-(?=\]))++\])++$#",
+    )
+});
+
+/// The reversed host the routes are grouped by. Routes are grouped and
+/// reordered only on variables that take a whole label and can't match a
+/// dot, as the label of a variable that is next to other characters may
+/// also be matched by a variable alone; the others become `(.*)`.
+fn group_host(host: &[u8], route: &Route) -> Result<Vec<u8>, Error> {
+    let mut out = Vec::with_capacity(host.len());
+    let mut i = 0;
+    while let Some(&byte) = host.get(i) {
+        let name_end = (byte == b'(' && i > 0 && host[i - 1] != b'\n')
+            .then(|| {
+                let length = host[i + 1..]
+                    .iter()
+                    .take_while(|&&b| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x80)
+                    .count();
+                i + 1 + length
+            })
+            .filter(|&end| end > i + 1);
+        let close = name_end.map(|end| end + usize::from(host.get(end) == Some(&b'!')));
+        let (Some(name_end), Some(close)) =
+            (name_end, close.filter(|&c| host.get(c) == Some(&b')')))
+        else {
+            out.push(byte);
+            i += 1;
+            continue;
+        };
+        let whole_label =
+            host[i - 1] == b'/' && matches!(host.get(close + 1), None | Some(b'/' | b'\n'));
+        let name: Vec<u8> = host[i + 1..name_end].iter().rev().copied().collect();
+        let keep = whole_label
+            && match route.requirement(&name) {
+                None => true,
+                Some(requirement) => is_match(
+                    Some(static_regex(&LABEL_REQUIREMENT)?),
+                    requirement.as_bytes(),
+                ),
+            };
+        if keep {
+            out.extend_from_slice(&host[i..=close]);
+        } else {
+            out.extend_from_slice(b"(.*)");
+        }
+        i = close + 1;
+    }
+    Ok(out)
 }
 
 /// `if ($string)`.
@@ -450,16 +503,9 @@ fn compile_dynamic_routes(
                                 // Group 1 captures the path so that host variables cannot match any part of it.
                                 // Group 1 is mapped to the first host variable, then the group of that variable overwrites it.
                                 // The first lookahead skips the capture when the host cannot match.
-                                // It is left out when requirements contain named groups, because a regexp can't define the same name twice.
-                                let host_check = unname_groups(&rx);
-                                let mut regex = if has_named_group(&host_check) {
-                                    Vec::new()
-                                } else {
-                                    let mut check = b"(?=(?i:".to_vec();
-                                    check.extend(host_check);
-                                    check.extend_from_slice(br")\.)");
-                                    check
-                                };
+                                let mut regex = b"(?=(?i:".to_vec();
+                                regex.extend(unname_groups(&rx));
+                                regex.extend_from_slice(br")\.)");
                                 regex.extend_from_slice(b"(?=[^/]*+(.*+))");
                                 regex.extend(host_regex);
                                 regex.extend_from_slice(br"(?=\1)");
@@ -575,11 +621,7 @@ fn take_vars(regex: &[u8]) -> (Vec<u8>, Vec<PhpString>) {
     let mut last = 0;
     for (start, end, name) in named_groups(regex) {
         out.extend_from_slice(&regex[last..start]);
-        if name == b"_route" {
-            out.extend_from_slice(b"?:");
-        } else {
-            vars.push(PhpString::from(name));
-        }
+        vars.push(PhpString::from(name));
         last = end;
     }
     out.extend_from_slice(&regex[last..]);
@@ -597,16 +639,6 @@ fn unname_groups(regex: &[u8]) -> Vec<u8> {
     }
     out.extend_from_slice(&regex[last..]);
     out
-}
-
-/// `preg_match('#\(\?(?:<[^=!]|\')#', $hostCheck)`: a named group left.
-fn has_named_group(regex: &[u8]) -> bool {
-    regex.windows(3).enumerate().any(|(i, w)| {
-        w[0] == b'('
-            && w[1] == b'?'
-            && (w[2] == b'\''
-                || w[2] == b'<' && regex.get(i + 3).is_some_and(|&c| c != b'=' && c != b'!'))
-    })
 }
 
 /// `compileStaticPrefixCollection($tree, $state, $prefixLen,
@@ -645,7 +677,14 @@ fn compile_static_prefix_collection(
 
         let compiled = compiled_route(&leaf.route)?;
         let mut vars = state.host_vars.clone();
-        vars.extend(leaf.vars.iter().cloned());
+        // as in UrlMatcher, a variable that is also in the host takes the value of the host: groups named "_route" are skipped
+        vars.extend(leaf.vars.iter().map(|var| {
+            if state.host_vars.contains(var) {
+                PhpString::from("_route")
+            } else {
+                var.clone()
+            }
+        }));
         let entry = compile_route(
             &leaf.route,
             &leaf.name,

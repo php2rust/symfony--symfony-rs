@@ -381,7 +381,8 @@ fn http_client_create(arguments: &PhpArray) -> Result<Value> {
 }
 
 /// The response factory of `MockHttpClient`'s `$responseFactory`: `null`,
-/// a response, a list of them or a callable object (its `__invoke()`).
+/// a response, a list of them, a `\Closure` or a callable object (its
+/// `__invoke()`).
 fn response_factory(value: Value) -> Result<ResponseFactory> {
     if value.is_null() {
         return Ok(ResponseFactory::None);
@@ -398,6 +399,19 @@ fn response_factory(value: Value) -> Result<ResponseFactory> {
             })
             .collect();
         return Ok(ResponseFactory::sequence(items));
+    }
+    if let Some(closure) = Closure::from_value(&value) {
+        let closure = closure.clone();
+        return Ok(ResponseFactory::callback(move |method, url, options| {
+            let returned = closure
+                .invoke(&[
+                    Value::from(method),
+                    Value::from(php_value::PhpString::from(url)),
+                    Value::Array(options.clone()),
+                ])
+                .map_err(|e| crate::exception::Exception::transport(e.message()))?;
+            Ok(ResponseObject::of(&returned).map_or(Returned::Value(returned), Returned::Response))
+        }));
     }
     let callable = value.as_object().is_some_and(|object| {
         object
@@ -441,6 +455,7 @@ fn new_mock_http_client(arguments: &PhpArray) -> Result<Value> {
         .or_else(|| arguments.get(&Key::from("baseUri")))
     {
         None => Some("https://example.com".to_owned()),
+        Some(Value::Null) => None,
         Some(value) => value
             .to_php_string()
             .map(|s| s.to_string_lossy().into_owned()),
@@ -457,9 +472,13 @@ fn scoping_for_base_uri(arguments: &PhpArray) -> Result<Value> {
     let base_uri = argument(arguments, 1, "baseUri")
         .to_php_string()
         .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
-    let regexp = argument(arguments, 3, "regexp")
-        .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned());
+    // `null` is "no pattern", not the empty pattern, which matches each URL
+    let regexp = match argument(arguments, 3, "regexp") {
+        Value::Null => None,
+        regexp => regexp
+            .to_php_string()
+            .map(|s| s.to_string_lossy().into_owned()),
+    };
     let scoping = ScopingHttpClient::for_base_uri(
         client.clone(),
         &base_uri,

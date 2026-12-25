@@ -769,11 +769,6 @@
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
                         "VW5hYmxlIHRvIGxvYWQgImRpciIu",
                         0
-                    ],
-                    [
-                        "InvalidArgumentException",
-                        "UmVzb3VyY2UgImRpciIgaXMgbm90IGEgZmlsZS4=",
-                        0
                     ]
                 ],
                 [
@@ -794,11 +789,6 @@
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
                         "VW5hYmxlIHRvIGxvYWQgImRpci8iLg==",
                         0
-                    ],
-                    [
-                        "InvalidArgumentException",
-                        "UmVzb3VyY2UgImRpci8iIGlzIG5vdCBhIGZpbGUu",
-                        0
                     ]
                 ],
                 [
@@ -818,11 +808,6 @@
                     [
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
                         "VW5hYmxlIHRvIGxvYWQgIi90bXAvcXQvZGlyIi4=",
-                        0
-                    ],
-                    [
-                        "InvalidArgumentException",
-                        "UmVzb3VyY2UgIi90bXAvcXQvZGlyIiBpcyBub3QgYSBmaWxlLg==",
                         0
                     ]
                 ],
@@ -864,11 +849,6 @@
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
                         "VW5hYmxlIHRvIGxvYWQgIi4iLg==",
                         0
-                    ],
-                    [
-                        "InvalidArgumentException",
-                        "UmVzb3VyY2UgIi4iIGlzIG5vdCBhIGZpbGUu",
-                        0
                     ]
                 ],
                 [
@@ -888,11 +868,6 @@
                     [
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
                         "VW5hYmxlIHRvIGxvYWQgImVtcHR5LnhsZiIu",
-                        0
-                    ],
-                    [
-                        "InvalidArgumentException",
-                        "RmlsZSAiZW1wdHkueGxmIiBkb2VzIG5vdCBjb250YWluIHZhbGlkIFhNTCwgaXQgaXMgZW1wdHku",
                         0
                     ]
                 ],
@@ -959,11 +934,6 @@
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
                         "VW5hYmxlIHRvIGxvYWQgImVtcHR5LnhsZiIu",
                         0
-                    ],
-                    [
-                        "InvalidArgumentException",
-                        "RmlsZSAiZW1wdHkueGxmIiBkb2VzIG5vdCBjb250YWluIHZhbGlkIFhNTCwgaXQgaXMgZW1wdHku",
-                        0
                     ]
                 ],
                 [
@@ -1014,11 +984,6 @@
                                     "string",
                                     "YQ==",
                                     "QQ=="
-                                ],
-                                [
-                                    "string",
-                                    "Yg==",
-                                    "Qg=="
                                 ]
                             ]
                         ]
@@ -1046,11 +1011,6 @@
                         [
                             "cmVzb3VyY2Vz",
                             [
-                                [
-                                    "string",
-                                    "Yg==",
-                                    "Qg=="
-                                ],
                                 [
                                     "string",
                                     "YQ==",
@@ -1104,11 +1064,6 @@
                                     "string",
                                     "YQ==",
                                     "QQ=="
-                                ],
-                                [
-                                    "string",
-                                    "dG9w",
-                                    "bGV2ZWw="
                                 ]
                             ]
                         ]
@@ -1132,18 +1087,7 @@
                 "ok",
                 {
                     "locale": "en",
-                    "messages": [
-                        [
-                            "cmVzb3VyY2Vz",
-                            [
-                                [
-                                    "string",
-                                    "ZGVlcA==",
-                                    "RA=="
-                                ]
-                            ]
-                        ]
-                    ],
+                    "messages": [],
                     "resources": [
                         "L3RtcC9xdC9kb2MwMDQudHM="
                     ]
@@ -1222,17 +1166,17 @@
             "en",
             "cmVzb3VyY2Vz",
             [
-                "throws",
-                [
-                    [
-                        "Error",
-                        "Q2FsbCB0byBhIG1lbWJlciBmdW5jdGlvbiBnZXRFbGVtZW50c0J5VGFnTmFtZSgpIG9uIG51bGw=",
-                        0
+                "ok",
+                {
+                    "locale": "en",
+                    "messages": [],
+                    "resources": [
+                        "L3RtcC9xdC9kb2MwMDcudHM="
                     ]
-                ],
+                },
                 [
                     false,
-                    true
+                    false
                 ]
             ]
         ],
@@ -1273,26 +1217,6 @@
             "en",
             "cmVzb3VyY2Vz",
             [
-                "throws",
-                [
-                    [
-                        "Error",
-                        "Q2FsbCB0byBhIG1lbWJlciBmdW5jdGlvbiBnZXRFbGVtZW50c0J5VGFnTmFtZSgpIG9uIG51bGw=",
-                        0
-                    ]
-                ],
-                [
-                    false,
-                    true
-                ]
-            ]
-        ],
-        [
-            "file",
-            "ZG9jMDEwLnRz",
-            "en",
-            "cmVzb3VyY2Vz",
-            [
                 "ok",
                 {
                     "locale": "en",
@@ -1308,6 +1232,26 @@
                             ]
                         ]
                     ],
+                    "resources": [
+                        "L3RtcC9xdC9kb2MwMDkudHM="
+                    ]
+                },
+                [
+                    false,
+                    false
+                ]
+            ]
+        ],
+        [
+            "file",
+            "ZG9jMDEwLnRz",
+            "en",
+            "cmVzb3VyY2Vz",
+            [
+                "ok",
+                {
+                    "locale": "en",
+                    "messages": [],
                     "resources": [
                         "L3RtcC9xdC9kb2MwMTAudHM="
                     ]
@@ -1553,8 +1497,21 @@
                 "ok",
                 {
                     "locale": "en",
-                    "messages": [],
-                    "resources": []
+                    "messages": [
+                        [
+                            "cmVzb3VyY2Vz",
+                            [
+                                [
+                                    "string",
+                                    "YQ==",
+                                    "QQ=="
+                                ]
+                            ]
+                        ]
+                    ],
+                    "resources": [
+                        "L3RtcC9xdC9kb2MwMjIudHM="
+                    ]
                 },
                 [
                     false,
@@ -1571,8 +1528,21 @@
                 "ok",
                 {
                     "locale": "en",
-                    "messages": [],
-                    "resources": []
+                    "messages": [
+                        [
+                            "cmVzb3VyY2Vz",
+                            [
+                                [
+                                    "string",
+                                    "YQ==",
+                                    "QQ=="
+                                ]
+                            ]
+                        ]
+                    ],
+                    "resources": [
+                        "L3RtcC9xdC9kb2MwMjMudHM="
+                    ]
                 },
                 [
                     false,
@@ -1620,21 +1590,8 @@
                 "ok",
                 {
                     "locale": "en",
-                    "messages": [
-                        [
-                            "cmVzb3VyY2Vz",
-                            [
-                                [
-                                    "string",
-                                    "YQ==",
-                                    "QQ=="
-                                ]
-                            ]
-                        ]
-                    ],
-                    "resources": [
-                        "L3RtcC9xdC9kb2MwMjUudHM="
-                    ]
+                    "messages": [],
+                    "resources": []
                 },
                 [
                     false,
@@ -1651,21 +1608,8 @@
                 "ok",
                 {
                     "locale": "en",
-                    "messages": [
-                        [
-                            "cmVzb3VyY2Vz",
-                            [
-                                [
-                                    "string",
-                                    "YQ==",
-                                    "QQ=="
-                                ]
-                            ]
-                        ]
-                    ],
-                    "resources": [
-                        "L3RtcC9xdC9kb2MwMjYudHM="
-                    ]
+                    "messages": [],
+                    "resources": []
                 },
                 [
                     false,
@@ -1682,8 +1626,21 @@
                 "ok",
                 {
                     "locale": "en",
-                    "messages": [],
-                    "resources": []
+                    "messages": [
+                        [
+                            "cmVzb3VyY2Vz",
+                            [
+                                [
+                                    "string",
+                                    "YQ==",
+                                    "QQ=="
+                                ]
+                            ]
+                        ]
+                    ],
+                    "resources": [
+                        "L3RtcC9xdC9kb2MwMjcudHM="
+                    ]
                 },
                 [
                     false,
@@ -1951,6 +1908,11 @@
                         [
                             "cmVzb3VyY2Vz",
                             [
+                                [
+                                    "string",
+                                    "YQ==",
+                                    "MA=="
+                                ],
                                 [
                                     "string",
                                     "Yw==",
@@ -2243,11 +2205,6 @@
                                     "string",
                                     "cA==",
                                     "UA=="
-                                ],
-                                [
-                                    "string",
-                                    "bQ==",
-                                    "TQ=="
                                 ]
                             ]
                         ]

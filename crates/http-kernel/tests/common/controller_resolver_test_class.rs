@@ -1,5 +1,5 @@
 //! The test methods of ControllerResolverTest.php at symfony/http-kernel
-//! v8.1.11, for it and the test classes that extend it
+//! v8.1.15, for it and the test classes that extend it
 //! (`ContainerControllerResolverTest`), as PHPUnit runs inherited test
 //! methods. A [`TestClass`] gives what a subclass overrides
 //! (`createControllerResolver()`, `getUndefinedControllers()`) and the

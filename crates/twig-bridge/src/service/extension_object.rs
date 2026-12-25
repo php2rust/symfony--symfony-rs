@@ -11,11 +11,15 @@ use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
+use twig::Environment;
 use twig::extension::Extension;
 
 /// What makes an extension on the thread that builds an environment.
 type Make = dyn Fn() -> Result<Rc<dyn Extension>, twig::Error> + Send + Sync;
+
+/// What `reset()` runs.
+type Reset = dyn Fn() + Send + Sync;
 
 /// A Twig extension service (a `twig.extension` service of PHP): its
 /// class, and how to make the extension. Each environment that a thread
@@ -26,6 +30,8 @@ pub struct ExtensionObject {
     /// (an `AttributeExtension` is registered under the class it reads).
     name: Option<String>,
     make: Box<Make>,
+    reset: Option<Box<Reset>>,
+    configure: Option<fn(&Environment)>,
 }
 
 impl fmt::Debug for ExtensionObject {
@@ -46,7 +52,37 @@ impl ExtensionObject {
             class: class.into(),
             name: None,
             make: Box::new(make),
+            reset: None,
+            configure: None,
         }
+    }
+
+    /// The service with the PHP method `reset()`, which `reset` runs.
+    #[must_use]
+    pub fn with_reset(mut self, reset: impl Fn() + Send + Sync + 'static) -> Self {
+        self.reset = Some(Box::new(reset));
+        self
+    }
+
+    /// The service with what its templates need of each environment it is
+    /// added to: the PHP constants they read (`constant()`).
+    #[must_use]
+    pub fn with_configuration(mut self, configure: fn(&Environment)) -> Self {
+        self.configure = Some(configure);
+        self
+    }
+
+    /// Gives `environment` what [`Self::with_configuration`] set.
+    pub(super) fn configure(&self, environment: &Environment) {
+        if let Some(configure) = self.configure {
+            configure(environment);
+        }
+    }
+
+    /// The service as a value.
+    #[must_use]
+    pub fn into_value(self) -> Value {
+        Value::Object(Arc::new(self))
     }
 
     /// [`Self::value`] of an extension the environment registers under
@@ -58,7 +94,7 @@ impl ExtensionObject {
     ) -> Value {
         let mut extension = Self::new(class, make);
         extension.name = Some(name.into());
-        Value::Object(Arc::new(extension))
+        extension.into_value()
     }
 
     /// The name the environment registers the extension under
@@ -74,7 +110,7 @@ impl ExtensionObject {
         class: impl Into<String>,
         make: impl Fn() -> Result<Rc<dyn Extension>, twig::Error> + Send + Sync + 'static,
     ) -> Value {
-        Value::Object(Arc::new(Self::new(class, make)))
+        Self::new(class, make).into_value()
     }
 
     /// The service a value holds.
@@ -106,5 +142,17 @@ impl PhpObject for ExtensionObject {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(&self.class)
             || class.eq_ignore_ascii_case("Twig\\Extension\\ExtensionInterface")
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.reset.iter().map(|_| "reset".to_owned()).collect()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let reset = self.reset.as_ref()?;
+        name.eq_ignore_ascii_case("reset").then(|| {
+            reset();
+            Ok(Value::Null)
+        })
     }
 }

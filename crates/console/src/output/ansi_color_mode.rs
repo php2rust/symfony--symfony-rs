@@ -37,7 +37,7 @@ impl AnsiColorMode {
                 .map(|&c| c as char)
                 .collect();
         }
-        if hex.len() != 6 {
+        if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(ConsoleError::InvalidArgument(format!(
                 "Invalid \"#{hex}\" color."
             )));
@@ -63,7 +63,7 @@ impl AnsiColorMode {
     }
 }
 
-/// `hexdec()`: hexadecimal digits are read, anything else is ignored.
+/// `hexdec()` of hexadecimal digits.
 fn hexdec(text: &str) -> i64 {
     text.chars()
         .filter_map(|c| c.to_digit(16))

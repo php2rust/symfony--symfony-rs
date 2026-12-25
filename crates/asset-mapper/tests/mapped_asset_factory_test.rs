@@ -342,3 +342,28 @@ fn testResetForgetsTheContentOfAlreadyBuiltAssets() -> TestResult {
     assert_ne!(digest_of(&factory)?, digest);
     Ok(())
 }
+
+#[test]
+fn testCreateMappedAssetErrorsOnCircularReferencesFoundInImportedAssets() {
+    let factory = default_factory();
+
+    let error = create(&factory, "app.js", "/circular_dir/app.js").expect_err("no exception");
+
+    assert_eq!(Class::CircularAssets, error.class());
+    assert_eq!(
+        "Circular reference detected while creating asset for \"circular1.css\": \"app.js -> styles.css -> circular1.css -> circular2.css -> circular1.css\".",
+        error.message_lossy()
+    );
+}
+
+#[test]
+fn testCreateMappedAssetAllowsCircularJavaScriptImports() -> TestResult {
+    let factory = default_factory();
+
+    let asset = create(&factory, "circular1.js", "/circular_dir/circular1.js")?;
+
+    let imports = asset.java_script_imports();
+    let paths: Vec<String> = imports.iter().map(|i| s(&i.asset_logical_path)).collect();
+    assert_eq!(["circular2.js"], paths.as_slice());
+    Ok(())
+}

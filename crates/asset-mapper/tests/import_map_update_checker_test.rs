@@ -14,7 +14,7 @@ use symfony_http_client::{JsonMockResponse, MockHttpClient, MockResponse, Return
 
 use crate::common::{FnImportMapConfig, TestResult, bytes, provider};
 
-/// `responseFactory()`: the npm registry metadata of four packages, else a
+/// `responseFactory()`: the npm registry metadata of some packages, else a
 /// 404.
 fn response_factory(
     method: &str,
@@ -27,6 +27,15 @@ fn response_factory(
         b"https://registry.npmjs.org/json5" => "1.2.0",              // Minor update
         b"https://registry.npmjs.org/bootstrap" => "5.3.2",          // Patch update
         b"https://registry.npmjs.org/lodash" => "4.17.21",           // no update
+        b"https://registry.npmjs.org/next-beta" => "2.0.0-beta.4",
+        b"https://registry.npmjs.org/next-beta-nodot" => "5.0.0-beta2",
+        b"https://registry.npmjs.org/next-release" => "2.0.0",
+        b"https://registry.npmjs.org/next-patch" => "1.2.10",
+        b"https://registry.npmjs.org/next-preview" => "11.0.0",
+        b"https://registry.npmjs.org/next-numeric" => "1.2.3",
+        b"https://registry.npmjs.org/zero-minor" => "0.187.0",
+        b"https://registry.npmjs.org/zero-patch" => "0.186.1",
+        b"https://registry.npmjs.org/zero-zero-patch" => "0.0.4",
         _ => {
             let mut info = PhpArray::new();
             info.insert("http_code", Value::Int(404));

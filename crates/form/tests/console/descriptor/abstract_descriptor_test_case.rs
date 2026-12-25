@@ -43,7 +43,7 @@ const NAMESPACE: &str = "Symfony\\Component\\Form\\Tests\\Console\\Descriptor\\"
 const FILE: &str = "Tests/Console/Descriptor/AbstractDescriptorTestCase.php";
 
 /// An options resolver error, as a form error.
-fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
+pub fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
     Error::php(php_value::Thrown::new(
         error.class().name(),
         error.message().clone(),
@@ -86,7 +86,7 @@ impl FormTypeInterface for FooType {
                 .declared(closure_declaration(
                     self.class(),
                     FILE,
-                    (179, 183),
+                    (181, 185),
                     &[(OPTIONS, "options"), ("", "value")],
                 )),
             )?;
@@ -110,7 +110,7 @@ impl FormTypeInterface for FooType {
                 .declared(closure_declaration(
                     self.class(),
                     FILE,
-                    (186, 186),
+                    (188, 188),
                     &[(OPTIONS, "options"), ("", "value")],
                 )),
             )?;
@@ -170,6 +170,35 @@ impl FormTypeInterface for ExtendedChildType {
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         resolver
             .set_defined("child_option")
+            .map(drop)
+            .map_err(|e| resolver_error(&e))
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `NormalizedOptionChildType`.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct NormalizedOptionChildType;
+
+impl FormTypeInterface for NormalizedOptionChildType {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Form\\Tests\\Console\\Descriptor\\NormalizedOptionChildType"
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(ExtendedParentType.class().to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        resolver
+            .set_normalizer(
+                "parent_option",
+                OptionClosure::new(|_options, value| Ok(value)),
+            )
+            .and_then(|resolver| resolver.set_default("parent_option", "foo"))
             .map(drop)
             .map_err(|e| resolver_error(&e))
     }
@@ -337,6 +366,15 @@ fn get_describe_resolved_form_type_test_data() -> Vec<DataSet> {
             hidden(false),
             "resolved_form_type_with_shared_type_extension",
         ),
+        (
+            Object::Type(resolved(
+                Arc::new(NormalizedOptionChildType),
+                Vec::new(),
+                Some(resolved(Arc::new(ExtendedParentType), Vec::new(), None)),
+            )),
+            hidden(false),
+            "resolved_form_type_with_normalized_overridden_option",
+        ),
     ]
 }
 
@@ -397,13 +435,46 @@ fn get_describe_option_test_data() -> Result<Vec<DataSet>, Error> {
     Ok(data)
 }
 
+/// The description of the type `resolved_type`, undecorated.
+pub fn describe_type(
+    descriptor: &mut dyn DescriptorInterface,
+    resolved_type: ResolvedFormTypeRef,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let options = DescribeOptions::default();
+    describe(descriptor, &Object::Type(resolved_type), &options, false)
+}
+
+/// The description of `option` of `resolver`, for a type without options.
+pub fn describe_option(
+    descriptor: &mut dyn DescriptorInterface,
+    resolver: OptionsResolver,
+    option: &str,
+    decorated: bool,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let options = DescribeOptions {
+        type_: Some(Arc::new(ExtendedParentType)),
+        option: Some(option.to_owned()),
+        ..DescribeOptions::default()
+    };
+    describe(descriptor, &Object::Resolver(resolver), &options, decorated)
+}
+
 /// `getObjectDescription($object, $options)`: undecorated.
 fn get_object_description(
     descriptor: &mut dyn DescriptorInterface,
     object: &Object,
     options: &DescribeOptions,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    let mut output = BufferedOutput::new(None, false, None);
+    describe(descriptor, object, options, false)
+}
+
+fn describe(
+    descriptor: &mut dyn DescriptorInterface,
+    object: &Object,
+    options: &DescribeOptions,
+    decorated: bool,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let mut output = BufferedOutput::new(None, decorated, None);
     let input = Input::array(PhpArray::new(), None)?;
     {
         let mut io = SymfonyStyle::new(&input, &mut output)?;

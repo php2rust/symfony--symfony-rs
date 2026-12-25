@@ -160,6 +160,27 @@ fn testUnsetFromLooselyEqualKeysHashMap() {
 }
 
 #[test]
+fn testUnsetFromLooselyEqualNumericStringKeysHashMap() {
+    let map = OrderedHashMap::<Value>::new(vec![]);
+    map.offset_set(Some(Key::from("01")), Value::from("first"));
+    map.offset_set(Some(Key::from("1")), Value::from("second"));
+    map.offset_set(Some(Key::from("1e1")), Value::from("third"));
+    map.offset_set(Some(Key::from("10")), Value::from("fourth"));
+
+    map.offset_unset(&Key::from("1"));
+    map.offset_unset(&Key::from("10"));
+
+    assert_eq!(
+        array(vec![
+            (Key::from("01"), Value::from("first")),
+            (Key::from("1e1"), Value::from("third")),
+        ]),
+        iterator_to_array(&map)
+    );
+    assert_eq!(2, map.count());
+}
+
+#[test]
 fn testUnsetNonExistingSucceeds() {
     let map = OrderedHashMap::<Value>::new(vec![]);
     map.offset_set(Some(Key::from("second")), Value::Int(2));

@@ -19,6 +19,7 @@ use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::Result;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::Cell;
 use symfony_console::input::SuggestedValues;
@@ -89,7 +90,7 @@ fn format_states(states: &[i64]) -> String {
 
 /// `formatId($id)`.
 fn format_id(id: &str) -> String {
-    format!("<fg=cyan;options=bold>{id}</>")
+    format!("<fg=cyan;options=bold>{}</>", OutputFormatter::escape(id))
 }
 
 /// `sanitizeString($string, $length)`: white space collapsed and trimmed,
@@ -389,12 +390,15 @@ impl CommandHandler for TranslationDebugCommand {
             Cell::from("State"),
             Cell::from("Domain"),
             Cell::from("Id"),
-            Cell::from(format!("Message Preview ({locale})")),
+            Cell::from(format!(
+                "Message Preview ({})",
+                OutputFormatter::escape(&locale)
+            )),
         ];
         for fallback_catalogue in &fallback_catalogues {
             headers.push(Cell::from(format!(
                 "Fallback Message Preview ({})",
-                fallback_catalogue.get_locale().to_string_lossy()
+                OutputFormatter::escape(&fallback_catalogue.get_locale().to_string_lossy())
             )));
         }
         let mut rows = Vec::new();
@@ -429,7 +433,8 @@ impl CommandHandler for TranslationDebugCommand {
                 }
 
                 for fallback_catalogue in &fallback_catalogues {
-                    if fallback_catalogue.defines(&message_id, domain_bytes)
+                    if current_catalogue.defines(&message_id, domain_bytes)
+                        && fallback_catalogue.defines(&message_id, domain_bytes)
                         && value == fallback_catalogue.get(&message_id, domain_bytes)
                     {
                         states.push(MESSAGE_EQUALS_FALLBACK);
@@ -442,14 +447,14 @@ impl CommandHandler for TranslationDebugCommand {
 
                 let mut row = vec![
                     Cell::from(format_states(&states)),
-                    Cell::from(domain.as_str()),
+                    Cell::from(OutputFormatter::escape(domain)),
                     Cell::from(format_id(&String::from_utf8_lossy(&message_id))),
-                    Cell::from(sanitize_string(value.as_bytes())),
+                    Cell::from(OutputFormatter::escape(&sanitize_string(value.as_bytes()))),
                 ];
                 for fallback_catalogue in &fallback_catalogues {
-                    row.push(Cell::from(sanitize_string(
+                    row.push(Cell::from(OutputFormatter::escape(&sanitize_string(
                         fallback_catalogue.get(&message_id, domain_bytes).as_bytes(),
-                    )));
+                    ))));
                 }
 
                 rows.push(Row::cells(row));

@@ -261,12 +261,21 @@ impl AuthenticatorFactoryInterface for RememberMeFactory {
             )));
         }
 
+        // a definition when there are several user providers, an alias of the only one otherwise
+        let bound_user_provider = container
+            .has_definition("security.user_providers")
+            .then(|| user_provider_id.unwrap_or_default());
+        let mut cookie_options = PhpArray::new();
+        for (key, value) in config.iter().filter(|(key, _)| options.contains_key(key)) {
+            cookie_options.insert(key.clone(), value.clone());
+        }
         let user_provider = ref_value(user_provider_id.unwrap_or_default());
         let firewall_tag = php_array!["firewall" => firewall_name];
         if isset(&config, "service") {
             container
                 .register(&remember_me_handler_id, Some(DECORATED_REMEMBER_ME_HANDLER))?
                 .add_argument(ref_value(&string(get(&config, "service"))))
+                .add_argument(Value::Array(cookie_options))
                 .add_tag("security.remember_me_handler", firewall_tag);
         } else if isset(&config, "token_provider") {
             let token_provider = get(&config, "token_provider")
@@ -296,6 +305,7 @@ impl AuthenticatorFactoryInterface for RememberMeFactory {
                     Value::Null
                 },
             )?;
+            handler.replace_argument(8, bound_user_provider.map_or(Value::Null, Value::from))?;
             handler.add_tag("security.remember_me_handler", firewall_tag);
         } else {
             let signature_hasher_id =
@@ -313,6 +323,9 @@ impl AuthenticatorFactoryInterface for RememberMeFactory {
                 },
             )?;
             hasher.replace_argument(2, get(&config, "secret").clone())?;
+            if let Some(user_provider_id) = bound_user_provider {
+                hasher.set_argument("$purpose", format!("remember_me:{user_provider_id}"));
+            }
             let handler = container.set_definition(
                 &remember_me_handler_id,
                 Definition::child("security.authenticator.signature_remember_me_handler"),

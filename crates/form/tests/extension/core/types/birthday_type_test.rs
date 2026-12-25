@@ -162,11 +162,16 @@ fn testSubmitFromSingleTextRaw() -> Result<(), Error> {
 }
 
 #[test]
-fn testArrayDateWithReferenceDoesUseReferenceTimeOnZero() -> Result<(), Error> {
+fn testArrayDateWithZeroFieldsIsRejected() {
     with_tested(
         birthday_type::CLASS,
-        date::testArrayDateWithReferenceDoesUseReferenceTimeOnZero,
-    )
+        date::testArrayDateWithZeroFieldsIsRejected,
+    );
+}
+
+#[test]
+fn testYearsBelow101() -> Result<(), Error> {
+    with_tested(birthday_type::CLASS, date::testYearsBelow101)
 }
 
 #[test]

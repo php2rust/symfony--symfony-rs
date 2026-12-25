@@ -17,7 +17,7 @@ fn set(object: &Object, name: &str, value: impl Into<Value>) {
 }
 
 /// Four `MaxDepthDummy` objects, each the child of the one before.
-fn levels() -> Object {
+pub fn levels() -> Object {
     let class = declared::fixture("Attributes\\MaxDepthDummy");
     let levels: Vec<Object> = (1..=4)
         .map(|i| {

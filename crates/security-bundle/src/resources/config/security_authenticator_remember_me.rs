@@ -67,7 +67,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             service("logger").null_on_invalid(),
             abstract_arg("token verifier"),
             abstract_arg("signature properties"),
-            service("property_accessor").null_on_invalid()
+            service("property_accessor").null_on_invalid(),
+            abstract_arg("realm")
         ])?
         .tag("monolog.logger", php_array!["channel" => "security"])?;
     services
@@ -118,7 +119,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .r#abstract(true)?
         .args(php_array![
             abstract_arg("remember me handler"),
-            service("security.token_storage"),
+            service("security.untracked_token_storage"),
             abstract_arg("options"),
             service("logger").null_on_invalid()
         ])?

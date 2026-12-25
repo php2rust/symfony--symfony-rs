@@ -1,5 +1,5 @@
 //! Tests/Compiler/PassConfigTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's; the stubbed
+//! 351e4d1b. Names and assertions are PHPUnit's; the stubbed
 //! `CompilerPassInterface`s are a pass that does nothing.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/PassConfigTest.php

@@ -1,10 +1,7 @@
 //! Port of Symfony\Component\HttpFoundation\RequestMatcher\QueryParameterRequestMatcher.php:
-//! `!array_diff_assoc($this->parameters, $request->query->keys())`.
-//!
-//! The parameters are lowercased (a list given as text is split on
-//! commas) and the query's keys are not; `array_diff_assoc()` compares
-//! positions as well as names, so the request matches only when its first
-//! query keys are the parameters, in order.
+//! `!array_diff($this->parameters, $request->query->keys())`: the query
+//! has each parameter, in any order. A list given as text is split on
+//! commas.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -25,7 +22,7 @@ pub struct QueryParameterRequestMatcher {
 impl QueryParameterRequestMatcher {
     pub fn new<T: AsRef<[u8]>>(parameters: impl IntoIterator<Item = T>) -> Self {
         Self {
-            parameters: split_all(parameters, <[u8]>::to_ascii_lowercase),
+            parameters: split_all(parameters, <[u8]>::to_vec),
         }
     }
 }
@@ -36,10 +33,9 @@ impl RequestMatcherInterface for QueryParameterRequestMatcher {
             return Ok(true);
         }
         let keys = request.query().keys();
-        // The key at each parameter's position must have its name
-        // ((string) comparison, as array_diff_assoc() makes).
-        Ok(self.parameters.iter().enumerate().all(|(i, parameter)| {
-            keys.get(i).is_some_and(|key| {
+        // (string) comparison, as array_diff() makes
+        Ok(self.parameters.iter().all(|parameter| {
+            keys.iter().any(|key| {
                 key.to_value()
                     .to_php_string()
                     .is_some_and(|k| k.as_bytes() == parameter.as_slice())

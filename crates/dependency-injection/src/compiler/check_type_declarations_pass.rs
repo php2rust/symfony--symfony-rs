@@ -335,56 +335,32 @@ impl From<Error> for Fail {
     }
 }
 
-/// `preg_replace('/'.$prefix.'_\w+_[a-f0-9]{32}/U', '', $value, -1, $c)`:
-/// what is left, and the number of matches.
-fn strip_env_placeholders(value: &[u8], prefix: &[u8]) -> (Vec<u8>, usize) {
-    let is_word = |b: u8| b == b'_' || b.is_ascii_alphanumeric();
-    let is_hex = |b: u8| b.is_ascii_digit() || (b'a'..=b'f').contains(&b);
-    // The (lazy) match starting at `start`, as its end.
-    let match_at = |start: usize| -> Option<usize> {
-        let rest = value.get(start..)?;
-        if !rest.starts_with(prefix) || rest.get(prefix.len()) != Some(&b'_') {
-            return None;
-        }
-        let word_start = start + prefix.len() + 1;
-        let mut end = word_start;
-        while end < value.len() && is_word(value[end]) {
-            end += 1;
-            // `\w+` matched value[word_start..end]; try `_[a-f0-9]{32}`.
-            if value.get(end) == Some(&b'_')
-                && value.len() >= end + 33
-                && value[end + 1..end + 33].iter().all(|b| is_hex(*b))
-            {
-                return Some(end + 33);
-            }
-        }
-        None
-    };
-    let mut out = Vec::new();
-    let mut count = 0;
-    let mut i = 0;
-    while i < value.len() {
-        if let Some(end) = match_at(i) {
-            count += 1;
-            i = end;
-        } else {
-            out.push(value[i]);
-            i += 1;
-        }
-    }
-    (out, count)
-}
-
-/// `preg_match('/^%([^%\s]+)%$/', $value)`, for a value starting with `%`.
+/// `preg_match('/^%([^%\s]+)%$/D', $value)`, for a value starting with `%`.
 fn is_whole_parameter(value: &[u8]) -> bool {
-    let body = value.trim_suffix(b"\n");
-    let Some(inner) = body.strip_circumfix(b"%", b"%") else {
+    let Some(inner) = value.strip_circumfix(b"%", b"%") else {
         return false;
     };
     !inner.is_empty()
         && inner
             .iter()
             .all(|b| *b != b'%' && !matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r'))
+}
+
+/// `isEnvPlaceholder($value)`: placeholders don't share a common prefix,
+/// as the configuration of extensions is resolved with dedicated
+/// parameter bags.
+fn is_env_placeholder(container: &ContainerBuilder, value: &Value) -> bool {
+    let Value::String(value) = value else {
+        return false;
+    };
+    let bag = container.get_parameter_bag();
+    bag.is_env_placeholder()
+        && value.as_bytes().windows(4).any(|w| w == b"env_")
+        && bag
+            .get_env_placeholders()
+            .values()
+            .flatten()
+            .any(|placeholder| placeholder.as_bytes() == value.as_bytes())
 }
 
 /// `CheckTypeDeclarationsPass`.
@@ -448,11 +424,6 @@ impl CheckTypeDeclarationsPass {
 
         let checks_count = parameters.len().min(values.len());
 
-        let bag = container.get_parameter_bag();
-        let env_placeholder_unique_prefix = bag
-            .is_env_placeholder()
-            .then(|| bag.get_env_placeholder_unique_prefix());
-
         let param = |position: usize| -> Option<Param<'_>> {
             let metadata = parameters.get(position)?;
             let type_ = parse_type(metadata.type_.as_deref()?);
@@ -481,13 +452,7 @@ impl CheckTypeDeclarationsPass {
                 continue;
             };
 
-            self.check(
-                container,
-                checked_definition,
-                value,
-                &p,
-                env_placeholder_unique_prefix.as_deref(),
-            )?;
+            self.check(container, checked_definition, value, &p)?;
         }
 
         if let Some(last) = parameters.len().checked_sub(1)
@@ -495,13 +460,7 @@ impl CheckTypeDeclarationsPass {
             && let Some(p) = param(last)
         {
             for variadic_parameter in values.values().skip(last) {
-                self.check(
-                    container,
-                    checked_definition,
-                    variadic_parameter,
-                    &p,
-                    env_placeholder_unique_prefix.as_deref(),
-                )?;
+                self.check(container, checked_definition, variadic_parameter, &p)?;
             }
         }
         Ok(())
@@ -513,14 +472,12 @@ impl CheckTypeDeclarationsPass {
         checked_definition: &Definition,
         value: &Value,
         parameter: &Param<'_>,
-        prefix: Option<&str>,
     ) -> Result<()> {
         match self.check_type(
             container,
             checked_definition,
             value,
             parameter,
-            prefix,
             &parameter.type_,
         ) {
             Ok(()) => Ok(()),
@@ -529,7 +486,7 @@ impl CheckTypeDeclarationsPass {
         }
     }
 
-    /// `checkType($checkedDefinition, $value, $parameter, $envPlaceholderUniquePrefix, $reflectionType)`.
+    /// `checkType($checkedDefinition, $value, $parameter, $reflectionType)`.
     #[expect(clippy::too_many_lines, reason = "one upstream method")]
     fn check_type(
         &self,
@@ -537,21 +494,13 @@ impl CheckTypeDeclarationsPass {
         checked_definition: &Definition,
         value: &Value,
         parameter: &Param<'_>,
-        prefix: Option<&str>,
         reflection_type: &Type,
     ) -> std::result::Result<(), Fail> {
         let type_name = match reflection_type {
             Type::Union(members) => {
                 let mut code = String::new();
                 for t in members {
-                    match self.check_type(
-                        container,
-                        checked_definition,
-                        value,
-                        parameter,
-                        prefix,
-                        t,
-                    ) {
+                    match self.check_type(container, checked_definition, value, parameter, t) {
                         Ok(()) => return Ok(()),
                         Err(Fail::Mismatch(passed)) => code = passed,
                         Err(e) => return Err(e),
@@ -561,7 +510,7 @@ impl CheckTypeDeclarationsPass {
             }
             Type::Intersection(members) => {
                 for t in members {
-                    self.check_type(container, checked_definition, value, parameter, prefix, t)?;
+                    self.check_type(container, checked_definition, value, parameter, t)?;
                 }
                 return Ok(());
             }
@@ -623,22 +572,13 @@ impl CheckTypeDeclarationsPass {
                 value = container.get_parameter(&name)?;
             }
 
-            if let (Some(prefix), Value::String(s)) = (prefix.filter(|p| !p.is_empty()), &value)
-                && s.as_bytes().windows(4).any(|w| w == b"env_")
-            {
-                // If the value is an env placeholder that is either mixed with a string or with another env placeholder, then its resolved value will always be a string, so we don't need to resolve it.
-                // We don't need to change the value because it is already a string.
-                let (rest, count) = strip_env_placeholders(s.as_bytes(), prefix.as_bytes());
-                if rest.is_empty() && count == 1 {
-                    match container.resolve_env_placeholders(
-                        value.clone(),
-                        &EnvFormat::Resolve,
-                        None,
-                    ) {
-                        Ok(resolved) => value = resolved,
-                        // If an env placeholder cannot be resolved, we skip the validation.
-                        Err(_) => return Ok(()),
-                    }
+            // If the value is an env placeholder that is either mixed with a string or with another env placeholder, then its resolved value will always be a string, so we don't need to resolve it.
+            // We don't need to change the value because it is already a string.
+            if is_env_placeholder(container, &value) {
+                match container.resolve_env_placeholders(value.clone(), &EnvFormat::Resolve, None) {
+                    Ok(resolved) => value = resolved,
+                    // If an env placeholder cannot be resolved, we skip the validation.
+                    Err(_) => return Ok(()),
                 }
             }
         }

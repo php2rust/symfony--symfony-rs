@@ -22,13 +22,15 @@ use php2rs_rustfony_console::command::invokable_command::Function;
 use php2rs_rustfony_console::exception::Result;
 use php2rs_rustfony_console::helper::helper_set::HelperSet;
 use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
+use php2rs_rustfony_console::helper::table::Row;
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::console_section_output::ConsoleSectionOutput;
 use php2rs_rustfony_console::output::output::{
-    BufferedOutput, OutputInterface, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
+    BufferedOutput, OutputInterface, VERBOSITY_QUIET, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
 use php2rs_rustfony_console::question::question::Question;
-use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
+use php2rs_rustfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions, RunOptions};
 use rstest::rstest;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
@@ -902,4 +904,165 @@ fn testItDoesNotConsumeAGeneratorDiscardedByVerbosity() {
 
     assert!(!consumed.load(Ordering::SeqCst));
     assert_eq!("", result.get_display(false));
+}
+
+#[track_caller]
+fn assert_contains(expected: &str, display: &str) {
+    assert!(display.contains(expected), "{expected:?} in {display:?}");
+}
+
+#[test]
+fn testInvokableAsksAgainOnInvalidChoiceForMapInputProperty() {
+    let display = execute_interactively(
+        invokable_fixtures::typed_ask_choice_input_command(),
+        &["yellow", "1", "abc", "3"],
+    );
+
+    assert_contains("Value \"yellow\" is invalid", &display);
+    assert_contains("Value \"abc\" is invalid", &display);
+    assert_contains("Color: green, count: 3", &display);
+}
+
+/// The displays of one tester executed with each of `inputs`.
+fn executed_twice(function: Function, inputs: [&[&str]; 2]) -> [String; 2] {
+    let mut tester = invokable_tester(function);
+    inputs.map(|inputs| {
+        tester.set_inputs(inputs.iter().copied());
+        let options = ExecuteOptions {
+            interactive: Some(true),
+            ..ExecuteOptions::default()
+        };
+        let status = tester.execute(PhpArray::new(), options).expect("execute");
+        assert_eq!(SUCCESS, status);
+        tester.get_display(false).expect("display")
+    })
+}
+
+#[test]
+fn testInvokableWithReadonlyMapInputChoiceQuestion() {
+    let [first, second] = executed_twice(
+        invokable_fixtures::readonly_ask_choice_input_command(),
+        [&["red"], &["green"]],
+    );
+
+    assert_contains("Color: red", &first);
+    assert_contains("Color: green", &second);
+}
+
+#[test]
+fn testInvokableAsksAgainOnInvalidAnswerToMapInputQuestion() {
+    let display = execute_interactively(
+        invokable_fixtures::typed_ask_input_command(),
+        &["", "Alice", "abc", "3", "half", "1.5"],
+    );
+
+    let display = display.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert_contains("The \"name\" argument requires a value.", &display);
+    assert_contains(
+        "The value \"abc\" is not valid for the \"count\" argument. Expected a value of type \"int\".",
+        &display,
+    );
+    assert_contains(
+        "The value \"half\" is not valid for the \"ratio\" argument. Expected a value of type \"float\".",
+        &display,
+    );
+    assert_contains("Name: Alice, count: 3, ratio: 1.5", &display);
+}
+
+#[test]
+fn testInvokableWithReadonlyMapInputQuestion() {
+    let [first, second] = executed_twice(
+        invokable_fixtures::readonly_ask_input_command(),
+        [&["", "Alice"], &["Bob"]],
+    );
+
+    assert_contains("Name: Alice", &first);
+    assert_contains("Name: Bob", &second);
+}
+
+/// `(new CommandTester($command))->run([], ...)` of a `foo` command with
+/// this code; the display.
+fn run_code(
+    options: RunOptions,
+    code: impl Fn(&mut Input, &mut dyn OutputInterface) -> Result<i64> + Send + Sync + 'static,
+) -> String {
+    let mut command = Command::new(Some("foo"), None).expect("command");
+    command.set_code(Code::closure(code));
+    let result = CommandTester::new(command)
+        .run(PhpArray::new(), options)
+        .expect("run");
+    assert_eq!(SUCCESS, result.status_code);
+    result.get_display(true)
+}
+
+/// `$output->section()` of a `ConsoleOutputInterface`.
+fn section(output: &mut dyn OutputInterface) -> Result<ConsoleSectionOutput> {
+    Ok(output.section()?.expect("a ConsoleOutputInterface"))
+}
+
+#[test]
+fn testItCanTestACommandRenderingATable() {
+    let display = run_code(RunOptions::default(), |input, output| {
+        let mut io = SymfonyStyle::new(input, output)?;
+        io.table(vec!["Name".into()], vec![Row::cells(["bar"])])?;
+        io.definition_list(&[DefinitionItem::Pair("baz".into(), "qux".into())])?;
+
+        Ok(0)
+    });
+
+    assert_contains("bar", &display);
+    assert_contains("qux", &display);
+}
+
+#[test]
+fn testItCanTestACommandOverwritingASection() {
+    let overwrite = |_: &mut Input, output: &mut dyn OutputInterface| {
+        let mut section = section(output)?;
+        section.writeln("bar")?;
+        section.overwrite(&["baz"])?;
+
+        Ok(0)
+    };
+
+    assert_eq!("bar\nbaz\n", run_code(RunOptions::default(), overwrite));
+    let decorated = RunOptions {
+        decorated: Some(true),
+        ..RunOptions::default()
+    };
+    assert_eq!("bar\n\x1b[1A\x1b[0Jbaz\n", run_code(decorated, overwrite));
+}
+
+#[test]
+fn testItCanTestACommandOverwritingASectionAfterAQuestion() {
+    let options = RunOptions {
+        interactive_inputs: vec!["Bob".to_owned()],
+        interactive: Some(true),
+        decorated: Some(true),
+        ..RunOptions::default()
+    };
+    let display = run_code(options, |input, output| {
+        let mut section = section(output)?;
+        let name = SymfonyStyle::new(input, &mut section)?.ask("Name?", None, None)?;
+        let name = name.to_php_string().expect("a string");
+        section.overwrite(&[&format!("Hello {}", name.to_string_lossy())])?;
+
+        Ok(0)
+    });
+
+    assert!(display.ends_with("Hello Bob\n"), "{display:?}");
+}
+
+#[test]
+fn testItCanTestACommandWritingToASectionWhenQuiet() {
+    let options = RunOptions {
+        verbosity: Some(VERBOSITY_QUIET),
+        ..RunOptions::default()
+    };
+    let display = run_code(options, |_, output| {
+        section(output)?.write_messages(&["bar"], true, VERBOSITY_QUIET)?;
+
+        Ok(0)
+    });
+
+    assert_eq!("bar\n", display);
 }

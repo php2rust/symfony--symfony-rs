@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use super::console_output::ConsoleOutput;
 use super::console_section_output::ConsoleSectionOutput;
 use super::output::OutputInterface;
-use crate::exception::{ConsoleError, Result};
+use crate::exception::Result;
 use crate::formatter::output_formatter::OutputFormatter;
 
 /// A `php://memory` stream that is read after the run.
@@ -156,12 +156,11 @@ impl OutputInterface for TestOutput {
         true
     }
 
-    /// `section()`: not supported.
+    /// `section()`: a section that writes to the same buffers as the output
+    /// itself. A decorated section erases lines with ANSI escape sequences,
+    /// which the buffers record; an undecorated one appends.
     fn section(&mut self) -> Result<Option<ConsoleSectionOutput>> {
-        Err(ConsoleError::Other {
-            class: "LogicException".to_owned(),
-            message: "ConsoleSectionOutput is not supported by TestOutput.".to_owned(),
-        })
+        Ok(Some(self.console.section()))
     }
 
     fn split_error_output(

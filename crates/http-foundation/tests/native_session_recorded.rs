@@ -1,6 +1,6 @@
 //! PHP's session extension, `NativeSessionStorage` and
 //! `PhpBridgeSessionStorage` against PHP 8.4.27 running the pinned
-//! symfony/http-foundation (v8.1.11) in its built-in web server, recorded
+//! symfony/http-foundation (v8.1.15) in its built-in web server, recorded
 //! by `oracle/recorders/http_foundation_native_session.php`
 //! (`scripts/record.sh http-foundation-native-session`): 1,500 generated
 //! scenarios.

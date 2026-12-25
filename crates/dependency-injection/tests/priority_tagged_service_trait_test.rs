@@ -1,5 +1,5 @@
 //! Tests/Compiler/PriorityTaggedServiceTraitTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's; the data provider's rows run in a loop. The fixture classes
 //! (the test file's and `Tests/Fixtures/*TagClass.php`) are class
 //! metadata; a static default method's result is its `returns`, and the

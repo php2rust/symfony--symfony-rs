@@ -536,6 +536,19 @@ pub fn test_weird_data_matching_metadata_wrapped_values<C: Case>() {
     assert!(cache.has_item(b"foobar").unwrap());
 }
 
+/// Keys are checked in every case here: PHP's `zend.assertions` has no
+/// Rust counterpart.
+pub fn test_invalid_key_without_assertions<C: Case>() {
+    let _clock = clock::<C>();
+    let cache = create_cache_pool::<C>("testInvalidKeyWithoutAssertions");
+
+    let error = cache.get_item(b"user@name").unwrap_err();
+    assert!(
+        error.to_string().contains("contains reserved characters"),
+        "{error}"
+    );
+}
+
 pub fn test_null_byte_in_key<C: Case>() {
     let cache = create_cache_pool::<C>("testNullByteInKey");
     save(&*cache, b"a\0b", Value::Int(123));
@@ -653,4 +666,70 @@ where
             "Clearing \"{namespace}\" deleted the item of \"{other_namespace}\"."
         );
     }
+}
+
+/// Runs `f` while `path` is read-only: `chmod($path, $mode)` before it,
+/// `chmod($path, $restored)` after. It does not run when the user can write
+/// there all the same (root, whom upstream's test does not expect).
+#[cfg(unix)]
+fn while_protected(path: &std::path::Path, f: impl FnOnce()) {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = path.parent().unwrap();
+    let chmod = |path: &std::path::Path, mode| {
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    chmod(path, 0o444);
+    chmod(dir, 0o555);
+    let probe = dir.join("probe");
+    if std::fs::write(&probe, b"").is_ok() {
+        let _ = std::fs::remove_file(probe);
+        eprintln!("skipped: this user can write in read-only directories");
+    } else {
+        f();
+    }
+    chmod(dir, 0o777);
+    chmod(path, 0o666);
+}
+
+/// Windows doesn't delete read-only files.
+#[cfg(windows)]
+fn while_protected(path: &std::path::Path, f: impl FnOnce()) {
+    let readonly = |on| {
+        let mut permissions = std::fs::metadata(path).unwrap().permissions();
+        permissions.set_readonly(on);
+        std::fs::set_permissions(path, permissions).unwrap();
+    };
+    readonly(true);
+    f();
+    readonly(false);
+}
+
+pub fn test_delete_items_when_unlink_fails<C: FileCase>() {
+    let _clock = clock::<C>();
+    let cache = create_cache_pool::<C>("testDeleteItemsWhenUnlinkFails");
+
+    save(&*cache, b"foo", Value::from("foo"));
+    save(&*cache, b"bar", Value::from("bar"));
+
+    let file = php_value::path::to_path(&C::get_file(&cache, b"foo")).unwrap();
+    while_protected(&file, || {
+        assert!(!cache.delete_items(&[b"foo", b"bar"]).unwrap());
+        assert!(cache.has_item(b"foo").unwrap());
+        assert!(!cache.has_item(b"bar").unwrap());
+    });
+}
+
+/// Upstream skips it on Windows, where files cannot be made unreadable.
+#[cfg(unix)]
+pub fn test_delete_items_when_file_is_not_readable<C: FileCase>() {
+    use std::os::unix::fs::PermissionsExt;
+    let _clock = clock::<C>();
+    let cache = create_cache_pool::<C>("testDeleteItemsWhenFileIsNotReadable");
+
+    save(&*cache, b"foo", Value::from("foo"));
+    let file = php_value::path::to_path(&C::get_file(&cache, b"foo")).unwrap();
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o000)).unwrap();
+
+    assert!(cache.delete_items(&[b"foo"]).unwrap());
+    assert!(!cache.has_item(b"foo").unwrap());
 }

@@ -119,18 +119,12 @@ impl DefaultValidator {
                 .map(|(key, _)| key.clone());
 
             // None is PHP's false
-            let result: Option<Value> = if self.is_assoc {
-                match found {
-                    Some(key) => Some(key_value(&key)),
-                    None => isset(&self.choices, value).map(|_| value.clone()),
-                }
-            } else if let Some(key) = found {
-                self.choices.get(&key).cloned()
-            } else {
-                isset(&self.choices, value).and_then(|key| self.choices.get(&key).cloned())
+            let result = match found {
+                Some(key) => Some((key_value(&key), Some(key))),
+                None => isset(&self.choices, value).map(|key| (value.clone(), Some(key))),
             };
 
-            let Some(result) = result else {
+            let Some((result, key)) = result else {
                 return Err(error(value)?);
             };
 
@@ -138,7 +132,8 @@ impl DefaultValidator {
             multiselect_choices.push(if self.is_assoc {
                 Value::String(to_string(&result)?)
             } else {
-                result
+                key.and_then(|key| self.choices.get(&key).cloned())
+                    .unwrap_or(Value::Null)
             });
         }
 

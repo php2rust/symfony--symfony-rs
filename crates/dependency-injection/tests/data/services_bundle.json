@@ -534,7 +534,7 @@
             ],
             [
                 ".Psr\\Container\\ContainerInterface $parameter_bag",
-                "Psr\\Container\\ContainerInterface $parameterBag",
+                "parameter_bag",
                 false
             ],
             [
@@ -1434,7 +1434,7 @@
             ],
             [
                 ".Psr\\Container\\ContainerInterface $parameter_bag",
-                "Psr\\Container\\ContainerInterface $parameterBag",
+                "parameter_bag",
                 false
             ],
             [

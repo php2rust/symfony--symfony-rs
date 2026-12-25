@@ -19,7 +19,7 @@ use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::exception::{
     HttpException, PhpException, REQUEST_EXCEPTION_INTERFACE, Throwable, ancestry, class_of,
-    instance_of, message_of,
+    converted, instance_of, message_of,
 };
 use crate::user_exception::UserException;
 
@@ -203,6 +203,9 @@ impl symfony_error_handler::Throwable for ErrorView<'_> {
     fn class(&self) -> String {
         if let Some(thrown) = self.0.downcast_ref::<Thrown>() {
             return thrown.class.clone();
+        }
+        if let Some(thrown) = converted(self.0) {
+            return thrown.class;
         }
         class_of(self.0).to_owned()
     }

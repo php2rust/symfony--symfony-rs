@@ -82,6 +82,16 @@ fn testResolve() -> TestResult {
             returns("getNullableStatic"),
             true,
         ),
+        (
+            Type::object_of(REFLECTION_EXTRACTABLE_DUMMY),
+            returns("getSelfOrStatic"),
+            true,
+        ),
+        (
+            nullable(Type::object_of(REFLECTION_EXTRACTABLE_DUMMY)),
+            returns("getNullableSelfOrStatic"),
+            true,
+        ),
         (Type::object_of(ABSTRACT_DUMMY), property("parent"), true),
         (
             nullable(Type::object_of(ABSTRACT_DUMMY)),

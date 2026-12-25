@@ -357,6 +357,13 @@ fn testDefaultConfig(#[case] debug: bool) {
     load(&mut container, PhpArray::new());
 
     assert!(!container.has("web_profiler.debug_toolbar"));
+    assert_eq!(
+        php_array![php_array!["method" => "reset"]],
+        container
+            .get_definition("twig.extension.webprofiler")
+            .unwrap()
+            .tag("kernel.reset")
+    );
 
     assert_sane_container(&compiled_container(container));
 }

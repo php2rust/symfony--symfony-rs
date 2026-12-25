@@ -1,0 +1,6 @@
+{
+    "dump": "{{ profiler_dump(data) }}",
+    "error": "{{ include(\"missing.html.twig\") }}",
+    "@WebProfiler/Profiler/toolbar.html.twig": "{{ profile.getCollector(\"dump\").dumps(\"html\")[0].data|raw }}",
+    "dump.html.twig": "{{ profile.getCollector(\"dump\").dumps(\"html\")[0].data|raw }}"
+}

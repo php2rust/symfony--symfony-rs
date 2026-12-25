@@ -33,18 +33,23 @@ fn to_validator(error: &crate::exception::Error) -> ValidatorError {
 }
 
 /// What `getValidationGroups()` gives: a group sequence, or a list of
-/// groups (names and sequences).
+/// groups (names and sequences), or `false`: a callable that skips the
+/// constraints.
 #[derive(Debug, Clone)]
 enum ValidationGroups {
     Sequence(GroupSequence),
     List(Vec<Group>),
+    Skip,
 }
+
+/// The groups a parent chose for a child, or `None` for `false`.
+type ResolvedGroups = Vec<(FormRef, Option<Vec<Group>>)>;
 
 /// `FormValidator`: the validator of the [`Form`] constraint.
 #[derive(Default)]
 pub struct FormValidator {
     /// `$resolvedGroups`: the groups a parent chose for its children.
-    resolved_groups: Mutex<Vec<(FormRef, Vec<Group>)>>,
+    resolved_groups: Mutex<ResolvedGroups>,
 }
 
 impl fmt::Debug for FormValidator {
@@ -127,13 +132,13 @@ impl FormValidator {
         Arc::new(Self::default())
     }
 
-    fn resolved_groups(&self) -> std::sync::MutexGuard<'_, Vec<(FormRef, Vec<Group>)>> {
+    fn resolved_groups(&self) -> std::sync::MutexGuard<'_, ResolvedGroups> {
         self.resolved_groups
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn set_resolved_groups(&self, form: &FormRef, groups: Vec<Group>) {
+    fn set_resolved_groups(&self, form: &FormRef, groups: Option<Vec<Group>>) {
         let mut resolved = self.resolved_groups();
         if let Some(entry) = resolved.iter_mut().find(|(f, _)| Arc::ptr_eq(f, form)) {
             entry.1 = groups;
@@ -174,7 +179,9 @@ impl FormValidator {
                 .iter()
                 .find(|(f, _)| Arc::ptr_eq(f, &form))
             {
-                return Ok(ValidationGroups::List(groups.clone()));
+                return Ok(groups
+                    .clone()
+                    .map_or(ValidationGroups::Skip, ValidationGroups::List));
             }
 
             current = form.get_parent();
@@ -202,6 +209,11 @@ impl FormValidator {
                 .map_err(|e| to_validator(&e))?,
             _ => groups.clone(),
         };
+
+        // A callable may return false to skip the constraints
+        if matches!(groups, Value::Bool(false)) {
+            return Ok(ValidationGroups::Skip);
+        }
 
         if let Some(Group::Sequence(sequence)) = Group::from_value(&groups) {
             return Ok(ValidationGroups::Sequence(sequence));
@@ -240,11 +252,10 @@ impl FormValidator {
         // Validate the form data only if transformation succeeded.
         let groups = self.get_validation_groups(form)?;
 
-        let empty = match &groups {
-            ValidationGroups::List(list) => list.is_empty(),
-            ValidationGroups::Sequence(_) => false,
-        };
-        if empty {
+        // A "validation_groups" callable returning false only skips the constraints:
+        // unlike the false option value, transformation failures of the children and
+        // extra fields are still reported
+        if matches!(&groups, ValidationGroups::List(list) if list.is_empty()) {
             return Ok(());
         }
 
@@ -257,13 +268,18 @@ impl FormValidator {
             && match &groups {
                 ValidationGroups::List(_) => true,
                 ValidationGroups::Sequence(sequence) => !sequence.groups.is_empty(),
+                ValidationGroups::Skip => false,
             };
 
         // The constraints defined in the form.
-        let constraints = Constraints::from_value(
-            &config.get_option("constraints", Value::Array(PhpArray::new())),
-        )?
-        .map_or_default(|constraints| constraints.to_list());
+        let constraints = if matches!(groups, ValidationGroups::Skip) {
+            Vec::new()
+        } else {
+            Constraints::from_value(
+                &config.get_option("constraints", Value::Array(PhpArray::new())),
+            )?
+            .map_or_default(|constraints| constraints.to_list())
+        };
 
         let has_children = form.count() > 0;
 
@@ -304,7 +320,7 @@ impl FormValidator {
                             // sequence recursively.
                             self.set_resolved_groups(
                                 &field,
-                                step_names.iter().cloned().map(Group::Name).collect(),
+                                Some(step_names.iter().cloned().map(Group::Name).collect()),
                             );
                             let field_form_constraint = Form::new(Common::default());
                             field_form_constraint.base.set_groups(step_names.clone());
@@ -380,28 +396,44 @@ impl FormValidator {
                     )?;
                 }
 
-                for (_, field) in form.all() {
-                    if field.is_submitted() {
-                        self.set_resolved_groups(&field, groups.clone());
-                        set_field_node(context, &field);
-                        validate_at(
-                            context,
-                            &format!("children[{}]", field.get_name()),
-                            &form_object(&field),
-                            Some(Constraints::One(shared_constraint(
-                                context,
-                                form_constraint,
-                            ))),
-                            None,
-                        )?;
-                    }
-                }
+                self.validate_fields(form, form_constraint, Some(&groups), context)?;
+            }
+            ValidationGroups::Skip => {
+                self.validate_fields(form, form_constraint, None, context)?;
             }
         }
 
         if has_children && form.is_root() {
             // Free the storage.
             self.resolved_groups().clear();
+        }
+        Ok(())
+    }
+
+    /// The validation of the submitted fields in the groups of their
+    /// parent.
+    fn validate_fields(
+        &self,
+        form: &FormRef,
+        form_constraint: &Form,
+        groups: Option<&[Group]>,
+        context: &mut ExecutionContext,
+    ) -> Result<(), ValidatorError> {
+        for (_, field) in form.all() {
+            if field.is_submitted() {
+                self.set_resolved_groups(&field, groups.map(<[Group]>::to_vec));
+                set_field_node(context, &field);
+                validate_at(
+                    context,
+                    &format!("children[{}]", field.get_name()),
+                    &form_object(&field),
+                    Some(Constraints::One(shared_constraint(
+                        context,
+                        form_constraint,
+                    ))),
+                    None,
+                )?;
+            }
         }
         Ok(())
     }

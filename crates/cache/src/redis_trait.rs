@@ -300,14 +300,96 @@ fn default_connection_options() -> PhpArray {
     o
 }
 
-/// `filter_var($value, FILTER_VALIDATE_BOOLEAN)`.
-fn validate_bool(value: &Value) -> bool {
+/// `filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)`
+/// of the DSN's parameter `name`.
+///
+/// # Errors
+///
+/// `InvalidArgumentException` for a value that is no boolean.
+fn validate_bool(name: &str, value: &Value) -> Result<Value, Throwable> {
     php_value::filter::filter_var(
         value,
         php_value::filter::FILTER_VALIDATE_BOOLEAN,
-        &Value::Null,
+        &Value::Int(php_value::filter::FILTER_NULL_ON_FAILURE),
     )
-    .is_ok_and(|v| v.is_truthy())
+    .ok()
+    .filter(|v| !v.is_null())
+    .ok_or_else(|| {
+        invalid(format!(
+            "Invalid Redis DSN: parameter \"{name}\" must be a boolean."
+        ))
+    })
+}
+
+/// The stream options of `ssl` that are booleans.
+const BOOLEAN_STREAM_OPTIONS: [&str; 7] = [
+    "allow_self_signed",
+    "capture_peer_cert",
+    "capture_peer_cert_chain",
+    "disable_compression",
+    "SNI_enabled",
+    "verify_peer",
+    "verify_peer_name",
+];
+
+/// `filterSslOptions($params['ssl'] ?? [])`, for its exception.
+fn check_ssl_options(ssl: &Value) -> Result<(), Throwable> {
+    let Value::Array(ssl) = ssl else {
+        return Ok(());
+    };
+    for name in BOOLEAN_STREAM_OPTIONS {
+        if let Some(value) = get(ssl, name) {
+            validate_bool(&format!("ssl[{name}]"), value)?;
+        }
+    }
+    Ok(())
+}
+
+/// The `ssl` of `array` with its boolean stream options given as strings
+/// made booleans; `prefix` goes before `ssl[…]` in the message.
+fn boolean_stream_options(array: &mut PhpArray, prefix: &str) -> Result<(), Throwable> {
+    let Some(Value::Array(ssl)) = get(array, "ssl") else {
+        return Ok(());
+    };
+    let mut ssl = ssl.clone();
+    for name in BOOLEAN_STREAM_OPTIONS {
+        if let Some(value @ Value::String(_)) = get(&ssl, name) {
+            let parameter = if prefix.is_empty() {
+                format!("ssl[{name}]")
+            } else {
+                format!("{prefix}[ssl][{name}]")
+            };
+            let value = validate_bool(&parameter, value)?;
+            ssl.insert(name, value);
+        }
+    }
+    array.insert("ssl", Value::Array(ssl));
+    Ok(())
+}
+
+/// The scheme and address of a `host[…]` query parameter.
+fn host_entry(host: &str, tcp_scheme: &str) -> Result<PhpArray, Throwable> {
+    let mut entry = PhpArray::new();
+    let Some((name, port)) = host.rsplit_once(':') else {
+        entry.insert("scheme", Value::from(tcp_scheme));
+        entry.insert("host", Value::from(host));
+        entry.insert("port", Value::Int(6379));
+        return Ok(entry);
+    };
+    let number = php_value::ops::to_int(&Value::from(port));
+    if host.starts_with('/') && number == 0 {
+        entry.insert("scheme", Value::from("unix"));
+        entry.insert("path", Value::from(name));
+    } else if !name.is_empty() && port.bytes().all(|b| b.is_ascii_digit()) && number != 0 {
+        entry.insert("scheme", Value::from(tcp_scheme));
+        entry.insert("host", Value::from(name));
+        entry.insert("port", Value::Int(number));
+    } else {
+        return Err(invalid(format!(
+            "Invalid Redis DSN: query parameter \"host[{host}]\" must be like \"host[hostname:port]\" or \"host[/path/to/socket:]\"."
+        )));
+    }
+    Ok(entry)
 }
 
 /// The DSN's credentials: the regex of `createConnection()` that takes
@@ -400,34 +482,21 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
             };
             for (host, parameters) in host_param.iter() {
                 let host = match host {
-                    Key::Int(i) => i.to_string(),
+                    Key::Int(_) => {
+                        return Err(invalid(
+                            "Invalid Redis DSN: query parameter \"host\" must list hosts as keys, like \"host[hostname:port]\".",
+                        ));
+                    }
                     Key::Str(s) => s.to_string_lossy().into_owned(),
                 };
-                let parameters = match parameters {
+                let mut parameters = match parameters {
                     Value::Array(p) => p.clone(),
                     other => php_value::vars::parse_str(
                         other.to_php_string().unwrap_or_default().as_bytes(),
                     ),
                 };
-                let mut entry = PhpArray::new();
-                match host.rfind(':') {
-                    None => {
-                        entry.insert("scheme", Value::from(tcp_scheme));
-                        entry.insert("host", Value::from(host.as_str()));
-                        entry.insert("port", Value::Int(6379));
-                    }
-                    Some(i) => {
-                        let port = php_value::ops::to_int(&Value::from(&host[i + 1..]));
-                        if port != 0 {
-                            entry.insert("scheme", Value::from(tcp_scheme));
-                            entry.insert("host", Value::from(&host[..i]));
-                            entry.insert("port", Value::Int(port));
-                        } else {
-                            entry.insert("scheme", Value::from("unix"));
-                            entry.insert("path", Value::from(&host[..i]));
-                        }
-                    }
-                }
+                boolean_stream_options(&mut parameters, &format!("host[{host}]"))?;
+                let mut entry = host_entry(&host, tcp_scheme)?;
                 add(&mut entry, &parameters);
                 hosts.push(entry);
             }
@@ -490,25 +559,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     add(&mut params, options);
     add(&mut params, &default_connection_options());
 
-    // the boolean stream options of `ssl` given as strings
-    if let Some(Value::Array(ssl)) = get(&params, "ssl") {
-        let mut ssl = ssl.clone();
-        for name in [
-            "allow_self_signed",
-            "capture_peer_cert",
-            "capture_peer_cert_chain",
-            "disable_compression",
-            "SNI_enabled",
-            "verify_peer",
-            "verify_peer_name",
-        ] {
-            if let Some(value @ Value::String(_)) = get(&ssl, name) {
-                let value = Value::Bool(validate_bool(value));
-                ssl.insert(name, value);
-            }
-        }
-        params.insert("ssl", Value::Array(ssl));
-    }
+    boolean_stream_options(&mut params, "")?;
 
     for (alias, key) in [
         ("sentinel_master", "sentinel"),
@@ -562,7 +613,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
             Value::Bool(_) => value,
             Value::Null if option != "lazy" => Value::Bool(false),
             Value::Null => Value::Null,
-            other => Value::Bool(validate_bool(&other)),
+            other => validate_bool(option, &other)?,
         };
         params.insert(option, value);
     }
@@ -633,6 +684,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
             })
             .collect();
         let dbindex = get(&params, "dbindex").cloned().unwrap_or(Value::Int(0));
+        let ssl = get(&params, "ssl").cloned().unwrap_or(Value::Null);
         let initializer = move || -> Result<Redis, Throwable> {
             let mut connect = connect.clone();
             if let Some(service) = &sentinel {
@@ -647,9 +699,10 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                         "Failed to retrieve master information from sentinel \"{service}\"."
                     )));
                 };
-                connect.host = host;
+                connect.host = if tls { format!("tls://{host}") } else { host };
                 connect.port = port;
             }
+            check_ssl_options(&ssl)?;
             let redis = Redis::new();
             let connected = redis
                 .connect(connect)
@@ -744,7 +797,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     }
 
     if normalized.eq_ignore_ascii_case(PREDIS_CLIENT_CLASS) {
-        return predis_connection(params, hosts, sentinel_auth.as_ref());
+        return predis_connection(params, hosts, sentinel_auth.as_ref(), tls);
     }
 
     // Relay is not ported: PHP without it does not have its classes
@@ -791,6 +844,7 @@ fn predis_connection(
     mut params: PhpArray,
     mut hosts: Vec<PhpArray>,
     sentinel_auth: Option<&Value>,
+    tls: bool,
 ) -> Result<RedisConnection, Throwable> {
     if get(&params, "cluster").is_some_and(Value::is_truthy) {
         params.insert("cluster", Value::from("redis"));
@@ -838,6 +892,15 @@ fn predis_connection(
         Some(password) => {
             parameters.insert("password", password);
         }
+    }
+    if tls {
+        // the nodes that a Sentinel or a cluster names
+        let mut defaults = PhpArray::new();
+        defaults.insert("scheme", Value::from("tls"));
+        if let Some(ssl) = get(&params, "ssl").filter(|v| !v.is_null()) {
+            defaults.insert("ssl", ssl.clone());
+        }
+        add(&mut parameters, &defaults);
     }
     params.insert("parameters", Value::Array(parameters));
 
@@ -1261,7 +1324,7 @@ impl RedisStorage {
                         .into_iter()
                         .map(|k| k.get(prefix_len..).map_or_else(Vec::new, <[u8]>::to_vec))
                         .collect();
-                    Self::delete_on(&host, &keys)?;
+                    Self::delete_with(|| host.unlink(&keys), || host.del(&keys))?;
                 }
                 if cursor == 0 {
                     break;
@@ -1372,39 +1435,42 @@ impl RedisStorage {
     /// `unlink()`, or `del()` once `UNLINK` failed, on a `\Predis\Client`:
     /// Predis 2.4 has no `UNLINK` command, so the first call fails with a
     /// `ClientException` and `DEL` is used.
-    fn predis_delete(client: &predis::Client, ids: &[Vec<u8>]) -> Result<(), Throwable> {
+    fn predis_delete(client: &predis::Client, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
+        let is_error = |r: &predis::Response| matches!(r, predis::Response::Error(_));
         if client.connection().is_cluster() {
             // one DEL per key (Predis 2.4 has no UNLINK command class)
             let calls = ids
                 .iter()
                 .map(|id| ("DEL", predis_arguments(std::slice::from_ref(id))))
                 .collect();
-            client.pipeline(calls).map_err(predis_error)?;
-            return Ok(());
+            let results = client.pipeline(calls).map_err(predis_error)?;
+            return Ok(!results.iter().any(is_error));
         }
         if UNLINK.load(Ordering::Relaxed) {
-            let ok = predis_call(client, "UNLINK", predis_arguments(ids))
-                .is_ok_and(|v| !matches!(v, Value::Bool(false)));
-            UNLINK.store(ok, Ordering::Relaxed);
+            if let Ok(result) = client.call("UNLINK", predis_arguments(ids)) {
+                return Ok(!is_error(&result));
+            }
+            UNLINK.store(false, Ordering::Relaxed);
         }
-        if !UNLINK.load(Ordering::Relaxed) {
-            predis_call(client, "DEL", predis_arguments(ids))?;
-        }
-        Ok(())
+        let result = client
+            .call("DEL", predis_arguments(ids))
+            .map_err(predis_error)?;
+        Ok(!is_error(&result))
     }
 
-    /// `unlink()`, or `del()` once `UNLINK` failed.
-    fn delete_on(redis: &Redis, ids: &[Vec<u8>]) -> Result<(), Throwable> {
+    /// `unlink()`, or `del()` once `UNLINK` failed: whether the server
+    /// took the command.
+    fn delete_with(
+        unlink: impl FnOnce() -> Result<Value, Throwable>,
+        del: impl FnOnce() -> Result<Value, Throwable>,
+    ) -> Result<bool, Throwable> {
         if UNLINK.load(Ordering::Relaxed) {
-            let ok = redis
-                .unlink(ids)
-                .is_ok_and(|v| !matches!(v, Value::Bool(false)));
-            UNLINK.store(ok, Ordering::Relaxed);
+            if unlink().is_ok_and(|v| !matches!(v, Value::Bool(false))) {
+                return Ok(true);
+            }
+            UNLINK.store(false, Ordering::Relaxed);
         }
-        if !UNLINK.load(Ordering::Relaxed) {
-            redis.del(ids)?;
-        }
-        Ok(())
+        Ok(!matches!(del()?, Value::Bool(false)))
     }
 
     /// `doDelete($ids)`.
@@ -1413,26 +1479,23 @@ impl RedisStorage {
             return Ok(true);
         }
         match &self.redis {
-            RedisConnection::Redis(redis) => Self::delete_on(redis, ids)?,
+            RedisConnection::Redis(redis) => {
+                Self::delete_with(|| redis.unlink(ids), || redis.del(ids))
+            }
             RedisConnection::Array(array) => {
+                let mut ok = true;
                 for id in ids {
-                    Self::delete_on(array.instance_for(id), std::slice::from_ref(id))?;
+                    let redis = array.instance_for(id);
+                    let id = std::slice::from_ref(id);
+                    ok &= Self::delete_with(|| redis.unlink(id), || redis.del(id))?;
                 }
+                Ok(ok)
             }
             RedisConnection::Cluster(cluster) => {
-                if UNLINK.load(Ordering::Relaxed) {
-                    let ok = cluster
-                        .unlink(ids)
-                        .is_ok_and(|v| !matches!(v, Value::Bool(false)));
-                    UNLINK.store(ok, Ordering::Relaxed);
-                }
-                if !UNLINK.load(Ordering::Relaxed) {
-                    cluster.del(ids)?;
-                }
+                Self::delete_with(|| cluster.unlink(ids), || cluster.del(ids))
             }
-            RedisConnection::Predis(client) => Self::predis_delete(client, ids)?,
+            RedisConnection::Predis(client) => Self::predis_delete(client, ids),
         }
-        Ok(true)
     }
 
     /// `doSave($values, $lifetime)`: the ids that failed.

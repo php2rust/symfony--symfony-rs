@@ -40,9 +40,9 @@ use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::exception::{Class, Error, concat};
 use crate::php::{preg_match, string_argument};
-use crate::redirectable_url_matcher::RedirectableUrlMatcherInterface;
+use crate::redirectable_url_matcher::{RedirectableUrlMatcherInterface, own_host_path};
 use crate::request_context::RequestContext;
-use crate::url_matcher::{Conditions, create_request, merge_defaults};
+use crate::url_matcher::{Conditions, create_request, has_dot_segment, merge_defaults};
 
 const REDIRECT: &str = "Symfony\\Component\\Routing\\Matcher\\CompiledUrlMatcher::redirect";
 
@@ -444,7 +444,8 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
             .cloned()
             .unwrap_or(Value::Null);
         let route = string_argument(&route, REDIRECT, 2, "route")?;
-        let mut redirect = redirector.redirect_in(pathinfo, &route, scheme, context)?;
+        let mut redirect =
+            redirector.redirect_in(&own_host_path(pathinfo), &route, scheme, context)?;
         redirect.union(ret);
         Ok(redirect)
     }
@@ -462,8 +463,15 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
         let mut request: Option<RequestHandle> = None;
         let decoded = rawurldecode(pathinfo);
         let pathinfo: &[u8] = if decoded.is_empty() { b"/" } else { &decoded };
+
+        // browsers resolve "." and ".." segments before sending a request, and URLs that contain them cannot be generated
+        if has_dot_segment(pathinfo) {
+            return Ok(PhpArray::new());
+        }
+
         let trimmed = rtrim_slashes(pathinfo);
         let trimmed_pathinfo: &[u8] = if trimmed.is_empty() { b"/" } else { trimmed };
+        let has_extra_slashes = trimmed_pathinfo != pathinfo && pathinfo.ends_with(b"//");
         let request_method = context.method().as_bytes();
         let host = if self.routes.match_host {
             context.host().as_bytes().to_ascii_lowercase()
@@ -489,6 +497,10 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
             .get(&PhpString::from(trimmed_pathinfo))
             .map_or(&[][..], |&i| self.routes.static_routes[i].1.as_slice());
         for entry in static_routes {
+            if has_extra_slashes {
+                break;
+            }
+
             let Some(mut ret) = entry.ret.clone() else {
                 continue;
             };
@@ -587,7 +599,8 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
                     let mut has_trailing_var =
                         trimmed_pathinfo != pathinfo && entry.has_trailing_var;
 
-                    if has_trailing_var {
+                    // the trailing slash of the route stands for one slash only: with more, the variable keeps them all
+                    if has_trailing_var && !has_extra_slashes {
                         let index = i64::try_from(vars.len()).unwrap_or(i64::MAX);
                         let last = match matches.get(&Key::Int(index)) {
                             None | Some(Value::Null) => None,
@@ -611,7 +624,9 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
 
                     for (i, v) in vars.iter().enumerate() {
                         let i = i64::try_from(i + 1).unwrap_or(i64::MAX);
-                        if let Some(value) = matches.get(&Key::Int(i)).filter(|v| !v.is_null()) {
+                        if v.as_bytes() != b"_route"
+                            && let Some(value) = matches.get(&Key::Int(i)).filter(|v| !v.is_null())
+                        {
                             ret.insert(Key::from_bytes(v.as_bytes()), value.clone());
                         }
                     }
@@ -632,6 +647,7 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
                         && entry.has_trailing_slash == (trimmed_pathinfo == pathinfo)
                     {
                         if supports_redirections
+                            && trimmed_pathinfo != b"/"
                             && (entry.methods.is_none() || isset(&entry.methods, b"GET"))
                         {
                             state.trailing_slash_schemes = std::mem::take(&mut state.allow_schemes);

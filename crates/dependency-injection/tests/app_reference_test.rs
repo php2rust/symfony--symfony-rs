@@ -1,5 +1,5 @@
 //! Tests/Loader/Configurator/AppReferenceTest.php at
-//! symfony/dependency-injection 9b34cad8. `assertSame()` of arrays
+//! symfony/dependency-injection 351e4d1b. `assertSame()` of arrays
 //! compares keys, order and values.
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/Configurator/AppReferenceTest.php

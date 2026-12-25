@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/form Console/Descriptor/JsonDescriptor.php
 
-use php_value::json::{self, EncodeFailure, JSON_PRETTY_PRINT};
+use php_value::json::{self, EncodeFailure, JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT};
 use php_value::{Key, PhpArray, Value};
 use symfony_console::exception::{ConsoleError, Result};
-use symfony_console::output::output::OutputInterface as _;
+use symfony_console::output::output::OUTPUT_RAW;
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_options_resolver::OptionsResolver;
 
@@ -162,7 +162,11 @@ fn write_data(
     let flags = options.json_encoding;
 
     // json_encode() returns false on failure, written as ""
-    let json = match json::encode(&Value::Array(data), flags | JSON_PRETTY_PRINT, 512) {
+    let json = match json::encode(
+        &Value::Array(data),
+        flags | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE,
+        512,
+    ) {
         Ok(encoded) => encoded.json.unwrap_or_default(),
         Err(EncodeFailure::Json { error, .. }) => {
             return Err(ConsoleError::thrown_at(
@@ -175,5 +179,5 @@ fn write_data(
         }
         Err(EncodeFailure::Thrown(thrown)) => return Err(ConsoleError::Thrown(thrown)),
     };
-    output.write(&format!("{json}\n"))
+    output.write_all(&[&format!("{json}\n")], false, OUTPUT_RAW)
 }

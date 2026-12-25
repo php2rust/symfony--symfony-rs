@@ -48,6 +48,11 @@ impl Exception {
         Self::new(Kind::Logic, message).thrown()
     }
 
+    /// A thrown `CacheException`.
+    pub fn cache(message: impl Into<String>) -> Throwable {
+        Self::new(Kind::Cache, message).thrown()
+    }
+
     /// The exception as a thrown `\Throwable`.
     pub fn thrown(self) -> Throwable {
         Throwable::from(Box::new(self) as Box<dyn Error + Send + Sync>)

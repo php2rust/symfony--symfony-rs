@@ -206,6 +206,39 @@ fn testContextPortsAreResetBetweenRequests() {
 }
 
 #[test]
+fn testRedirectToAnotherSchemeDoesNotUseThePortOfAPreviousRequest() {
+    program::declare(default_controller_program());
+    with_test_case(
+        CLASS,
+        "testRedirectToAnotherSchemeDoesNotUseThePortOfAPreviousRequest",
+        |case| {
+            let client = case
+                .create_client(
+                    &php_array!["test_case" => "RoutingConditionService"],
+                    &PhpArray::new(),
+                )
+                .expect("createClient");
+            client.with_mut(KernelBrowserMethods::disable_reboot);
+
+            get(&client, "https://localhost:8443/redirect-to-https");
+            let status = get(&client, "http://localhost/redirect-to-https");
+
+            assert_eq!(302, status);
+            let location = client.with(|browser| {
+                let response = browser.get_response().expect("getResponse");
+                response.with(|r| r.headers().get("location", None))
+            });
+            assert_eq!(
+                Some("https://localhost/allowed/manually-tagged"),
+                location
+                    .map(|l| l.to_string_lossy().into_owned())
+                    .as_deref()
+            );
+        },
+    );
+}
+
+#[test]
 fn testContextIsResetOutsideOfRequests() {
     with_test_case(CLASS, "testContextIsResetOutsideOfRequests", |case| {
         case.boot_kernel(&php_array!["test_case" => "RoutingConditionService"])

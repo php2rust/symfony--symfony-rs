@@ -10,6 +10,7 @@
 )]
 
 use php_value::{PhpArray, PhpString, Value, php_array, url};
+use rstest::rstest;
 use symfony_http_foundation::header_utils::{
     combine, make_disposition, parse_query, quote, split, to_string, unquote,
 };
@@ -337,7 +338,7 @@ fn testMakeDispositionFail() {
     }
 }
 
-/// Not upstream here: v8.1.11's `/D` anchor, the fix that
+/// Not upstream here: v8.1.15's `/D` anchor, the fix that
 /// `BinaryFileResponseTest`'s `testSetContentDispositionRejectsTrailingNewlineInFallback`
 /// pins through `BinaryFileResponse` (not ported). v8.1.10 accepted a
 /// fallback ending in one newline and put it into the header.
@@ -389,6 +390,69 @@ fn testParseQuery() -> TestResult {
         };
         assert_eq!(expected, build(&parse_query(query, false, b"&")?, "&")?);
     }
+    Ok(())
+}
+
+/// PHP reads `max_input_vars` pairs, the ones it ignores included.
+#[rstest]
+#[case::space("+")]
+#[case::encoded_space("%20")]
+#[case::nul_byte("%00")]
+#[case::name_after_a_nul_byte("%00x")]
+#[case::spaces_with_a_value("+=x")]
+#[case::value_without_name("=x")]
+#[case::parameter("x=1")]
+#[case::empty_pair("")]
+fn testParseQueryCountsPairsLikePhp(#[case] pair: &str) -> TestResult {
+    let pairs = format!("&{pair}").repeat(php_value::vars::MAX_INPUT_VARS - 1);
+    let query = format!("a=1{pairs}&a=2&b=3");
+
+    let expected = php_value::vars::parse_str(query.as_bytes());
+
+    assert_eq!(expected, parse_query(query.as_bytes(), false, b"&")?);
+    Ok(())
+}
+
+/// The case of the default separator: `arg_separator.input` is an ini
+/// setting that this port does not have.
+#[test]
+fn testParseQuerySplitsPairsLikePhp() -> TestResult {
+    let query = b"a=1;b=2&c=3";
+    let expected = php_array!["a" => "1;b=2", "c" => "3"];
+
+    assert_eq!(expected, php_value::vars::parse_str(query));
+    assert_eq!(expected, parse_query(query, false, b"&")?);
+    Ok(())
+}
+
+/// `provideParseQueryWithCustomSeparator()`.
+#[rstest]
+#[case("a=one&two; b=three", ";", php_array!["a" => "one&two", "b" => "three"])]
+#[case("a[b]=one&two; a[c]=three", ";", php_array!["a" => php_array!["b" => "one&two", "c" => "three"]])]
+#[case("a=one%26two; b=three", ";", php_array!["a" => "one&two", "b" => "three"])]
+#[case("a=one%2526two; b=three", ";", php_array!["a" => "one%26two", "b" => "three"])]
+#[case("a=one&two|b=three", "|", php_array!["a" => "one&two", "b" => "three"])]
+#[case("a+b=one+two; b=three", ";", php_array!["a b" => "one two", "b" => "three"])]
+fn testParseQueryWithCustomSeparator(
+    #[case] query: &str,
+    #[case] separator: &str,
+    #[case] expected: PhpArray,
+) -> TestResult {
+    assert_eq!(
+        expected,
+        parse_query(query.as_bytes(), false, separator.as_bytes())?
+    );
+    Ok(())
+}
+
+#[test]
+fn testSplitParsesLongQuotedStrings() -> TestResult {
+    let value = "a".repeat(100_000);
+
+    assert_eq!(
+        php_array![php_array!["a", value.as_str()], php_array!["b", "c"]],
+        split(format!("a=\"{value}\", b=c").as_bytes(), b",=")?
+    );
     Ok(())
 }
 

@@ -330,6 +330,32 @@ fn testReplaceWithRemove() -> TestResult {
 }
 
 #[test]
+fn testReplaceClearsCookies() -> TestResult {
+    let _clock = clock();
+    let mut bag = ResponseHeaderBag::empty();
+    bag.set_cookie(cookie("foo", "bar", "/", None));
+
+    bag.replace([("X-Test", "value")])?;
+
+    assert_eq!(0, flat(&bag).len());
+    assert!(!bag.has("Set-Cookie"));
+    assert_eq!(0, bag.all_of("Set-Cookie").len());
+    let set_cookie = Key::from("set-cookie");
+    assert!(bag.all().iter().all(|(name, _)| *name != set_cookie));
+    let without_cookies = bag.all_preserve_case_without_cookies();
+    assert!(without_cookies.iter().all(|(name, _)| *name != set_cookie));
+
+    bag.set_cookie(cookie("foo", "bar", "/", None));
+    bag.replace([("Set-Cookie", "baz=qux")])?;
+
+    let cookies = flat(&bag);
+    assert_eq!(1, cookies.len());
+    assert_eq!(b"baz", cookies[0].name().as_bytes());
+    assert_eq!(s("qux").as_ref(), cookies[0].value());
+    Ok(())
+}
+
+#[test]
 fn testCookiesWithSameNames() {
     let _clock = clock();
     let mut bag = ResponseHeaderBag::empty();

@@ -4,15 +4,18 @@
 //! handlers (the same code as `JsonLoginBundle`'s, see
 //! `json_login_bundle::register_handlers()`).
 //!
-//! Upstream: symfony/security-bundle Tests/Functional/Bundle/AccessTokenBundle/AccessTokenBundle.php Tests/Functional/Bundle/AccessTokenBundle/Controller/FooController.php Tests/Functional/Bundle/AccessTokenBundle/Controller/BarController.php Tests/Functional/Bundle/AccessTokenBundle/Security/Handler/AccessTokenHandler.php Tests/Functional/Bundle/AccessTokenBundle/Security/Http/JsonAuthenticationSuccessHandler.php Tests/Functional/Bundle/AccessTokenBundle/Security/Http/JsonAuthenticationFailureHandler.php
+//! Upstream: symfony/security-bundle Tests/Functional/Bundle/AccessTokenBundle/AccessTokenBundle.php Tests/Functional/Bundle/AccessTokenBundle/Controller/FooController.php Tests/Functional/Bundle/AccessTokenBundle/Controller/BarController.php Tests/Functional/Bundle/AccessTokenBundle/Security/Handler/AccessTokenHandler.php Tests/Functional/Bundle/AccessTokenBundle/Security/Http/JsonAuthenticationSuccessHandler.php Tests/Functional/Bundle/AccessTokenBundle/Security/Http/JsonAuthenticationFailureHandler.php Tests/Functional/Bundle/AccessTokenBundle/Security/Http/OidcDiscoveryResponseFactory.php
 
 use std::sync::Arc;
 
 use php_value::constants::Registry;
 use php_value::{Handle, PhpArray, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
+use symfony_dependency_injection::service_object::ServiceObject as ContainerObject;
 use symfony_http_client::contracts::ResponseInterface;
-use symfony_http_client::dependency_injection::services::{MOCK_HTTP_CLIENT, SharedClient};
+use symfony_http_client::dependency_injection::services::{
+    MOCK_HTTP_CLIENT, ResponseObject, SharedClient,
+};
 use symfony_http_client::mock_http_client::{FactoryItem, MockHttpClient, ResponseFactory};
 use symfony_http_client::response::MockResponse;
 use symfony_http_foundation::json_response::JsonResponse;
@@ -43,6 +46,29 @@ const SUCCESS_HANDLER: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functiona
 
 /// `JsonAuthenticationFailureHandler::class`.
 const FAILURE_HANDLER: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\AccessTokenBundle\\Security\\Http\\JsonAuthenticationFailureHandler";
+
+/// `OidcDiscoveryResponseFactory::class`.
+const OIDC_DISCOVERY_RESPONSE_FACTORY: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\AccessTokenBundle\\Security\\Http\\OidcDiscoveryResponseFactory";
+
+/// `OidcDiscoveryResponseFactory::__invoke($method, $url)`: the discovery
+/// document and the keys of the issuer.
+fn oidc_discovery_response(url: &str) -> Arc<dyn ResponseInterface> {
+    let json = |body: &str| -> Arc<dyn ResponseInterface> {
+        MockResponse::new(
+            body,
+            php_array!["response_headers" => php_array!["content-type" => "application/json"]],
+        )
+    };
+    match url {
+        "https://www.example.com/.well-known/openid-configuration" => json(
+            r#"{"issuer":"https://www.example.com","jwks_uri":"https://www.example.com/jwks"}"#,
+        ),
+        "https://www.example.com/jwks" => json(
+            r#"{"keys":[{"kty":"EC","use":"sig","crv":"P-256","x":"0QEAsI1wGI-dmYatdUZoWSRWggLEpyzopuhwk-YUnA4","y":"KYl-qyZ26HobuYwlQh-r0iHX61thfP82qqEku7i0woo"}]}"#,
+        ),
+        _ => MockResponse::new("", php_array!["http_code" => 404_i64]),
+    }
+}
 
 /// `class AccessTokenHandler implements AccessTokenHandlerInterface`.
 struct AccessTokenHandler;
@@ -135,6 +161,23 @@ pub fn register_services(registry: &mut Classes) {
             ))
         },
     ));
+    // No recorded test uses the class: the OIDC tests need web-token.
+    registry.add_implementation(
+        ClassMetadata::class(OIDC_DISCOVERY_RESPONSE_FACTORY).with_constructor(|_| {
+            Ok(ContainerObject::new(OIDC_DISCOVERY_RESPONSE_FACTORY)
+                .method("__invoke", |_, arguments| {
+                    let url = arguments
+                        .get(1)
+                        .and_then(Value::to_php_string)
+                        .map_or_default(|url| url.to_string_lossy().into_owned());
+                    Ok(ResponseObject::value(
+                        "Symfony\\Component\\HttpClient\\Response\\MockResponse",
+                        oidc_discovery_response(&url),
+                    ))
+                })
+                .into_value())
+        }),
+    );
     super::json_login_bundle::register_handlers(registry, SUCCESS_HANDLER, FAILURE_HANDLER);
 }
 

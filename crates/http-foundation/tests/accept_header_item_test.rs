@@ -17,6 +17,9 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 fn provide_from_string_data() -> Vec<(&'static str, &'static str, PhpArray)> {
     vec![
+        ("", "", php_array![]),
+        ("   ", "", php_array![]),
+        (";;;", "", php_array![]),
         ("text/html", "text/html", php_array![]),
         (
             "\"this;should,not=matter\"",
@@ -43,6 +46,21 @@ fn testFromString() -> TestResult {
         assert_eq!(value.as_bytes(), item.value());
         assert_eq!(&attributes, item.attributes());
     }
+    let item = AcceptHeaderItem::from_string(None)?;
+    assert_eq!(b"", item.value());
+    assert_eq!(&php_array![], item.attributes());
+    Ok(())
+}
+
+#[test]
+fn testValueLessAttribute() -> TestResult {
+    let item = AcceptHeaderItem::from_string(Some(b"text/html;flowed"))?;
+
+    assert_eq!(
+        Value::Bool(true),
+        item.attribute(b"flowed").cloned().unwrap_or(Value::Null)
+    );
+    assert_eq!(b"text/html; flowed", item.to_php_string()?.as_bytes());
     Ok(())
 }
 

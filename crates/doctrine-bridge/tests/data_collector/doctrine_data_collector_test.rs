@@ -21,9 +21,14 @@ use rstest::rstest;
 use symfony_doctrine_bridge::data_collector::DoctrineDataCollector;
 use symfony_doctrine_bridge::middleware::debug::{DebugDataHolder, Query, parameter_type};
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::DataCollectorInterface;
-use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::profiler::collector::collector;
+use symfony_http_kernel::profiler::{
+    Find, ProfileRef, ProfiledCollector, Profiler, ProfilerStorageInterface,
+};
 use symfony_var_dumper::Data;
 
 /// `createStub(ManagerRegistry::class)` with the connection and manager
@@ -401,4 +406,128 @@ fn reads_the_types_of_the_connection() {
             .and_then(Value::as_array)
             .unwrap()
     );
+}
+
+/// `createStub(ProfilerStorageInterface::class)`.
+#[derive(Debug)]
+struct StubStorage;
+
+impl ProfilerStorageInterface for StubStorage {
+    fn class(&self) -> &'static str {
+        "ProfilerStorageInterface_Stub"
+    }
+
+    fn find(&self, _criteria: &Find<'_>) -> Result<Vec<PhpArray>, Throwable> {
+        Ok(Vec::new())
+    }
+
+    fn read(&self, _token: &str) -> Result<Option<ProfileRef>, Throwable> {
+        Ok(None)
+    }
+
+    fn write(&self, _profile: &ProfileRef) -> Result<bool, Throwable> {
+        Ok(false)
+    }
+
+    fn purge(&self) {}
+}
+
+/// `createProfiler($holder)`.
+fn create_profiler(holder: &Arc<DebugDataHolder>) -> Profiler {
+    let registry = Arc::new(StubRegistry::default());
+    let mut profiler = Profiler::new(Arc::new(StubStorage), None, true);
+    profiler.add(collector(Box::new(DoctrineDataCollector::new(
+        registry,
+        Arc::clone(holder),
+    ))));
+    profiler
+}
+
+fn add_query(holder: &DebugDataHolder, sql: &str) {
+    holder.add_query("default", &Query::new(sql));
+}
+
+/// `$profiler->collect(new Request(), new Response())`.
+fn collect_profile(profiler: &Profiler) -> ProfileRef {
+    let request = RequestHandle::new(Request::default());
+    profiler
+        .collect(&request, &mut Response::default(), None)
+        .unwrap()
+        .unwrap()
+}
+
+/// The SQL of the queries of a profile.
+fn sql_of(profile: &ProfileRef) -> Vec<String> {
+    let collector = profile.get_collector("db").unwrap();
+    let collector = collector.lock().unwrap();
+    let collector = collector
+        .as_any()
+        .downcast_ref::<DoctrineDataCollector>()
+        .unwrap();
+    let queries = collector.get_queries();
+    let Some(Value::Array(queries)) = queries.get(&Key::from("default")) else {
+        return Vec::new();
+    };
+    let sql: Vec<String> = queries
+        .values()
+        .map(|query| match query {
+            Value::Array(query) => query_field(query, "sql")
+                .to_php_string()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned(),
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        collector.get_query_count(),
+        i64::try_from(sql.len()).unwrap()
+    );
+    sql
+}
+
+#[rstest]
+fn testQueriesDuringTerminationAreCollectedOnlyForTheLatestProfile() {
+    let holder = Arc::new(DebugDataHolder::default());
+    let mut profiler = create_profiler(&holder);
+
+    add_query(&holder, "SELECT 1");
+    let child_profile = collect_profile(&profiler);
+    add_query(&holder, "SELECT 2");
+    let main_profile = collect_profile(&profiler);
+    add_query(&holder, "SELECT 3");
+
+    profiler.save_profile(&child_profile).unwrap();
+    profiler.save_profile(&main_profile).unwrap();
+
+    assert_eq!(vec!["SELECT 1"], sql_of(&child_profile));
+    assert_eq!(
+        vec!["SELECT 1", "SELECT 2", "SELECT 3"],
+        sql_of(&main_profile)
+    );
+
+    profiler.reset();
+    add_query(&holder, "SELECT 4");
+    let next_profile = collect_profile(&profiler);
+    profiler.save_profile(&next_profile).unwrap();
+
+    assert_eq!(vec!["SELECT 4"], sql_of(&next_profile));
+}
+
+#[rstest]
+fn testResetBeforeSavingKeepsThePreviousProfileQueries() {
+    let holder = Arc::new(DebugDataHolder::default());
+    let mut profiler = create_profiler(&holder);
+
+    add_query(&holder, "SELECT 1");
+    let first_profile = collect_profile(&profiler);
+
+    profiler.reset();
+    add_query(&holder, "SELECT 2");
+    let second_profile = collect_profile(&profiler);
+    profiler.save_profile(&first_profile).unwrap();
+    profiler.save_profile(&second_profile).unwrap();
+
+    assert_eq!(vec!["SELECT 1"], sql_of(&first_profile));
+    assert_eq!(vec!["SELECT 2"], sql_of(&second_profile));
 }

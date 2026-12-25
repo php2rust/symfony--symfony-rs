@@ -17,7 +17,7 @@
 //!
 //! Upstream: symfony/cache Adapter/ChainAdapter.php
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::HashSet;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -28,7 +28,7 @@ use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache_contracts::{CacheInterface, Callback, METADATA_EXPIRY, NamespacedPoolInterface};
 
 use crate::cache_item::{CacheItem, expiry_date};
-use crate::contracts_trait::{self, CallbackWrapper};
+use crate::contracts_trait::{self, CallbackWrapper, ChainAdapterCallback, Wrapping};
 use crate::exception::{Exception, Kind};
 use crate::{AdapterInterface, PruneableInterface, ResettableInterface};
 
@@ -71,13 +71,29 @@ fn sync_item(
     item
 }
 
+/// `$setExpiryMetadata($item)`: keeps the expiry of an item to save, so
+/// that it can be restored when the item is propagated to previous pools.
+fn with_expiry_metadata(item: &CacheItem) -> CacheItem {
+    let mut item = item.clone();
+    match item.expiry {
+        Some(expiry) if expiry != 0.0 => {
+            item.new_metadata
+                .insert(METADATA_EXPIRY, Value::Float(expiry));
+        }
+        _ => {
+            item.new_metadata.remove(&Key::from(METADATA_EXPIRY));
+        }
+    }
+    item
+}
+
 /// The state one `get()` call shares between its nested `$wrap` calls.
 struct GetCall<'a, 'b> {
     key: &'a [u8],
     callback: RefCell<&'a mut Callback<'b, CacheItem>>,
     beta: Option<f64>,
-    /// `$doSave`.
-    do_save: Cell<bool>,
+    /// `$chainCallback`.
+    chain_callback: ChainAdapterCallback,
     /// `$metadata`.
     metadata: RefCell<PhpArray>,
     /// `$lastItem`.
@@ -162,15 +178,15 @@ impl ChainAdapter {
                 |item: &mut CacheItem, save: &mut bool| self.wrap(call, next, Some(item), save);
             match adapter.as_cache() {
                 Some(cache) => cache.get(call.key, &mut callback, beta, &mut metadata),
-                None => self.do_get(adapter, call.key, &mut callback, beta, &mut metadata),
+                None => self.do_get(call, adapter, &mut callback, beta, &mut metadata),
             }
         } else {
             let mut callback = |item: &mut CacheItem, save: &mut bool| {
                 let value = (call.callback.borrow_mut())(item, save)?;
-                call.do_save.set(*save);
+                call.chain_callback.set_save(*save);
                 Ok(value)
             };
-            self.do_get(adapter, call.key, &mut callback, call.beta, &mut metadata)
+            self.do_get(call, adapter, &mut callback, call.beta, &mut metadata)
         };
         *call.metadata.borrow_mut() = metadata;
         let value = value?;
@@ -190,15 +206,15 @@ impl ChainAdapter {
             };
             *item = synced;
         }
-        *save = call.do_save.get();
+        *save = call.chain_callback.save();
         Ok(value)
     }
 
     /// `ContractsTrait::doGet($adapter, ...)` with the chain's state.
     fn do_get(
         &self,
+        call: &GetCall<'_, '_>,
         adapter: &Arc<dyn AdapterInterface>,
-        key: &[u8],
         callback: &mut Callback<'_, CacheItem>,
         beta: Option<f64>,
         metadata: &mut PhpArray,
@@ -209,11 +225,14 @@ impl ChainAdapter {
             Self::CLASS,
             &self.computing,
             None,
-            key,
+            call.key,
             callback,
             beta,
             metadata,
-            wrapper.as_ref(),
+            wrapper.as_ref().map(|wrapper| Wrapping {
+                wrapper,
+                chain: Some(&call.chain_callback),
+            }),
         )
     }
 
@@ -323,11 +342,13 @@ impl CacheItemPoolInterface for ChainAdapter {
     }
 
     fn save(&self, item: &CacheItem) -> bool {
-        self.all(|adapter| Ok(adapter.save(item))).unwrap_or(false)
+        let item = with_expiry_metadata(item);
+        self.all(|adapter| Ok(adapter.save(&item))).unwrap_or(false)
     }
 
     fn save_deferred(&self, item: &CacheItem) -> bool {
-        self.all(|adapter| Ok(adapter.save_deferred(item)))
+        let item = with_expiry_metadata(item);
+        self.all(|adapter| Ok(adapter.save_deferred(&item)))
             .unwrap_or(false)
     }
 
@@ -383,7 +404,7 @@ impl CacheInterface for ChainAdapter {
             key,
             callback: RefCell::new(callback),
             beta,
-            do_save: Cell::new(true),
+            chain_callback: ChainAdapterCallback::new(),
             metadata: RefCell::new(std::mem::take(metadata)),
             last_item: RefCell::new(None),
         };

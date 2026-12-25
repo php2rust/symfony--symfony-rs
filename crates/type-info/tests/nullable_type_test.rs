@@ -3,8 +3,8 @@
 //! Upstream: symfony/type-info Tests/Type/NullableTypeTest.php
 
 use php_value::Value;
-use symfony_type_info::Type;
-use symfony_type_info::ty::NullableType;
+use symfony_type_info::ty::{CollectionType, NullableType};
+use symfony_type_info::{IsList, Type, TypeIdentifier};
 
 use crate::common::{TestResult, list, s};
 
@@ -43,5 +43,25 @@ fn testAccepts() -> TestResult {
     assert!(t.accepts(&Value::Null)?);
     let t = Type::Nullable(NullableType::new(Type::list(Some(Type::int()))?)?);
     assert!(!t.accepts(&list(vec![s("a")]))?);
+    Ok(())
+}
+
+#[test]
+fn testPreservesTypesWithTheSameStringRepresentation() -> TestResult {
+    let generic = Type::generic(
+        Type::builtin(TypeIdentifier::Array),
+        vec![Type::int(), Type::string()],
+    )?;
+    let collection = Type::Collection(CollectionType::new(generic.clone(), IsList::No)?);
+    for types in [
+        vec![generic.clone(), collection.clone()],
+        vec![collection, generic],
+    ] {
+        let ty = NullableType::new(Type::union(types)?)?;
+        assert_eq!(ty.get_types().len(), 3);
+        let ty = Type::Nullable(ty);
+        assert!(ty.accepts(&Value::Null)?);
+        assert!(ty.accepts(&list(vec![Value::Int(123)]))?);
+    }
     Ok(())
 }

@@ -46,7 +46,7 @@ impl TraceableValueResolver {
         Self { inner, stopwatch }
     }
 
-    /// The resolver it times.
+    /// `getDecoratedResolver()` (internal): the resolver it times.
     pub fn inner(&self) -> &Arc<dyn ValueResolverInterface> {
         &self.inner
     }
@@ -79,7 +79,11 @@ impl ValueResolverInterface for TraceableValueResolver {
     }
 
     fn key_name(&self) -> Option<String> {
-        self.inner.key_name()
+        Some(
+            self.inner
+                .key_name()
+                .unwrap_or_else(|| self.inner.class().to_owned()),
+        )
     }
 }
 

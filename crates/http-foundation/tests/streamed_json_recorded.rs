@@ -1,5 +1,5 @@
 //! `StreamedJsonResponse` against PHP 8.4.27 running the pinned
-//! symfony/http-foundation (v8.1.11), recorded by
+//! symfony/http-foundation (v8.1.15), recorded by
 //! `oracle/recorders/http_foundation_streamed_json.php` (`scripts/record.sh
 //! http-foundation-streamed-json`): 1,500 generated scripts. Each builds
 //! data from a seeded spec: arrays, scalars, generators (keys of every

@@ -344,7 +344,8 @@ impl EnvironmentObject {
         }
         for item in setup.iter() {
             match item {
-                Setup::Extension(_) | Setup::Lexer(_) => {}
+                Setup::Lexer(_) => {}
+                Setup::Extension(extension) => extension.configure(&environment),
                 Setup::Global(name, value) => environment.add_global(name, value.clone())?,
                 Setup::RuntimeLoader(loader) => environment.add_runtime_loader(loader.loader()),
                 Setup::Configure(configure) => configure(&environment),

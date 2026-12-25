@@ -219,8 +219,8 @@ impl Descriptor for TextDescriptor {
             .total_width
             .unwrap_or_else(|| calculate_total_width_for_options(std::iter::once(option)));
         let shortcut = match option.get_shortcut() {
-            Some(shortcut) if truthy(shortcut) => format!("-{shortcut}, "),
-            _ => "    ".to_owned(),
+            Some(shortcut) => format!("-{shortcut}, "),
+            None => "    ".to_owned(),
         };
         let synopsis = if option.is_negatable() {
             format!("{shortcut}--{0}|--no-{0}", option.get_name())

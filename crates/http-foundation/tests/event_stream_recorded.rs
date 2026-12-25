@@ -1,5 +1,5 @@
 //! `EventStreamResponse` and `ServerEvent` against PHP 8.4.27 running the
-//! pinned symfony/http-foundation (v8.1.11), recorded by
+//! pinned symfony/http-foundation (v8.1.15), recorded by
 //! `oracle/recorders/http_foundation_event_stream.php` (`scripts/record.sh
 //! http-foundation-event-stream`): 1,200 generated scripts. Each builds a
 //! response from headers (keys in any case), a retry and a callback that

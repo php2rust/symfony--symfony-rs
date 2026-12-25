@@ -59,9 +59,10 @@ impl ResponseListener {
                 && !response.headers().has("Content-Language")
             {
                 let locale = request.with(symfony_http_foundation::request::Request::get_locale);
+                let language = locale.to_string_lossy().replace('_', "-");
                 response
                     .headers_mut()
-                    .set(b"Content-Language", locale, true)
+                    .set(b"Content-Language", language.as_str(), true)
                     .map_err(foundation)?;
             }
 

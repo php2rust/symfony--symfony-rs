@@ -13,6 +13,7 @@
 use std::sync::Arc;
 
 use php_value::constants::Registry;
+use php_value::numeric::is_numeric;
 use php_value::object::{EnumCase, EnumFromError, backed_enum_from};
 use php_value::{PhpString, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -48,6 +49,22 @@ impl BackedEnumValueResolver {
             })
         })
     }
+}
+
+/// The backing value of the enum's first case.
+fn first_value(cases: &[php_value::Object]) -> Option<&Value> {
+    cases.first()?.downcast_ref::<EnumCase>()?.value()
+}
+
+/// `$value + 0` when `$value` is the text of an integer that fits:
+/// `/^[+-]?\d+$/D`.
+fn int_text(text: &[u8]) -> Option<i64> {
+    let digits = text.strip_prefix(b"+").or_else(|| text.strip_prefix(b"-"));
+    let digits = digits.unwrap_or(text);
+    if digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    std::str::from_utf8(text).ok()?.parse().ok()
 }
 
 impl ValueResolverInterface for BackedEnumValueResolver {
@@ -101,6 +118,23 @@ impl ValueResolverInterface for BackedEnumValueResolver {
         }
 
         let cases = self.enums.cases(type_name).unwrap_or_default();
+        let value = match &value {
+            Value::String(text)
+                if is_numeric(text.as_bytes())
+                    && matches!(first_value(cases), Some(Value::Int(_))) =>
+            {
+                let Some(int) = int_text(text.as_bytes()) else {
+                    let text = text.to_string_lossy();
+                    return Err(HttpException::not_found(HttpArgs::message(format!(
+                        "Could not resolve the \"{type_name} ${name}\" controller argument: \"{text}\" is not a valid backing value for enum \"{type_name}\"."
+                    )))
+                    .throwable());
+                };
+                Value::Int(int)
+            }
+            _ => value,
+        };
+
         match backed_enum_from(type_name, cases, &value) {
             Some(Ok(case)) => Ok(vec![Value::Object(case)]),
             Some(Err(e)) => {

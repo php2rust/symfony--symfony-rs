@@ -14,19 +14,19 @@ use php_value::json::JsonFlags;
 use php_value::{PhpArray, Value};
 use symfony_config::php::json_encode_with;
 use symfony_dependency_injection::argument::BoundArgument;
-use symfony_dependency_injection::attribute::autowire;
+use symfony_dependency_injection::attribute::{AUTOWIRE_INLINE, autowire};
 use symfony_dependency_injection::class_metadata::{
-    ClassKind, ClassRegistry, FunctionReflector, ParameterMetadata,
+    AttributeMetadata, ClassKind, ClassRegistry, FunctionReflector, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{
-    AUTOWIRE, AUTOWIRE_CALLABLE, CompilerPassInterface, DeclaringClass, ServiceLocatorTagPass,
-    TARGET, allows_null, attribute_is_a, build_definition, export_type, new_attribute_instance,
-    new_autowire_attribute, parse_target_name,
+    AUTOWIRE, CompilerPassInterface, DeclaringClass, ServiceLocatorTagPass, TARGET, allows_null,
+    attribute_is_a, build_definition, export_type, new_attribute_instance, new_autowire_attribute,
+    parse_target_name,
 };
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::{ContainerBuilder, DefinitionError, Error, Reference, Result};
 
-use crate::offset;
+use crate::{AS_COMMAND, as_command_from_attribute, offset};
 
 const INPUT_INTERFACE: &str = "Symfony\\Component\\Console\\Input\\InputInterface";
 const RAW_INPUT_INTERFACE: &str = "Symfony\\Component\\Console\\Input\\RawInputInterface";
@@ -97,6 +97,26 @@ fn same_namespace(type_: &str, class: &str) -> bool {
     type_.as_bytes().get(..n) == class.as_bytes().get(..n)
 }
 
+/// `($r->getAttributes(AsCommand::class)[0] ?? null)?->newInstance()->name`.
+fn as_command_name(attributes: &[AttributeMetadata]) -> Result<Option<String>> {
+    attributes
+        .iter()
+        .find(|a| {
+            a.class
+                .trim_start_matches('\\')
+                .eq_ignore_ascii_case(AS_COMMAND)
+        })
+        .map(|a| as_command_from_attribute(a).map(|attribute| attribute.name))
+        .transpose()
+}
+
+/// `explode('|', ltrim($name, '|'))[0]`: the name without its aliases and
+/// the mark of a hidden command.
+fn first_name(name: &str) -> &str {
+    let name = name.trim_start_matches('|');
+    name.split_once('|').map_or(name, |(first, _)| first)
+}
+
 /// `isset($bindings[$key])`: the binding under `key`, if any.
 fn binding(bindings: &PhpArray, key: &str) -> Option<BoundArgument> {
     bindings
@@ -153,6 +173,19 @@ impl CompilerPassInterface for RegisterCommandArgumentLocatorsPass {
             let command_tags = container.get_definition(id)?.tag("console.command");
             let mut manual_arguments = PhpArray::new();
 
+            // the class-level name prefixes the names declared on methods, as in AddConsoleCommandPass
+            let prefix = command_tags
+                .values()
+                .filter_map(Value::as_array)
+                .find(|tag| offset(tag, "method").is_none_or(|method| text(&method) == "__invoke"))
+                .and_then(|tag| offset(tag, "command"))
+                .map(|command| text(&command));
+            let prefix = match prefix {
+                Some(prefix) => prefix,
+                None => as_command_name(&r.attributes)?.unwrap_or_default(),
+            };
+            let prefix = first_name(&prefix);
+
             // Validate and collect explicit per-arguments service references
             for attributes in tags.values() {
                 let attributes = attributes.as_array().cloned().unwrap_or_default();
@@ -194,19 +227,36 @@ impl CompilerPassInterface for RegisterCommandArgumentLocatorsPass {
 
             for command_tag in command_tags.values() {
                 let command_tag = command_tag.as_array().cloned().unwrap_or_default();
-                let command_name = offset(&command_tag, "command").unwrap_or_default();
-
-                if !command_name.is_truthy() {
-                    continue;
-                }
-                let command_name = text(&command_name);
-
                 let method_name = offset(&command_tag, "method")
                     .map_or_else(|| "__invoke".to_string(), |m| text(&m));
 
                 let Some((declaring_class, method)) = registry.find_method(&r, &method_name) else {
                     continue;
                 };
+
+                // Command::run() resolves aliases and abbreviations before ServiceValueResolver looks up the locator.
+                let command_name = if let Some(command) = offset(&command_tag, "command") {
+                    text(&command)
+                } else {
+                    let mut name = as_command_name(&method.attributes)?;
+                    if name.is_none() && method_name == "__invoke" {
+                        name = match registry.class(&declaring_class) {
+                            Some(class) => as_command_name(&class.attributes)?,
+                            None => None,
+                        };
+                    }
+                    name.unwrap_or_default()
+                };
+                let mut command_name = first_name(&command_name).to_owned();
+
+                if command_name.is_empty() || command_name == "0" {
+                    continue;
+                }
+
+                if method_name != "__invoke" && !prefix.is_empty() {
+                    command_name = format!("{prefix}:{command_name}");
+                }
+
                 let declaring_parent = registry
                     .class(&declaring_class)
                     .and_then(|c| c.parent.clone());
@@ -303,7 +353,7 @@ impl CompilerPassInterface for RegisterCommandArgumentLocatorsPass {
                             .as_object()
                             .map_or_default(|o| o.class().to_string());
 
-                        if attribute_is_a(&registry, &attribute_class, AUTOWIRE_CALLABLE) {
+                        if attribute_is_a(&registry, &attribute_class, AUTOWIRE_INLINE) {
                             let definition = build_definition(
                                 &registry, &attribute, value, &type_, p, &reflector,
                             )?;

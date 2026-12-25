@@ -4,13 +4,20 @@
 
 use std::sync::Arc;
 
+use php_intl::Locale;
 use php_value::{PhpArray, Value};
+use rstest::rstest;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::core_extension::core_extension;
-use symfony_form::extension::core::types::{date_type, form_type};
+use symfony_form::extension::core::types::{
+    country_type, currency_type, date_type, form_type, language_type, locale_type, timezone_type,
+};
 use symfony_form::form_builder_interface::BuilderChild;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryInterface;
+use symfony_form::forms;
+
+use super::types::intl_type_test_case::assert_contains_choice;
 
 #[test]
 fn testTransformationFailuresAreConvertedIntoFormErrors() -> Result<(), Error> {
@@ -29,5 +36,41 @@ fn testTransformationFailuresAreConvertedIntoFormErrors() -> Result<(), Error> {
     form.submit(Value::from("foo"), true)?;
 
     assert!(!form.is_valid()?);
+    Ok(())
+}
+
+#[rstest]
+#[case(country_type::CLASS, "DE", "Allemagne", PhpArray::new())]
+#[case(currency_type::CLASS, "EUR", "euro", PhpArray::new())]
+#[case(language_type::CLASS, "de", "allemand", PhpArray::new())]
+#[case(locale_type::CLASS, "de", "allemand", PhpArray::new())]
+#[case(
+    timezone_type::CLASS,
+    "Asia/Tokyo",
+    "heure du Japon (Tokyo)",
+    arr!["intl" => true]
+)]
+fn testChoiceLabelsFollowTheDefaultLocale(
+    #[case] type_: &str,
+    #[case] code: &str,
+    #[case] label: &str,
+    #[case] options: PhpArray,
+) -> Result<(), Error> {
+    let factory = forms::create_form_factory();
+
+    Locale::set_default("en");
+    factory
+        .create(type_, Value::Null, options.clone())?
+        .create_view(None)?;
+
+    Locale::set_default("fr");
+    let view = factory
+        .create(type_, Value::Null, options)?
+        .create_view(None)?;
+    let Value::Array(choices) = view.var("choices") else {
+        panic!("no choices");
+    };
+
+    assert_contains_choice(&choices, code, label);
     Ok(())
 }

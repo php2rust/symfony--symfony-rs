@@ -543,6 +543,8 @@ pub fn with_class_registry<T>(classes: &Arc<ClassRegistry>, f: impl FnOnce() -> 
 #[derive(Debug, Clone, Default)]
 pub struct ClassRegistry {
     classes: HashMap<String, Arc<ClassMetadata>>,
+    /// `class_alias()`: the class each alias names.
+    aliases: HashMap<String, String>,
     functions: HashMap<String, Arc<FunctionMetadata>>,
     /// The PSR-4 prefixes of the Composer autoloader and their
     /// directories (`ClassLoader::getPrefixesPsr4()`); `None`: an
@@ -584,6 +586,19 @@ impl ClassRegistry {
     pub fn add_class(&mut self, class: ClassMetadata) -> &mut Self {
         self.classes.insert(key(&class.name), Arc::new(class));
         self
+    }
+
+    /// `class_alias($class, $alias)`: `alias` is another name of `class`.
+    /// An alias of a class that this registry lacks names no class.
+    pub fn add_class_alias(&mut self, class: &str, alias: &str) -> &mut Self {
+        self.aliases.insert(key(alias), key(class));
+        self
+    }
+
+    /// The key of the class that `name` names.
+    fn resolve(&self, name: &str) -> String {
+        let name = key(name);
+        self.aliases.get(&name).cloned().unwrap_or(name)
     }
 
     /// Declares `class` when this registry lacks it; otherwise gives the
@@ -667,7 +682,7 @@ impl ClassRegistry {
 
     /// The class-like named `name`, without loading its ancestors.
     pub fn class(&self, name: &str) -> Option<Arc<ClassMetadata>> {
-        self.classes.get(&key(name)).cloned()
+        self.classes.get(&self.resolve(name)).cloned()
     }
 
     /// `function_exists($name)`, with the function.
@@ -792,7 +807,8 @@ impl ClassRegistry {
     /// `is_a($class, $parent, true)`: the same class, a subclass, or an
     /// implementation.
     pub fn is_a(&self, class: &str, parent: &str) -> bool {
-        if key(class) == key(parent) {
+        let parent = self.resolve(parent);
+        if self.resolve(class) == parent {
             return true;
         }
         let Some(metadata) = self.class(class) else {
@@ -800,14 +816,14 @@ impl ClassRegistry {
         };
         let mut current = metadata.parent.clone();
         while let Some(name) = current {
-            if key(&name) == key(parent) {
+            if self.resolve(&name) == parent {
                 return true;
             }
             current = self.class(&name).and_then(|c| c.parent.clone());
         }
         self.interface_names(&metadata)
             .iter()
-            .any(|i| key(i) == key(parent))
+            .any(|i| self.resolve(i) == parent)
     }
 }
 

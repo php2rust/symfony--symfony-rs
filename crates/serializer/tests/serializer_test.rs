@@ -45,6 +45,7 @@ use symfony_serializer::{
     SerializerInterface,
 };
 
+use crate::declared::bodies::{CONSTRUCTED, NESTED_UNION_INSTANCES};
 use crate::declared::{self, assert_equals};
 use crate::fixtures;
 use crate::normalizer::support::expect_error;
@@ -3041,4 +3042,501 @@ fn testCollectDenormalizationErrorsDoNotAffectCacheKey() {
     let cache_keys = name_converter.cache_keys.lock().unwrap();
     assert_eq!(2, cache_keys.len());
     assert_eq!(cache_keys[0], cache_keys[1]);
+}
+
+fn union_serializer(with_factory: bool) -> Arc<Serializer> {
+    let factory = provided_factory(with_factory);
+    new_serializer(
+        vec![object_normalizer(ObjectNormalizerArgs {
+            class_metadata_factory: factory
+                .map(|factory| factory as Arc<dyn ClassMetadataFactoryInterface>),
+            property_type_extractor: Some(phpdoc_reflection_extractor()),
+            ..ObjectNormalizerArgs::default()
+        })],
+        vec![json()],
+    )
+}
+
+#[test]
+fn testNestedUnionTypesDeserializable() {
+    let mut expected = Value::Null;
+    for _ in 0..5 {
+        let object = declared::new(&local("DummyNestedUnionB"), &[]);
+        write(&object, "child", expected);
+        write(&object, "v", Value::from("x"));
+        expected = Value::Object(object);
+    }
+    let object = declared::new(&local("DummyNestedUnionA"), &[]);
+    write(&object, "child", expected);
+
+    let actual = union_serializer(false)
+        .deserialize(
+            &Value::from(format!(
+                "{{\"child\":{}null{}}}",
+                "{\"child\":".repeat(5),
+                ",\"v\":\"x\"}".repeat(5)
+            )),
+            &local("DummyNestedUnionA"),
+            "json",
+            &ctx(),
+        )
+        .unwrap();
+
+    assert_equals(Value::Object(object), &actual);
+}
+
+fn nest(end: &str) -> String {
+    format!("{}null{}", "{\"child\":".repeat(14), end.repeat(14))
+}
+
+fn extra_message() -> String {
+    format!(
+        "Extra attributes are not allowed (\"{}extra\" is unknown).",
+        "child.".repeat(13)
+    )
+}
+
+/// `provideDeeplyNestedUnionTypes()`.
+#[rstest]
+#[case::no_type_accepts_the_values(
+    nest(",\"v\":[]}"),
+    ctx(),
+    "NotNormalizableValueException",
+    format!(
+        "The type of the \"v\" attribute for class \"{}\" must be one of \"string\" (\"array\" given).",
+        local("DummyNestedUnionB")
+    )
+)]
+#[case::extra_attribute(
+    nest(",\"extra\":1}"),
+    php_array![ALLOW_EXTRA_ATTRIBUTES => false],
+    "ExtraAttributesException",
+    extra_message()
+)]
+#[case::extra_attribute_when_collecting_errors(
+    nest(",\"extra\":1}"),
+    php_array![ALLOW_EXTRA_ATTRIBUTES => false, COLLECT_DENORMALIZATION_ERRORS => true],
+    "ExtraAttributesException",
+    extra_message()
+)]
+#[case::the_second_type_accepts_the_values(
+    format!("{{\"child\":{}}}", nest(",\"v\":\"x\"}")),
+    ctx(),
+    "NotNormalizableValueException",
+    format!(
+        "The type of the \"v\" attribute for class \"{}\" must be one of \"int\" (\"string\" given).",
+        local("DummyNestedUnionA")
+    )
+)]
+fn testDeeplyNestedUnionTypesAreNotDenormalizedForEachTypeOfEachLevel(
+    #[case] json: String,
+    #[case] context: Context,
+    #[case] expected_exception: &str,
+    #[case] expected_message: String,
+) {
+    let serializer = union_serializer(true);
+    NESTED_UNION_INSTANCES.set(0);
+
+    let error = expect_error(
+        serializer.deserialize(
+            &Value::from(json),
+            &local("DummyNestedUnionA"),
+            "json",
+            &context,
+        ),
+        expected_exception,
+        None,
+    );
+
+    assert_eq!(expected_message, error.message);
+    let instances = NESTED_UNION_INSTANCES.get();
+    assert!((1..1000).contains(&instances), "{instances} instances");
+}
+
+/// `__construct(public DummyATypeForUnion $a, public int $pN)` of the
+/// class whose name ends with N.
+fn construct_large_union_member(
+    this: &declared::This<'_>,
+    args: &[Value],
+) -> std::result::Result<Value, Thrown> {
+    let object = this.object();
+    let number = object
+        .class()
+        .trim_start_matches(|c: char| !c.is_ascii_digit())
+        .to_owned();
+    this.set("a", args[0].clone())?;
+    this.set(&format!("p{number}"), args[1].clone())?;
+    Ok(Value::Null)
+}
+
+#[test]
+fn testUnionTypeWithManyTypesDeserializable() {
+    let member = local("DummyATypeForUnion");
+    let property = |class: &str, name: &str, ty: &str| {
+        declared::declared_property(class, name, Visibility::Public, Some(ty))
+    };
+    let types: Vec<String> = (0..20)
+        .map(|i| {
+            let class = local(&format!("DummyTypeForLargeUnion{i}"));
+            let info = ClassInfo::new(&class)
+                .property(property(&class, "a", &member))
+                .property(property(&class, &format!("p{i}"), "int"))
+                .method(declared::signature(
+                    &class,
+                    &format!("__construct({member} a, int p{i})"),
+                ));
+            declared::define(
+                info,
+                &[("__construct", construct_large_union_member)],
+                ClassAttributes::default(),
+            );
+            class
+        })
+        .collect();
+    let union = local("DummyLargeUnion");
+    declared::define(
+        ClassInfo::new(&union).property(property(&union, "v", &types.join("|"))),
+        &[],
+        ClassAttributes::default(),
+    );
+
+    let actual = union_serializer(false)
+        .deserialize(
+            &Value::from("{\"v\":{\"a\":{\"a\":1},\"p19\":1}}"),
+            &union,
+            "json",
+            &ctx(),
+        )
+        .unwrap();
+
+    let value = declared::get(actual.as_object().unwrap(), "v");
+    assert_eq!(types[19], value.as_object().unwrap().class());
+}
+
+#[test]
+fn testCollectExtraAttributesErrorsDoNotAffectCacheKey() {
+    let name_converter = Arc::new(CacheKeyRecordingNameConverter::default());
+    let serializer = new_serializer(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            object_normalizer(ObjectNormalizerArgs {
+                class_metadata_factory: Some(attribute_factory()),
+                name_converter: Some(name_converter.clone()),
+                property_type_extractor: Some(Arc::new(ReflectionExtractor::default())),
+                ..ObjectNormalizerArgs::default()
+            }),
+        ],
+        vec![json()],
+    );
+
+    let e = expect_error(
+        serializer.deserialize(
+            &Value::from("[{\"foo\": 1}, {\"foo\": 2}]"),
+            &format!("{}[]", fixture("DummyNullableInt")),
+            "json",
+            &collect_extra(),
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+    assert!(e.partial().unwrap().extra_attributes_error.is_some());
+
+    let cache_keys = name_converter.cache_keys.lock().unwrap();
+    assert_eq!(2, cache_keys.len());
+    assert_eq!(cache_keys[0], cache_keys[1]);
+}
+
+/// `[ALLOW_EXTRA_ATTRIBUTES => false, COLLECT_EXTRA_ATTRIBUTES_ERRORS =>
+/// true]`.
+fn collect_extra() -> Context {
+    php_array![ALLOW_EXTRA_ATTRIBUTES => false, COLLECT_EXTRA_ATTRIBUTES_ERRORS => true]
+}
+
+/// `$e->getExtraAttributesError()->getExtraAttributes()`.
+fn partial_extra_attributes(error: &Error) -> &[String] {
+    error
+        .partial()
+        .and_then(|partial| partial.extra_attributes_error.as_ref())
+        .and_then(Error::get_extra_attributes)
+        .expect("extra attributes")
+}
+
+/// `$e->getPath()` of each error.
+fn partial_paths(error: &Error) -> Vec<String> {
+    partial_errors(error)
+        .into_iter()
+        .map(|(_, _, path, _, _)| path.expect("a path"))
+        .collect()
+}
+
+/// The item denormalizer of the variadic test, which refuses every item.
+#[derive(Debug, Default)]
+struct RefusingItemDenormalizer {
+    calls: AtomicUsize,
+}
+
+impl SupportedTypesInterface for RefusingItemDenormalizer {
+    fn get_supported_types(&self, _: Option<&str>) -> SupportedTypes {
+        vec![("*".to_owned(), Some(false))]
+    }
+}
+
+impl DenormalizerInterface for RefusingItemDenormalizer {
+    fn denormalize(&self, data: Value, _: &str, _: Option<&str>, _: &Context) -> Result<Value> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Err(Error::for_unexpected_data_type(
+            "Invalid item.",
+            &data,
+            &["string"],
+            None,
+            false,
+        ))
+    }
+
+    fn supports_denormalization(
+        &self,
+        _: &Value,
+        ty: &str,
+        _: Option<&str>,
+        _: &Context,
+    ) -> Result<bool> {
+        Ok(ty != fixture("DummyWithVariadicParameter"))
+    }
+}
+
+impl SerializerComponent for RefusingItemDenormalizer {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Serializer\\Normalizer\\DenormalizerInterface@anonymous".to_owned()
+    }
+
+    fn as_denormalizer(&self) -> Option<&dyn DenormalizerInterface> {
+        Some(self)
+    }
+}
+
+#[test]
+fn testPartialDenormalizationStopsOnceEnoughErrorsAreCollectedForVariadicParameter() {
+    let item_denormalizer = Arc::new(RefusingItemDenormalizer::default());
+    let serializer = new_serializer(
+        vec![
+            item_denormalizer.clone(),
+            object_normalizer(ObjectNormalizerArgs::default()),
+        ],
+        Vec::new(),
+    );
+
+    expect_error(
+        serializer.denormalize(
+            php_array!["variadic" => PhpArray::list(vec![Value::from("a"); 10])].into(),
+            &fixture("DummyWithVariadicParameter"),
+            None,
+            &php_array![
+                COLLECT_DENORMALIZATION_ERRORS => true,
+                "_max_collected_denormalization_errors" => 3,
+            ],
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(3, item_denormalizer.calls.load(Ordering::SeqCst));
+}
+
+/// `new Serializer([new ArrayDenormalizer(), new ObjectNormalizer(...)])`
+/// with a `ReflectionExtractor`.
+fn reflection_serializer(with_factory: bool) -> Arc<Serializer> {
+    new_serializer(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            object_normalizer(ObjectNormalizerArgs {
+                class_metadata_factory: provided_factory(with_factory)
+                    .map(|factory| factory as Arc<dyn ClassMetadataFactoryInterface>),
+                property_type_extractor: Some(Arc::new(ReflectionExtractor::default())),
+                ..ObjectNormalizerArgs::default()
+            }),
+        ],
+        Vec::new(),
+    )
+}
+
+/// `$item` in `child` of a copy of it, `$levels` times.
+fn chain(item: &PhpArray, levels: usize) -> Value {
+    let mut data = item.clone();
+    for _ in 0..levels {
+        let mut parent = item.clone();
+        parent.insert("child", Value::Array(data));
+        data = parent;
+    }
+    data.into()
+}
+
+#[test]
+fn testPartialDenormalizationStopsOnceEnoughErrorsAreCollectedForNestedObjects() {
+    let error = expect_error(
+        reflection_serializer(false).denormalize(
+            chain(&php_array!["value" => "a"], 10),
+            &local("NestedObjectDummy"),
+            None,
+            &php_array![
+                COLLECT_DENORMALIZATION_ERRORS => true,
+                "_max_collected_denormalization_errors" => 3,
+            ],
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(
+        vec!["value", "child.value", "child.child.value"],
+        partial_paths(&error)
+    );
+}
+
+#[test]
+fn testPartialDenormalizationStopsAfter50ErrorsByDefault() {
+    let error = expect_error(
+        reflection_serializer(false).denormalize(
+            PhpArray::list(vec![Value::Array(PhpArray::new()); 100]).into(),
+            &format!("{}[]", local("NestedObjectDummy")),
+            None,
+            &collect_errors(),
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    let paths = partial_paths(&error);
+    assert_eq!(50, paths.len());
+    assert_eq!("[49].value", paths[49]);
+}
+
+#[test]
+fn testExtraAttributesCollectionStopsAfter50ErrorsByDefault() {
+    let item = Value::Array(php_array!["value" => 1, "extra" => 1]);
+    let error = expect_error(
+        reflection_serializer(true).denormalize(
+            PhpArray::list(vec![item; 100]).into(),
+            &format!("{}[]", local("NestedObjectDummy")),
+            None,
+            &collect_extra(),
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    let extra_attributes = partial_extra_attributes(&error);
+    assert_eq!(50, extra_attributes.len());
+    assert_eq!("[49].extra", extra_attributes[49]);
+}
+
+#[rstest]
+fn testExtraAttributesCollectionStopsBeforeRequiredConstructorArguments(
+    #[values(false, true)] collect_not_normalizable: bool,
+) {
+    let serializer = new_serializer(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            object_normalizer(ObjectNormalizerArgs {
+                class_metadata_factory: Some(attribute_factory()),
+                property_type_extractor: Some(phpdoc_reflection_extractor()),
+                ..ObjectNormalizerArgs::default()
+            }),
+        ],
+        Vec::new(),
+    );
+    let item = Value::Array(php_array!["value" => 1, "extra" => 1]);
+    let mut context = collect_extra();
+    if collect_not_normalizable {
+        context.insert(COLLECT_DENORMALIZATION_ERRORS, Value::Bool(true));
+    }
+
+    let error = expect_error(
+        serializer.denormalize(
+            php_array!["lines" => PhpArray::list(vec![item; 60]), "reference" => "r"].into(),
+            &local("ListBeforeRequiredArgumentDummy"),
+            None,
+            &context,
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(Vec::<ErrorRow>::new(), partial_errors(&error));
+    assert_eq!(50, partial_extra_attributes(&error).len());
+}
+
+#[test]
+fn testExtraAttributesCollectionStopsForObjectsNestedThroughProperties() {
+    let error = expect_error(
+        reflection_serializer(true).denormalize(
+            chain(&php_array!["extra" => 1, "value" => 1], 100),
+            &local("PropertyChainDummy"),
+            None,
+            &collect_extra(),
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(50, partial_extra_attributes(&error).len());
+}
+
+/// `provideRecursiveConstructorClasses()`.
+#[rstest]
+#[case(
+    "RecursiveConstructorDummy",
+    "{\"children\":[],\"name\":\"leaf\"}",
+    ("{\"children\":[", "],\"name\":[]}"),
+    (0..10).rev().map(|i| format!("{}name", "children[0].".repeat(i))).collect()
+)]
+#[case(
+    "RecursiveVariadicConstructorDummy",
+    "{\"name\":\"leaf\",\"children\":[]}",
+    ("{\"name\":[],\"children\":[", "]}"),
+    (0..10).map(|i| format!("{}name", "children.".repeat(i))).collect()
+)]
+fn testPartialDenormalizationDoesNotDenormalizeConstructorArgumentsTwice(
+    #[case] class: &str,
+    #[case] leaf: &str,
+    #[case] (before, after): (&str, &str),
+    #[case] expected_paths: Vec<String>,
+) {
+    let class = fixture(class);
+    let json_data = format!("{}{leaf}{}", before.repeat(10), after.repeat(10));
+    let serializer = new_serializer(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            object_normalizer(ObjectNormalizerArgs {
+                property_type_extractor: Some(phpdoc_reflection_extractor()),
+                ..ObjectNormalizerArgs::default()
+            }),
+        ],
+        vec![json()],
+    );
+    CONSTRUCTED.set(0);
+
+    let error = expect_error(
+        serializer.deserialize(&Value::from(json_data), &class, "json", &collect_errors()),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(1, CONSTRUCTED.get());
+
+    let mut object = partial_data(&error).clone();
+    for _ in 0..10 {
+        let children = {
+            let object = object.as_object().unwrap();
+            assert_eq!(class, object.class());
+            declared::get(object, "children")
+        };
+        let children = children.as_array().unwrap();
+        assert_eq!(1, children.len());
+        object = children.get(&Key::Int(0)).unwrap().clone();
+    }
+    assert_eq!(
+        Value::from("leaf"),
+        declared::get(object.as_object().unwrap(), "name")
+    );
+    assert_eq!(expected_paths, partial_paths(&error));
 }

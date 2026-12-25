@@ -28,6 +28,17 @@ impl ArrayShapeType {
         extra_key_type: Option<Type>,
         extra_value_type: Option<Type>,
     ) -> Result<Self, Exception> {
+        Self::with_list(shape, extra_key_type, extra_value_type, IsList::No)
+    }
+
+    /// `new ArrayShapeType($shape, $extraKeyType, $extraValueType, $isList)`:
+    /// the shape of a list has the keys `0..n`.
+    pub fn with_list(
+        shape: Vec<(Key, ShapeItem)>,
+        extra_key_type: Option<Type>,
+        extra_value_type: Option<Type>,
+        is_list: IsList,
+    ) -> Result<Self, Exception> {
         let key_types = unique(
             shape
                 .iter()
@@ -38,6 +49,7 @@ impl ArrayShapeType {
                 .collect(),
         );
         let key_type = match key_types.len() {
+            0 if is_list == IsList::Yes => Type::int(),
             0 => Type::array_key(),
             1 => key_types[0].clone(),
             _ => Type::union(key_types)?,
@@ -53,7 +65,7 @@ impl ArrayShapeType {
                 Type::builtin(TypeIdentifier::Array),
                 vec![key_type, value_type],
             )?,
-            IsList::No,
+            is_list,
         )?;
         let mut sorted_shape = shape;
         sorted_shape.sort_by(|(a, _), (b, _)| compare_keys(a, b));
@@ -112,6 +124,9 @@ impl ArrayShapeType {
         let Value::Array(array) = value else {
             return Ok(false);
         };
+        if self.collection.is_list() && !array.is_list() {
+            return Ok(false);
+        }
         for (key, item) in &self.shape {
             if !item.optional && !array.contains_key(key) {
                 return Ok(false);
@@ -164,17 +179,27 @@ impl fmt::Display for ArrayShapeType {
             items.push(format!("{item_key}: {}", value.ty));
         }
         if let (Some(key), Some(value)) = (&self.extra_key_type, &self.extra_value_type) {
-            items.push(
-                if key.is_identified_by(&[TypeIdentifier::Int.into()])
-                    && key.is_identified_by(&[TypeIdentifier::String.into()])
-                    && value.is_identified_by(&[TypeIdentifier::Mixed.into()])
-                {
+            let mixed = value.is_identified_by(&[TypeIdentifier::Mixed.into()]);
+            items.push(if self.collection.is_list() {
+                if mixed {
                     "...".to_owned()
                 } else {
-                    format!("...<{key}, {value}>")
-                },
-            );
+                    format!("...<{value}>")
+                }
+            } else if key.is_identified_by(&[TypeIdentifier::Int.into()])
+                && key.is_identified_by(&[TypeIdentifier::String.into()])
+                && mixed
+            {
+                "...".to_owned()
+            } else {
+                format!("...<{key}, {value}>")
+            });
         }
-        write!(f, "array{{{}}}", items.join(", "))
+        let kind = if self.collection.is_list() {
+            "list"
+        } else {
+            "array"
+        };
+        write!(f, "{kind}{{{}}}", items.join(", "))
     }
 }

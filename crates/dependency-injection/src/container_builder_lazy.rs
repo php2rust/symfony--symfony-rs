@@ -112,6 +112,10 @@ impl Run {
                 *inline = InlineServices::new();
             }
             for (key, value) in values.by_ref() {
+                // The dumped generator calls the services' own methods.
+                if builder.dumped {
+                    *inline = InlineServices::new();
+                }
                 if skipped(builder, &value, inline)? {
                     continue;
                 }

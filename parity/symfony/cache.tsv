@@ -1,4 +1,5 @@
-# symfony/cache at 385f37a95296a9d4bc0204c9c49ee4765d4fe989: upstream test	method	status	rust test
+# symfony/cache at 9955e25447bb1952be769edbd0915312343e0942: upstream test	method	status	rust test
+Tests/Adapter/AbstractAdapterCreateConnectionTest.php	AbstractAdapterCreateConnectionTest::testOptionsAreNotExposedInTrace	n/a: a PHP stack trace holds the arguments; a Rust error has none	
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testCacheItemValueRunsThroughMarshaller	ported	crates/cache/tests/apcu_adapter_test.rs::testCacheItemValueRunsThroughMarshaller
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearPrefix	ported	crates/cache/tests/apcu_adapter_test.rs::testClearPrefix
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/apcu_adapter_test.rs::testClearPrefixWithUnderscore
@@ -11,6 +12,7 @@ Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testErrorsDontInvalidate	port
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testGet	ported	crates/cache/tests/apcu_adapter_test.rs::testGet
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testGetMetadata	ported	crates/cache/tests/apcu_adapter_test.rs::testGetMetadata
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/apcu_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNamespace	ported	crates/cache/tests/apcu_adapter_test.rs::testNamespace
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNamespaces	ported	crates/cache/tests/apcu_adapter_test.rs::testNamespaces
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNotUnserializable	ported	crates/cache/tests/apcu_adapter_test.rs::testNotUnserializable
@@ -22,8 +24,10 @@ Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testUnserializable	ported	cra
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testVersion	ported	crates/cache/tests/apcu_adapter_test.rs::testVersion
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/apcu_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWithCliSapi	ported	crates/cache/tests/apcu_adapter_test.rs::testWithCliSapi
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearKeepsLiveSubNamespaces	ported	crates/cache/tests/array_adapter.rs::testClearKeepsLiveSubNamespaces
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefix	ported	crates/cache/tests/array_adapter.rs::testClearPrefix
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/array_adapter.rs::testClearPrefixWithUnderscore
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearReleasesUnusedSubNamespaces	ported	crates/cache/tests/array_adapter.rs::testClearReleasesUnusedSubNamespaces
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: ArrayAdapter does not validate the prefix	
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
@@ -34,6 +38,8 @@ Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testDontSaveWhenAskedNotTo	
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testEnum	ported	crates/cache/tests/array_adapter.rs::testEnum
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/array_adapter.rs::testErrorsDontInvalidate
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiration	ported	crates/cache/tests/array_adapter.rs::testExpiration
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiredItemDoesNotEvictOlderLiveItem	ported	crates/cache/tests/array_adapter.rs::testExpiredItemDoesNotEvictOlderLiveItem
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiredLeastRecentlyUsedItemsAreVacuumedBeforeThePoolIsFull	ported	crates/cache/tests/array_adapter.rs::testExpiredLeastRecentlyUsedItemsAreVacuumedBeforeThePoolIsFull
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testExpiresAfterFollowsTheClock	ported	crates/cache/tests/array_adapter.rs::testExpiresAfterFollowsTheClock
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGet	ported	crates/cache/tests/array_adapter.rs::testGet
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetMetadata	n/a: upstream skips it: ArrayAdapter does not keep metadata	
@@ -41,6 +47,7 @@ Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesDistinguishesR
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesHitAndMiss	ported	crates/cache/tests/array_adapter.rs::testGetValuesHitAndMiss
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesKeepsPlainStaticValuesUnwrapped	ported	crates/cache/tests/array_adapter.rs::testGetValuesKeepsPlainStaticValuesUnwrapped
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testGetValuesWithNamedClosure	n/a: stores strlen(...) and clones it back through DeepCloner; php-value has no named closures, and closures take DeepCloner's failure path (compatibility-tools deep-copy decision)	
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testInvalidKeyWithoutAssertions	n/a: upstream skips it: ArrayAdapter checks keys only when assert() is enabled	
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testMaxItems	ported	crates/cache/tests/array_adapter.rs::testMaxItems
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testMaxLifetime	ported	crates/cache/tests/array_adapter.rs::testMaxLifetime
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNamespaces	ported	crates/cache/tests/array_adapter.rs::testNamespaces
@@ -49,13 +56,18 @@ Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNullByteInKey	ported	cr
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/array_adapter.rs::testNumericKeysWorkAfterMemoryLeakPrevention
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testPrune	n/a: upstream skips it: ArrayAdapter is not a PruneableInterface	
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testRecursiveGet	ported	crates/cache/tests/array_adapter.rs::testRecursiveGet
+Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testValueThatFailsToUnserializeStaysAMiss	ported	crates/cache/tests/array_adapter.rs::testValueThatFailsToUnserializeStaysAMiss
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/array_adapter.rs::testWeirdDataMatchingMetadataWrappedValues
+Tests/Adapter/ChainAdapterLazyGhostTest.php	ChainAdapterLazyGhostTest::testGetItem	n/a: PHP's lazy ghost objects; Rust values have none	
+Tests/Adapter/ChainAdapterLazyGhostTest.php	ChainAdapterLazyGhostTest::testSave	n/a: PHP's lazy ghost objects; Rust values have none	
+Tests/Adapter/ChainAdapterLazyGhostTest.php	ChainAdapterLazyGhostTest::testSaveDeferred	n/a: PHP's lazy ghost objects; Rust values have none	
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefix	ported	crates/cache/tests/chain_adapter_test.rs::testClearPrefix
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/chain_adapter_test.rs::testClearPrefixWithUnderscore
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/chain_adapter_test.rs::testClearWithInvalidPrefix
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/chain_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testDefaultLifetimeAppliesToTaggedItemsPropagatedToPreviousAdapters	ported	crates/cache/tests/chain_adapter_test.rs::testDefaultLifetimeAppliesToTaggedItemsPropagatedToPreviousAdapters
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/chain_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testEmptyAdaptersException	ported	crates/cache/tests/chain_adapter_test.rs::testEmptyAdaptersException
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/chain_adapter_test.rs::testErrorsDontInvalidate
@@ -64,14 +76,18 @@ Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testExpirationOnAllAdapters
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testGet	ported	crates/cache/tests/chain_adapter_test.rs::testGet
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testGetMetadata	ported	crates/cache/tests/chain_adapter_test.rs::testGetMetadata
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testInvalidAdapterException	n/a: a pool is an Arc<dyn AdapterInterface> by type; a stdClass cannot be passed	
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/chain_adapter_test.rs::testInvalidKeyWithoutAssertions
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemExpiryIsPreservedWhenPropagatedFromFilesystemAdapter	ported	crates/cache/tests/chain_adapter_test.rs::testItemExpiryIsPreservedWhenPropagatedFromFilesystemAdapter
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemExpiryIsPreservedWhenPropagatedToPreviousAdapters	ported	crates/cache/tests/chain_adapter_test.rs::testItemExpiryIsPreservedWhenPropagatedToPreviousAdapters
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemExpiryIsPreservedWhenPropagatedToPreviousAdaptersUsingGetMethod	ported	crates/cache/tests/chain_adapter_test.rs::testItemExpiryIsPreservedWhenPropagatedToPreviousAdaptersUsingGetMethod
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemSavedAgainWithoutExpiryIsPropagatedWithDefaultLifetime	ported	crates/cache/tests/chain_adapter_test.rs::testItemSavedAgainWithoutExpiryIsPropagatedWithDefaultLifetime
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testMultipleCachesExpirationWhenCommonTtlIsNotSet	ported	crates/cache/tests/chain_adapter_test.rs::testMultipleCachesExpirationWhenCommonTtlIsNotSet
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testMultipleCachesExpirationWhenCommonTtlIsSet	ported	crates/cache/tests/chain_adapter_test.rs::testMultipleCachesExpirationWhenCommonTtlIsSet
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNamespaces	ported	crates/cache/tests/chain_adapter_test.rs::testNamespaces
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNotUnserializable	ported	crates/cache/tests/chain_adapter_test.rs::testNotUnserializable
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNullByteInKey	ported	crates/cache/tests/chain_adapter_test.rs::testNullByteInKey
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/chain_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testPropagationToTagAwareAdapterWithDefaultLifetime	ported	crates/cache/tests/chain_adapter_test.rs::testPropagationToTagAwareAdapterWithDefaultLifetime
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testPrune	ported	crates/cache/tests/chain_adapter_test.rs::testPrune
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testRecursiveGet	ported	crates/cache/tests/chain_adapter_test.rs::testRecursiveGet
 Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testSetCallbackWrapperPropagation	ported	crates/cache/tests/chain_adapter_test.rs::testSetCallbackWrapperPropagation
@@ -87,6 +103,7 @@ Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest:
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testExpiration	ported	crates/cache/tests/couchbase_collection_adapter_test.rs::testExpiration
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testGet	ported	crates/cache/tests/couchbase_collection_adapter_test.rs::testGet
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testGetMetadata	ported	crates/cache/tests/couchbase_collection_adapter_test.rs::testGetMetadata
+Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/couchbase_collection_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testNamespaces	ported	crates/cache/tests/couchbase_collection_adapter_test.rs::testNamespaces
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testNotUnserializable	ported	crates/cache/tests/couchbase_collection_adapter_test.rs::testNotUnserializable
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testNullByteInKey	ported	crates/cache/tests/couchbase_collection_adapter_test.rs::testNullByteInKey
@@ -105,12 +122,16 @@ Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigure
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchemaTableExists	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testConfigureSchemaTableExists
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testDefaultLifeTime
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDsnIsNotExposedInTrace	n/a: a PHP stack trace holds the arguments; a Rust error has none	
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDsnWithPostgreSQL	n/a: upstream skips it without POSTGRES_HOST; no PostgreSQL server in the test environment	
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDsnWithSQLite	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testDsnWithSQLite
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testExpiration	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testExpiration
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testGet	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testGet
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testGetMetadata	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testGetMetadata
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testInvalidKeyWithoutAssertions
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testLifetimeEndingAfter2038WithPostgreSQL	n/a: upstream skips it without POSTGRES_HOST; no PostgreSQL server in the test environment	
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testLifetimeIsNotAddedToTimeOnPostgreSQL	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testLifetimeIsNotAddedToTimeOnPostgreSQL
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNamespaces	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testNamespaces
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNotUnserializable	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testNotUnserializable
 Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNullByteInKey	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testNullByteInKey
@@ -126,11 +147,14 @@ Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithInva
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/filesystem_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDeleteItemsWhenFileIsNotReadable	ported	crates/cache/tests/filesystem_adapter_test.rs::testDeleteItemsWhenFileIsNotReadable
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDeleteItemsWhenUnlinkFails	ported	crates/cache/tests/filesystem_adapter_test.rs::testDeleteItemsWhenUnlinkFails
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/filesystem_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/filesystem_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testExpiration	ported	crates/cache/tests/filesystem_adapter_test.rs::testExpiration
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testGet	ported	crates/cache/tests/filesystem_adapter_test.rs::testGet
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testGetMetadata	ported	crates/cache/tests/filesystem_adapter_test.rs::testGetMetadata
+Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/filesystem_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNamespaces	ported	crates/cache/tests/filesystem_adapter_test.rs::testNamespaces
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNotUnserializable	ported	crates/cache/tests/filesystem_adapter_test.rs::testNotUnserializable
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testNullByteInKey	ported	crates/cache/tests/filesystem_adapter_test.rs::testNullByteInKey
@@ -145,11 +169,15 @@ Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::t
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testCommitDoesNotFailWhenTagSaveFails	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testCommitDoesNotFailWhenTagSaveFails
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testDeleteItemsWhenFetchingTagsFails	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testDeleteItemsWhenFetchingTagsFails
+Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testDeleteItemsWhenFileIsNotReadable	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testDeleteItemsWhenFileIsNotReadable
+Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testDeleteItemsWhenUnlinkFails	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testDeleteItemsWhenUnlinkFails
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testExpiration	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testExpiration
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testGet	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testGet
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testGetMetadata	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testGetMetadata
+Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testInvalidTag	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testInvalidTag
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testInvalidateCommits	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testInvalidateTags	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testInvalidateTags
@@ -166,16 +194,23 @@ Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::t
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testTagsAreCleanedOnSave	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testTagsAreCleanedOnSave
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testTagsAreKeptOnSaveAfterConcurrentRemoval
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/filesystem_tag_aware_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
+Tests/Adapter/LazyGhostAdaptersTest.php	LazyGhostAdaptersTest::testAbstractAdapterCommit	n/a: PHP's lazy ghost objects; Rust values have none	
+Tests/Adapter/LazyGhostAdaptersTest.php	LazyGhostAdaptersTest::testAbstractTagAwareAdapterCommit	n/a: PHP's lazy ghost objects; Rust values have none	
+Tests/Adapter/LazyGhostAdaptersTest.php	LazyGhostAdaptersTest::testNullAdapterGet	n/a: PHP's lazy ghost objects; Rust values have none	
+Tests/Adapter/LazyGhostAdaptersTest.php	LazyGhostAdaptersTest::testNullAdapterGetItem	n/a: PHP's lazy ghost objects; Rust values have none	
+Tests/Adapter/LazyGhostAdaptersTest.php	LazyGhostAdaptersTest::testNullAdapterGetItems	n/a: PHP's lazy ghost objects; Rust values have none	
 Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKey	ported	crates/cache/tests/max_id_length_adapter_test.rs::testLongKey
 Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKeyVersioning	ported	crates/cache/tests/max_id_length_adapter_test.rs::testLongKeyVersioning
 Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testTooLongNamespace	ported	crates/cache/tests/max_id_length_adapter_test.rs::testTooLongNamespace
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testBadOptions	ported	crates/cache/tests/memcached_adapter_test.rs::testBadOptions
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testBooleanOptionsFromDsn	ported	crates/cache/tests/memcached_adapter_test.rs::testBooleanOptionsFromDsn
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClear	ported	crates/cache/tests/memcached_adapter_test.rs::testClear
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearPrefix	n/a: upstream skips it: Memcached cannot clear by prefix	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearPrefixWithUnderscore	n/a: upstream skips it: Memcached cannot clear by prefix	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: Memcached cannot clear by prefix	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testConstantNameOptionsFromDsn	ported	crates/cache/tests/memcached_adapter_test.rs::testConstantNameOptionsFromDsn
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDefaultOptions	ported	crates/cache/tests/memcached_adapter_test.rs::testDefaultOptions
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/memcached_adapter_test.rs::testDontSaveWhenAskedNotTo
@@ -183,7 +218,11 @@ Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testErrorsDontInval
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testExpiration	ported	crates/cache/tests/memcached_adapter_test.rs::testExpiration
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testGet	ported	crates/cache/tests/memcached_adapter_test.rs::testGet
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testGetMetadata	ported	crates/cache/tests/memcached_adapter_test.rs::testGetMetadata
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/memcached_adapter_test.rs::testInvalidKeyWithoutAssertions
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testInvalidOptionsFromDsn	ported	crates/cache/tests/memcached_adapter_test.rs::testInvalidOptionsFromDsn
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testKeyEncoding	ported	crates/cache/tests/memcached_adapter_test.rs::testKeyEncoding
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testLifetimeEndingAfter2038	ported	crates/cache/src/memcached_adapter.rs::testLifetimeEndingAfter2038
+Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testLongKeyWithSlashInHashedId	ported	crates/cache/tests/memcached_adapter_test.rs::testLongKeyWithSlashInHashedId
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testMultiServerDsn	ported	crates/cache/tests/memcached_adapter_test.rs::testMultiServerDsn
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNamespaces	ported	crates/cache/tests/memcached_adapter_test.rs::testNamespaces
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testNotUnserializable	ported	crates/cache/tests/memcached_adapter_test.rs::testNotUnserializable
@@ -208,6 +247,7 @@ Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testErr
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testExpiration	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testExpiration
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testGet	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testGet
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testGetMetadata	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testGetMetadata
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testInvalidKeyWithoutAssertions	n/a: upstream skips it: Inner ArrayAdapter checks keys only when assert() is enabled	
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNamespaces	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testNamespaces
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNotUnserializable	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testNotUnserializable
 Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNullByteInKey	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testNullByteInKey
@@ -245,10 +285,14 @@ Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testErrorsDontInvalidate	ported
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testExpiration	ported	crates/cache/tests/pdo_adapter_test.rs::testExpiration
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testGet	ported	crates/cache/tests/pdo_adapter_test.rs::testGet
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testGetMetadata	ported	crates/cache/tests/pdo_adapter_test.rs::testGetMetadata
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/pdo_adapter_test.rs::testInvalidKeyWithoutAssertions
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testLifetimeEndingAfter2038WithPostgreSQL	n/a: upstream skips it without POSTGRES_HOST; only sqlite: DSNs connect (no pdo_pgsql driver)	
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testLifetimeIsNotAddedToTimeOnPostgreSQL	ported	crates/cache/tests/pdo_adapter_test.rs::testLifetimeIsNotAddedToTimeOnPostgreSQL
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNamespaces	ported	crates/cache/tests/pdo_adapter_test.rs::testNamespaces
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNotUnserializable	ported	crates/cache/tests/pdo_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNullByteInKey	ported	crates/cache/tests/pdo_adapter_test.rs::testNullByteInKey
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/pdo_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testOptionsAreNotExposedInTrace	n/a: a PHP stack trace holds the arguments; a Rust error has none	
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testPrune	ported	crates/cache/tests/pdo_adapter_test.rs::testPrune
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testRecursiveGet	ported	crates/cache/tests/pdo_adapter_test.rs::testRecursiveGet
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/pdo_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
@@ -265,6 +309,7 @@ Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testErrorsDontInvalid
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testExpiration	n/a: upstream skips it: PhpArrayAdapter does not support expiration	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testGet	n/a: upstream skips it: PhpArrayAdapter is read-only	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testGetMetadata	ported	crates/cache/tests/php_array_adapter_test.rs::testGetMetadata
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testInvalidKeyWithoutAssertions	n/a: upstream skips it: PhpArrayAdapter does not throw exceptions on invalid key	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNamespaces	n/a: upstream skips it: PhpArrayAdapter does not support namespaces	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNotUnserializable	ported	crates/cache/tests/php_array_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNullByteInKey	ported	crates/cache/tests/php_array_adapter_test.rs::testNullByteInKey
@@ -286,6 +331,7 @@ Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTes
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testExpiration	ported	crates/cache/tests/php_array_adapter_with_fallback_test.rs::testExpiration
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testGet	ported	crates/cache/tests/php_array_adapter_with_fallback_test.rs::testGet
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testGetMetadata	ported	crates/cache/tests/php_array_adapter_with_fallback_test.rs::testGetMetadata
+Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/php_array_adapter_with_fallback_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNamespaces	n/a: upstream skips it: PhpArrayAdapter does not support namespaces	
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNotUnserializable	ported	crates/cache/tests/php_array_adapter_with_fallback_test.rs::testNotUnserializable
 Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	PhpArrayAdapterWithFallbackTest::testNullByteInKey	ported	crates/cache/tests/php_array_adapter_with_fallback_test.rs::testNullByteInKey
@@ -304,6 +350,7 @@ Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::t
 Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testExpiration	n/a: upstream skips it: PhpFilesAdapter in append-only mode does not support expiration	
 Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testGet	ported	crates/cache/tests/php_files_adapter_append_only_test.rs::testGet
 Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testGetMetadata	ported	crates/cache/tests/php_files_adapter_append_only_test.rs::testGetMetadata
+Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/php_files_adapter_append_only_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testNamespaces	ported	crates/cache/tests/php_files_adapter_append_only_test.rs::testNamespaces
 Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testNotUnserializable	ported	crates/cache/tests/php_files_adapter_append_only_test.rs::testNotUnserializable
 Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php	PhpFilesAdapterAppendOnlyTest::testNullByteInKey	ported	crates/cache/tests/php_files_adapter_append_only_test.rs::testNullByteInKey
@@ -322,6 +369,7 @@ Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testErrorsDontInvalid
 Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testExpiration	ported	crates/cache/tests/php_files_adapter_test.rs::testExpiration
 Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testGet	ported	crates/cache/tests/php_files_adapter_test.rs::testGet
 Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testGetMetadata	ported	crates/cache/tests/php_files_adapter_test.rs::testGetMetadata
+Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/php_files_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testNamespaces	ported	crates/cache/tests/php_files_adapter_test.rs::testNamespaces
 Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testNotUnserializable	ported	crates/cache/tests/php_files_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PhpFilesAdapterTest.php	PhpFilesAdapterTest::testNullByteInKey	ported	crates/cache/tests/php_files_adapter_test.rs::testNullByteInKey
@@ -336,11 +384,13 @@ Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testClear
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testGet	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testGet
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testGetMetadata	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testGetMetadata
+Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testNamespaces	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testNamespaces
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testNotUnserializable	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testNotUnserializable
 Tests/Adapter/PredisAdapterSentinelTest.php	PredisAdapterSentinelTest::testNullByteInKey	ported	crates/cache/tests/predis_adapter_sentinel_test.rs::testNullByteInKey
@@ -360,13 +410,17 @@ Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testCreateConnection	port
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testCreateConnectionWithAclAuthFromOptions	ported	crates/cache/tests/predis_adapter_test.rs::testCreateConnectionWithAclAuthFromOptions
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testCreateConnectionWithAnInvalidAuthShape	ported	crates/cache/tests/predis_adapter_test.rs::testCreateConnectionWithAnInvalidAuthShape
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testCreateConnectionWithAuthFromQueryString	ported	crates/cache/tests/predis_adapter_test.rs::testCreateConnectionWithAuthFromQueryString
+Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testCreateSslClusterConnection	ported	crates/cache/tests/predis_adapter_test.rs::testCreateSslClusterConnection
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testCreateSslConnection	ported	crates/cache/tests/predis_adapter_test.rs::testCreateSslConnection
+Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testCreateSslSentinelConnection	ported	crates/cache/tests/predis_adapter_test.rs::testCreateSslSentinelConnection
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testGet	ported	crates/cache/tests/predis_adapter_test.rs::testGet
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testNamespaces	ported	crates/cache/tests/predis_adapter_test.rs::testNamespaces
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testNotUnserializable	ported	crates/cache/tests/predis_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PredisAdapterTest.php	PredisAdapterTest::testNullByteInKey	ported	crates/cache/tests/predis_adapter_test.rs::testNullByteInKey
@@ -381,11 +435,13 @@ Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testClearWi
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testGet	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testGet
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testNamespaces	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testNamespaces
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testNotUnserializable	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PredisClusterAdapterTest.php	PredisClusterAdapterTest::testNullByteInKey	ported	crates/cache/tests/predis_cluster_adapter_test.rs::testNullByteInKey
@@ -400,11 +456,13 @@ Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::t
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testGet	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testGet
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testNamespaces	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testNamespaces
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testNotUnserializable	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PredisRedisClusterAdapterTest.php	PredisRedisClusterAdapterTest::testNullByteInKey	ported	crates/cache/tests/predis_redis_cluster_adapter_test.rs::testNullByteInKey
@@ -419,11 +477,13 @@ Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapte
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testGet	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testGet
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testNamespaces	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testNamespaces
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testNotUnserializable	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PredisRedisReplicationAdapterTest.php	PredisRedisReplicationAdapterTest::testNullByteInKey	ported	crates/cache/tests/predis_redis_replication_adapter_test.rs::testNullByteInKey
@@ -438,11 +498,14 @@ Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::tes
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testDeleteItemsOnReadOnlyReplica	ported	crates/cache/tests/predis_replication_adapter_test.rs::testDeleteItemsOnReadOnlyReplica
+Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_replication_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_replication_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_replication_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testGet	ported	crates/cache/tests/predis_replication_adapter_test.rs::testGet
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_replication_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_replication_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testNamespaces	ported	crates/cache/tests/predis_replication_adapter_test.rs::testNamespaces
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testNotUnserializable	ported	crates/cache/tests/predis_replication_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PredisReplicationAdapterTest.php	PredisReplicationAdapterTest::testNullByteInKey	ported	crates/cache/tests/predis_replication_adapter_test.rs::testNullByteInKey
@@ -462,13 +525,17 @@ Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testCreat
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testCreateConnectionWithAclAuthFromOptions	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testCreateConnectionWithAclAuthFromOptions
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testCreateConnectionWithAnInvalidAuthShape	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testCreateConnectionWithAnInvalidAuthShape
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testCreateConnectionWithAuthFromQueryString	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testCreateConnectionWithAuthFromQueryString
+Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testCreateSslClusterConnection	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testCreateSslClusterConnection
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testCreateSslConnection	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testCreateSslConnection
+Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testCreateSslSentinelConnection	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testCreateSslSentinelConnection
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testGet	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testGet
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testInvalidTag	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testInvalidTag
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testInvalidateCommits	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/PredisTagAwareAdapterTest.php	PredisTagAwareAdapterTest::testInvalidateTags	ported	crates/cache/tests/predis_tag_aware_adapter_test.rs::testInvalidateTags
@@ -492,11 +559,13 @@ Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterT
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testGet	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testGet
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testInvalidTag	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testInvalidTag
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testInvalidateCommits	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/PredisTagAwareClusterAdapterTest.php	PredisTagAwareClusterAdapterTest::testInvalidateTags	ported	crates/cache/tests/predis_tag_aware_cluster_adapter_test.rs::testInvalidateTags
@@ -520,11 +589,13 @@ Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplication
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testGet	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testGet
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testGetMetadata	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testGetMetadata
+Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testInvalidTag	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testInvalidTag
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testInvalidateCommits	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testInvalidateTags	ported	crates/cache/tests/predis_tag_aware_replication_adapter_test.rs::testInvalidateTags
@@ -548,11 +619,13 @@ Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTes
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	n/a: upstream skips it: the key in Redis is not known	
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testExpiration	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testExpiration
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testGet	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testGet
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testGetMetadata	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testGetMetadata
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNamespaces	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testNamespaces
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNotUnserializable	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testNotUnserializable
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNullByteInKey	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testNullByteInKey
@@ -572,6 +645,7 @@ Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testErrorsDontInvalidate	po
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testExpiration	ported	crates/cache/tests/proxy_adapter_test.rs::testExpiration
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testGet	ported	crates/cache/tests/proxy_adapter_test.rs::testGet
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testGetMetadata	ported	crates/cache/tests/proxy_adapter_test.rs::testGetMetadata
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testInvalidKeyWithoutAssertions	n/a: upstream skips it: Inner ArrayAdapter checks keys only when assert() is enabled	
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNamespaces	ported	crates/cache/tests/proxy_adapter_test.rs::testNamespaces
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNotUnserializable	ported	crates/cache/tests/proxy_adapter_test.rs::testNotUnserializable
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNullByteInKey	ported	crates/cache/tests/proxy_adapter_test.rs::testNullByteInKey
@@ -591,6 +665,7 @@ Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testErrorsDontInvalidate	po
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testExpiration	ported	crates/cache/tests/psr16_adapter_test.rs::testExpiration
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testGet	ported	crates/cache/tests/psr16_adapter_test.rs::testGet
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testGetMetadata	ported	crates/cache/tests/psr16_adapter_test.rs::testGetMetadata
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/psr16_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNamespaces	ported	crates/cache/tests/psr16_adapter_test.rs::testNamespaces
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNotUnserializable	ported	crates/cache/tests/psr16_adapter_test.rs::testNotUnserializable
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNullByteInKey	ported	crates/cache/tests/psr16_adapter_test.rs::testNullByteInKey
@@ -606,6 +681,7 @@ Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testClearWi
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testErrorsDontInvalidate
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testExceptionMessageWhenFailingToRetrieveMasterInformation	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testExceptionMessageWhenFailingToRetrieveMasterInformation
@@ -613,6 +689,7 @@ Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testExpirat
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testGet	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testGet
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testGetMetadata	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testGetMetadata
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testInvalidDSNHasBothClusterAndSentinel	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testInvalidDSNHasBothClusterAndSentinel
+Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testNamespaces	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testNamespaces
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testNotUnserializable	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testNotUnserializable
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testNullByteInKey	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testNullByteInKey
@@ -630,8 +707,10 @@ Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithSubNamespaceCo
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateHostConnection	ported	crates/cache/tests/redis_adapter_test.rs::testCreateHostConnection
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateSocketConnection	ported	crates/cache/tests/redis_adapter_test.rs::testCreateSocketConnection
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateTlsClusterConnection	ported	crates/cache/src/php_redis_cluster.rs::testCreateTlsClusterConnection
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateTlsConnection	ported	crates/cache/tests/redis_adapter_test.rs::testCreateTlsConnection
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/redis_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
@@ -639,6 +718,7 @@ Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testFailedCreateConnection	
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testGet	ported	crates/cache/tests/redis_adapter_test.rs::testGet
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_adapter_test.rs::testGetMetadata
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testInvalidCreateConnection	ported	crates/cache/tests/redis_adapter_test.rs::testInvalidCreateConnection
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/redis_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNamespaces	ported	crates/cache/tests/redis_adapter_test.rs::testNamespaces
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_adapter_test.rs::testNotUnserializable
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNullByteInKey	ported	crates/cache/tests/redis_adapter_test.rs::testNullByteInKey
@@ -653,11 +733,13 @@ Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithPref
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/redis_array_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_array_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_array_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testGet	ported	crates/cache/tests/redis_array_adapter_test.rs::testGet
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_array_adapter_test.rs::testGetMetadata
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/redis_array_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNamespaces	ported	crates/cache/tests/redis_array_adapter_test.rs::testNamespaces
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_array_adapter_test.rs::testNotUnserializable
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNullByteInKey	ported	crates/cache/tests/redis_array_adapter_test.rs::testNullByteInKey
@@ -672,12 +754,14 @@ Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testClearWith
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testFailedCreateConnection	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testFailedCreateConnection
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testGet	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testGet
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testGetMetadata
+Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testNamespaces	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testNamespaces
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testNotUnserializable
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testNullByteInKey	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testNullByteInKey
@@ -685,6 +769,7 @@ Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testNumericKe
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testPrune	n/a: upstream skips it: not a pruneable cache pool	
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testRecursiveGet	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testRecursiveGet
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/redis_cluster_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
+Tests/Adapter/RedisClusterTlsVersionTest.php	RedisClusterTlsVersionTest::testOldExtensionCannotUseTlsForClusterNodes	n/a: a phpredis older than 5.3, which has no stream context; the port has one version	
 Tests/Adapter/RedisTagAwareAdapterPolicyTest.php	RedisTagAwareAdapterPolicyTest::testElastiCacheServerlessRedis	ported	crates/cache/tests/redis_tag_aware_adapter_policy_test.rs::testElastiCacheServerlessRedis
 Tests/Adapter/RedisTagAwareAdapterPolicyTest.php	RedisTagAwareAdapterPolicyTest::testElastiCacheServerlessValkey	ported	crates/cache/tests/redis_tag_aware_adapter_policy_test.rs::testElastiCacheServerlessValkey
 Tests/Adapter/RedisTagAwareAdapterPolicyTest.php	RedisTagAwareAdapterPolicyTest::testElastiCacheServerlessWithPredisSections	ported	crates/cache/tests/redis_tag_aware_adapter_policy_test.rs::testElastiCacheServerlessWithPredisSections
@@ -700,8 +785,10 @@ Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testClearWi
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testCreateHostConnection	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testCreateHostConnection
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testCreateSocketConnection	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testCreateSocketConnection
+Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testCreateTlsClusterConnection	ported	crates/cache/src/php_redis_cluster.rs::testCreateTlsClusterConnection
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testCreateTlsConnection	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testCreateTlsConnection
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
@@ -709,9 +796,11 @@ Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testFailedC
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testGet	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testGet
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testGetMetadata
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testInvalidCreateConnection	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testInvalidCreateConnection
+Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testInvalidTag	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testInvalidTag
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testInvalidateCommits	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testInvalidateTags	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testInvalidateTags
+Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testInvalidateTagsOnlyAccessesDeclaredKeys	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testInvalidateTagsOnlyAccessesDeclaredKeys
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testNamespaces	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testNamespaces
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testNamespacesAndTags	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testNamespacesAndTags
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testNotUnserializable
@@ -732,11 +821,13 @@ Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::t
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testGet	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testGet
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testGetMetadata
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidTag	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testInvalidTag
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidateCommits	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidateTags	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testInvalidateTags
@@ -760,15 +851,18 @@ Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTes
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testDeleteItemsWhenKeyHoldsAnotherType
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testDontSaveWhenAskedNotTo
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testFailedCreateConnection	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testFailedCreateConnection
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testGet	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testGet
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testGetMetadata
+Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testInvalidTag	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testInvalidTag
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testInvalidateCommits	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testInvalidateTags	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testInvalidateTags
+Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testInvalidateTagsWithHashTagInPrefix	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testInvalidateTagsWithHashTagInPrefix
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testNamespaces	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testNamespaces
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testNamespacesAndTags	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testNamespacesAndTags
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_tag_aware_cluster_adapter_test.rs::testNotUnserializable
@@ -790,12 +884,14 @@ Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::t
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testCreateHostConnection	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDefaultLifeTime	pending	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testDontSaveWhenAskedNotTo	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testErrorsDontInvalidate	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testExpiration	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGet	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGetItemMissesRightAfterInvalidatingItsTag	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testGetMetadata	pending	
+Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidKeyWithoutAssertions	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidTag	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidateCommits	pending	
 Tests/Adapter/RedisTagAwareRelayAdapterTest.php	RedisTagAwareRelayAdapterTest::testInvalidateTags	pending	
@@ -820,12 +916,14 @@ Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayCluster
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testClearWithSubNamespaceContainingSql	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDefaultLifeTime	pending	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testDontSaveWhenAskedNotTo	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testErrorsDontInvalidate	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testExpiration	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testFailedCreateConnection	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testGet	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testGetMetadata	pending	
+Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidKeyWithoutAssertions	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidTag	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidateCommits	pending	
 Tests/Adapter/RedisTagAwareRelayClusterAdapterTest.php	RedisTagAwareRelayClusterAdapterTest::testInvalidateTags	pending	
@@ -849,11 +947,13 @@ Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWi
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testClearWithSubNamespaceContainingSql	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDefaultLifeTime	pending	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testDontSaveWhenAskedNotTo	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testErrorsDontInvalidate	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testExpiration	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testGet	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testGetMetadata	pending	
+Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testInvalidKeyWithoutAssertions	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNamespaces	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNotUnserializable	pending	
 Tests/Adapter/RelayAdapterSentinelTest.php	RelayAdapterSentinelTest::testNullByteInKey	pending	
@@ -869,11 +969,13 @@ Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithSubNamespaceCo
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testCreateHostConnection	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDefaultLifeTime	pending	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testDontSaveWhenAskedNotTo	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testErrorsDontInvalidate	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testExpiration	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testGet	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testGetMetadata	pending	
+Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testInvalidKeyWithoutAssertions	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testLazyConnection	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNamespaces	pending	
 Tests/Adapter/RelayAdapterTest.php	RelayAdapterTest::testNotUnserializable	pending	
@@ -889,12 +991,14 @@ Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWith
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testClearWithSubNamespaceContainingSql	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDefaultLifeTime	pending	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDeleteItemsWhenKeyHoldsAnotherType	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testDontSaveWhenAskedNotTo	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testErrorsDontInvalidate	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testExpiration	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testFailedCreateConnection	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testGet	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testGetMetadata	pending	
+Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testInvalidKeyWithoutAssertions	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNamespaces	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNotUnserializable	pending	
 Tests/Adapter/RelayClusterAdapterTest.php	RelayClusterAdapterTest::testNullByteInKey	pending	
@@ -914,6 +1018,7 @@ Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testExpiration	ported
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testGet	ported	crates/cache/tests/tag_aware_adapter_test.rs::testGet
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testGetItemsWithNumericStringKeys	ported	crates/cache/tests/tag_aware_adapter_test.rs::testGetItemsWithNumericStringKeys
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testGetMetadata	ported	crates/cache/tests/tag_aware_adapter_test.rs::testGetMetadata
+Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/tag_aware_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testInvalidTag	ported	crates/cache/tests/tag_aware_adapter_test.rs::testInvalidTag
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testInvalidateCommits	ported	crates/cache/tests/tag_aware_adapter_test.rs::testInvalidateCommits
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testInvalidateTags	ported	crates/cache/tests/tag_aware_adapter_test.rs::testInvalidateTags
@@ -959,6 +1064,7 @@ Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetItemsMissTra
 Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetMetadata	ported	crates/cache/tests/traceable_adapter_test.rs::testGetMetadata
 Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testHasItemHitTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testHasItemHitTrace
 Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testHasItemMissTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testHasItemMissTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/traceable_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNamespaces	ported	crates/cache/tests/traceable_adapter_test.rs::testNamespaces
 Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNotUnserializable	ported	crates/cache/tests/traceable_adapter_test.rs::testNotUnserializable
 Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNullByteInKey	ported	crates/cache/tests/traceable_adapter_test.rs::testNullByteInKey
@@ -987,6 +1093,7 @@ Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::tes
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetMetadata	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testGetMetadata
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testHasItemHitTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testHasItemHitTrace
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testHasItemMissTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testHasItemMissTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testInvalidKeyWithoutAssertions	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testInvalidKeyWithoutAssertions
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testInvalidateTags	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testInvalidateTags
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNamespaces	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testNamespaces
 Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNotUnserializable	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testNotUnserializable
@@ -1054,12 +1161,30 @@ Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallDo
 Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallForwardsEmptyValues	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallForwardsEmptyValues
 Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsOnUnencryptedValues	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallThrowsOnUnencryptedValues
 Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsWhenNoKeyMatches	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallThrowsWhenNoKeyMatches
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testAsynchronousRecomputation	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testAsynchronousRecomputation
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testCallbackWrapperCanBeRestored	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testCallbackWrapperCanBeRestored
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testComputationCanBeRetriedAfterFailure	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testComputationCanBeRetriedAfterFailure
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testOnlineLockingPreservesPropagationLifetimeAndSaveFlag	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testOnlineLockingPreservesPropagationLifetimeAndSaveFlag
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testRecomputationCanSkipSaving	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testRecomputationCanSkipSaving
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testRecursiveComputationKeepsSaveFlagsSeparate	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testRecursiveComputationKeepsSaveFlagsSeparate
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testSynchronousRecomputationReturnsAndCachesNull	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testSynchronousRecomputationReturnsAndCachesNull
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testUnreversibleCallbackIsComputedOnline	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testUnreversibleCallbackIsComputedOnline
+Tests/Messenger/ChainAdapterEarlyExpirationTest.php	ChainAdapterEarlyExpirationTest::testUnreversiblePoolIsComputedOnline	ported	crates/cache/tests/chain_adapter_early_expiration_test.rs::testUnreversiblePoolIsComputedOnline
+Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testAsynchronousEarlyExpirationPreservesCurrentValue	ported	crates/cache/tests/early_expiration_dispatcher_test.rs::testAsynchronousEarlyExpirationPreservesCurrentValue
 Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testEarlyExpiration	ported	crates/cache/tests/early_expiration_dispatcher_test.rs::testEarlyExpiration
 Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testFetch	ported	crates/cache/tests/early_expiration_dispatcher_test.rs::testFetch
+Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testSynchronousEarlyExpirationReturnsNullAndSkipsDuplicates	ported	crates/cache/tests/early_expiration_dispatcher_test.rs::testSynchronousEarlyExpirationReturnsNullAndSkipsDuplicates
+Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testUnreversiblePoolIsComputedOnline	ported	crates/cache/tests/early_expiration_dispatcher_test.rs::testUnreversiblePoolIsComputedOnline
+Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testExpiredMessageIsSkippedAfterFailure	ported	crates/cache/tests/early_expiration_handler_test.rs::testExpiredMessageIsSkippedAfterFailure
+Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testFailureDoesNotClearReplacementComputation	ported	crates/cache/tests/early_expiration_handler_test.rs::testFailureDoesNotClearReplacementComputation
+Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testFailureWithoutMetadataCanBeRetried	ported	crates/cache/tests/early_expiration_handler_test.rs::testFailureWithoutMetadataCanBeRetried
 Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testHandle	ported	crates/cache/tests/early_expiration_handler_test.rs::testHandle
+Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testHandleReturnsValueWithoutSavingWhenCallbackDisablesSaving	ported	crates/cache/tests/early_expiration_handler_test.rs::testHandleReturnsValueWithoutSavingWhenCallbackDisablesSaving
+Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testWorkerRetriesFailedCallbacks	ported	crates/cache/tests/early_expiration_handler_test.rs::testWorkerRetriesFailedCallbacks
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreate	ported	crates/cache/tests/early_expiration_message_test.rs::testCreate
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreateWithAnonymousClosure	ported	crates/cache/tests/early_expiration_message_test.rs::testCreateWithAnonymousClosure
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreateWithNonAnonymousClosureBoundToInstance	ported	crates/cache/tests/early_expiration_message_test.rs::testCreateWithNonAnonymousClosureBoundToInstance
+Tests/Messenger/TraceableAdapterEarlyExpirationTest.php	TraceableAdapterEarlyExpirationTest::testRecomputation	ported	crates/cache/tests/traceable_adapter_early_expiration_test.rs::testRecomputation
 Tests/Psr16CacheProxyTest.php	Psr16CacheProxyTest::testProxy	ported	crates/cache/tests/psr16_cache_proxy_test.rs::testProxy
 Tests/Psr16CacheTest.php	Psr16CacheTest::testDefaultLifeTime	ported	crates/cache/tests/psr16_cache_test.rs::testDefaultLifeTime
 Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleReturnsUsableKeys	ported	crates/cache/tests/psr16_cache_test.rs::testGetMultipleReturnsUsableKeys
@@ -1068,13 +1193,22 @@ Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTagAwareAdapter	port
 Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTtl	ported	crates/cache/tests/psr16_cache_test.rs::testGetMultipleWithTtl
 Tests/Psr16CacheTest.php	Psr16CacheTest::testNotUnserializable	ported	crates/cache/tests/psr16_cache_test.rs::testNotUnserializable
 Tests/Psr16CacheTest.php	Psr16CacheTest::testPrune	ported	crates/cache/tests/psr16_cache_test.rs::testPrune
+Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testCreateLazyRelayProxy	pending	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRedisProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayClusterProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisTraitTcpKeepaliveTest.php	RedisTraitTcpKeepaliveTest::testCreateConnectionForRedisArrayWithTcpKeepalive	ported	crates/cache/tests/redis_trait_tcp_keepalive_test.rs::testCreateConnectionForRedisArrayWithTcpKeepalive
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testBooleanPersistentParameter	ported	crates/cache/tests/redis_trait_test.rs::testBooleanPersistentParameter
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testBooleanSslOptions	ported	crates/cache/tests/redis_trait_test.rs::testBooleanSslOptions
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testBooleanSslOptionsPerHost	ported	crates/cache/tests/redis_trait_test.rs::testBooleanSslOptionsPerHost
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testCreateConnection	ported	crates/cache/tests/redis_trait_test.rs::testCreateConnection
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testDbIndexDsnParameter	ported	crates/cache/tests/redis_trait_test.rs::testDbIndexDsnParameter
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testHostQueryParameterWithoutHostNames	ported	crates/cache/tests/redis_trait_test.rs::testHostQueryParameterWithoutHostNames
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidBooleanParameters	ported	crates/cache/tests/redis_trait_test.rs::testInvalidBooleanParameters
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidDbIndexDsnParameter	ported	crates/cache/tests/redis_trait_test.rs::testInvalidDbIndexDsnParameter
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidHostQueryParameter	ported	crates/cache/tests/redis_trait_test.rs::testInvalidHostQueryParameter
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidNonStringSslOption	ported	crates/cache/tests/redis_trait_test.rs::testInvalidNonStringSslOption
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidRelayClusterContextOptions	pending	
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPconnectSelectsCorrectDatabase	ported	crates/cache/tests/redis_trait_test.rs::testPconnectSelectsCorrectDatabase
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPredisMasterAuthResolution	ported	crates/cache/tests/redis_trait_test.rs::testPredisMasterAuthResolution
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPredisSentinelAuthResolution	ported	crates/cache/tests/redis_trait_test.rs::testPredisSentinelAuthResolution

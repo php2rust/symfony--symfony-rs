@@ -11,7 +11,9 @@ pub const EXCEPTION: &str = "Symfony\\Component\\Form\\Exception\\";
 /// `$this->expectException($class)`: `result` is an error of the class
 /// (a short name is in the component's exception namespace).
 pub fn assert_exception<T: std::fmt::Debug>(class: &str, result: Result<T, Error>) {
-    let class = if class.contains('\\') {
+    let class = if let Some(global) = class.strip_prefix('\\') {
+        global.to_owned()
+    } else if class.contains('\\') {
         class.to_owned()
     } else {
         format!("{EXCEPTION}{class}")

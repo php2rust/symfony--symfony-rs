@@ -178,16 +178,42 @@ impl Default for Cache {
 impl Cache {
     /// The attribute object.
     pub fn value(self) -> Value {
-        Value::new_object(CacheObject(Mutex::new(self)))
+        Value::new_object(CacheObject::new(self))
     }
 }
 
 /// The attribute as a PHP object: one [`Cache`] that every holder of the
 /// value shares.
 #[derive(Debug)]
-pub struct CacheObject(Mutex<Cache>);
+pub struct CacheObject {
+    cache: Mutex<Cache>,
+    /// `$evaluatedAttributes[$cache]` of `CacheAttributeListener`: whether
+    /// the attribute, dispatched before the controller, was evaluated.
+    evaluated: Mutex<Option<bool>>,
+}
 
 impl CacheObject {
+    const fn new(cache: Cache) -> Self {
+        Self {
+            cache: Mutex::new(cache),
+            evaluated: Mutex::new(None),
+        }
+    }
+
+    pub(crate) fn evaluated(&self) -> Option<bool> {
+        *self
+            .evaluated
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub(crate) fn set_evaluated(&self, evaluated: bool) {
+        *self
+            .evaluated
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(evaluated);
+    }
+
     /// The attribute in `value`, if it holds one.
     pub fn of(value: &Value) -> Option<&Self> {
         value.as_object()?.downcast_ref::<Self>()
@@ -200,7 +226,7 @@ impl CacheObject {
 
     /// Reads or changes the attribute.
     pub fn with<R>(&self, f: impl FnOnce(&mut Cache) -> R) -> R {
-        f(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner))
+        f(&mut self.cache.lock().unwrap_or_else(PoisonError::into_inner))
     }
 }
 

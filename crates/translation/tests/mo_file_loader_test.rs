@@ -1,13 +1,17 @@
-//! MoFileLoaderTest.php at symfony/translation v8.1.5. Names and
+//! MoFileLoaderTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's. The `.mo` fixtures are binary, which this
 //! repository does not hold: the tests read them from the fetched
 //! `upstream/` checkout and skip, with a note, when it is not fetched.
 //!
 //! Upstream: symfony/translation Tests/Loader/MoFileLoaderTest.php
 
+use php_value::PhpArray;
+use symfony_translation::dumper::{FileDumper, MoFileDumper};
 use symfony_translation::{Class, LoaderInterface, MoFileLoader};
 
-use crate::common::{assert_file_resource, fixture, load_error, messages, upstream_fixture};
+use crate::common::{
+    assert_file_resource, catalogue, fixture, load_contents, load_error, messages, upstream_fixture,
+};
 
 #[test]
 fn testLoad() {
@@ -70,4 +74,33 @@ fn testLoadEmptyTranslation() {
     assert!(catalogue.all(Some(b"message")).is_empty());
     assert_eq!(catalogue.get_locale().as_bytes(), b"en");
     assert_file_resource(&catalogue, &resource);
+}
+
+/// The messages after `MoFileDumper` and `MoFileLoader`.
+fn round_trip(pairs: &[(&str, &str)]) -> PhpArray {
+    let catalogue = catalogue(&[("messages", messages(pairs))]);
+    let contents = MoFileDumper::new()
+        .format_catalogue(&catalogue, b"messages", &PhpArray::new())
+        .expect("formatCatalogue()");
+    load_contents(&MoFileLoader, &contents)
+}
+
+#[test]
+fn testLoadZeroMessages() {
+    assert_eq!(
+        messages(&[("0", "zero"), ("count", "0"), ("normal", "text")]),
+        round_trip(&[
+            ("", "header"),
+            ("0", "zero"),
+            ("count", "0"),
+            ("empty", ""),
+            ("normal", "text"),
+        ])
+    );
+}
+
+#[test]
+fn testLoadBackslashes() {
+    let pairs = [("path", r"C:\new\table"), ("newline", "a\nb")];
+    assert_eq!(messages(&pairs), round_trip(&pairs));
 }

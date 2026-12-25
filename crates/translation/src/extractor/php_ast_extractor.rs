@@ -80,11 +80,9 @@ impl PhpAstExtractor {
             mago_database::file::FileId::zero(),
             &content,
         );
-        if let Some(error) = program.errors.first() {
-            return Err(Error::new(
-                Class::Runtime,
-                format!("Syntax error in {}: {error}", file.display()),
-            ));
+        if !program.errors.is_empty() {
+            // ignore files with syntax errors, these should be fixed by using a linter
+            return Ok(());
         }
         let file_name = php_value::path::from_path(file);
         let prefix = self.prefix();

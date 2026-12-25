@@ -1,4 +1,4 @@
-//! RequestMatcher/HostRequestMatcherTest.php at symfony/http-foundation v8.1.11. Names
+//! RequestMatcher/HostRequestMatcherTest.php at symfony/http-foundation v8.1.15. Names
 //! and assertions are PHPUnit's; each data set of a provider is a case
 //! of the same test.
 //!
@@ -7,6 +7,8 @@
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+
+use crate::common::assert_bad_request;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -65,5 +67,28 @@ fn test() -> TestResult {
         )?;
         assert_eq!(is_match, matches(&matcher, &mut request)?, "{pattern}");
     }
+    Ok(())
+}
+
+#[test]
+fn testPcreErrorIsNotReadAsNoMatch() -> TestResult {
+    let matcher = HostRequestMatcher::new(r"^([\w-]+\.)*internal\.example$");
+    let host = format!("{}internal.example", "a.".repeat(200));
+    let mut request = create("", "GET", &[("HTTP_HOST", Value::string(host))], None)?;
+
+    assert!(matches(&matcher, &mut request)?);
+
+    assert_bad_request(
+        &matcher,
+        &mut request,
+        r#"Cannot match the host of the request against "^([\w-]+\.)*internal\.example$": "#,
+    );
+    Ok(())
+}
+
+#[test]
+fn testInvalidPatternDoesNotMatch() -> TestResult {
+    let matcher = HostRequestMatcher::new("localhost(");
+    assert!(!matches(&matcher, &mut Request::create("/")?)?);
     Ok(())
 }

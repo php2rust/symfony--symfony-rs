@@ -4,10 +4,12 @@
 
 use php_value::object::{ArrayIterator, ArrayObject};
 use php_value::{PhpArray, Value};
-use symfony_type_info::ty::{IntersectionType, UnionType};
+use symfony_type_info::ty::{CollectionType, IntersectionType, UnionType};
 use symfony_type_info::{Exception, IsList, Type};
 
-use crate::common::{COUNTABLE_CLASS, TestResult, instance, s};
+use crate::common::{
+    COUNTABLE_CLASS, TestResult, fixtures, instance, object_types_with_the_same_string, s,
+};
 
 const INVALID_ARGUMENT: &str = "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException";
 
@@ -134,5 +136,80 @@ fn testAccepts() -> TestResult {
     ])?);
     let iterator = Value::new_object(ArrayIterator::new(PhpArray::list([s("a")])));
     assert!(!t.accepts(&iterator)?);
+    Ok(())
+}
+
+#[test]
+fn testPreservesTypesWithTheSameStringRepresentation() -> TestResult {
+    fixtures();
+    let templates = [("Countable", "Traversable")].map(|(a, b)| {
+        let template = |bound| Type::template("T", Some(Type::object_of(bound)));
+        (template(a), template(b))
+    });
+    for (first, second) in object_types_with_the_same_string()
+        .into_iter()
+        .chain(templates)
+    {
+        assert_eq!(first.to_string(), second.to_string());
+        for types in [
+            [first.clone(), second.clone()],
+            [second.clone(), first.clone()],
+        ] {
+            let ty = IntersectionType::new(types.to_vec())?;
+            assert_eq!(ty.get_types(), types);
+            assert_eq!(ty.to_string(), format!("{first}&{second}"));
+            let more = [&types[..], &[first.clone(), second.clone()]].concat();
+            assert_eq!(IntersectionType::new(more)?.get_types(), types);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testRemovesEquivalentTypes() -> TestResult {
+    let generic = Type::generic(
+        Type::object_of("ArrayObject"),
+        vec![Type::int(), Type::string()],
+    )?;
+    let same = || generic.clone();
+    let ty = IntersectionType::new(vec![
+        Type::object_of("Stringable"),
+        same(),
+        Type::object_of("Countable"),
+        same(),
+        same(),
+        Type::object_of("Countable"),
+    ])?;
+    assert_eq!(
+        ty.get_types(),
+        [
+            same(),
+            Type::object_of("Countable"),
+            Type::object_of("Stringable")
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptsEveryTypeWithTheSameStringRepresentation() -> TestResult {
+    let generic = Type::generic(
+        Type::object_of("ArrayObject"),
+        vec![Type::int(), Type::string()],
+    )?;
+    let collection = Type::Collection(CollectionType::new(generic.clone(), IsList::No)?);
+    let array_object = |value| Value::new_object(ArrayObject::new(PhpArray::list(vec![value])));
+    let integers = array_object(Value::Int(123));
+    let strings = array_object(s("value"));
+    assert!(generic.accepts(&integers)?);
+    assert!(!collection.accepts(&integers)?);
+    for types in [
+        vec![generic.clone(), collection.clone()],
+        vec![collection, generic],
+    ] {
+        let ty = Type::intersection(types)?;
+        assert!(!ty.accepts(&integers)?);
+        assert!(ty.accepts(&strings)?);
+    }
     Ok(())
 }

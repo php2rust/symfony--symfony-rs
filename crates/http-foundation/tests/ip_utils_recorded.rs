@@ -1,7 +1,7 @@
 //! `IpUtils` and the PHP built-ins it calls, against PHP 8.4.27's answers
 //! recorded by `oracle/recorders/http_foundation_ip_utils.php`
 //! (`scripts/record.sh http-foundation`) with symfony/http-foundation
-//! v8.1.11: `filter_var(FILTER_VALIDATE_IP)`, `inet_pton()`, `ip2long()`
+//! v8.1.15: `filter_var(FILTER_VALIDATE_IP)`, `inet_pton()`, `ip2long()`
 //! and `inet_ntop()` over generated strings, then `checkIp4()`,
 //! `checkIp6()`, `checkIp()`, `isPrivateIp()` and `anonymize()` over
 //! requests x subnets, odd netmasks included. The calls run in PHP's
@@ -115,7 +115,7 @@ fn ip_utils_matches_php() -> Result<(), Error> {
             let actual = answer(if section == "check4" {
                 check_ip4(&request, &subnet)
             } else {
-                check_ip6(&request, &subnet)
+                Ok(check_ip6(&request, &subnet))
             });
             total += 1;
             if actual != case[2] {

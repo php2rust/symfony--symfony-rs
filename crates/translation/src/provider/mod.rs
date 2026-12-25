@@ -102,16 +102,9 @@ pub trait AbstractProviderFactory: Send + Sync {
     ///
     /// `IncompleteDsnException` when the DSN has no user.
     fn get_user(&self, dsn: &Dsn) -> Result<PhpString, Error> {
-        dsn.get_user().cloned().ok_or_else(|| {
-            incomplete_dsn(
-                "User is not set.",
-                Some(&format!(
-                    "{}://{}",
-                    dsn.get_scheme().to_string_lossy(),
-                    dsn.get_host().to_string_lossy()
-                )),
-            )
-        })
+        dsn.get_user()
+            .cloned()
+            .ok_or_else(|| incomplete_dsn("User is not set.", Some(&without_credentials(dsn))))
     }
 
     /// `getPassword($dsn)`.
@@ -120,13 +113,19 @@ pub trait AbstractProviderFactory: Send + Sync {
     ///
     /// `IncompleteDsnException` when the DSN has no password.
     fn get_password(&self, dsn: &Dsn) -> Result<PhpString, Error> {
-        dsn.get_password().cloned().ok_or_else(|| {
-            incomplete_dsn(
-                "Password is not set.",
-                Some(&dsn.get_original_dsn().to_string_lossy()),
-            )
-        })
+        dsn.get_password()
+            .cloned()
+            .ok_or_else(|| incomplete_dsn("Password is not set.", Some(&without_credentials(dsn))))
     }
+}
+
+/// The scheme and host of a DSN, for messages.
+fn without_credentials(dsn: &Dsn) -> String {
+    format!(
+        "{}://{}",
+        dsn.get_scheme().to_string_lossy(),
+        dsn.get_host().to_string_lossy()
+    )
 }
 
 /// The bridge factory class and package of a provider scheme

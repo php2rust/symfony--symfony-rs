@@ -29,6 +29,7 @@ symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatch
 # ErrorListener's logger.
 psr-log = { workspace = true }
 fancy-regex = "0.20.2"
+unicode-segmentation = "1.12"
 symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # The Traceable argument and value resolvers.
 symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch" }

@@ -1,5 +1,5 @@
 //! IpUtilsTest.php at symfony/http-foundation
-//! 30fa3efe6e736b0d06f5331cc6abe813582c0a26 (v8.1.11). Names and
+//! 30fa3efe6e736b0d06f5331cc6abe813582c0a26 (v8.1.15). Names and
 //! assertions are PHPUnit's; a provider's cases run in a loop.
 //! `testAnIpv6WithOptionDisabledIpv6` is `n/a`: IPv6 support is always
 //! present here, and PHP skips it too unless built with `disable-ipv6`.
@@ -18,14 +18,14 @@ fn testSeparateCachesPerProtocol() -> TestResult {
     let ip = "192.168.52.1";
     let subnet = "192.168.0.0/16";
 
-    assert!(!check_ip6(ip, subnet)?);
+    assert!(!check_ip6(ip, subnet));
     assert!(check_ip4(ip, subnet)?);
 
     let ip = "2a01:198:603:0:396e:4789:8e99:890f";
     let subnet = "2a01:198:603:0::/65";
 
     assert!(!check_ip4(ip, subnet)?);
-    assert!(check_ip6(ip, subnet)?);
+    assert!(check_ip6(ip, subnet));
     Ok(())
 }
 
@@ -36,14 +36,23 @@ fn get_ipv4_data() -> Vec<(bool, &'static str, Vec<&'static str>)> {
         (true, "192.168.1.1", vec!["192.168.1.0/24"]),
         (false, "192.168.1.1", vec!["1.2.3.4/1"]),
         (false, "192.168.1.1", vec!["192.168.1.1/33"]), // invalid subnet
+        (false, "192.168.1.1", vec!["192.168.1.0/"]),
+        (false, "192.168.1.1", vec!["192.168.1.0/24 "]),
+        (false, "192.168.1.1", vec!["192.168.1.0/24/8"]),
         (true, "192.168.1.1", vec!["1.2.3.4/1", "192.168.1.0/24"]),
         (true, "192.168.1.1", vec!["192.168.1.0/24", "1.2.3.4/1"]),
         (false, "192.168.1.1", vec!["1.2.3.4/1", "4.3.2.1/1"]),
         (true, "1.2.3.4", vec!["0.0.0.0/0"]),
         (true, "1.2.3.4", vec!["192.168.1.0/0"]),
+        (false, "1.2.3.4", vec!["192.168.1.0/0.5"]),
         (false, "1.2.3.4", vec!["256.256.256/0"]), // invalid CIDR notation
         (false, "an_invalid_ip", vec!["192.168.1.0/24"]),
         (false, "", vec!["1.2.3.4/1"]),
+        (false, "10.5.5.5", vec!["10.0.0.0/8.5"]), // non-integer netmask
+        (false, "10.5.5.5", vec!["10.0.0.0/8e0"]), // non-integer netmask
+        (false, "10.5.5.5", vec!["10.0.0.0/ 8"]),  // non-integer netmask
+        (false, "10.5.5.5", vec!["10.0.0.0/+8"]),  // non-integer netmask
+        (false, "10.5.5.5", vec!["10.0.0.0/-1"]),  // negative netmask
     ]
 }
 
@@ -108,6 +117,12 @@ fn get_ipv6_data() -> Vec<(bool, &'static str, Vec<&'static str>)> {
         (false, "::1", vec!["127.0.0.1"]),
         (false, "::1", vec!["0.0.0.0/8"]),
         (true, "::ffff:10.126.42.2", vec!["::ffff:10.0.0.0/0"]),
+        (false, "2a01:198::1", vec!["2a01:198::/64.5"]),
+        (false, "2a01:198::1", vec!["2a01:198::/1e1"]),
+        (false, "2a01:198::1", vec!["2a01:198::/+64"]),
+        (false, "2a01:198::1", vec!["2a01:198::/ 64"]),
+        (false, "2a01:198::1", vec!["2a01:198::/64 "]),
+        (false, "2a01:198::1", vec!["2a01:198::/"]),
     ]
 }
 
@@ -168,6 +183,8 @@ fn anonymized_ip_data() -> Vec<(&'static str, &'static str)> {
         ("::1:0:1", "::"), // neither mapped nor compatible: regular IPv6 anonymization applies
         ("0000:0000:0000:0000:0000:0001:0000:0001", "::"),
         ("fe80::1fc4:15d8:78db:2319%enp4s0", "fe80::"), // IPv6 link-local with RFC4007 scoping
+        ("[fe80::1%eth0]", "[fe80::]"),
+        ("[fe80::1%25eth0]", "[fe80::]"),
     ]
 }
 
@@ -319,6 +336,21 @@ fn get_is_private_ip_data() -> Vec<(&'static str, bool)> {
         ("64:ff9b::7f00:1", true),
         ("64:ff9b:1::7f00:1", true),
         // public
+        ("fec0::1", true),
+        // addresses embedding a private IPv4 address
+        ("::ffff:10.0.0.1", true),
+        ("2002:a00:1::", true),
+        ("2001:0:4136:e378:8000:63bf:f5ff:fffe", true),
+        ("64:ff9b::a00:1", true),
+        // where the IPv4 address sits is unknown, or no host presents such an address
+        ("64:ff9b:1::681a:e06", true),
+        ("::104.26.14.6", true),
+        // addresses embedding the public IPv4 address 104.26.14.6
+        ("::ffff:104.26.14.6", false),
+        ("::ffff:681a:e06", false),
+        ("2002:681a:e06::1", false),
+        ("2001:0:4136:e378:8000:63bf:97e5:f1f9", false),
+        ("64:ff9b::681a:e06", false),
         ("104.26.14.6", false),
         ("2606:4700:20::681a:e06", false),
         // just past the boundary of the ranges above, which pins their prefix lengths
@@ -433,7 +465,7 @@ fn get_addresses_a_remote_client_can_present() -> Vec<(&'static str, &'static st
 fn testPrivateRangesDoNotCoverAddressesARemoteClientCanPresent() -> TestResult {
     for (name, ip) in get_addresses_a_remote_client_can_present() {
         assert!(!check_ip(ip, &PRIVATE_RANGES)?, "{name}");
-        assert!(is_private_ip(ip)?, "{name}");
+        assert!(check_ip(ip, &PRIVATE_SUBNETS)?, "{name}");
     }
     Ok(())
 }

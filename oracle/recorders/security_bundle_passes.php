@@ -134,18 +134,28 @@ foreach ([
     }
 }
 
-// SecurityExtensionTest's TestAuthenticator and TestUserChecker.
+// SecurityExtensionTest's TestAuthenticator, TestUserChecker,
+// TestRememberMeHandler and TestRememberMeHandlerWithDefaultOptions, and
+// what the last one is autowired with.
+class_exists(Psr\Log\NullLogger::class);
+class_exists(Symfony\Component\HttpFoundation\RequestStack::class);
+interface_exists(Symfony\Component\HttpFoundation\RateLimiter\RequestRateLimiterInterface::class);
 eval(<<<'PHP'
     namespace Symfony\Bundle\SecurityBundle\Tests\DependencyInjection;
 
+    use Psr\Log\LoggerInterface;
     use Symfony\Component\HttpFoundation\Request;
+    use Symfony\Component\HttpFoundation\RequestStack;
     use Symfony\Component\HttpFoundation\Response;
     use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
     use Symfony\Component\Security\Core\Exception\AuthenticationException;
     use Symfony\Component\Security\Core\User\UserCheckerInterface;
     use Symfony\Component\Security\Core\User\UserInterface;
+    use Symfony\Component\Security\Core\User\UserProviderInterface;
     use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
     use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
+    use Symfony\Component\Security\Http\RememberMe\AbstractRememberMeHandler;
+    use Symfony\Component\Security\Http\RememberMe\RememberMeDetails;
 
     class TestAuthenticator implements AuthenticatorInterface
     {
@@ -178,6 +188,30 @@ eval(<<<'PHP'
 
         public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
         {
+        }
+    }
+
+    class TestRememberMeHandler extends AbstractRememberMeHandler
+    {
+        public function createRememberMeCookie(UserInterface $user): void
+        {
+        }
+
+        protected function processRememberMe(RememberMeDetails $rememberMeDetails, UserInterface $user): void
+        {
+        }
+
+        public function getOptions(): array
+        {
+            return $this->options;
+        }
+    }
+
+    class TestRememberMeHandlerWithDefaultOptions extends TestRememberMeHandler
+    {
+        public function __construct(UserProviderInterface $userProvider, RequestStack $requestStack, array $options = ['lifetime' => 60], ?LoggerInterface $logger = null)
+        {
+            parent::__construct($userProvider, $requestStack, $options, $logger);
         }
     }
     PHP);

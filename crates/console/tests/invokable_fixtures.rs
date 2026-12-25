@@ -4,7 +4,7 @@
 //! is a declared [`Function`]; each input class is declared with its
 //! properties, their attributes and its methods; each enum with its cases.
 //!
-//! Upstream: symfony/console Tests/Fixtures/InvokableWithInteractiveAttributesTestCommand.php Tests/Fixtures/InvokableWithInteractiveChoiceAttributeTestCommand.php Tests/Fixtures/InvokableWithInteractiveHiddenQuestionAttributeTestCommand.php Tests/Fixtures/InvokableWithAskCommand.php Tests/Fixtures/InvokableWithAskArrayCommand.php Tests/Fixtures/InvokableWithInputTestCommand.php Tests/Fixtures/InvokableWithCustomValidatorTestCommand.php Tests/Fixtures/InvokableWithInputFileTestCommand.php
+//! Upstream: symfony/console Tests/Fixtures/InvokableWithInteractiveAttributesTestCommand.php Tests/Fixtures/InvokableWithInteractiveChoiceAttributeTestCommand.php Tests/Fixtures/InvokableWithInteractiveHiddenQuestionAttributeTestCommand.php Tests/Fixtures/InvokableWithAskCommand.php Tests/Fixtures/InvokableWithAskArrayCommand.php Tests/Fixtures/InvokableWithInputTestCommand.php Tests/Fixtures/InvokableWithCustomValidatorTestCommand.php Tests/Fixtures/InvokableWithInputFileTestCommand.php Tests/Fixtures/InvokableWithTypedAskChoiceInputCommand.php Tests/Fixtures/InvokableWithReadonlyAskChoiceInputCommand.php Tests/Fixtures/InvokableWithTypedAskInputCommand.php Tests/Fixtures/InvokableWithReadonlyAskInputCommand.php
 
 #![expect(
     clippy::expect_used,
@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, Once};
 
-use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyKind};
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rs_rustfony_console::attribute::argument::Argument;
 use php2rs_rustfony_console::attribute::as_command::AsCommand;
@@ -52,7 +52,7 @@ pub fn property(object: &Value, name: &str) -> Value {
 }
 
 /// `$object->$name = $value`.
-fn set_property(object: &Value, name: &str, value: Value) {
+pub fn set_property(object: &Value, name: &str, value: Value) {
     object
         .as_object()
         .and_then(|object| object.property_store())
@@ -61,7 +61,7 @@ fn set_property(object: &Value, name: &str, value: Value) {
 }
 
 /// The value as PHP's string concatenation shows it.
-fn text(value: &Value) -> String {
+pub fn text(value: &Value) -> String {
     value
         .to_php_string()
         .map_or_default(|s| s.to_string_lossy().into_owned())
@@ -100,7 +100,7 @@ fn ask_unless_set(
 }
 
 /// A public typed property of `class`.
-fn typed(class: &str, ty: &str, name: &str) -> PropertyInfo {
+pub fn typed(class: &str, ty: &str, name: &str) -> PropertyInfo {
     let mut property = PropertyInfo::new(name).typed(ty);
     class.clone_into(&mut property.class);
     property
@@ -108,7 +108,7 @@ fn typed(class: &str, ty: &str, name: &str) -> PropertyInfo {
 
 /// Declares an input class: its properties with their attributes, and its
 /// methods.
-fn declare(
+pub fn declare(
     name: &str,
     properties: Vec<(PropertyInfo, Vec<MemberAttribute>)>,
     methods: Vec<ClassMethod>,
@@ -723,4 +723,104 @@ pub fn method_based_test_command(method: &str) -> Function {
         function.method_attribute = Some(AsCommand::new(method));
     }
     function
+}
+
+/// A command that writes `line` of the mapped `$input`, an object of the
+/// input class `dto` with these asked arguments.
+fn mapped(
+    command: &str,
+    name: &str,
+    dto: &str,
+    arguments: &[(&str, &str, MemberAttribute, bool)],
+    line: fn(&Value) -> String,
+) -> Function {
+    let dto = class(dto);
+    let properties = arguments
+        .iter()
+        .map(|(property, ty, question, readonly)| {
+            let mut property = typed(&dto, ty, property);
+            if *readonly {
+                property.kind = PropertyKind::Readonly;
+            }
+            (property, vec![argument(), question.clone()])
+        })
+        .collect();
+    declare(&dto, properties, Vec::new());
+    let function = Function::method(
+        &class(command),
+        "__invoke",
+        vec![
+            Parameter::new("io").typed(SYMFONY_STYLE),
+            Parameter::new("input")
+                .typed(&dto)
+                .with(MapInput::default()),
+        ],
+        move |invocation| {
+            let line = line(&invocation.value(1));
+            writeln(invocation, &[line])
+        },
+    );
+    named(function, name)
+}
+
+/// `InvokableWithTypedAskChoiceInputCommand`.
+pub fn typed_ask_choice_input_command() -> Function {
+    let color = AskChoice::new("Select a color", ["red", "green"]);
+    let count = AskChoice::new("Select a count", [1, 2, 3]);
+    mapped(
+        "InvokableWithTypedAskChoiceInputCommand",
+        "invokable:ask-choice:typed-input",
+        "TypedAskChoiceInputDto",
+        &[
+            ("color", "string", color.into(), false),
+            ("count", "int", count.into(), false),
+        ],
+        |input| {
+            let color = text(&property(input, "color"));
+            let count = text(&property(input, "count"));
+            format!("Color: {color}, count: {count}")
+        },
+    )
+}
+
+/// `InvokableWithReadonlyAskChoiceInputCommand`.
+pub fn readonly_ask_choice_input_command() -> Function {
+    let color = AskChoice::new("Select a color", ["red", "green"]);
+    mapped(
+        "InvokableWithReadonlyAskChoiceInputCommand",
+        "invokable:ask-choice:readonly-input",
+        "ReadonlyAskChoiceInputDto",
+        &[("color", "string", color.into(), true)],
+        |input| format!("Color: {}", text(&property(input, "color"))),
+    )
+}
+
+/// `InvokableWithTypedAskInputCommand`.
+pub fn typed_ask_input_command() -> Function {
+    mapped(
+        "InvokableWithTypedAskInputCommand",
+        "invokable:ask:typed-input",
+        "TypedAskInputDto",
+        &[
+            ("name", "string", Ask::new("Enter a name").into(), false),
+            ("count", "int", Ask::new("Enter a count").into(), false),
+            ("ratio", "float", Ask::new("Enter a ratio").into(), false),
+        ],
+        |input| {
+            let [name, count, ratio] =
+                ["name", "count", "ratio"].map(|name| text(&property(input, name)));
+            format!("Name: {name}, count: {count}, ratio: {ratio}")
+        },
+    )
+}
+
+/// `InvokableWithReadonlyAskInputCommand`.
+pub fn readonly_ask_input_command() -> Function {
+    mapped(
+        "InvokableWithReadonlyAskInputCommand",
+        "invokable:ask:readonly-input",
+        "ReadonlyAskInputDto",
+        &[("name", "string", Ask::new("Enter a name").into(), true)],
+        |input| format!("Name: {}", text(&property(input, "name"))),
+    )
 }

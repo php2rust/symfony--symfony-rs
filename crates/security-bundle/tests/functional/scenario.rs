@@ -7,30 +7,41 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_value::url::http_build_query;
 use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use serde_json::Value as Json;
 use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_browser_kit::cookie::{Cookie, Expires};
 use symfony_dom_crawler::abstract_uri_element::UriElement;
-use symfony_event_dispatcher::Listener;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
+use symfony_expression_language::Expression;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::response::Response;
+use symfony_http_foundation::session_object::SessionObject;
 use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::exception::{PhpClass, PhpException};
 use symfony_http_kernel::profiler::services::ProfileObject;
 use symfony_security_bundle::Security;
 use symfony_security_bundle::data_collector::SecurityDataCollector;
 use symfony_security_bundle::login_link::firewall_aware_login_link_handler::login_link_handler_of;
 use symfony_security_bundle::services::object::ServiceObject;
-use symfony_security_bundle::services::token_storage_of;
+use symfony_security_bundle::services::{access_decision_manager_of, token_storage_of};
+use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use symfony_security_core::authorization::access_decision::AccessDecision;
+use symfony_security_core::authorization::authorization_checker::{
+    AuthorizationChecker, AuthorizationCheckerInterface,
+};
+use symfony_security_core::exception::Error as SecurityError;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::{UserRef, user_value};
+use symfony_var_dumper::Data;
 
 use super::app::{Case, data};
 use super::form_login_bundle::RequestTrackerSubscriber;
@@ -135,6 +146,38 @@ pub enum Step {
     FollowRedirects,
     /// `$client->getProfile()->getCollector('security')->getUser()`.
     ProfileUser,
+    /// `LoginLinkAuthenticationTest::createLoginLink()`: as
+    /// [`Step::LoginLink`], with the request taken off the stack again.
+    CreateLoginLink(&'static str, &'static str, &'static str),
+    /// The parts of the last login link as the remember-me cookie of that
+    /// name.
+    LinkAsCookie(&'static str),
+    /// The parts of the remember-me cookie of that name as a login link to
+    /// the path, requested with an empty jar.
+    CookieAsLink(&'static str, &'static str),
+    /// Whether the jar's cookie has the value of the last saved one.
+    SameCookie(&'static str),
+    /// `$client->getProfile()->getCollector('security')->isAuthenticated()`.
+    ProfileAuthenticated,
+    /// `assertCount()` on the security collector's `getAccessDecisionLog()`.
+    AccessDecisions,
+    /// A saved session with the attribute, whose cookie the jar gets (and
+    /// [`Step::SameCookie`] compares).
+    SessionCookie(&'static str, &'static str),
+    /// `SecurityTest::testTokenStorageCanBeReplacedByOneWithoutUsageTracking()`:
+    /// whether the untracked token storage is empty after the reset.
+    ReplacedTokenStorage,
+    /// The two decisions of
+    /// `SecurityTest::testExpressionsDecideForTheTokenPassedToTheAccessDecisionManager()`.
+    ExpressionDecisions,
+    /// What the decorated checker of [`Step::ExpressionDecisions`] was
+    /// asked.
+    ExpressionChecks,
+    /// `$client->request('GET', $path)` with a `kernel.request` listener
+    /// that throws, for the error page too.
+    FailingRequest(&'static str),
+    /// A `kernel.request` listener that denies the main requests.
+    DenyMainRequests,
     /// `$client->request($method, $path, [], [], $server, $content)`.
     Content(&'static str, &'static str, PhpArray, &'static str),
 }
@@ -309,7 +352,15 @@ fn private_service(client: &SharedClient, id: &str) -> Value {
 }
 
 /// The steps of [`Step::LoginLink`]: the link's URL.
-fn create_login_link(client: &SharedClient, path: &str, user: &str, password: &str) -> String {
+///
+/// `pop`: the request leaves the stack again.
+fn create_login_link(
+    client: &SharedClient,
+    path: &str,
+    user: &str,
+    password: &str,
+    pop: bool,
+) -> String {
     let stack = private_service(client, "Symfony\\Component\\HttpFoundation\\RequestStack");
     let stack = RequestStackObject::stack(&stack).expect("a request stack");
     stack.push(Handle::new(
@@ -322,11 +373,15 @@ fn create_login_link(client: &SharedClient, path: &str, user: &str, password: &s
     let handler = login_link_handler_of(&handler).expect("a login link handler");
     let user: UserRef =
         Arc::new(InMemoryUser::new(Some(user), Some(password), Vec::new(), true).expect("a user"));
-    handler
+    let url = handler
         .create_login_link(&user, None, None)
         .expect("createLoginLink()")
         .get_url()
-        .to_owned()
+        .to_owned();
+    if pop {
+        stack.pop();
+    }
+    url
 }
 
 /// `callInRequestContext($client, $callable)`: `$callable` gets
@@ -337,8 +392,7 @@ fn in_request_context(
     callable: impl Fn(&Value) -> Outcome + Send + Sync + 'static,
 ) -> Outcome {
     let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
-    let dispatcher = container.get("event_dispatcher").expect("event_dispatcher");
-    let dispatcher = full_dispatcher_of(&dispatcher).expect("an event dispatcher");
+    let dispatcher = dispatcher(client);
     let outcome = Arc::new(Mutex::new(Outcome::None));
     let result = Arc::clone(&outcome);
     let listener = Listener::closure(move |event, _, _| {
@@ -440,6 +494,7 @@ pub fn run_with(
     };
     let mut login_link: Option<String> = None;
     let mut saved_cookie: Option<Cookie> = None;
+    let checks = Arc::new(Mutex::new(Vec::new()));
     super::remember_me_bundle::set_change_password(false);
     super::security_test_bundle::reset_array_users();
     let mut clients = vec![client];
@@ -508,7 +563,7 @@ pub fn run_with(
                         browser.get_cookie_jar().get(name, "/", None).is_some()
                     })),
                     Step::LoginLink(path, user, password) => {
-                        let url = create_login_link(client, path, user, password);
+                        let url = create_login_link(client, path, user, password, false);
                         let outcome = Outcome::Bools(
                             [format!("user={user}").as_str(), "hash=", "expires="]
                                 .iter()
@@ -518,6 +573,21 @@ pub fn run_with(
                         login_link = Some(url);
                         outcome
                     }
+                    Step::CreateLoginLink(path, user, password) => {
+                        login_link = Some(create_login_link(client, path, user, password, true));
+                        Outcome::None
+                    }
+                    Step::LinkAsCookie(name) => {
+                        link_as_cookie(client, login_link.as_deref().expect("a login link"), name);
+                        Outcome::None
+                    }
+                    Step::ExpressionDecisions => expression_decisions(client, &checks),
+                    Step::ExpressionChecks => Outcome::Texts(
+                        checks
+                            .lock()
+                            .unwrap_or_else(PoisonError::into_inner)
+                            .clone(),
+                    ),
                     Step::RequestLink => {
                         let url = login_link.clone().expect("a login link");
                         request(client, "GET", &url, RequestOptions::default())
@@ -527,6 +597,9 @@ pub fn run_with(
                     | Step::Expire(_)
                     | Step::SaveCookie(_)
                     | Step::RestoreCookie
+                    | Step::CookieAsLink(..)
+                    | Step::SameCookie(_)
+                    | Step::SessionCookie(..)
                     | Step::ChangePassword) => jar_step(client, &step, &mut saved_cookie),
                     step => page_step(client, step),
                 }
@@ -558,7 +631,45 @@ fn response_outcome(r: &Response) -> Outcome {
     )
 }
 
-/// The steps on the client's pages, then [`helper_step`]'s.
+/// The steps that add listeners, then [`helper_step`]'s.
+fn listener_step(client: &SharedClient, step: Step) -> Outcome {
+    match step {
+        Step::FailingRequest(path) => {
+            let dispatcher = dispatcher(client);
+            let fail = Listener::closure(|_, _, _| {
+                let error = PhpException::new(PhpClass::RuntimeException, "Failing request.");
+                Err(Box::new(error) as symfony_event_dispatcher::Throwable)
+            });
+            dispatcher
+                .add_listener("kernel.request", fail.clone(), 0)
+                .expect("addListener");
+            let outcome = request(client, "GET", path, RequestOptions::default());
+            dispatcher
+                .remove_listener("kernel.request", &fail)
+                .expect("removeListener");
+            outcome
+        }
+        Step::DenyMainRequests => {
+            let deny = Listener::closure(|event, _, _| {
+                let event = event
+                    .downcast_mut::<RequestEvent>()
+                    .expect("a RequestEvent");
+                if event.is_main_request() {
+                    let denied = SecurityError::access_denied("Access Denied.");
+                    return Err(Box::new(denied) as symfony_event_dispatcher::Throwable);
+                }
+                Ok(())
+            });
+            dispatcher(client)
+                .add_listener("kernel.request", deny, 0)
+                .expect("addListener");
+            Outcome::None
+        }
+        step => helper_step(client, step),
+    }
+}
+
+/// The steps on the client's pages, then [`listener_step`]'s.
 fn page_step(client: &SharedClient, step: Step) -> Outcome {
     match step {
         Step::Submit(button, fields) => client.with_mut(|browser| {
@@ -586,7 +697,17 @@ fn page_step(client: &SharedClient, step: Step) -> Outcome {
             client.with_mut(|browser| browser.follow_redirects(true));
             Outcome::None
         }
-        Step::ProfileUser => profile_user(client),
+        Step::ProfileUser => {
+            profile_security(client, |security| Outcome::Text(security.get_user()))
+        }
+        Step::ProfileAuthenticated => profile_security(client, |security| {
+            Outcome::Bool(security.is_authenticated())
+        }),
+        Step::AccessDecisions => profile_security(client, |security| {
+            let log = security.get_access_decision_log();
+            let log = Data::from_value(&log).expect("a Data");
+            Outcome::Int(log.count().expect("count()"))
+        }),
         Step::Text => Outcome::Text(client.with(|browser| {
             browser
                 .get_crawler()
@@ -643,7 +764,7 @@ fn page_step(client: &SharedClient, step: Step) -> Outcome {
                     .load(std::sync::atomic::Ordering::SeqCst),
             )
         }
-        step => helper_step(client, step),
+        step => listener_step(client, step),
     }
 }
 
@@ -689,6 +810,57 @@ fn jar_step(client: &SharedClient, step: &Step, saved_cookie: &mut Option<Cookie
         }
         Step::RestoreCookie => {
             let cookie = saved_cookie.clone().expect("a saved cookie");
+            client.with_mut(|browser| browser.get_cookie_jar().set(cookie));
+            Outcome::None
+        }
+        Step::CookieAsLink(name, path) => {
+            let cookie = client
+                .with_mut(|browser| browser.get_cookie_jar().get(name, "/", None))
+                .expect("the cookie");
+            let value = cookie.get_value().to_string_lossy().into_owned();
+            let [_, user, expires, hash] = value.splitn(4, ':').collect::<Vec<_>>()[..] else {
+                panic!("a remember-me cookie: {value}");
+            };
+            let user = php_value::base64::decode(user.as_bytes());
+            let query = php_array![
+                "user" => Value::string(user),
+                "expires" => expires,
+                "hash" => hash,
+            ];
+            let query = http_build_query(&query, b"&").expect("a query");
+            let query = String::from_utf8_lossy(&query);
+            client.with_mut(|browser| browser.get_cookie_jar().clear());
+            let url = format!("{path}?{query}");
+            request(client, "GET", &url, RequestOptions::default())
+        }
+        Step::SameCookie(name) => {
+            let cookie = client.with_mut(|browser| browser.get_cookie_jar().get(name, "/", None));
+            Outcome::Bool(
+                saved_cookie.as_ref().map(Cookie::get_value)
+                    == cookie.as_ref().map(Cookie::get_value),
+            )
+        }
+        Step::SessionCookie(attribute, value) => {
+            let factory = private_service(client, "session.factory");
+            let session = call(&factory, "createSession", &[]);
+            let session = SessionObject::session(&session).expect("a session");
+            session.set(attribute, Value::from(value)).expect("set()");
+            session.save().expect("save()");
+            let name = session.get_name();
+            let id = session.get_id();
+            let cookie = Cookie::with(
+                &name,
+                Some(id.as_str()),
+                None,
+                None,
+                "localhost",
+                false,
+                true,
+                false,
+                None,
+            )
+            .expect("a cookie");
+            *saved_cookie = Some(cookie.clone());
             client.with_mut(|browser| browser.get_cookie_jar().set(cookie));
             Outcome::None
         }
@@ -769,6 +941,7 @@ fn helper_step(client: &SharedClient, step: Step) -> Outcome {
             Outcome::None
         }
         Step::HelperChecks(service) => helper_checks(client, service),
+        Step::ReplacedTokenStorage => replaced_token_storage(client),
         Step::Header(name) => client.with_mut(|browser| {
             let response = browser.get_response().expect("getResponse");
             response.with(|r| {
@@ -978,8 +1151,11 @@ fn click(client: &SharedClient, text: &str, index: usize) -> Outcome {
     })
 }
 
-/// `$client->getProfile()->getCollector('security')->getUser()`.
-fn profile_user(client: &SharedClient) -> Outcome {
+/// `$callable` on `$client->getProfile()->getCollector('security')`.
+fn profile_security(
+    client: &SharedClient,
+    callable: impl Fn(&SecurityDataCollector) -> Outcome,
+) -> Outcome {
     let profile = client
         .with(symfony_framework_bundle::kernel_browser::KernelBrowserMethods::get_profile)
         .expect("getProfile")
@@ -996,5 +1172,127 @@ fn profile_user(client: &SharedClient) -> Outcome {
         .as_any()
         .downcast_ref::<SecurityDataCollector>()
         .expect("the security collector");
-    Outcome::Text(security.get_user())
+    callable(security)
+}
+
+/// The `event_dispatcher` of the client's container.
+fn dispatcher(client: &SharedClient) -> Arc<dyn EventDispatcherInterface> {
+    let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
+    let dispatcher = container.get("event_dispatcher").expect("event_dispatcher");
+    full_dispatcher_of(&dispatcher).expect("an event dispatcher")
+}
+
+/// [`Step::LinkAsCookie`].
+fn link_as_cookie(client: &SharedClient, url: &str, name: &str) {
+    let request = Request::create(url).expect("a request");
+    let part = |key: &str| {
+        request
+            .query()
+            .get_string(key, "")
+            .expect(key)
+            .to_string_lossy()
+            .into_owned()
+    };
+    let user = php_value::base64::encode(part("user").as_bytes());
+    let value = format!(":{user}:{}:{}", part("expires"), part("hash"));
+    client.with_mut(|browser| {
+        browser
+            .get_cookie_jar()
+            .set(Cookie::new(name, Some(&value)));
+    });
+}
+
+/// [`Step::ReplacedTokenStorage`].
+fn replaced_token_storage(client: &SharedClient) -> Outcome {
+    let untracked = private_service(client, "security.untracked_token_storage");
+    let untracked = token_storage_of(&untracked).expect("a token storage");
+    let token = UsernamePasswordToken::new(user(false, "foo", "pass", &[]), "provider", Vec::new())
+        .expect("a token")
+        .into_ref();
+    untracked.set_token(Some(token)).expect("setToken");
+    let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
+    container
+        .set(
+            "security.token_storage",
+            ServiceObject::value(
+                "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorage",
+                &["Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface"],
+                Arc::new(TokenStorage::new()),
+            ),
+        )
+        .expect("set the token storage");
+    call(&private_service(client, "services_resetter"), "reset", &[]);
+    Outcome::Bool(untracked.get_token().expect("getToken").is_none())
+}
+
+/// The stub of [`Step::ExpressionDecisions`]: a checker that notes what it
+/// is asked.
+struct DecoratedChecker {
+    inner: AuthorizationChecker,
+    checks: Arc<Mutex<Vec<String>>>,
+}
+
+impl AuthorizationCheckerInterface for DecoratedChecker {
+    fn is_granted(
+        &self,
+        attribute: &Value,
+        subject: &Value,
+        access_decision: Option<&mut AccessDecision>,
+    ) -> Result<bool, SecurityError> {
+        self.checks
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(
+                attribute
+                    .to_php_string()
+                    .map_or_default(|a| a.to_string_lossy().into_owned()),
+            );
+        self.inner.is_granted(attribute, subject, access_decision)
+    }
+}
+
+/// [`Step::ExpressionDecisions`].
+fn expression_decisions(client: &SharedClient, checks: &Arc<Mutex<Vec<String>>>) -> Outcome {
+    let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
+    let storage = container
+        .get("functional.test.security.token_storage")
+        .expect("the token storage");
+    let storage = token_storage_of(&storage).expect("a token storage");
+    let manager = container
+        .get("functional.test.security.access_decision_manager")
+        .expect("the access decision manager");
+    let manager = access_decision_manager_of(&manager).expect("an access decision manager");
+    let checker: Arc<dyn AuthorizationCheckerInterface> = Arc::new(DecoratedChecker {
+        inner: AuthorizationChecker::new(Arc::clone(&storage), Arc::clone(&manager)),
+        checks: Arc::clone(checks),
+    });
+    container
+        .set(
+            "security.authorization_checker",
+            ServiceObject::value(
+                "DecoratedAuthorizationChecker",
+                &["Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface"],
+                checker,
+            ),
+        )
+        .expect("set the authorization checker");
+    let token = |name: &str, role: &str| -> TokenRef {
+        let user = InMemoryUser::new(Some(name), None, vec![role.to_owned()], true);
+        UsernamePasswordToken::new(
+            Arc::new(user.expect("a user")),
+            "main",
+            vec![role.to_owned()],
+        )
+        .expect("a token")
+        .into_ref()
+    };
+    let admin = token("admin", "ROLE_ADMIN");
+    storage.set_token(Some(admin.clone())).expect("setToken");
+    let decide = |token: &TokenRef| {
+        let expression = Expression::object("is_granted(\"ROLE_ADMIN\")");
+        manager
+            .decide(token, &[expression], &Value::Null, None)
+            .expect("decide")
+    };
+    Outcome::Bools(vec![decide(&admin), decide(&token("user", "ROLE_USER"))])
 }

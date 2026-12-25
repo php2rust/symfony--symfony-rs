@@ -15,6 +15,7 @@
 use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
@@ -23,7 +24,9 @@ use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_persistence::ManagerRegistry;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::{DataCollector, DataCollectorInterface};
+use symfony_http_kernel::data_collector::{
+    DataCollector, DataCollectorInterface, LateDataCollectorInterface,
+};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::ProfiledCollector;
 use symfony_var_dumper::caster::caster::Caster;
@@ -43,6 +46,10 @@ pub struct DoctrineDataCollector {
     debug_data_holder: Arc<DebugDataHolder>,
     connections: PhpArray,
     managers: PhpArray,
+    /// The number of `collect()` calls since the last `reset()`, which the
+    /// clones of the collector share.
+    collect_state: Option<Arc<AtomicUsize>>,
+    collect_index: usize,
 }
 
 impl fmt::Debug for DoctrineDataCollector {
@@ -87,6 +94,8 @@ impl DoctrineDataCollector {
             debug_data_holder,
             connections,
             managers,
+            collect_state: None,
+            collect_index: 0,
         }
     }
 
@@ -360,6 +369,8 @@ impl DataCollectorInterface for DoctrineDataCollector {
         _response: &Response,
         _exception: Option<&Throwable>,
     ) {
+        let state = self.collect_state.get_or_insert_default();
+        self.collect_index = state.fetch_add(1, Ordering::SeqCst) + 1;
         let mut data = PhpArray::new();
         data.insert("queries", Value::Array(self.collect_queries()));
         data.insert("connections", Value::Array(self.connections.clone()));
@@ -372,8 +383,26 @@ impl DataCollectorInterface for DoctrineDataCollector {
     }
 
     fn reset(&mut self) {
+        if let Some(state) = self.collect_state.take() {
+            state.store(0, Ordering::SeqCst);
+        }
         self.base.reset();
         self.debug_data_holder.reset();
+    }
+}
+
+impl LateDataCollectorInterface for DoctrineDataCollector {
+    fn late_collect(&mut self) {
+        let is_latest = self
+            .collect_state
+            .as_ref()
+            .is_some_and(|state| state.load(Ordering::SeqCst) == self.collect_index);
+        if is_latest {
+            let queries = Value::Array(self.collect_queries());
+            if let Value::Array(data) = &mut self.base.data {
+                data.insert("queries", queries);
+            }
+        }
     }
 }
 
@@ -388,6 +417,11 @@ impl ProfiledCollector for DoctrineDataCollector {
 
     fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
         Box::new(self.clone())
+    }
+
+    fn late_collect(&mut self) -> bool {
+        LateDataCollectorInterface::late_collect(self);
+        true
     }
 
     fn as_any(&self) -> &dyn Any {

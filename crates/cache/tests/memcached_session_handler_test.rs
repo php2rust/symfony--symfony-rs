@@ -1,4 +1,4 @@
-//! MemcachedSessionHandlerTest.php at symfony/http-foundation v8.1.11.
+//! MemcachedSessionHandlerTest.php at symfony/http-foundation v8.1.15.
 //! Names and assertions are PHPUnit's. The `\Memcached` mock implements
 //! the handler's `MemcachedInterface`: it records the calls and gives the
 //! configured answers (`expects($this->once())`, `never()`, `with()`);
@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::clock::time;
 use php_value::{PhpArray, Value};
 use rstest::rstest;
-use symfony_cache::php_memcached::{RES_CONNECTION_FAILURE, RES_NOTFOUND};
+use symfony_cache::php_memcached::{RES_CONNECTION_FAILURE, RES_NOTFOUND, RES_NOTSTORED};
 use symfony_cache::session::memcached_session_handler::{
     MemcachedInterface, MemcachedSessionHandler,
 };
@@ -31,6 +31,8 @@ enum Get {
     Null,
     /// `false`.
     False,
+    /// A string.
+    Data(&'static str),
 }
 
 /// A call: the key, the value and the expiration.
@@ -41,6 +43,8 @@ type Call = (Vec<u8>, Option<Vec<u8>>, Option<i64>);
 struct MemcachedMock {
     get: Get,
     result_code: i64,
+    /// `replace()`'s answer.
+    replaced: bool,
     calls: Mutex<Vec<(String, Call)>>,
 }
 
@@ -77,6 +81,7 @@ impl MemcachedInterface for MemcachedMock {
         match self.get {
             Get::Null => Some(Value::Null),
             Get::False => None,
+            Get::Data(data) => Some(Value::from(data)),
         }
     }
 
@@ -87,6 +92,11 @@ impl MemcachedInterface for MemcachedMock {
     fn set(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
         self.record("set", key, Some(value), Some(expiration));
         true
+    }
+
+    fn replace(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
+        self.record("replace", key, Some(value), Some(expiration));
+        self.replaced
     }
 
     fn touch(&self, key: &[u8], expiration: i64) -> bool {
@@ -195,6 +205,59 @@ fn testWriteSession() {
     assert_eq!(key("id"), calls[0].0);
     assert_eq!(Some(b"data".to_vec()), calls[0].1);
     assert_delta(TTL, calls[0].2);
+}
+
+#[test]
+fn testWriteSessionThatWasRead() {
+    let memcached = Arc::new(MemcachedMock {
+        get: Get::Data("data"),
+        replaced: true,
+        ..MemcachedMock::default()
+    });
+
+    let storage = get_session_handler(&memcached);
+
+    assert_eq!(Some("data".into()), storage.read(b"id").unwrap());
+    assert!(storage.write(b"id", b"new data").unwrap());
+
+    assert_eq!(Vec::<Call>::new(), memcached.calls("set"));
+    let calls = memcached.calls("replace");
+    assert_eq!(1, calls.len());
+    assert_eq!(key("id"), calls[0].0);
+    assert_eq!(Some(b"new data".to_vec()), calls[0].1);
+    assert_delta(TTL, calls[0].2);
+}
+
+#[test]
+fn testWriteDoesNotRecreateSessionDestroyedSinceRead() {
+    let memcached = Arc::new(MemcachedMock {
+        get: Get::Data("data"),
+        replaced: false,
+        result_code: RES_NOTSTORED,
+        ..MemcachedMock::default()
+    });
+
+    let storage = get_session_handler(&memcached);
+
+    assert_eq!(Some("data".into()), storage.read(b"id").unwrap());
+    assert!(storage.write(b"id", b"new data").unwrap());
+
+    assert_eq!(Vec::<Call>::new(), memcached.calls("set"));
+    assert_eq!(1, memcached.calls("replace").len());
+}
+
+#[test]
+fn testWriteSessionWithTtlEndingAfter2038() {
+    let memcached = Arc::new(MemcachedMock::default());
+    let session_handler =
+        MemcachedSessionHandler::new(memcached.clone(), &options(100 * 365 * 86400)).unwrap();
+
+    assert!(session_handler.write(b"id", b"data").unwrap());
+    let calls = memcached.calls("set");
+    assert_eq!(
+        vec![(key("id"), Some(b"data".to_vec()), Some(2_147_483_647))],
+        calls
+    );
 }
 
 #[test]

@@ -1,10 +1,11 @@
-//! RequestAttributeValueResolverTest.php at symfony/http-kernel v8.1.11.
+//! RequestAttributeValueResolverTest.php at symfony/http-kernel v8.1.15.
 //! Names and assertions are PHPUnit's; a data provider's sets run in one
 //! test.
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/RequestAttributeValueResolverTest.php
 
 use php_value::{Handle, Value};
+use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
@@ -108,4 +109,31 @@ fn testNonTokenBoolBecomes404() {
     // unlike PHP's coercion (any non-empty string is true), bool keeps
     // strict token validation
     assert!(resolve("active", Value::string("banana"), "bool", false).is_err());
+}
+
+#[rstest]
+#[case::exact_float_string(Value::string("1.0"), 1)]
+#[case::exact_scientific_notation(Value::string("1e3"), 1000)]
+#[case::exact_float(Value::Float(42.0), 42)]
+#[case::php_int_max(Value::string("9223372036854775807"), i64::MAX)]
+#[case::php_int_min(Value::string("-9223372036854775808"), i64::MIN)]
+fn testLosslessIntIsAccepted(#[case] value: Value, #[case] expected: i64) {
+    assert_eq!(
+        Ok(vec![Value::Int(expected)]),
+        resolve("id", value, "int", false)
+    );
+}
+
+#[rstest]
+#[case::fractional_float_string(Value::string("1.5"))]
+#[case::negative_fractional_float_string(Value::string("-1.5"))]
+#[case::fractional_scientific_notation(Value::string("1e-1"))]
+#[case::fractional_float(Value::Float(1.5))]
+#[case::float_overflow(Value::Float(1e20))]
+#[case::scientific_notation_overflow(Value::string("1e20"))]
+#[case::php_int_max_plus_1(Value::string("9223372036854775808"))]
+#[case::infinite_float(Value::Float(f64::INFINITY))]
+#[case::nan_float(Value::Float(f64::NAN))]
+fn testFractionalAndOutOfRangeIntBecomes404(#[case] value: Value) {
+    assert!(resolve("id", value, "int", false).is_err());
 }

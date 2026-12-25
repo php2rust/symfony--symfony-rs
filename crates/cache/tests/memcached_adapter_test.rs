@@ -147,6 +147,13 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
 }
 
 #[test]
+fn testInvalidKeyWithoutAssertions() {
+    if available() {
+        cases::test_invalid_key_without_assertions::<Case>();
+    }
+}
+
+#[test]
 fn testNullByteInKey() {
     if available() {
         cases::test_null_byte_in_key::<Case>();
@@ -442,4 +449,90 @@ fn testKeyEncoding() {
 
     assert!(pool.delete_item(&key).unwrap());
     assert!(!pool.has_item(&key).unwrap());
+}
+
+/// `MemcachedAdapter::createConnection($dsn)`.
+fn connection_of(query: &str) -> Result<memcached::Memcached, psr_cache::Throwable> {
+    memcached_adapter::create_connection(
+        &Value::from(format!("memcached://localhost:11222?{query}")),
+        &PhpArray::new(),
+    )
+}
+
+#[test]
+fn testBooleanOptionsFromDsn() {
+    let client = connection_of(
+        "compression=true&libketama_compatible=true&tcp_nodelay=on&binary_protocol=yes&connect_timeout=500",
+    )
+    .unwrap();
+    for (option, value) in [
+        (memcached::OPT_COMPRESSION, Value::Bool(true)),
+        (memcached::OPT_LIBKETAMA_COMPATIBLE, Value::Int(1)),
+        (memcached::OPT_TCP_NODELAY, Value::Int(1)),
+        (memcached::OPT_BINARY_PROTOCOL, Value::Int(1)),
+        (memcached::OPT_CONNECT_TIMEOUT, Value::Int(500)),
+    ] {
+        assert_eq!(value, client.get_option(option), "{option}");
+    }
+
+    let client = connection_of("compression=false&libketama_compatible=0&tcp_nodelay=").unwrap();
+    for (option, value) in [
+        (memcached::OPT_COMPRESSION, Value::Bool(false)),
+        (memcached::OPT_LIBKETAMA_COMPATIBLE, Value::Int(0)),
+        (memcached::OPT_TCP_NODELAY, Value::Int(0)),
+    ] {
+        assert_eq!(value, client.get_option(option), "{option}");
+    }
+}
+
+#[test]
+fn testConstantNameOptionsFromDsn() {
+    let client = connection_of("libketama_hash=md5&compression_type=zlib").unwrap();
+    assert_eq!(
+        Value::Int(memcached::HASH_MD5),
+        client.get_option(memcached::OPT_LIBKETAMA_HASH)
+    );
+    let zlib = Value::Int(memcached::COMPRESSION_ZLIB);
+    assert_eq!(zlib, client.get_option(memcached::OPT_COMPRESSION_TYPE));
+
+    let client =
+        connection_of(&format!("compression_type={}", memcached::COMPRESSION_ZLIB)).unwrap();
+    assert_eq!(zlib, client.get_option(memcached::OPT_COMPRESSION_TYPE));
+}
+
+#[test]
+fn testInvalidOptionsFromDsn() {
+    for (query, name, kind) in [
+        ("compression=ture", "compression", "a boolean"),
+        (
+            "libketama_compatible=2",
+            "libketama_compatible",
+            "a boolean",
+        ),
+        ("connect_timeout=1s", "connect_timeout", "an integer"),
+        ("retry_timeout=", "retry_timeout", "an integer"),
+        ("compression_type=foo", "compression_type", "an integer"),
+    ] {
+        assert_eq!(
+            format!("Invalid Memcached DSN: parameter \"{name}\" must be {kind}."),
+            connection_of(query).unwrap_err().to_string(),
+            "{query}"
+        );
+    }
+}
+
+#[test]
+fn testLongKeyWithSlashInHashedId() {
+    if !available() {
+        return;
+    }
+    let pool = cases::create_cache_pool::<Case>("testLongKeyWithSlashInHashedId");
+    let key = [b'a'; 300];
+    let mut item = pool.get_item(&key).unwrap();
+    item.set(Value::from("foobar"));
+    assert!(pool.save(&item));
+
+    let item = pool.get_items(&[&key]).unwrap().pop().unwrap();
+    assert!(item.is_hit());
+    assert_eq!(Value::from("foobar"), item.get());
 }

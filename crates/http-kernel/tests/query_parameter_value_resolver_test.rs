@@ -1,13 +1,15 @@
-//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.1.11, on
-//! `QueryParameterValueResolver`, with the `Suit` fixture declared in an
+//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.1.15, on
+//! `QueryParameterValueResolver`, with the `Suit` and `IntEnum` fixtures declared in an
 //! enum registry. Names, cases and assertions are PHPUnit's.
 //!
-//! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/QueryParameterValueResolverTest.php Tests/Fixtures/Suit.php
+//! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/QueryParameterValueResolverTest.php Tests/Fixtures/Suit.php Tests/Fixtures/IntEnum.php
 
 use std::sync::Arc;
 
 use php_value::constants::Registry;
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_REGEXP};
+use php_value::filter::{
+    FILTER_DEFAULT, FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_REGEXP,
+};
 use php_value::object::EnumCase;
 use php_value::{Handle, PhpArray, Value};
 use rstest::{fixture, rstest};
@@ -23,6 +25,8 @@ use symfony_http_kernel::uid_value_resolver::{Uid, UidValue};
 use symfony_uid::{Ulid, UlidClass, ulid};
 
 const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";
+const INT_ENUM: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\IntEnum";
+const ULID: &str = "01E439TP9XJZ9RPFH3T1PYBCR8";
 
 /// The `Suit` fixture.
 fn enums() -> Arc<Registry> {
@@ -38,6 +42,13 @@ fn enums() -> Arc<Registry> {
         .into_iter()
         .map(|(name, value)| EnumCase::new(SUIT, name, Some(Value::string(value))))
         .collect(),
+    );
+    registry.define_enum(
+        INT_ENUM,
+        [("One", 1), ("Two", 2)]
+            .into_iter()
+            .map(|(name, value)| EnumCase::new(INT_ENUM, name, Some(Value::Int(value))))
+            .collect(),
     );
     Arc::new(registry)
 }
@@ -311,6 +322,31 @@ fn ulid_from_string(text: &str) -> Uid {
     metadata("groupId", UlidClass::Ulid.name(), false, true, false, attr()),
     Expected::Uids(vec![ulid_from_string("01E439TP9XJZ9RPFH3T1PYBCR8")])
 )]
+#[case::parameter_found_and_int_backing_value_with_custom_filter(
+    vec![("status", s("2"))],
+    metadata("status", INT_ENUM, false, false, false, with(Some(FILTER_DEFAULT), 0)),
+    Expected::Values(vec![enums().constant(&format!("{INT_ENUM}::Two")).unwrap().clone()])
+)]
+#[case::parameter_found_and_int_backing_value_with_custom_filter_falling_back_to_null_on_non_numeric_string(
+    vec![("status", s("abc"))],
+    metadata("status", INT_ENUM, false, false, false, with(Some(FILTER_DEFAULT), FILTER_NULL_ON_FAILURE)),
+    Expected::Values(vec![Value::Null])
+)]
+#[case::parameter_found_and_int_backing_value_with_custom_filter_falling_back_to_null_on_fractional_string(
+    vec![("status", s("1.5"))],
+    metadata("status", INT_ENUM, false, false, false, with(Some(FILTER_DEFAULT), FILTER_NULL_ON_FAILURE)),
+    Expected::Values(vec![Value::Null])
+)]
+#[case::parameter_found_and_invalid_ulid_that_falls_back_to_null_on_failure(
+    vec![("groupId", s("not-a-ulid"))],
+    metadata("groupId", UlidClass::Ulid.name(), false, false, true, with(None, FILTER_NULL_ON_FAILURE)),
+    Expected::Values(vec![Value::Null])
+)]
+#[case::parameter_found_and_ulid_variadic_and_at_least_one_invalid_value_that_falls_back_to_null_on_failure(
+    vec![("groupIds", strings(&[ULID, "not-a-ulid"]))],
+    metadata("groupIds", UlidClass::Ulid.name(), true, false, false, with(None, FILTER_NULL_ON_FAILURE)),
+    Expected::Uids(vec![ulid_from_string(ULID)])
+)]
 fn testResolvingSuccessfully(
     resolver: QueryParameterValueResolver,
     #[case] parameters: Vec<(&str, Value)>,
@@ -414,6 +450,46 @@ fn testResolvingWithInvalidArgumentType(
         ..MapQueryParameter::new()
     }),
     (400, "Missing query parameter \"firstName\".")
+)]
+#[case::parameter_found_and_int_backing_enum_with_custom_filter_and_non_numeric_string(
+    vec![("status", s("abc"))],
+    metadata("status", INT_ENUM, false, false, false, with(Some(FILTER_DEFAULT), 0)),
+    (404, "Invalid query parameter \"status\".")
+)]
+#[case::parameter_found_and_int_backing_enum_with_custom_filter_and_fractional_string(
+    vec![("status", s("1.5"))],
+    metadata("status", INT_ENUM, false, false, false, with(Some(FILTER_DEFAULT), 0)),
+    (404, "Invalid query parameter \"status\".")
+)]
+#[case::parameter_found_and_int_backing_enum_with_custom_filter_and_float_string(
+    vec![("status", s("1.0"))],
+    metadata("status", INT_ENUM, false, false, false, with(Some(FILTER_DEFAULT), 0)),
+    (404, "Invalid query parameter \"status\".")
+)]
+#[case::parameter_found_and_int_backing_enum_with_custom_filter_and_overflow_string(
+    vec![("status", s("9223372036854775807.0"))],
+    metadata("status", INT_ENUM, false, false, false, with(Some(FILTER_DEFAULT), 0)),
+    (404, "Invalid query parameter \"status\".")
+)]
+#[case::parameter_found_and_invalid_ulid(
+    vec![("groupId", s("not-a-ulid"))],
+    metadata("groupId", UlidClass::Ulid.name(), false, false, false, attr()),
+    (404, "Invalid query parameter \"groupId\".")
+)]
+#[case::parameter_found_and_ulid_given_as_an_array(
+    vec![("groupId", strings(&[ULID]))],
+    metadata("groupId", UlidClass::Ulid.name(), false, false, false, attr()),
+    (404, "Invalid query parameter \"groupId\".")
+)]
+#[case::parameter_found_and_ulid_variadic_and_at_least_one_invalid_value(
+    vec![("groupIds", strings(&[ULID, "not-a-ulid"]))],
+    metadata("groupIds", UlidClass::Ulid.name(), true, false, false, attr()),
+    (404, "Invalid query parameter \"groupIds\".")
+)]
+#[case::parameter_found_and_ulid_variadic_and_at_least_one_value_given_as_an_array(
+    vec![("groupIds", list([s(ULID), strings(&[ULID])]))],
+    metadata("groupIds", UlidClass::Ulid.name(), true, false, false, attr()),
+    (404, "Invalid query parameter \"groupIds\".")
 )]
 fn testResolvingWithInvalidOrMissingArgument(
     resolver: QueryParameterValueResolver,

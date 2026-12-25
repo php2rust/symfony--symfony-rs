@@ -1,5 +1,5 @@
 //! Tests/Dumper/PhpDumperTest.php at symfony/dependency-injection
-//! 9b34cad8: the tests of what a dumped container does. Names and
+//! 351e4d1b: the tests of what a dumped container does. Names and
 //! assertions are PHPUnit's.
 //!
 //! The owner's decision (December 16): the Rust emitter
@@ -1290,6 +1290,54 @@ fn testEnvParameter() {
             .identical(&container.get_parameter("db_dsn").unwrap())
     );
 }
+
+#[test]
+fn testCircularReferencesWithIntegerLikeIds() {
+    let container = circular_integer_like_ids::container(registry()).unwrap();
+    let one = get(&container, "1").unwrap();
+    let two = property(&one, "two");
+
+    assert!(one.identical(&property(&two, "one")));
+    assert!(two.identical(&property(&property(&one, "three"), "two")));
+}
+
+#[rstest]
+#[case::leading_newline_and_env("leading_newline", Ok("\nbar".into()), &["FOO=bar"])]
+#[case::surrounding_newlines_and_env("surrounding_newlines", Ok("\nbar\n".into()), &["FOO=bar"])]
+#[case::leading_newline_text_and_env("text", Ok("\nhello world foo bar baz qux\nbar".into()), &["FOO=bar"])]
+#[case::env_and_trailing_newline("trailing_newline", Ok("bar\n".into()), &["FOO=bar"])]
+#[case::leading_nul_byte_and_env("nul_byte", Ok("\0bar".into()), &["FOO=bar"])]
+#[case::adjacent_envs("adjacent", Ok("foobar".into()), &["FOO=foo", "BAR=bar"])]
+#[case::pure_non_scalar_env("non_scalar", Ok(Value::Array(php_array!["a"])), &["JSON_ENV=[\"a\"]"])]
+#[case::non_scalar_env_with_trailing_newline("non_scalar_newline", Err(NON_SCALAR_ENV), &["JSON_ENV=[\"a\"]"])]
+#[case::non_scalar_env_concatenated_with_another_env("non_scalar_concatenated", Err(NON_SCALAR_ENV), &["JSON_ENV=[\"a\"]", "FOO=bar"])]
+fn testExportMultilineAndConcatenatedEnvParameters(
+    #[case] parameter: &str,
+    #[case] expected: std::result::Result<Value, &str>,
+    #[case] env: &[&str],
+) {
+    let mut globals = Globals::new();
+    for variable in env {
+        globals.putenv(variable.as_bytes());
+    }
+    let globals = Arc::new(RwLock::new(globals));
+    let container = env_export::container(registry()).unwrap();
+    container.set_default_env_var_processor(Arc::new(move |c: &Container| {
+        let this = c.downgrade().upgrade().expect("the container is alive");
+        Arc::new(EnvVarProcessor::new(this, None).with_globals(globals.clone()))
+    }));
+
+    match (expected, container.get_parameter(parameter)) {
+        (Ok(expected), actual) => assert!(expected.identical(&actual.unwrap())),
+        (Err(message), actual) => {
+            let e = actual.unwrap_err();
+            assert!(e.is(&ErrorKind::Runtime));
+            assert_eq!(message, e.message());
+        }
+    }
+}
+
+const NON_SCALAR_ENV: &str = "Non-scalar env var \"json:JSON_ENV\" cannot be cast to \"string\".";
 
 #[test]
 fn testLazyArgumentProvideGenerator() {

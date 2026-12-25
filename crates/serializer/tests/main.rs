@@ -21,6 +21,7 @@ mod dependency_injection;
 mod depth_test;
 mod deserialize_nested_array_of_objects_test;
 mod encoder;
+mod exception;
 mod extractor;
 mod fixtures;
 mod mapping;

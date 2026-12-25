@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\Translation\Dumper\IniFileDumper.php: one `source="target"` line per
-//! message, the `"` of the target escaped.
+//! message, the `\`, `"` and `${` of the target escaped.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -48,12 +48,7 @@ impl FileDumper for IniFileDumper {
             let target = target.to_php_string().unwrap_or_default();
             output.extend_from_slice(&source.bytes());
             output.extend_from_slice(b"=\"");
-            for &byte in target.as_bytes() {
-                if byte == b'"' {
-                    output.push(b'\\');
-                }
-                output.push(byte);
-            }
+            escape_target(target.as_bytes(), &mut output);
             output.extend_from_slice(b"\"\n");
         }
         Ok(output)
@@ -65,5 +60,21 @@ impl FileDumper for IniFileDumper {
 
     fn relative_path_template(&self) -> &str {
         &self.relative_path_template
+    }
+}
+
+/// The target as the text of a double-quoted string.
+fn escape_target(target: &[u8], output: &mut Vec<u8>) {
+    for (i, &byte) in target.iter().enumerate() {
+        let next = target.get(i + 1);
+        match byte {
+            b'\\' => output.extend_from_slice(br"\\"),
+            b'$' if next == Some(&b'{') => output.extend_from_slice(br"\$"),
+            // PHP treats \" at the end of a line as a closing quote, so put
+            // the line break in a new quoted string.
+            b'"' if matches!(next, Some(b'\n' | b'\r')) => output.extend_from_slice(br#"\""""#),
+            b'"' => output.extend_from_slice(br#"\""#),
+            _ => output.push(byte),
+        }
     }
 }

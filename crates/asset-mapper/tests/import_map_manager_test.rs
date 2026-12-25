@@ -10,6 +10,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use rstest::rstest;
 use symfony_asset_mapper::import_map::resolver::{
     DownloadedPackage, PackageResolverInterface, ProgressCallback, ResolvedImportMapPackage,
 };
@@ -17,10 +18,10 @@ use symfony_asset_mapper::import_map::{
     ImportMapConfig, ImportMapEntries, ImportMapEntry, ImportMapManager, ImportMapType,
     PackageDownloader, PackageRequireOptions, ParsedPackageName,
 };
-use symfony_asset_mapper::{Error, MappedAsset, MappedAssetArgs};
+use symfony_asset_mapper::{Class, Error, MappedAsset, MappedAssetArgs};
 use symfony_filesystem::Filesystem;
 
-use crate::common::{FnAssetMapper, ScratchDir, TestResult, s};
+use crate::common::{FnAssetMapper, ScratchDir, TestResult, exists, s};
 
 type ConvertPath = dyn Fn(&[u8]) -> symfony_asset_mapper::Result<Vec<u8>> + Send + Sync;
 type ConvertFilesystemPath = dyn Fn(&[u8]) -> Option<Vec<u8>> + Send + Sync;
@@ -106,10 +107,12 @@ impl ImportMapConfig for MockConfigReader {
 }
 
 /// `createMock(PackageResolverInterface::class)`: `resolvePackages()`
-/// answers `resolved` and records the packages.
+/// answers `resolved` or fails, and records the packages.
 #[derive(Default)]
 struct MockResolver {
     resolved: Vec<ResolvedImportMapPackage>,
+    /// The message of the `RuntimeException` it throws, if any.
+    failure: Option<&'static str>,
     calls: Mutex<Vec<Vec<PackageRequireOptions>>>,
 }
 
@@ -131,7 +134,10 @@ impl PackageResolverInterface for MockResolver {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push(packages_to_require.to_vec());
-        Ok(self.resolved.clone())
+        match self.failure {
+            Some(message) => Err(Error::new(Class::Runtime, message)),
+            None => Ok(self.resolved.clone()),
+        }
     }
 
     fn download_packages(
@@ -679,5 +685,163 @@ fn testUpdatePreservesEntrypointStatus() -> TestResult {
         "Entrypoint status lost!"
     );
     assert!(!entries.get(b"standard_lib")?.is_entrypoint);
+    Ok(())
+}
+
+/// `new MappedAsset(basename($path), $path)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the stub callbacks answer an Option"
+)]
+fn asset_at(path: &[u8]) -> Option<Arc<MappedAsset>> {
+    Some(Arc::new(MappedAsset::with(
+        s(php_value::path::basename(path)),
+        MappedAssetArgs {
+            source_path: Some(path.to_vec()),
+            ..MappedAssetArgs::default()
+        },
+    )))
+}
+
+/// `writeFile($path, $contents)`.
+fn write_file(root: &ScratchDir, path: &str) -> TestResult {
+    Filesystem::new().dump_file(&root.path(path), b"contents")?;
+    Ok(())
+}
+
+/// A manager that reads these entries.
+fn manager_of(
+    asset_mapper: FnAssetMapper,
+    entries: Vec<ImportMapEntry>,
+    package_resolver: MockResolver,
+) -> (ImportMapManager, Arc<MockConfigReader>) {
+    let config_reader = Arc::new(MockConfigReader {
+        entries: ImportMapEntries::new(entries),
+        convert_path_to_filesystem_path: Some(Box::new(|path| Ok(path.to_vec()))),
+        ..MockConfigReader::default()
+    });
+    let manager = create_import_map_manager(
+        asset_mapper,
+        &config_reader,
+        &Arc::new(package_resolver),
+        &Arc::new(MockDownloader::default()),
+    );
+    (manager, config_reader)
+}
+
+fn vendor_entry(root: &ScratchDir, import_name: &str, file: &str) -> ImportMapEntry {
+    let path = s(&root.path(&format!("/assets/vendor/{file}")));
+    create_remote_entry(import_name, "1.2.3", Some(&path), false)
+}
+
+#[test]
+fn testRemoveLocalEntryAndTheEntryItImports() -> TestResult {
+    let asset_mapper = FnAssetMapper::default().on_get_asset(|path| {
+        if path == b"./app.js" {
+            // the removed entry that app.js imports
+            return Err(Error::new(
+                Class::Runtime,
+                "Unable to find asset \"sortable/sortable.min.css\" imported from \"app.js\".",
+            ));
+        }
+        Ok(asset_at(path))
+    });
+    let css = "sortable/sortable.min.css";
+    let entries = vec![
+        create_local_entry("app", "./app.js"),
+        create_remote_entry(css, "1.0.0", Some("/vendor/sortable.min.css"), false),
+    ];
+    let (manager, config_reader) = manager_of(asset_mapper, entries, MockResolver::default());
+
+    manager.remove(&[b"app", css.as_bytes()])?;
+
+    assert_eq!(0, written_once(&config_reader).len());
+    Ok(())
+}
+
+#[rstest]
+#[case::unknown_package("cowsay")]
+#[case::package_listed_twice("lodash")]
+fn testRemoveKeepsDownloadedFilesWhenAPackageIsNotFound(
+    #[case] not_found_package: &str,
+) -> TestResult {
+    let root = ScratchDir::new("manager-remove-not-found");
+    write_file(&root, "/assets/vendor/lodash.js")?;
+    let (manager, config_reader) = manager_of(
+        FnAssetMapper::default().on_get_asset(|path| Ok(asset_at(path))),
+        vec![vendor_entry(&root, "lodash", "lodash.js")],
+        MockResolver::default(),
+    );
+
+    let error = manager
+        .remove(&[b"lodash", not_found_package.as_bytes()])
+        .expect_err("An exception should have been thrown.");
+
+    assert_eq!(Class::InvalidArgument, error.class());
+    assert_eq!(
+        format!(
+            "Package \"{not_found_package}\" listed for removal was not found in \"importmap.php\"."
+        ),
+        error.message_lossy()
+    );
+    assert_eq!(0, config_reader.written().len());
+    assert!(exists(&root.path("/assets/vendor/lodash.js")));
+    Ok(())
+}
+
+#[test]
+fn testRemoveOnlyDeletesDownloadedFiles() -> TestResult {
+    let root = ScratchDir::new("manager-remove-local");
+    let loader = "/vendor/symfony/stimulus-bundle/assets/dist/loader.js";
+    for file in ["/assets/app.js", loader, "/assets/vendor/lodash.js"] {
+        write_file(&root, file)?;
+    }
+    let bundle = "@symfony/stimulus-bundle";
+    let (manager, config_reader) = manager_of(
+        FnAssetMapper::default().on_source_path(|path| Ok(asset_at(path))),
+        vec![
+            create_local_entry("app", &s(&root.path("/assets/app.js"))),
+            create_local_entry(bundle, &s(&root.path(loader))),
+            vendor_entry(&root, "lodash", "lodash.js"),
+        ],
+        MockResolver::default(),
+    );
+
+    manager.remove(&[b"app", bundle.as_bytes(), b"lodash"])?;
+
+    assert_eq!(1, config_reader.written().len());
+    assert!(exists(&root.path("/assets/app.js")));
+    assert!(exists(&root.path(loader)));
+    assert!(!exists(&root.path("/assets/vendor/lodash.js")));
+    Ok(())
+}
+
+#[test]
+fn testUpdateKeepsDownloadedFilesWhenResolvingFails() -> TestResult {
+    let root = ScratchDir::new("manager-update-fails");
+    write_file(&root, "/assets/vendor/lodash.js")?;
+    write_file(&root, "/assets/vendor/bootstrap.css")?;
+    let message = "Error 404 requiring packages from jsDelivr for \"bootstrap/bootstrap.css\".";
+    let (manager, config_reader) = manager_of(
+        FnAssetMapper::default().on_get_asset(|path| Ok(asset_at(path))),
+        vec![
+            vendor_entry(&root, "lodash", "lodash.js"),
+            vendor_entry(&root, "bootstrap/bootstrap.css", "bootstrap.css"),
+        ],
+        MockResolver {
+            failure: Some(message),
+            ..MockResolver::default()
+        },
+    );
+
+    let error = manager
+        .update(&[])
+        .expect_err("An exception should have been thrown.");
+
+    assert_eq!(Class::Runtime, error.class());
+    assert_eq!(message, error.message_lossy());
+    assert_eq!(0, config_reader.written().len());
+    assert!(exists(&root.path("/assets/vendor/lodash.js")));
+    assert!(exists(&root.path("/assets/vendor/bootstrap.css")));
     Ok(())
 }

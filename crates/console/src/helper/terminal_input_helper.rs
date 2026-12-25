@@ -55,8 +55,9 @@ impl TerminalInputHelper {
         // and shell_exec() gives no way to detect that failure. Try the exact restore first so
         // any custom terminal settings survive, but always fall back to "stty sane" so the
         // terminal is left in a usable state even when the exact restore silently fails.
+        let null_device = if cfg!(windows) { "NUL" } else { "/dev/null" };
         shell_exec(&format!(
-            "stty {} 2>/dev/null || stty sane",
+            "stty {} 2>{null_device} || stty sane",
             self.initial_state
         ));
     }

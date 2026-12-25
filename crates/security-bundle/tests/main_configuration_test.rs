@@ -39,7 +39,7 @@ fn merged(config: &PhpArray) -> PhpArray {
 fn process(configs: Vec<PhpArray>) -> Result<PhpArray, ConfigError> {
     symfony_config::composer::set_installed_versions([(
         "symfony/security-bundle",
-        Some("8.1.9.0"),
+        Some("8.1.15.0"),
     )]);
     Processor::new().process_configuration(
         &MainConfiguration::new(vec![], vec![]),
@@ -378,4 +378,46 @@ fn testClearSiteDataDirectivesRejectsUnknownValue() {
     let config = clear_site_data_config(Value::Array(php_array!["unknown_directive"]));
 
     assert_invalid_configuration(process(vec![config]));
+}
+
+#[rstest]
+#[case::providers(
+    php_array!["providers" => php_array!["my-provider" => php_array!["id" => "foo"]]],
+    &[Key::from("providers")],
+    &["my-provider"],
+)]
+#[case::firewalls(
+    php_array!["firewalls" => php_array!["my-firewall" => PhpArray::new()]],
+    &[Key::from("firewalls")],
+    &["my-firewall"],
+)]
+#[case::password_hashers(
+    php_array!["password_hashers" => php_array!["my-hasher" => "auto"]],
+    &[Key::from("password_hashers")],
+    &["my-hasher"],
+)]
+#[case::role_hierarchy(
+    php_array!["role_hierarchy" => php_array!["ROLE-ADMIN" => "ROLE_USER", "editor-in-chief" => "ROLE_USER"]],
+    &[Key::from("role_hierarchy")],
+    &["ROLE-ADMIN", "editor-in-chief"],
+)]
+#[case::access_control_attributes(
+    php_array!["access_control" => php_array![php_array!["attributes" => php_array!["my-attribute" => "foo"]]]],
+    &[Key::from("access_control"), Key::Int(0), Key::from("attributes")],
+    &["my-attribute"],
+)]
+fn testNamesWithDashesAreNotNormalized(
+    #[case] config: PhpArray,
+    #[case] path: &[Key],
+    #[case] expected_keys: &[&str],
+) {
+    let mut config = Value::Array(process(vec![merged(&config)]).unwrap());
+    for key in path {
+        let value = config.as_array().unwrap().get(key).unwrap().clone();
+        config = value;
+    }
+
+    let keys: Vec<Key> = config.as_array().unwrap().keys().cloned().collect();
+    let expected: Vec<Key> = expected_keys.iter().map(|&key| Key::from(key)).collect();
+    assert_eq!(keys, expected);
 }

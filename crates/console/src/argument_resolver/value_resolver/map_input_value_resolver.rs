@@ -1,8 +1,8 @@
 //! Port of Symfony\Component\Console\ArgumentResolver\ValueResolver\MapInputValueResolver.php
 //! and Exception\InputValidationFailedException.php: resolves a
 //! `#[MapInput]` parameter to an object of its class, filled from the
-//! input through the built-in type, backed enum and date-time resolvers,
-//! then validated when there is a validator.
+//! input through the built-in type, backed enum, date-time, input file
+//! and uid resolvers, then validated when there is a validator.
 //!
 //! symfony/validator depends on this crate, so the validator is an
 //! [`InputValidator`], which that crate implements. The exception's
@@ -22,6 +22,7 @@ use super::value_resolver_interface::ValueResolverInterface;
 use crate::attribute::map_input::{InputClass, MapInput, Spec};
 use crate::attribute::reflection::reflection_member::ReflectionMember;
 use crate::exception::{ConsoleError, Result};
+use crate::input::file::input_file::INPUT_FILE_CLASS;
 use crate::input::input::Input;
 
 /// `InputValidationFailedException::class`.
@@ -55,6 +56,8 @@ pub struct MapInputValueResolver {
     backed_enum_resolver: Arc<dyn ValueResolverInterface>,
     date_time_resolver: Arc<dyn ValueResolverInterface>,
     validator: Option<Arc<dyn InputValidator>>,
+    input_file_resolver: Option<Arc<dyn ValueResolverInterface>>,
+    uid_resolver: Option<Arc<dyn ValueResolverInterface>>,
 }
 
 impl std::fmt::Debug for MapInputValueResolver {
@@ -71,6 +74,13 @@ fn is_date_time(type_name: &str) -> bool {
     ["DateTimeInterface", "DateTime", "DateTimeImmutable"]
         .iter()
         .any(|class| class.eq_ignore_ascii_case(type_name.trim_start_matches('\\')))
+}
+
+/// `InputFile::class === $typeName`.
+fn is_input_file(type_name: &str) -> bool {
+    type_name
+        .trim_start_matches('\\')
+        .eq_ignore_ascii_case(INPUT_FILE_CLASS)
 }
 
 impl MapInputValueResolver {
@@ -91,7 +101,26 @@ impl MapInputValueResolver {
             backed_enum_resolver,
             date_time_resolver,
             validator,
+            input_file_resolver: None,
+            uid_resolver: None,
         }
+    }
+
+    /// The resolver with `$inputFileResolver`.
+    #[must_use]
+    pub fn with_input_file_resolver(
+        mut self,
+        resolver: Option<Arc<dyn ValueResolverInterface>>,
+    ) -> Self {
+        self.input_file_resolver = resolver;
+        self
+    }
+
+    /// The resolver with `$uidResolver`.
+    #[must_use]
+    pub fn with_uid_resolver(mut self, resolver: Option<Arc<dyn ValueResolverInterface>>) -> Self {
+        self.uid_resolver = resolver;
+        self
     }
 
     /// `resolveMapInput($mapInput, $input)`.
@@ -119,7 +148,7 @@ impl MapInputValueResolver {
                 Spec::Option(option) => self.resolve_spec(&option.type_name, class, name, input)?,
                 Spec::MapInput(nested) => self.resolve_map_input(nested, input)?,
             };
-            instance.set(name, value);
+            instance.assign(name, value)?;
         }
 
         Ok(instance.into_value())
@@ -146,7 +175,22 @@ impl MapInputValueResolver {
         };
         let member = ReflectionMember::property(&property.parameter, input_class.name());
 
-        let resolver = if crate::php::is_backed_enum(type_name) {
+        // is_subclass_of($typeName, AbstractUid::class): the resolver gives
+        // a value for such a type only
+        if let Some(uid_resolver) = &self.uid_resolver
+            && let Some(value) = uid_resolver
+                .resolve(name, input, &member)?
+                .into_iter()
+                .next()
+        {
+            return Ok(value);
+        }
+
+        let resolver = if let Some(input_file_resolver) = &self.input_file_resolver
+            && is_input_file(type_name)
+        {
+            input_file_resolver
+        } else if crate::php::is_backed_enum(type_name) {
             &self.backed_enum_resolver
         } else if is_date_time(type_name) {
             &self.date_time_resolver

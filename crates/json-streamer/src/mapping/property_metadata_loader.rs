@@ -12,11 +12,11 @@ use symfony_type_info::class_table;
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_resolver::TypeResolverInterface;
 
-use crate::Result;
 use crate::mapping::property_metadata_loader_interface::Metadata;
 use crate::mapping::{
     Context, PropertyMetadata, PropertyMetadataLoaderInterface, reflection_error,
 };
+use crate::{Error, Result};
 
 /// The metadata of a class's public non-static properties, their names
 /// and types.
@@ -45,7 +45,13 @@ impl PropertyMetadataLoaderInterface for PropertyMetadataLoader {
             }
             let ty = self
                 .type_resolver
-                .resolve(&Subject::Property(property), None)?;
+                .resolve(&Subject::Property(property), None)
+                .map_err(|e| {
+                    Error::from(e).cannot_resolve(&format!(
+                        "the type of \"{class_name}::${}\"",
+                        property.name
+                    ))
+                })?;
             result.set(
                 property.name.as_str(),
                 PropertyMetadata::new(Some(property.name.clone()), ty, Vec::new()),

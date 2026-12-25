@@ -18,10 +18,12 @@
 
 use std::any::Any;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use php_value::json::{JSON_PRETTY_PRINT, decode_object, encode};
 use php_value::url::rawurlencode;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use symfony_event_dispatcher::Subscription;
 use symfony_http_foundation::cookie::{Cookie, Expire, Options};
 use symfony_http_foundation::header_bag::{ClearCookie, Values};
 use symfony_http_foundation::parameter_bag::ParameterBag;
@@ -211,6 +213,9 @@ pub struct RequestDataCollector {
     pub base: DataCollector,
     /// `$controllers`: the request's address, its handle, the controller.
     controllers: Vec<(usize, RequestHandle, Controller)>,
+    /// `$sessionData`: the request's address, its handle, the session's
+    /// metadata, attributes and flashes.
+    session_data: Vec<(usize, RequestHandle, SessionData)>,
     request_stack: Option<RequestStack>,
     reflector: Arc<dyn SourceReflector>,
     /// The main request's `_stateless` attribute, read by
@@ -299,6 +304,7 @@ impl RequestDataCollector {
         Self {
             base: DataCollector::new(),
             controllers: Vec::new(),
+            session_data: Vec::new(),
             request_stack,
             reflector: REFLECTOR.with(|r| {
                 r.borrow()
@@ -580,23 +586,37 @@ impl RequestDataCollector {
     }
 
     /// `onKernelResponse($event)`: a main request with the `sf_redirect`
-    /// cookie gets the `_redirected` attribute.
-    pub fn on_kernel_response(event: &ResponseEvent) {
+    /// cookie gets the `_redirected` attribute, and its session is read
+    /// before it is saved.
+    pub fn on_kernel_response(&mut self, event: &ResponseEvent) {
         if !event.is_main_request() {
             return;
         }
-        event.get_request().with_mut(|r| {
+        let request = event.get_request();
+        let (key, mut copy) = request.with_mut(|r| {
             if r.cookies().has("sf_redirect") {
                 r.attributes_mut().set("_redirected", Value::Bool(true));
             }
+            (address(r), r.clone())
         });
+
+        let data = session_data(&mut copy);
+        self.session_data.retain(|(k, _, _)| *k != key);
+        self.session_data.push((key, request.clone(), data));
     }
 
     /// `getSubscribedEvents()`.
-    pub fn get_subscribed_events() -> [(&'static str, &'static str); 2] {
+    pub const fn get_subscribed_events() -> [(&'static str, Subscription); 2] {
         [
-            ("kernel.controller", "onKernelController"),
-            ("kernel.response", "onKernelResponse"),
+            (
+                "kernel.controller",
+                Subscription::Method("onKernelController"),
+            ),
+            // run before AbstractSessionListener saves the session
+            (
+                "kernel.response",
+                Subscription::Prioritized("onKernelResponse", -999),
+            ),
         ]
     }
 
@@ -784,7 +804,13 @@ impl RequestDataCollector {
             _ => PhpString::default(),
         };
 
-        let (session_metadata, session_attributes, flashes) = session_data(&mut request);
+        let known = self
+            .session_data
+            .iter()
+            .position(|(k, _, _)| *k == controller_key)
+            .map(|at| self.session_data.remove(at).2);
+        let (session_metadata, session_attributes, flashes) =
+            known.unwrap_or_else(|| session_data(&mut request));
 
         let status_code = response.get_status_code();
 
@@ -966,9 +992,13 @@ impl RequestDataCollector {
     }
 }
 
-/// The session part of `collect()`: its metadata, attributes and flashes
-/// when the request is not stateless and its session is started.
-fn session_data(request: &mut Request) -> (PhpArray, PhpArray, PhpArray) {
+/// `[$sessionMetadata, $sessionAttributes, $flashes]`.
+type SessionData = (PhpArray, PhpArray, PhpArray);
+
+/// `collectSessionData($request)`: the metadata, attributes and flashes of
+/// the session when the request is not stateless and its session is
+/// started. This is not a usage of the session.
+fn session_data(request: &mut Request) -> SessionData {
     let stateless = request
         .attributes()
         .get_boolean("_stateless", false)
@@ -981,6 +1011,12 @@ fn session_data(request: &mut Request) -> (PhpArray, PhpArray, PhpArray) {
     let Some(session) = session else {
         return (PhpArray::new(), PhpArray::new(), PhpArray::new());
     };
+    let usage_index = session.as_session().map(|session| {
+        let index = session.get_usage_index();
+        let value = index.swap(i64::MIN, Ordering::Relaxed);
+        (index, value)
+    });
+
     let bag = session.get_metadata_bag();
     // date(DATE_RFC822, $timestamp)
     let rfc822 = |ts: i64| {
@@ -998,6 +1034,10 @@ fn session_data(request: &mut Request) -> (PhpArray, PhpArray, PhpArray) {
         .and_then(|s| s.get_flash_bag().ok())
         .and_then(|bag| bag.peek_all().ok())
         .unwrap_or_default();
+
+    if let Some((index, value)) = usage_index {
+        index.store(value, Ordering::Relaxed);
+    }
     (metadata, attributes, flashes)
 }
 
@@ -1129,6 +1169,7 @@ impl DataCollectorInterface for RequestDataCollector {
     fn reset(&mut self) {
         self.base.reset();
         self.controllers.clear();
+        self.session_data.clear();
     }
 }
 

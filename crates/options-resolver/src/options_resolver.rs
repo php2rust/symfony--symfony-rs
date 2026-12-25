@@ -554,6 +554,20 @@ pub(crate) struct State {
     recorded_undefined: Option<Vec<Key>>,
 }
 
+impl State {
+    /// Records an option that is not defined, when the setters record
+    /// them: false when they throw.
+    fn record_undefined(&mut self, option: &Key) -> bool {
+        let Some(recorded) = &mut self.recorded_undefined else {
+            return false;
+        };
+        if !recorded.contains(option) {
+            recorded.push(option.clone());
+        }
+        true
+    }
+}
+
 /// `formatOptions()`. Upstream shifts the first parent off the
 /// resolver's own `$parentsOptions` (`array_shift($this->parentsOptions)`),
 /// so every later message from the same resolver loses one level of
@@ -736,21 +750,8 @@ impl OptionsResolver {
         Ok(state)
     }
 
-    /// The guard of an unlocked resolver whose `option` is defined, or the
-    /// setters' `UndefinedOptionsException`.
-    fn check_defined(
-        &self,
-        locked_message: &str,
-        option: &Key,
-    ) -> Result<MutexGuard<'_, State>, Error> {
-        let mut state = self.check_unlocked(locked_message)?;
-        if !state.defined.contains(option) {
-            return Err(undefined_option(&mut state, option));
-        }
-        Ok(state)
-    }
-
-    /// [`Self::check_defined`], but `None` once an undefined option is
+    /// [`Self::check_unlocked`] and the setters'
+    /// `UndefinedOptionsException`, or `None` once an undefined option is
     /// recorded.
     fn check_defined_or_record(
         &self,
@@ -761,19 +762,17 @@ impl OptionsResolver {
         if state.defined.contains(option) {
             return Ok(Some(state));
         }
-        if let Some(recorded) = &mut state.recorded_undefined {
-            if !recorded.contains(option) {
-                recorded.push(option.clone());
-            }
+        if state.record_undefined(option) {
             return Ok(None);
         }
         Err(undefined_option(&mut state, option))
     }
 
-    /// Makes `setNormalizer()`, `setAllowedValues()`, `addAllowedValues()`,
-    /// `setAllowedTypes()` and `addAllowedTypes()` record an option that is
-    /// not defined instead of throwing the `UndefinedOptionsException`:
-    /// what symfony/form's `OptionsResolverWrapper`, a subclass that
+    /// Makes `setNormalizer()`, `addNormalizer()`, `setAllowedValues()`,
+    /// `addAllowedValues()`, `setAllowedTypes()`, `addAllowedTypes()`,
+    /// `setDeprecated()` and `setInfo()` record an option that is not
+    /// defined instead of throwing the `UndefinedOptionsException`, and
+    /// `getInfo()` give `null` for it: what symfony/form's `OptionsResolverWrapper`, a subclass that
     /// overrides them, does.
     pub fn record_undefined_options(&self) -> &Self {
         self.state().recorded_undefined.get_or_insert_with(Vec::new);
@@ -962,6 +961,9 @@ impl OptionsResolver {
         let mut state =
             self.check_unlocked("Options cannot be deprecated from a lazy option or normalizer.")?;
         if !state.defined.contains(&option) {
+            if state.record_undefined(&option) {
+                return Ok(self);
+            }
             return Err(undefined_for_deprecation(&mut state, &option));
         }
         let message = message.into();
@@ -1013,10 +1015,13 @@ impl OptionsResolver {
         force_prepend: bool,
     ) -> Result<&Self, Error> {
         let option = option.into();
-        let mut state = self.check_defined(
+        let Some(mut state) = self.check_defined_or_record(
             "Normalizers cannot be set from a lazy option or normalizer.",
             &option,
-        )?;
+        )?
+        else {
+            return Ok(self);
+        };
         match state.normalizers.get_mut(&option) {
             Some(list) if force_prepend => list.insert(0, normalizer),
             Some(list) => list.push(normalizer),
@@ -1129,10 +1134,13 @@ impl OptionsResolver {
     /// `setInfo()`.
     pub fn set_info(&self, option: impl Into<Key>, info: &str) -> Result<&Self, Error> {
         let option = option.into();
-        let mut state = self.check_defined(
+        let Some(mut state) = self.check_defined_or_record(
             "The Info message cannot be set from a lazy option or normalizer.",
             &option,
-        )?;
+        )?
+        else {
+            return Ok(self);
+        };
         state.info.insert(option, info.to_owned());
         Ok(self)
     }
@@ -1142,6 +1150,9 @@ impl OptionsResolver {
         let option = option.into();
         let mut state = self.state();
         if !state.defined.contains(&option) {
+            if state.recorded_undefined.is_some() {
+                return Ok(None);
+            }
             return Err(undefined_option(&mut state, &option));
         }
         Ok(state.info.get(&option).cloned())

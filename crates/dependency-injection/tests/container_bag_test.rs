@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\DependencyInjection\Tests\ParameterBag\ContainerBagTest
 //! from Tests/ParameterBag/ContainerBagTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's; `setUp()` is [`set_up`]. `assertInstanceOf()` reads
 //! [`ContainerBag::instance_of`] and checks the Rust traits.
 //!

@@ -92,11 +92,6 @@ fn ctype_digit(value: &Value) -> Result<bool, Error> {
     Ok(!bytes.is_empty() && bytes.iter().all(u8::is_ascii_digit))
 }
 
-/// `empty($value[$field])`.
-fn empty(value: &PhpArray, field: &str) -> bool {
-    value.get(&Key::from(field)).is_none_or(|v| !v.is_truthy())
-}
-
 /// A field that passed `ctype_digit()` as an integer (PHP's coercion of a
 /// digit string; one too large for an integer saturates).
 fn digits(value: &PhpArray, field: &str) -> Result<i64, Error> {
@@ -176,15 +171,15 @@ impl DataTransformerInterface for DateTimeToArrayTransformer {
             ("year", "This year is invalid."),
         ] {
             if let Some(item) = isset(value, field)
-                && !ctype_digit(item)?
+                && (!ctype_digit(item)? || digits(value, field)? == 0)
             {
                 return Err(Error::transformation_failed(message));
             }
         }
 
-        if !empty(value, "month")
-            && !empty(value, "day")
-            && !empty(value, "year")
+        if ["month", "day", "year"]
+            .iter()
+            .all(|field| isset(value, field).is_some())
             && !checkdate(
                 digits(value, "month")?,
                 digits(value, "day")?,
@@ -209,12 +204,9 @@ impl DataTransformerInterface for DateTimeToArrayTransformer {
         let reference = &self.reference_date;
         let mut parts = Vec::with_capacity(6);
         for (field, format) in FIELDS {
-            let part = match (field, isset(value, field)) {
-                ("year" | "month" | "day", _) if empty(value, field) => {
-                    reference.format(format).into_bytes()
-                }
-                (_, Some(item)) => pad(field, string_cast(item)?.as_bytes()),
-                (_, None) => reference.format(format).into_bytes(),
+            let part = match isset(value, field) {
+                Some(item) => pad(field, string_cast(item)?.as_bytes()),
+                None => reference.format(format).into_bytes(),
             };
             parts.push(part);
         }

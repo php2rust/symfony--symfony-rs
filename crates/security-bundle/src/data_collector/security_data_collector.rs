@@ -41,6 +41,7 @@ use symfony_security_core::authorization::voter::voter_interface::VoterInterface
 use symfony_security_core::role::RoleHierarchyInterface;
 use symfony_security_http::authenticator::debug::traceable_authenticator::TraceableAuthenticatorInfo;
 use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
+use symfony_security_http::impersonate::impersonate_url_generator::same_host_uri;
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_var_dumper::Data;
 use symfony_var_dumper::caster::class_stub;
@@ -48,6 +49,7 @@ use symfony_var_dumper::caster::class_stub;
 use crate::debug::TraceableFirewallListener;
 use crate::debug::wrapped_lazy_listener::ListenerInfo;
 use crate::event_listener::firewall_listener::Map;
+use crate::security::FirewallConfig;
 
 /// What the collector reads of a `TraceableAccessDecisionManager`.
 pub trait TraceableAccessDecisions: Send + Sync {
@@ -174,10 +176,15 @@ impl SecurityDataCollector {
         data
     }
 
-    fn token_data(&self) -> Result<PhpArray, Throwable> {
+    /// The data of the token; `lazy_firewall_pending` keeps it from being
+    /// read.
+    fn token_data(&self, lazy_firewall_pending: bool) -> Result<PhpArray, Throwable> {
         let Some(token_storage) = &self.token_storage else {
             return Ok(self.without_token(false));
         };
+        if lazy_firewall_pending {
+            return Ok(self.without_token(true));
+        }
         let Some(token) = token_storage
             .get_token()
             .map_err(|e| Arc::new(e) as Throwable)?
@@ -282,17 +289,7 @@ impl SecurityDataCollector {
         }
     }
 
-    fn collect_firewall(
-        data: &mut PhpArray,
-        map: &Map,
-        request: &RequestHandle,
-    ) -> Result<(), Throwable> {
-        let Map::Bundle(firewall_map) = map else {
-            return Ok(());
-        };
-        let Some(config) = firewall_map.get_firewall_config(request)? else {
-            return Ok(());
-        };
+    fn collect_firewall(data: &mut PhpArray, config: &FirewallConfig, request: &RequestHandle) {
         let mut firewall = PhpArray::new();
         firewall.insert("name", Value::from(config.get_name()));
         firewall.insert("request_matcher", optional(config.get_request_matcher()));
@@ -326,7 +323,7 @@ impl SecurityDataCollector {
                 .and_then(|v| php_value::ops::to_string(v).ok())
                 .unwrap_or_default();
             let exit_path = request.with_mut(|r| {
-                let mut exit_path = r.get_request_uri().unwrap_or_default().to_vec();
+                let mut exit_path = same_host_uri(&r.get_request_uri().unwrap_or_default());
                 let has_query = matches!(r.get_query_string(), Ok(Some(_)));
                 exit_path.push(if has_query { b'&' } else { b'?' });
                 exit_path.extend(php_value::url::urlencode(parameter.as_bytes()));
@@ -339,7 +336,6 @@ impl SecurityDataCollector {
                 Value::String(PhpString::from(exit_path)),
             );
         }
-        Ok(())
     }
 
     /// The profile token cookies of a stateful firewall.
@@ -425,13 +421,29 @@ impl SecurityDataCollector {
         request: &RequestHandle,
         response: &mut Response,
     ) -> Result<(), Throwable> {
-        let mut data = self.token_data()?;
+        let firewall_config = match &self.firewall_map {
+            Some(Map::Bundle(map)) => map.get_firewall_config(request)?,
+            _ => None,
+        };
+
+        // triggering a lazy firewall can use the session, which a stateless request forbids
+        let lazy_firewall_pending = firewall_config
+            .as_ref()
+            .is_some_and(|config| config.is_security_enabled() && !config.is_stateless())
+            && request.with(|r| {
+                r.attributes()
+                    .get_boolean("_stateless", false)
+                    .is_ok_and(|stateless| stateless)
+                    && !r.attributes().has("_security_firewall_run")
+            });
+
+        let mut data = self.token_data(lazy_firewall_pending)?;
         self.collect_decisions(&mut data);
 
         // collect firewall context information
         data.insert("firewall", Value::Null);
-        if let Some(map) = &self.firewall_map {
-            Self::collect_firewall(&mut data, map, request)?;
+        if let Some(config) = &firewall_config {
+            Self::collect_firewall(&mut data, config, request);
         }
 
         // collect firewall listeners information
@@ -444,7 +456,7 @@ impl SecurityDataCollector {
             .as_ref()
             .map_or_default(|firewall| firewall.get_authenticators_info());
 
-        if !self.listeners.is_empty() {
+        if !self.listeners.is_empty() && !lazy_firewall_pending {
             Self::collect_profile_tokens(&mut data, request, response);
         }
 

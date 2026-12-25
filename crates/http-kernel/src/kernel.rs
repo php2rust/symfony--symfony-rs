@@ -26,7 +26,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::value::PhpObject;
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
@@ -41,6 +41,7 @@ use symfony_dependency_injection::loader::{PhpFileLoader, SharedContainer};
 use symfony_dependency_injection::services_resetter::ServicesResetter;
 use symfony_event_dispatcher::dependency_injection::register_listener_resolver;
 use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, UndefinedMethod};
+use symfony_http_foundation::php::with_globals;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 
@@ -51,15 +52,15 @@ use crate::exception::Throwable;
 use crate::http_kernel::{HttpKernelInterface, TerminableInterface};
 
 /// `Kernel::VERSION`.
-pub const VERSION: &str = "8.1.11";
+pub const VERSION: &str = "8.1.15";
 /// `Kernel::VERSION_ID`.
-pub const VERSION_ID: i64 = 80111;
+pub const VERSION_ID: i64 = 80115;
 /// `Kernel::MAJOR_VERSION`.
 pub const MAJOR_VERSION: i64 = 8;
 /// `Kernel::MINOR_VERSION`.
 pub const MINOR_VERSION: i64 = 1;
 /// `Kernel::RELEASE_VERSION`.
-pub const RELEASE_VERSION: i64 = 11;
+pub const RELEASE_VERSION: i64 = 15;
 /// `Kernel::EXTRA_VERSION`.
 pub const EXTRA_VERSION: &str = "";
 /// `Kernel::END_OF_MAINTENANCE`.
@@ -316,6 +317,8 @@ struct State {
     reset_services: bool,
     /// `$handlingHttpCache`.
     handling_http_cache: bool,
+    /// `$remoteAddrTrustedProxy`.
+    remote_addr_trusted_proxy: Option<PhpString>,
 }
 
 /// `abstract class Kernel extends AbstractKernel`, over the application
@@ -744,6 +747,10 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
         self.subclass.shutdown(kernel)
     }
 
+    fn get_bundles(&self, kernel: &AppKernel<K>) -> Vec<(String, Arc<dyn BaseBundleInterface>)> {
+        self.subclass.get_bundles(kernel)
+    }
+
     fn get_bundle(
         &self,
         kernel: &AppKernel<K>,
@@ -943,6 +950,35 @@ pub trait KernelMethods {
         request: &RequestHandle,
         response: &ResponseHandle,
     ) -> Result<(), Throwable>;
+}
+
+/// The part of `handle()` that trusts the `REMOTE_ADDR` of each main
+/// request, when `kernel.trusted_proxies` has `REMOTE_ADDR`.
+trait ResolveRemoteAddr {
+    fn resolve_remote_addr(&self, request: &RequestHandle) -> Result<(), Throwable>;
+}
+
+impl<K: KernelSubclass> ResolveRemoteAddr for AppKernel<K> {
+    fn resolve_remote_addr(&self, request: &RequestHandle) -> Result<(), Throwable> {
+        let mut state = self.subclass().state();
+        if state.request_stack_size != 0 || state.handling_http_cache {
+            return Ok(());
+        }
+        let Some(known) = &state.remote_addr_trusted_proxy else {
+            return Ok(());
+        };
+
+        let mut trusted_proxies = Request::get_trusted_proxies();
+        let Some(proxy) = trusted_proxies.iter_mut().find(|proxy| *proxy == known) else {
+            return Ok(());
+        };
+        let remote_addr = request.with(|r| r.server().get("REMOTE_ADDR", Value::Null));
+        *proxy = PhpString::from(string_of(&remote_addr));
+        state.remote_addr_trusted_proxy = Some(proxy.clone());
+        drop(state);
+        Request::set_trusted_proxies(trusted_proxies, Request::get_trusted_header_set())
+            .map_err(|e| throwable(from_foundation(&e)))
+    }
 }
 
 impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
@@ -1161,6 +1197,13 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
             self.pre_boot().map_err(throwable)?;
         }
 
+        // Resolve REMOTE_ADDR again for each main request, except for the ones forwarded by HttpCache, which come from 127.0.0.1
+        if request_type == <dyn HttpKernelInterface>::MAIN_REQUEST
+            && !request.with(|r| r.server().has(Request::SUB_REQUEST_TRUSTED_HEADER_SET))
+        {
+            self.resolve_remote_addr(request)?;
+        }
+
         let container = self.container().map_err(throwable)?;
         let use_http_cache = request_type == <dyn HttpKernelInterface>::MAIN_REQUEST
             && !self.subclass().state().handling_http_cache
@@ -1280,6 +1323,8 @@ trait PreBoot {
 
 impl<K: KernelSubclass> PreBoot for AppKernel<K> {
     fn pre_boot(&self) -> Result<()> {
+        self.subclass().state().remote_addr_trusted_proxy = None;
+
         if self.debug() {
             self.reset_start_time();
         }
@@ -1350,10 +1395,20 @@ impl<K: KernelSubclass> PreBoot for AppKernel<K> {
                     other => php_value::ops::to_int(other),
                 };
 
-                let proxies = match &trusted_proxies {
+                let mut proxies = match &trusted_proxies {
                     Value::Array(array) => strings_of(array),
                     other => explode_trim(&string_of(other)),
                 };
+                if let Some(proxy) = proxies.iter_mut().find(|proxy| *proxy == "REMOTE_ADDR") {
+                    // $_SERVER['REMOTE_ADDR'] ?? ''
+                    *proxy = with_globals(|g| {
+                        g.server
+                            .get(&Key::from("REMOTE_ADDR"))
+                            .map_or_else(String::new, string_of)
+                    });
+                    self.subclass().state().remote_addr_trusted_proxy =
+                        Some(PhpString::from(proxy.as_str()));
+                }
                 Request::set_trusted_proxies(proxies, trusted_header_set)
                     .map_err(|e| from_foundation(&e))?;
             }

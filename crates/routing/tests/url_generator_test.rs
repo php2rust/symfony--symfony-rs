@@ -1,5 +1,5 @@
 //! UrlGeneratorTest.php at symfony/routing
-//! f3fefc6cad3748d538be970ca81b71f06d7aa8b3. Names and assertions are
+//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
 //! PHPUnit's; a data provider's cases run in a loop. The test classes
 //! with `__toString()` or public properties are `PhpObject` impls here, and
 //! the logger mock counts `error()` calls.
@@ -580,6 +580,48 @@ fn testDumpWithLocalizedRoutesPreserveTheGoodLocaleInTheUrl() -> TestResult {
 }
 
 #[test]
+fn testGenerateIgnoresUnrelatedRouteWithLocaleSuffix() -> TestResult {
+    let mut routes = routes("report", Route::new("/report")?);
+    routes.add("report.en", Route::new("/special")?, 0);
+
+    let mut generator = generator(routes);
+    generator
+        .context_mut()
+        .set_parameter(b"_locale", "en".into());
+
+    assert_eq!(
+        generate(&generator, "report", none(), AbsolutePath)?,
+        "/app.php/report"
+    );
+    Ok(())
+}
+
+#[test]
+fn testGenerateIgnoresUnrelatedAliasWithLocaleSuffix() -> TestResult {
+    let mut routes = routes("report", Route::new("/report")?);
+    routes.add("special", Route::new("/special")?, 0);
+    routes.add(
+        "rapport",
+        route("/rapport", strings(&[("_locale", "fr")]), none())?,
+        0,
+    );
+    routes.add_alias(b"report.en", b"special")?;
+    routes.add_alias(b"report.de", b"rapport")?;
+
+    let mut generator = generator(routes);
+    for locale in ["en", "de"] {
+        generator
+            .context_mut()
+            .set_parameter(b"_locale", locale.into());
+        assert_eq!(
+            generate(&generator, "report", none(), AbsolutePath)?,
+            "/app.php/report"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn testLocalizedAliasRouteGeneratesCorrectUrlPerLocale() -> TestResult {
     let mut route_collection = RouteCollection::new();
     route_collection.add("foo.en", canonical("/en/fork", "en", "foo")?, 0);
@@ -614,6 +656,128 @@ fn testLocalizedAliasRouteGeneratesCorrectUrlPerLocale() -> TestResult {
         )?,
         "/app.php/fr/fourchette"
     );
+    Ok(())
+}
+
+/// `new Route($path, $defaults, $requirements, [], '{_locale}.example.com')`.
+fn on_locale_host(
+    path: &str,
+    defaults: &[(&str, &str)],
+    requirements: &[(&str, &str)],
+) -> Result<Route, Error> {
+    Route::with(
+        path,
+        Arguments {
+            defaults: strings(defaults),
+            requirements: strings(requirements),
+            host: PhpString::from("{_locale}.example.com"),
+            ..Arguments::default()
+        },
+    )
+}
+
+#[test]
+fn testGenerateWithLocalizedRoutesUsesTheLocaleOfTheSelectedRoute() -> TestResult {
+    let mut routes = RouteCollection::new();
+    for (route_locale, path) in [("en", "/{_locale}/about"), ("fr", "/{_locale}/a-propos")] {
+        routes.add(
+            format!("about.{route_locale}").as_str(),
+            on_locale_host(
+                path,
+                &[("_locale", route_locale), ("_canonical_route", "about")],
+                &[("_locale", route_locale)],
+            )?,
+            0,
+        );
+    }
+    routes.add(
+        "plain",
+        on_locale_host("/{_locale}/plain", &[("_locale", "en")], &[])?,
+        0,
+    );
+    let mut generator = generator_with(routes, |_| {}, None, Some("en"));
+
+    // provideLocalesOfLocalizedRoutes()
+    for strict_requirements in [Some(true), Some(false), None] {
+        generator.set_strict_requirements(strict_requirements);
+        for (name, locale, expected_url) in [
+            ("about", "fr", "http://fr.example.com/app.php/fr/a-propos"),
+            (
+                "about",
+                "fr_FR",
+                "http://fr.example.com/app.php/fr/a-propos",
+            ),
+            ("about", "0", "http://en.example.com/app.php/en/about"),
+            (
+                "about.fr",
+                "en",
+                "http://fr.example.com/app.php/fr/a-propos",
+            ),
+            (
+                "plain",
+                "fr_FR",
+                "http://fr_FR.example.com/app.php/fr_FR/plain",
+            ),
+        ] {
+            let url = generate(
+                &generator,
+                name,
+                strings(&[("_locale", locale)]),
+                AbsoluteUrl,
+            )?;
+            assert_eq!(
+                url, expected_url,
+                "{name}, {locale}, {strict_requirements:?}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testGenerateWithLocalizedAliasUsesTheLocaleOfItsRoute() -> TestResult {
+    let mut routes = RouteCollection::new();
+    routes.add(
+        "rapport",
+        on_locale_host("/{_locale}/rapport", &[("_locale", "de")], &[])?,
+        0,
+    );
+    let mut bericht = Route::new("/bericht")?;
+    bericht.set_default(b"_locale", "de".into())?;
+    routes.add("bericht", bericht, 0);
+    routes.add_alias(b"report.de", b"rapport")?;
+    routes.add_alias(b"summary.de", b"bericht")?;
+    let generator = generator_with(routes, |_| {}, None, Some("en"));
+
+    for (name, locale, reference_type, expected_url) in [
+        (
+            "report",
+            "de",
+            AbsoluteUrl,
+            "http://de.example.com/app.php/de/rapport",
+        ),
+        (
+            "report",
+            "de_AT",
+            AbsoluteUrl,
+            "http://de.example.com/app.php/de/rapport",
+        ),
+        (
+            "report.de",
+            "en",
+            AbsoluteUrl,
+            "http://de.example.com/app.php/de/rapport",
+        ),
+        ("summary", "de_AT", AbsolutePath, "/app.php/bericht"),
+    ] {
+        let url = generate(
+            &generator,
+            name,
+            strings(&[("_locale", locale)]),
+            reference_type,
+        )?;
+        assert_eq!(url, expected_url, "{name}, {locale}");
+    }
     Ok(())
 }
 
@@ -806,6 +970,39 @@ fn testGenerateForRouteWithInvalidMandatoryParameter() -> TestResult {
 }
 
 #[test]
+fn testGenerateForRouteWithParameterNotMatchingTheCaseOfTheRequirement() {
+    throws(
+        generated(
+            "/{_locale}/testing",
+            &[("_locale", "en|fr")],
+            &[("_locale", "EN")],
+        ),
+        INVALID_PARAMETER,
+    );
+}
+
+#[test]
+fn testGenerateForRouteWithParameterEndingWithANewline() {
+    throws(
+        generated(
+            "/{_locale}/testing",
+            &[("_locale", "en|fr")],
+            &[("_locale", "en\n")],
+        ),
+        INVALID_PARAMETER,
+    );
+}
+
+#[test]
+fn testGenerateForRouteWithParameterContainingANewline() -> TestResult {
+    assert_eq!(
+        generated("/testing/{foo}", &[("foo", ".+")], &[("foo", "a\nb")])?,
+        "/app.php/testing/a%0Ab"
+    );
+    Ok(())
+}
+
+#[test]
 fn testGenerateForRouteWithInvalidUtf8Parameter() -> TestResult {
     let route = Route::with(
         "/testing/{foo}",
@@ -937,6 +1134,74 @@ fn testPathWithTwoStartingSlashes() -> TestResult {
         generate(&generator, "test", none(), AbsolutePath)?,
         "/path-and-not-domain"
     );
+    Ok(())
+}
+
+#[test]
+fn testParametersThatStartThePathWithTwoSlashes() -> TestResult {
+    // provideParametersThatStartThePathWithTwoSlashes()
+    type Case = (Option<bool>, &'static str, Pairs, Pairs, &'static str);
+    let mut cases: Vec<Case> = vec![(
+        None,
+        "/{_locale}/blog/rss.xml",
+        &[("_locale", "en|fr|vi|zh_CN")],
+        &[("_locale", "/evil.com")],
+        "//evil.com/blog/rss.xml",
+    )];
+    for strict in [Some(true), Some(false), None] {
+        cases.extend([
+            (
+                strict,
+                "/{slug}",
+                &[("slug", ".+")] as Pairs,
+                &[("slug", "/evil.example")] as Pairs,
+                "//evil.example",
+            ),
+            (
+                strict,
+                "/{slug}",
+                &[("slug", ".+")],
+                &[("slug", "//evil.example")],
+                "///evil.example",
+            ),
+            (
+                strict,
+                "/{dir}/{slug}",
+                &[("dir", ".*")],
+                &[("dir", ""), ("slug", "evil.example")],
+                "//evil.example",
+            ),
+        ]);
+    }
+
+    for (strict_requirements, route_path, requirements, parameters, path) in cases {
+        let routes = routes("test", route(route_path, none(), strings(requirements))?);
+        let mut generator = generator_with(
+            routes,
+            |c| {
+                c.set_base_url("");
+            },
+            None,
+            None,
+        );
+        generator.set_strict_requirements(strict_requirements);
+        let encoded = format!("/%2F{}", &path[2..]);
+        let g = |generator: &UrlGenerator, reference_type| {
+            generate(generator, "test", strings(parameters), reference_type)
+        };
+
+        assert_eq!(g(&generator, AbsolutePath)?, encoded);
+        assert_eq!(
+            g(&generator, AbsoluteUrl)?,
+            format!("http://localhost{path}")
+        );
+
+        generator.context_mut().set_host("");
+        assert_eq!(g(&generator, AbsoluteUrl)?, encoded);
+
+        generator.context_mut().set_base_url("/app.php");
+        assert_eq!(g(&generator, AbsolutePath)?, format!("/app.php{path}"));
+    }
     Ok(())
 }
 
@@ -1120,34 +1385,106 @@ fn testEncodingOfRelativePathSegments() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn testEncodingOfChainedRelativePathSegments() -> TestResult {
-    let generator1 = generator(routes(
-        "test",
-        route("/foo/{path}/bar", none(), strings(&[("path", ".+")]))?,
-    ));
-    let g = |generator: &UrlGenerator, path: &str| {
-        generate(generator, "test", strings(&[("path", path)]), AbsolutePath)
-    };
-    assert_eq!(
-        g(&generator1, "../../..")?,
-        "/app.php/foo/%2E%2E/%2E%2E/%2E%2E/bar"
-    );
-    assert_eq!(g(&generator1, "././.")?, "/app.php/foo/%2E/%2E/%2E/bar");
-    assert_eq!(
-        g(&generator1, "../././..")?,
-        "/app.php/foo/%2E%2E/%2E/%2E/%2E%2E/bar"
-    );
+type Pairs = &'static [(&'static str, &'static str)];
 
-    let generator2 = generator(routes(
+/// The URL for a route `$path`, with the options of a call of
+/// `generate()`.
+fn generated(
+    path: &str,
+    requirements: &[(&str, &str)],
+    parameters: &[(&str, &str)],
+) -> Result<String, Error> {
+    let routes = routes("test", route(path, none(), strings(requirements))?);
+    generate(
+        &generator(routes),
         "test",
-        route("/foo/{path}", none(), strings(&[("path", ".+")]))?,
-    ));
+        strings(parameters),
+        AbsolutePath,
+    )
+}
+
+/// The URL that a generator that is not strict gives, and the number of
+/// errors it logs.
+fn not_strict(
+    route: Route,
+    strict_requirements: Option<bool>,
+    parameters: &[(&str, &str)],
+    reference_type: ReferenceType,
+) -> Result<(String, usize), Error> {
+    let logger = Arc::new(Logger::default());
+    let mut generator = generator_with(routes("test", route), |_| {}, Some(logger.clone()), None);
+    generator.set_strict_requirements(strict_requirements);
+    let url = generate(&generator, "test", strings(parameters), reference_type)?;
+    let errors = logger
+        .0
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(level, ..)| *level == LogLevel::Error)
+        .count();
+    Ok((url, errors))
+}
+
+#[test]
+fn testParametersThatMakeDotSegments() {
+    // provideParametersThatMakeDotSegments()
+    let path: &[(&str, &str)] = &[("path", ".+")];
+    let cases: [(&str, Pairs, Pairs); 17] = [
+        ("/foo/{path}/bar", path, &[("path", "../../..")]),
+        ("/foo/{path}/bar", path, &[("path", "././.")]),
+        ("/foo/{path}/bar", path, &[("path", "../././..")]),
+        ("/foo/{path}", path, &[("path", "../../..")]),
+        ("/foo/{path}", path, &[("path", "././.")]),
+        ("/foo/{path}", path, &[("path", "../admin")]),
+        ("/foo/{path}", path, &[("path", "a/..")]),
+        ("/{path}", path, &[("path", "/./evil.example")]),
+        ("/user/{id}/edit", &[], &[("id", "..")]),
+        ("/user/{id}/edit", &[], &[("id", ".")]),
+        ("/foo/.{suffix}", &[], &[("suffix", ".")]),
+        ("/foo/.{suffix}", &[("suffix", ".+")], &[("suffix", "/bar")]),
+        ("/foo/{path}./bar", path, &[("path", "a/")]),
+        ("/foo/{path}", path, &[("path", "a%2F..%2F..%2Fadmin")]),
+        ("/foo/{path}", path, &[("path", "..%2Fadmin")]),
+        ("/foo/{path}/bar", path, &[("path", "a/b%2F.")]),
+        (
+            "/foo/{a}{b}",
+            &[("a", ".+"), ("b", ".+")],
+            &[("a", "x/.."), ("b", "%2Fy")],
+        ),
+    ];
+    for (route_path, requirements, parameters) in cases {
+        throws(
+            generated(route_path, requirements, parameters),
+            INVALID_PARAMETER,
+        );
+    }
+}
+
+#[test]
+fn testParametersThatMakeDotSegmentsInNonStrictMode() -> TestResult {
+    for strict_requirements in [Some(false), None] {
+        let route = route("/foo/{path}", none(), strings(&[("path", ".+")]))?;
+        assert_eq!(
+            not_strict(
+                route,
+                strict_requirements,
+                &[("path", "../admin")],
+                AbsolutePath
+            )?,
+            (String::new(), 1)
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testParametersWithDotsThatDoNotMakeDotSegments() -> TestResult {
+    let g = |path: &str| generated("/foo/{path}.json", &[("path", ".+")], &[("path", path)]);
     assert_eq!(
-        g(&generator2, "../../..")?,
-        "/app.php/foo/%2E%2E/%2E%2E/%2E%2E"
+        g(".../a../..a/.a/a.")?,
+        "/app.php/foo/.../a../..a/.a/a..json"
     );
-    assert_eq!(g(&generator2, "././.")?, "/app.php/foo/%2E/%2E/%2E");
+    assert_eq!(g("a/.")?, "/app.php/foo/a/..json");
     Ok(())
 }
 
@@ -1164,6 +1501,43 @@ fn testEncodingOfSlashInPath() -> TestResult {
         AbsolutePath,
     )?;
     assert_eq!(url, "/app.php/dir/foo/bar%2Fbaz/dir2");
+    Ok(())
+}
+
+#[test]
+fn testRequirementIsCheckedAgainstTheDecodedSlash() -> TestResult {
+    let url = generated(
+        "/dir/{path}/dir2",
+        &[("path", "[a-z/]+")],
+        &[("path", "foo/bar%2Fbaz")],
+    )?;
+    assert_eq!(url, "/app.php/dir/foo/bar%2Fbaz/dir2");
+    Ok(())
+}
+
+#[test]
+fn testDefaultRequirementOfVariableDisallowsEncodedSlash() {
+    throws(
+        generated(
+            "/{page}.{_format}",
+            &[],
+            &[("page", "index"), ("_format", "sl%2Fash")],
+        ),
+        INVALID_PARAMETER,
+    );
+}
+
+#[test]
+fn testEncodedSlashInNonStrictMode() -> TestResult {
+    assert_eq!(
+        not_strict(
+            Route::new("/{page}.{_format}")?,
+            Some(false),
+            &[("page", "index"), ("_format", "sl%2Fash")],
+            AbsolutePath
+        )?,
+        (String::new(), 1)
+    );
     Ok(())
 }
 
@@ -1506,6 +1880,148 @@ fn testUrlWithInvalidParameterInHostInNonStrictMode() -> TestResult {
         generate(&generator, "test", strings(&[("foo", "baz")]), AbsolutePath)?,
         ""
     );
+    Ok(())
+}
+
+/// `new Route('/dashboard', [], $requirements, [], $host)`.
+fn dashboard(requirements: &[(&str, &str)], host: &str) -> Result<Route, Error> {
+    Route::with(
+        "/dashboard",
+        Arguments {
+            requirements: strings(requirements),
+            host: PhpString::from(host),
+            ..Arguments::default()
+        },
+    )
+}
+
+#[test]
+fn testHostParameterWithForbiddenCharacters() -> TestResult {
+    let generator = generator(routes("test", dashboard(&[], "{tenant}.example.com")?));
+    // provideHostParametersWithForbiddenCharacters()
+    for value in [
+        "evil%2Ecom#",
+        "3232235777/",
+        "evil?",
+        "user@evil",
+        "evil\\",
+        "evil:8080",
+        "evil example",
+        "evil\t",
+        "evil\n",
+        "evil\0",
+        "evil\x7F",
+        "evil<",
+        "evil>",
+        "evil^",
+        "evil|",
+        "evil\u{FF0E}com",
+        "evil\u{3002}com",
+        "evil\u{FF61}com",
+    ] {
+        throws(
+            generate(
+                &generator,
+                "test",
+                strings(&[("tenant", value)]),
+                AbsoluteUrl,
+            ),
+            INVALID_PARAMETER,
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testHostParameterWithForbiddenCharactersAndPermissiveRequirement() -> TestResult {
+    let generator = generator(routes(
+        "test",
+        dashboard(&[("tenant", ".+")], "{tenant}.example.com")?,
+    ));
+    throws(
+        generate(
+            &generator,
+            "test",
+            strings(&[("tenant", "evil.example/")]),
+            AbsoluteUrl,
+        ),
+        INVALID_PARAMETER,
+    );
+    Ok(())
+}
+
+#[test]
+fn testHostParameterWithIpv6Literal() -> TestResult {
+    let mut generator = generator(routes("test", dashboard(&[("domain", ".+")], "{domain}")?));
+    for strict_requirements in [Some(true), None] {
+        generator.set_strict_requirements(strict_requirements);
+        assert_eq!(
+            generate(
+                &generator,
+                "test",
+                strings(&[("domain", "[::1]")]),
+                AbsoluteUrl
+            )?,
+            "http://[::1]/app.php/dashboard"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testHostParameterThatIsNotAnIpv6Literal() -> TestResult {
+    let generator = generator(routes("test", dashboard(&[("domain", ".+")], "{domain}")?));
+    // provideHostParametersThatAreNotIpv6Literals()
+    for value in ["[::1]:80", "[evil.com]", "[::1]x"] {
+        throws(
+            generate(
+                &generator,
+                "test",
+                strings(&[("domain", value)]),
+                AbsoluteUrl,
+            ),
+            INVALID_PARAMETER,
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testHostParameterWithForbiddenCharactersInNonStrictMode() -> TestResult {
+    for strict_requirements in [Some(false), None] {
+        assert_eq!(
+            not_strict(
+                dashboard(&[], "{tenant}.example.com")?,
+                strict_requirements,
+                &[("tenant", "evil%2Ecom#")],
+                AbsoluteUrl
+            )?,
+            (String::new(), 1)
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testHostParameterWithValidCharacters() -> TestResult {
+    let generator = generator(routes(
+        "test",
+        dashboard(&[("tenant", ".+")], "{tenant}.example.com")?,
+    ));
+    for (tenant, expected) in [
+        ("a-b_c.d", "http://a-b_c.d.example.com/app.php/dashboard"),
+        ("bücher", "http://bücher.example.com/app.php/dashboard"),
+    ] {
+        assert_eq!(
+            generate(
+                &generator,
+                "test",
+                strings(&[("tenant", tenant)]),
+                AbsoluteUrl
+            )?,
+            expected
+        );
+    }
     Ok(())
 }
 
@@ -1927,6 +2443,10 @@ fn testGetRelativePath() {
             "subdir/file:with-colon",
         ),
         ("/dir/", "/dir/:subdir/", "./:subdir/"),
+        ("/dir/file", r"/dir/\\example.com", r"./\\example.com"),
+        ("/dir/file", r"/dir/\/example.com", r"./\/example.com"),
+        ("/dir/file", "/dir/ //example.com", "./ //example.com"),
+        ("/dir/file", "/dir/\t//example.com", "./\t//example.com"),
     ];
     for (source_path, target_path, expected_path) in cases {
         let got = UrlGenerator::get_relative_path(source_path.as_bytes(), target_path.as_bytes());

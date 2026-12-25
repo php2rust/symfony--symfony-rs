@@ -1,5 +1,5 @@
 //! Tests/Argument/EnvClosureArgumentTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's; the serialized bytes are
+//! 351e4d1b. Names and assertions are PHPUnit's; the serialized bytes are
 //! the ones PHP 8.4 writes.
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/EnvClosureArgumentTest.php

@@ -1,12 +1,13 @@
-//! JsonFileLoaderTest.php at symfony/translation v8.1.5. Names and
+//! JsonFileLoaderTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures.
 //!
 //! Upstream: symfony/translation Tests/Loader/JsonFileLoaderTest.php
 
+use rstest::rstest;
 use symfony_translation::{Class, JsonFileLoader, LoaderInterface};
 
-use crate::common::{assert_file_resource, fixture, load_error, messages};
+use crate::common::{assert_file_resource, assert_unable_to_load, fixture, load_error, messages};
 
 #[test]
 fn testLoad() {
@@ -44,4 +45,15 @@ fn testParseException() {
         e.get_message(),
         b"Error parsing JSON: Syntax error, malformed JSON"
     );
+}
+
+#[rstest]
+#[case::zero("0")]
+#[case::integer("42")]
+#[case::boolean_true("true")]
+#[case::boolean_false("false")]
+#[case::null("null")]
+#[case::string("\"foo\"")]
+fn testLoadScalarJsonResource(#[case] contents: &str) {
+    assert_unable_to_load(&JsonFileLoader, contents);
 }

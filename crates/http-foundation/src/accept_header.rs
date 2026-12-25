@@ -5,9 +5,9 @@
 //! Items are kept under their canonical key (value, then the attributes
 //! other than `q`, lower-cased and sorted) as PHP array keys, so two items
 //! that differ only in `q` are one item, the later one, in the earlier's
-//! place. Attribute values are strings: `setAttribute()` takes a string,
-//! so `HeaderUtils::combine()`'s `true` for a bare attribute becomes `"1"`,
-//! as PHP's coercion makes it. `filter()` runs its pattern on php-pcre.
+//! place. A bare attribute (`format=flowed; flowed`) keeps
+//! `HeaderUtils::combine()`'s `true`; any other value is a string, as
+//! `setAttribute()` takes one. `filter()` runs its pattern on php-pcre.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -44,9 +44,10 @@ pub struct AcceptHeaderItem {
 }
 
 impl AcceptHeaderItem {
-    /// `new AcceptHeaderItem($value, $attributes)`: each attribute is set
-    /// with `setAttribute()`, its value coerced to a string as PHP's
-    /// coercive mode does (`true` is `"1"`); a value that cannot be a
+    /// `new AcceptHeaderItem($value, $attributes)`: `true` is a flag, kept
+    /// as it is (and ignored for `q`); any other attribute is set with
+    /// `setAttribute()`, its value coerced to a string as PHP's coercive
+    /// mode does; a value that cannot be a
     /// string is PHP's `TypeError` (without PHP's "called in" suffix).
     pub fn new(value: impl Into<Vec<u8>>, attributes: &PhpArray) -> Result<Self> {
         let mut item = Self {
@@ -56,6 +57,12 @@ impl AcceptHeaderItem {
             attributes: PhpArray::new(),
         };
         for (name, value) in attributes.iter() {
+            if matches!(value, Value::Bool(true)) {
+                if key_bytes(name) != b"q" {
+                    item.attributes.insert(name.clone(), Value::Bool(true));
+                }
+                continue;
+            }
             let text = match value {
                 Value::Null | Value::Array(_) | Value::Object(_) => {
                     return Err(Error::new(
@@ -73,18 +80,15 @@ impl AcceptHeaderItem {
         Ok(item)
     }
 
-    /// `AcceptHeaderItem::fromString($itemValue)`: an empty item has no
-    /// value, which is PHP's `TypeError` for a null value.
+    /// `AcceptHeaderItem::fromString($itemValue)`: an empty item has the
+    /// value `''`.
     pub fn from_string(item_value: Option<&[u8]>) -> Result<Self> {
         let parts = split(item_value.unwrap_or_default(), b";=")?;
         let mut parts = parts.values();
-        let Some(Value::Array(part)) = parts.next() else {
-            return Err(Error::new(
-                Class::PhpTypeError,
-                "Symfony\\Component\\HttpFoundation\\AcceptHeaderItem::__construct(): Argument #1 ($value) must be of type string, null given",
-            ));
+        let value = match parts.next() {
+            Some(Value::Array(part)) => first_string(part),
+            _ => Vec::new(),
         };
-        let value = first_string(part);
         let rest = PhpArray::list(parts.cloned());
         Self::new(value, &combine(&rest)?)
     }
@@ -227,10 +231,15 @@ impl AcceptHeader {
         Ok(PhpString::from(parts.join(&b',')))
     }
 
-    /// `has($value)`: whether an item has `value`'s canonical key.
+    /// `has($value)`: whether an item has `value`'s canonical key, case
+    /// ignored.
     pub fn has(&self, value: &[u8]) -> Result<bool> {
         let key = canonical_key(&AcceptHeaderItem::from_string(Some(value))?);
-        Ok(self.items.iter().any(|(k, _)| *k == key))
+        let key = key_bytes(&key);
+        Ok(self
+            .items
+            .iter()
+            .any(|(k, _)| key_bytes(k).eq_ignore_ascii_case(&key)))
     }
 
     /// `get($value)`: the item with `value`'s canonical key, else the
@@ -332,7 +341,7 @@ fn media_params(item: &AcceptHeaderItem) -> PhpArray {
 }
 
 /// `getCanonicalKey($item)`: the value, then `;name=value` for each
-/// attribute in key order, a value holding whitespace, `;`, `,` or `=`
+/// attribute in key order (`;name` for a flag), a value holding whitespace, `;`, `,` or `=`
 /// quoted with `"` and `\` escaped.
 fn canonical_key(item: &AcceptHeaderItem) -> Key {
     let mut params = media_params(item);
@@ -341,6 +350,9 @@ fn canonical_key(item: &AcceptHeaderItem) -> Key {
     for (name, value) in params.iter() {
         key.push(b';');
         key.extend(key_bytes(name));
+        if matches!(value, Value::Bool(true)) {
+            continue;
+        }
         key.push(b'=');
         let value = value
             .to_php_string()
@@ -404,13 +416,21 @@ fn matches(range: &AcceptHeaderItem, query: &AcceptHeaderItem) -> bool {
 }
 
 /// `rangeParametersMatch($rangeItem, $queryItem)`: every parameter of the
-/// range is in the query with the same value, ignoring case.
+/// range is in the query with the same value, ignoring case; a flag
+/// matches only a flag.
 fn range_parameters_match(range: &AcceptHeaderItem, query: &AcceptHeaderItem) -> bool {
     let query_params = media_params(query);
     for (name, range_value) in media_params(range).iter() {
         let Some(query_value) = query_params.get(name) else {
             return false;
         };
+        let is_flag = |value: &Value| matches!(value, Value::Bool(true));
+        if is_flag(range_value) || is_flag(query_value) {
+            if is_flag(range_value) != is_flag(query_value) {
+                return false;
+            }
+            continue;
+        }
         let lower = |value: &Value| {
             value
                 .to_php_string()

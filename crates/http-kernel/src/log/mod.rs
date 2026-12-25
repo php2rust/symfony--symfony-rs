@@ -24,6 +24,7 @@ use symfony_dependency_injection::logger_object::{
     INVALID_ARGUMENT_EXCEPTION, LOGGER_INTERFACE, LoggerObject,
 };
 use symfony_dependency_injection::{Error, ErrorKind};
+use symfony_http_foundation::request_stack_object::RequestStackObject;
 
 /// `Symfony\Component\HttpKernel\Log\Logger`.
 pub const LOGGER: &str = "Symfony\\Component\\HttpKernel\\Log\\Logger";
@@ -107,9 +108,7 @@ fn formatter_of(closure: Closure) -> Arc<logger::Formatter> {
 }
 
 /// `new Logger($minLevel, $output, $formatter, $requestStack, $debug)`
-/// from a container's arguments. The request stack is not read (a
-/// request stack is no PHP object here): a container's logger records
-/// no logs.
+/// from a container's arguments.
 fn construct(arguments: &PhpArray) -> symfony_dependency_injection::Result<Value> {
     let min_level = match argument(arguments, 0, "minLevel") {
         Value::Null => None,
@@ -133,7 +132,7 @@ fn construct(arguments: &PhpArray) -> symfony_dependency_injection::Result<Value
         min_level.as_deref(),
         output,
         formatter,
-        None,
+        RequestStackObject::stack(&argument(arguments, 3, "requestStack")),
         debug,
         shell_verbosity(),
     )

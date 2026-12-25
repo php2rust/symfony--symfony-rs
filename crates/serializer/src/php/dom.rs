@@ -23,6 +23,8 @@ use php_dom::dom::NodeId;
 use php_dom::modern::{CreateError, XMLNS_NAMESPACE, XmlDocument, XmlOptions};
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 
+use super::xml_name;
+
 /// `XML_ELEMENT_NODE`.
 pub const XML_ELEMENT_NODE: i64 = 1;
 /// `XML_TEXT_NODE`.
@@ -74,16 +76,6 @@ pub struct Element {
     children: Vec<Node>,
 }
 
-/// Whether `byte` may start an XML name (ASCII rules; libxml accepts the
-/// bytes of a non-ASCII name as observed, even invalid UTF-8).
-const fn is_name_start(byte: u8) -> bool {
-    byte.is_ascii_alphabetic() || byte == b'_' || byte == b':' || byte >= 0x80
-}
-
-const fn is_name_char(byte: u8) -> bool {
-    is_name_start(byte) || byte.is_ascii_digit() || byte == b'-' || byte == b'.'
-}
-
 impl Element {
     /// `$document->createElement($name)`.
     ///
@@ -92,9 +84,7 @@ impl Element {
     /// PHP's `DOMException` (`Invalid Character Error`) for a name that is
     /// not an XML name.
     pub fn create(name: &[u8]) -> Result<Self, Thrown> {
-        let valid = name.first().is_some_and(|&b| is_name_start(b))
-            && name.iter().all(|&b| is_name_char(b));
-        if !valid {
+        if !xml_name::is_valid(name) {
             return Err(Thrown::new("DOMException", "Invalid Character Error", 5));
         }
         Ok(Self {

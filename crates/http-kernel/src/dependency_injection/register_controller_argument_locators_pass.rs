@@ -19,9 +19,8 @@ use symfony_dependency_injection::class_metadata::{
     Visibility,
 };
 use symfony_dependency_injection::compiler::{
-    AUTOWIRE_CALLABLE, CompilerPassInterface, DeclaringClass, ServiceLocatorTagPass, allows_null,
-    attribute_is_a, build_definition, class_methods, export_type, new_autowire_attribute,
-    parse_target_name,
+    CompilerPassInterface, DeclaringClass, ServiceLocatorTagPass, allows_null, attribute_is_a,
+    build_definition, class_methods, export_type, new_autowire_attribute, parse_target_name,
 };
 use symfony_dependency_injection::definition::DefinitionError;
 use symfony_dependency_injection::{ContainerBuilder, Error, InvalidBehavior, Reference, Result};
@@ -339,7 +338,7 @@ impl RegisterControllerArgumentLocatorsPass {
                 let attribute_class = attribute
                     .as_object()
                     .map_or_else(String::new, |o| o.class().to_string());
-                if attribute_is_a(&registry, &attribute_class, AUTOWIRE_CALLABLE) {
+                if attribute_is_a(&registry, &attribute_class, attribute::AUTOWIRE_INLINE) {
                     let reflector = FunctionReflector::Method {
                         class: action.declaring.clone(),
                         method: action.method.clone(),

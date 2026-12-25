@@ -1,4 +1,4 @@
-//! ErrorControllerTest.php at symfony/http-kernel v8.1.11. Names and
+//! ErrorControllerTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's; the kernel mock is a struct that records its
 //! calls.
 //!

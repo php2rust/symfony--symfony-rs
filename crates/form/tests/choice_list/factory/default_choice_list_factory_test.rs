@@ -16,7 +16,9 @@ use symfony_form::choice_list::loader::FilterChoiceLoaderDecorator;
 use symfony_form::choice_list::view::{
     ChoiceGroupView, ChoiceListView, ChoiceListViewRef, ChoiceView,
 };
-use symfony_form::choice_list::{ArrayChoiceList, ChoiceListInterface, LazyChoiceList};
+use symfony_form::choice_list::{
+    ArrayChoiceList, ChoiceListInterface, ChoiceListRef, LazyChoiceList,
+};
 use symfony_form::exception::Error;
 use symfony_translation::translatable_message::TranslatableMessage;
 
@@ -30,7 +32,7 @@ struct Test {
     obj2: Value,
     obj3: Value,
     obj4: Value,
-    list: ArrayChoiceList,
+    list: ChoiceListRef,
     factory: DefaultChoiceListFactory,
 }
 
@@ -64,7 +66,7 @@ fn set_up() -> Result<Test, Error> {
         obj2,
         obj3,
         obj4,
-        list,
+        list: Arc::new(list),
         factory: DefaultChoiceListFactory::new(),
     })
 }
@@ -848,7 +850,7 @@ fn testCreateViewFlatGroupByOriginalStructure() -> Result<(), Error> {
     let t = set_up()?;
     let mut choices = t.grouped();
     choices.insert("Group empty", Value::from(arr![]));
-    let list = ArrayChoiceList::new(&choices, None)?;
+    let list: ChoiceListRef = Arc::new(ArrayChoiceList::new(&choices, None)?);
 
     let view = t.factory.create_view(
         &list,

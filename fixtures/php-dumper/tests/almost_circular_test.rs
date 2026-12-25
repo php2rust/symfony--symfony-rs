@@ -1,6 +1,6 @@
 //! `ContainerBuilderTest::testAlmostCircular` and
 //! `PhpDumperTest::testAlmostCircular` at symfony/dependency-injection
-//! 9b34cad8, on `Fixtures/containers/container_almost_circular.php`
+//! 351e4d1b, on `Fixtures/containers/container_almost_circular.php`
 //! (`scenarios::almost_circular`): compiled by the builder (shared, as
 //! the closures of its iterators reach it), and compiled by the emitter
 //! with the `NullDumper` (lazy services created as any other). The
@@ -19,6 +19,7 @@ use php_value::object::StdClass;
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::InvalidBehavior;
+use symfony_dependency_injection::service_object::call_method;
 
 /// `$object->$name`.
 fn property(object: &Value, name: &str) -> Value {
@@ -97,6 +98,14 @@ fn assert_almost_circular(get: &mut dyn FnMut(&str) -> Value) {
 
     let listener4 = get("listener4");
     assert!(is_std_class(&listener4));
+
+    let loop6 = get("loop6");
+    let end = ["loop2", "loop3", "loop1", "loop6"]
+        .into_iter()
+        .fold(loop6.clone(), |object, key| {
+            call_method(&object, "offsetGet", &[Value::from(key)]).unwrap()
+        });
+    assert!(loop6.identical(&end));
 }
 
 /// `ContainerBuilderTest`.

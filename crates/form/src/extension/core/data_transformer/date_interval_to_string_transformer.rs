@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateIntervalToStringTransformer.php
 
+use std::fmt::Write as _;
+
 use php_pcre::Pcre;
 use php_value::{Thrown, Value};
 
@@ -23,6 +25,28 @@ impl Default for DateIntervalToStringTransformer {
     fn default() -> Self {
         Self::new("P%yY%mM%dDT%hH%iM%sS")
     }
+}
+
+/// `strtr($format, ['%%' => '%%', '%w' => $weeks, '%W' => sprintf('%02d',
+/// $weeks)])`.
+fn with_weeks(format: &str, weeks: i64) -> String {
+    let mut replaced = String::with_capacity(format.len());
+    let mut chars = format.chars().peekable();
+    while let Some(c) = chars.next() {
+        match (c, chars.peek()) {
+            ('%', Some('%')) => replaced.push_str("%%"),
+            ('%', Some('w')) => replaced.push_str(&weeks.to_string()),
+            ('%', Some('W')) => {
+                let _ = write!(replaced, "{weeks:02}");
+            }
+            _ => {
+                replaced.push(c);
+                continue;
+            }
+        }
+        chars.next();
+    }
+    replaced
 }
 
 /// A PCRE error as PHP's `Error`.
@@ -65,7 +89,10 @@ impl DataTransformerInterface for DateIntervalToStringTransformer {
             return Err(Error::unexpected_type(value, "DateInterval"));
         };
 
-        Ok(Value::from(interval.format(&self.format)))
+        // DateInterval stores weeks as days and has no week format character.
+        Ok(Value::from(
+            interval.format(&with_weeks(&self.format, interval.d / 7)),
+        ))
     }
 
     fn reverse_transform(&self, value: &Value) -> Result<Value, Error> {

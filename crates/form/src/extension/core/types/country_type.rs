@@ -13,7 +13,7 @@ use php_value::{PhpArray, Value};
 use symfony_intl::Countries;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
-use super::intl_choices::{array_flip, intl_error, loader, optional_string};
+use super::intl_choices::{array_flip, choice_translation_locale, intl_error, loader};
 use super::{choice_type, resolver_error};
 use crate::choice_list::factory::caching_factory_decorator::object_id;
 use crate::exception::Error;
@@ -35,18 +35,16 @@ impl FormTypeInterface for CountryType {
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let this = object_id(self);
         let choice_loader = DefaultValue::lazy(move |options| {
-            let choice_translation_locale = optional_string(options, "choice_translation_locale")?;
+            let choice_translation_locale = choice_translation_locale(options)?;
             let alpha3 = options.offset_get("alpha3")?.is_truthy();
             let vary = Value::from(PhpArray::list([
-                choice_translation_locale
-                    .clone()
-                    .map_or(Value::Null, Value::from),
+                Value::from(choice_translation_locale.as_str()),
                 Value::Bool(alpha3),
             ]));
             Ok(loader(
                 this,
                 move || {
-                    let locale = choice_translation_locale.as_deref();
+                    let locale = Some(choice_translation_locale.as_str());
                     let names = if alpha3 {
                         Countries::get_alpha3_names(locale)
                     } else {

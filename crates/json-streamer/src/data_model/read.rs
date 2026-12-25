@@ -13,6 +13,7 @@ use php_value::Key;
 use symfony_type_info::Type;
 
 use crate::mapping::ValueTransformerRef;
+use crate::read::type_check;
 use crate::{Error, Result};
 
 const COMPOSITE_NODE: &str = "Symfony\\Component\\JsonStreamer\\DataModel\\Read\\CompositeNode";
@@ -32,9 +33,13 @@ pub struct Property {
 impl Property {
     /// `$property['accessor']($accessor)`: the PHP expression of the value
     /// once each transformer has been applied.
-    pub fn accessor(&self, accessor: &str) -> Result<String> {
+    ///
+    /// Only the first transformer gets the decoded JSON value, which is not
+    /// checked yet: it is checked against the type of a function's first
+    /// parameter, for a property of `class`.
+    pub fn accessor(&self, accessor: &str, class: &str) -> Result<String> {
         let mut accessor = accessor.to_owned();
-        for transformer in &self.value_transformers {
+        for (i, transformer) in self.value_transformers.iter().enumerate() {
             accessor = match transformer {
                 ValueTransformerRef::Service(id) => format!(
                     "$transformers->get({})->transform({accessor}, $options)",
@@ -46,6 +51,18 @@ impl Property {
                             "Cannot generate accessor for anonymous function \"{}\".",
                             closure.name()
                         )));
+                    }
+                    if i == 0
+                        && let Some(check) =
+                            closure.first_parameter_type().and_then(type_check::code)
+                    {
+                        // the first check assigns the value, so that the
+                        // accessor is evaluated once
+                        let check = check.replacen("$input", &format!("($input = {accessor})"), 1);
+                        accessor = format!(
+                            "({check} ? $input : throw new \\Symfony\\Component\\JsonStreamer\\Exception\\UnexpectedValueException(\\sprintf('Unexpected \"%s\" value for \"%s\".', \\get_debug_type($input), {})))",
+                            crate::php::var_export_string(&format!("{class}::${}", self.name))
+                        );
                     }
                     if closure.is_user_defined() {
                         format!("{}({accessor}, $options)", closure.function_name())
@@ -117,7 +134,13 @@ impl Node {
                 "Cannot set \"{COMPOSITE_NODE}\" as a \"{COMPOSITE_NODE}\" node."
             )));
         }
-        nodes.sort_by_key(|n| std::cmp::Reverse(n.precision()));
+        // lists before the other collections
+        nodes.sort_by_key(|n| {
+            std::cmp::Reverse((
+                n.precision(),
+                crate::read::php_generator::collection_is_list(n) == Some(true),
+            ))
+        });
         Ok(Self::Composite(nodes))
     }
 

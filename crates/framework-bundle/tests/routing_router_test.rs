@@ -522,6 +522,24 @@ fn testExceptionOnNonExistentParameterWithSfContainer() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn testExceptionOnNonExistentParameterIsThrownOnEveryCall() -> TestResult {
+    let mut route = Route::new("/foo")?;
+    route.set_host("%app.host%")?;
+    let sc = get_service_container(routes_with("foo", route))?;
+
+    let mut router = router(sf(&sc), None)?;
+
+    for _ in 0..2 {
+        assert_error(
+            router.get_route_collection(),
+            "Symfony\\Component\\DependencyInjection\\Exception\\ParameterNotFoundException",
+            "You have requested a non-existent parameter \"app.host\".",
+        );
+    }
+    Ok(())
+}
+
 fn object_parameters() -> TestResult<Arc<dyn psr_container::ContainerInterface>> {
     let pc = Container::new(None);
     ContainerInterface::set(&*pc, "object", Some(StdClass::object(PhpArray::new())))?;

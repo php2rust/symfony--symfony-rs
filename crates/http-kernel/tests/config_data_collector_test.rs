@@ -10,12 +10,15 @@
 use std::sync::Arc;
 
 use php_date::DateTimeImmutable;
-use php_value::Value;
+use php_value::{Key, Value};
+use symfony_dependency_injection::kernel::services_bundle::{SERVICES_BUNDLE, ServicesBundle};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::bundle::BundleAdapter;
 use symfony_http_kernel::data_collector::config_data_collector::{KernelInfo, Runtime};
 use symfony_http_kernel::data_collector::{ConfigDataCollector, DataCollectorInterface};
 use symfony_http_kernel::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, MAJOR_VERSION, MINOR_VERSION};
+use symfony_var_dumper::StubObject;
 
 /// `new KernelForTest('test', true)`.
 struct KernelForTest;
@@ -103,4 +106,25 @@ fn testCollectWithoutKernel() {
     assert_eq!("n/a", c.get_env());
     assert_eq!(Value::from("n/a"), c.is_debug());
     assert_runtime(&c);
+}
+
+#[test]
+fn testCollectListsTheInnerClassOfAdaptedBundles() {
+    let adapter = BundleAdapter::new(Arc::new(ServicesBundle::bundle()));
+    let kernel = crate::kernel_test::kernel_with_bundles(vec![(
+        "ServicesBundle".to_owned(),
+        Arc::new(adapter),
+    )]);
+    let mut c = ConfigDataCollector::new();
+    c.set_kernel(kernel);
+    c.collect(&Request::default(), &Response::default(), None);
+
+    let Value::Array(bundles) = c.get_bundles() else {
+        panic!("no bundles")
+    };
+    let class = bundles
+        .get(&Key::from("ServicesBundle"))
+        .and_then(Value::as_object)
+        .and_then(|stub| stub.downcast_ref::<StubObject>().map(|s| s.get().value));
+    assert_eq!(Some(Value::from(SERVICES_BUNDLE)), class);
 }

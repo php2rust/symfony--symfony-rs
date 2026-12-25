@@ -297,3 +297,89 @@ fn testRestoreOriginalOnEmptyAfterPop() {
 
     assert_eq!(original, pcntl::pcntl_signal_get_handler(signal).unwrap());
 }
+
+#[test]
+fn testPopPreviousHandlersCancelsThePendingAlarm() {
+    let _tear_down = TearDown;
+    let registry = SignalRegistry::new();
+    registry.push_current_handlers().unwrap();
+    registry.register(SIGALRM, noop()).unwrap();
+    registry.schedule_alarm(600);
+
+    registry.pop_previous_handlers().unwrap();
+
+    assert!(matches!(
+        pcntl::pcntl_signal_get_handler(SIGALRM).unwrap(),
+        SignalDisposition::Default
+    ));
+    assert_eq!(0, pcntl::pcntl_alarm(0));
+}
+
+#[test]
+fn testPopPreviousHandlersKeepsThePendingAlarmOfTheOuterScope() {
+    let _tear_down = TearDown;
+    let registry = SignalRegistry::new();
+    registry.push_current_handlers().unwrap();
+    registry.register(SIGALRM, noop()).unwrap();
+    registry.schedule_alarm(600);
+
+    registry.push_current_handlers().unwrap();
+    registry.register(SIGALRM, noop()).unwrap();
+    registry.pop_previous_handlers().unwrap();
+
+    assert!(pcntl::pcntl_alarm(0) > 0);
+}
+
+#[test]
+fn testPopPreviousHandlersKeepsThePendingAlarmOfAScopeFurtherOut() {
+    let _tear_down = TearDown;
+    let registry = SignalRegistry::new();
+    registry.push_current_handlers().unwrap();
+    registry.register(SIGALRM, noop()).unwrap();
+    registry.schedule_alarm(600);
+
+    registry.push_current_handlers().unwrap();
+    registry.register(SIGUSR1, noop()).unwrap();
+
+    registry.push_current_handlers().unwrap();
+    registry.register(SIGALRM, noop()).unwrap();
+    registry.pop_previous_handlers().unwrap();
+
+    assert!(pcntl::pcntl_alarm(0) > 0);
+}
+
+#[test]
+fn testPopPreviousHandlersKeepsThePendingAlarmOfAnotherRegistry() {
+    let _tear_down = TearDown;
+    let outer_registry = SignalRegistry::new();
+    outer_registry.push_current_handlers().unwrap();
+    outer_registry.register(SIGALRM, noop()).unwrap();
+    outer_registry.schedule_alarm(600);
+    let outer = pcntl::pcntl_signal_get_handler(SIGALRM).unwrap();
+
+    let inner_registry = SignalRegistry::new();
+    inner_registry.push_current_handlers().unwrap();
+    inner_registry.register(SIGALRM, noop()).unwrap();
+    inner_registry.schedule_alarm(600);
+    inner_registry.pop_previous_handlers().unwrap();
+
+    let restored = pcntl::pcntl_signal_get_handler(SIGALRM).unwrap();
+    assert!(pcntl::same_callback(
+        outer.callback().unwrap(),
+        restored.callback().unwrap()
+    ));
+    assert!(pcntl::pcntl_alarm(0) > 0);
+}
+
+#[test]
+fn testPopPreviousHandlersKeepsAnAlarmItDidNotSchedule() {
+    let _tear_down = TearDown;
+    pcntl::pcntl_alarm(600);
+
+    let registry = SignalRegistry::new();
+    registry.push_current_handlers().unwrap();
+    registry.register(SIGALRM, noop()).unwrap();
+    registry.pop_previous_handlers().unwrap();
+
+    assert!(pcntl::pcntl_alarm(0) > 0);
+}

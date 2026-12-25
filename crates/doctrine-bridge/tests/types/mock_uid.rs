@@ -1,6 +1,6 @@
 //! `createMock(AbstractUid::class)` and `createStub(AbstractUid::class)`:
 //! an `AbstractUid` object whose `toRfc4122()` or `toBinary()` returns
-//! `'foo'` and counts its calls.
+//! its text and counts its calls.
 //!
 //! Upstream: none
 
@@ -8,10 +8,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 
-/// The mocked uid: `expects($this->once())->method($method)->willReturn('foo')`.
+/// The mocked uid: `expects($this->once())->method($method)->willReturn($text)`.
 #[derive(Debug, Default)]
 pub struct MockUid {
     pub method: &'static str,
+    pub text: Vec<u8>,
     pub calls: AtomicUsize,
 }
 
@@ -39,6 +40,6 @@ impl PhpObject for MockUid {
             return Some(Ok(Value::Null));
         }
         self.calls.fetch_add(1, Ordering::SeqCst);
-        Some(Ok(Value::from("foo")))
+        Some(Ok(Value::string(self.text.clone())))
     }
 }

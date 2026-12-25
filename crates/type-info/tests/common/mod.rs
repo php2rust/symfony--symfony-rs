@@ -7,17 +7,19 @@
 //! Upstream: none
 
 use std::error::Error;
-use std::sync::Once;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, Once, PoisonError};
 
 use php_value::object::{EnumCase, GenericObject, StdClass};
 use php_value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Type as ReflectionType,
     Visibility,
 };
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_type_info::class_table::{ClassKind, ClassSource};
+use symfony_type_info::ty::CollectionType;
 use symfony_type_info::type_context_factory::collect_uses;
-use symfony_type_info::{ShapeItem, Type, TypeIdentifier, class_table};
+use symfony_type_info::{IsList, ShapeItem, Type, TypeIdentifier, class_table};
 
 pub type TestResult = Result<(), Box<dyn Error>>;
 
@@ -211,6 +213,12 @@ fn declare_fixture_classes() {
         .method(method("getSelf", Some("self"), &[]))
         .method(method("getStatic", Some("static"), &[]))
         .method(method("getNullableStatic", Some("?static"), &[]))
+        .method(method("getSelfOrStatic", Some("self|static"), &[]))
+        .method(method(
+            "getNullableSelfOrStatic",
+            Some("self|static|null"),
+            &[],
+        ))
         .method(method("getNothing", None, &[]))
         .method(method(
             "setBuiltin",
@@ -405,12 +413,145 @@ impl PhpObject for Instance {
     }
 }
 
+/// A `\Traversable` of a test with the given entries. It counts how often
+/// it is iterated, and can hold itself.
+#[derive(Debug)]
+pub struct Entries {
+    class: &'static str,
+    interface: &'static str,
+    pairs: Mutex<Vec<(Value, Value)>>,
+    traversals: AtomicUsize,
+}
+
+impl Entries {
+    /// An object of `class`, which implements `interface` (`Iterator` or
+    /// `IteratorAggregate`).
+    pub fn object(
+        class: &'static str,
+        interface: &'static str,
+        entries: Vec<(Value, Value)>,
+    ) -> Value {
+        Value::new_object(Self {
+            class,
+            interface,
+            pairs: Mutex::new(entries),
+            traversals: AtomicUsize::new(0),
+        })
+    }
+
+    pub fn of(value: &Value) -> &Self {
+        let Value::Object(object) = value else {
+            panic!("an object");
+        };
+        object
+            .as_ref()
+            .downcast_ref()
+            .unwrap_or_else(|| panic!("an Entries object"))
+    }
+
+    pub fn push(&self, key: Value, value: Value) {
+        self.pairs
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((key, value));
+    }
+
+    pub fn traversals(&self) -> usize {
+        self.traversals.load(Ordering::Relaxed)
+    }
+}
+
+impl PhpObject for Entries {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == self.interface || class == "Traversable"
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        self.traversals.fetch_add(1, Ordering::Relaxed);
+        Some(Ok(self
+            .pairs
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()))
+    }
+}
+
+/// Pairs of object types with one string form and another structure, for
+/// `provideTypesWithTheSameStringRepresentation()`.
+#[expect(
+    clippy::unwrap_used,
+    reason = "a test helper; a failure fails the test"
+)]
+pub fn object_types_with_the_same_string() -> Vec<(Type, Type)> {
+    let object = || Type::object_of("ArrayObject");
+    let generic = Type::generic(object(), vec![Type::int(), Type::string()]).unwrap();
+    let template = |bound: Type| Type::template("T", Some(bound));
+    let of_template = |bound: Type| Type::generic(object(), vec![template(bound)]).unwrap();
+    vec![
+        (
+            generic.clone(),
+            Type::Collection(CollectionType::new(generic, IsList::No).unwrap()),
+        ),
+        (of_template(Type::int()), of_template(Type::string())),
+        (
+            Type::enum_of(DUMMY_ENUM, None).unwrap(),
+            Type::object_of(DUMMY_ENUM),
+        ),
+        (
+            Type::enum_of(DUMMY_BACKED_ENUM, None).unwrap(),
+            Type::object_of(DUMMY_BACKED_ENUM),
+        ),
+    ]
+}
+
+/// The pairs of the union and collection tests: also arrays.
+#[expect(
+    clippy::unwrap_used,
+    reason = "a test helper; a failure fails the test"
+)]
+pub fn types_with_the_same_string() -> Vec<(Type, Type)> {
+    fixtures();
+    let generic = Type::generic(
+        Type::builtin(TypeIdentifier::Array),
+        vec![Type::int(), Type::string()],
+    )
+    .unwrap();
+    let template = |bound: Type| Type::template("T", Some(bound));
+    let array_of = |bound: Type| Type::array(Some(template(bound)), None, IsList::No).unwrap();
+    let mut pairs = vec![
+        (
+            generic.clone(),
+            Type::Collection(CollectionType::new(generic, IsList::No).unwrap()),
+        ),
+        (template(Type::int()), template(Type::string())),
+        (array_of(Type::int()), array_of(Type::string())),
+    ];
+    pairs.extend(object_types_with_the_same_string());
+    pairs
+}
+
 fn json_text(json: &serde_json::Value, key: &str) -> Option<String> {
     json[key].as_str().map(str::to_owned)
 }
 
 fn json_list<'a>(json: &'a serde_json::Value, key: &str) -> &'a [serde_json::Value] {
     json[key].as_array().map_or(&[], Vec::as_slice)
+}
+
+/// A list of `[string, string]`.
+fn json_pairs(json: &serde_json::Value, key: &str) -> Vec<(String, String)> {
+    json_list(json, key)
+        .iter()
+        .filter_map(|pair| Some((pair[0].as_str()?.to_owned(), pair[1].as_str()?.to_owned())))
+        .collect()
 }
 
 fn json_doc_comments(json: &serde_json::Value, key: &str) -> Vec<(String, String)> {
@@ -443,6 +584,7 @@ fn declare_recorded_fixtures() {
             .collect();
         if let Some(entry) = class_table::get(&name) {
             let source = ClassSource {
+                method_traits: json_pairs(class, "method_traits"),
                 doc_comment: json_text(class, "doc"),
                 method_doc_comments: json_doc_comments(class, "methods"),
                 property_doc_comments: json_doc_comments(class, "properties"),
@@ -500,15 +642,8 @@ fn declare_recorded_fixtures() {
                 "Tests/Fixtures/{}",
                 json_text(class, "file").expect("a file")
             )),
-            uses: json_list(class, "uses")
-                .iter()
-                .map(|u| {
-                    (
-                        u[0].as_str().expect("an alias").to_owned(),
-                        u[1].as_str().expect("a class").to_owned(),
-                    )
-                })
-                .collect(),
+            uses: json_pairs(class, "uses"),
+            method_traits: json_pairs(class, "method_traits"),
             traits: json_list(class, "traits")
                 .iter()
                 .filter_map(|t| t.as_str().map(str::to_owned))

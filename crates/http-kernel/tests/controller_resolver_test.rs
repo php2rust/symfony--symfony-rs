@@ -1,4 +1,4 @@
-//! ControllerResolverTest.php at symfony/http-kernel v8.1.11. Names and
+//! ControllerResolverTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's; the test methods are in
 //! `common/controller_resolver_test_class.rs`, shared with the test
 //! classes that extend this one.

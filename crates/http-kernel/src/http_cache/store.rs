@@ -21,7 +21,6 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::fs::File;
-use std::io::{Seek, SeekFrom, Write};
 use std::sync::{Mutex, PoisonError};
 
 use php_value::serialize::{Classes, Unserializer, serialize};
@@ -108,6 +107,15 @@ fn implode(values: &[Option<PhpString>]) -> Vec<u8> {
     out
 }
 
+/// `$prefix.hash('sha256', $data)`.
+fn sha256_key(prefix: &str, data: &[u8]) -> PhpString {
+    let mut hex = String::from(prefix);
+    for byte in Sha256::digest(data) {
+        let _ = write!(hex, "{byte:02x}");
+    }
+    PhpString::from(hex)
+}
+
 impl Store {
     /// `new Store($root, $options)`: `private_headers` is `['Set-Cookie']`
     /// when `None`.
@@ -155,23 +163,28 @@ impl Store {
         PhpString::from(path)
     }
 
+    /// `$this->getPath($key).'.lck'`.
+    fn get_lock_path(&self, key: &[u8]) -> PhpString {
+        PhpString::from([self.get_path(key).as_bytes(), b".lck"].concat())
+    }
+
     /// `generateCacheKey($request)`.
     fn generate_cache_key(request: &mut Request) -> Result<PhpString, Throwable> {
         let mut key = request.get_uri().map_err(foundation)?.as_bytes().to_vec();
         if request.get_method().map_err(foundation)?.as_bytes() == b"QUERY" {
             // add null byte to separate the URI from the body and avoid boundary collisions
             // which could lead to cache poisoning
+            // the content type is added as it tells how the body is read
+            key.push(0);
+            let content_type = request.headers().get("Content-Type", Some(""));
+            key.extend_from_slice(content_type.unwrap_or_default().as_bytes());
             key.push(0);
             match request.get_content(false).map_err(foundation)? {
                 ContentValue::String(content) => key.extend_from_slice(content.as_bytes()),
                 ContentValue::Resource(_) => {}
             }
         }
-        let mut hex = String::from("md");
-        for byte in Sha256::digest(&key) {
-            let _ = write!(hex, "{byte:02x}");
-        }
-        Ok(PhpString::from(hex))
+        Ok(sha256_key("md", &key))
     }
 
     /// `getCacheKey($request)` (private in PHP; the tests reach it by
@@ -191,10 +204,8 @@ impl Store {
 
     /// `generateContentDigest($response)`.
     fn generate_content_digest(content: &[u8]) -> PhpString {
-        PhpString::from(format!(
-            "en{:032x}",
-            twox_hash::XxHash3_128::oneshot(content)
-        ))
+        // all the entries with the same digest share one body file, so the hash must resist collisions
+        sha256_key("en", content)
     }
 
     /// `requestsMatch($vary, $env1, $env2)`.
@@ -205,6 +216,11 @@ impl Store {
         for header in
             vary.split(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | b'\x0b' | b'\x0c' | b','))
         {
+            // "Vary: *" always fails to match, see RFC 9111, section 4.1
+            if header == b"*" {
+                return false;
+            }
+
             // preg_split() keeps the empty pieces at either end.
             let key: Vec<u8> = header
                 .iter()
@@ -286,21 +302,6 @@ impl Store {
         let path = self.get_path(key);
         if !overwrite && fs::file_exists(path.as_bytes()) {
             return true;
-        }
-
-        {
-            let mut state = self.state();
-            if let Some(fp) = state.locks.get_mut(key) {
-                let _ = fp.set_len(0);
-                let _ = fp.seek(SeekFrom::Start(0));
-                if fp.write_all(data).is_err() {
-                    let _ = fp.set_len(0);
-                    return false;
-                }
-                drop(state);
-                let _ = fsphp::chmod(path.as_bytes(), 0o666 & !fsphp::umask());
-                return true;
-            }
         }
 
         let dir = php_value::path::dirname(path.as_bytes());
@@ -422,7 +423,7 @@ impl StoreInterface for Store {
         if self.state().locks.contains_key(key.as_bytes()) {
             return Ok(Lock::Acquired);
         }
-        let path = self.get_path(key.as_bytes());
+        let path = self.get_lock_path(key.as_bytes());
         let dir = php_value::path::dirname(path.as_bytes());
         if !fs::is_dir(&dir) && !fsphp::mkdir_recursive(&dir, 0o777).value && !fs::is_dir(&dir) {
             return Ok(Lock::Held(path));
@@ -463,7 +464,7 @@ impl StoreInterface for Store {
         if self.state().locks.contains_key(key.as_bytes()) {
             return Ok(true); // shortcut if lock held by this process
         }
-        let path = self.get_path(key.as_bytes());
+        let path = self.get_lock_path(key.as_bytes());
         if !fs::is_file(path.as_bytes()) {
             return Ok(false);
         }
@@ -527,6 +528,12 @@ impl StoreInterface for Store {
         response: &ResponseHandle,
     ) -> Result<PhpString, Throwable> {
         let key = self.get_cache_key(request)?;
+
+        // A response that varies on "*" never matches another request, so no entry is written
+        if response.with(|r| r.get_vary().iter().any(|name| name.as_bytes() == b"*")) {
+            return Ok(key);
+        }
+
         let stored_env = request.with(|r| {
             headers_array(
                 r.headers()

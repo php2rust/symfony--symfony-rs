@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveNamedArgumentsPassTest.php at
-//! symfony/dependency-injection 9b34cad8. Names and assertions are
+//! symfony/dependency-injection 351e4d1b. Names and assertions are
 //! PHPUnit's. The fixture classes (`NamedArgumentsDummy`,
 //! `SimilarArgumentsDummy`, `NamedArgumentsVariadicsDummy`,
 //! `FactoryDummyWithoutReturnTypes`, `TestDefinition1`,

@@ -19,14 +19,17 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
+use php2rust_doctrine_dbal::cache::ArrayResult;
 use php2rust_doctrine_dbal::driver::middleware::{AbstractDriverMiddleware, Middleware};
 use php2rust_doctrine_dbal::driver::{BoxFuture, Driver};
+use php2rust_doctrine_dbal::platforms::{AbstractPlatform, PostgreSQLPlatform, SharedPlatform};
 use php2rust_doctrine_dbal::schema::{DefaultSchemaManagerFactory, Schema, Table};
 use php2rust_doctrine_dbal::{
     Configuration, Connection, ConnectionOverrides, DriverManager, Exception as DbalException,
-    ParameterTypes,
+    ParameterTypes, Result as DbalResult,
 };
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use symfony_cache::PruneableInterface;
 use symfony_cache::doctrine_dbal_adapter::{ConnOrDsn, DoctrineDbalAdapter, Options};
 
 use crate::adapter_test_case as cases;
@@ -106,7 +109,7 @@ fn fetch_one(conn: &Connection, sql: &str, params: &PhpArray) -> Option<Value> {
 }
 
 /// Runs a call of the DBAL port, which finishes when it is first polled.
-fn poll<F: std::future::Future>(future: F) -> F::Output {
+pub fn poll<F: std::future::Future>(future: F) -> F::Output {
     match std::pin::pin!(future)
         .as_mut()
         .poll(&mut std::task::Context::from_waker(std::task::Waker::noop()))
@@ -185,6 +188,11 @@ fn testClearWithInvalidPrefix() {
 #[test]
 fn testWeirdDataMatchingMetadataWrappedValues() {
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    cases::test_invalid_key_without_assertions::<Case>();
 }
 
 #[test]
@@ -388,6 +396,91 @@ impl ConnectionOverrides for RecordingConnection {
 
     fn is_transaction_active(&self, _connection: &Connection) -> Option<bool> {
         Some(true)
+    }
+}
+
+/// The stub of `Connection` with a `PostgreSQLPlatform`: the queries give
+/// one expired item, the statements change one row.
+struct PostgreSqlStub {
+    platform: SharedPlatform,
+    queries: Mutex<Vec<String>>,
+}
+
+impl ConnectionOverrides for PostgreSqlStub {
+    fn execute_query<'c, 'a>(
+        &'a self,
+        connection: &'c Connection,
+        sql: &'a str,
+        _params: &'a PhpArray,
+        _types: &'a ParameterTypes,
+    ) -> Option<BoxFuture<'a, Result<DbalResult<'c>, DbalException>>>
+    where
+        'c: 'a,
+    {
+        self.queries.lock().unwrap().push(sql.to_owned());
+        // fetchOne() of the stub gives null, iterateNumeric() a row
+        let rows = if sql.starts_with("SELECT 1 ") {
+            Vec::new()
+        } else {
+            vec![PhpArray::list([Value::from("key"), Value::Null])]
+        };
+        let result = ArrayResult::new(vec!["id".into(), "data".into()], rows);
+        Some(Box::pin(async move {
+            Ok(DbalResult::new(Box::new(result), connection))
+        }))
+    }
+
+    fn execute_statement<'a>(
+        &'a self,
+        _connection: &'a Connection,
+        sql: &'a str,
+        _params: &'a PhpArray,
+        _types: &'a ParameterTypes,
+    ) -> Option<BoxFuture<'a, Result<i64, DbalException>>> {
+        self.queries.lock().unwrap().push(sql.to_owned());
+        Some(Box::pin(async { Ok(1) }))
+    }
+
+    fn get_database_platform<'a>(
+        &'a self,
+        _connection: &'a Connection,
+    ) -> Option<
+        BoxFuture<'a, Result<&'a (dyn AbstractPlatform + Send + Sync + 'static), DbalException>>,
+    > {
+        Some(Box::pin(async { Ok(&*self.platform) }))
+    }
+
+    fn get_shared_database_platform<'a>(
+        &'a self,
+        _connection: &'a Connection,
+    ) -> Option<BoxFuture<'a, Result<SharedPlatform, DbalException>>> {
+        Some(Box::pin(async { Ok(self.platform.clone()) }))
+    }
+}
+
+#[test]
+fn testLifetimeIsNotAddedToTimeOnPostgreSQL() {
+    let db_file = format!("{}/db", test_dir("postgresql"));
+    let stub = Arc::new(PostgreSqlStub {
+        platform: Arc::new(PostgreSQLPlatform::new()),
+        queries: Mutex::default(),
+    });
+    let conn = Arc::new(Connection::with_overrides(
+        sqlite_params(&db_file),
+        Arc::clone(sqlite_connection(&db_file).get_driver()),
+        Some(dbal_config()),
+        Arc::clone(&stub) as Arc<dyn ConnectionOverrides>,
+    ));
+    let pool = create(conn);
+
+    assert!(!pool.has_item(b"key").unwrap());
+    assert!(!pool.get_item(b"key").unwrap().is_hit());
+    assert!(PruneableInterface::prune(&pool));
+
+    let queries = stub.queries.lock().unwrap().clone();
+    assert_eq!(4, queries.len(), "{queries:?}");
+    for query in queries {
+        assert!(!query.contains("item_lifetime + item_time"), "{query}");
     }
 }
 

@@ -56,7 +56,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             Value::from(Parameter::new("kernel.secret")),
             abstract_arg("expired signature storage"),
             abstract_arg("max signature uses")
-        ])?;
+        ])?
+        .arg("$purpose", "login_link")?;
     services
         .set(
             Some("security.authenticator.expired_login_link_storage"),

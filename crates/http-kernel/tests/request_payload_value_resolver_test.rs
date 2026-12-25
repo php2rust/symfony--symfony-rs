@@ -37,15 +37,21 @@ use symfony_http_kernel::request_payload_value_resolver::{
     PayloadError, PayloadSerializer, PayloadValidator, PayloadViolationList,
     RequestPayloadValueResolver,
 };
-use symfony_property_info::extractor::ReflectionExtractor;
-use symfony_serializer::encoder::JsonEncoder;
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpStanExtractor, ReflectionExtractor};
 use symfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
 use symfony_serializer::encoder::xml_encoder::XmlEncoder;
+use symfony_serializer::encoder::{DecoderInterface, JsonEncoder};
 use symfony_serializer::exception::Error as SerializerError;
-use symfony_serializer::http_kernel::{PayloadSerializerAdapter, payload_error};
+use symfony_serializer::http_kernel::{
+    PayloadSerializerAdapter, UploadedFileDenormalizer, payload_error,
+};
+use symfony_serializer::mapping::factory::ClassMetadataFactory;
+use symfony_serializer::mapping::loader::AttributeLoader;
+use symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter;
 use symfony_serializer::normalizer::{
-    ArrayDenormalizer, BackedEnumNormalizer, DenormalizerInterface, ObjectNormalizer,
-    ObjectNormalizerArgs, SupportedTypes, SupportedTypesInterface,
+    ArrayDenormalizer, BackedEnumNormalizer, DenormalizerInterface, NormalizerInterface,
+    ObjectNormalizer, ObjectNormalizerArgs, SupportedTypes, SupportedTypesInterface,
 };
 use symfony_serializer::{Component, Context, Serializer, SerializerComponent};
 use symfony_validator::constraint_violation::ConstraintViolation;
@@ -1273,6 +1279,41 @@ const XML_CONTENT: &str = r#"<?xml version="1.0"?><request><price>50</price></re
 #[case::configure_with_no_format_sends_json(Value::Null, "application/json", JSON_CONTENT)]
 #[case::configure_with_no_format_sends_xml(Value::Null, "application/xml", XML_CONTENT)]
 #[case::configure_with_csv_sends_csv(Value::string("csv"), "text/csv", "price\n50")]
+#[case::configure_with_no_format_sends_jsonld_without_a_decoder(
+    Value::Null,
+    "application/ld+json",
+    JSON_CONTENT
+)]
+#[case::configure_with_no_format_sends_jsonapi_without_a_decoder(
+    Value::Null,
+    "application/vnd.api+json",
+    JSON_CONTENT
+)]
+#[case::configure_with_no_format_sends_a_json_variant_with_parameters(
+    Value::Null,
+    "application/ld+json; charset=utf-8; profile=\"urn:example+yaml\"",
+    JSON_CONTENT
+)]
+#[case::configure_with_no_format_sends_an_xml_variant_without_a_decoder(
+    Value::Null,
+    "application/hal+xml",
+    XML_CONTENT
+)]
+#[case::configure_with_no_format_sends_an_xml_variant_with_parameters(
+    Value::Null,
+    "application/atom+xml; charset=utf-8",
+    XML_CONTENT
+)]
+#[case::configure_with_jsonapi_sends_jsonapi_without_a_decoder(
+    Value::string("jsonapi"),
+    "application/vnd.api+json",
+    JSON_CONTENT
+)]
+#[case::configure_with_hal_sends_an_xml_variant_without_a_decoder(
+    Value::string("hal"),
+    "application/hal+xml",
+    XML_CONTENT
+)]
 fn testAcceptFormatPassed(
     #[case] accept_format: Value,
     #[case] content_type_header: &str,
@@ -1339,6 +1380,24 @@ fn testAcceptFormatPassed(
 #[case::configure_with_no_format_sends_plain_text(
     Value::Null,
     "text/plain",
+    "price: 50",
+    "Unsupported format, \"txt\" must be explicitly listed in \"acceptFormat\"."
+)]
+#[case::configure_with_xml_sends_an_xml_variant(
+    Value::string("xml"),
+    "application/hal+xml",
+    "<request><price>50</price></request>",
+    "Unsupported format, expects \"xml\", but \"hal\" given."
+)]
+#[case::configure_with_no_format_sends_yaml_with_a_json_suffix_in_a_parameter(
+    Value::Null,
+    "application/x-yaml; profile=+json",
+    "price: 50",
+    "Unsupported format, \"yaml\" must be explicitly listed in \"acceptFormat\"."
+)]
+#[case::configure_with_no_format_sends_plain_text_with_an_xml_suffix_in_a_parameter(
+    Value::Null,
+    "text/plain; profile=+xml",
     "price: 50",
     "Unsupported format, \"txt\" must be explicitly listed in \"acceptFormat\"."
 )]
@@ -1707,9 +1766,14 @@ fn testMapRequestPayloadVariadicJson() {
 /// `new UploadedFile(self::FIXTURES_BASE_PATH.'/file-small.txt',
 /// 'file-small.txt')`.
 fn small_image() -> Value {
+    uploaded_file("file-small.txt", "file-small.txt")
+}
+
+/// `new UploadedFile(self::FIXTURES_BASE_PATH.'/'.$file, $originalName)`.
+fn uploaded_file(file: &str, original_name: &str) -> Value {
     let file = UploadedFile::new(
-        format!("{}/file-small.txt", fixtures_base_path()),
-        "file-small.txt",
+        format!("{}/{file}", fixtures_base_path()),
+        original_name,
         None,
         None,
         false,
@@ -1994,4 +2058,469 @@ fn testMapRequestPayloadWithFormDataCoercesStringToBool() {
 #[test]
 fn testMapRequestPayloadWithJsonContentTypeStringValuesCoercesToBool() {
     string_coerced_to_bool("application/json");
+}
+
+/// `Request::create('/', 'POST', [], [], ['image' => $image],
+/// ['CONTENT_TYPE' => 'multipart/form-data; boundary=foo'])`.
+fn files_only_request(image: &Value) -> RequestHandle {
+    create(
+        "/",
+        "POST",
+        PhpArray::new(),
+        php_array! { "image" => image.clone() },
+        content_type("multipart/form-data; boundary=foo"),
+        None,
+    )
+}
+
+#[rstest]
+#[case::plain(false, false)]
+#[case::default_value(true, false)]
+#[case::nullable(false, true)]
+fn testMapRequestPayloadWithUploadedFilesOnly(
+    #[case] has_default_value: bool,
+    #[case] is_nullable: bool,
+) {
+    if !upstream_fetched() {
+        return;
+    }
+    let image = small_image();
+    let resolver = resolver(
+        serializer(vec![object_normalizer(true)], vec![]),
+        Some(MockValidator::valid()),
+    );
+    let argument = argument(
+        "data",
+        Some(&class("RequestPayloadWithFileAndScalars")),
+        false,
+        has_default_value.then_some(Value::Null),
+        is_nullable,
+        payload_attribute(),
+    );
+
+    let arguments = run(&resolver, &files_only_request(&image), &argument).unwrap();
+
+    assert_eq!(
+        Some(class("RequestPayloadWithFileAndScalars").as_str()),
+        arguments[0].as_object().map(|o| o.class())
+    );
+    assert!(get(&arguments[0], "image").identical(&image));
+}
+
+#[test]
+fn testMapRequestPayloadWithUploadedFilesOnlyValidatesMissingProperties() {
+    if !upstream_fetched() {
+        return;
+    }
+    let resolver = resolver(
+        serializer(vec![object_normalizer(true)], vec![]),
+        Some(MockValidator::never()),
+    );
+    let argument = class_argument("data", "RequestPayloadWithFile", payload_attribute());
+
+    let error = run(&resolver, &files_only_request(&small_image()), &argument).unwrap_err();
+
+    let (status, paths) = violation_paths(&error);
+    assert_eq!((422, "price"), (status, paths[0].as_str()));
+}
+
+/// The status code and the property paths of the violations.
+fn violation_paths(error: &Throwable) -> (i64, Vec<String>) {
+    let (status, violations) = validation_failed(error).unwrap();
+    let paths = violations.unwrap().into_iter().map(|(_, path)| path);
+    (status, paths.collect())
+}
+
+#[test]
+fn testRequestPayloadWithManyInvalidItemsReportsTheFirstErrors() {
+    let content = format!("{{\"users\":[{}]}}", ["{}"; 1000].join(","));
+    let resolver = resolver(
+        serializer(
+            vec![
+                Arc::new(ArrayDenormalizer::default()),
+                object_normalizer(true),
+            ],
+            vec![json()],
+        ),
+        Some(validator(false)),
+    );
+    let argument = class_argument("invalid", "UserList", payload_attribute());
+
+    let error = run(&resolver, &post_json(Some(&content)), &argument).unwrap_err();
+
+    let (status, paths) = violation_paths(&error);
+    assert_eq!((422, 50), (status, paths.len()));
+    assert_eq!("users[0].email", paths[0]);
+    assert_eq!("users[24].password", paths[49]);
+}
+
+#[test]
+fn testManyExtraAttributesReportTheFirstOnes() {
+    let extra: Vec<String> = (1..=1000).map(|i| format!("\"k{i}\":0")).collect();
+    let content = format!("{{\"price\":50,{}}}", extra.join(","));
+    payload_fixtures::declare();
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(Arc::new(ClassMetadataFactory::new(Arc::new(
+            AttributeLoader::default(),
+        )))),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    let resolver = resolver(
+        serializer(vec![Arc::new(normalizer)], vec![json()]),
+        Some(validator(false)),
+    );
+    let attribute = MapRequestPayload {
+        serialization_context: php_array! {
+            "allow_extra_attributes" => false,
+            "collect_extra_attributes_errors" => true,
+        },
+        ..MapRequestPayload::default()
+    };
+    let argument = class_argument("invalid", "RequestPayload", attribute.object());
+
+    let error = run(&resolver, &post_json(Some(&content)), &argument).unwrap_err();
+
+    let paths = violation_paths(&error).1;
+    assert_eq!(50, paths.len());
+    assert_eq!(("k1", "k50"), (paths[0].as_str(), paths[49].as_str()));
+}
+
+/// The anonymous decoder of one format, which multiplies the price that
+/// the inner decoder read by 21.
+#[derive(Debug)]
+struct PriceDecoder {
+    format: &'static str,
+    decoder: Component,
+}
+
+impl DecoderInterface for PriceDecoder {
+    fn decode(
+        &self,
+        data: &[u8],
+        format: &str,
+        context: &Context,
+    ) -> symfony_serializer::Result<Value> {
+        let inner = self.decoder.as_decoder().unwrap();
+        let Value::Array(mut decoded) = inner.decode(data, format, context)? else {
+            panic!("the payload is not an array")
+        };
+        let price = decoded.get(&Key::from("price")).unwrap();
+        let price = php_value::ops::to_int(price) * 21;
+        decoded.insert("price", Value::Int(price));
+        Ok(Value::Array(decoded))
+    }
+
+    fn supports_decoding(&self, format: &str, _: &Context) -> bool {
+        self.format == format
+    }
+}
+
+impl SerializerComponent for PriceDecoder {
+    fn debug_type(&self) -> String {
+        class("PriceDecoder")
+    }
+
+    fn as_decoder(&self) -> Option<&dyn DecoderInterface> {
+        Some(self)
+    }
+}
+
+fn xml() -> Component {
+    Arc::new(XmlEncoder::new(&PhpArray::new()))
+}
+
+#[rstest]
+#[case::jsonld("jsonld", "application/ld+json", JSON_CONTENT, Value::Null, json())]
+#[case::jsonapi(
+    "jsonapi",
+    "application/vnd.api+json",
+    JSON_CONTENT,
+    Value::Null,
+    json()
+)]
+#[case::xml(
+    "hal",
+    "application/hal+xml",
+    "<request><price>50</price></request>",
+    Value::Null,
+    xml()
+)]
+#[case::explicit_format(
+    "jsonld",
+    "application/ld+json",
+    JSON_CONTENT,
+    Value::string("jsonld"),
+    json()
+)]
+#[case::parameters(
+    "jsonld",
+    "application/ld+json; charset=utf-8",
+    JSON_CONTENT,
+    Value::Null,
+    json()
+)]
+fn testPayloadFormatSupportedByTheSerializerIsNotNormalized(
+    #[case] format: &'static str,
+    #[case] content_type_header: &str,
+    #[case] content: &str,
+    #[case] accept_format: Value,
+    #[case] decoder: Component,
+) {
+    let resolver = resolver(
+        serializer(
+            vec![object_normalizer(false)],
+            vec![json(), xml(), Arc::new(PriceDecoder { format, decoder })],
+        ),
+        None,
+    );
+    let request = create(
+        "/",
+        "POST",
+        PhpArray::new(),
+        PhpArray::new(),
+        content_type(content_type_header),
+        Some(content),
+    );
+    let attribute = MapRequestPayload {
+        accept_format,
+        ..MapRequestPayload::default()
+    };
+    let argument = class_argument("valid", "RequestPayload", attribute.object());
+
+    let arguments = run(&resolver, &request, &argument).unwrap();
+
+    assert!(
+        equal_lists(&[request_payload(1050)], &arguments),
+        "{arguments:?}"
+    );
+}
+
+/// `createSerializerWithUploadedFiles($nameConverter)`.
+fn serializer_with_uploaded_files(
+    name_converter: Option<CamelCaseToSnakeCaseNameConverter>,
+) -> Arc<dyn PayloadSerializer> {
+    payload_fixtures::declare();
+    let property_info = PropertyInfoExtractor::new(
+        vec![],
+        vec![
+            Arc::new(PhpStanExtractor::default()),
+            Arc::new(ReflectionExtractor::default()),
+        ],
+        vec![],
+        vec![],
+        vec![],
+    );
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        name_converter: name_converter.map(|c| Arc::new(c) as _),
+        property_type_extractor: Some(Arc::new(property_info)),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    serializer(
+        vec![
+            Arc::new(UploadedFileDenormalizer),
+            Arc::new(ArrayDenormalizer::default()),
+            Arc::new(normalizer),
+        ],
+        vec![],
+    )
+}
+
+fn post_with_files(parameters: PhpArray, files: PhpArray) -> RequestHandle {
+    create("/", "POST", parameters, files, PhpArray::new(), None)
+}
+
+#[test]
+fn testMapRequestPayloadGivesUploadedFilesToPropertiesTypedForFiles() {
+    if !upstream_fetched() {
+        return;
+    }
+    let small = |name: &str| uploaded_file("file-small.txt", name);
+    let big = |name: &str| uploaded_file("file-big.txt", name);
+    let (avatar, document, attachment) = (
+        small("avatar.txt"),
+        small("document.txt"),
+        small("attachment.txt"),
+    );
+    let images = PhpArray::list([small("image1.txt"), big("image2.txt")]);
+    let (profile_avatar, cover) = (big("profile.txt"), big("cover.txt"));
+
+    let resolver = resolver(
+        serializer_with_uploaded_files(Some(CamelCaseToSnakeCaseNameConverter::new(None, true))),
+        Some(MockValidator::valid()),
+    );
+    let argument = class_argument(
+        "data",
+        "RequestPayloadWithTypedUploads",
+        payload_attribute(),
+    );
+    let request = post_with_files(
+        php_array! { "title" => "Lyon", "profile" => php_array! { "name" => "Lyon" } },
+        php_array! {
+            "avatar" => avatar.clone(),
+            "document" => document.clone(),
+            "attachment" => attachment.clone(),
+            "images" => images.clone(),
+            "profile" => php_array! { "avatar" => profile_avatar.clone() },
+            "cover_image" => cover.clone(),
+        },
+    );
+
+    let arguments = run(&resolver, &request, &argument).unwrap();
+
+    let payload = &arguments[0];
+    let profile = get(payload, "profile");
+    for (expected, actual) in [
+        (Value::string("Lyon"), get(payload, "title")),
+        (avatar, get(payload, "avatar")),
+        (document, get(payload, "document")),
+        (attachment, get(payload, "attachment")),
+        (Value::Array(images), get(payload, "images")),
+        (Value::string("Lyon"), get(&profile, "name")),
+        (profile_avatar, get(&profile, "avatar")),
+        (cover, get(payload, "coverImage")),
+    ] {
+        assert!(expected.identical(&actual), "{expected:?} {actual:?}");
+    }
+}
+
+#[test]
+fn testMapRequestPayloadDoesNotGiveUploadedFilesToPropertiesNotTypedForFiles() {
+    if !upstream_fetched() {
+        return;
+    }
+    let file = small_image();
+    let resolver = resolver(
+        serializer_with_uploaded_files(None),
+        Some(MockValidator::valid()),
+    );
+    let argument = class_argument(
+        "data",
+        "RequestPayloadWithLooseUploads",
+        payload_attribute(),
+    );
+    let request = post_with_files(
+        php_array! { "title" => "Lyon" },
+        php_array! {
+            "nickname" => file.clone(),
+            "untyped" => file.clone(),
+            "tags" => PhpArray::list([file.clone()]),
+            "anything" => file,
+        },
+    );
+
+    let arguments = run(&resolver, &request, &argument).unwrap();
+
+    let payload = &arguments[0];
+    assert_eq!(Value::string("Lyon"), get(payload, "title"));
+    let tags = get(payload, "tags");
+    let tag = tags.as_array().and_then(|t| t.get(&Key::from(0))).cloned();
+    for value in [
+        get(payload, "nickname"),
+        get(payload, "untyped"),
+        tag.unwrap(),
+        get(payload, "anything"),
+    ] {
+        let object = value.as_object().unwrap();
+        assert!(!object.instance_of("SplFileInfo"));
+        assert!(!object.instance_of("Stringable"));
+    }
+
+    let serializer =
+        Serializer::new(vec![object_normalizer(false)], vec![], PhpArray::new()).unwrap();
+    let data = NormalizerInterface::normalize(&*serializer, payload, None, &PhpArray::new());
+    let encoded = php_value::json::encode(&data.unwrap(), 0, 512)
+        .unwrap()
+        .json
+        .unwrap();
+    assert!(!encoded.contains("file-small.txt"), "{encoded}");
+}
+
+#[rstest]
+#[case::title("title")]
+#[case::label("label")]
+#[case::scan("scan")]
+fn testMapRequestPayloadRefusesUploadedFilesForOtherTypes(#[case] field: &str) {
+    if !upstream_fetched() {
+        return;
+    }
+    let resolver = resolver(serializer_with_uploaded_files(None), Some(validator(true)));
+    let argument = class_argument(
+        "data",
+        "RequestPayloadWithLooseUploads",
+        payload_attribute(),
+    );
+    let mut parameters = php_array! { "nickname" => "Lyon" };
+    if field != "title" {
+        parameters.insert("title", Value::string("Lyon"));
+    }
+    let request = post_with_files(parameters, php_array! { field => small_image() });
+
+    let error = run(&resolver, &request, &argument).unwrap_err();
+
+    let (status, message) = http_exception(&error).unwrap();
+    assert_eq!(422, status);
+    assert!(!message.contains(&fixtures_base_path()), "{message}");
+
+    let (_, violations) = validation_failed(&error).unwrap();
+    let violations = violations.unwrap();
+    assert_eq!(1, violations.len());
+    let (message, path) = &violations[0];
+    assert_eq!(field, path);
+    assert!(
+        message.contains("This value should be of type"),
+        "{message}"
+    );
+    let parameters = first_parameters(&error);
+    assert!(!parameters.contains(&fixtures_base_path()), "{parameters}");
+}
+
+/// `json_encode($violations[0]->getParameters())`.
+fn first_parameters(error: &Throwable) -> String {
+    let exception = error.downcast_ref::<HttpException>().unwrap();
+    let previous = exception.get_previous().unwrap();
+    let previous = previous.downcast_ref::<ValidatorError>().unwrap();
+    let ValidatorClass::ValidationFailed(failed) = &previous.class else {
+        panic!("not a ValidationFailedException")
+    };
+    format!("{:?}", failed.1.iter().next().unwrap().get_parameters())
+}
+
+#[test]
+fn testMapRequestPayloadWithEmptyFileInputConvertsScalars() {
+    let resolver = resolver(serializer(vec![object_normalizer(true)], vec![]), None);
+    let argument = class_argument(
+        "data",
+        "RequestPayloadWithFileAndScalars",
+        payload_attribute(),
+    );
+    let request = create(
+        "/",
+        "POST",
+        php_array! { "skuNumber" => "42", "published" => "true" },
+        php_array! {
+            "image" => php_array! {
+                "name" => "",
+                "type" => "",
+                "tmp_name" => "",
+                "error" => 4, // UPLOAD_ERR_NO_FILE
+                "size" => 0,
+            },
+        },
+        content_type("multipart/form-data; boundary=foo"),
+        None,
+    );
+
+    let arguments = run(&resolver, &request, &argument).unwrap();
+
+    let payload = &arguments[0];
+    assert_eq!(
+        (Value::Null, Value::Int(42), Value::Bool(true)),
+        (
+            get(payload, "image"),
+            get(payload, "skuNumber"),
+            get(payload, "published")
+        )
+    );
 }

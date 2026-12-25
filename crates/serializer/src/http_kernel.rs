@@ -8,8 +8,11 @@
 //!
 //! Upstream: none
 
+mod uploaded_file_denormalizer;
+
 use std::sync::Arc;
 
+use php_value::reflection::Type;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_kernel::request_payload_value_resolver::{
     NotNormalizableError, PayloadError, PayloadSerializer,
@@ -18,9 +21,11 @@ use symfony_http_kernel::serialize_controller_result_attribute_listener::{
     ResultSerializer, SerializeError,
 };
 
-use crate::SerializerInterface;
+pub use self::uploaded_file_denormalizer::UploadedFileDenormalizer;
+pub(crate) use self::uploaded_file_denormalizer::declare_reference_class;
 use crate::exception::{Class, Error};
 use crate::normalizer::DenormalizerInterface;
+use crate::{SerializerComponent, SerializerInterface, php};
 
 const NAMESPACE: &str = "Symfony\\Component\\Serializer\\Exception\\";
 
@@ -83,6 +88,34 @@ pub fn payload_error(error: Error) -> PayloadError {
     PayloadError::Other(Arc::new(error))
 }
 
+/// The names in the native type of a property: the named type, or those
+/// of a union.
+fn native_type_names(class: &str, property: &str) -> Vec<String> {
+    let class = php::class_info(class);
+    let property = class
+        .as_ref()
+        .and_then(|class| class.get_property(property));
+    match property.and_then(|property| property.ty.as_ref()) {
+        Some(Type::Named(name)) => vec![name.clone()],
+        Some(Type::Union(types)) => types
+            .iter()
+            .filter_map(|ty| match ty {
+                Type::Named(name) => Some(name.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// `$serializer instanceof DecoderInterface &&
+/// $serializer->supportsDecoding($format)`.
+fn supports_decoding(serializer: &dyn SerializerComponent, format: &str) -> bool {
+    serializer
+        .as_decoder()
+        .is_some_and(|decoder| decoder.supports_decoding(format, &PhpArray::new()))
+}
+
 /// A serializer as the resolver's serializer.
 #[derive(Clone)]
 pub struct PayloadSerializerAdapter<S>(pub Arc<S>);
@@ -95,7 +128,7 @@ impl<S> std::fmt::Debug for PayloadSerializerAdapter<S> {
 
 impl<S> PayloadSerializer for PayloadSerializerAdapter<S>
 where
-    S: SerializerInterface + DenormalizerInterface + Send + Sync,
+    S: SerializerInterface + DenormalizerInterface + SerializerComponent + Send + Sync,
 {
     fn denormalize(
         &self,
@@ -119,6 +152,14 @@ where
         self.0
             .deserialize(&Value::String(data.clone()), type_, format, context)
             .map_err(payload_error)
+    }
+
+    fn supports_decoding(&self, format: &str) -> bool {
+        supports_decoding(self.0.as_ref(), format)
+    }
+
+    fn native_type_names(&self, class: &str, property: &str) -> Vec<String> {
+        native_type_names(class, property)
     }
 }
 
@@ -218,6 +259,14 @@ impl PayloadSerializer for ComponentAdapter {
         self.serializer()
             .deserialize(&Value::String(data.clone()), type_, format, context)
             .map_err(payload_error)
+    }
+
+    fn supports_decoding(&self, format: &str) -> bool {
+        supports_decoding(self.0.as_ref(), format)
+    }
+
+    fn native_type_names(&self, class: &str, property: &str) -> Vec<String> {
+        native_type_names(class, property)
     }
 }
 

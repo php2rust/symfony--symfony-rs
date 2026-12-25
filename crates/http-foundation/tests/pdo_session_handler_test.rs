@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/PdoSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
 //! each test runs on a thread of its own (PHPUnit: a process of its own).
 //! The SQLite databases are `symfony_php_pdo::Pdo`s; the file ones get a
 //! unique name in the system's temporary directory and are removed by the
@@ -20,7 +20,7 @@ use php2rust_doctrine_dbal::schema::{Schema, Table};
 use rstest::rstest;
 use symfony_http_foundation::php_session::ini_set;
 use symfony_http_foundation::session::storage::handler::pdo_session_handler::{
-    LOCK_NONE, Options, PdoOrDsn, PdoSessionHandler, Ttl,
+    LOCK_NONE, LOCK_TRANSACTIONAL, Options, PdoOrDsn, PdoSessionHandler, Ttl,
 };
 use symfony_http_foundation::session::storage::handler::{
     SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
@@ -380,6 +380,57 @@ fn testReadLockedConvertsStreamToString() -> TestResult {
     Ok(())
 }
 
+/// `provideLockModes()`.
+#[rstest]
+#[case(LOCK_NONE)]
+#[case(LOCK_TRANSACTIONAL)]
+fn testWriteSessionThatWasRead(#[case] lock_mode: i64) -> TestResult {
+    let storage = handler(memory_sqlite_pdo()?, lock_mode_options(lock_mode))?;
+    storage.open(b"", b"sid")?;
+    storage.read(b"id")?;
+    storage.write(b"id", b"data")?;
+    storage.close()?;
+
+    storage.open(b"", b"sid")?;
+    assert_eq!("data", read(&storage, "id")?);
+    assert!(storage.write(b"id", b"new data")?);
+    storage.close()?;
+
+    storage.open(b"", b"sid")?;
+    assert_eq!("new data", read(&storage, "id")?);
+    storage.close()?;
+    Ok(())
+}
+
+/// `provideLockModes()`.
+#[rstest]
+#[case(LOCK_NONE)]
+#[case(LOCK_TRANSACTIONAL)]
+fn testWriteDoesNotRecreateSessionDestroyedSinceRead(#[case] lock_mode: i64) -> TestResult {
+    let pdo = memory_sqlite_pdo()?;
+    let storage = handler(pdo.clone(), lock_mode_options(lock_mode))?;
+    storage.open(b"", b"sid")?;
+    storage.read(b"id")?;
+    storage.write(b"id", b"data")?;
+    storage.close()?;
+
+    storage.open(b"", b"sid")?;
+    assert_eq!("data", read(&storage, "id")?);
+    pdo.exec("DELETE FROM sessions")?;
+    assert!(storage.write(b"id", b"new data")?);
+    storage.close()?;
+
+    assert_eq!(0, count(&pdo)?);
+    Ok(())
+}
+
+fn lock_mode_options(lock_mode: i64) -> Options {
+    Options {
+        lock_mode,
+        ..Options::default()
+    }
+}
+
 #[test]
 fn testReadingRequiresExactlySameId() -> TestResult {
     let storage = handler(memory_sqlite_pdo()?, Options::default())?;
@@ -610,6 +661,24 @@ fn testGetConnectionConnectsIfNeeded() -> TestResult {
     "pgsql:host=localhost;dbname=test;",
     Some("root"),
     Some("pwd")
+)]
+#[case::postgresql_ssl(
+    "postgresql://localhost/test?serverVersion=16&charset=utf8&sslmode=verify-full&sslrootcert=/ca.pem",
+    "pgsql:host=localhost;dbname=test;sslmode=verify-full;sslrootcert=/ca.pem;",
+    None,
+    None
+)]
+#[case::pgsql_ssl_files(
+    "pgsql://localhost/test?sslmode=require&sslcert=/cert.pem&sslkey=/key.pem&sslcrl=/crl.pem&gssencmode=disable",
+    "pgsql:host=localhost;dbname=test;sslmode=require;sslcert=/cert.pem;sslkey=/key.pem;sslcrl=/crl.pem;gssencmode=disable;",
+    None,
+    None
+)]
+#[case::mysql_ssl_mode(
+    "mysql://localhost/test?sslmode=require",
+    "mysql:host=localhost;dbname=test;",
+    None,
+    None
 )]
 #[case::sqlite_relative_path("sqlite://localhost/tmp/test", "sqlite:tmp/test", None, None)]
 #[case::sqlite_absolute_path("sqlite://localhost//tmp/test", "sqlite:/tmp/test", None, None)]

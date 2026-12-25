@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/MigratingSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
 //! the mocks are [`session_handlers`]'. The serialization tests are `n/a`
 //! (parity manifest): a Rust handler cannot be given to `serialize()`.
 //!

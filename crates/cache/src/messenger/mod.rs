@@ -8,7 +8,11 @@
 mod early_expiration_dispatcher;
 mod early_expiration_handler;
 mod early_expiration_message;
+mod early_expiration_result;
 
-pub use early_expiration_dispatcher::{EarlyExpirationBus, EarlyExpirationDispatcher};
+pub use early_expiration_dispatcher::{
+    EarlyExpirationBus, EarlyExpirationDispatcher, EarlyExpirationEnvelope,
+};
 pub use early_expiration_handler::{CallbackObject, ComputeFn, EarlyExpirationHandler};
 pub use early_expiration_message::{EarlyExpirationMessage, MessageCallback};
+pub use early_expiration_result::EarlyExpirationResult;

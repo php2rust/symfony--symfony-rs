@@ -10,16 +10,22 @@
 //!
 //! Upstream: symfony/http-kernel Tests/EventListener/LocaleAwareListenerTest.php
 
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
+use symfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
+};
 use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, message_of};
+use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, Options};
 use symfony_http_kernel::locale_aware_listener::LocaleAwareListener;
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
@@ -345,4 +351,272 @@ fn testSubRequestDoesNotHideAnUnrelatedErrorThrownByGetLocale() {
         thrown.message.to_string_lossy()
     );
     assert_eq!(Vec::<String>::new(), mock.calls());
+}
+
+/// A controller resolver that gives every request the same controller.
+struct OneController(Controller);
+
+impl ControllerResolverInterface for OneController {
+    fn get_controller(&self, _: &RequestHandle) -> Result<Option<Controller>, Throwable> {
+        Ok(Some(self.0.clone()))
+    }
+}
+
+/// `getArguments($request)` is `[$request]`: the controllers take the
+/// request's locale from the stack, so the port gives no argument.
+struct NoArguments;
+
+impl ArgumentResolverInterface for NoArguments {
+    fn get_arguments(
+        &self,
+        _: &RequestHandle,
+        _: &Controller,
+        _: &[Parameter],
+    ) -> Result<Vec<Value>, Throwable> {
+        Ok(Vec::new())
+    }
+}
+
+/// `createHttpKernel($service, $controller)`.
+fn create_http_kernel(
+    service: &Arc<Service>,
+    request_stack: &RequestStack,
+    controller: impl Fn() -> Response + Send + Sync + 'static,
+) -> Arc<HttpKernel> {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    dispatcher
+        .add_subscriber(Arc::new(listener(service.clone(), request_stack)))
+        .unwrap();
+    HttpKernel::new(
+        dispatcher,
+        Arc::new(OneController(Controller::new(move |_| {
+            Ok(ControllerResult::Response(Handle::new(controller())))
+        }))),
+        Options {
+            request_stack: Some(request_stack.clone()),
+            argument_resolver: Arc::new(NoArguments),
+            handle_all_throwables: false,
+        },
+    )
+}
+
+/// `new StreamedResponse($callback)`.
+fn streamed(callback: impl Fn() -> Result<(), Throwable> + Send + Sync + 'static) -> Response {
+    streamed_response::new(
+        CallbackOrChunks::Callback(Arc::new(callback)),
+        200,
+        ResponseHeaderBag::empty(),
+    )
+    .unwrap()
+}
+
+fn send_content(response: &ResponseHandle) -> Result<(), Throwable> {
+    response.with_mut(|r| r.send_content().map(|_| ()))
+}
+
+/// The locales the streamed callbacks saw.
+type Seen = Arc<Mutex<Vec<Option<String>>>>;
+
+/// `static function () use ($service, &$localeDuringCallback) {
+/// $localeDuringCallback = $service->getLocale(); }`.
+fn note_locale(service: &Arc<Service>, seen: &Seen) -> Response {
+    let (service, seen) = (Arc::clone(service), Arc::clone(seen));
+    streamed(move || {
+        seen.lock().unwrap().push(service.get_locale());
+        Ok(())
+    })
+}
+
+fn locales(expected: &[&str]) -> Vec<Option<String>> {
+    expected.iter().map(|&l| Some(l.to_owned())).collect()
+}
+
+#[test]
+fn testLocaleIsPreservedInStreamedResponseCallback() {
+    let service = Arc::new(Service::new(Some("en")));
+    let seen = Seen::default();
+    let kernel = create_http_kernel(&service, &RequestStack::default(), {
+        let (service, seen) = (service.clone(), seen.clone());
+        move || note_locale(&service, &seen)
+    });
+
+    let response = kernel
+        .handle(&create_request("fr"), MAIN_REQUEST, true)
+        .unwrap();
+    assert_eq!(service.get_locale().as_deref(), Some("en"));
+
+    send_content(&response).unwrap();
+
+    assert_eq!(*seen.lock().unwrap(), locales(&["fr"]));
+    assert_eq!(service.get_locale().as_deref(), Some("en"));
+}
+
+#[test]
+fn testLocaleSetOutsideOfTheListenerIsPreservedInStreamedResponseCallback() {
+    let service = Arc::new(Service::new(Some("en")));
+    let seen = Seen::default();
+    let kernel = create_http_kernel(&service, &RequestStack::default(), {
+        let (service, seen) = (service.clone(), seen.clone());
+        move || {
+            service
+                .call_method("setLocale", &[Value::string("de")])
+                .unwrap()
+                .unwrap();
+            note_locale(&service, &seen)
+        }
+    });
+
+    let response = kernel
+        .handle(&create_request("fr"), MAIN_REQUEST, true)
+        .unwrap();
+    assert_eq!(service.get_locale().as_deref(), Some("en"));
+
+    send_content(&response).unwrap();
+
+    assert_eq!(*seen.lock().unwrap(), locales(&["de"]));
+    assert_eq!(service.get_locale().as_deref(), Some("en"));
+}
+
+#[test]
+fn testLocaleIsRestoredWhenStreamedResponseCallbackThrows() {
+    let service = Arc::new(Service::new(Some("en")));
+    let seen = Seen::default();
+    let kernel = create_http_kernel(&service, &RequestStack::default(), {
+        let (service, seen) = (service.clone(), seen.clone());
+        move || {
+            let (service, seen) = (service.clone(), seen.clone());
+            streamed(move || {
+                seen.lock().unwrap().push(service.get_locale());
+                Err(PhpException::new(PhpClass::RuntimeException, "Streaming failed.").throwable())
+            })
+        }
+    });
+
+    let response = kernel
+        .handle(&create_request("fr"), MAIN_REQUEST, true)
+        .unwrap();
+    let e = send_content(&response).unwrap_err();
+
+    assert_eq!(message_of(&*e), "Streaming failed.");
+    assert_eq!(*seen.lock().unwrap(), locales(&["fr"]));
+    assert_eq!(service.get_locale().as_deref(), Some("en"));
+}
+
+#[test]
+fn testLocaleIsRestoredToParentRequestForSubRequestStreamedResponse() {
+    let service = Arc::new(Service::new(Some("en")));
+    let seen = Seen::default();
+    let request_stack = RequestStack::default();
+    let kernel = create_http_kernel(&service, &request_stack, {
+        let (service, seen) = (service.clone(), seen.clone());
+        move || note_locale(&service, &seen)
+    });
+
+    request_stack.push(create_request("fr"));
+    service
+        .call_method("setLocale", &[Value::string("fr")])
+        .unwrap()
+        .unwrap();
+
+    let sub_response = kernel
+        .handle(&create_request("de"), SUB_REQUEST, true)
+        .unwrap();
+    assert_eq!(service.get_locale().as_deref(), Some("fr"));
+
+    send_content(&sub_response).unwrap();
+
+    assert_eq!(*seen.lock().unwrap(), locales(&["de"]));
+    assert_eq!(service.get_locale().as_deref(), Some("fr"));
+}
+
+#[test]
+fn testStreamedResponseCallbackMakingSubRequestKeepsLocale() {
+    let service = Arc::new(Service::new(Some("en")));
+    let seen = Seen::default();
+    let request_stack = RequestStack::default();
+    let made: Arc<OnceLock<Weak<HttpKernel>>> = Arc::default();
+    let kernel = create_http_kernel(&service, &request_stack, {
+        let (service, seen, made) = (service.clone(), seen.clone(), made.clone());
+        let request_stack = request_stack.clone();
+        move || {
+            let request = request_stack.get_current_request().unwrap();
+            if request.with(Request::get_locale) == "de" {
+                seen.lock().unwrap().push(service.get_locale());
+                return Response::default();
+            }
+
+            let (service, seen, made) = (service.clone(), seen.clone(), made.clone());
+            streamed(move || {
+                seen.lock().unwrap().push(service.get_locale());
+                let kernel = made.get().and_then(Weak::upgrade).unwrap();
+                kernel.handle(&create_request("de"), SUB_REQUEST, true)?;
+                seen.lock().unwrap().push(service.get_locale());
+                Ok(())
+            })
+        }
+    });
+    made.set(Arc::downgrade(&kernel)).unwrap();
+
+    let response = kernel
+        .handle(&create_request("fr"), MAIN_REQUEST, true)
+        .unwrap();
+    send_content(&response).unwrap();
+
+    assert_eq!(*seen.lock().unwrap(), locales(&["fr", "de", "fr"]));
+    assert_eq!(service.get_locale().as_deref(), Some("en"));
+}
+
+#[test]
+fn testStreamedResponseWithoutCallbackIsIgnored() {
+    let service = Arc::new(Service::new(Some("en")));
+    let kernel = create_http_kernel(&service, &RequestStack::default(), || {
+        streamed_response::new(CallbackOrChunks::None, 200, ResponseHeaderBag::empty()).unwrap()
+    });
+
+    let response = kernel
+        .handle(&create_request("fr"), MAIN_REQUEST, true)
+        .unwrap();
+
+    assert!(response.with(|r| r.stream().unwrap().get_callback().is_none()));
+    assert_eq!(service.get_locale().as_deref(), Some("en"));
+}
+
+/// PHP makes requests until one has the object id of the sub-request that
+/// is gone. The port keeps no object ids, so one request is enough.
+#[test]
+fn testStoredLocalesOfAnUnfinishedSubRequestAreNotRestoredForAnotherRequest() {
+    let service = Arc::new(Service::new(Some("en")));
+    let request_stack = RequestStack::default();
+    let listener = listener(service.clone(), &request_stack);
+
+    let request = create_request("fr");
+    request_stack.push(request.clone());
+    listener
+        .on_kernel_request(&request_event(&request, MAIN_REQUEST))
+        .unwrap();
+
+    // the sub-request ends without kernel.finish_request
+    let sub_request = create_request("fr");
+    request_stack.push(sub_request.clone());
+    listener
+        .on_kernel_request(&request_event(&sub_request, SUB_REQUEST))
+        .unwrap();
+    request_stack.pop();
+    request_stack.pop();
+    drop((request, sub_request));
+
+    let main_request = create_request("de");
+    request_stack.push(main_request.clone());
+    listener
+        .on_kernel_request(&request_event(&main_request, MAIN_REQUEST))
+        .unwrap();
+
+    // a sub-request that ends before the listener runs, for example on a routing 404
+    let request = create_request("de");
+    request_stack.push(request.clone());
+    listener
+        .on_kernel_finish_request(&finish_event(&request, SUB_REQUEST))
+        .unwrap();
+
+    assert_eq!(service.get_locale().as_deref(), Some("de"));
 }

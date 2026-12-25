@@ -235,6 +235,14 @@ impl Conditions {
     }
 }
 
+/// `preg_match('#/\.\.?(?:/|$)#D', $pathinfo)`.
+pub(crate) fn has_dot_segment(pathinfo: &[u8]) -> bool {
+    pathinfo
+        .split(|&b| b == b'/')
+        .skip(1)
+        .any(|segment| matches!(segment, b"." | b".."))
+}
+
 /// `createRequest($pathinfo)`: a request for the context and the path.
 pub(crate) fn create_request(
     context: &RequestContext,
@@ -450,6 +458,14 @@ impl UrlMatcher {
         let decoded = rawurldecode(pathinfo);
         let pathinfo: &[u8] = if decoded.is_empty() { b"/" } else { &decoded };
 
+        // browsers resolve "." and ".." segments before sending a request, and URLs that contain them cannot be generated
+        if has_dot_segment(pathinfo) {
+            return Err(Error::new(
+                Class::ResourceNotFound,
+                concat(&[b"No routes found for \"", pathinfo, b"\"."]),
+            ));
+        }
+
         let ret = self.match_collection(pathinfo, context, state, redirectable)?;
         if !ret.is_empty() {
             return Ok(ret);
@@ -538,7 +554,8 @@ impl UrlMatcher {
                     None => false,
                 };
 
-            if has_trailing_var {
+            // the trailing slash of the route stands for one slash only: with more, the variable keeps them all
+            if has_trailing_var && !pathinfo.ends_with(b"//") {
                 let index =
                     i64::try_from(compiled_route.path_variables().len()).unwrap_or(i64::MAX);
                 let last = match matches.get(&Key::Int(index)) {

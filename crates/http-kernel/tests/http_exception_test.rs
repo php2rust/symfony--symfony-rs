@@ -1,5 +1,5 @@
 //! HttpExceptionTest.php and the subclass tests that extend it, at
-//! symfony/http-kernel v8.1.11. Each upstream subclass test runs
+//! symfony/http-kernel v8.1.15. Each upstream subclass test runs
 //! `HttpExceptionTest`'s methods with its own `createException()` and adds
 //! or overrides some; here each is a module of the same tests. Names and
 //! assertions are PHPUnit's; `assertSame()` on header arrays is `===`.

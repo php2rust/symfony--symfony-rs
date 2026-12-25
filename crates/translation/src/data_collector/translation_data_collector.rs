@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::data_collector::DataCollector;
@@ -264,6 +264,35 @@ impl DataCollectorInterface for TranslationDataCollector {
 impl ProfiledCollector for TranslationDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    fn template_methods(&self) -> Vec<&'static str> {
+        vec![
+            "getMessages",
+            "getCountMissings",
+            "getCountFallbacks",
+            "getCountDefines",
+            "getLocale",
+            "getFallbackLocales",
+            "getGlobalParameters",
+        ]
+    }
+
+    fn call_template_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getmessages" => self.get_messages(),
+            "getcountmissings" => Value::Int(self.get_count_missings()),
+            "getcountfallbacks" => Value::Int(self.get_count_fallbacks()),
+            "getcountdefines" => Value::Int(self.get_count_defines()),
+            "getlocale" => self.get_locale().map_or(Value::Null, Value::String),
+            "getfallbacklocales" => self.get_fallback_locales(),
+            "getglobalparameters" => self.get_global_parameters(),
+            _ => return None,
+        }))
     }
 
     fn serialize(&self) -> PhpArray {

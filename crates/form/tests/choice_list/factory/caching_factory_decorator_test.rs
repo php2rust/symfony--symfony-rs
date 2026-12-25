@@ -13,7 +13,7 @@ use symfony_form::choice_list::factory::{
 use symfony_form::choice_list::loader::{
     CallbackChoiceLoader, ChoiceLoaderRef, FilterChoiceLoaderDecorator,
 };
-use symfony_form::choice_list::view::{ChoiceListView, ChoiceListViewRef};
+use symfony_form::choice_list::view::{ChoiceListView, ChoiceListViewRef, ChoiceView};
 use symfony_form::choice_list::{ArrayChoiceList, ChoiceList, ChoiceListRef, LazyChoiceList};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::FormType;
@@ -81,7 +81,7 @@ fn assert_two_empty_views(view1: &ChoiceListViewRef, view2: &ChoiceListViewRef) 
 /// Two views of an empty list with the given options.
 fn two_views(options1: &ViewOptions, options2: &ViewOptions) -> Result<(), Error> {
     let factory = factory();
-    let list = array_list(&PhpArray::new(), None)?;
+    let list: ChoiceListRef = Arc::new(array_list(&PhpArray::new(), None)?);
     let view1 = factory.create_view(&list, options1)?;
     let view2 = factory.create_view(&list, options2)?;
     assert_two_empty_views(&view1, &view2);
@@ -97,6 +97,48 @@ fn testCreateFromChoicesEmpty() -> Result<(), Error> {
     assert_same_list(&list1, &list2);
     assert_equals_array_choice_list(&array_list(&arr![], None)?, list1.as_ref())?;
     assert_equals_array_choice_list(&array_list(&arr![], None)?, list2.as_ref())
+}
+
+#[test]
+fn testCreateFromChoicesDistinguishesDeeplyNestedObjects() -> Result<(), Error> {
+    let factory = factory();
+    let nested = || {
+        (1..=20).fold(
+            PhpArray::list([object(PhpArray::new())]),
+            |choices, _| arr!["Group" => choices],
+        )
+    };
+
+    assert_not_same_list(
+        &from_choices(&factory, nested(), &Value::Null, &Value::Null)?,
+        &from_choices(&factory, nested(), &Value::Null, &Value::Null)?,
+    );
+    Ok(())
+}
+
+/// PHP gives the id of a freed list to the next one; here a new list may
+/// get the address of the freed one.
+#[test]
+fn testCreateViewOfListReusingTheIdOfAFreedList() -> Result<(), Error> {
+    let factory = factory();
+    let value = Callable::new(|arguments| Ok(arguments.first().cloned().unwrap_or_default()));
+    let value = value.to_value();
+    let options = ViewOptions::default();
+
+    let list = from_choices(&factory, arr!["A" => "a"], &value, &Value::Null)?;
+    drop(factory.create_view(&list, &options)?);
+    drop(list);
+
+    let list = from_choices(&factory, arr!["B" => "b"], &value, &Value::Null)?;
+    let view = factory.create_view(&list, &options)?;
+    let label = view
+        .choices
+        .get(&0.into())
+        .and_then(Value::as_object)
+        .and_then(|choice| choice.downcast_ref::<ChoiceView>())
+        .map(|choice| choice.label.clone());
+    assert_eq!(Some(Value::from("B")), label);
+    Ok(())
 }
 
 #[test]
@@ -646,7 +688,7 @@ fn testCreateFromLoaderDifferentFilterClosure() -> Result<(), Error> {
 /// equal to `new ChoiceListView()`.
 fn two_same_views(options1: &ViewOptions, options2: &ViewOptions) -> Result<(), Error> {
     let factory = factory();
-    let list = array_list(&PhpArray::new(), None)?;
+    let list: ChoiceListRef = Arc::new(array_list(&PhpArray::new(), None)?);
     let view1 = factory.create_view(&list, options1)?;
     let view2 = factory.create_view(&list, options2)?;
 

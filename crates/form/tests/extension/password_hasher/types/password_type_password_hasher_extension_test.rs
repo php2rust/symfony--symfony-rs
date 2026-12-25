@@ -6,17 +6,21 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_form::Callable;
+use php_value::{PhpArray, Thrown, Value};
 use symfony_form::abstract_extension::AbstractExtension;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::core_extension::CoreLoader;
-use symfony_form::extension::core::types::{form_type, integer_type, password_type, repeated_type};
+use symfony_form::extension::core::types::{
+    form_type, integer_type, password_type, repeated_type, text_type,
+};
 use symfony_form::extension::password_hasher::{PasswordHasherListener, password_hasher_extension};
-use symfony_form::form_builder_interface::BuilderChild;
+use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use symfony_form::form_event::listener;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryRef;
+use symfony_form::{Callable, form_events};
 use symfony_password_hasher::hasher::message_digest_password_hasher::MessageDigestPasswordHasher;
+use symfony_password_hasher::password_hasher_interface::MAX_PASSWORD_LENGTH;
 use symfony_password_hasher::{HasherConfig, PasswordHasherFactory, UserPasswordHasher};
 
 use crate::common::assert_exception;
@@ -30,6 +34,11 @@ const HASHED_PASSWORD: &str = "ec2d1846a8e988d344750b904739e19b";
 /// `PasswordHasherExtension` over a `UserPasswordHasher` that hashes
 /// `User` passwords with MD5.
 fn factory() -> FormFactoryRef {
+    factory_and_listener().0
+}
+
+/// [`factory`] and `$this->passwordHasherListener`.
+fn factory_and_listener() -> (FormFactoryRef, Arc<PasswordHasherListener>) {
     User::register();
     let password_hasher = UserPasswordHasher::new(Arc::new(PasswordHasherFactory::new([(
         USER,
@@ -41,11 +50,40 @@ fn factory() -> FormFactoryRef {
     builder.add_extension(Arc::new(AbstractExtension::new(CoreLoader::new(
         None, None, None,
     ))));
-    builder.add_extension(Arc::new(password_hasher_extension(Arc::new(
-        PasswordHasherListener::new(Arc::new(password_hasher), None),
-    ))));
+    let listener = Arc::new(PasswordHasherListener::new(Arc::new(password_hasher), None));
+    builder.add_extension(Arc::new(password_hasher_extension(Arc::clone(&listener))));
     builder.add_type(Arc::new(RepeatedPasswordField));
-    builder.get_form_factory()
+    (builder.get_form_factory(), listener)
+}
+
+/// A builder over `user` with the unmapped field `plainPassword`, hashed
+/// into `password`.
+fn plain_password_builder(
+    factory: &FormFactoryRef,
+    user: &Value,
+) -> Result<Arc<dyn FormBuilderInterface>, Error> {
+    let builder = factory.create_builder(form_type::CLASS, user.clone(), PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("plainPassword"),
+        Some(password_type::CLASS),
+        options(&[
+            ("hash_property_path", Value::from("password")),
+            ("mapped", Value::Bool(false)),
+        ]),
+    )?;
+    Ok(builder)
+}
+
+/// Submits `PlainPassword` for a new user: the password is hashed.
+fn assert_hashes_the_next_password(factory: &FormFactoryRef) -> Result<(), Error> {
+    let user = User::object();
+    plain_password_builder(factory, &user)?.get_form()?.submit(
+        Value::Array(options(&[("plainPassword", Value::from("PlainPassword"))])),
+        true,
+    )?;
+
+    assert_eq!(Value::from(HASHED_PASSWORD), User::get_password(&user));
+    Ok(())
 }
 
 fn options(entries: &[(&str, Value)]) -> PhpArray {
@@ -84,6 +122,64 @@ fn testPasswordHashSuccess() -> Result<(), Error> {
     assert!(form.is_valid()?);
     assert!(User::get_password(&user).identical(&Value::from(HASHED_PASSWORD)));
     Ok(())
+}
+
+#[test]
+fn testResetDiscardsThePasswordsOfAnInterruptedSubmission() -> Result<(), Error> {
+    let (factory, password_hasher_listener) = factory_and_listener();
+    let interrupted_user = User::object();
+    let builder = plain_password_builder(&factory, &interrupted_user)?;
+    builder.add(
+        BuilderChild::from("nickname"),
+        Some(text_type::CLASS),
+        options(&[("mapped", Value::Bool(false))]),
+    )?;
+    builder.get("nickname")?.add_event_listener(
+        form_events::POST_SUBMIT,
+        listener(|_| {
+            Err(Error::php(Thrown::new(
+                "RuntimeException",
+                "Interrupted.",
+                0,
+            )))
+        }),
+        0,
+    )?;
+
+    assert_exception(
+        r"\RuntimeException",
+        builder.get_form()?.submit(
+            Value::Array(options(&[
+                ("plainPassword", Value::from("FirstPassword")),
+                ("nickname", Value::from("first")),
+            ])),
+            true,
+        ),
+    );
+
+    password_hasher_listener.reset();
+
+    assert_hashes_the_next_password(&factory)?;
+    assert!(User::get_password(&interrupted_user).is_null());
+    Ok(())
+}
+
+#[test]
+fn testPasswordThatFailedToHashIsNotHashedAgain() -> Result<(), Error> {
+    let factory = factory();
+    let too_long = "a".repeat(MAX_PASSWORD_LENGTH + 1);
+
+    assert_exception(
+        r"Symfony\Component\PasswordHasher\Exception\InvalidPasswordException",
+        plain_password_builder(&factory, &User::object())?
+            .get_form()?
+            .submit(
+                Value::Array(options(&[("plainPassword", Value::from(too_long))])),
+                true,
+            ),
+    );
+
+    assert_hashes_the_next_password(&factory)
 }
 
 #[test]

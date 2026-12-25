@@ -6,6 +6,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::object::EnumCase;
 use php_value::{Key, PhpArray, Value};
@@ -93,6 +94,8 @@ pub fn bodies() -> HashMap<String, Body> {
             Ok(Value::Null)
         }),
     );
+    typed_transformers(&mut add);
+    counted_transformers(&mut add);
     // `return (string) (3 * $value);`
     add(
         model("DummyWithMethods"),
@@ -110,6 +113,104 @@ pub fn bodies() -> HashMap<String, Body> {
         Body::rust(|_, _| Ok(Value::Bool(true))),
     );
     bodies
+}
+
+/// The static methods of `DummyWithTypedValueTransformers`.
+fn typed_transformers(add: &mut impl FnMut(String, &str, Body)) {
+    let typed = model("DummyWithTypedValueTransformers");
+    // `return (string) $value;`
+    for method in ["tostring", "fromintorstring", "fromreference"] {
+        add(
+            typed.clone(),
+            method,
+            Body::rust(|_, arguments| {
+                Ok(Value::string(
+                    arguments.first().map_or_else(String::new, text),
+                ))
+            }),
+        );
+    }
+    // `return $value ?? 0.0;`, the argument cast to `?float`
+    add(
+        typed.clone(),
+        "fromnullablefloat",
+        Body::rust(|_, arguments| {
+            Ok(match arguments.first() {
+                None | Some(Value::Null) => Value::Float(0.0),
+                Some(value) => Value::Float(php_value::ops::to_float(value)),
+            })
+        }),
+    );
+    // `return 'false';`
+    add(
+        typed.clone(),
+        "fromfalse",
+        Body::rust(|_, _| Ok(Value::string("false"))),
+    );
+    // `return $value ?? -1;`
+    add(
+        typed,
+        "fromnullableint",
+        Body::rust(|_, arguments| {
+            Ok(match arguments.first() {
+                None | Some(Value::Null) => Value::Int(-1),
+                Some(value) => value.clone(),
+            })
+        }),
+    );
+}
+
+/// `DummyWithCountedValueTransformers::$calls`.
+pub static COUNTED_CALLS: AtomicUsize = AtomicUsize::new(0);
+/// `DummyWithDictValueTransformer::$calls`.
+pub static DICT_CALLS: AtomicUsize = AtomicUsize::new(0);
+/// `DummyWithArrayOfDictsValueTransformer::$calls`.
+pub static ARRAY_OF_DICTS_CALLS: AtomicUsize = AtomicUsize::new(0);
+
+/// What a static method makes of its argument.
+type Convert = fn(Value) -> Value;
+
+/// A static method that counts its calls and returns what `result` makes
+/// of its argument.
+fn counted(calls: &'static AtomicUsize, result: Convert) -> Body {
+    Body::rust(move |_, arguments| {
+        calls.fetch_add(1, Ordering::Relaxed);
+        Ok(result(arguments.first().cloned().unwrap_or(Value::Null)))
+    })
+}
+
+/// The static methods of the fixtures that count their calls.
+fn counted_transformers(add: &mut impl FnMut(String, &str, Body)) {
+    let class = model("DummyWithCountedValueTransformers");
+    let methods: [(&str, Convert); 6] = [
+        ("tonullableint", |value| value),
+        ("toobject", |_| {
+            crate::declared::value(&model("ClassicDummy"), &[])
+        }),
+        ("tounion", |value| value),
+        ("tochild", |_| {
+            crate::declared::value(&model("DummyWithCountedValueTransformersChild"), &[])
+        }),
+        ("toiterable", |value| Value::Array(PhpArray::list([value]))),
+        ("toint", |value| value),
+    ];
+    for (method, result) in methods {
+        add(class.clone(), method, counted(&COUNTED_CALLS, result));
+    }
+    // `return ['0' => $id];`
+    add(
+        model("DummyWithDictValueTransformer"),
+        "todict",
+        counted(&DICT_CALLS, |id| Value::Array(PhpArray::list([id]))),
+    );
+    // `return [['0' => $id]];`
+    add(
+        model("DummyWithArrayOfDictsValueTransformer"),
+        "toarrayofdicts",
+        counted(&ARRAY_OF_DICTS_CALLS, |id| {
+            Value::Array(PhpArray::list([Value::Array(PhpArray::list([id]))]))
+        }),
+    );
 }
 
 /// The constructors of the fixture attributes that extend

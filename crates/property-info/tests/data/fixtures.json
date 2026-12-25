@@ -7,6 +7,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -39,6 +40,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -53,6 +55,7 @@
         "parent": "A\\Dummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -85,6 +88,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -173,6 +177,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -187,6 +192,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -249,6 +255,7 @@
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\AmountInterface"
         ],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -460,6 +467,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -474,6 +482,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Dmitrii Poddubnyi <dpoddubny@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -588,6 +597,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -655,6 +665,41 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithUnsupportedType",
+        "kind": "class",
+        "abstract": false,
+        "file": "ConstructorDummyWithUnsupportedType.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithUnsupportedType",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param int-mask-of<1|2|4> $flags\n     */",
+                "parameters": [
+                    {
+                        "name": "flags",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithVarTagsDocBlock",
         "kind": "class",
         "abstract": false,
@@ -662,6 +707,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -828,6 +874,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -890,6 +937,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Tales Santos <tales.augusto.santos@gmail.com>\n */",
         "backing": null,
         "methods": [],
@@ -994,6 +1042,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * PhpDocExtractor should fallback from property -> accessor -> mutator when looking up docblocks.\n *\n * @author Martin Rademacher <mano@radebatz.net>\n */",
         "backing": null,
         "methods": [
@@ -1152,6 +1201,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ParentDummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -2350,6 +2400,7 @@
             "Traversable"
         ],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -2376,6 +2427,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -2486,6 +2538,242 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIntersectionType",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyIntersectionType.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "objects",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIntersectionType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var \\Traversable&\\Countable\n     */"
+            },
+            {
+                "name": "arrayShapes",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIntersectionType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var array{limit?: int, offset?: int}&array{name?: string}\n     */"
+            },
+            {
+                "name": "nullable",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIntersectionType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var ?(\\Traversable&\\Countable)\n     */"
+            },
+            {
+                "name": "orNull",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIntersectionType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var (\\Traversable&\\Countable)|null\n     */"
+            },
+            {
+                "name": "orString",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIntersectionType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var (\\Traversable&\\Countable)|string\n     */"
+            },
+            {
+                "name": "collection",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIntersectionType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var array<\\Traversable&\\Countable>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIterableType",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyIterableType.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "keyAndValue",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIterableType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var iterable<int, Dummy>\n     */"
+            },
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIterableType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var iterable<Dummy>\n     */"
+            },
+            {
+                "name": "plain",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIterableType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var iterable\n     */"
+            },
+            {
+                "name": "nullable",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIterableType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var iterable<int, Dummy>|null\n     */"
+            },
+            {
+                "name": "nested",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIterableType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var iterable<string, iterable<int, Dummy>>\n     */"
+            },
+            {
+                "name": "arrayKey",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyIterableType",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var iterable<array-key, Dummy>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyNamespace",
         "kind": "class",
         "abstract": false,
@@ -2493,6 +2781,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Baptiste Leduc <baptiste.leduc@gmail.com>\n */",
         "backing": null,
         "methods": [],
@@ -2525,6 +2814,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -2586,6 +2876,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -2686,6 +2977,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Baptiste Leduc <baptiste.leduc@gmail.com>\n */",
         "backing": null,
         "methods": [],
@@ -2869,6 +3161,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -2967,6 +3260,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3023,6 +3317,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3138,6 +3433,83 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithMagicSet",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyWithMagicSet.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithMagicSet",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "protected",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithMagicSet",
+                "visibility": "protected",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null
+            },
+            {
+                "name": "private",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithMagicSet",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithNonAsciiStaticAccessor",
         "kind": "class",
         "abstract": false,
@@ -3145,6 +3517,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3192,6 +3565,7 @@
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\AmountInterface"
         ],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3389,6 +3763,344 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+        "kind": "class",
+        "abstract": false,
+        "file": "DummyWithSingularAndPlural.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "getNetwork",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setNetwork",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "network",
+                        "type": "?Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "getNetworks",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setNetworks",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "networks",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addNetwork",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "network",
+                        "type": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "removeNetwork",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "network",
+                        "type": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addTag",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "removeTag",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setAircraft",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "aircraft",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addAircraft",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "aircraft",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "removeAircraft",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "aircraft",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setStaff",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "staff",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addStaff",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "staff",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "removeStaff",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "staff",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "network",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null
+            },
+            {
+                "name": "networks",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            },
+            {
+                "name": "tags",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            },
+            {
+                "name": "staff",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithSingularAndPlural",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithStaticConstructorAndAccessor",
         "kind": "class",
         "abstract": false,
@@ -3396,6 +4108,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3512,6 +4225,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3538,6 +4252,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3666,6 +4381,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
         "backing": null,
         "methods": [
@@ -3716,6 +4432,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentUsingTraitWithSelfDocBlock",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3779,6 +4496,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentWithPromotedSelfDocBlock",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3834,6 +4552,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentWithPromotedPropertyDocBlock",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -3906,6 +4625,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentWithSelfDocBlock",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -4105,6 +4825,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\ParentWithPromotedPropertyDocBlock",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -4163,6 +4884,7 @@
         "traits": [
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\OuterTrait"
         ],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -4196,6 +4918,16 @@
         "interfaces": [],
         "traits": [
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\TraitWithSelfDocBlock"
+        ],
+        "method_traits": [
+            [
+                "getSelfTraitAccessor",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\TraitWithSelfDocBlock"
+            ],
+            [
+                "setSelfTraitMutator",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\TraitWithSelfDocBlock"
+            ]
         ],
         "doc": null,
         "backing": null,
@@ -4260,6 +4992,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -4274,6 +5007,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyWithStaticGetter",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -4300,6 +5034,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
         "backing": null,
         "methods": [
@@ -4350,6 +5085,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -4382,6 +5118,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsParent",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -4541,6 +5278,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -4556,6 +5294,16 @@
         "interfaces": [],
         "traits": [
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsTrait"
+        ],
+        "method_traits": [
+            [
+                "getTraitAccessor",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsTrait"
+            ],
+            [
+                "setTraitMutator",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsTrait"
+            ]
         ],
         "doc": null,
         "backing": null,
@@ -4716,6 +5464,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -4779,6 +5528,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\KeywordsParent",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -4940,6 +5690,7 @@
         "traits": [
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\InnerTraitWithSelf"
         ],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -4973,6 +5724,16 @@
         "interfaces": [],
         "traits": [
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\TraitWithSelfDocBlock"
+        ],
+        "method_traits": [
+            [
+                "getSelfTraitAccessor",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\TraitWithSelfDocBlock"
+            ],
+            [
+                "setSelfTraitMutator",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Extractor\\TraitWithSelfDocBlock"
+            ]
         ],
         "doc": null,
         "backing": null,
@@ -5037,6 +5798,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -5093,6 +5855,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -5148,6 +5911,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -5330,6 +6094,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -5476,6 +6241,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -5539,6 +6305,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -5553,6 +6320,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Vadim Borodavko <vadim.borodavko@gmail.com>\n */",
         "backing": null,
         "methods": [],
@@ -5674,6 +6442,7 @@
             "BackedEnum"
         ],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": "int",
         "methods": [
@@ -5769,6 +6538,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -5835,6 +6605,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Martin Rademacher <mano@radebatz.net>\n */",
         "backing": null,
         "methods": [
@@ -5916,6 +6687,23 @@
                     "null"
                 ],
                 "doc": "/**\n     * @var\n     */"
+            },
+            {
+                "name": "invalidKeyType",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\InvalidDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var array<float, string>\n     */"
             }
         ],
         "constants": []
@@ -5928,6 +6716,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -5960,6 +6749,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -6019,6 +6809,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\MultiParameterAdderParentDummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -6078,6 +6869,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -6119,6 +6911,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -6133,6 +6926,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -6224,6 +7018,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [],
@@ -6238,6 +7033,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -6313,6 +7109,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -6347,6 +7144,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -6659,6 +7457,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @template T of object\n */",
         "backing": null,
         "methods": [
@@ -6709,6 +7508,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Teoh Han Hui <teohhanhui@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -6829,6 +7629,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php71Dummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -6949,6 +7750,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php71Dummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -7073,6 +7875,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -7244,6 +8047,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php7ParentDummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
         "backing": null,
         "methods": [
@@ -7341,6 +8145,7 @@
         "parent": "stdClass",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -7367,6 +8172,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -7629,6 +8435,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -7690,6 +8497,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -7762,6 +8570,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -7840,6 +8649,191 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicGet",
+        "kind": "class",
+        "abstract": false,
+        "file": "Php84DummyWithMagicGet.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__get",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicGet",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "virtualSetOnly",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicGet",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": false,
+                "set_hook": [
+                    {
+                        "name": "value",
+                        "type": "bool",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ],
+                "promoted": false,
+                "type": "bool",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "privateVirtualSetOnly",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicGet",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": false,
+                "set_hook": [
+                    {
+                        "name": "value",
+                        "type": "bool",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ],
+                "promoted": false,
+                "type": "bool",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicSet",
+        "kind": "class",
+        "abstract": false,
+        "file": "Php84DummyWithMagicSet.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicSet",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "publicPrivate",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicSet",
+                "visibility": "public",
+                "set_visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "publicProtected",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicSet",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "protectedPrivate",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicSet",
+                "visibility": "protected",
+                "set_visibility": "private",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "virtualNoSetHook",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Php84DummyWithMagicSet",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": true,
+                "set_hook": null,
+                "promoted": false,
+                "type": "bool",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpStanPseudoTypesDummy",
         "kind": "class",
         "abstract": false,
@@ -7847,6 +8841,7 @@
         "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypesDummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Emil Masiakowski <emil.masiakowski@gmail.com>\n */",
         "backing": null,
         "methods": [],
@@ -8531,6 +9526,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -8580,6 +9576,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * @author Emil Masiakowski <emil.masiakowski@gmail.com>\n */",
         "backing": null,
         "methods": [],
@@ -9070,6 +10067,124 @@
         ]
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ReadonlyPublicSet",
+        "kind": "class",
+        "abstract": false,
+        "file": "ReadonlyPublicSet.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ReadonlyPublicSet",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "promotedPublicSet",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": true
+                    },
+                    {
+                        "name": "promoted",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": true
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "publicSet",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ReadonlyPublicSet",
+                "visibility": "public",
+                "set_visibility": "public",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "public",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ReadonlyPublicSet",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "privateSet",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ReadonlyPublicSet",
+                "visibility": "public",
+                "set_visibility": "private",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "promotedPublicSet",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ReadonlyPublicSet",
+                "visibility": "public",
+                "set_visibility": "public",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "promoted",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ReadonlyPublicSet",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\RejectedCandidateDocDummy",
         "kind": "class",
         "abstract": false,
@@ -9077,6 +10192,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -9157,6 +10273,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -9171,6 +10288,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [
@@ -9295,6 +10413,7 @@
             "BackedEnum"
         ],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": "string",
         "methods": [
@@ -9390,6 +10509,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -9397,19 +10517,219 @@
         "constants": []
     },
     {
-        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
-        "kind": "trait",
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyParentImportingDummy",
+        "kind": "class",
         "abstract": false,
-        "file": "TraitUsage/AnotherNamespace/DummyTraitInAnotherNamespace.php",
+        "file": "TraitUsage/AnotherNamespace/DummyParentImportingDummy.php",
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
         "properties": [
             {
+                "name": "dummyFromParent",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyParentImportingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var Dummy\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitImportingDummy",
+        "kind": "trait",
+        "abstract": false,
+        "file": "TraitUsage/AnotherNamespace/DummyTraitImportingDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummyFromTrait",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitImportingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var Dummy\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+        "kind": "trait",
+        "abstract": true,
+        "file": "TraitUsage/AnotherNamespace/DummyTraitInAnotherNamespace.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": "/**\n * @template T\n */",
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param DummyInAnotherNamespace $dummyInConstructor\n     * @param list<T>                 $templateInConstructor\n     */",
+                "parameters": [
+                    {
+                        "name": "dummyInConstructor",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "templateInConstructor",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOverriddenMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getAbstractMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOverriddenAbstractMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "setTemplateInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param list<T> $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setMutatorInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param DummyInAnotherNamespace $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
                 "name": "dummyInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var DummyInAnotherNamespace\n     */"
+            },
+            {
+                "name": "redeclaredPropertyInTraitInAnotherNamespace",
                 "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace",
                 "visibility": "public",
                 "set_visibility": null,
@@ -9429,6 +10749,75 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyImportingDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "TraitUsage/DummyImportingDummy.php",
+        "parent": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyParentImportingDummy",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitImportingDummy"
+        ],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummy",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyImportingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var Dummy\n     */"
+            },
+            {
+                "name": "dummyFromParent",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyParentImportingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var Dummy\n     */"
+            },
+            {
+                "name": "dummyFromTrait",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyImportingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var Dummy\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyTrait",
         "kind": "trait",
         "abstract": false,
@@ -9437,6 +10826,20 @@
         "interfaces": [],
         "traits": [
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal"
+        ],
+        "method_traits": [
+            [
+                "getMethodInExternalTraitPrimitiveType",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal"
+            ],
+            [
+                "getMethodInExternalTraitObjectSameNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal"
+            ],
+            [
+                "getMethodInExternalTraitObjectDifferentNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal"
+            ]
         ],
         "doc": null,
         "backing": null,
@@ -9622,10 +11025,284 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
         "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingConcreteGenericTrait",
+        "kind": "class",
+        "abstract": false,
+        "file": "TraitUsage/DummyUsingConcreteGenericTrait.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+        ],
+        "method_traits": [
+            [
+                "__construct",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+            ],
+            [
+                "getValue",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+            ]
+        ],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingConcreteGenericTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param T $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getValue",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingConcreteGenericTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": "/**\n     * @return T\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingConcreteGenericTrait",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": null,
+                "doc": "/** @var T */"
+            },
+            {
+                "name": "details",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingConcreteGenericTrait",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var array{value: T, owner: self} */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTrait",
+        "kind": "class",
+        "abstract": false,
+        "file": "TraitUsage/DummyUsingGenericTrait.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+        ],
+        "method_traits": [
+            [
+                "__construct",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+            ],
+            [
+                "getValue",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+            ]
+        ],
+        "doc": "/**\n * @template U\n */",
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param T $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getValue",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": "/**\n     * @return T\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTrait",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": null,
+                "doc": "/** @var T */"
+            },
+            {
+                "name": "details",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTrait",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var array{value: T, owner: self} */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTraitWithSameTemplate",
+        "kind": "class",
+        "abstract": false,
+        "file": "TraitUsage/DummyUsingGenericTraitWithSameTemplate.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+        ],
+        "method_traits": [
+            [
+                "__construct",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+            ],
+            [
+                "getValue",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait"
+            ]
+        ],
+        "doc": "/**\n * @template T\n */",
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTraitWithSameTemplate",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param T $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getValue",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTraitWithSameTemplate",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": "/**\n     * @return T\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTraitWithSameTemplate",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": null,
+                "doc": "/** @var T */"
+            },
+            {
+                "name": "details",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingGenericTraitWithSameTemplate",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var array{value: T, owner: self} */"
+            }
+        ],
         "constants": []
     },
     {
@@ -9639,9 +11316,88 @@
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyTrait",
             "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
         ],
+        "method_traits": [
+            [
+                "getMethodInTraitPrimitiveType",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyTrait"
+            ],
+            [
+                "getMethodInTraitObjectSameNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyTrait"
+            ],
+            [
+                "getMethodInTraitObjectDifferentNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyTrait"
+            ],
+            [
+                "getMethodInExternalTraitPrimitiveType",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal"
+            ],
+            [
+                "getMethodInExternalTraitObjectSameNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal"
+            ],
+            [
+                "getMethodInExternalTraitObjectDifferentNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\DummyTraitExternal"
+            ],
+            [
+                "__construct",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "getAliasedMethodInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "getMethodInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "setTemplateInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "setMutatorInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ]
+        ],
         "doc": null,
         "backing": null,
         "methods": [
+            {
+                "name": "getOverriddenMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyUsedInTrait\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getAbstractMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getOverriddenAbstractMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyUsedInTrait\n     */",
+                "parameters": []
+            },
             {
                 "name": "getMethodInTraitPrimitiveType",
                 "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
@@ -9707,9 +11463,119 @@
                 "return": null,
                 "doc": "/**\n     * @return DummyUsedInTrait\n     */",
                 "parameters": []
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param DummyInAnotherNamespace $dummyInConstructor\n     * @param list<T>                 $templateInConstructor\n     */",
+                "parameters": [
+                    {
+                        "name": "dummyInConstructor",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "templateInConstructor",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getAliasedMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "setTemplateInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param list<T> $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setMutatorInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param DummyInAnotherNamespace $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
             }
         ],
         "properties": [
+            {
+                "name": "redeclaredPropertyInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var DummyUsedInTrait\n     */"
+            },
             {
                 "name": "propertyInTraitPrimitiveType",
                 "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTrait",
@@ -9833,6 +11699,345 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+        "kind": "class",
+        "abstract": false,
+        "file": "TraitUsage/DummyUsingTraitWithUseDocBlock.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+        ],
+        "method_traits": [
+            [
+                "__construct",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "getMethodInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "getOverriddenMethodInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "setTemplateInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ],
+            [
+                "setMutatorInTraitInAnotherNamespace",
+                "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\AnotherNamespace\\DummyTraitInAnotherNamespace"
+            ]
+        ],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "getAbstractMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @use DummyTraitInAnotherNamespace<DummyUsedInTrait>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOverriddenAbstractMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyUsedInTrait\n     */",
+                "parameters": []
+            },
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param DummyInAnotherNamespace $dummyInConstructor\n     * @param list<T>                 $templateInConstructor\n     */",
+                "parameters": [
+                    {
+                        "name": "dummyInConstructor",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "templateInConstructor",
+                        "type": null,
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOverriddenMethodInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return DummyInAnotherNamespace\n     */",
+                "parameters": []
+            },
+            {
+                "name": "setTemplateInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param list<T> $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setMutatorInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param DummyInAnotherNamespace $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "dummyInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var DummyInAnotherNamespace\n     */"
+            },
+            {
+                "name": "redeclaredPropertyInTraitInAnotherNamespace",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\DummyUsingTraitWithUseDocBlock",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var DummyInAnotherNamespace\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait",
+        "kind": "trait",
+        "abstract": false,
+        "file": "TraitUsage/GenericTrait.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": "/**\n * @template T\n */",
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param T $value\n     */",
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": false,
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "getValue",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": "/**\n     * @return T\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "item",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": null,
+                "doc": "/** @var T */"
+            },
+            {
+                "name": "details",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TraitUsage\\GenericTrait",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var array{value: T, owner: self} */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TypeAliasDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "TypeAliasDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TypeAliasDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param Email $email\n     */",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "email",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TypeAliasDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var Email\n     */"
+            },
+            {
+                "name": "emails",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\TypeAliasDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var list<Email>\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\UnderscoreDummy",
         "kind": "class",
         "abstract": false,
@@ -9840,6 +12045,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": "/**\n * Fixture class for testing underscore-only properties.\n */",
         "backing": null,
         "methods": [
@@ -9908,6 +12114,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [],
@@ -9935,6 +12142,29 @@
                 "static": false,
                 "readonly": false,
                 "virtual": false,
+                "get_hook": false,
+                "set_hook": [
+                    {
+                        "name": "value",
+                        "type": "bool",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ],
+                "promoted": false,
+                "type": "bool",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "virtualSetOnly",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\VirtualProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": true,
                 "get_hook": false,
                 "set_hook": [
                     {
@@ -10030,6 +12260,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "doc": null,
         "backing": null,
         "methods": [

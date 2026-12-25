@@ -17,6 +17,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Thrown, Value};
+use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::TypeProvider;
 use php2rust_doctrine_dbal::{ArrayParameterType, Configuration, WrapperParameterType};
 use php2rust_doctrine_orm::query::Query;
@@ -26,7 +27,7 @@ use php2rust_doctrine_persistence::mapping::ClassMetadata as _;
 use symfony_form::exception::Error;
 
 use super::entity_loader_interface::EntityLoaderInterface;
-use crate::types::abstract_uid_type;
+use crate::types::{abstract_uid_type, platform_helper};
 
 /// `$qb->getEntityManager()->getConnection()->getConfiguration()->getTypeProvider()`:
 /// doctrine/dbal deprecates the static registry for a provider on the
@@ -148,6 +149,56 @@ fn is_integer_like(value: &Value) -> bool {
     text.as_bytes() == int.to_string().as_bytes()
 }
 
+/// `GuidType::class`.
+const GUID_TYPE: &str = "Doctrine\\DBAL\\Types\\GuidType";
+
+/// `preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', (string) $v)`.
+fn is_guid(value: &Value) -> bool {
+    value.to_php_string().is_some_and(|text| {
+        let groups: Vec<&[u8]> = text.as_bytes().split(|&c| c == b'-').collect();
+        groups.iter().map(|group| group.len()).eq([8, 4, 4, 4, 12])
+            && groups.concat().iter().all(u8::is_ascii_hexdigit)
+    })
+}
+
+/// The identifiers as the DBAL type `name` writes them on `platform`.
+fn database_values(
+    name: &str,
+    types: &dyn TypeProvider,
+    platform: &dyn AbstractPlatform,
+    mut values: Vec<Value>,
+) -> Result<Vec<Value>, Error> {
+    let doctrine_type = types
+        .get(name)
+        .map_err(|e| Error::php(Thrown::new("Doctrine\\DBAL\\Exception", e.to_string(), 0)))?;
+    if doctrine_type.class() == GUID_TYPE
+        && platform_helper::has_native_guid_type(platform)
+            .map_err(|e| php(Thrown::new(e.class(), e.message().clone(), 0)))?
+    {
+        // This type doesn't check its values, so filter out the ones that databases with a native GUID type reject
+        values.retain(is_guid);
+    }
+
+    let mut converted = Vec::new();
+    for value in values {
+        match doctrine_type.convert_to_database_value(&value, platform) {
+            Ok(value) => converted.push(value),
+            Err(e) => {
+                return Err(Error::transformation_failed(format!(
+                    "Failed to transform \"{}\" into \"{name}\".",
+                    string_of(&value)?
+                ))
+                .with_previous(Error::php(Thrown::new(
+                    "Doctrine\\DBAL\\Types\\ConversionException",
+                    e.to_string(),
+                    0,
+                ))));
+            }
+        }
+    }
+    Ok(converted)
+}
+
 impl OrmQueryBuilderLoader {
     /// `new ORMQueryBuilderLoader($queryBuilder)`.
     #[must_use]
@@ -266,28 +317,8 @@ impl EntityLoaderInterface for OrmQueryBuilderLoader {
 
                 // Convert values into right type
                 if types.has(name) {
-                    let doctrine_type = types.get(name).map_err(|e| {
-                        Error::php(Thrown::new("Doctrine\\DBAL\\Exception", e.to_string(), 0))
-                    })?;
                     let platform = qb.get_entity_manager().get_database_platform();
-                    let mut converted = Vec::new();
-                    for value in values {
-                        match doctrine_type.convert_to_database_value(&value, platform) {
-                            Ok(value) => converted.push(value),
-                            Err(e) => {
-                                return Err(Error::transformation_failed(format!(
-                                    "Failed to transform \"{}\" into \"{name}\".",
-                                    string_of(&value)?
-                                ))
-                                .with_previous(Error::php(Thrown::new(
-                                    "Doctrine\\DBAL\\Types\\ConversionException",
-                                    e.to_string(),
-                                    0,
-                                ))));
-                            }
-                        }
-                    }
-                    values = converted;
+                    values = database_values(name, &*types, platform, values)?;
                 }
                 ArrayParameterType::String
             }

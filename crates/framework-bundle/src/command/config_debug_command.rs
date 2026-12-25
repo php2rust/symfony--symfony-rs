@@ -15,7 +15,10 @@
 use std::sync::Arc;
 
 use php_value::array::Key;
-use php_value::json::{self, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE};
+use php_value::json::{
+    self, JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES,
+    JSON_UNESCAPED_UNICODE,
+};
 use php_value::value::Thrown;
 use php_value::{PhpArray, Value};
 use symfony_config::definition::Processor;
@@ -25,11 +28,12 @@ use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
 use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_NONE, VALUE_REQUIRED};
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{Compiler, ValidateEnvPlaceholdersPass};
@@ -38,6 +42,7 @@ use symfony_dependency_injection::container_builder::{
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::loader::{SharedContainer, lock};
+use symfony_dependency_injection::parameter_bag::unescape_value;
 use symfony_http_kernel::kernel::KernelInterface;
 
 use super::abstract_config_command::{
@@ -84,7 +89,10 @@ impl ConfigDebugCommand {
                 .map_err(|e| ConsoleError::Thrown(Thrown::new(e.class(), e.to_string(), 0))),
             "json" => Ok(json::encode(
                 config,
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+                JSON_PRETTY_PRINT
+                    | JSON_UNESCAPED_SLASHES
+                    | JSON_UNESCAPED_UNICODE
+                    | JSON_INVALID_UTF8_SUBSTITUTE,
                 512,
             )
             .ok()
@@ -100,7 +108,7 @@ impl ConfigDebugCommand {
     /// `compileContainer()`: the kernel's container built again, and its
     /// compiler's passes run.
     fn compile_container(&self, kernel: &dyn KernelInterface) -> Result<SharedContainer> {
-        // `clone $kernel` then `boot()`: the clone's bundles are new.
+        // The kernel is not booted: PHP does this to a clone of the kernel.
         kernel
             .initialize_bundles()
             .ok_or_else(|| {
@@ -204,9 +212,14 @@ impl ConfigDebugCommand {
         } else {
             EnvFormat::Placeholder
         };
-        container
+        let config = container
             .resolve_env_placeholders(resolved, &format, None)
-            .map_err(|e| di_error(&e))
+            .map_err(|e| di_error(&e))?;
+        Ok(if resolve_envs {
+            unescape_value(&config)
+        } else {
+            config
+        })
     }
 
     /// `getAvailableExtensions()`.
@@ -390,16 +403,20 @@ impl CommandHandler for ConfigDebugCommand {
             if format == "txt" {
                 io.title(&format!(
                     "Current configuration for {}",
-                    if name == extension_alias {
+                    OutputFormatter::escape(&if name == extension_alias {
                         format!("extension with alias \"{extension_alias}\"")
                     } else {
                         format!("\"{name}\"")
-                    }
+                    })
                 ))?;
 
                 let doc_url = get_doc_url(extension.as_ref(), &mut lock(&container))?;
                 if let Some(doc_url) = doc_url {
-                    io.comment(&[format!("Documentation at {doc_url}").as_str()])?;
+                    io.comment(&[format!(
+                        "Documentation at {}",
+                        OutputFormatter::escape(&doc_url)
+                    )
+                    .as_str()])?;
                 }
             }
 
@@ -407,7 +424,7 @@ impl CommandHandler for ConfigDebugCommand {
             dumped.insert(extension_alias.as_str(), config);
             io.writeln_all(
                 &[Self::convert_to_format(&Value::Array(dumped), &format)?],
-                0,
+                OUTPUT_RAW,
             )?;
 
             return Ok(0);
@@ -425,11 +442,15 @@ impl CommandHandler for ConfigDebugCommand {
             Err(e) => return Err(e),
         };
 
-        io.title(&format!(
-            "Current configuration for \"{extension_alias}.{path}\""
-        ))?;
+        if format == "txt" {
+            io.title(&format!(
+                "Current configuration for \"{}.{}\"",
+                OutputFormatter::escape(&extension_alias),
+                OutputFormatter::escape(&path)
+            ))?;
+        }
 
-        io.writeln_all(&[Self::convert_to_format(&config, &format)?], 0)?;
+        io.writeln_all(&[Self::convert_to_format(&config, &format)?], OUTPUT_RAW)?;
 
         Ok(0)
     }

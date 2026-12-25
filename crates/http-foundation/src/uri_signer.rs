@@ -26,6 +26,7 @@ use symfony_clock::PsrClockInterface;
 use symfony_clock::php::DateTimeImmutable;
 
 use crate::exception::{Class, Error, Result};
+use crate::header_utils::parse_query;
 use crate::request::Request;
 
 /// What `doVerify()` finds.
@@ -115,6 +116,8 @@ fn build_url(url: &Url, params: &PhpArray) -> Vec<u8> {
     if let Some(scheme) = &url.scheme {
         out.extend_from_slice(scheme);
         out.extend_from_slice(b"://");
+    } else if url.host.is_some() {
+        out.extend_from_slice(b"//");
     }
     let user = url.user.clone().unwrap_or_default();
     out.extend_from_slice(&user);
@@ -122,9 +125,7 @@ fn build_url(url: &Url, params: &PhpArray) -> Vec<u8> {
         .pass
         .as_ref()
         .map_or_else(Vec::new, |p| [b":".as_slice(), p].concat());
-    // `($user || $pass) ? "$pass@" : ''`: "0" is falsy.
-    let truthy = |s: &[u8]| !s.is_empty() && s != b"0";
-    if truthy(&user) || truthy(&pass) {
+    if url.user.is_some() || url.pass.is_some() {
         out.extend_from_slice(&pass);
         out.push(b'@');
     }
@@ -138,7 +139,7 @@ fn build_url(url: &Url, params: &PhpArray) -> Vec<u8> {
         out.extend_from_slice(path);
     }
     // `$url['query'] ? '?'.$url['query'] : ''`
-    if truthy(&query) {
+    if !query.is_empty() && query != b"0" {
         out.push(b'?');
         out.extend_from_slice(&query);
     }
@@ -155,6 +156,17 @@ fn parse(uri: &[u8]) -> (Url, PhpArray) {
     let url = parse_url(uri).unwrap_or_default();
     let params = url.query.as_deref().map_or_else(PhpArray::new, parse_str);
     (url, params)
+}
+
+/// The number of values that are not arrays, at any depth.
+fn count_values(params: &PhpArray) -> usize {
+    params
+        .values()
+        .map(|value| match value {
+            Value::Array(values) => count_values(values),
+            _ => 1,
+        })
+        .sum()
 }
 
 fn interval_modifier(interval: &DateInterval) -> String {
@@ -310,6 +322,26 @@ impl UriSigner {
             Some(Value::String(hash)) if !hash.as_bytes().is_empty() => hash.as_bytes().to_vec(),
             _ => return Ok(Status::Missing),
         };
+
+        // parse_url() replaces control bytes with underscores. PHP preserves them in $_GET.
+        if uri.iter().any(u8::is_ascii_control) {
+            return Ok(Status::Invalid);
+        }
+
+        // PHP rewrites names like "user.id" to "user_id". Reject these aliases,
+        // including aliases of the hash parameter, because sign() never emits them.
+        let query = url.query.as_deref().unwrap_or_default();
+        if !params.keys().eq(parse_query(query, false, b"&")?.keys()) {
+            return Ok(Status::Invalid);
+        }
+
+        // sign() writes one pair per value. PHP ignores some pairs, lets a later pair replace an earlier one
+        // and stops reading after max_input_vars pairs: none of those is hashed, while another reader of
+        // the same query string can take them into account.
+        let pairs = query.split(|&b| b == b'&').filter(|pair| !pair.is_empty());
+        if count_values(&params) != pairs.count() {
+            return Ok(Status::Invalid);
+        }
 
         params.remove(&hash_key);
 

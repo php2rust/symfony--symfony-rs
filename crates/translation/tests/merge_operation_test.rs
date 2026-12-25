@@ -3,6 +3,7 @@
 //!
 //! Upstream: symfony/translation Tests/Catalogue/MergeOperationTest.php Tests/Catalogue/AbstractOperationTestCase.php
 use common::{TestResult, catalogue, messages, same_catalogue};
+use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
 use symfony_translation::catalogue::{Batch, MergeOperation as Operation};
 use symfony_translation::{Class, MessageCatalogue};
@@ -160,6 +161,29 @@ fn testGetResultFromIntlDomain() -> TestResult {
             )]),
         )?
         .get_result(),
+    );
+    Ok(())
+}
+
+#[test]
+fn testMovingMessagesToIntlDomainsWhenTheTargetHasBothDomains() -> TestResult {
+    let target = catalogue(&[
+        ("messages", messages(&[("a", "A")])),
+        ("messages+intl-icu", messages(&[("b", "B")])),
+    ]);
+
+    let mut operation = Operation::new(catalogue(&[]), target)?;
+    operation.move_messages_to_intl_domains_if_possible(Batch::All, true)?;
+    let result = operation.get_result();
+
+    let expected = Value::Array(messages(&[("a", "A"), ("b", "B")]));
+    for domain in ["messages+intl-icu", "messages"] {
+        let all = Value::Array(result.all(Some(domain.as_bytes())));
+        assert!(phpunit_equals(&expected, &all), "{domain}: {all:?}");
+    }
+    assert_eq!(
+        PhpArray::new(),
+        result.all(Some(b"messages+intl-icu+intl-icu"))
     );
     Ok(())
 }

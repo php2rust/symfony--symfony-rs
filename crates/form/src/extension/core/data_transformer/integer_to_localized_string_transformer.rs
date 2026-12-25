@@ -6,10 +6,22 @@
 
 use php_intl_format::NumberFormatter;
 use php_value::Value;
+use php_value::numeric::{Number, float_to_string};
 
 use super::number_to_localized_string_transformer::{NumberToLocalizedStringTransformer, symbol};
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
+
+/// `castParsedValue()`: a float is not an integer.
+fn integer_value(value: Number) -> Result<Number, Error> {
+    if let Number::Float(float) = value {
+        return Err(Error::transformation_failed(format!(
+            "The value \"{}\" is not a valid integer.",
+            float_to_string(float)
+        )));
+    }
+    Ok(value)
+}
 
 /// `IntegerToLocalizedStringTransformer`: an integer and the text the
 /// locale writes for it.
@@ -60,9 +72,6 @@ impl DataTransformerInterface for IntegerToLocalizedStringTransformer {
                 )));
             }
         }
-        Ok(match self.inner.reverse_number(value, false)? {
-            Value::Float(float) => Value::Int(php_value::numeric::float_to_int(float)),
-            result => result,
-        })
+        self.inner.reverse_number(value, integer_value)
     }
 }

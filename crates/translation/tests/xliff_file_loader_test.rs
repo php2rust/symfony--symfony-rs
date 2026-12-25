@@ -1,4 +1,4 @@
-//! XliffFileLoaderTest.php at symfony/translation v8.1.5. Names and
+//! XliffFileLoaderTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's Tests/Fixtures,
 //! copied to tests/fixtures.
 //!
@@ -18,10 +18,13 @@
 
 use php_dom::libxml_use_internal_errors;
 use php_value::{Key, PhpArray, Value};
+use rstest::rstest;
 use symfony_config::resource::{FileResource, ResourceInterface};
 use symfony_translation::{
     Class, INTL_DOMAIN_SUFFIX, LoaderInterface, MessageCatalogue, XliffFileLoader,
 };
+
+use crate::common::messages;
 
 fn fixture(name: &str) -> Vec<u8> {
     format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR")).into_bytes()
@@ -368,9 +371,15 @@ fn testLoadVersion2WithSegmentAttributes() {
     assert_eq!(get(&attributes, "subState"), s("My Value"));
 }
 
-#[test]
-fn testLoadVersion22WithPgsPlural() {
-    let catalogue = load(&fixture("resources-2.2-pgs-plural.xlf"), "fr", "domain1");
+#[rstest]
+#[case::official("urn:oasis:names:tc:xliff:document:2.2")]
+#[case::legacy("urn:oasis:names:tc:xliff:document:2.0")]
+fn testLoadVersion22WithPgsPlural(#[case] namespace: &str) {
+    let file = String::from_utf8(fixture("resources-2.2-pgs-plural.xlf")).expect("a path");
+    let xml = std::fs::read_to_string(file).expect("the fixture");
+    let xml = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>{xml}")
+        .replace("urn:oasis:names:tc:xliff:document:2.0", namespace);
+    let catalogue = load(xml.as_bytes(), "fr", "domain1");
     let intl_domain = intl("domain1");
 
     assert!(catalogue.defines(b"file_deleted", intl_domain.as_bytes()));
@@ -635,4 +644,182 @@ fn testLoadVersion2WithMultiSegmentUnit() {
         assert_eq!(get(&at(&notes, 0), "category"), s("processed"));
         assert_eq!(get(&at(&notes, 0), "content"), s("true"));
     }
+}
+
+/// The messages of the two documents with prefixed elements.
+fn prefixed_messages() -> PhpArray {
+    messages(&[("foo", "bar"), ("greeting", "Bonjour"), ("extra", "extra")])
+}
+
+#[test]
+fn testLoadRawXliffWithPrefixedElements() {
+    let resource = r#"<?xml version="1.0" encoding="utf-8"?>
+<x:xliff xmlns:x="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <x:file source-language="en" datatype="plaintext" original="file.ext">
+    <x:body>
+      <x:trans-unit id="1">
+        <x:source>foo</x:source>
+        <x:target state="translated">bar</x:target>
+        <x:note from="me">note</x:note>
+      </x:trans-unit>
+      <x:trans-unit id="2" resname="greeting">
+        <x:source>Hello</x:source>
+        <x:target>Bonjour</x:target>
+      </x:trans-unit>
+      <x:trans-unit id="3">
+        <x:source>extra</x:source>
+      </x:trans-unit>
+      <x:trans-unit id="4">
+        <x:source>baz</x:source>
+        <x:target state="needs-translation">baz</x:target>
+      </x:trans-unit>
+    </x:body>
+  </x:file>
+</x:xliff>"#;
+
+    let catalogue = load(resource.as_bytes(), "en", "domain1");
+
+    assert_eq!(prefixed_messages(), catalogue.all(Some(b"domain1")));
+
+    let metadata = catalogue.get_metadata(b"foo", b"domain1");
+    assert_eq!(s("foo"), get(&metadata, "source"));
+    assert_eq!(
+        list(&[array(&[("content", s("note")), ("from", s("me"))])]),
+        get(&metadata, "notes")
+    );
+    assert_eq!(
+        array(&[("state", s("translated"))]),
+        get(&metadata, "target-attributes")
+    );
+}
+
+#[test]
+fn testLoadRawXliff2WithPrefixedElements() {
+    let resource = r#"<?xml version="1.0" encoding="utf-8"?>
+<x:xliff xmlns:x="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="fr">
+  <x:file id="f1">
+    <x:unit id="1">
+      <x:notes>
+        <x:note category="processed">true</x:note>
+      </x:notes>
+      <x:segment state="translated">
+        <x:source>foo</x:source>
+        <x:target order="1">bar</x:target>
+      </x:segment>
+    </x:unit>
+    <x:unit id="2" name="greeting">
+      <x:segment>
+        <x:source>Hello</x:source>
+        <x:target>Bonjour</x:target>
+      </x:segment>
+    </x:unit>
+    <x:unit id="3">
+      <x:segment>
+        <x:source>extra</x:source>
+      </x:segment>
+    </x:unit>
+  </x:file>
+</x:xliff>"#;
+
+    let catalogue = load(resource.as_bytes(), "en", "domain1");
+
+    assert_eq!(prefixed_messages(), catalogue.all(Some(b"domain1")));
+
+    let metadata = catalogue.get_metadata(b"foo", b"domain1");
+    assert_eq!(
+        array(&[("state", s("translated"))]),
+        get(&metadata, "segment-attributes")
+    );
+    assert_eq!(
+        array(&[("order", s("1"))]),
+        get(&metadata, "target-attributes")
+    );
+    assert_eq!(
+        list(&[array(&[
+            ("category", s("processed")),
+            ("content", s("true"))
+        ])]),
+        get(&metadata, "notes")
+    );
+}
+
+#[test]
+fn testLoadVersion22WithOfficialNamespace() {
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.2" version="2.2" srcLang="en" trgLang="fr">
+    <file id="f1">
+        <unit id="u1" name="greeting">
+            <segment>
+                <source>Hello</source>
+                <target>Bonjour</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>"#;
+
+    let catalogue = load(xml.as_bytes(), "fr", "messages");
+
+    assert_eq!(
+        b"Bonjour",
+        catalogue.get(b"greeting", b"messages").as_bytes()
+    );
+}
+
+#[rstest]
+#[case::official("urn:oasis:names:tc:xliff:document:2.2")]
+#[case::legacy("urn:oasis:names:tc:xliff:document:2.0")]
+fn testLoadVersion22RejectsInvalidContent(#[case] namespace: &str) {
+    let xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="{namespace}" version="2.2" srcLang="en" trgLang="fr">
+    <file id="f1">
+        <invalid/>
+    </file>
+</xliff>"#
+    );
+
+    let error = load_err(xml.as_bytes(), "messages");
+
+    assert_eq!(Class::InvalidResource, *error.class());
+    let message = String::from_utf8_lossy(error.get_message()).into_owned();
+    let expected = format!("Element '{{{namespace}}}invalid': This element is not expected.");
+    assert!(message.contains(&expected), "{message}");
+}
+
+#[test]
+fn testLoadVersion22WithPgsNotes() {
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" xmlns:pgs="urn:oasis:names:tc:xliff:pgs:1.0"
+       version="2.2" srcLang="en" trgLang="fr">
+    <file id="f1">
+        <unit id="tu1" name="file_deleted" pgs:switch="plural:file_count">
+            <notes>
+                <note category="context" priority="2">Shown after a deletion</note>
+                <note>Keep it short</note>
+            </notes>
+            <segment id="seg1" pgs:case="other">
+                <source>You deleted # files.</source>
+                <target>Vous avez supprimé # fichiers.</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>"#;
+
+    let catalogue = load(xml.as_bytes(), "fr", "domain1");
+
+    let notes = [
+        array(&[
+            ("category", s("context")),
+            ("priority", s("2")),
+            ("content", s("Shown after a deletion")),
+        ]),
+        array(&[("content", s("Keep it short"))]),
+    ];
+    assert_eq!(
+        array(&[
+            ("pgs-switch", s("plural:file_count")),
+            ("notes", list(&notes)),
+        ]),
+        catalogue.get_metadata(b"file_deleted", intl("domain1").as_bytes())
+    );
 }

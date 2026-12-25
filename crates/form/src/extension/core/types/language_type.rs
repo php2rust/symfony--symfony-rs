@@ -13,7 +13,9 @@ use php_value::{Key, PhpArray, Value};
 use symfony_intl::Languages;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
-use super::intl_choices::{array_flip, closure_error, intl_error, loader, optional_string};
+use super::intl_choices::{
+    array_flip, choice_translation_locale, closure_error, intl_error, loader,
+};
 use super::{choice_type, resolver_error};
 use crate::choice_list::factory::caching_factory_decorator::object_id;
 use crate::exception::{Class, Error};
@@ -61,22 +63,20 @@ impl FormTypeInterface for LanguageType {
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         let this = object_id(self);
         let choice_loader = DefaultValue::lazy(move |options| {
-            let choice_translation_locale = optional_string(options, "choice_translation_locale")?;
+            let choice_translation_locale = choice_translation_locale(options)?;
             let use_alpha3_codes = options.offset_get("alpha3")?.is_truthy();
             let choice_self_translation = options
                 .offset_get("choice_self_translation")?
                 .identical(&Value::Bool(true));
             let vary = Value::from(PhpArray::list([
-                choice_translation_locale
-                    .clone()
-                    .map_or(Value::Null, Value::from),
+                Value::from(choice_translation_locale.as_str()),
                 Value::Bool(use_alpha3_codes),
                 Value::Bool(choice_self_translation),
             ]));
             Ok(loader(
                 this,
                 move || {
-                    let locale = choice_translation_locale.as_deref();
+                    let locale = Some(choice_translation_locale.as_str());
                     let languages_list = if choice_self_translation {
                         self_translated_languages(use_alpha3_codes)
                     } else if use_alpha3_codes {

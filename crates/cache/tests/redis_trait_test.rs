@@ -6,6 +6,7 @@
 //! Upstream: symfony/cache Tests/Traits/RedisTraitTest.php
 
 use php_value::{PhpArray, Value};
+use predis::Parameters;
 use predis::connection::Node;
 use symfony_cache::exception::Exception;
 use symfony_cache::php_redis::{self, Auth, Redis};
@@ -325,5 +326,115 @@ fn testCreateConnection() {
     for (dsn, expected) in cases {
         let connection = redis_trait::create_connection(&dsn, &PhpArray::new()).unwrap();
         assert_eq!(expected, connection.class(), "{dsn}");
+    }
+}
+
+/// The `parameters` option of the `\Predis\Client` for `dsn`, and the
+/// parameters of its connection.
+fn predis_parameters(dsn: &str) -> (PhpArray, Parameters) {
+    let connection = predis_connection(dsn).unwrap();
+    let client = connection.as_predis().expect("a \\Predis\\Client");
+    let node = client.connection().as_node().expect("a single node");
+    (client.options().parameters(), node.parameters().clone())
+}
+
+fn predis_connection(dsn: &str) -> Result<RedisConnection, psr_cache::Throwable> {
+    let class = Value::from(redis_trait::PREDIS_CLIENT_CLASS);
+    redis_trait::create_connection(dsn, &options(&[("class", class)]))
+}
+
+#[test]
+fn testInvalidNonStringSslOption() {
+    let ssl = Value::Array(options(&[("verify_peer", Value::Int(2))]));
+    let error = redis_trait::create_connection("redis://localhost:1", &options(&[("ssl", ssl)]))
+        .unwrap_err();
+    assert_eq!(
+        "Invalid Redis DSN: parameter \"ssl[verify_peer]\" must be a boolean.",
+        error.to_string()
+    );
+}
+
+/// `['verify_peer' => false, 'verify_peer_name' => false, 'SNI_enabled'
+/// => true]`.
+fn boolean_ssl() -> Value {
+    Value::Array(options(&[
+        ("verify_peer", Value::Bool(false)),
+        ("verify_peer_name", Value::Bool(false)),
+        ("SNI_enabled", Value::Bool(true)),
+    ]))
+}
+
+#[test]
+fn testBooleanSslOptions() {
+    let (_, parameters) = predis_parameters(
+        "redis://localhost?ssl[verify_peer]=false&ssl[verify_peer_name]=&ssl[SNI_enabled]=1",
+    );
+    assert_eq!(Some(&boolean_ssl()), parameters.get("ssl"));
+}
+
+#[test]
+fn testBooleanSslOptionsPerHost() {
+    let (_, parameters) = predis_parameters(
+        "rediss:?host[localhost][ssl][verify_peer]=false&host[localhost][ssl][verify_peer_name]=&host[localhost][ssl][SNI_enabled]=1",
+    );
+    assert_eq!(Some(&boolean_ssl()), parameters.get("ssl"));
+}
+
+#[test]
+fn testBooleanPersistentParameter() {
+    for (value, expected) in [("false", false), ("", false), ("1", true)] {
+        let (options, _) = predis_parameters(&format!("redis://localhost?persistent={value}"));
+        assert_eq!(
+            Some(&Value::Bool(expected)),
+            options.get(&"persistent".into()),
+            "{value}"
+        );
+    }
+}
+
+#[test]
+fn testInvalidBooleanParameters() {
+    for parameter in [
+        "ssl[verify_peer]",
+        "ssl[verify_peer_name]",
+        "host[localhost][ssl][verify_peer]",
+        "lazy",
+        "persistent",
+        "cluster",
+    ] {
+        let error = predis_connection(&format!("redis://localhost?{parameter}=ture")).unwrap_err();
+        assert_eq!(
+            format!("Invalid Redis DSN: parameter \"{parameter}\" must be a boolean."),
+            error.to_string()
+        );
+    }
+}
+
+#[test]
+fn testHostQueryParameterWithoutHostNames() {
+    let error = predis_connection("redis:?host[]=redis1").unwrap_err();
+    assert_eq!(
+        "Invalid Redis DSN: query parameter \"host\" must list hosts as keys, like \"host[hostname:port]\".",
+        error.to_string()
+    );
+}
+
+/// `provideInvalidHostQueryParameter()`.
+#[test]
+fn testInvalidHostQueryParameter() {
+    for host in [
+        "redis1:",
+        "redis1:0",
+        "redis1:abc",
+        "redis1:6379abc",
+        ":6379",
+    ] {
+        let error = predis_connection(&format!("redis:?host[{host}]")).unwrap_err();
+        assert_eq!(
+            format!(
+                "Invalid Redis DSN: query parameter \"host[{host}]\" must be like \"host[hostname:port]\" or \"host[/path/to/socket:]\"."
+            ),
+            error.to_string()
+        );
     }
 }

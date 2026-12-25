@@ -1,5 +1,5 @@
 //! Tests/Attribute/AutowireCallableTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's. `new
+//! 351e4d1b. Names and assertions are PHPUnit's. `new
 //! \ReflectionParameter([Foo::class, 'myMethod'], 'myParameter')` is the
 //! parameter's type, `callable`.
 //!

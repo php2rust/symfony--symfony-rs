@@ -7,7 +7,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_config::Error;
 use symfony_config::definition::builder::ExprType;
 
-use super::php::{assoc, isset, offset, strings, writable};
+use super::php::{assoc, get, isset, offset, strings, writable};
 use super::{Env, FULL_STACK, Root, toggle};
 
 /// `$values[$key]['services'] = []`.
@@ -27,10 +27,10 @@ fn normalize_auto_mapping(values: Value) -> Result<Value, Error> {
     };
     let mut values = original.clone();
     for (k, v) in original.iter() {
-        if isset(v, "service") {
+        if isset(v, "service") || get(v, "services").is_some_and(|s| matches!(s, Value::Array(_))) {
             continue;
         }
-        if isset(v, "namespace") {
+        if isset(v, "namespace") || (v.is_null() && matches!(k, Key::Str(_))) {
             set_services(&mut values, k.clone())?;
             continue;
         }

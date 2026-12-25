@@ -11,7 +11,8 @@ use php_value::json::{
     EncodeFailure, JSON_FORCE_OBJECT, JSON_PRESERVE_ZERO_FRACTION, JSON_THROW_ON_ERROR,
     JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
-use php_value::{Key, PhpArray, Value};
+use php_value::object::StdClass;
+use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_type_info::{Type, TypeIdentifier};
 
 use crate::data_model::write::Node;
@@ -19,9 +20,10 @@ use crate::exception::Previous;
 use crate::transformers::{Transformer, Transformers, ValueObjectTransformerIds};
 use crate::write::accessor::{Accessor, Scope, read_property};
 use crate::write::php_generator::{
-    MAX_DEPTH, can_be_encoded_with_json_encode, can_items_be_encoded_with_json_encode,
-    collection_key_is, encoded_name, identified_by, is_nullable_composite, non_nullable_part,
-    object_class, should_force_object, unwrapped,
+    InUnion, Keys, MAX_DEPTH, as_list, can_be_encoded_with_json_encode,
+    can_items_be_encoded_with_json_encode, checked_nodes, encoded_name, identified_by, is_list,
+    is_nullable_composite, is_plain_scalar, keys, non_nullable_part, object_class,
+    reads_accessor_several_times, should_cast_to_object, should_force_object, unwrapped,
 };
 use crate::{Error, Result};
 
@@ -29,6 +31,9 @@ const JSON_FLAGS: i64 = JSON_THROW_ON_ERROR
     | JSON_PRESERVE_ZERO_FRACTION
     | JSON_UNESCAPED_SLASHES
     | JSON_UNESCAPED_UNICODE;
+
+/// `PhpGenerator::MAX_DEPTH` as a PHP int.
+const MAX_DEPTH_INT: i64 = 512;
 
 /// The generator's `$context`, as it was where each part of the file was
 /// written.
@@ -87,7 +92,7 @@ pub(crate) struct StreamWriter<'a> {
 /// Why the running stream writer stopped: a `\JsonException` (caught
 /// by the generated file) or another exception.
 enum Stop {
-    /// The `\\JsonException`: `json_encode()`'s own error, or one that a
+    /// The `\JsonException`: `json_encode()`'s own error, or one that a
     /// `jsonSerialize()` threw.
     Json(Previous),
     Error(Error),
@@ -146,6 +151,41 @@ fn entries(value: &Value) -> Run<Vec<(Value, Value)>> {
             Ok(Vec::new())
         }
     }
+}
+
+/// `is_int($key) ? $key : \substr(\json_encode($key, flags), 1, -1)`.
+fn escaped_key(key: &Value) -> Run<String> {
+    if let Value::Int(i) = key {
+        return Ok(i.to_string());
+    }
+    let encoded = json_encode(key, false, MAX_DEPTH)?;
+    Ok(encoded[1..encoded.len().saturating_sub(1).max(1)].to_owned())
+}
+
+/// `\is_array($value) && \array_is_list($value)`.
+fn is_array_list(value: &Value) -> bool {
+    matches!(value, Value::Array(array) if array.is_list())
+}
+
+/// `\array_is_list($dict = $value) ? (object) $dict : $dict`.
+fn list_to_object(value: Value) -> Run<Value> {
+    match value {
+        Value::Array(array) if array.is_list() => Ok(StdClass::object(array)),
+        Value::Array(_) => Ok(value),
+        other => Err(Stop::Error(Error::php(Thrown::new(
+            "TypeError",
+            format!(
+                "array_is_list(): Argument #1 ($array) must be of type array, {} given",
+                other.debug_type()
+            ),
+            0,
+        )))),
+    }
+}
+
+/// `throw new NotEncodableValueException('Maximum stack depth exceeded')`.
+fn maximum_depth_exceeded() -> Stop {
+    Stop::Error(Error::not_encodable_value("Maximum stack depth exceeded"))
 }
 
 fn key_value(key: &Key) -> Value {
@@ -310,18 +350,74 @@ impl<'a> StreamWriter<'a> {
         json_encode(value, force_object, MAX_DEPTH.saturating_sub(context.depth))
     }
 
-    /// `generateYields($node, $options, $context)`, run.
-    fn yields(&mut self, node: &Node, context: &Context, locals: &mut Locals) -> Run<()> {
-        if can_be_encoded_with_json_encode(node, 0, true) {
-            let value = self.evaluate(node.accessor(), locals)?;
-            let encoded = Self::encode(&value, context, should_force_object(node))?;
+    /// `depthExpression($context)`, run.
+    fn depth(context: &Context, locals: &Locals) -> i64 {
+        let depth = i64::try_from(context.depth).unwrap_or(i64::MAX);
+        if context.generating_generator {
+            php_value::ops::to_int(&locals.var("depth")).saturating_add(depth)
+        } else {
+            depth
+        }
+    }
+
+    /// `generateRuntimeDepthCheck($context)`, run.
+    fn check_depth(context: &Context, locals: &Locals) -> Run<()> {
+        if context.generating_generator && Self::depth(context, locals) >= MAX_DEPTH_INT {
+            return Err(maximum_depth_exceeded());
+        }
+        Ok(())
+    }
+
+    /// `yieldEncoded($value, $context, $forceObject, $mayBeContainer)`,
+    /// run.
+    fn yield_encoded(
+        &mut self,
+        node: &Node,
+        value: &Value,
+        context: &Context,
+        locals: &Locals,
+    ) -> Run<()> {
+        let force_object = should_force_object(node);
+        if is_plain_scalar(node) || !context.generating_generator {
+            let encoded = Self::encode(value, context, force_object)?;
             self.yield_(encoded);
             return Ok(());
         }
+        let left = MAX_DEPTH_INT - Self::depth(context, locals);
+        let max_depth = usize::try_from(left.max(1)).unwrap_or(1);
+        let encoded = json_encode(value, force_object, max_depth)?;
+        if left <= 0 && encoded.starts_with(['[', '{']) {
+            return Err(maximum_depth_exceeded());
+        }
+        self.yield_(encoded);
+        Ok(())
+    }
+
+    /// `generateYields($node, $options, $context)`, run.
+    fn yields(&mut self, node: &Node, context: &Context, locals: &mut Locals) -> Run<()> {
+        self.yields_in(node, context, locals, InUnion::default())
+    }
+
+    /// `generateYields()` of a node, in a union or not, run.
+    fn yields_in(
+        &mut self,
+        node: &Node,
+        context: &Context,
+        locals: &mut Locals,
+        in_union: InUnion,
+    ) -> Run<()> {
+        let cast_to_object = in_union == InUnion::No && should_cast_to_object(node);
+        if can_be_encoded_with_json_encode(node, 0, true) {
+            let value = self.evaluate(node.accessor(), locals)?;
+            let value = if cast_to_object {
+                list_to_object(value)?
+            } else {
+                value
+            };
+            return self.yield_encoded(node, &value, context, locals);
+        }
         if context.depth >= MAX_DEPTH {
-            return Err(Stop::Error(Error::not_encodable_value(
-                "Maximum stack depth exceeded",
-            )));
+            return Err(maximum_depth_exceeded());
         }
         match node {
             Node::Scalar { ty, accessor } => {
@@ -347,20 +443,7 @@ impl<'a> StreamWriter<'a> {
                 Ok(())
             }
             Node::Composite { nodes, accessor } => {
-                self.flush();
-                for n in nodes {
-                    if self.composite_node_item_condition(n, locals)? {
-                        self.yields(n, context, locals)?;
-                        self.flush();
-                        return Ok(());
-                    }
-                }
-                self.flush();
-                let value = self.evaluate(accessor, locals)?;
-                Err(Stop::Error(Error::unexpected_value(format!(
-                    "Unexpected \"{}\" value.",
-                    value.debug_type()
-                ))))
+                self.composite_yields(nodes, accessor, context, locals)
             }
             Node::Collection { ty, accessor, .. } => {
                 if identified_by(ty, &[TypeIdentifier::Iterable])
@@ -369,20 +452,69 @@ impl<'a> StreamWriter<'a> {
                     self.flush();
                     let value = self.evaluate(accessor, locals)?;
                     if matches!(value, Value::Array(_)) {
-                        let encoded = Self::encode(&value, context, should_force_object(node))?;
-                        self.yield_(encoded);
+                        let value = if cast_to_object {
+                            list_to_object(value)?
+                        } else {
+                            value
+                        };
+                        self.yield_encoded(node, &value, context, locals)?;
                     } else {
                         self.collection_loop(node, context, locals)?;
                     }
                     self.flush();
                     return Ok(());
                 }
-                self.collection_loop(node, context, locals)
+                let collection = format!("$collection{}", context.depth + 1);
+                match keys(node, ty, in_union) {
+                    Keys::Typed => self.collection_loop(node, context, locals),
+                    Keys::Ambiguous => {
+                        self.flush();
+                        let value = self.evaluate(accessor, locals)?;
+                        let node = if is_array_list(&value) {
+                            as_list(node, &collection)?
+                        } else {
+                            node.with_accessor(&collection)
+                        };
+                        locals.set(&collection, value);
+                        self.collection_loop(&node, context, locals)?;
+                        self.flush();
+                        Ok(())
+                    }
+                    Keys::ListOrObject => self.list_or_object_loop(node, context, locals),
+                }
             }
             Node::Object {
                 mock, properties, ..
             } => self.object_yields(node, *mock, properties, context, locals),
         }
+    }
+
+    /// The yields of the first node of a composite node that takes the
+    /// value.
+    fn composite_yields(
+        &mut self,
+        nodes: &[Node],
+        accessor: &str,
+        context: &Context,
+        locals: &mut Locals,
+    ) -> Run<()> {
+        self.flush();
+        for (n, in_union) in checked_nodes(nodes) {
+            if self.composite_node_item_condition(n, locals)?
+                && (in_union != InUnion::CheckedList
+                    || is_array_list(&self.evaluate(n.accessor(), locals)?))
+            {
+                self.yields_in(n, context, locals, in_union)?;
+                self.flush();
+                return Ok(());
+            }
+        }
+        self.flush();
+        let value = self.evaluate(accessor, locals)?;
+        Err(Stop::Error(Error::unexpected_value(format!(
+            "Unexpected \"{}\" value.",
+            value.debug_type()
+        ))))
     }
 
     /// `generateCompositeNodeItemCondition($node)`, run.
@@ -445,15 +577,12 @@ impl<'a> StreamWriter<'a> {
             return Ok(());
         }
         if context.generated_generators.contains(&node.identifier()) || mock {
-            let depth = if context.generating_generator {
-                php_value::ops::to_int(&locals.var("depth")) + 1
-            } else {
-                i64::try_from(context.depth).unwrap_or(i64::MAX)
-            };
+            let depth = Self::depth(context, locals);
             self.flush();
             let value = self.evaluate(node.accessor(), locals)?;
             return self.run_generator(&node.identifier(), value, depth);
         }
+        Self::check_depth(context, locals)?;
         let mut context = context.clone();
         context.depth += 1;
         let prefix = format!("prefix{}", context.depth);
@@ -464,6 +593,19 @@ impl<'a> StreamWriter<'a> {
         for (index, (name, property)) in properties.iter().enumerate() {
             let encoded = encoded_name(name)?;
             let is_last = index == last;
+            let mut property = property;
+            let once;
+            // the accessor can be a hook or a value transformer call, so it
+            // must be evaluated once
+            if reads_accessor_several_times(property, |id| {
+                context.generated_generators.contains(id)
+            }) {
+                let variable = format!("$property{}", context.depth);
+                let value = self.evaluate(property.accessor(), locals)?;
+                locals.set(&variable, value);
+                once = property.with_accessor(&variable);
+                property = &once;
+            }
             if is_nullable_composite(property) {
                 let property = non_nullable_part(property)?;
                 self.flush();
@@ -511,22 +653,61 @@ impl<'a> StreamWriter<'a> {
     /// `yield from $generators[$id]($data, $depth)`.
     fn run_generator(&mut self, identifier: &str, data: Value, depth: i64) -> Run<()> {
         let Some(generator) = self.generators.get(identifier).cloned() else {
-            return Err(Stop::Error(Error::php(php_value::Thrown::new(
+            return Err(Stop::Error(Error::php(Thrown::new(
                 "Error",
                 "Value of type null is not callable",
                 0,
             ))));
         };
-        if depth >= i64::try_from(MAX_DEPTH).unwrap_or(i64::MAX) {
-            return Err(Stop::Error(Error::not_encodable_value(
-                "Maximum stack depth exceeded",
-            )));
-        }
         let mut locals = Locals::default();
         locals.set("$data", data);
         locals.set("$depth", Value::Int(depth));
         self.yields(&generator.node, &generator.context, &mut locals)?;
         self.flush();
+        Ok(())
+    }
+
+    /// `generateCollectionLoop()` with its `$isListCondition`, run: int
+    /// keys that are not a list are kept, as `json_encode()` does.
+    fn list_or_object_loop(
+        &mut self,
+        node: &Node,
+        context: &Context,
+        locals: &mut Locals,
+    ) -> Run<()> {
+        let Node::Collection {
+            item,
+            key,
+            accessor,
+            ..
+        } = node
+        else {
+            return Ok(());
+        };
+        Self::check_depth(context, locals)?;
+        let mut context = context.clone();
+        context.depth += 1;
+        let prefix = format!("prefix{}", context.depth);
+        self.flush();
+        let collection = self.evaluate(accessor, locals)?;
+        let list = !matches!(collection, Value::Array(_)) || is_array_list(&collection);
+        self.yield_(if list { "[" } else { "{" }.to_owned());
+        locals.set(&prefix, Value::string(""));
+        for (k, v) in entries(&collection)? {
+            locals.set(item.accessor(), v);
+            let written = if list {
+                String::new()
+            } else {
+                format!("\"{}\":", escaped_key(&k)?)
+            };
+            self.buffer.push_str(&locals.text(&prefix));
+            self.buffer.push_str(&written);
+            locals.set(key.accessor(), Value::string(written.as_str()));
+            self.yields(item, &context, locals)?;
+            self.flush();
+            locals.set(&prefix, Value::string(","));
+        }
+        self.yield_(if list { "]" } else { "}" }.to_owned());
         Ok(())
     }
 
@@ -541,10 +722,11 @@ impl<'a> StreamWriter<'a> {
         else {
             return Ok(());
         };
+        Self::check_depth(context, locals)?;
         let mut context = context.clone();
         context.depth += 1;
         let prefix = format!("prefix{}", context.depth);
-        let list = collection_key_is(node, TypeIdentifier::Int);
+        let list = is_list(node);
         self.buffer.push(if list { '[' } else { '{' });
         self.flush();
         locals.set(&prefix, Value::string(""));
@@ -554,14 +736,8 @@ impl<'a> StreamWriter<'a> {
             if list {
                 self.buffer.push_str(&locals.text(&prefix));
             } else {
-                let escaped = match k {
-                    Value::Int(i) => Value::Int(i),
-                    other => {
-                        let encoded = json_encode(&other, false, MAX_DEPTH)?;
-                        Value::string(&encoded[1..encoded.len().saturating_sub(1).max(1)])
-                    }
-                };
-                locals.set(key.accessor(), escaped);
+                let escaped = escaped_key(&k)?;
+                locals.set(key.accessor(), Value::string(escaped.as_str()));
                 self.buffer.push_str(&locals.text(&prefix));
                 self.buffer.push('"');
                 self.buffer

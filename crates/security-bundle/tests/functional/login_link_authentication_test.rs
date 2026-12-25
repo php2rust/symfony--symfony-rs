@@ -5,9 +5,11 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/LoginLinkAuthenticationTest.php
 
-use php_value::{Value, php_array};
+use php_value::{PhpArray, Value, php_array};
+use symfony_http_kernel::program;
 
 use super::app::with_test_case;
+use super::remember_me_bundle;
 use super::scenario::{Outcome, Step, assert_recorded, run_with};
 
 const CLASS: &str =
@@ -47,4 +49,53 @@ fn testLoginLinkSuccess() {
         );
         assert_recorded(CLASS, "testLoginLinkSuccess", &outcomes);
     });
+}
+
+/// `createLoginLink()`.
+const LOGIN_LINK: Step = Step::CreateLoginLink("/get-login-link", "weaverryan", "foo");
+
+/// Runs the scenario `name` on `remember_me.yml`.
+fn remember_me_scenario(name: &str, steps: Vec<Step>) -> Vec<Outcome> {
+    program::declare(remember_me_bundle::program());
+    with_test_case(CLASS, name, |case| {
+        let outcomes = run_with(case, "LoginLink", &["remember_me.yml"], false, steps);
+        assert_recorded(CLASS, name, &outcomes);
+        outcomes
+    })
+    .unwrap_or_default()
+}
+
+#[test]
+fn testLoginLinkIsNotAcceptedAsRememberMeCookie() {
+    let outcomes = remember_me_scenario(
+        "testLoginLinkIsNotAcceptedAsRememberMeCookie",
+        vec![
+            LOGIN_LINK,
+            Step::LinkAsCookie("REMEMBERME"),
+            Step::Request("GET", "/profile", PhpArray::new(), PhpArray::new()),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(401, last.status());
+}
+
+#[test]
+fn testRememberMeCookieIsNotAcceptedAsLoginLink() {
+    let outcomes = remember_me_scenario(
+        "testRememberMeCookieIsNotAcceptedAsLoginLink",
+        vec![
+            LOGIN_LINK,
+            Step::RequestLink,
+            Step::JarGet("REMEMBERME"),
+            Step::CookieAsLink("REMEMBERME", "/login-link-check"),
+            Step::Request("GET", "/account", PhpArray::new(), PhpArray::new()),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(Outcome::Bool(true), outcomes[2]);
+    assert_eq!(401, last.status());
 }

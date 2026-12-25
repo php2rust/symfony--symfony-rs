@@ -714,6 +714,65 @@ fn submit_button(name: &str, options: PhpArray) -> Result<FormRef> {
     Ok(ButtonBuilder::submit(Some(name), options)?.get_form()?)
 }
 
+/// `static fn (FormInterface $form) => false`.
+fn no_constraints() -> (&'static str, Value) {
+    let callback = Callable::new(|_| Ok(Value::Bool(false)));
+    ("validation_groups", callback.to_value())
+}
+
+#[test]
+fn testDontValidateConstraintsIfValidationGroupsCallbackReturnsFalse() -> Result {
+    let mut t = set_up()?;
+    let form = t.compound_form(
+        &std_class(),
+        options(vec![
+            no_constraints(),
+            ("constraints", constraints(&[not_blank(Common::default())])),
+        ]),
+    )?;
+    form.submit(Value::Array(PhpArray::new()), true)?;
+
+    t.case.expect_no_validate();
+
+    t.validate_form(&form)?;
+
+    t.case.assert_no_violation();
+    Ok(())
+}
+
+#[test]
+fn testValidateChildrenAndExtraFieldsIfValidationGroupsCallbackReturnsFalse() -> Result {
+    let mut t = set_up()?;
+    let form = parent_with_child(
+        &t,
+        options(vec![
+            no_constraints(),
+            ("extra_fields_message", Value::from("Extra!|Extras!")),
+        ]),
+    )?;
+
+    form.submit(Value::Array(arr! { "foo" => "bar" }), true)?;
+
+    t.case.expect_validate_value_at(
+        0,
+        "children[child]",
+        form_object(&form.get("child")?),
+        Constraints::One(Arc::new(Form::default())),
+        None,
+    );
+
+    t.validate_form(&form)?;
+
+    t.case
+        .build_violation("Extra!|Extras!")
+        .set_parameter("{{ extra_fields }}", "\"foo\"")
+        .set_invalid_value(Value::Array(arr! { "foo" => "bar" }))
+        .set_plural(1)
+        .set_code(Form::NO_SUCH_FIELD_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
 #[test]
 fn testUseValidationGroupOfClickedButton() -> Result {
     let mut t = set_up()?;

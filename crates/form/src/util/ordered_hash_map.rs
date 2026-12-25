@@ -154,12 +154,10 @@ impl<V: MapValue> OrderedHashMap<V> {
     /// `offsetUnset($key)`.
     pub fn offset_unset(&self, key: &Key) {
         let mut state = self.state();
-        let needle = Value::String(PhpString::from(key.bytes().into_owned()));
-        // array_search() compares loosely.
         let Some(position) = state
             .ordered_keys
             .iter()
-            .position(|k| php_value::compare::loose_equals(&Value::String(k.clone()), &needle))
+            .position(|k| k.as_bytes() == &*key.bytes())
         else {
             return;
         };

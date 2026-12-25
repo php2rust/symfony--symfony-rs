@@ -4,7 +4,7 @@
 #![allow(dead_code)]
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value};
-use symfony_translation::MessageCatalogue;
+use symfony_translation::{Class, LoaderInterface, MessageCatalogue};
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 pub fn messages(pairs: &[(&str, &str)]) -> PhpArray {
     let mut a = PhpArray::new();
@@ -70,10 +70,7 @@ pub fn assert_file_resource(catalogue: &MessageCatalogue, resource: &[u8]) {
 }
 
 /// The class of a loader's error.
-pub fn load_error(
-    loader: &dyn symfony_translation::LoaderInterface,
-    resource: &[u8],
-) -> symfony_translation::Error {
+pub fn load_error(loader: &dyn LoaderInterface, resource: &[u8]) -> symfony_translation::Error {
     match loader.load(resource, b"en", b"domain1") {
         Ok(c) => panic!("expected an exception, got {c:?}"),
         Err(e) => e,
@@ -130,4 +127,38 @@ impl Drop for TmpDir {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
+}
+
+/// `tempnam()` with these contents: the directory, which removes the file
+/// when dropped, and the file's name.
+pub fn resource_file(contents: &[u8]) -> (TmpDir, Vec<u8>) {
+    let dir = TmpDir::new("translation");
+    std::fs::create_dir_all(&dir.0).expect("mkdir()");
+    let file = dir.0.join("resource");
+    std::fs::write(&file, contents).expect("file_put_contents()");
+    let name = php_value::path::from_path(&file);
+    (dir, name)
+}
+
+/// `$loader->load($resource, 'en')->all('messages')` of these contents.
+pub fn load_contents(loader: &dyn LoaderInterface, contents: &[u8]) -> PhpArray {
+    let (_dir, resource) = resource_file(contents);
+    loader
+        .load(&resource, b"en", b"messages")
+        .expect("load")
+        .all(Some(b"messages"))
+}
+
+/// `Unable to load file "%s".`, thrown for these contents.
+pub fn assert_unable_to_load(loader: &dyn LoaderInterface, contents: &str) {
+    let (_dir, resource) = resource_file(contents.as_bytes());
+    let error = load_error(loader, &resource);
+    assert_eq!(Class::InvalidResource, *error.class());
+    assert_eq!(
+        format!(
+            "Unable to load file \"{}\".",
+            String::from_utf8_lossy(&resource)
+        ),
+        String::from_utf8_lossy(error.get_message())
+    );
 }

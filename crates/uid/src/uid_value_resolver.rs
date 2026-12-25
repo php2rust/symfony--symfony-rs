@@ -3,8 +3,8 @@
 //! typed with a subclass of `AbstractUid`.
 //!
 //! symfony/uid depends on symfony/console (its commands), so the resolver
-//! lives here, behind the `console` feature, and is not among console's
-//! default resolvers. The classes it knows are the component's own
+//! lives here, behind the `console` feature, and is among console's
+//! default resolvers once [`UidValueResolver::register`] is called. The classes it knows are the component's own
 //! (`Uuid`, `UuidV1` ... `UuidV8`, `NilUuid`, `MaxUuid`, `Ulid`,
 //! `NilUlid`, `MaxUlid`); the uids are [`UidValue`] objects.
 //!
@@ -12,7 +12,10 @@
 //!
 //! Upstream: symfony/console ArgumentResolver/ValueResolver/UidValueResolver.php
 
+use std::sync::Arc;
+
 use php_value::Value;
+use symfony_console::argument_resolver::argument_resolver::register_uid_value_resolver;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
 use symfony_console::attribute::option::Option as OptionAttribute;
@@ -136,6 +139,16 @@ impl UidValueResolver {
     /// `UidValueResolver::class`.
     pub const CLASS: &'static str =
         "Symfony\\Component\\Console\\ArgumentResolver\\ValueResolver\\UidValueResolver";
+}
+
+impl UidValueResolver {
+    /// Makes this resolver one of console's default resolvers, and the one
+    /// of `#[MapInput]` classes. Upstream has it there always; here
+    /// console cannot depend on symfony-uid, so the program calls this
+    /// once.
+    pub fn register() {
+        register_uid_value_resolver(Arc::new(Self));
+    }
 }
 
 impl ValueResolverInterface for UidValueResolver {

@@ -64,6 +64,7 @@ pub(super) fn add_lock_section(root: &Root, env: &Env) -> Result<(), Error> {
         && env.platform.semaphore_supported;
     let node = root.children().array_node("lock", None)?;
     node.info("Lock configuration")
+        .normalize_keys(false)
         .accept_and_wrap(&[ExprType::String], Some(b"resources"))?;
     toggle(
         &node,
@@ -118,6 +119,7 @@ pub(super) fn add_lock_section(root: &Root, env: &Env) -> Result<(), Error> {
 pub(super) fn add_semaphore_section(root: &Root, env: &Env) -> Result<(), Error> {
     let node = root.children().array_node("semaphore", None)?;
     node.info("Semaphore configuration")
+        .normalize_keys(false)
         .accept_and_wrap(&[ExprType::String], Some(b"resources"))?;
     toggle(
         &node,
@@ -161,12 +163,14 @@ pub(super) fn add_rate_limiter_section(root: &Root, env: &Env) -> Result<(), Err
     )?;
     let months = php_pcre::Pcre::new(br"/\b(months?|years?)\b/i")
         .map_err(|e| Error::new(symfony_config::Class::Error, e.to_string()))?;
-    node.before_normalization()
+    node.normalize_keys(false)
+        .before_normalization()
         .if_array()
         .then(nest("limiters", "limiter"))
         .end()?
         .children()
         .array_node("limiters", Some("limiter"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?
         .children()

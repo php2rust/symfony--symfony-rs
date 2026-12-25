@@ -31,6 +31,7 @@ impl RequestMatcherInterface for HostRequestMatcher {
         let value = request
             .get_host()
             .map_err(|e| -> Throwable { Arc::new(e) })?;
-        Ok(self.regexp.is_match(value.as_bytes()))
+        self.regexp
+            .is_match(value.as_bytes(), "the host of the request")
     }
 }

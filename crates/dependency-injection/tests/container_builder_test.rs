@@ -1,5 +1,5 @@
 //! Tests/ContainerBuilderTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's. Fixture classes are
+//! 351e4d1b. Names and assertions are PHPUnit's. Fixture classes are
 //! class metadata; `ProjectExtension` is a Rust extension; stubbed passes
 //! do nothing. `$_ENV`/`$_SERVER` are a map read by `EnvFixture`, which
 //! stands for `EnvVarProcessor`'s plain-name lookup (`$_ENV`, then
@@ -1000,6 +1000,21 @@ fn testFindDefinition() {
 }
 
 #[test]
+fn testFindDefinitionWithCircularAliasesAndNumericLookingIds() {
+    let mut container = ContainerBuilder::new();
+    container.set_alias("entry", "01").unwrap();
+    container.set_alias("01", "001").unwrap();
+    container.set_alias("001", "loop").unwrap();
+    container.set_alias("loop", "001").unwrap();
+
+    let e = container.find_definition("entry").unwrap_err();
+    assert_eq!(
+        "Circular reference detected for service \"001\", path: \"001 -> loop -> 001\".",
+        e.message()
+    );
+}
+
+#[test]
 fn testAddObjectResource() {
     let Some(tests) = upstream_dir() else {
         return;
@@ -1401,7 +1416,7 @@ fn testRegisterAliasForArgument() {
             .unwrap(),
     );
     assert_alias(
-        "Some\\FooInterface $fooBarBaz",
+        "Foo.bar_baz",
         &container
             .get_alias(".Some\\FooInterface $Foo.bar_baz")
             .unwrap(),
@@ -1422,7 +1437,7 @@ fn testRegisterAliasForArgument() {
             .unwrap(),
     );
     assert_alias(
-        "Some\\FooInterface $barBazFoo",
+        "Foo.bar_baz",
         &container
             .get_alias(".Some\\FooInterface $Bar_baz.foo")
             .unwrap(),
@@ -1443,7 +1458,7 @@ fn testRegisterAliasForArgument() {
             .unwrap(),
     );
     assert_alias(
-        "Some\\FooInterface $barBazFoo",
+        "Foo.bar_baz",
         &container.get_alias(".Some\\FooInterface $foo").unwrap(),
     );
 }

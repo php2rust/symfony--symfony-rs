@@ -12,6 +12,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::application::{Application, SharedCommand};
 use php2rs_rustfony_console::command::command::Command;
+use php2rs_rustfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
 use php2rs_rustfony_console::tester::command_completion_tester::CommandCompletionTester;
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
@@ -202,6 +203,30 @@ fn testComplete() -> R {
         let tester = CommandCompletionTester::new(application.get("list")?);
         let suggestions = tester.complete(input)?;
         assert_eq!(*expected_suggestions, suggestions.as_slice(), "{name}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testExecuteDescribesCompleteCommandWithConflictingApplicationOption() -> R {
+    let mut application = Application::default();
+    application.with_definition(|definition| {
+        definition.add_option(InputOption::simple(
+            "config",
+            Some("c"),
+            Some(VALUE_REQUIRED),
+            "",
+        )?)
+    })?;
+
+    for format in ["json", "xml"] {
+        // assertCommandIsSuccessful(): execute_list() gives an error otherwise
+        let display = execute_list(
+            &mut application,
+            &[("--format", format.into())],
+            ExecuteOptions::default(),
+        )?;
+        assert!(display.contains("_complete"), "{format}: {display}");
     }
     Ok(())
 }

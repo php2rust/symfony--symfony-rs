@@ -16,6 +16,9 @@ services:
       - ../../symfony-demo:/demo:ro
       - ../upstream/symfony/http-foundation:/demo/vendor/symfony/http-foundation:ro
       - ../upstream/symfony/http-kernel:/demo/vendor/symfony/http-kernel:ro
+      - ../upstream/symfony/framework-bundle:/demo/vendor/symfony/framework-bundle:ro
+      - ../upstream/symfony/security-bundle:/demo/vendor/symfony/security-bundle:ro
+      - ../upstream/symfony/web-profiler-bundle:/demo/vendor/symfony/web-profiler-bundle:ro
       - ../upstream/symfony/routing:/demo/vendor/symfony/routing:ro
       - ../upstream/symfony/config:/demo/vendor/symfony/config:ro
       - ../upstream/symfony/filesystem:/demo/vendor/symfony/filesystem:ro
@@ -46,6 +49,16 @@ services:
       - ../upstream/symfony/mime:/demo/vendor/symfony/mime:ro
       - ../upstream/symfony/property-access:/demo/vendor/symfony/property-access:ro
       - ../upstream/symfony/security-core:/demo/vendor/symfony/security-core:ro
+      - ../upstream/symfony/property-info:/demo/vendor/symfony/property-info:ro
+      - ../upstream/symfony/type-info:/demo/vendor/symfony/type-info:ro
+      - ../upstream/symfony/dependency-injection:/demo/vendor/symfony/dependency-injection:ro
+      - ../upstream/symfony/console:/demo/vendor/symfony/console:ro
+      - ../upstream/symfony/translation:/demo/vendor/symfony/translation:ro
+      - ../upstream/symfony/asset-mapper:/demo/vendor/symfony/asset-mapper:ro
+      - ../upstream/symfony/doctrine-bridge:/demo/vendor/symfony/doctrine-bridge:ro
+      - ../upstream/symfony/cache:/demo/vendor/symfony/cache:ro
+      - ../upstream/symfony/form:/demo/vendor/symfony/form:ro
+      - ../upstream/symfony/html-sanitizer:/demo/vendor/symfony/html-sanitizer:ro
   # Recorders that boot the demo's kernel (di_container.php): /demo stays
   # read-only and the kernel writes its cache to a tmpfs on /demo/var.
   # `docker compose run` has no --tmpfs flag, so the service declares it.

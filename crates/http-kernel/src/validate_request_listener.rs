@@ -12,7 +12,6 @@ use std::sync::Arc;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
-use symfony_http_foundation::request::Request;
 
 use crate::event::RequestEvent;
 use crate::exception::{PhpClass, PhpException, Throwable};
@@ -43,7 +42,7 @@ impl ValidateRequestListener {
         event
             .get_request()
             .with_mut(|request| {
-                if !Request::get_trusted_proxies().is_empty() {
+                if request.is_from_trusted_proxy()? {
                     request.get_client_ips()?;
                 }
 

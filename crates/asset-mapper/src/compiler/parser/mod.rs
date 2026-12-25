@@ -2,6 +2,6 @@
 //!
 //! Upstream: none
 
-mod javascript_sequence_parser;
+mod java_script_import_scanner;
 
-pub use javascript_sequence_parser::JavascriptSequenceParser;
+pub use java_script_import_scanner::{JavaScriptImportScanner, ModuleSpecifier};

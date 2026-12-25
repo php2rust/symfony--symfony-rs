@@ -25,6 +25,7 @@ const DO_PRELOAD_TAG: &str = ".container.do_preload";
 pub struct ResolveNoPreloadPass {
     state: RecursivePassState,
     resolved_ids: HashSet<String>,
+    pending_ids: Vec<String>,
 }
 
 impl Default for ResolveNoPreloadPass {
@@ -43,35 +44,38 @@ impl ResolveNoPreloadPass {
         Self {
             state,
             resolved_ids: HashSet::new(),
+            pending_ids: Vec::new(),
         }
     }
 
     fn walk(&mut self, container: &mut ContainerBuilder) -> Result<()> {
-        let definitions: Vec<(String, Definition)> = container
-            .get_definitions()
-            .iter()
-            .map(|(id, d)| (id.to_string(), d.clone()))
-            .collect();
-        for (id, definition) in definitions {
-            if definition.is_public() && !self.resolved_ids.contains(&id) {
-                self.resolved_ids.insert(id);
-                self.process_value(container, definition.to_value(), true)?;
+        for (id, definition) in container.get_definitions().iter() {
+            if definition.is_public() && !self.resolved_ids.contains(id) {
+                self.add_pending(id.to_string());
             }
         }
 
-        let aliases: Vec<_> = container.get_aliases().values().cloned().collect();
-        for alias in aliases {
+        for alias in container.get_aliases().values() {
             let id = alias.id();
             if alias.is_public()
                 && !self.resolved_ids.contains(&id)
                 && container.has_definition(&id)
             {
-                self.resolved_ids.insert(id.clone());
-                let definition = container.get_definition(&id)?;
-                self.process_value(container, definition.to_value(), true)?;
+                self.add_pending(id);
             }
         }
+
+        while let Some(id) = self.pending_ids.pop() {
+            let definition = container.get_definition(&id)?;
+            self.process_value(container, definition.to_value(), true)?;
+        }
         Ok(())
+    }
+
+    /// `$this->resolvedIds[$id] = true; $this->pendingIds[] = $id;`.
+    fn add_pending(&mut self, id: String) {
+        self.resolved_ids.insert(id.clone());
+        self.pending_ids.push(id);
     }
 }
 
@@ -83,6 +87,7 @@ impl CompilerPassInterface for ResolveNoPreloadPass {
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
         let result = self.walk(container);
         self.resolved_ids.clear();
+        self.pending_ids.clear();
         result?;
 
         for definition in container.get_definitions().values() {
@@ -115,8 +120,7 @@ impl AbstractRecursivePass for ResolveNoPreloadPass {
             let definition = container.get_definition(&id)?;
 
             if !self.resolved_ids.contains(&id) && definition.is_private() {
-                self.resolved_ids.insert(id);
-                self.process_value(container, definition.to_value(), true)?;
+                self.add_pending(id);
             }
 
             return Ok(value);

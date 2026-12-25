@@ -6,13 +6,17 @@
 
 use php_intl_format::NumberFormatter;
 use php_value::Value;
-use php_value::numeric::{Number, float_to_int, float_to_string, numeric_value};
+use php_value::numeric::{Number, float_to_int, float_to_string};
 
 use super::number_to_localized_string_transformer::{
-    NumberToLocalizedStringTransformer, divide, multiply, number_value, numeric,
+    NumberToLocalizedStringTransformer, cast_parsed_value, divide, multiply, number_value, numeric,
+    significant_digits,
 };
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
+
+/// `(float) \PHP_INT_MAX`.
+const INT_LIMIT: f64 = 9.223_372_036_854_776e18;
 
 /// `MoneyToLocalizedStringTransformer`: an amount (divided by the
 /// divisor) and the text the locale writes for it.
@@ -49,6 +53,30 @@ impl MoneyToLocalizedStringTransformer {
     }
 }
 
+impl MoneyToLocalizedStringTransformer {
+    /// `number` (`amount` times the divisor) without the rounding error of
+    /// the multiplication.
+    fn without_rounding_error(&self, number: Number, amount: Number, integer: bool) -> Number {
+        let float = number.as_f64();
+        if float.abs() < 1e15 {
+            // keep 15 significant digits to avoid rounding errors, similar to bcmul()
+            return Number::Float(significant_digits(float));
+        }
+        if integer && matches!(number, Number::Float(_)) {
+            let rounded = if float > 0.0 {
+                float.ceil()
+            } else {
+                float.floor()
+            };
+            let quotient = divide(Number::Float(rounded), Number::Int(self.divisor));
+            if number_value(quotient).identical(&number_value(amount)) {
+                return Number::Float(rounded);
+            }
+        }
+        number
+    }
+}
+
 impl DataTransformerInterface for MoneyToLocalizedStringTransformer {
     fn transform(&self, value: &Value) -> Result<Value, Error> {
         let empty =
@@ -63,29 +91,28 @@ impl DataTransformerInterface for MoneyToLocalizedStringTransformer {
     }
 
     fn reverse_transform(&self, value: &Value) -> Result<Value, Error> {
-        let number = match self.inner.reverse_number(value, true)? {
+        let amount = match self.inner.reverse_number(value, cast_parsed_value)? {
             Value::Int(int) => Number::Int(int),
             Value::Float(float) => Number::Float(float),
             other => return Ok(other),
         };
-        let text = match multiply(number, Number::Int(self.divisor)) {
-            Number::Int(int) => int.to_string(),
-            Number::Float(float) => float_to_string(float),
-        };
-        let parsed = numeric_value(text.as_bytes()).unwrap_or(Number::Int(0));
-        if self.input != "integer" {
-            return Ok(Value::Float(parsed.as_f64()));
+        let mut number = multiply(amount, Number::Int(self.divisor));
+        let integer = self.input == "integer";
+        if self.divisor != 1 {
+            number = self.without_rounding_error(number, amount, integer);
         }
-        if let Number::Float(float) = parsed
-            && !(-9.223_372_036_854_776e18..=9.223_372_036_854_776e18).contains(&float)
-        {
-            return Err(Error::transformation_failed(format!(
-                "Cannot cast \"{text}\" to an integer. Try setting the input to \"float\" instead."
-            )));
+        if !integer {
+            return Ok(Value::Float(number.as_f64()));
         }
-        Ok(Value::Int(match parsed {
-            Number::Int(int) => int,
-            Number::Float(float) => float_to_int(float),
-        }))
+        match number {
+            Number::Int(int) => Ok(Value::Int(int)),
+            Number::Float(float) if (-INT_LIMIT..INT_LIMIT).contains(&float) => {
+                Ok(Value::Int(float_to_int(float)))
+            }
+            Number::Float(float) => Err(Error::transformation_failed(format!(
+                "Cannot cast \"{}\" to an integer. Try setting the input to \"float\" instead.",
+                float_to_string(float)
+            ))),
+        }
     }
 }

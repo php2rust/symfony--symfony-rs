@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher.php:
-//! the URL-decoded path info matches `'{'.$regexp.'}s'`.
+//! the URL-decoded path info matches `'{'.$regexp.'}sD'`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -23,7 +23,7 @@ pub struct PathRequestMatcher {
 impl PathRequestMatcher {
     pub fn new(regexp: impl AsRef<[u8]>) -> Self {
         Self {
-            regexp: Pattern::new(regexp.as_ref(), b"s"),
+            regexp: Pattern::new(regexp.as_ref(), b"sD"),
         }
     }
 }
@@ -33,6 +33,7 @@ impl RequestMatcherInterface for PathRequestMatcher {
         let value = request
             .get_path_info()
             .map_err(|e| -> Throwable { Arc::new(e) })?;
-        Ok(self.regexp.is_match(&rawurldecode(value.as_bytes())))
+        self.regexp
+            .is_match(&rawurldecode(value.as_bytes()), "the path of the request")
     }
 }

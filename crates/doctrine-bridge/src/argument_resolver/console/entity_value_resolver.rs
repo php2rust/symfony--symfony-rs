@@ -60,8 +60,8 @@ impl fmt::Debug for EntityValueResolver {
     }
 }
 
-/// Reads an argument or an option of the input: `hasArgument()` and
-/// `getArgument()`, or `hasOption()` and `getOption()`.
+/// `getInputAccessors($input, $isOption)`: looks up inputs of the same
+/// kind as the parameter first, then inputs of the other kind.
 #[derive(Clone, Copy)]
 struct Accessor<'a> {
     input: &'a Input,
@@ -70,20 +70,31 @@ struct Accessor<'a> {
 
 impl Accessor<'_> {
     fn has(self, name: &str) -> bool {
-        if self.is_option {
-            self.input.has_option(name)
-        } else {
-            self.input.has_argument(name)
-        }
+        self.input.has_argument(name) || self.input.has_option(name)
     }
 
     fn get(self, name: &str) -> Result<Value> {
-        if self.is_option {
+        let is_option = if self.is_option {
+            self.input.has_option(name)
+        } else {
+            !self.input.has_argument(name)
+        };
+        if is_option {
             self.input.get_option(name)
         } else {
             self.input.get_argument(name)
         }
     }
+}
+
+/// Whether the input of the parameter is an object already.
+fn is_resolved(input: &Input, name: &str, is_option: bool) -> Result<bool> {
+    let given = if is_option {
+        input.has_option(name).then(|| input.get_option(name))
+    } else {
+        input.has_argument(name).then(|| input.get_argument(name))
+    };
+    Ok(matches!(given.transpose()?, Some(Value::Object(_))))
 }
 
 /// `$options->stripNull ? false : null`.
@@ -244,10 +255,10 @@ impl ValueResolverInterface for EntityValueResolver {
         member: &ReflectionMember<'_>,
     ) -> Result<Vec<Value>> {
         let _ = argument_name;
-        let is_option = if Argument::try_from(member)?.is_some() {
-            false
-        } else if OptionAttribute::try_from(member)?.is_some() {
-            true
+        let (input_name, is_option) = if let Some(argument) = Argument::try_from(member)? {
+            (argument.name, false)
+        } else if let Some(option) = OptionAttribute::try_from(member)? {
+            (option.name, true)
         } else {
             return Ok(Vec::new());
         };
@@ -259,10 +270,7 @@ impl ValueResolverInterface for EntityValueResolver {
             return Ok(Vec::new());
         };
 
-        let input_name = member.get_input_name();
-
-        let given = Accessor { input, is_option };
-        if given.has(&input_name) && matches!(given.get(&input_name)?, Value::Object(_)) {
+        if is_resolved(input, &input_name, is_option)? {
             return Ok(Vec::new());
         }
 
@@ -286,6 +294,9 @@ impl ValueResolverInterface for EntityValueResolver {
         let Some(class) = options.class.clone().filter(|class| !class.is_empty()) else {
             return Ok(Vec::new());
         };
+        if options.disabled {
+            return Ok(Vec::new());
+        }
 
         let class = self
             .type_aliases

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Routing/RedirectableCompiledUrlMatcherTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_framework_bundle::routing::RedirectableCompiledUrlMatcher;
 use symfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
 use symfony_routing::request_context::RequestContext;
@@ -88,5 +88,90 @@ fn testSchemeRedirect() -> TestResult {
         &Value::Array(expected),
         &Value::Array(parameters)
     ));
+    Ok(())
+}
+
+/// `provideLeadingDoubleSlash()`.
+const LEADING_DOUBLE_SLASH: [(&str, &str, &str); 4] = [
+    (
+        "//evil.example/edit",
+        "/%2Fevil.example/edit",
+        "/evil.example",
+    ),
+    (
+        "///evil.example/edit",
+        "/%2F/evil.example/edit",
+        "//evil.example",
+    ),
+    (
+        "/\\evil.example/edit",
+        "/%5Cevil.example/edit",
+        "\\evil.example",
+    ),
+    (
+        "/\t/evil.example/edit",
+        "/\t%2Fevil.example/edit",
+        "\t/evil.example",
+    ),
+];
+
+/// The routes with `foo`: `/{slug}/edit`.
+fn slug_routes(schemes: &[&str]) -> TestResult<RouteCollection> {
+    let mut routes = RouteCollection::new();
+    routes.add(
+        "foo",
+        Route::with(
+            "/{slug}/edit",
+            Arguments {
+                requirements: php_array!["slug" => ".+"],
+                schemes: schemes.iter().map(|s| (*s).into()).collect(),
+                ..Arguments::default()
+            },
+        )?,
+        0,
+    );
+    Ok(routes)
+}
+
+#[test]
+fn testTrailingSlashRedirectEncodesLeadingDoubleSlash() -> TestResult {
+    for (pathinfo, redirect_path, slug) in LEADING_DOUBLE_SLASH {
+        let matcher = get_matcher(slug_routes(&[])?, RequestContext::default())?;
+
+        let parameters = matcher.match_path(format!("{pathinfo}/").as_bytes())?;
+        assert_eq!(
+            Some(&Value::from(redirect_path)),
+            parameters.get(&Key::from("path"))
+        );
+        assert_eq!(
+            php_array!["_route" => "foo", "slug" => slug],
+            matcher.match_path(redirect_path.as_bytes())?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testSchemeRedirectEncodesLeadingDoubleSlash() -> TestResult {
+    for (pathinfo, redirect_path, slug) in LEADING_DOUBLE_SLASH {
+        let matcher = get_matcher(slug_routes(&["https"])?, RequestContext::default())?;
+
+        let parameters = matcher.match_path(pathinfo.as_bytes())?;
+        assert_eq!(
+            Some(&Value::from(redirect_path)),
+            parameters.get(&Key::from("path"))
+        );
+        assert_eq!(
+            Some(&Value::from("https")),
+            parameters.get(&Key::from("scheme"))
+        );
+
+        let context = RequestContext::new("", "GET", "localhost", "https", 80, 443, "/", "", None);
+        let matcher = get_matcher(slug_routes(&["https"])?, context)?;
+        assert_eq!(
+            php_array!["_route" => "foo", "slug" => slug],
+            matcher.match_path(redirect_path.as_bytes())?
+        );
+    }
     Ok(())
 }

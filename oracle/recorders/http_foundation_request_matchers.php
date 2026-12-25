@@ -171,8 +171,8 @@ namespace {
         ];
         $matchers = array_map(static fn () => $spec(), range(1, 6));
         if (isset($fixed[$n])) {
-            [$server, $ports] = $fixed[$n];
-            $matchers = [...$ports, ...\array_slice($matchers, 2)];
+            [$server, $portMatchers] = $fixed[$n];
+            $matchers = [...$portMatchers, ...\array_slice($matchers, 2)];
             $requestSpec['server'] = $server;
             // A URI with a host would set HTTP_HOST again.
             $requestSpec['uri'] = base64_encode('/');

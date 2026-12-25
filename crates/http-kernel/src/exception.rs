@@ -45,10 +45,18 @@ pub fn from_box(error: symfony_event_dispatcher::Throwable) -> Throwable {
     }
 }
 
-/// A conversion of another crate's error type to the PHP throwable it is
-/// (security-core's exceptions, which this crate does not know): `None`
-/// for an error of another type.
-pub type ThrowableConversion = fn(&(dyn std::error::Error + 'static)) -> Option<php_value::Thrown>;
+/// Another crate's error type as the PHP throwable it is (security-core's
+/// exceptions, which this crate does not know).
+#[derive(Clone, Copy)]
+pub struct ThrowableConversion {
+    /// The throwable; `None` for an error of another type.
+    pub to_thrown: fn(&(dyn std::error::Error + 'static)) -> Option<php_value::Thrown>,
+    /// `$e instanceof $class`, for an error of the type.
+    pub instance_of: fn(&(dyn std::error::Error + 'static), &str) -> bool,
+    /// The status code of the class's `#[WithHttpStatus]`, for an error of
+    /// the type.
+    pub http_status: fn(&(dyn std::error::Error + 'static)) -> Option<i64>,
+}
 
 /// The conversions [`register_throwable_conversion`] registered.
 static CONVERSIONS: RwLock<Vec<ThrowableConversion>> = RwLock::new(Vec::new());
@@ -58,13 +66,43 @@ pub fn register_throwable_conversion(conversion: ThrowableConversion) {
     let mut conversions = CONVERSIONS.write().unwrap_or_else(PoisonError::into_inner);
     if !conversions
         .iter()
-        .any(|known| std::ptr::fn_addr_eq(*known, conversion))
+        .any(|known| std::ptr::fn_addr_eq(known.to_thrown, conversion.to_thrown))
     {
         conversions.push(conversion);
     }
 }
 
-/// A throwable as the PHP throwable it is: a `Thrown`, a registered
+/// The registered conversion of `$e`'s type, with the throwable it gives.
+fn conversion_of(
+    e: &(dyn std::error::Error + 'static),
+) -> Option<(ThrowableConversion, php_value::Thrown)> {
+    let conversions = CONVERSIONS.read().unwrap_or_else(PoisonError::into_inner);
+    conversions
+        .iter()
+        .find_map(|conversion| Some((*conversion, (conversion.to_thrown)(e)?)))
+}
+
+/// An error of a registered type as the PHP throwable it is.
+pub fn converted(e: &(dyn std::error::Error + 'static)) -> Option<php_value::Thrown> {
+    conversion_of(e).map(|(_, thrown)| thrown)
+}
+
+/// The status code of the `#[WithHttpStatus]` attribute of `$e`'s class,
+/// for an error type of another crate.
+pub fn attribute_status(e: &(dyn std::error::Error + 'static)) -> Option<i64> {
+    if let Some(e) = e.downcast_ref::<symfony_http_foundation::exception::Error>() {
+        return match e.class() {
+            symfony_http_foundation::exception::Class::ExpiredSignedUri => Some(403),
+            symfony_http_foundation::exception::Class::UnsignedUri
+            | symfony_http_foundation::exception::Class::UnverifiedSignedUri => Some(404),
+            _ => None,
+        };
+    }
+    conversion_of(e).and_then(|(conversion, _)| (conversion.http_status)(e))
+}
+
+/// A throwable as the PHP throwable it is, with its previous ones: a
+/// `Thrown`, a registered
 /// error type, or the class and message this crate gives it.
 pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
     if let Some(e) = e.downcast_ref::<php_value::Thrown>() {
@@ -73,11 +111,13 @@ pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
     if let Some(e) = e.downcast_ref::<symfony_dependency_injection::exception::Error>() {
         return container_thrown(e);
     }
-    let conversions = CONVERSIONS.read().unwrap_or_else(PoisonError::into_inner);
-    if let Some(thrown) = conversions.iter().find_map(|conversion| conversion(e)) {
+    if let Some(thrown) = converted(e) {
         return thrown;
     }
-    php_value::Thrown::new(class_of(e), message_of(e), 0)
+    let mut thrown = php_value::Thrown::new(class_of(e), message_of(e), 0);
+    thrown.previous =
+        crate::throwable_object::previous_of(e).map(|previous| Box::new(to_thrown(&*previous)));
+    thrown
 }
 
 /// An error of the container (a service whose creation threw) as the
@@ -127,6 +167,7 @@ pub fn ancestry(e: &(dyn std::error::Error + 'static)) -> Vec<&'static str> {
 /// `$e instanceof $class`.
 pub fn instance_of(e: &(dyn std::error::Error + 'static), class: &str) -> bool {
     ancestry(e).contains(&class)
+        || conversion_of(e).is_some_and(|(conversion, _)| (conversion.instance_of)(e, class))
 }
 
 /// `$e::class`.
@@ -717,5 +758,5 @@ pub fn message_of(e: &(dyn std::error::Error + 'static)) -> PhpString {
     if let Some(e) = e.downcast_ref::<symfony_uid::Error>() {
         return PhpString::from(e.message());
     }
-    PhpString::from(e.to_string())
+    converted(e).map_or_else(|| PhpString::from(e.to_string()), |thrown| thrown.message)
 }

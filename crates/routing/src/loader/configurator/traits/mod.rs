@@ -5,12 +5,14 @@
 //! Upstream: none
 
 pub mod add_trait;
+pub mod glob_resource_trait;
 pub mod host_trait;
 pub mod localized_route_trait;
 pub mod prefix_trait;
 pub mod route_trait;
 
 pub use add_trait::AddTrait;
+pub use glob_resource_trait::track_glob_resource;
 pub use host_trait::add_host;
 pub use localized_route_trait::{Links, create_localized_route};
 use php_value::{Key, Value};

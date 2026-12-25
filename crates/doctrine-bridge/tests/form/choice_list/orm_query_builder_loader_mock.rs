@@ -54,13 +54,8 @@ impl EntityQuery for RecordingQuery {
     }
 }
 
-/// `$qb->select('e')->from($classname, 'e')` on a mocked builder, and the
-/// loader over it.
-pub fn loader(class: &str) -> (OrmQueryBuilderLoader, Arc<Mutex<Calls>>) {
-    loader_of(create_test_entity_manager(None), class)
-}
-
-/// [`loader()`], on this entity manager.
+/// `$qb->select('e')->from($classname, 'e')` on a mocked builder of this
+/// entity manager, and the loader over it.
 pub fn loader_of(
     em: Arc<dyn EntityManagerInterface>,
     class: &str,
@@ -87,8 +82,25 @@ pub fn loader_of(
     reason = "the cases build the values inline"
 )]
 pub fn check(class: &str, identifier: &str, values: PhpArray, expected: SetParameterCall) {
-    let (loader, calls) = loader(class);
-    loader.get_entities_by_ids(identifier, &values).unwrap();
+    check_on(
+        create_test_entity_manager(None),
+        class,
+        identifier,
+        &values,
+        expected,
+    );
+}
+
+/// [`check()`], on this entity manager.
+pub fn check_on(
+    em: Arc<dyn EntityManagerInterface>,
+    class: &str,
+    identifier: &str,
+    values: &PhpArray,
+    expected: SetParameterCall,
+) {
+    let (loader, calls) = loader_of(em, class);
+    loader.get_entities_by_ids(identifier, values).unwrap();
     let calls = calls.lock().unwrap();
     assert_eq!(1, calls.get_query);
     assert_eq!(vec![expected], calls.set_parameter);

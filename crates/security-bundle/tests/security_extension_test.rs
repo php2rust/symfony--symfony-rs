@@ -11,12 +11,18 @@ use php_value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{
-    DecoratorServicePass, Pass, ResolveChildDefinitionsPass, ResolveReferencesToAliasesPass,
+    AutowirePass, DecoratorServicePass, Pass, PassType, ResolveChildDefinitionsPass,
+    ResolveReferencesToAliasesPass,
 };
 use symfony_dependency_injection::kernel::bundle_interface::BundleInterface;
 use symfony_dependency_injection::reference::Reference;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Error};
+use symfony_dependency_injection::service_object::ServiceObject as ContainerObject;
+use symfony_dependency_injection::{Alias, ContainerBuilder, Definition, Error, InvalidBehavior};
+use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
+use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::request_matcher::method_request_matcher::MethodRequestMatcher;
 use symfony_http_foundation::request_matcher::path_request_matcher::PathRequestMatcher;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_security_bundle::SecurityBundle;
@@ -1283,4 +1289,587 @@ fn testAuthenticatorsDecoration() {
         TEST_AUTHENTICATOR,
         "When programmatically authenticating a user, original authenticators must be used."
     );
+}
+
+#[test]
+fn testFormPasswordHasherListenerIsReset() {
+    let container = compiled(php_array![
+        "firewalls" => php_array!["main" => php_array!["security" => false]],
+    ]);
+
+    assert_eq!(
+        container
+            .get_definition("form.listener.password_hasher")
+            .unwrap()
+            .tag("kernel.reset"),
+        php_array![php_array!["method" => "reset", "on_invalid" => "ignore"]]
+    );
+}
+
+/// The two providers and the `main` firewall, with remember-me unless it
+/// has it, and the test authenticator.
+fn remember_me_with_providers(mut firewall: PhpArray) -> ContainerBuilder {
+    firewall.union(&php_array!["remember_me" => php_array!["secret" => "baz"]]);
+    load_with(
+        &[(TEST_AUTHENTICATOR, TEST_AUTHENTICATOR)],
+        php_array![
+            "providers" => two_providers(),
+            "firewalls" => php_array!["main" => firewall],
+        ],
+    )
+}
+
+/// `['provider' => $name]`.
+fn provider(name: &str) -> PhpArray {
+    php_array!["provider" => name]
+}
+
+#[rstest::rstest]
+#[case::provider_of_the_firewall(
+    php_array!["provider" => "first", "form_login" => Value::Null],
+    "foo",
+)]
+#[case::provider_of_the_authenticator(
+    php_array!["provider" => "first", "form_login" => provider("second")],
+    "bar",
+)]
+#[case::provider_of_the_authenticator_with_login_throttling(
+    php_array![
+        "provider" => "first",
+        "form_login" => provider("second"),
+        "login_throttling" => php_array!["limiter" => "app.limiter"],
+    ],
+    "bar",
+)]
+#[case::another_provider_for_http_basic(
+    php_array!["entry_point" => "form_login", "form_login" => provider("second"), "http_basic" => provider("first")],
+    "bar",
+)]
+#[case::another_provider_for_x509(
+    php_array!["entry_point" => "form_login", "form_login" => provider("second"), "x509" => provider("first")],
+    "bar",
+)]
+#[case::another_provider_for_remote_user(
+    php_array!["entry_point" => "form_login", "form_login" => provider("second"), "remote_user" => provider("first")],
+    "bar",
+)]
+#[case::custom_authenticator(
+    php_array!["provider" => "second", "custom_authenticators" => php_array![TEST_AUTHENTICATOR]],
+    "bar",
+)]
+#[case::custom_authenticator_and_form_login(
+    php_array![
+        "provider" => "second",
+        "entry_point" => "form_login",
+        "form_login" => Value::Null,
+        "custom_authenticators" => php_array![TEST_AUTHENTICATOR],
+    ],
+    "bar",
+)]
+#[case::no_authenticator_that_supports_remember_me(
+    php_array!["provider" => "second", "http_basic" => provider("first")],
+    "bar",
+)]
+#[case::user_providers_option(
+    php_array![
+        "form_login" => provider("first"),
+        "remember_me" => php_array!["secret" => "baz", "user_providers" => php_array!["second"]],
+    ],
+    "foo",
+)]
+fn testRememberMeUsesTheProviderOfTheAuthenticatorsThatSupportIt(
+    #[case] firewall: PhpArray,
+    #[case] expected_provider: &str,
+) {
+    let container = compile(remember_me_with_providers(firewall));
+
+    assert_eq!(
+        reference_id(
+            &container
+                .get_definition("security.authenticator.remember_me_handler.main")
+                .unwrap()
+                .argument(1)
+                .unwrap()
+        ),
+        expected_provider
+    );
+}
+
+/// The `login_link` options of `provideRememberMeConfigsWithDifferentProviders()`.
+fn login_link() -> PhpArray {
+    php_array!["check_route" => "login_check", "signature_properties" => php_array!["id"]]
+}
+
+#[rstest::rstest]
+#[case::form_login_and_login_link(
+    php_array![
+        "entry_point" => "form_login",
+        "form_login" => provider("first"),
+        "login_link" => { let mut link = login_link(); link.union(&provider("second")); link },
+    ],
+    "Remember-me on firewall \"main\" needs the \"login_link\", \"form_login\" authenticators to use the same user provider.",
+)]
+#[case::form_login_and_json_login(
+    php_array!["form_login" => provider("first"), "json_login" => provider("second")],
+    "Remember-me on firewall \"main\" needs the \"form_login\", \"json_login\" authenticators to use the same user provider.",
+)]
+#[case::form_login_and_json_login_ldap(
+    php_array![
+        "entry_point" => "form_login",
+        "form_login" => provider("first"),
+        "json_login_ldap" => php_array!["provider" => "second", "service" => "app.ldap"],
+    ],
+    "Remember-me on firewall \"main\" needs the \"form_login\", \"json_login_ldap\" authenticators to use the same user provider.",
+)]
+#[case::form_login_and_the_provider_of_the_firewall_for_login_link(
+    php_array![
+        "provider" => "second",
+        "entry_point" => "form_login",
+        "form_login" => provider("first"),
+        "login_link" => login_link(),
+    ],
+    "Remember-me on firewall \"main\" needs the \"login_link\", \"form_login\" authenticators to use the same user provider.",
+)]
+#[case::form_login_and_the_provider_of_the_firewall_for_custom_authenticators(
+    php_array![
+        "provider" => "second",
+        "entry_point" => "form_login",
+        "form_login" => provider("first"),
+        "custom_authenticators" => php_array![TEST_AUTHENTICATOR],
+    ],
+    "Remember-me on firewall \"main\" needs the \"custom_authenticators\", \"form_login\" authenticators to use the same user provider.",
+)]
+fn testRememberMeRejectsDifferentProvidersForTheAuthenticatorsThatSupportIt(
+    #[case] firewall: PhpArray,
+    #[case] expected_message: &str,
+) {
+    assert_fails(remember_me_with_providers(firewall), expected_message);
+}
+
+#[rstest::rstest]
+#[case::bool_false(Value::Bool(false), "false")]
+#[case::bool_true(Value::Bool(true), "true")]
+#[case::int_0(Value::Int(0), "0")]
+#[case::string_0(Value::from("0"), "0")]
+#[case::parameter(Value::from("%closed%"), "false")]
+fn testFalsyAllowIfIsKeptAsAnExpression(
+    #[case] allow_if: Value,
+    #[case] expected_expression: &str,
+) {
+    let mut container = load(access_control(php_array![php_array![
+        "path" => "/",
+        "allow_if" => allow_if,
+    ]]));
+    container.set_parameter("closed", false).unwrap();
+    let container = compile(container);
+
+    let arguments = access_map_add_arguments(&container);
+    let attributes = reference_ids(arguments.get(&Key::from(1_i64)).unwrap());
+    assert_eq!(attributes.len(), 1);
+    assert_eq!(
+        container
+            .get_definition(&attributes[0])
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        Value::from(expected_expression)
+    );
+}
+
+/// `createRequestMatcher($container, $reference)`.
+fn create_request_matcher(
+    container: &ContainerBuilder,
+    reference: &Value,
+) -> Arc<dyn RequestMatcherInterface> {
+    let definition = container.get_definition(&reference_id(reference)).unwrap();
+    let argument = definition.argument(0).unwrap();
+    let class = definition.class().unwrap();
+    match class.rsplit('\\').next().unwrap() {
+        "ChainRequestMatcher" => Arc::new(ChainRequestMatcher::new(
+            argument
+                .as_array()
+                .unwrap()
+                .values()
+                .map(|child| create_request_matcher(container, child)),
+        )),
+        "PathRequestMatcher" => Arc::new(PathRequestMatcher::new(
+            argument
+                .to_php_string()
+                .unwrap()
+                .to_string_lossy()
+                .as_bytes(),
+        )),
+        "MethodRequestMatcher" => {
+            let methods = argument.as_array().unwrap().values();
+            Arc::new(MethodRequestMatcher::new(methods.map(|method| {
+                method
+                    .to_php_string()
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned()
+            })))
+        }
+        other => panic!("the request matcher {other}"),
+    }
+}
+
+/// `$matcher->matches(Request::create($path, $method))`.
+fn matches(matcher: &Arc<dyn RequestMatcherInterface>, path: &str, method: &str) -> bool {
+    let request = Request::create_with(
+        path,
+        Create {
+            method: Some(method.into()),
+            ..Create::default()
+        },
+    );
+    matcher.matches(&mut request.unwrap()).unwrap()
+}
+
+#[test]
+fn testAccessControlRuleRestrictedToGetAppliesToHeadRequests() {
+    let container = compiled(php_array![
+        "providers" => default_provider(),
+        "firewalls" => php_array!["main" => php_array!["pattern" => "^/", "http_basic" => PhpArray::new()]],
+        "access_control" => php_array![
+            php_array!["path" => "^/admin", "roles" => "ROLE_ADMIN", "methods" => php_array!["GET"]],
+            php_array!["path" => "^/upload", "roles" => "ROLE_USER", "methods" => php_array!["POST"]],
+        ],
+    ]);
+
+    let calls = container
+        .get_definition("security.access_map")
+        .unwrap()
+        .method_calls();
+    let matchers: Vec<_> = calls
+        .values()
+        .map(|call| {
+            let arguments = call.as_array().unwrap().get(&Key::Int(1)).unwrap();
+            let matcher = arguments.as_array().unwrap().get(&Key::Int(0)).unwrap();
+            create_request_matcher(&container, matcher)
+        })
+        .collect();
+    let [admin, upload] = matchers.as_slice() else {
+        panic!("{} rules", matchers.len());
+    };
+    assert!(matches(admin, "/admin", "GET"));
+    assert!(matches(admin, "/admin", "HEAD"));
+    assert!(!matches(upload, "/upload", "HEAD"));
+    assert!(matches(upload, "/upload", "POST"));
+}
+
+#[test]
+fn testFirewallRestrictedToMethodsOnly() {
+    let container = compiled(php_array![
+        "providers" => default_provider(),
+        "firewalls" => php_array![
+            "preflight" => php_array!["methods" => php_array!["OPTIONS"], "security" => false],
+            "main" => php_array!["http_basic" => PhpArray::new()],
+        ],
+    ]);
+
+    let map = container
+        .get_definition("security.firewall.map")
+        .unwrap()
+        .argument(1)
+        .unwrap();
+    let map = IteratorArgument::from_value(&map).unwrap().values();
+    let context = |name: &str| {
+        map.get(&Key::from(format!("security.firewall.map.context.{name}")))
+            .unwrap()
+    };
+    assert!(context("main").is_null());
+
+    let matcher = create_request_matcher(&container, context("preflight"));
+    assert!(matches(&matcher, "/api", "OPTIONS"));
+    assert!(!matches(&matcher, "/api", "GET"));
+    assert!(!matches(&matcher, "/api", "POST"));
+}
+
+#[test]
+fn testRememberMeCookieIsClearedByTheFirewallsOfItsContext() {
+    let container = compiled(php_array![
+        "providers" => default_provider(),
+        "firewalls" => php_array![
+            "admin" => php_array![
+                "pattern" => "^/admin",
+                "context" => "shared",
+                "http_basic" => PhpArray::new(),
+                "logout" => php_array!["path" => "/admin/logout"],
+            ],
+            "api" => php_array![
+                "pattern" => "^/api",
+                "context" => "shared",
+                "stateless" => true,
+                "http_basic" => PhpArray::new(),
+            ],
+            "public" => php_array!["pattern" => "^/public", "context" => "shared", "security" => false],
+            "other" => php_array![
+                "pattern" => "^/other",
+                "form_login" => php_array!["check_path" => "/other/login_check"],
+                "remember_me" => php_array!["secret" => "very"],
+            ],
+            "main" => php_array![
+                "context" => "shared",
+                "form_login" => PhpArray::new(),
+                "remember_me" => php_array!["secret" => "very"],
+            ],
+        ],
+    ]);
+
+    let tags = |name: &str| {
+        container
+            .get_definition(&format!("security.listener.remember_me.{name}"))
+            .unwrap()
+            .tag("kernel.event_listener")
+    };
+    assert_eq!(
+        tags("main"),
+        php_array![
+            php_array![
+                "dispatcher" => "security.event_dispatcher.admin",
+                "event" => "Symfony\\Component\\Security\\Http\\Event\\LogoutEvent",
+                "method" => "clearCookie",
+            ],
+            php_array![
+                "dispatcher" => "security.event_dispatcher.admin",
+                "event" => "Symfony\\Component\\Security\\Http\\Event\\TokenDeauthenticatedEvent",
+                "method" => "clearCookie",
+            ],
+        ]
+    );
+    assert_eq!(tags("other"), PhpArray::new());
+}
+
+/// `TestRememberMeHandler::class`, declared by the recorder.
+const TEST_REMEMBER_ME_HANDLER: &str =
+    "Symfony\\Bundle\\SecurityBundle\\Tests\\DependencyInjection\\TestRememberMeHandler";
+
+/// A container whose `custom_remember_me` is a `TestRememberMeHandler` with
+/// a user provider and a request stack, and `remember_me` on the `default`
+/// firewall.
+fn load_custom_remember_me(remember_me: &PhpArray) -> (ContainerBuilder, Definition) {
+    let mut container = load(remember_me_firewall(remember_me.clone()));
+    let definition = container
+        .register("custom_remember_me", Some(TEST_REMEMBER_ME_HANDLER))
+        .unwrap();
+    definition.set_arguments(php_array![
+        Reference::new("user_provider"),
+        Reference::new("request_stack"),
+    ]);
+    (container, definition)
+}
+
+/// An option of the remember-me handler of the `default` firewall, from
+/// its argument `key`.
+fn handler_option(container: &ContainerBuilder, key: &Key, option: &str) -> Value {
+    let arguments = container
+        .get_definition("security.authenticator.remember_me_handler.default")
+        .unwrap()
+        .arguments();
+    let options = arguments.get(key).unwrap().as_array().unwrap();
+    options.get(&Key::from(option)).unwrap().clone()
+}
+
+#[test]
+fn testCustomRememberMeHandlerGetsTheOptionsOfTheFirewall() {
+    let (container, _) = load_custom_remember_me(&php_array![
+        "secret" => "very",
+        "service" => "custom_remember_me",
+        "name" => "MYCOOKIE",
+        "lifetime" => 3600_i64,
+        "secure" => true,
+        "samesite" => "strict",
+    ]);
+    let container = compile(container);
+
+    let option = |name: &str| handler_option(&container, &Key::Int(2), name);
+    assert_eq!(option("name"), Value::from("MYCOOKIE"));
+    assert_eq!(option("lifetime"), Value::Int(3600));
+    assert_eq!(option("secure"), Value::Bool(true));
+    assert_eq!(option("samesite"), Value::from("strict"));
+    let own = container.get_definition("custom_remember_me").unwrap();
+    assert_eq!(own.arguments().get(&Key::Int(2)), None);
+}
+
+#[test]
+fn testCustomRememberMeHandlerKeepsItsOwnOptions() {
+    let (container, definition) = load_custom_remember_me(&php_array![
+        "secret" => "very",
+        "service" => "custom_remember_me",
+        "lifetime" => 3600_i64,
+        "secure" => true,
+    ]);
+    definition.set_argument("$options", php_array!["lifetime" => 60_i64]);
+    let container = compile(container);
+
+    let option = |name: &str| handler_option(&container, &Key::from("$options"), name);
+    assert_eq!(option("lifetime"), Value::Int(60));
+    assert_eq!(option("secure"), Value::Bool(true));
+}
+
+#[test]
+fn testAutowiredCustomRememberMeHandlerKeepsTheDefaultValueOfItsOptions() {
+    const HANDLER: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\DependencyInjection\\TestRememberMeHandlerWithDefaultOptions";
+    const USER_PROVIDER: &str = "Symfony\\Component\\Security\\Core\\User\\InMemoryUserProvider";
+    const REQUEST_STACK: &str = "Symfony\\Component\\HttpFoundation\\RequestStack";
+    const NULL_LOGGER: &str = "Psr\\Log\\NullLogger";
+
+    let mut container = load(remember_me_firewall(php_array![
+        "secret" => "very",
+        "service" => "custom_remember_me",
+        "secure" => true,
+    ]));
+    // The constructors: the handler keeps its options.
+    let mut constructors = ClassRegistry::new();
+    for class in [USER_PROVIDER, REQUEST_STACK, NULL_LOGGER] {
+        constructors.add_class(
+            ClassMetadata::class(class)
+                .with_constructor(move |_| Ok(ContainerObject::new(class).into_value())),
+        );
+    }
+    constructors.add_class(ClassMetadata::class(HANDLER).with_constructor(|arguments| {
+        let options = arguments
+            .get(&Key::Int(2))
+            .or_else(|| arguments.get(&Key::from("options")))
+            .cloned()
+            .unwrap_or_default();
+        Ok(ContainerObject::new(HANDLER)
+            .method("getOptions", move |_, _| Ok(options.clone()))
+            .into_value())
+    }));
+    let mut classes = (*container.class_registry()).clone();
+    classes.adopt_implementations(&constructors);
+    container.set_class_registry(Arc::new(classes));
+    container
+        .add_compiler_pass(Pass::new(AutowirePass::new(true)), PassType::Optimize, 1)
+        .unwrap();
+
+    for (id, class, alias) in [
+        (
+            "test.user_provider",
+            USER_PROVIDER,
+            "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
+        ),
+        ("request_stack", REQUEST_STACK, REQUEST_STACK),
+        ("logger", NULL_LOGGER, "Psr\\Log\\LoggerInterface"),
+    ] {
+        container.register(id, Some(class)).unwrap();
+        container.set_alias(alias, id).unwrap();
+    }
+    container
+        .register("custom_remember_me", Some(HANDLER))
+        .unwrap()
+        .set_autowired(true);
+    container
+        .set_alias(
+            "test.remember_me_handler",
+            Alias::new("security.authenticator.remember_me_handler.default", true),
+        )
+        .unwrap();
+    container.compile(false).unwrap();
+
+    let handler = container
+        .get("test.remember_me_handler", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let options = handler
+        .as_object()
+        .and_then(|handler| handler.call_method("getOptions", &[]))
+        .unwrap()
+        .unwrap();
+    let options = options.as_array().unwrap();
+    assert_eq!(options.get(&Key::from("lifetime")), Some(&Value::Int(60)));
+    assert_eq!(options.get(&Key::from("secure")), Some(&Value::Bool(true)));
+}
+
+#[test]
+fn testRememberMeSignaturesAreBoundToTheUserProvider() {
+    let container = compiled(php_array![
+        "providers" => two_providers(),
+        "firewalls" => php_array!["main" => php_array![
+            "provider" => "second",
+            "form_login" => Value::Null,
+            "remember_me" => php_array!["secret" => "very"],
+        ]],
+    ]);
+
+    let arguments = container
+        .get_definition("security.authenticator.remember_me_signature_hasher.main")
+        .unwrap()
+        .arguments();
+    assert_eq!(
+        arguments.get(&Key::from("$purpose")),
+        Some(&Value::from("remember_me:bar"))
+    );
+    assert_eq!(
+        arguments
+            .keys()
+            .filter(|key| matches!(key, Key::Int(_)))
+            .count(),
+        5
+    );
+}
+
+#[rstest::rstest]
+#[case::one_provider(php_array!["first" => php_array!["id" => "foo"]], Value::Null)]
+#[case::several_providers(two_providers(), Value::from("foo"))]
+fn testPersistentRememberMeTokensAreBoundToTheUserProviderWhenThereAreSeveral(
+    #[case] providers: PhpArray,
+    #[case] expected_realm: Value,
+) {
+    let container = compile(load_with(
+        &[("token_provider", "stdClass")],
+        php_array![
+            "providers" => providers,
+            "firewalls" => php_array!["main" => php_array![
+                "provider" => "first",
+                "form_login" => Value::Null,
+                "remember_me" => php_array!["token_provider" => "token_provider"],
+            ]],
+        ],
+    ));
+
+    assert_eq!(
+        container
+            .get_definition("security.authenticator.remember_me_handler.main")
+            .unwrap()
+            .argument(8)
+            .unwrap(),
+        expected_realm
+    );
+}
+
+#[test]
+fn testLoginThrottlingListenerKnowsWhetherItsFirewallIsStateless() {
+    let throttling = || php_array!["limiter" => "app.rate_limiter"];
+    let container = compile(load_with(
+        &[(
+            "app.rate_limiter",
+            "Symfony\\Component\\HttpFoundation\\RateLimiter\\RequestRateLimiterInterface",
+        )],
+        php_array!["firewalls" => php_array![
+            "api" => php_array![
+                "pattern" => "^/api",
+                "stateless" => true,
+                "http_basic" => true,
+                "login_throttling" => throttling(),
+            ],
+            "main" => php_array![
+                "pattern" => "/.*",
+                "http_basic" => true,
+                "login_throttling" => throttling(),
+            ],
+        ]],
+    ));
+
+    for (firewall, stateless) in [("api", true), ("main", false)] {
+        assert_eq!(
+            container
+                .get_definition(&format!("security.listener.login_throttling.{firewall}"))
+                .unwrap()
+                .argument(2)
+                .unwrap(),
+            Value::Bool(stateless)
+        );
+    }
 }

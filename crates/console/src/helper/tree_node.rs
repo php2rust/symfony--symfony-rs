@@ -14,7 +14,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// `callable(): iterable<TreeNode>`.
 pub type ChildrenCallable = Arc<dyn Fn() -> Vec<TreeNode> + Send + Sync>;
@@ -97,7 +97,12 @@ impl TreeNode {
     pub fn from_values(nodes: &PhpArray, node: Option<Self>) -> Self {
         let node = node.unwrap_or_else(|| Self::new(""));
         for (key, value) in nodes.iter() {
-            if let Value::Array(values) = value {
+            if let Some(child) = value
+                .as_object()
+                .and_then(|object| object.downcast_ref::<Self>())
+            {
+                node.add_child(child.clone());
+            } else if let Value::Array(values) = value {
                 let child = Self::new(&String::from_utf8_lossy(&key.bytes()));
                 Self::from_values(values, Some(child.clone()));
                 node.add_child(child);
@@ -164,6 +169,18 @@ impl TreeNode {
 }
 
 /// `__toString()`.
+/// `Symfony\Component\Console\Helper\TreeNode` among the values of
+/// [`TreeNode::from_values`].
+impl PhpObject for TreeNode {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Helper\\TreeNode"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
 impl fmt::Display for TreeNode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0.value)

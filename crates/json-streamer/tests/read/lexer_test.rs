@@ -228,3 +228,41 @@ fn testRfc8259Compliance(#[case] name: &str, #[case] json: &str, #[case] valid: 
         }
     }
 }
+
+#[test]
+fn testTokensSkippingCollection() {
+    let resource = stream(b"{\"a\": {\"b\": [1, 2]}, \"c\": [3]}");
+    let tokens = |offset, length, skip| {
+        Lexer::new()
+            .get_tokens_around(&resource, offset, length, Some(skip))
+            .collect::<Result<Vec<_>>>()
+            .unwrap()
+    };
+    let expected = |tokens: &[(&str, usize)]| -> Vec<(Vec<u8>, usize)> {
+        tokens
+            .iter()
+            .map(|(token, position)| (token.as_bytes().to_vec(), *position))
+            .collect()
+    };
+    assert_eq!(
+        expected(&[
+            ("{", 0),
+            ("\"a\"", 1),
+            (":", 4),
+            ("{", 6),
+            ("}", 18),
+            (",", 19),
+            ("\"c\"", 21),
+            (":", 24),
+            ("[", 26),
+            ("3", 27),
+            ("]", 28),
+            ("}", 29),
+        ]),
+        tokens(0, None, (6, 13))
+    );
+    assert_eq!(
+        expected(&[("[", 26), ("]", 28)]),
+        tokens(26, Some(3), (26, 3))
+    );
+}

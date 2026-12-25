@@ -11,7 +11,7 @@ use super::date_interval_test_case::{assert_date_interval_equals, interval, inte
 use crate::common::assert_exception;
 
 /// `dataProviderISO()`.
-const DATA_PROVIDER_ISO: [(&str, &str, &str); 6] = [
+const DATA_PROVIDER_ISO: [(&str, &str, &str); 8] = [
     ("P%YY%MM%DDT%HH%IM%SS", "P00Y00M00DT00H00M00S", "PT0S"),
     ("P%yY%mM%dDT%hH%iM%sS", "P0Y0M0DT0H0M0S", "PT0S"),
     (
@@ -22,6 +22,8 @@ const DATA_PROVIDER_ISO: [(&str, &str, &str); 6] = [
     ("P%yY%mM%dDT%hH%iM", "P10Y2M3DT16H5M", "P10Y2M3DT16H5M"),
     ("P%yY%mM%dDT%hH", "P10Y2M3DT16H", "P10Y2M3DT16H"),
     ("P%yY%mM%dD", "P10Y2M3D", "P10Y2M3DT0H"),
+    ("P%wW", "P2W", "P2W"),
+    ("P%WW", "P02W", "P2W"),
 ];
 
 /// `dataProviderDate()`.
@@ -61,6 +63,17 @@ fn testTransform() -> Result<(), Error> {
             "{format}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn testTransformWeeksWithEscapedPercent() -> Result<(), Error> {
+    let transformer = DateIntervalToStringTransformer::new("%%w = %w");
+
+    assert_eq!(
+        Value::from("%w = 2"),
+        transformer.transform(&interval_value("P16D"))?
+    );
     Ok(())
 }
 

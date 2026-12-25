@@ -46,9 +46,14 @@ fn assert_redirect(outcome: &Outcome, location: &str) {
 
 /// Runs the scenario `name` of the `RememberMe` test case.
 fn scenario(name: &str, root_configs: &[&str], steps: Vec<Step>) -> Vec<Outcome> {
+    scenario_with(name, root_configs, false, steps)
+}
+
+/// [`scenario`] with the kernel's `debug` option.
+fn scenario_with(name: &str, root_configs: &[&str], debug: bool, steps: Vec<Step>) -> Vec<Outcome> {
     program::declare(remember_me_bundle::program());
     with_test_case(CLASS, name, |case| {
-        let outcomes = run_with(case, "RememberMe", root_configs, false, steps);
+        let outcomes = run_with(case, "RememberMe", root_configs, debug, steps);
         assert_recorded(CLASS, name, &outcomes);
         outcomes
     })
@@ -168,4 +173,156 @@ fn testSessionLessRememberMeLogout() {
     assert_eq!(Some("lax"), cookie.4.as_deref());
     assert_eq!(302, outcomes[3].status(), "Logout unsuccessful.");
     assert_eq!(&Outcome::Bool(false), last);
+}
+
+#[test]
+fn testRememberMeTokenIsRefusedByTheFirewallOfAnotherUserProvider() {
+    let outcomes = scenario(
+        "testRememberMeTokenIsRefusedByTheFirewallOfAnotherUserProvider",
+        &["two_user_providers_persistent_config.yml"],
+        vec![
+            login(),
+            Step::JarGet("REMEMBERME"),
+            Step::Expire("MOCKSESSID"),
+            // the firewalls share the token provider, and the other user
+            // provider has a user with the same identifier and password
+            get("/admin/profile"),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(302, outcomes[0].status());
+    assert_eq!(Outcome::Bool(true), outcomes[1]);
+    assert_eq!(401, last.status());
+}
+
+#[rstest]
+#[case::two_firewalls_persistent_tokens("#0", "two_user_providers_firewalls_persistent_config.yml")]
+#[case::two_firewalls_signature_tokens("#1", "two_user_providers_firewalls_signature_config.yml")]
+#[case::one_firewall_persistent_tokens("#2", "two_user_providers_single_persistent_config.yml")]
+#[case::one_firewall_signature_tokens("#3", "two_user_providers_single_signature_config.yml")]
+#[case::one_firewall_another_provider_for_http_basic(
+    "#4",
+    "two_user_providers_http_basic_config.yml"
+)]
+fn testRememberMeUsesTheProviderThatAuthenticatedTheUser(
+    #[case] data_set: &str,
+    #[case] config: &str,
+) {
+    let outcomes = scenario(
+        &format!("testRememberMeUsesTheProviderThatAuthenticatedTheUser {data_set}"),
+        &[config],
+        vec![
+            login(),
+            Step::JarGet("REMEMBERME"),
+            Step::Expire("MOCKSESSID"),
+            get("/profile"),
+            Step::Expire("MOCKSESSID"),
+            get("/admin/profile"),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(302, outcomes[0].status());
+    assert_eq!(Outcome::Bool(true), outcomes[1]);
+    assert_eq!(200, outcomes[3].status());
+    assert_ne!(200, last.status());
+}
+
+#[test]
+fn testLogoutOnAnotherFirewallOfTheContextClearsCookie() {
+    let outcomes = scenario(
+        "testLogoutOnAnotherFirewallOfTheContextClearsCookie",
+        &["shared_context_logout_config.yml"],
+        vec![
+            login(),
+            Step::JarGet("REMEMBERME"),
+            get("/admin/logout"),
+            Step::JarGet("REMEMBERME"),
+            get("/profile"),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(Outcome::Bool(true), outcomes[1]);
+    assert_eq!(302, outcomes[2].status(), "Logout unsuccessful.");
+    assert_eq!(Outcome::Bool(false), outcomes[3]);
+    assert_redirect(last, "/login");
+}
+
+#[test]
+fn testUserChangeOnAnotherFirewallOfTheContextClearsCookie() {
+    let outcomes = scenario(
+        "testUserChangeOnAnotherFirewallOfTheContextClearsCookie",
+        &["shared_context_clear_on_change_config.yml"],
+        vec![
+            login(),
+            Step::JarGet("REMEMBERME"),
+            Step::ChangePassword,
+            get("/profile"),
+            Step::JarGet("REMEMBERME"),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(Outcome::Bool(true), outcomes[1]);
+    assert_eq!(401, outcomes[3].status());
+    assert_eq!(&Outcome::Bool(false), last);
+}
+
+#[test]
+fn testStatelessRouteDoesNotUseSession() {
+    let outcomes = scenario_with(
+        "testStatelessRouteDoesNotUseSession",
+        &["config.yml", "config_session.yml"],
+        true,
+        vec![
+            Step::CatchExceptions(false),
+            get("/stateless"),
+            login(),
+            get("/stateless"),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!("stateless", outcomes[1].content());
+    assert_eq!(302, outcomes[2].status());
+    assert_eq!("stateless", last.content());
+}
+
+#[test]
+fn testProfilerDoesNotTriggerLazyFirewallOnStatelessRoute() {
+    let outcomes = scenario_with(
+        "testProfilerDoesNotTriggerLazyFirewallOnStatelessRoute",
+        &["lazy_config.yml"],
+        true,
+        vec![
+            Step::CatchExceptions(false),
+            login(),
+            Step::SaveCookie("default_auth_profile_token"),
+            get("/stateless"),
+            Step::SameCookie("default_auth_profile_token"),
+            Step::Expire("MOCKSESSID"),
+            get("/stateless"),
+            Step::ProfileAuthenticated,
+            Step::SameCookie("default_auth_profile_token"),
+            get("/profile"),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(302, outcomes[1].status());
+    assert_eq!(Outcome::Bool(true), outcomes[2]);
+    assert_eq!("stateless", outcomes[3].content());
+    assert_eq!(Outcome::Bool(true), outcomes[4]);
+    assert_eq!("stateless", outcomes[6].content());
+    assert_eq!(Outcome::Bool(false), outcomes[7]);
+    assert_eq!(Outcome::Bool(true), outcomes[8]);
+    assert_eq!("johannes", last.content());
 }

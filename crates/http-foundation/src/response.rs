@@ -26,7 +26,6 @@
 use php_pcre::Pcre;
 use php_value::clock::time;
 use php_value::compare::loose_equals;
-use php_value::dateparse::strtotime;
 use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
 use php_value::numeric::{int_argument, string_to_int};
 use php_value::{Key, PhpArray, PhpString, Value};
@@ -185,22 +184,6 @@ impl Response {
             redirect_target: None,
         }
     }
-}
-
-/// `$a >= $b` for two `strtotime()` results (`int|false`): `false` is
-/// compared as a bool with the other side.
-fn time_at_least(a: Option<i64>, b: Option<i64>) -> bool {
-    match (a, b) {
-        (Some(a), Some(b)) => a >= b,
-        (None, Some(b)) => b == 0,
-        (Some(_) | None, None) => true,
-    }
-}
-
-/// `strtotime($text)` at the current time; a text it does not read is
-/// refused.
-fn strtotime_now(text: &[u8]) -> Result<Option<i64>> {
-    strtotime(text, time()).map_err(|unsupported| Error::new(Class::NotPorted, unsupported.0))
 }
 
 /// `(int) $value` for a Cache-Control directive (`true` or a string).
@@ -1311,9 +1294,13 @@ impl Response {
         }
         // Only do If-Modified-Since date comparison when If-None-Match is not present as per https://tools.ietf.org/html/rfc7232#section-3.3.
         else if truthy(&modified_since) && truthy(&last_modified) {
-            let since = strtotime_now(modified_since.unwrap_or_default().as_bytes())?;
-            let last = strtotime_now(last_modified.unwrap_or_default().as_bytes())?;
-            not_modified = time_at_least(since, last);
+            // invalid dates are ignored, as RFC 9110 Section 13.1.3 says for If-Modified-Since
+            if let Ok(since) = request.headers().get_date("If-Modified-Since", None)
+                && let Ok(last) = self.get_last_modified()
+            {
+                not_modified =
+                    since.map(|date| date.timestamp()) >= last.map(|date| date.timestamp());
+            }
         }
 
         if not_modified {

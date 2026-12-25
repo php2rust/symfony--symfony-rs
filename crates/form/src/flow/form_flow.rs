@@ -84,6 +84,11 @@ impl FormFlow {
         form.as_any().downcast_ref::<Self>()
     }
 
+    /// The `Form` that this class extends.
+    pub(crate) const fn form(&self) -> &Form {
+        &self.form
+    }
+
     fn state(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }

@@ -20,7 +20,8 @@ use symfony_php_call_stack::with_room;
 use crate::encoder::{ChainDecoder, ChainEncoder, DecoderInterface, EncoderInterface};
 use crate::exception::Error;
 use crate::normalizer::abstract_normalizer::{
-    EXTRA_ATTRIBUTES_EXCEPTIONS, ErrorCollector, NOT_NORMALIZABLE_VALUE_EXCEPTIONS,
+    EXTRA_ATTRIBUTES_EXCEPTIONS, ErrorCollector, MAX_COLLECTED_DENORMALIZATION_ERRORS,
+    NOT_NORMALIZABLE_VALUE_EXCEPTIONS,
 };
 use crate::normalizer::abstract_object_normalizer::PRESERVE_EMPTY_OBJECTS;
 use crate::normalizer::{
@@ -90,6 +91,9 @@ impl Serializer {
         encoders: Vec<Component>,
         default_context: Context,
     ) -> Result<Arc<Self>> {
+        // PHP finds these classes itself; `getDenormalizer()` asks for them
+        // before a denormalizer is called.
+        crate::normalizer::data_uri_normalizer::declare_file_classes();
         for normalizer in &normalizers {
             if normalizer.as_normalizer().is_none() && normalizer.as_denormalizer().is_none() {
                 return Err(Error::invalid_argument(format!(
@@ -433,6 +437,14 @@ impl SupportedTypesInterface for Serializer {
     }
 }
 
+/// Runs `call` with more stack when little is left: each level of the data
+/// calls the serializer again, and PHP has no limit there.
+fn with_enough_stack<T>(call: impl FnOnce() -> T) -> T {
+    const RED_ZONE: usize = 512 * 1024;
+    const GROWTH: usize = 8 * 1024 * 1024;
+    stacker::maybe_grow(RED_ZONE, GROWTH, call)
+}
+
 impl NormalizerInterface for Serializer {
     fn normalize(&self, data: &Value, format: Option<&str>, context: &Context) -> Result<Value> {
         // Nested data comes back here for each level: PHP's stack grows
@@ -459,7 +471,7 @@ impl Serializer {
     ) -> Result<Value> {
         // If a normalizer supports the given data, use it
         if let Some(normalizer) = self.get_normalizer(data, format, context)? {
-            return normalizer.normalize(data, format, context);
+            return with_enough_stack(|| normalizer.normalize(data, format, context));
         }
         if matches!(
             data,
@@ -585,7 +597,13 @@ impl Serializer {
             context.insert(EXTRA_ATTRIBUTES_EXCEPTIONS, value);
             extra_attributes_exceptions = Some(collector);
         }
-        let denormalized = normalizer.denormalize(data, ty, format, &context)?;
+        if (collect_not_normalizable || collect_extra_attributes)
+            && !context.isset(MAX_COLLECTED_DENORMALIZATION_ERRORS)
+        {
+            context.insert(MAX_COLLECTED_DENORMALIZATION_ERRORS, Value::Int(50));
+        }
+        let denormalized =
+            with_enough_stack(|| normalizer.denormalize(data, ty, format, &context))?;
         let not_normalizable_errors = not_normalizable_errors.map_or_default(|c| c.errors());
         let extra_attributes_exceptions =
             extra_attributes_exceptions.map_or_default(|c| c.errors());

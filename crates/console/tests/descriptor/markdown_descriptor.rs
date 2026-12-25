@@ -5,8 +5,9 @@
 use php2rs_rustfony_console::descriptor::markdown_descriptor::MarkdownDescriptor;
 
 use super::{
-    application_objects, assert_application_descriptions, assert_descriptions, command_objects,
-    input_argument_objects, input_definition_objects, input_option_objects,
+    application_objects, assert_application_descriptions, assert_descriptions,
+    assert_zero_shortcut, command_objects, input_argument_objects, input_definition_objects,
+    input_option_objects,
 };
 
 const FORMAT: &str = "md";
@@ -34,4 +35,9 @@ fn testDescribeCommand() {
 #[test]
 fn testDescribeApplication() {
     assert_application_descriptions::<MarkdownDescriptor>(FORMAT, application_objects(true));
+}
+
+#[test]
+fn testDescribeInputOptionWithZeroShortcut() {
+    assert_zero_shortcut::<MarkdownDescriptor>();
 }

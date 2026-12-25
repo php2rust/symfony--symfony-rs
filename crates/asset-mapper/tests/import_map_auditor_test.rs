@@ -195,3 +195,23 @@ fn testAuditError() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn testAuditErrorWithPercentSignInResponse() -> TestResult {
+    let mut info = PhpArray::new();
+    info.insert("http_code", Value::Int(502));
+    let body = br#"<body style="width:100%;">Bad Gateway</body>"#;
+    let auditor = importmap_auditor(
+        MockResponse::new(body.to_vec(), info),
+        vec![create_remote_entry("json5", b"1.0.0")],
+    )?;
+
+    let error = auditor.audit().expect_err("no exception");
+
+    assert_eq!(Class::Runtime, error.class());
+    assert_eq!(
+        "Error 502 auditing packages. Response: <body style=\"width:100%;\">Bad Gateway</body>",
+        error.message_lossy()
+    );
+    Ok(())
+}

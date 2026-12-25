@@ -10,9 +10,10 @@ description = "Port of symfony/property-info"
 [features]
 # The compiler passes (symfony/dependency-injection is in upstream's
 # require-dev only).
-dependency-injection = ["dep:symfony-dependency-injection"]
+dependency-injection = ["dep:symfony-dependency-injection", "symfony-type-info/dependency-injection"]
 
 [dependencies]
+indexmap = "2"
 php-value = { workspace = true }
 phpdocumentor-reflection-docblock = { workspace = true }
 phpdocumentor-type-resolver = { workspace = true }

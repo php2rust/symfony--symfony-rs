@@ -324,7 +324,7 @@ impl ValueResolverInterface for DateTimeValueResolver {
             return Ok(Vec::new());
         };
 
-        if !value.is_truthy() {
+        if value.is_null() || matches!(&value, Value::String(text) if text.is_empty()) {
             if argument.is_nullable() {
                 return Ok(vec![Value::Null]);
             }
@@ -371,9 +371,14 @@ impl ValueResolverInterface for DateTimeValueResolver {
         let clock_now = self.clock_now();
         let zone = clock_now.as_ref().map(DateTimeImmutable::get_timezone);
         let date = if let Some(format) = &format {
-            create_from_format(format, &text, zone.as_ref())?
-                .filter(|(_, warnings)| *warnings == 0)
-                .map(|(date, _)| date)
+            // createFromFormat() throws a \ValueError for a value with a null byte
+            if text.contains('\0') {
+                None
+            } else {
+                create_from_format(format, &text, zone.as_ref())?
+                    .filter(|(_, warnings)| *warnings == 0)
+                    .map(|(date, _)| date)
+            }
         } else {
             let options = Value::Array(php_array! { "options" => php_array! { "min_range" => 0 } });
             if filter_var(&Value::string(text.as_str()), FILTER_VALIDATE_INT, &options)

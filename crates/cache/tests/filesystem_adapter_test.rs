@@ -66,6 +66,11 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
 }
 
 #[test]
+fn testInvalidKeyWithoutAssertions() {
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
 fn testNullByteInKey() {
     cases::test_null_byte_in_key::<Case>();
 }
@@ -88,4 +93,15 @@ fn testNamespaces() {
 #[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenUnlinkFails() {
+    cases::test_delete_items_when_unlink_fails::<Case>();
+}
+
+#[cfg(unix)]
+#[test]
+fn testDeleteItemsWhenFileIsNotReadable() {
+    cases::test_delete_items_when_file_is_not_readable::<Case>();
 }

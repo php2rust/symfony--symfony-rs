@@ -17,9 +17,11 @@ use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
 use php2rust_doctrine_dbal::exception::Exception;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::{ConversionError, ConversionException, Type};
-use symfony_uid::uuid::Static;
+use symfony_uid::uuid::{Static, UuidClass};
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{Error as UidError, Ulid, Uuid};
+
+use super::platform_helper::has_native_guid_type;
 
 /// `AbstractUid::class`.
 pub const ABSTRACT_UID: &str = "Symfony\\Component\\Uid\\AbstractUid";
@@ -33,6 +35,9 @@ pub enum UidClass {
     Ulid,
     /// A subclass of `Uuid` (a test's `CustomUuidId`), by its class name.
     UuidSubclass(&'static str),
+    /// A subclass of a versioned UUID class (a test's `DummyUuidV7`), by
+    /// its parent and its class name.
+    UuidVersionSubclass(UuidClass, &'static str),
 }
 
 impl UidClass {
@@ -44,28 +49,56 @@ impl UidClass {
             Self::UuidSubclass(class) => {
                 Uid::Uuid(Uuid::from_string_as(Static::Subclass(class), value)?)
             }
+            Self::UuidVersionSubclass(parent, class) => Uid::Uuid(Uuid::from_string_as(
+                Static::SubclassOf(parent, class),
+                value,
+            )?),
         })
+    }
+
+    /// `$this->getUidClass()`.
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Uuid => "Symfony\\Component\\Uid\\Uuid",
+            Self::Ulid => "Symfony\\Component\\Uid\\Ulid",
+            Self::UuidSubclass(class) | Self::UuidVersionSubclass(_, class) => class,
+        }
     }
 }
 
-/// `AbstractUidType`: the conversions of a uid type, by its name
-/// (`getName()`) and uid class (`getUidClass()`).
+/// `AbstractUidType`: the conversions of a uid type, by its class, its uid
+/// class (`getUidClass()`) and, when it has one, its name (`getName()`,
+/// which doctrine/dbal 4 does not ask for).
 #[derive(Debug, Clone, Copy)]
 pub struct AbstractUidType {
-    name: &'static str,
+    class: &'static str,
     uid_class: UidClass,
+    name: Option<&'static str>,
 }
 
 impl AbstractUidType {
-    /// A uid type named `name` over `uid_class`.
+    /// The uid type of class `class` over `uid_class`, without a name.
     #[must_use]
-    pub const fn new(name: &'static str, uid_class: UidClass) -> Self {
-        Self { name, uid_class }
+    pub const fn new(class: &'static str, uid_class: UidClass) -> Self {
+        Self {
+            class,
+            uid_class,
+            name: None,
+        }
     }
 
-    /// `getName()`.
+    /// The same type with a `getName()`.
     #[must_use]
-    pub const fn get_name(&self) -> &'static str {
+    pub const fn named(self, name: &'static str) -> Self {
+        Self {
+            name: Some(name),
+            ..self
+        }
+    }
+
+    /// `getName()`, of a type that has the method.
+    #[must_use]
+    pub const fn get_name(&self) -> Option<&'static str> {
         self.name
     }
 
@@ -125,7 +158,16 @@ impl AbstractUidType {
         if let Value::Object(object) = value
             && object.instance_of(ABSTRACT_UID)
         {
-            return call(value, to_string);
+            let uid = call(value, to_string)?;
+
+            if !object.instance_of(self.uid_class.name()) {
+                let text = uid.to_php_string().unwrap_or_default();
+                if let Err(error) = self.uid_class.parse(text.as_bytes()) {
+                    return Err(self.not_convertible(value, error));
+                }
+            }
+
+            return Ok(uid);
         }
 
         if value.is_null() || matches!(value, Value::String(s) if s.as_bytes().is_empty()) {
@@ -150,8 +192,13 @@ impl AbstractUidType {
 
     /// `throwInvalidType($value)`.
     fn invalid_type(&self, value: &Value) -> ConversionError {
-        ConversionException::invalid_type(value, self.name, &["null", "string", ABSTRACT_UID], None)
-            .into()
+        ConversionException::invalid_type(
+            value,
+            self.class,
+            &["null", "string", ABSTRACT_UID],
+            None,
+        )
+        .into()
     }
 
     /// `throwValueNotConvertible($value, $previous)`: for the
@@ -163,7 +210,7 @@ impl AbstractUidType {
         }
         match ConversionException::value_not_convertible(
             value,
-            self.name,
+            self.class,
             None,
             Some(Arc::new(error)),
         ) {
@@ -193,14 +240,6 @@ fn call(value: &Value, method: &str) -> Result<Value, ConversionError> {
             0,
         ))),
     }
-}
-
-/// `hasNativeGuidType($platform)`: the platform's GUID declaration is not
-/// its `CHAR(36)` string declaration.
-fn has_native_guid_type(platform: &dyn AbstractPlatform) -> Result<bool, Exception> {
-    Ok(platform.get_guid_type_declaration_sql(&PhpArray::new())?
-        != platform
-            .get_string_type_declaration_sql(&php_array!["fixed" => true, "length" => 36_i64])?)
 }
 
 /// A DBAL exception of the platform, as a thrown value.
@@ -242,18 +281,17 @@ pub fn is_subclass(class: &str) -> bool {
             .any(|known| known.eq_ignore_ascii_case(class))
 }
 
-/// The DBAL `Type` of a uid type: the conversions above, under `class`.
+/// The DBAL `Type` of a uid type: the conversions above.
 #[derive(Debug, Clone, Copy)]
 pub struct UidDbalType {
-    class: &'static str,
     uid_type: AbstractUidType,
 }
 
 impl UidDbalType {
-    /// The type of class `class`.
+    /// The DBAL type of `uid_type`.
     #[must_use]
-    pub const fn new(class: &'static str, uid_type: AbstractUidType) -> Self {
-        Self { class, uid_type }
+    pub const fn new(uid_type: AbstractUidType) -> Self {
+        Self { uid_type }
     }
 
     /// The uid type.
@@ -265,7 +303,7 @@ impl UidDbalType {
 
 impl Type for UidDbalType {
     fn class(&self) -> &str {
-        self.class
+        self.uid_type.class
     }
 
     fn convert_to_database_value(

@@ -1,4 +1,4 @@
-//! SubRequestHandlerTest.php at symfony/http-kernel v8.1.11, on
+//! SubRequestHandlerTest.php at symfony/http-kernel v8.1.15, on
 //! `http_cache::sub_request_handler::handle`. Names and assertions are
 //! PHPUnit's; `TestSubRequestHandlerKernel` runs its callback and answers
 //! an empty response. The trusted proxies are this thread's, so the
@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/SubRequestHandlerTest.php
 
-use php_value::{Handle, PhpString, Value};
-use symfony_http_foundation::request::Request;
+use php_value::{Handle, PhpArray, PhpString, Value};
+use symfony_http_foundation::request::{Create, Duplicate, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
@@ -16,6 +16,7 @@ use symfony_http_kernel::http_cache::sub_request_handler;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
+const SUB_REQUEST: i64 = <dyn HttpKernelInterface>::SUB_REQUEST;
 
 type Callback = Box<dyn Fn(&mut Request) + Send + Sync>;
 
@@ -224,4 +225,117 @@ fn testTrustedXForwardedForHeader() {
 
         assert_eq!(global_state, get_global_state());
     });
+}
+
+/// `Request::create($uri, 'GET', [], [], [], $server)`.
+fn create_with_server(uri: &str, server: PhpArray) -> Request {
+    Request::create_with(
+        uri,
+        Create {
+            server,
+            ..Create::default()
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn testClientWithoutIpIsNotForwardedAsLocalhost() {
+    let global_state = get_global_state();
+    for address in [Some("unix:"), Some("@"), Some(""), None] {
+        let request = create();
+        set(&request, &[], &[("X-Forwarded-For", "10.0.0.2")]);
+        match address {
+            Some(address) => set(&request, &[("REMOTE_ADDR", address)], &[]),
+            None => request.with_mut(|r| {
+                r.server_mut().remove("REMOTE_ADDR");
+            }),
+        }
+
+        let kernel = TestSubRequestHandlerKernel(Box::new(move |r| {
+            assert_eq!(address.map_or(Value::Null, Value::from), remote_addr(r));
+            assert_eq!(None, header(r, "X-Forwarded-For"));
+            assert_eq!(address.map(PhpString::from), r.get_client_ip().unwrap());
+        }));
+
+        sub_request_handler::handle(&kernel, &request, MAIN_REQUEST, true).unwrap();
+    }
+    assert_eq!(global_state, get_global_state());
+}
+
+#[test]
+fn testOtherRequestsFromLocalhostAreNotTrusted() {
+    let global_state = get_global_state();
+    let main_request = Handle::new(Request::create("https://example.com/").unwrap());
+    set(
+        &main_request,
+        &[("REMOTE_ADDR", "127.0.0.1")],
+        &[
+            ("X-Forwarded-For", "10.0.0.2"),
+            ("X-Forwarded-Host", "evil.example"),
+            ("X-Forwarded-Proto", "http"),
+            ("X-Forwarded-Prefix", "//evil.example"),
+        ],
+    );
+
+    let main = main_request.clone();
+    let kernel = TestSubRequestHandlerKernel(Box::new(move |r| {
+        assert_eq!(r.get_host().unwrap(), "example.com");
+        main.with_mut(|main| {
+            assert_eq!("127.0.0.1", client_ip(main));
+            assert_eq!(main.get_host().unwrap(), "example.com");
+            assert!(main.is_secure().unwrap());
+            assert_eq!(main.get_base_url().unwrap(), "");
+        });
+    }));
+
+    let server = main_request.with(|r| r.server().all().clone());
+    let sub_request = Handle::new(create_with_server("/_fragment", server));
+    sub_request_handler::handle(&kernel, &sub_request, SUB_REQUEST, false).unwrap();
+
+    assert_eq!(global_state, get_global_state());
+}
+
+#[test]
+fn testRequestsCopiedFromTheSubRequestAreTrusted() {
+    run(|| {
+        Request::set_trusted_proxies(["10.0.0.1"], -1).unwrap();
+        let request = create();
+        set(
+            &request,
+            &[("REMOTE_ADDR", "10.0.0.1")],
+            &[
+                ("X-Forwarded-For", "10.0.0.2"),
+                ("X-Forwarded-Host", "foo.bar"),
+            ],
+        );
+
+        let kernel = TestSubRequestHandlerKernel(Box::new(|r| {
+            let mut copy = create_with_server("/login", r.server().all().clone());
+            assert_eq!("10.0.0.2", client_ip(&mut copy));
+            assert_eq!(copy.get_host().unwrap(), "foo.bar");
+            let mut duplicate = r.duplicate(Duplicate::default()).unwrap();
+            assert_eq!("10.0.0.2", client_ip(&mut duplicate));
+        }));
+
+        sub_request_handler::handle(&kernel, &request, MAIN_REQUEST, true).unwrap();
+    });
+}
+
+#[test]
+fn testNestedSubRequestsKeepTheClientIp() {
+    let request = create();
+    set(&request, &[("REMOTE_ADDR", "10.0.0.1")], &[]);
+
+    let kernel = TestSubRequestHandlerKernel(Box::new(|r| {
+        let fragment_kernel = TestSubRequestHandlerKernel(Box::new(|fragment| {
+            assert_eq!(Value::from("127.0.0.1"), remote_addr(fragment));
+            assert_eq!("10.0.0.1", client_ip(fragment));
+        }));
+
+        let fragment = Handle::new(create_with_server("/_fragment", r.server().all().clone()));
+        sub_request_handler::handle(&fragment_kernel, &fragment, SUB_REQUEST, false).unwrap();
+    }));
+
+    sub_request_handler::handle(&kernel, &request, MAIN_REQUEST, true).unwrap();
 }

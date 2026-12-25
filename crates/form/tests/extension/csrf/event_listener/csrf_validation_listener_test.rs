@@ -110,7 +110,8 @@ fn testMaxPostSizeExceeded() -> Result<(), Error> {
         Some(server_params),
     );
 
+    // The token manager has no token "unknown": the token is not valid.
     validation.pre_submit(&mut event)?;
-    assert_eq!(form.get_errors(false, false)?.count(), 0);
+    assert_eq!(form.get_errors(false, false)?.count(), 1);
     Ok(())
 }

@@ -10,7 +10,8 @@ use php_value::PhpString;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use super::abstract_surrogate::{
-    AbstractSurrogate, foundation, match_error, pcre, runtime, split_capture, tag_options,
+    AbstractSurrogate, foundation, mask_cdata_sections, match_error, pcre, runtime, split_capture,
+    tag_options, unmask,
 };
 use super::response_cache_strategy::ResponseCacheStrategy;
 use super::response_cache_strategy_interface::ResponseCacheStrategyInterface;
@@ -19,7 +20,7 @@ use crate::controller::ResponseHandle;
 use crate::exception::Throwable;
 
 /// `Esi`.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Default)]
 pub struct Esi(pub AbstractSurrogate);
 
 impl Esi {
@@ -132,8 +133,9 @@ impl SurrogateInterface for Esi {
 
         // we don't use a proper XML parser here as we can have ESI tags in a plain text response
         let content = response.with(|r| r.get_content().cloned().unwrap_or_default());
+        let (content, sections) = mask_cdata_sections(content.as_bytes(), true)?;
         let content = pcre(r"#<esi\:remove>.*?</esi\:remove>#s")?
-            .replace(content.as_bytes(), b"")
+            .replace(&content, b"")
             .map_err(match_error)?;
         let content = pcre(r"#<esi\:comment[^>]+>#s")?
             .replace(&content, b"")
@@ -175,9 +177,7 @@ impl SurrogateInterface for Esi {
             i += 2;
         }
         let mut content = boundary.as_bytes().to_vec();
-        for chunk in &chunks {
-            content.extend_from_slice(chunk);
-        }
+        content.extend_from_slice(&unmask(&chunks.concat(), &sections));
         content.extend_from_slice(boundary.as_bytes());
 
         response.with_mut(|r| -> Result<(), Throwable> {
@@ -201,6 +201,6 @@ impl SurrogateInterface for Esi {
         alt: &[u8],
         ignore_errors: bool,
     ) -> Result<PhpString, Throwable> {
-        AbstractSurrogate::handle(cache, uri, alt, ignore_errors)
+        self.0.handle(cache, uri, alt, ignore_errors)
     }
 }

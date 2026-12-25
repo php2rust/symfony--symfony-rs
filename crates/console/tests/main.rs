@@ -21,6 +21,7 @@ mod builtins;
 #[cfg(feature = "var-dumper")]
 mod cli_descriptor_test;
 mod color;
+mod combined_output;
 mod command;
 mod command_failed;
 mod command_is_invalid;
@@ -58,6 +59,7 @@ mod input_definition;
 mod input_file;
 mod input_file_value_resolver;
 mod invokable_command;
+mod invokable_command_input;
 mod invokable_fixtures;
 mod iterm2_protocol;
 mod kitty_graphics_protocol;

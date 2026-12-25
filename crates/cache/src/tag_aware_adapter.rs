@@ -657,6 +657,7 @@ impl php_value::PhpObject for TagAwareAdapterObject {
             "prune",
             "reset",
             "setLogger",
+            "withSubNamespace",
         ]
         .map(str::to_owned)
         .to_vec()
@@ -697,6 +698,16 @@ impl php_value::PhpObject for TagAwareAdapterObject {
                 }
                 Ok(Value::Null)
             }
+            "withsubnamespace" => adapter
+                .with_sub_namespace(&first())
+                .map(|adapter| {
+                    Value::new_object(Self {
+                        adapter: Arc::new(adapter),
+                        pool: self.pool.clone(),
+                        tags: self.tags.clone(),
+                    })
+                })
+                .map_err(thrown),
             "hasitem" => CacheItemPoolInterface::has_item(adapter, &first())
                 .map(Value::Bool)
                 .map_err(thrown),

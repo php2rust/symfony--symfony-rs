@@ -126,6 +126,7 @@ impl ParameterBag {
         self.refuse("clear")?;
         self.parameters = PhpArray::new();
         self.deprecated.clear();
+        self.non_empty.clear();
         self.resolved = false;
         Ok(())
     }
@@ -414,10 +415,9 @@ impl ParameterBag {
     /// `resolveString($value, $resolving)`.
     pub fn resolve_string(&self, value: &PhpString, resolving: &[String]) -> Result<Value> {
         let bytes = value.as_bytes();
-        // `/^%([^%\s]+)%$/`: `$` also matches before a final "\n".
-        let body = bytes.trim_suffix(b"\n");
-        if let Some((name, len)) = placeholder_at(body)
-            && len == body.len()
+        // `/^%([^%\s]+)%$/D`
+        if let Some((name, len)) = placeholder_at(bytes)
+            && len == bytes.len()
         {
             let key = String::from_utf8_lossy(name).into_owned();
             if resolving.contains(&key) {

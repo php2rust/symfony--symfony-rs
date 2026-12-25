@@ -50,6 +50,125 @@ static UTF8_REQUIREMENT: Lazy = LazyLock::new(|| {
     Pcre::new(br"/[\x80-\xFF]|(?<!\\)\\(?:\\\\)*+(?-i:X|[pP][\{CLMNPSZ]|x\{[A-Fa-f0-9]{3})/")
 });
 
+/// `REDIRECT_TARGETS`: the controllers that redirect, and the defaults
+/// that can hold the target of the redirection for each of them.
+/// `__invoke()` redirects to the "route" default when it is set, to the
+/// "path" default otherwise.
+const REDIRECT_CONTROLLERS: [&[u8]; 2] = [
+    b"Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController",
+    b"Symfony\\Component\\Routing\\Controller\\RedirectController",
+];
+
+/// `RESERVED_ATTRIBUTES`: the request attributes that select the
+/// controller and the firewall of the route.
+const RESERVED_ATTRIBUTES: [&[u8]; 2] = [b"_controller", b"_firewall_context"];
+
+/// `getRedirectTarget()`: the name of the default that holds the target of
+/// the redirection of the route, if it redirects.
+fn redirect_target(route: &Route) -> Option<&'static str> {
+    let controller = match route.default_value(b"_controller")? {
+        Value::String(controller) => controller.as_bytes().to_vec(),
+        Value::Array(callable) => {
+            let part = |i| callable.get(&Key::Int(i)).and_then(Value::as_string);
+            concat(&[part(0)?.as_bytes(), b"::", part(1)?.as_bytes()])
+        }
+        _ => return None,
+    };
+    let start = controller.iter().position(|&b| b != b'\\')?;
+    let controller = &controller[start..];
+    let method = REDIRECT_CONTROLLERS
+        .iter()
+        .find_map(|class| controller.strip_prefix(*class))?;
+    let targets: &[&str] = match method {
+        b"" | b"::__invoke" => &["route", "path"],
+        b"::urlRedirectAction" => &["path"],
+        b"::redirectAction" => &["route"],
+        _ => return None,
+    };
+    targets
+        .iter()
+        .copied()
+        .find(|target| route.default_value(target.as_bytes()).is_some())
+}
+
+/// `getMappedReservedAttribute()`: the reserved attribute the route maps
+/// `parameter` to.
+fn mapped_reserved_attribute(route: &Route, parameter: &[u8]) -> Option<&'static [u8]> {
+    [
+        route.default_value(b"_route_mapping"),
+        route.option(b"mapping"),
+    ]
+    .into_iter()
+    .flatten()
+    .find_map(|mapping| {
+        let attribute = mapping.as_array()?.get(&Key::from_bytes(parameter))?;
+        let attribute = match attribute {
+            Value::Array(attribute) => attribute.get(&Key::Int(0))?,
+            other => other,
+        };
+        let attribute = attribute.as_string()?.as_bytes();
+        RESERVED_ATTRIBUTES.into_iter().find(|r| *r == attribute)
+    })
+}
+
+/// Refuses the variables of the host or the path (`part`) that would let
+/// the request choose the controller, the firewall or the target of a
+/// redirection, as a matched parameter replaces the default of the same
+/// name.
+fn check_parameters(
+    route: &Route,
+    part: &str,
+    pattern: &[u8],
+    variables: &[Vec<u8>],
+    redirect_target: Option<&str>,
+) -> Result<(), Error> {
+    let is_path = part == "path";
+    let subject = if is_path {
+        &b"Route pattern \""[..]
+    } else {
+        b"Route host \""
+    };
+    let error = |parts: &[&[u8]]| {
+        Err(Error::new(
+            Class::PhpInvalidArgument,
+            concat(&[&[subject, pattern][..], parts].concat()),
+        ))
+    };
+    for variable in variables {
+        if is_path && variable == b"_fragment" || RESERVED_ATTRIBUTES.contains(&variable.as_slice())
+        {
+            return error(&[
+                b"\" cannot contain \"",
+                variable,
+                b"\" as a ",
+                part.as_bytes(),
+                b" parameter.",
+            ]);
+        }
+        if let Some(attribute) = mapped_reserved_attribute(route, variable) {
+            return error(&[
+                b"\" cannot map the \"",
+                variable,
+                b"\" ",
+                part.as_bytes(),
+                b" parameter to \"",
+                attribute,
+                b"\".",
+            ]);
+        }
+        if redirect_target.is_some_and(|target| target.as_bytes() == variable) {
+            return error(&[
+                b"\" cannot contain \"",
+                variable,
+                b"\" as a ",
+                part.as_bytes(),
+                b" parameter: it would override the target of the redirection.",
+            ]);
+        }
+    }
+    Ok(())
+}
+
 /// A token as `RouteCompiler` builds it, before it becomes a PHP array.
 enum Token {
     Text(Vec<u8>),
@@ -168,12 +287,14 @@ impl RouteCompiler {
         let mut variables = Vec::new();
         let mut host_regex = None;
         let mut host_tokens = PhpArray::new();
+        let target = redirect_target(route);
 
         let host = route.host().clone();
         if !host.is_empty() {
             let result = compile_pattern(route, &host, true, separators)?;
             host_variables = result.variables;
             variables.clone_from(&host_variables);
+            check_parameters(route, "host", &host, &host_variables, target)?;
             host_tokens = result.tokens;
             host_regex = Some(PhpString::from(result.regex));
         }
@@ -191,6 +312,7 @@ impl RouteCompiler {
                 requirements.remove(&Key::from("_locale"));
                 route.set_requirements(&requirements)?;
                 let path = replace(route.path(), b"{_locale}", &locale);
+                let path = replace(&path, b"{!_locale}", &locale);
                 route.set_path(path)?;
             }
         }
@@ -198,16 +320,7 @@ impl RouteCompiler {
         let path = route.path().clone();
         let result = compile_pattern(route, &path, false, separators)?;
         let path_variables = result.variables;
-        if path_variables.iter().any(|v| v == b"_fragment") {
-            return Err(Error::new(
-                Class::PhpInvalidArgument,
-                concat(&[
-                    b"Route pattern \"",
-                    route.path(),
-                    b"\" cannot contain \"_fragment\" as a path parameter.",
-                ]),
-            ));
-        }
+        check_parameters(route, "path", &path, &path_variables, target)?;
 
         variables.extend(path_variables.iter().cloned());
         // array_unique() keeps the first key of each value
@@ -594,32 +707,47 @@ fn compute_regexp(tokens: &[Token], index: usize, first_optional: usize) -> Vec<
     };
 
     // Variable tokens
-    let group = concat(&[
-        &preg_quote(separator, None),
-        b"(?P<",
-        name,
-        b">",
-        regex,
-        b")",
-    ]);
+    let separator = preg_quote(separator, None);
+    let group = concat(&[b"(?P<", name, b">", regex, b")"]);
     if index == 0 && first_optional == 0 {
-        // When the only token is an optional variable token, the separator is required
-        return concat(&[&group, b"?"]);
+        // When all the tokens are optional variables, the first separator is required and the
+        // first variable encloses the next ones, which cannot be given while it is left out
+        return if tokens.len() == 1 {
+            concat(&[&separator, &group, b"?"])
+        } else {
+            concat(&[&separator, b"(?:", &group])
+        };
     }
     if index < first_optional {
-        return group;
+        return concat(&[&separator, &group]);
     }
     // Enclose each optional token in a subpattern to make it optional.
     // "?:" means it is non-capturing, i.e. the portion of the subject string that
     // matched the optional subpattern is not passed back.
-    let mut regexp = concat(&[b"(?:", &group]);
+    let mut regexp = concat(&[b"(?:", &separator, &group]);
     let count = tokens.len();
     if count - 1 == index {
         // Close the optional subpatterns
-        let n = count - first_optional - usize::from(first_optional == 0);
-        regexp.extend(b")?".repeat(n));
+        regexp.extend(b")?".repeat(count - first_optional));
     }
     regexp
+}
+
+/// `preg_match('/\G\?(?:P?<(?![=!])[^>]++>|\'[^\']++\')/', ...)`: the length
+/// of the name of a named group, from its `?`.
+fn named_group(regexp: &[u8]) -> Option<usize> {
+    let rest = regexp.strip_prefix(b"?")?;
+    let (name, close) = if let Some(name) = rest.strip_prefix(b"'") {
+        (name, b'\'')
+    } else {
+        let name = rest.strip_prefix(b"P").unwrap_or(rest).strip_prefix(b"<")?;
+        if matches!(name.first(), Some(b'=' | b'!')) {
+            return None;
+        }
+        (name, b'>')
+    };
+    let length = name.iter().position(|&b| b == close).filter(|&l| l > 0)?;
+    Some(regexp.len() - name.len() + length + 1)
 }
 
 /// `transformCapturingGroupsToNonCapturings()`.
@@ -637,6 +765,9 @@ fn transform_capturing_groups_to_non_capturings(regexp: &[u8]) -> Vec<u8> {
         }
         i += 1;
         if r[i] == b'*' || r[i] == b'?' {
+            if let Some(length) = named_group(&r[i..]) {
+                r.splice(i..i + length, *b"?:");
+            }
             i += 2;
             continue;
         }

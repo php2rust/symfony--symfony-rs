@@ -22,7 +22,9 @@ use std::io::Read;
 
 use php_dom::{Document, LoadError, LoadOptions, libxml_use_internal_errors, load_xml};
 use php_pcre::{Pcre, preg_quote};
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode};
+use php_value::json::{
+    JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode,
+};
 use php_value::path::basename;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
@@ -31,11 +33,12 @@ use symfony_console::ci::github_action_reporter::GithubActionReporter;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::IS_ARRAY;
 use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 pub use symfony_yaml::command::lint_command::{
     DirectoryIteratorProvider, DirectoryWalk, IsReadableProvider,
@@ -159,13 +162,14 @@ impl XliffLintCommand {
         };
         let mut errors = Vec::new();
 
-        if let Some(target_language) = loaded
-            .document
-            .as_ref()
-            .and_then(get_target_language_from_file)
+        if let Some(file) = file
+            && let Some((attribute, target_language)) = loaded
+                .document
+                .as_ref()
+                .and_then(get_target_language_from_file)
         {
             let expected = self.expected_filename_pattern(&target_language)?;
-            let name = basename(file.unwrap_or_default().as_bytes()).to_vec();
+            let name = basename(file.as_bytes()).to_vec();
             let matched = expected
                 .is_match(&name)
                 .map_err(|e| ConsoleError::Runtime(e.0))?;
@@ -174,7 +178,7 @@ impl XliffLintCommand {
                     line: -1,
                     column: -1,
                     message: format!(
-                        "There is a mismatch between the language included in the file name (\"{}\") and the \"{target_language}\" value used in the \"target-language\" attribute of the file.",
+                        "There is a mismatch between the language included in the file name (\"{}\") and the \"{target_language}\" value used in the \"{attribute}\" attribute of the file.",
                         String::from_utf8_lossy(&name)
                     ),
                 });
@@ -272,7 +276,9 @@ impl XliffLintCommand {
 
         for info in files_info {
             let in_file = match info.file.as_deref() {
-                Some(file) if !file.is_empty() && file != "0" => format!(" in {file}"),
+                Some(file) if !file.is_empty() && file != "0" => {
+                    format!(" in {}", OutputFormatter::escape(file))
+                }
                 _ => String::new(),
             };
             if info.is_valid() {
@@ -297,12 +303,12 @@ impl XliffLintCommand {
                     )?;
                 }
 
-                elements.push(match line {
+                elements.push(OutputFormatter::escape(&match line {
                     None => error.message.clone(),
                     Some(line) => {
                         format!("Line {line}, Column {}: {}", error.column, error.message)
                     }
-                });
+                }));
             }
             io.listing(&elements.iter().map(String::as_str).collect::<Vec<_>>())?;
         }
@@ -476,17 +482,21 @@ impl CommandHandler for XliffLintCommand {
     }
 }
 
-/// `getTargetLanguageFromFile($xliffContents)`: the `target-language`
-/// attribute (by `nodeName`) of the first `file` element.
-fn get_target_language_from_file(document: &Document) -> Option<String> {
-    let file = *document
-        .get_elements_by_tag_name(document.root(), "file")
-        .first()?;
-    document
-        .attributes(file)
-        .iter()
-        .find(|attribute| attribute.name == "target-language")
-        .map(|attribute| attribute.value.clone())
+/// `getTargetLanguageFromFile($xliffContents)`, with the name of the
+/// attribute that has it: `trgLang` of an XLIFF 2 document, or
+/// `target-language` of the first `file` element.
+fn get_target_language_from_file(document: &Document) -> Option<(&'static str, String)> {
+    let xliff = document.document_element()?;
+    let (element, name) = if document.local_name(xliff) == Some("xliff")
+        && document.get_attribute(xliff, "version").starts_with("2.")
+    {
+        (xliff, "trgLang")
+    } else {
+        let files = document.get_elements_by_tag_name(document.root(), "file");
+        (*files.first()?, "target-language")
+    };
+    let language = document.get_attribute(element, name);
+    (!language.is_empty() && language != "0").then(|| (name, language.to_owned()))
 }
 
 /// `displayJson($io, $filesInfo)`.
@@ -515,16 +525,15 @@ fn display_json(io: &mut SymfonyStyle<'_>, files_info: &[FileInfo]) -> Result<i6
         push(&mut list, Value::Array(item));
     }
 
-    // json_encode() gives false (an empty line) for a string that is not UTF-8
     let json = encode(
         &Value::Array(list),
-        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE,
         512,
     )
     .ok()
     .and_then(|encoded| encoded.json)
     .unwrap_or_default();
-    io.writeln(&json)?;
+    io.writeln_all(&[json], OUTPUT_RAW)?;
     Ok(i64::from(errors > 0))
 }
 
@@ -547,4 +556,44 @@ fn value_string(value: &Value) -> String {
     value
         .to_php_string()
         .map_or_default(|s| s.to_string_lossy().into_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[expect(non_snake_case, reason = "the test name is PHPUnit's")]
+    fn testLintWithoutFilename() -> Result<()> {
+        let xliff = r#"<?xml version="1.0"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="en" datatype="plaintext" original="file.ext">
+        <body>
+            <trans-unit id="note">
+                <source>note</source>
+                <target>NOTE</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>"#;
+        let xliff2 = r#"<?xml version="1.0"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="fr">
+    <file id="messages">
+        <unit id="hello">
+            <segment>
+                <source>Hello</source>
+                <target>Bonjour</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>"#;
+        for content in [xliff, xliff2] {
+            let result =
+                XliffLintCommand::new(None, None, true).validate(content.as_bytes(), None)?;
+
+            assert!(result.is_valid());
+            assert_eq!(None, result.file);
+        }
+        Ok(())
+    }
 }

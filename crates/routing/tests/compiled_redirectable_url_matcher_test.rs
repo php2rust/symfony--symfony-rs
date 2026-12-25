@@ -541,6 +541,11 @@ fn testRouteWithOnlyOptionalVariables() -> TestResult {
 }
 
 #[test]
+fn testRouteWithOnlyOptionalVariablesCannotSkipTheFirstOne() -> TestResult {
+    url_matcher::testRouteWithOnlyOptionalVariablesCannotSkipTheFirstOne(get_url_matcher)
+}
+
+#[test]
 fn testMatchWithPrefixes() -> TestResult {
     url_matcher::testMatchWithPrefixes(get_url_matcher)
 }
@@ -563,6 +568,11 @@ fn testMatchImportantVariable() -> TestResult {
 #[test]
 fn testShortPathDoesNotMatchImportantVariable() -> TestResult {
     url_matcher::testShortPathDoesNotMatchImportantVariable(get_url_matcher)
+}
+
+#[test]
+fn testLocalizedRouteWithImportantLocaleOnlyMatchesItsLocale() -> TestResult {
+    url_matcher::testLocalizedRouteWithImportantLocaleOnlyMatchesItsLocale(get_url_matcher)
 }
 
 #[test]
@@ -636,6 +646,16 @@ fn testDefaultRequirementOfVariableDisallowsNextSeparator() -> TestResult {
 }
 
 #[test]
+fn testDotSegmentsDoNotMatch() -> TestResult {
+    url_matcher::testDotSegmentsDoNotMatch(get_url_matcher)
+}
+
+#[test]
+fn testDotsThatAreNotDotSegmentsMatch() -> TestResult {
+    url_matcher::testDotsThatAreNotDotSegmentsMatch(get_url_matcher)
+}
+
+#[test]
 fn testMissingTrailingSlashForNonSafeMethod() -> TestResult {
     url_matcher::testMissingTrailingSlashForNonSafeMethod(get_url_matcher)
 }
@@ -643,6 +663,21 @@ fn testMissingTrailingSlashForNonSafeMethod() -> TestResult {
 #[test]
 fn testExtraTrailingSlashForNonSafeMethod() -> TestResult {
     url_matcher::testExtraTrailingSlashForNonSafeMethod(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlash() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlash(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithCatchAllRoute() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithCatchAllRoute(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithRootRouteAfterCatchAllRoute() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithRootRouteAfterCatchAllRoute(get_url_matcher)
 }
 
 #[test]
@@ -821,6 +856,28 @@ fn testHostWithDot() -> TestResult {
 }
 
 #[test]
+fn testHostVariableMatchingDotsKeepsTheOrderOfRoutes() -> TestResult {
+    url_matcher::testHostVariableMatchingDotsKeepsTheOrderOfRoutes(get_url_matcher)
+}
+
+#[test]
+fn testHostVariableSharingItsLabelKeepsTheOrderOfRoutes() -> TestResult {
+    url_matcher::testHostVariableSharingItsLabelKeepsTheOrderOfRoutes(get_url_matcher)
+}
+
+#[test]
+fn testVariableWithVariableLengthRequirementKeepsTheOrderOfRoutes() -> TestResult {
+    url_matcher::testVariableWithVariableLengthRequirementKeepsTheOrderOfRoutes(get_url_matcher)
+}
+
+#[test]
+fn testVariableWithVariableLengthRequirementKeepsTheCompiledRegexpValid() -> TestResult {
+    url_matcher::testVariableWithVariableLengthRequirementKeepsTheCompiledRegexpValid(
+        get_url_matcher,
+    )
+}
+
+#[test]
 fn testHostVariableDoesNotMatchThePath() -> TestResult {
     url_matcher::testHostVariableDoesNotMatchThePath(get_url_matcher)
 }
@@ -846,6 +903,26 @@ fn testStaticRouteWithHostVariableDoesNotMatchThePath() -> TestResult {
 }
 
 #[test]
+fn testHostVariableNamedRouteDoesNotMatchThePath() -> TestResult {
+    url_matcher::testHostVariableNamedRouteDoesNotMatchThePath(get_url_matcher)
+}
+
+#[test]
+fn testRouteVariableDoesNotReplaceTheRouteName() -> TestResult {
+    url_matcher::testRouteVariableDoesNotReplaceTheRouteName(get_url_matcher)
+}
+
+#[test]
+fn testNamedGroupsInRequirements() -> TestResult {
+    url_matcher::testNamedGroupsInRequirements(get_url_matcher)
+}
+
+#[test]
+fn testVariableInHostAndPathTakesTheValueOfTheHost() -> TestResult {
+    url_matcher::testVariableInHostAndPathTakesTheValueOfTheHost(get_url_matcher)
+}
+
+#[test]
 fn testSlashVariant() -> TestResult {
     url_matcher::testSlashVariant(get_url_matcher)
 }
@@ -868,6 +945,11 @@ fn testSlashAndVerbPrecedence() -> TestResult {
 #[test]
 fn testGreedyTrailingRequirement() -> TestResult {
     url_matcher::testGreedyTrailingRequirement(get_url_matcher)
+}
+
+#[test]
+fn testGreedyTrailingRequirementAfterNamedGroup() -> TestResult {
+    url_matcher::testGreedyTrailingRequirementAfterNamedGroup(get_url_matcher)
 }
 
 #[test]
@@ -903,4 +985,94 @@ fn testMapping() -> TestResult {
 #[test]
 fn testMappingwithAlias() -> TestResult {
     url_matcher::testMappingwithAlias(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithTrailingVar() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithTrailingVar(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithSeveralTrailingVars() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithSeveralTrailingVars(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithEmptiableTrailingVar() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithEmptiableTrailingVar(get_url_matcher)
+}
+
+#[test]
+fn testTrailingSlashRouteWithEmptiableTrailingVarAfterAStaticPart() -> TestResult {
+    url_matcher::testTrailingSlashRouteWithEmptiableTrailingVarAfterAStaticPart(get_url_matcher)
+}
+
+/// `provideLeadingDoubleSlash()`: the path information, the path of the
+/// redirect, and that path with a slash at the end.
+const LEADING_DOUBLE_SLASH: [(&str, &str, &str); 5] = [
+    (
+        "//evil.example/edit",
+        "/%2Fevil.example/edit",
+        "/%2Fevil.example/edit/",
+    ),
+    (
+        "///evil.example/edit",
+        "/%2F/evil.example/edit",
+        "/%2F/evil.example/edit/",
+    ),
+    (
+        "/\\evil.example/edit",
+        "/%5Cevil.example/edit",
+        "/%5Cevil.example/edit/",
+    ),
+    (
+        "/\t/evil.example/edit",
+        "/\t%2Fevil.example/edit",
+        "/\t%2Fevil.example/edit/",
+    ),
+    (
+        "/\r\n\\evil.example/edit",
+        "/\r\n%5Cevil.example/edit",
+        "/\r\n%5Cevil.example/edit/",
+    ),
+];
+
+#[test]
+fn testSlashRedirectEncodesLeadingDoubleSlash() -> TestResult {
+    for (pathinfo, _, redirect_path) in LEADING_DOUBLE_SLASH {
+        let coll = coll(vec![(
+            "foo",
+            route("/{path}/edit/").requirements(&[("path", ".+")]),
+        )])?;
+        let matcher = get_mock(coll, None);
+        matcher.redirector().unwrap().expects(
+            Times::Once,
+            with_path_route(redirect_path, "foo"),
+            PhpArray::new(),
+        );
+        matcher.match_path(pathinfo.as_bytes())?;
+        matcher.redirector().unwrap().verify();
+    }
+    Ok(())
+}
+
+#[test]
+fn testSchemeRedirectEncodesLeadingDoubleSlash() -> TestResult {
+    for (pathinfo, redirect_path, _) in LEADING_DOUBLE_SLASH {
+        let coll = coll(vec![(
+            "foo",
+            route("/{path}/edit")
+                .requirements(&[("path", ".+")])
+                .schemes(&["https"]),
+        )])?;
+        let matcher = get_mock(coll, None);
+        matcher.redirector().unwrap().expects(
+            Times::Once,
+            with(redirect_path, "foo", Some("https")),
+            PhpArray::new(),
+        );
+        matcher.match_path(pathinfo.as_bytes())?;
+        matcher.redirector().unwrap().verify();
+    }
+    Ok(())
 }
