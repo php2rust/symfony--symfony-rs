@@ -61,43 +61,27 @@ impl Tree {
         self.nodes.get(id)
     }
 
-    /// The node's children: for a `<template>`, its contents' children
-    /// after its own (lexbor keeps them as the element's children).
+    /// `$node->childNodes`: a `<template>`'s contents are not its children,
+    /// see [`NodeKind::Element::template_contents`].
     pub fn children(&self, id: usize) -> Vec<usize> {
-        let Some(node) = self.nodes.get(id) else {
-            return Vec::new();
-        };
-        let mut children = node.children.clone();
-        if let NodeKind::Element {
-            template_contents: Some(contents),
-            ..
-        } = &node.kind
-        {
-            children.extend(
-                self.nodes
-                    .get(*contents)
-                    .map_or_else(Vec::new, |c| c.children.clone()),
-            );
-        }
-        children
+        self.node(id)
+            .map_or_else(Vec::new, |node| node.children.clone())
     }
 
     /// The first element below `id` in document order whose local name is
     /// `name` (`getElementsByTagName($name)->item(0)` for an HTML name).
     pub fn first_element_by_name(&self, id: usize, name: &str) -> Option<usize> {
-        for child in self.children(id) {
-            if let Some(Node {
-                kind: NodeKind::Element { name: qual, .. },
-                ..
-            }) = self.nodes.get(child)
+        // A stack, for deep trees: the next node in document order is last.
+        let mut pending = self.children(id);
+        pending.reverse();
+        while let Some(id) = pending.pop() {
+            if let Some(NodeKind::Element { name: qual, .. }) = self.node(id).map(|n| &n.kind)
                 && qual.ns == ns!(html)
                 && &*qual.local == name
             {
-                return Some(child);
+                return Some(id);
             }
-            if let Some(found) = self.first_element_by_name(child, name) {
-                return Some(found);
-            }
+            pending.extend(self.children(id).into_iter().rev());
         }
         None
     }
@@ -131,7 +115,10 @@ pub fn parse_document(html: &str) -> Tree {
 /// nodes as its children.
 pub fn parse_fragment(html: &str, context: &str) -> Tree {
     let name = QualName::new(None, ns!(html), LocalName::from(context));
-    let nodes = html5ever::parse_fragment(Sink::new(), parse_opts(), name, Vec::new(), false)
+    let mut opts = parse_opts();
+    // A byte order mark is text here: only the decoder of a document drops it.
+    opts.tokenizer.discard_bom = false;
+    let nodes = html5ever::parse_fragment(Sink::new(), opts, name, Vec::new(), false)
         .one(StrTendril::from(html));
     Tree { nodes }
 }
@@ -157,6 +144,12 @@ struct Sink {
     /// whitespace in it included; html5ever inserts every whitespace run.
     /// Whitespace that follows ignored characters is dropped as lexbor does.
     ignoring_column_group_text: Cell<bool>,
+    /// Whether the tree builder is reading an `<image>` tag that is directly
+    /// in a table. Elsewhere the tag makes an `img` element; here lexbor
+    /// loses it.
+    image_in_table: Cell<bool>,
+    /// The `img` element of such a tag, which is not inserted.
+    lost_image: Cell<Option<usize>>,
 }
 
 /// An element's name, owned.
@@ -182,6 +175,8 @@ impl Sink {
                 children: Vec::new(),
             }]),
             ignoring_column_group_text: Cell::new(false),
+            image_in_table: Cell::new(false),
+            lost_image: Cell::new(None),
         }
     }
 
@@ -245,6 +240,7 @@ impl Sink {
                     p.children.insert(at, id);
                 }
             }
+            NodeOrText::AppendNode(node) if self.lost_image.get() == Some(node) => {}
             NodeOrText::AppendNode(node) => {
                 drop(nodes);
                 self.detach(node);
@@ -270,13 +266,21 @@ impl TreeSink for Sink {
         self.nodes.into_inner()
     }
 
-    /// Notes ignored characters in the "in column group" mode (the
-    /// messages are exact, see [`parse_opts`]).
+    /// Notes ignored characters in the "in column group" mode and `<image>`
+    /// tags in the table modes (the messages are exact, see
+    /// [`parse_opts`]).
     fn parse_error(&self, msg: Cow<'static, str>) {
         self.ignoring_column_group_text.set(
             msg.starts_with("Unexpected token Characters(")
                 && msg.ends_with("in insertion mode InColumnGroup"),
         );
+        if msg.starts_with(r"Unexpected token Tag(Tag { kind: StartTag, name: Atom(\'image\' ")
+            && ["InTable", "InTableBody", "InRow"]
+                .iter()
+                .any(|mode| msg.ends_with(&format!("in insertion mode {mode}")))
+        {
+            self.image_in_table.set(true);
+        }
     }
 
     fn get_document(&self) -> usize {
@@ -295,8 +299,9 @@ impl TreeSink for Sink {
     }
 
     fn create_element(&self, name: QualName, attrs: Vec<Attribute>, flags: ElementFlags) -> usize {
+        let lost = &*name.local == "img" && self.image_in_table.take();
         let template_contents = flags.template.then(|| self.push(NodeKind::Fragment));
-        self.push(NodeKind::Element {
+        let id = self.push(NodeKind::Element {
             name,
             attributes: attrs
                 .into_iter()
@@ -304,7 +309,11 @@ impl TreeSink for Sink {
                 .collect(),
             template_contents,
             integration_point: flags.mathml_annotation_xml_integration_point,
-        })
+        });
+        if lost {
+            self.lost_image.set(Some(id));
+        }
+        id
     }
 
     fn create_comment(&self, text: StrTendril) -> usize {

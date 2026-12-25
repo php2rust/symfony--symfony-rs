@@ -181,7 +181,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher, the `security:hash-password` command (feature `console`) |
 | [`php2rs-rustfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | Filesystem and Path (local paths and `file://`) |
-| [`symfony-html-sanitizer`](crates/html-sanitizer/README.md), [`symfony-php-html5`](crates/php-html5/README.md) | `symfony/html-sanitizer` | HtmlSanitizer, HtmlSanitizerConfig, NativeParser (the HTML5 tree of PHP 8.4's `Dom\HTMLDocument`, on html5ever), DomVisitor, the URL and meta refresh attribute sanitizers, UrlSanitizer with the part of league/uri it calls |
+| [`symfony-html-sanitizer`](crates/html-sanitizer/README.md), [`symfony-php-html5`](crates/php-html5/README.md) | `symfony/html-sanitizer` | HtmlSanitizer, HtmlSanitizerConfig, NativeParser (the HTML5 tree of PHP 8.4's `Dom\HTMLDocument`, on html5ever), DomVisitor, the URL, meta refresh and link target attribute sanitizers, UrlSanitizer with the part of league/uri it calls |
 | [`symfony-event-dispatcher`](crates/event-dispatcher/README.md), [contracts](crates/event-dispatcher-contracts/README.md) | `symfony/event-dispatcher` | Dispatcher, listeners, subscribers |
 | [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter, PhpArrayAdapter, AbstractAdapter, PhpFilesAdapter (the system cache), FilesystemAdapter, DefaultMarshaller and TagAwareAdapter |
 | [`php2rs-rustfony-service-contracts`](crates/service-contracts/README.md) | `symfony/service-contracts` | ResetInterface, ServiceSubscriberInterface, ServiceProviderInterface, ServiceCollectionInterface, ContainerProviderInterface, the Required and SubscribedService attributes (the traits are in `symfony-dependency-injection`) |
@@ -461,7 +461,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/go-ip-notifier | 16 | 16 | 0 | 0 |
 | symfony/google-chat-notifier | 20 | 20 | 0 | 0 |
 | symfony/google-mailer | 4 | 4 | 0 | 0 |
-| symfony/html-sanitizer | 73 | 73 | 0 | 0 |
+| symfony/html-sanitizer | 119 | 119 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 796 | 145 | 0 |
 | symfony/http-foundation | 959 | 930 | 18 | 11 |
@@ -589,7 +589,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,535** | **26,507** | **808** | **220** |
+| **Total** | **27,581** | **26,553** | **808** | **220** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

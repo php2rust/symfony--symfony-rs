@@ -339,6 +339,13 @@ fn testSanitizeHtml(sanitizer: HtmlSanitizer, #[case] input: &str, #[case] expec
     "<tr><th>Lorem ipsum</th></tr>"
 )]
 #[case::row_11("tr", "<td>Lorem</td><th>ipsum</th>", "<td>Lorem</td><th>ipsum</th>")]
+#[case::row_12("div", "<frameset>", "")]
+#[case::row_13(
+    "section",
+    r#"<frameset><frame src="https://trusted.com/"></frameset><b>Lorem</b> ipsum"#,
+    "<b>Lorem</b> ipsum"
+)]
+#[case::row_14("p", "<!-- Lorem --> <frameset></frameset>ipsum", " ipsum")]
 fn testSanitizeForContext(
     sanitizer: HtmlSanitizer,
     #[case] context: &str,
@@ -409,5 +416,66 @@ fn testAllowByDefaultSkipsComments() {
     assert_eq!(
         "a<p>b</p>d",
         sanitizer.sanitize("a<!-- secret --><p>b<?php echo 1 ?></p><![CDATA[c]]>d")
+    );
+}
+
+#[rstest]
+#[case::drop(HtmlSanitizerAction::Drop, "<p>Hello</p>")]
+#[case::block(HtmlSanitizerAction::Block, "<p>Hello</p>")]
+#[case::allow(HtmlSanitizerAction::Allow, "<p>Hello</p><svg></svg>")]
+fn testDroppedElementsOfTheOtherContext(
+    #[case] default_action: HtmlSanitizerAction,
+    #[case] expected_body: &str,
+) {
+    let sanitizer = HtmlSanitizer::new(
+        HtmlSanitizerConfig::new()
+            .default_action(default_action)
+            .allow_element("p", [])
+            .drop_element("script")
+            .drop_element("style")
+            .drop_element("title"),
+    );
+    assert_eq!(expected_body, sanitizer.sanitize("<title>Foo</title><style>p{color:red}</style><p>Hello<script>alert(1)</script></p><svg><style>p{color:red}</style></svg>"));
+    assert_eq!(
+        "",
+        sanitizer.sanitize_for(
+            "head",
+            "<title>Foo</title><style>p{color:red}</style><script>alert(1)</script>"
+        )
+    );
+}
+
+#[rstest]
+#[case::drop(HtmlSanitizerAction::Drop, "<p>Hello</p>", "<title>Foo</title>")]
+#[case::block(
+    HtmlSanitizerAction::Block,
+    "p{color:red}<p>Hello</p>",
+    "alert(1)<title>Foo</title>"
+)]
+#[case::allow(
+    HtmlSanitizerAction::Allow,
+    "p{color:red}<p>Hello</p>",
+    "alert(1)<title>Foo</title>"
+)]
+fn testBlockedElementsOfTheOtherContext(
+    #[case] default_action: HtmlSanitizerAction,
+    #[case] expected_body: &str,
+    #[case] expected_head: &str,
+) {
+    let sanitizer = HtmlSanitizer::new(
+        HtmlSanitizerConfig::new()
+            .default_action(default_action)
+            .allow_element("p", [])
+            .allow_element("title", [])
+            .block_element("script")
+            .block_element("style"),
+    );
+    assert_eq!(
+        expected_body,
+        sanitizer.sanitize("<style>p{color:red}</style><p>Hello</p>")
+    );
+    assert_eq!(
+        expected_head,
+        sanitizer.sanitize_for("head", "<script>alert(1)</script><title>Foo</title>")
     );
 }

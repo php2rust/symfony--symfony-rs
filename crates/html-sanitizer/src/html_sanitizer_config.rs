@@ -12,7 +12,8 @@ use indexmap::{IndexMap, IndexSet};
 
 use crate::reference::{ATTRIBUTES, BODY_ELEMENTS, HEAD_ELEMENTS};
 use crate::visitor::attribute_sanitizer::{
-    AttributeSanitizer, MetaRefreshAttributeSanitizer, UrlAttributeSanitizer,
+    AttributeSanitizer, LinkTargetAttributeSanitizer, MetaRefreshAttributeSanitizer,
+    UrlAttributeSanitizer,
 };
 
 /// `HtmlSanitizerAction`: what happens to an element that is not allowed.
@@ -136,6 +137,7 @@ impl HtmlSanitizerConfig {
             attribute_sanitizers: vec![
                 Arc::new(UrlAttributeSanitizer),
                 Arc::new(MetaRefreshAttributeSanitizer),
+                Arc::new(LinkTargetAttributeSanitizer),
             ],
             max_input_length: 20_000,
         }
@@ -175,8 +177,18 @@ impl HtmlSanitizerConfig {
             .chain(BODY_ELEMENTS)
             .filter(|(_, safe)| *safe)
             .fold(self.clone(), |config, (element, _)| {
-                config.allow_element(element, attributes.clone())
+                let mut attributes = attributes.clone();
+                // usemap finds an image map by its name, and browsers
+                // expose no named property for map elements.
+                if *element == "map" {
+                    attributes.push("name".to_owned());
+                }
+                config.allow_element(element, attributes)
             })
+            // Browsers merge the attributes of html and body into the
+            // elements of the page, so only their content is kept.
+            .block_element("html")
+            .block_element("body")
     }
 
     #[must_use]
@@ -207,6 +219,12 @@ impl HtmlSanitizerConfig {
         clone
     }
 
+    /// `allowMediaHosts()`: the hosts allowed in media URLs, `None` for
+    /// all of them.
+    ///
+    /// When a list is given, data URLs are dropped as well from the
+    /// elements that load a document or a stylesheet: `embed`, `frame`,
+    /// `iframe`, `link`, `object` and `portal`.
     #[must_use]
     pub fn allow_media_hosts(&self, hosts: Option<&[&str]>) -> Self {
         let mut clone = self.clone();

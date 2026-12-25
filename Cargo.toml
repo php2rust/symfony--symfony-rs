@@ -468,6 +468,12 @@ opt-level = 3
 [profile.dev.package.block-buffer]
 opt-level = 3
 
+# html5ever looks through all open elements for each start tag. Upstream's
+# test with 40,000 nested elements takes more than a minute when this crate,
+# which instantiates the tree builder, is not optimized.
+[profile.dev.package.symfony-php-html5]
+opt-level = 3
+
 # Use cargo test --profile dev-full (or cargo build --profile dev-full)
 # when a debugger needs local variables and complete type information.
 [profile.dev-full]

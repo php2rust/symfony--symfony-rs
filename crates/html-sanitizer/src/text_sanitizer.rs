@@ -12,3 +12,11 @@ pub(crate) fn built_in(pattern: &str) -> regex::bytes::Regex {
         Err(e) => panic!("invalid built-in pattern {pattern}: {e}"),
     }
 }
+
+/// [`built_in`] for patterns that match text.
+pub(crate) fn built_in_text(pattern: &str) -> regex::Regex {
+    match regex::Regex::new(pattern) {
+        Ok(regex) => regex,
+        Err(e) => panic!("invalid built-in pattern {pattern}: {e}"),
+    }
+}
