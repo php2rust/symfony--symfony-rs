@@ -564,7 +564,7 @@ fn uploaded_files(
 static UPLOADS: AtomicU64 = AtomicU64::new(0);
 
 /// Writes an uploaded file as `php` and 19 letters or digits in `dir`,
-/// never over an existing file.
+/// never over an existing file. On Unix the file has mode 0600.
 fn write_upload(dir: &Path, data: &[u8]) -> std::io::Result<PathBuf> {
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let state = RandomState::new();
@@ -581,11 +581,12 @@ fn write_upload(dir: &Path, data: &[u8]) -> std::io::Result<PathBuf> {
             bits /= 62;
         }
         let path = dir.join(name);
-        match std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&path)
-        {
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        // PHP makes the file with `mkstemp()`: only the owner reads it.
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        match options.open(&path) {
             Ok(mut file) => {
                 file.write_all(data)?;
                 return Ok(path);
@@ -1239,6 +1240,19 @@ impl Sapi {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn only_the_owner_reads_an_uploaded_file() -> std::io::Result<()> {
+        use std::os::unix::fs::PermissionsExt as _;
+
+        let dir = std::env::temp_dir();
+        let path = write_upload(&dir, b"secret")?;
+        let mode = std::fs::metadata(&path)?.permissions().mode();
+        std::fs::remove_file(&path)?;
+        assert_eq!(mode & 0o777, 0o600);
+        Ok(())
+    }
 
     #[test]
     fn reads_integers_as_intval() {
