@@ -1,4 +1,4 @@
-//! ExpressionLanguageTest.php at symfony/expression-language v8.1.9.
+//! ExpressionLanguageTest.php at symfony/expression-language v8.1.15.
 //!
 //! The tests that `eval()` a compiled expression compare the compiled
 //! source with the source PHP 8.4.27 ran, and PHP's result with upstream's
@@ -21,7 +21,7 @@ use std::sync::{Arc, Mutex};
 use common::vectors::{b64, check, check_text, data, decode, same};
 use php_value::constants::Registry;
 use php_value::object::{EnumCase, StdClass};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use serde_json::Value as Json;
 use symfony_expression_language::{
     CacheItemPool, Class, Error, ExpressionFunction, ExpressionFunctionProvider,
@@ -440,6 +440,41 @@ fn testCachingForOverriddenVariableNames() {
 }
 
 #[test]
+fn testShortTernaryUsesItsConditionOnce() {
+    let expression = "((counter.next() ?: 0) ?: 0) ?: 0";
+    let calls = Arc::new(AtomicUsize::new(0));
+    let counter = MethodObject::new("class@anonymous")
+        .method("next", {
+            let calls = Arc::clone(&calls);
+            move |_| {
+                let calls = calls.fetch_add(1, Ordering::SeqCst) + 1;
+                Ok(Value::Int(i64::try_from(calls).unwrap()))
+            }
+        })
+        .into_value();
+    assert_eq!(
+        language()
+            .evaluate(expression, &array(&[("counter", counter)]))
+            .unwrap(),
+        Value::Int(1)
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+    let (outcome, _) = php_eval(expression, &names(&["counter"]), None);
+    assert_php_returned(&outcome, Value::Int(1));
+}
+
+#[test]
+fn testNullCoalescingOfAnUnknownNameInsideAnOperation() {
+    assert_eq!(
+        language().evaluate("1 + bar ?? 2", &none()).unwrap(),
+        Value::Int(1)
+    );
+    let (outcome, _) = php_eval("1 + bar ?? 2", &none(), None);
+    assert_php_returned(&outcome, Value::Int(1));
+}
+
+#[test]
 fn testStrictEquality() {
     let expression_language = language();
     let result = expression_language
@@ -680,9 +715,45 @@ fn testNullSafeEvaluateFailsWithReusedParsedExpression() {
     }
 }
 
+/// The recorder's `ElItems`: an `\ArrayAccess` that throws for a missing
+/// key.
+#[derive(Debug)]
+struct Items(PhpArray);
+
+impl PhpObject for Items {
+    fn class(&self) -> &'static str {
+        "ElItems"
+    }
+
+    fn properties(&self) -> PhpArray {
+        array(&[("items", Value::Array(self.0.clone()))])
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == "ArrayAccess"
+    }
+
+    fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
+        Some(Ok(self.0.contains_key(&Key::from_value(offset)?)))
+    }
+
+    fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
+        let item = self.0.get(&Key::from_value(offset)?).cloned();
+        Some(item.ok_or_else(|| Thrown::new("OutOfBoundsException", "Missing key.", 0)))
+    }
+}
+
+fn foo_and_bar() -> PhpArray {
+    array(&[
+        ("foo", Value::Array(PhpArray::new())),
+        ("bar", Value::from("bar")),
+    ])
+}
+
 fn provide_null_coalescing() -> Vec<(&'static str, Value)> {
     let bar_null = || object(&[("bar", Value::Null)]);
     let array_bar_null = || Value::Array(array(&[("bar", Value::Null)]));
+    let empty = || Value::Array(PhpArray::new());
     let mut nested = PhpArray::new();
     nested.insert(123, Value::Array(PhpArray::new()));
     vec![
@@ -711,6 +782,35 @@ fn provide_null_coalescing() -> Vec<(&'static str, Value)> {
             "foo[0][\"bar\"] ?? \"default\"",
             Value::Array(PhpArray::list([Value::from("foo")])),
         ),
+        ("foo.bar.baz ?? \"default\"", Value::Null),
+        ("foo.bar[0] ?? \"default\"", Value::Null),
+        ("foo?.bar.baz() ?? \"default\"", Value::Null),
+        ("foo?.[\"bar\"] ?? \"default\"", Value::Null),
+        ("foo?.[\"bar\"] ?? \"default\"", empty()),
+        (
+            "foo?.[\"bar\"] ?? \"default\"",
+            Value::Array(array(&[("other", Value::Int(1))])),
+        ),
+        ("foo?.[\"bar\"] ?? \"default\"", array_bar_null()),
+        ("foo?.[\"bar\"] ?? \"default\"", Value::from("foo")),
+        ("foo?.[0] ?? \"default\"", Value::Int(123)),
+        (
+            "foo?.[\"bar\"] ?? \"default\"",
+            Value::new_object(Items(PhpArray::new())),
+        ),
+        ("foo?.[\"bar\"]?.[\"baz\"] ?? \"default\"", empty()),
+        (
+            "foo?.[\"bar\"]?.[\"baz\"] ?? \"default\"",
+            Value::Array(array(&[("bar", empty())])),
+        ),
+        ("foo?.[\"bar\"]?.[\"baz\"] ?? \"default\"", array_bar_null()),
+        ("foo?.[\"bar\"].baz ?? \"default\"", empty()),
+        ("foo?.[\"bar\"][\"baz\"] ?? \"default\"", empty()),
+        ("foo?.[\"bar\"].baz() ?? \"default\"", Value::Null),
+        ("foo[0]?.[\"bar\"] ?? \"default\"", empty()),
+        ("foo.bar?.[\"baz\"] ?? \"default\"", Value::Null),
+        ("foo.bar?.[\"baz\"] ?? \"default\"", object(&[])),
+        ("foo.bar?.[\"baz\"] ?? \"default\"", Value::from("foo")),
     ]
 }
 
@@ -748,6 +848,202 @@ fn testNullCoalescingEvaluateFailsOnObjectWithoutArrayAccess() {
         &Class::RuntimeException,
         "Unable to get an item of non-array \"foo\".",
     );
+}
+
+#[test]
+fn testNullSafeArrayCoalescingFailsOnObjectWithoutArrayAccess() {
+    let expression = "foo?.[\"bar\"] ?? \"default\"";
+    let message = "Unable to get an item of non-array \"foo\".";
+    let foo = object(&[]);
+    expect_error(
+        language().evaluate(expression, &array(&[("foo", foo.clone())])),
+        &Class::RuntimeException,
+        message,
+    );
+    let (outcome, _) = php_eval(expression, &foo_name(), Some(&foo));
+    let expected = Err(Error::new(Class::RuntimeException, message));
+    assert_eq!(check(&outcome, &expected), None);
+}
+
+#[test]
+fn testNullSafeArrayCoalescingDoesNotShortCircuitMethodCallOnNullItem() {
+    let expression = "foo?.[\"bar\"].baz() ?? \"default\"";
+    let foo = Value::Array(array(&[("bar", Value::Null)]));
+    expect_error(
+        language().evaluate(expression, &array(&[("foo", foo.clone())])),
+        &Class::RuntimeException,
+        "Unable to call method \"baz\" of non-object \"foo?.[\"bar\"]\".",
+    );
+    let (outcome, _) = php_eval(expression, &foo_name(), Some(&foo));
+    assert_eq!(
+        (&outcome[0], &outcome[1]),
+        (&"throws".into(), &"Error".into())
+    );
+}
+
+#[test]
+fn testNullCoalescingEvaluateDoesNotCoalesceNullSafeArrayKey() {
+    expect_error(
+        language().evaluate("foo?.[bar?.[\"baz\"]] ?? \"default\"", &foo_and_bar()),
+        &Class::RuntimeException,
+        "Unable to get an item of non-array \"bar\".",
+    );
+}
+
+#[test]
+fn testNullCoalescingCompileDoesNotCoalesceNullSafeArrayKey() {
+    let (outcome, _) = php_eval(
+        "foo?.[bar?.[\"baz\"]] ?? \"default\"",
+        &names(&["foo", "bar"]),
+        None,
+    );
+    let expected = Err(Error::new(
+        Class::RuntimeException,
+        "Unable to get an item of non-array \"bar\".",
+    ));
+    assert_eq!(check(&outcome, &expected), None);
+}
+
+#[test]
+fn testNullSafeArrayCoalescingPreservesNonNullValues() {
+    let bar = |value: Value| array(&[("bar", value)]);
+    let foo_bar = "foo?.[\"bar\"] ?? \"default\"";
+    let array_with = |value: Value| (foo_bar, Value::Array(bar(value.clone())), value);
+    for (expression, foo, expected) in [
+        array_with("value".into()),
+        array_with(false.into()),
+        array_with(0.into()),
+        array_with("".into()),
+        (
+            foo_bar,
+            Value::new_object(Items(bar(false.into()))),
+            false.into(),
+        ),
+        ("foo?.[0] ?? \"default\"", "foo".into(), "f".into()),
+    ] {
+        assert_eq!(
+            language()
+                .evaluate(expression, &array(&[("foo", foo.clone())]))
+                .unwrap(),
+            expected
+        );
+        let (outcome, _) = php_eval(expression, &foo_name(), Some(&foo));
+        assert_php_returned(&outcome, expected);
+    }
+}
+
+fn provide_invalid_null_coalescing_method_calls() -> [(&'static str, Value, &'static str); 5] {
+    let bar_null = || object(&[("bar", Value::Null)]);
+    [
+        (
+            "foo.bar.baz() ?? \"default\"",
+            Value::Null,
+            "Unable to get property \"bar\" of non-object \"foo\".",
+        ),
+        (
+            "foo.bar.baz().qux ?? \"default\"",
+            Value::Null,
+            "Unable to get property \"bar\" of non-object \"foo\".",
+        ),
+        (
+            "foo.bar.baz.qux() ?? \"default\"",
+            bar_null(),
+            "Unable to get property \"baz\" of non-object \"foo.bar\".",
+        ),
+        (
+            "foo?.bar.baz.qux() ?? \"default\"",
+            bar_null(),
+            "Unable to get property \"baz\" of non-object \"foo?.bar\".",
+        ),
+        (
+            "foo.bar?.baz() ?? \"default\"",
+            Value::Null,
+            "Unable to get property \"bar\" of non-object \"foo\".",
+        ),
+    ]
+}
+
+#[test]
+fn testNullCoalescingEvaluateDoesNotShortCircuitMethodCalls() {
+    for (expression, foo, message) in provide_invalid_null_coalescing_method_calls() {
+        expect_error(
+            language().evaluate(expression, &array(&[("foo", foo)])),
+            &Class::RuntimeException,
+            message,
+        );
+    }
+}
+
+/// PHP warns, which upstream's error handler turns into an
+/// `ErrorException`.
+#[test]
+fn testNullCoalescingCompileDoesNotShortCircuitMethodCalls() {
+    for (expression, foo, _) in provide_invalid_null_coalescing_method_calls() {
+        let (_, warnings) = php_eval(expression, &foo_name(), Some(&foo));
+        assert!(
+            warnings
+                .iter()
+                .any(|w| w.contains("Attempt to read property")),
+            "{expression}: {warnings:?}"
+        );
+    }
+}
+
+#[test]
+fn testNullCoalescingDoesNotCoalesceArrayKeyExpression() {
+    let foo = Value::Array(array(&[("a", Value::Int(1))]));
+    expect_error(
+        language().evaluate(
+            "foo[bar.baz] ?? \"default\"",
+            &array(&[("foo", foo), ("bar", Value::Null)]),
+        ),
+        &Class::RuntimeException,
+        "Unable to get property \"baz\" of non-object \"bar\".",
+    );
+}
+
+#[test]
+fn testDumpedExpressionEvaluatesTheSame() {
+    let values = array(&[
+        ("a", 1.into()),
+        ("b", 2.into()),
+        ("m", "v".into()),
+        ("n", Value::Null),
+        ("f", false.into()),
+        ("obj", object(&[("foo", "bar".into())])),
+    ]);
+    let names = names(&["a", "b", "m", "n", "f", "obj"]);
+    let el = language();
+    for expression in [
+        r#"(m ?? a) ~ "s""#,
+        "(m ?? f) ? 1 : 2",
+        "-(n ?? 3)",
+        "(n ?? a) * 2 + b",
+        "(n ?? obj).foo",
+        "max(n ?? a, (n ?? b) * 2)",
+        "n ?? a ?? b",
+        "obj?.foo ?? n",
+        "(null)?.foo ?? m",
+        "a - (b - a) * -(a ** b ** 2)",
+        "not (f or a > b) and a in [1, 2]",
+        "(f ? a : b) ~ (f ?: m)",
+        r#"{(m ~ "k"): [a, -b], "x": obj.foo}["vk"][1]"#,
+        r#""a\tb\nc\rd\ve\ff" ~ m"#,
+        "0.30000000000000004 - 0.3",
+        "1e3 === 1000",
+    ] {
+        let dump = |expression: &[u8]| {
+            let parsed = el.parse(expression, &names, 0).unwrap();
+            parsed.nodes().dump().unwrap()
+        };
+        let dumped = dump(expression.as_bytes());
+        assert_eq!(
+            el.evaluate(expression, &values).unwrap(),
+            el.evaluate(dumped.as_bytes(), &values).unwrap(),
+            "{expression}"
+        );
+        assert_eq!(dumped, dump(dumped.as_bytes()), "{expression}");
+    }
 }
 
 #[test]

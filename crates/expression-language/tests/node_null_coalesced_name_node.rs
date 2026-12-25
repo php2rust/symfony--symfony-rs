@@ -1,5 +1,5 @@
 //! Node/NullCoalescedNameNodeTest.php at symfony/expression-language
-//! v8.1.9. Names and assertions are PHPUnit's.
+//! v8.1.15. Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/expression-language Tests/Node/NullCoalescedNameNodeTest.php
 
@@ -20,7 +20,7 @@ fn testEvaluate() {
 
 #[test]
 fn testCompile() {
-    assert_compile("$foo ?? null", &node(), &no_functions());
+    assert_compile("($foo ?? null)", &node(), &no_functions());
 }
 
 #[test]

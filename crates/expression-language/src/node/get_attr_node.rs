@@ -4,22 +4,22 @@
 //! `PhpObject::properties()`; a method is called when the object is a
 //! [`crate::object::MethodObject`] that has it, `__invoke` of a
 //! `Closure`, or a method that `PhpObject::methods()` lists (called with
-//! `PhpObject::call_method()`); `ArrayAccess` is php-value's
-//! `ArrayObject`.
+//! `PhpObject::call_method()`); an `ArrayAccess` is php-value's
+//! `ArrayObject` or an object with `PhpObject::offset_get()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/expression-language Node/GetAttrNode.php
 
 use php_value::object::{ArrayObject, Closure};
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use super::{ArrayNode, Flag, Node};
 use crate::compiler::Compiler;
 use crate::expression_function::Functions;
 use crate::object::MethodObject;
 use crate::php;
-use crate::syntax_error::{Class, Error};
+use crate::syntax_error::Error;
 
 /// How a [`GetAttrNode`] reaches its attribute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -129,14 +129,20 @@ impl GetAttrNode {
             GetAttrType::Array => {
                 if null_safe {
                     let dump = self.node.dump()?;
+                    let coalesce = self.is_null_coalesce.get();
                     compiler
                         .raw("\\")
                         .raw(CLASS)
                         .raw("::convertToArrayAccess(")
+                        .raw(if coalesce { "(" } else { "" })
                         .compile(&self.node)?
-                        .raw(", ")
+                        .raw(if coalesce { ") ?? null, " } else { ", " })
                         .string(dump.as_bytes())
-                        .raw(")?->offsetGet(")
+                        .raw(if coalesce {
+                            ", true)?->offsetGet("
+                        } else {
+                            ")?->offsetGet("
+                        })
                         .compile(&self.attribute)?
                         .raw(")");
                 } else {
@@ -261,47 +267,27 @@ impl GetAttrNode {
                         .set(null_safe || self.is_short_circuited.get());
                     return Ok(Value::Null);
                 }
-                let array_object = match &array {
-                    Value::Object(o) => o.downcast_ref::<ArrayObject>(),
-                    _ => None,
-                };
-                let is_array = matches!(array, Value::Array(_));
-                if !is_array
-                    && array_object.is_none()
-                    && (!coalesce || matches!(array, Value::Object(_)))
-                {
-                    let mut text = b"Unable to get an item of non-array \"".to_vec();
-                    text.extend_from_slice(self.node.dump()?.as_bytes());
-                    text.extend_from_slice(b"\".");
-                    return Err(Error::runtime(text));
+                if !has_items(&array, coalesce) {
+                    return Err(non_array(self.node.dump()?.as_bytes()));
                 }
                 let key = self.attribute.evaluate(functions, values)?;
                 if coalesce {
-                    return Ok(match &array {
-                        Value::Array(a) => {
-                            let key = php::isset_key(&key)?;
-                            a.get(&key).cloned().unwrap_or(Value::Null)
-                        }
-                        Value::String(s) => php::string_offset_or_null(s.as_bytes(), &key),
-                        Value::Object(_) => match array_object {
-                            Some(ao) => {
-                                let key = php::isset_key(&key)?;
-                                ao.storage().get(&key).cloned().unwrap_or(Value::Null)
-                            }
-                            None => Value::Null,
-                        },
-                        _ => Value::Null,
-                    });
+                    return item_or_null(&array, &key);
                 }
-                match (&array, array_object) {
-                    (Value::Array(a), _) => {
+                match &array {
+                    Value::Array(a) => {
                         let key = php::read_key(&key, "array")?;
                         Ok(a.get(&key).cloned().unwrap_or(Value::Null))
                     }
-                    (_, Some(ao)) => {
-                        let key = php::read_key(&key, "ArrayObject")?;
-                        Ok(ao.storage().get(&key).cloned().unwrap_or(Value::Null))
-                    }
+                    Value::Object(o) => match o.downcast_ref::<ArrayObject>() {
+                        Some(ao) => {
+                            let key = php::read_key(&key, "ArrayObject")?;
+                            Ok(ao.storage().get(&key).cloned().unwrap_or(Value::Null))
+                        }
+                        None => o
+                            .offset_get(&key)
+                            .map_or(Ok(Value::Null), |item| item.map_err(Error::from)),
+                    },
                     _ => Ok(Value::Null),
                 }
             }
@@ -310,7 +296,16 @@ impl GetAttrNode {
 
     pub(crate) fn dump_into(&self, out: &mut Vec<u8>) -> Result<(), Error> {
         let null_safe = self.attribute_is_null_safe();
+        // A scalar literal must be enclosed in parentheses before accessing its attributes or items
+        let is_scalar =
+            matches!(self.node.as_constant(), Some(c) if !matches!(c.value, Value::Array(_)));
+        if is_scalar {
+            out.push(b'(');
+        }
         self.node.dump_into(out)?;
+        if is_scalar {
+            out.push(b')');
+        }
         match self.kind {
             GetAttrType::Property => {
                 out.extend_from_slice(if null_safe { b"?." } else { b"." });
@@ -333,21 +328,116 @@ impl GetAttrNode {
     }
 }
 
-/// `GetAttrNode::convertToArrayAccess($value, $nodeDump)`, which compiled
-/// null-safe array accesses call: `null` stays `null`, an array becomes
-/// an `ArrayObject`, an `ArrayObject` is kept; anything else throws.
-pub fn convert_to_array_access(value: &Value, node_dump: &[u8]) -> Result<Value, Error> {
+/// Whether `$value[$key]` can be read: `is_array($value)`, an
+/// `\ArrayAccess`, and before `??` any value that is not an object.
+fn has_items(value: &Value, is_null_coalesce: bool) -> bool {
     match value {
-        Value::Null => Ok(Value::Null),
-        Value::Array(a) => Ok(Value::Object(std::sync::Arc::new(ArrayObject::new(
-            a.clone(),
-        )))),
-        Value::Object(o) if o.downcast_ref::<ArrayObject>().is_some() => Ok(value.clone()),
-        _ => {
-            let mut text = b"Unable to get an item of non-array \"".to_vec();
-            text.extend_from_slice(node_dump);
-            text.extend_from_slice(b"\".");
-            Err(Error::new(Class::RuntimeException, text))
+        Value::Array(_) => true,
+        Value::Object(o) => {
+            o.downcast_ref::<ArrayObject>().is_some() || o.instance_of("ArrayAccess")
         }
+        _ => is_null_coalesce,
     }
+}
+
+fn non_array(node_dump: &[u8]) -> Error {
+    let mut text = b"Unable to get an item of non-array \"".to_vec();
+    text.extend_from_slice(node_dump);
+    text.extend_from_slice(b"\".");
+    Error::runtime(text)
+}
+
+/// `$value[$key] ?? null`.
+fn item_or_null(value: &Value, key: &Value) -> Result<Value, Error> {
+    let item = |items: &PhpArray| -> Result<Value, Error> {
+        Ok(items
+            .get(&php::isset_key(key)?)
+            .cloned()
+            .unwrap_or(Value::Null))
+    };
+    match value {
+        Value::Array(items) => item(items),
+        Value::String(s) => Ok(php::string_offset_or_null(s.as_bytes(), key)),
+        Value::Object(o) => {
+            if let Some(object) = o.downcast_ref::<ArrayObject>() {
+                return item(&object.storage());
+            }
+            if !o.offset_exists(key).transpose()?.unwrap_or(false) {
+                return Ok(Value::Null);
+            }
+            Ok(o.offset_get(key).transpose()?.unwrap_or(Value::Null))
+        }
+        _ => Ok(Value::Null),
+    }
+}
+
+/// `GetAttrNode::convertToArrayAccess($value, $nodeDump,
+/// $isNullCoalesce)`, which compiled null-safe array accesses call:
+/// `null` stays `null`, an array becomes an `ArrayObject`, an
+/// `\ArrayAccess` is kept; anything else throws. Before `??` the result
+/// reads any value that is not an object as `$value[$key] ?? null`.
+pub fn convert_to_array_access(
+    value: &Value,
+    node_dump: &[u8],
+    is_null_coalesce: bool,
+) -> Result<Value, Error> {
+    if value.is_null() {
+        return Ok(Value::Null);
+    }
+    if !has_items(value, is_null_coalesce) {
+        return Err(non_array(node_dump));
+    }
+    if is_null_coalesce {
+        return Ok(Value::new_object(NullCoalescedItems(value.clone())));
+    }
+    Ok(match value {
+        Value::Array(items) => Value::new_object(ArrayObject::new(items.clone())),
+        _ => value.clone(),
+    })
+}
+
+/// The anonymous class of `convertToArrayAccess()`.
+#[derive(Debug)]
+struct NullCoalescedItems(Value);
+
+impl PhpObject for NullCoalescedItems {
+    fn class(&self) -> &'static str {
+        "ArrayAccess@anonymous"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class.eq_ignore_ascii_case("ArrayAccess")
+    }
+
+    fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
+        let item = item_or_null(&self.0, offset);
+        Some(
+            item.map(|item| !item.is_null())
+                .map_err(|error| thrown(&error)),
+        )
+    }
+
+    fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
+        Some(item_or_null(&self.0, offset).map_err(|error| thrown(&error)))
+    }
+
+    fn offset_set(&self, _: Option<&Value>, _: Value) -> Option<Result<(), Thrown>> {
+        Some(Err(not_supported()))
+    }
+
+    fn offset_unset(&self, _: &Value) -> Option<Result<(), Thrown>> {
+        Some(Err(not_supported()))
+    }
+}
+
+fn thrown(error: &Error) -> Thrown {
+    Thrown::new(error.class().name(), error.message().clone(), 0)
+}
+
+fn not_supported() -> Thrown {
+    Thrown::new("BadMethodCallException", "Not supported.", 0)
 }

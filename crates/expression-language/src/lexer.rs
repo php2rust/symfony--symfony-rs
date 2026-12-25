@@ -141,8 +141,8 @@ impl Lexer {
         reason = "mirrors the upstream PHP instance method"
     )]
     pub fn tokenize(&self, expression: impl AsRef<[u8]>) -> Result<TokenStream, Error> {
-        let expression: Vec<u8> = expression
-            .as_ref()
+        let original = expression.as_ref();
+        let expression: Vec<u8> = original
             .iter()
             .map(|&b| {
                 if matches!(b, b'\r' | b'\n' | b'\t' | 0x0b | 0x0c) {
@@ -209,16 +209,19 @@ impl Lexer {
                 cursor += 1;
             } else if let Some(len) = match_string(e, cursor) {
                 // strings
-                let value = php::stripcslashes(&e[cursor + 1..cursor + len - 1]);
+                let value = php::stripcslashes(&original[cursor + 1..cursor + len - 1]);
                 tokens.push(Token::new(
                     TokenType::String,
                     Value::String(PhpString::from(value)),
                     cursor + 1,
                 ));
                 cursor += len;
-            } else if let Some(len) = match_comment(e, cursor) {
+            } else if e[cursor..].starts_with(b"/*") {
                 // comments
-                cursor += len;
+                let Some(end) = e[cursor + 2..].array_windows().position(|w| w == b"*/") else {
+                    return Err(Error::syntax("Unclosed comment.", cursor, e));
+                };
+                cursor += 2 + end + 2;
             } else if let Some(operator) = match_operator(e, cursor) {
                 // operators
                 tokens.push(Token::new(TokenType::Operator, operator, cursor + 1));
@@ -341,16 +344,6 @@ fn match_string(e: &[u8], i: usize) -> Option<usize> {
         }
     }
     None
-}
-
-/// A comment at `i`: its length.
-fn match_comment(e: &[u8], i: usize) -> Option<usize> {
-    if !e[i..].starts_with(b"/*") {
-        return None;
-    }
-    let rest = &e[i + 2..];
-    let close = rest.array_windows().position(|w| w == b"*/")?;
-    Some(2 + close + 2)
 }
 
 /// PCRE's `\s` without `/u`.

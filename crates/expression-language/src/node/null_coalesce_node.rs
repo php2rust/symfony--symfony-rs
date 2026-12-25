@@ -6,7 +6,7 @@
 
 use php_value::{PhpArray, Value};
 
-use super::Node;
+use super::{GetAttrType, Node};
 use crate::compiler::Compiler;
 use crate::expression_function::Functions;
 use crate::syntax_error::Error;
@@ -27,6 +27,7 @@ impl NullCoalesceNode {
     }
 
     pub(crate) fn compile(&self, compiler: &mut Compiler) -> Result<(), Error> {
+        mark_null_coalesce(&self.expr1);
         compiler
             .raw("((")
             .compile(&self.expr1)?
@@ -50,13 +51,13 @@ impl NullCoalesceNode {
 }
 
 /// `addNullCoalesceAttributeToGetAttrNodes()`: the `GetAttrNode`s at the
-/// top of `node`, and their `GetAttrNode` children, recursively.
+/// top of `node`, and the ones they read from, up to a method call.
 fn mark_null_coalesce(node: &Node) {
     let Node::GetAttr(get_attr) = node else {
         return;
     };
     get_attr.is_null_coalesce.set(true);
-    for child in node.children() {
-        mark_null_coalesce(child);
+    if get_attr.kind != GetAttrType::Method {
+        mark_null_coalesce(&get_attr.node);
     }
 }

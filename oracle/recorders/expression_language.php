@@ -113,6 +113,26 @@ namespace {
         public function self(): self { return $this; }
     }
 
+    /** Counts the calls of next(). */
+    final class ElCounter
+    {
+        public int $calls = 0;
+        public function next(): int { return ++$this->calls; }
+    }
+
+    /** An \ArrayAccess that throws for a missing key. */
+    final class ElItems implements \ArrayAccess
+    {
+        public function __construct(public array $items = []) {}
+        public function offsetExists(mixed $offset): bool { return array_key_exists($offset, $this->items); }
+        public function offsetGet(mixed $offset): mixed
+        {
+            return $this->offsetExists($offset) ? $this->items[$offset] : throw new \OutOfBoundsException('Missing key.');
+        }
+        public function offsetSet(mixed $offset, mixed $value): void {}
+        public function offsetUnset(mixed $offset): void {}
+    }
+
     final class Text implements \Stringable
     {
         public function __construct(private string $text) {}
@@ -322,6 +342,15 @@ namespace {
         // names and errors
         'a +', 'a b', '(a', 'a)', 'a[1', 'a.', 'a.1', 'a."b"', 'a..b', 'a.[0]', 'a?.[]', '{a b}', '{a: 1 b: 2}', '{+: 1}', '[1 2]',
         'foo', 'fo', 'ab', 'foo(', 'min(1 2)', 'a ? b :', 'a ??', '1 = 2', '1 => 2', '!', '@', 'a ! b', 'a not b', 'a not in', '',
+        // dumps that must read back as the same expression
+        '(s ?? a) ~ "s"', '(s ?? f) ? 1 : 2', '-(n ?? 3)', '(n ?? a) * 2 + b', '(n ?? obj).c', 'max(n ?? a, (n ?? b) * 2)', 'n ?? a ?? b',
+        'obj?.c ?? n', '(null)?.foo ?? s', 'a - (b - a) * -(a ** b ** 2)', 'not (f or a > b) and a in [1, 2]', '(f ? a : b) ~ (f ?: s)',
+        '{(s ~ "k"): [a, -b], "x": obj.a}["strk"][1]', "\"a\tb\nc\rd\ve\ff\" ~ s", '0.30000000000000004 - 0.3', '1e3 === 1000', '("foo")[0]',
+        '{(-1): "a", "-1": "b", (true): 1, (1.5): 2, 2.5: 3}', '["0", "01", " 42 ", 3.0]', '1 + undefined ?? 2', '((a ?: 0) ?: 0) ?: 0',
+        // ?? before null-safe array accesses, methods and keys
+        'n?.["k"] ?? "d"', 'arr?.["x"] ?? "d"', 'arr?.["missing"] ?? "d"', 's?.[0] ?? "d"', 'a?.[0] ?? "d"', 'std?.["p"] ?? "d"', 'ao?.["x"] ?? "d"',
+        'arr?.["y"]?.["q"] ?? "d"', 'n.a.b() ?? "d"', 'n?.a.b() ?? "d"', 'arr[n.a] ?? "d"', 'arr?.[s?.["x"]] ?? "d"',
+        's matches "/x/u"', '"a\xff" matches "/a/u"', '1 /* 2', "'a\nb' ~\t\"c\td\"",
         '   ', '/* only a comment */', 'a // b', 'a ** ** b', 'a === === b', 'a in [', '"a" "b"', '1 2', 'true false', 'a.b.c.d.e',
     ];
     $el = new ExpressionLanguage(new NoCache());
@@ -396,10 +425,27 @@ namespace {
         ['foo.bar.baz.bam ?? "default"', (object) ['bar' => null]], ['foo?.bar?.baz?.qux ?? "default"', (object) ['bar' => null]],
         ['foo[123][456][789] ?? "default"', [123 => []]], ['foo.bar ?? "default"', 'foo'], ['foo.bar ?? "default"', 123],
         ['foo.bar.baz ?? "default"', (object) ['bar' => 'foo']], ['foo["bar"] ?? "default"', 'foo'], ['foo[0] ?? "default"', 123],
-        ['foo[0]["bar"] ?? "default"', ['foo']],
+        ['foo[0]["bar"] ?? "default"', ['foo']], ['foo.bar.baz ?? "default"', null], ['foo.bar[0] ?? "default"', null],
+        ['foo?.bar.baz() ?? "default"', null], ['foo?.["bar"] ?? "default"', null], ['foo?.["bar"] ?? "default"', []],
+        ['foo?.["bar"] ?? "default"', ['other' => 1]], ['foo?.["bar"] ?? "default"', ['bar' => null]], ['foo?.["bar"] ?? "default"', 'foo'],
+        ['foo?.[0] ?? "default"', 123], ['foo?.["bar"] ?? "default"', new ElItems()], ['foo?.["bar"]?.["baz"] ?? "default"', []],
+        ['foo?.["bar"]?.["baz"] ?? "default"', ['bar' => []]], ['foo?.["bar"]?.["baz"] ?? "default"', ['bar' => null]],
+        ['foo?.["bar"].baz ?? "default"', []], ['foo?.["bar"]["baz"] ?? "default"', []], ['foo?.["bar"].baz() ?? "default"', null],
+        ['foo[0]?.["bar"] ?? "default"', []], ['foo.bar?.["baz"] ?? "default"', null], ['foo.bar?.["baz"] ?? "default"', (object) []],
+        ['foo.bar?.["baz"] ?? "default"', 'foo'],
+        // values that are kept
+        ['foo?.["bar"] ?? "default"', ['bar' => 'value']], ['foo?.["bar"] ?? "default"', ['bar' => false]], ['foo?.["bar"] ?? "default"', ['bar' => 0]],
+        ['foo?.["bar"] ?? "default"', ['bar' => '']], ['foo?.["bar"] ?? "default"', new ElItems(['bar' => false])], ['foo?.[0] ?? "default"', 'foo'],
+        // failures
+        ['foo?.["bar"] ?? "default"', new \stdClass()], ['foo?.["bar"].baz() ?? "default"', ['bar' => null]],
+        ['foo.bar.baz() ?? "default"', null], ['foo.bar.baz().qux ?? "default"', null], ['foo.bar.baz.qux() ?? "default"', (object) ['bar' => null]],
+        ['foo?.bar.baz.qux() ?? "default"', (object) ['bar' => null]], ['foo.bar?.baz() ?? "default"', null],
     ] as [$expression, $foo]) {
         $compiled[] = [$expression, ['foo' => 'foo'], ['foo' => $foo]];
     }
+    $compiled[] = ['((counter.next() ?: 0) ?: 0) ?: 0', ['counter'], ['counter' => new ElCounter()]];
+    $compiled[] = ['1 + bar ?? 2', [], []];
+    $compiled[] = ['foo?.[bar?.["baz"]] ?? "default"', ['foo', 'bar'], ['foo' => [], 'bar' => 'bar']];
     $out['compiled'] = [];
     foreach ($compiled as [$expression, $names, $variables]) {
         $source = run(static fn () => $el->compile($expression, $names))[0];

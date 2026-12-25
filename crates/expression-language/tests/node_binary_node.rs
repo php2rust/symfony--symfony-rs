@@ -1,4 +1,4 @@
-//! Node/BinaryNodeTest.php at symfony/expression-language v8.1.9. Names
+//! Node/BinaryNodeTest.php at symfony/expression-language v8.1.15. Names
 //! and assertions are PHPUnit's. `eval()` of compiled code is not
 //! available: testCompileMatchesWithInvalidRegexpAsExpression checks the
 //! compiled source and runs the regex check the compiled closure runs.
@@ -141,7 +141,7 @@ fn testCompile() {
 fn compiled_matches_closure_is_upstreams() {
     assert_eq!(
         MATCHES_FUNCTION,
-        r#"(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \Symfony\Component\ExpressionLanguage\SyntaxError(sprintf('Regexp "%s" passed to "matches" is not valid', $regexp).substr($m, 12))); try { return preg_match($regexp, (string) $str); } finally { restore_error_handler(); } })("#
+        r#"(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \Symfony\Component\ExpressionLanguage\SyntaxError(sprintf('Regexp "%s" passed to "matches" is not valid', $regexp).substr($m, 12))); try { if (false === $match = preg_match($regexp, (string) $str)) { throw new \RuntimeException(sprintf('Regexp "%s" passed to "matches" failed: %s.', $regexp, preg_last_error_msg())); } return $match; } finally { restore_error_handler(); } })("#
     );
 }
 
@@ -201,6 +201,68 @@ const INVALID: &str = "Regexp \"this is not a regexp\" passed to \"matches\" is 
 fn assert_syntax_error(error: &symfony_expression_language::Error, expected: &str) {
     assert_eq!(error.class(), &Class::SyntaxError, "{error}");
     assert!(message(error).contains(expected), "{error}");
+}
+
+/// `providePcreErrors`: regexp, subject, `pcre.backtrack_limit`, message.
+///
+/// `php_pcre` does not count PCRE's steps. It refuses a search under a
+/// lowered limit, and says so where PHP says "Backtrack limit exhausted";
+/// the exception and the rest of its message are upstream's.
+fn provide_pcre_errors() -> [(&'static str, Vec<u8>, &'static str, &'static str); 2] {
+    [
+        (
+            "/[<>]/u",
+            b"<script>\xFF".to_vec(),
+            "1000000",
+            "Regexp \"/[<>]/u\" passed to \"matches\" failed: Malformed UTF-8 characters, possibly incorrectly encoded.",
+        ),
+        (
+            r"/^(\w+ ?)*<script/",
+            format!("{}<script>", "a ".repeat(100)).into_bytes(),
+            "100",
+            r#"Regexp "/^(\w+ ?)*<script/" passed to "matches" failed: pcre.backtrack_limit=100 is not supported by this port for this search."#,
+        ),
+    ]
+}
+
+#[test]
+fn testEvaluateMatchesWhenPcreFails() {
+    for (regexp, subject, backtrack_limit, expected) in provide_pcre_errors() {
+        let node = Node::Binary(BinaryNode::new(
+            "matches",
+            Node::Name(NameNode::new("str")),
+            c(regexp),
+        ));
+        let previous = php_pcre::ini_get("pcre.backtrack_limit").unwrap();
+        php_pcre::ini_set("pcre.backtrack_limit", backtrack_limit);
+        let result = node.evaluate(
+            &Functions::new(),
+            &php_array!["str" => php_value::PhpString::from(subject)],
+        );
+        php_pcre::ini_set("pcre.backtrack_limit", &previous);
+        let error = result.unwrap_err();
+        assert_eq!(error.class(), &Class::RuntimeException, "{error}");
+        assert_eq!(message(&error), expected);
+    }
+}
+
+/// The compiled code has the check of `evaluateMatches()`: the closure is
+/// the one that upstream compiles, which
+/// `compiled_matches_closure_is_upstreams` compares.
+#[test]
+fn testCompileMatchesWhenPcreFails() {
+    for (regexp, ..) in provide_pcre_errors() {
+        let node = Node::Binary(BinaryNode::new(
+            "matches",
+            Node::Name(NameNode::new("str")),
+            c(regexp),
+        ));
+        let mut compiler = Compiler::new(Functions::new());
+        node.compile(&mut compiler).unwrap();
+        let source = compiler.source().to_string_lossy().into_owned();
+        assert!(source.starts_with(MATCHES_FUNCTION), "{source}");
+        assert!(source.contains("failed: %s.', $regexp, preg_last_error_msg()"));
+    }
 }
 
 #[test]

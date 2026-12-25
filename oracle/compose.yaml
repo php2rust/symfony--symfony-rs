@@ -39,6 +39,13 @@ services:
       - ../upstream/symfony/twig-bundle:/demo/vendor/symfony/twig-bundle:ro
       - ../upstream/symfony/var-dumper:/demo/vendor/symfony/var-dumper:ro
       - ../upstream/symfony/var-exporter:/demo/vendor/symfony/var-exporter:ro
+      - ../upstream/symfony/browser-kit:/demo/vendor/symfony/browser-kit:ro
+      - ../upstream/symfony/dom-crawler:/demo/vendor/symfony/dom-crawler:ro
+      - ../upstream/symfony/expression-language:/demo/vendor/symfony/expression-language:ro
+      - ../upstream/symfony/mailer:/demo/vendor/symfony/mailer:ro
+      - ../upstream/symfony/mime:/demo/vendor/symfony/mime:ro
+      - ../upstream/symfony/property-access:/demo/vendor/symfony/property-access:ro
+      - ../upstream/symfony/security-core:/demo/vendor/symfony/security-core:ro
   # Recorders that boot the demo's kernel (di_container.php): /demo stays
   # read-only and the kernel writes its cache to a tmpfs on /demo/var.
   # `docker compose run` has no --tmpfs flag, so the service declares it.

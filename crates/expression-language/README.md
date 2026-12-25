@@ -23,11 +23,11 @@ assert_eq!(language.compile("price * 2", &names).unwrap(), "($price * 2)");
 
 | Contract | Source | Evidence |
 |---|---|---|
-| Tokens (names, numbers with `_` and exponents, quoted strings with `stripcslashes()`, operators, punctuation, comments), bracket checks, upstream's operator regex | `Lexer.php`, `Token.php`, `TokenStream.php`, `Resources/bin/generate_operator_regex.php` | LexerTest (7); 87 recorded tokenizations |
-| Precedence and associativity, unary and binary operators, ternaries, `?:`, `??`, `?.`, arrays and hashes, attribute and method access, names and functions with the `IGNORE_UNKNOWN_*` flags, "Did you mean" proposals, nesting depth limit, `lint()` | `Parser.php`, `SyntaxError.php` | ParserTest (11); 322 recorded expressions (parse tree) |
-| Node trees: `__toString()`, `dump()`, `compile()` to PHP source byte for byte (upstream's `matches` closure included), `evaluate()` | `Node/*.php`, `Compiler.php` | The 11 node test classes; 322 expressions (dump, compiled source, result); 55 compiled sources that upstream's tests `eval()` |
+| Tokens (names, numbers with `_` and exponents, quoted strings with `stripcslashes()`, operators, punctuation, comments), bracket checks, upstream's operator regex | `Lexer.php`, `Token.php`, `TokenStream.php`, `Resources/bin/generate_operator_regex.php` | LexerTest (10); 87 recorded tokenizations |
+| Precedence and associativity, unary and binary operators, ternaries, `?:`, `??`, `?.`, arrays and hashes, attribute and method access, names and functions with the `IGNORE_UNKNOWN_*` flags, "Did you mean" proposals, nesting depth limit, `lint()` | `Parser.php`, `SyntaxError.php` | ParserTest (13); 359 recorded expressions (parse tree) |
+| Node trees: `__toString()`, `dump()`, `compile()` to PHP source byte for byte (upstream's `matches` closure included), `evaluate()` | `Node/*.php`, `Compiler.php` | The 11 node test classes; 359 expressions (dump, compiled source, result); 91 compiled sources that upstream's tests `eval()` |
 | PHP 8.4 semantics of every operator: arithmetic and its `TypeError`s, `**`, `%`, bitwise operators on ints and strings, comparisons (`zend_compare`: numeric strings, objects, enum cases, NAN), `==` / `===`, `in`, `contains`, `starts with`, `ends with`, `~`, `..` (`range()`), `matches` (`preg_match()`) | `Node/BinaryNode.php`, `Node/UnaryNode.php` | BinaryNodeTest; 69,024 binary and 240 unary operations on 48 operands, 576 ranges, 450 `matches` calls recorded from PHP 8.4.27 |
-| Functions: `register()`, `addFunction()`, providers, `ExpressionFunction::fromPhp()` with its messages, built-in `constant()`, `min()`, `max()` and `enum()`; no registration after the parser exists | `ExpressionFunction.php`, `ExpressionFunctionProviderInterface.php`, `ExpressionLanguage.php` | ExpressionFunctionTest (2), ExpressionLanguageTest (36) |
+| Functions: `register()`, `addFunction()`, providers, `ExpressionFunction::fromPhp()` with its messages, built-in `constant()`, `min()`, `max()` and `enum()`; no registration after the parser exists | `ExpressionFunction.php`, `ExpressionFunctionProviderInterface.php`, `ExpressionLanguage.php` | ExpressionFunctionTest (2), ExpressionLanguageTest (47) |
 | `SerializedParsedExpression`: `getNodes()` rebuilds the nodes from PHP's `serialize()` form; PHP's return type `TypeError` for other forms | `SerializedParsedExpression.php` | 28 node trees and 5 other forms recorded from PHP 8.4 (tests/data/serialized.json) |
 | The parse cache: the PSR-6 key (`asort()` of the names, `rawurlencode()`, flags), one parse per key, parsed expressions passed through | `ExpressionLanguage.php`, `Expression.php`, `ParsedExpression.php` | testCachedParse, testCachingWithDifferentNamesOrder |
 
@@ -51,12 +51,15 @@ tests are `n/a`: they test PHP's `serialize()` of objects.
   that PHP rejects is rejected with the same `SyntaxError`, but the
   reason after "is not valid: " is php-pcre's text (39 of the 450
   recorded calls). A PCRE feature that php-pcre does not translate
-  fails with `Class::Unsupported`.
+  fails with `Class::Unsupported`. Under a `pcre.backtrack_limit` below
+  the default, a search fails with the same `RuntimeException`, but its
+  reason after "failed: " is php-pcre's text.
 - `TypeError` and `ArgumentCountError` messages stop where PHP adds
   ", called in FILE on line N" or "in FILE on line N".
 - Objects: methods can be called on `MethodObject`s, closures'
   `__invoke` and the methods a php-value object lists in
-  `PhpObject::methods()`. Array access on objects is `ArrayObject`'s.
+  `PhpObject::methods()`. Array access works on `ArrayObject` and on
+  objects with `PhpObject::offset_get()` (`\ArrayAccess`).
   Other objects have properties only.
 - `constant()` and `enum()` read a `php_value::constants::Registry`.
   `ExpressionLanguage::new()` has PHP's core constants. `PHP_VERSION` is
