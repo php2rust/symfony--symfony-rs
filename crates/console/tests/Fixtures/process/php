@@ -1,9 +1,10 @@
 #!/bin/sh
 # A stand-in for the `php` program of ProcessHelperTest (PLAN.md decision
-# 29): `php -r CODE` for the PHP code of the test. PHP itself never runs.
+# 29): `php -r CODE [ARGUMENT…]` for the PHP code of the test. PHP itself
+# never runs.
 #
 # Upstream: none
-if [ "$1" != "-r" ] || [ "$#" -ne 2 ]; then
+if [ "$1" != "-r" ] || [ "$#" -lt 2 ]; then
     exit 255
 fi
 case "$2" in
@@ -23,6 +24,9 @@ case "$2" in
         printf 'error message' >&2
         sleep 0.5
         printf 'out message'
+        exit 252
+        ;;
+    'exit(252);')
         exit 252
         ;;
     *)
