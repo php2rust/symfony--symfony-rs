@@ -28,7 +28,8 @@
 //!   asked it reads the connection on without waiting: once for a plain
 //!   body (and not after a read that waited), again and again for a
 //!   chunked body until nothing more is there. One read of the
-//!   connection asks for 8192 bytes.
+//!   connection asks for 8192 bytes (PHP's chunk size, in the manual's
+//!   page of `fread()`).
 //! - The end flag (`eof` of `stream_get_meta_data()`) is set by a read
 //!   that finds the connection closed, not by the read that takes the
 //!   last bytes. `feof()` answers that flag and, with nothing buffered,
@@ -40,9 +41,9 @@
 //!   answers the length (PHP writes to the socket; here nothing is sent).
 //!
 //! Not copied: after the last chunk of a chunked body, PHP's next read
-//! waits until the server closes the connection (60 s when it never
-//! does) and then gives an empty string; this stream gives the empty
-//! string at once. The values are the same.
+//! waits until the server closes the connection and then gives an empty
+//! string (the recorded `/open-after-last-chunk`). This stream gives the
+//! empty string at once: the values are the same, without the wait.
 //!
 //! Refused (`Unsupported`): modes other than `r` and `rb`, a `Location`
 //! that is neither an absolute URL nor an absolute path, more than 20

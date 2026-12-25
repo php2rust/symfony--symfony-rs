@@ -5,10 +5,11 @@
 //! meta data, positions, seeks, reads and end flags.
 //!
 //! What the reads give depends on when the server closes the connection.
-//! The recorder fixes that order with waits (the server has done all its
+//! The recorder fixes that order with waits: the server has done all its
 //! steps before the reader goes on, after `fopen()` or after the first
-//! read). Here the reader waits for the server's thread at the same
-//! places, so no case depends on how fast that thread runs.
+//! read, or the server closes the connection after the reads (`waits`
+//! in the recording). Here the reader waits for the server's thread at
+//! the same places, so no case depends on how fast that thread runs.
 //!
 //! Not compared: `unread_bytes` (PHP's read buffer, which php-value does
 //! not copy).
@@ -49,7 +50,8 @@ struct Server {
 impl Server {
     /// Lets the server do the rest of its steps and waits for its end,
     /// where the recorder's reader waits 300 ms: after this, the server
-    /// has closed its connections.
+    /// has closed its connections. Before this, a server with a second
+    /// step keeps its connection open.
     fn finish(&mut self) {
         if let Some(thread) = self.thread.take() {
             // A server with no second step does not wait for this.
@@ -166,18 +168,16 @@ fn run(path: &str, connections: usize) -> Json {
         recorded["second"].as_object().unwrap().clone(),
         connections,
     );
-    let wait_after_read = recorded["wait_after_read"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|waits| *waits == path);
+    // Where the reader waits for the server: `after_open`, `after_read`
+    // or `never` (the server closes the connection after the reads).
+    let waits = recorded["waits"][path].as_str().unwrap().to_owned();
 
     plain_fopen::register();
     stream::take_warnings();
     let url = format!("http://127.0.0.1:{port}{path}");
     let h: Option<Resource> = stream::fopen(url.as_bytes(), b"r").unwrap();
     let mut case = json!({"path": path, "opened": h.is_some(), "open_warnings": warnings()});
-    if !wait_after_read {
+    if waits == "after_open" {
         server.finish();
     }
     if let Some(h) = h {
@@ -201,7 +201,7 @@ fn run(path: &str, connections: usize) -> Json {
             reads.push(data.map_or(Json::Bool(false), |d| {
                 json!(php_value::base64::encode(d.as_bytes()))
             }));
-            if wait_after_read {
+            if waits == "after_read" {
                 server.finish();
             }
             let meta = stream::stream_get_meta_data(&h).unwrap();
@@ -262,6 +262,7 @@ fn recorded(path: &str) -> Json {
 #[case::body_apart_chunked("/body-apart-chunked", 1)]
 #[case::late_close("/late-close", 1)]
 #[case::late_close_chunked("/late-close-chunked", 1)]
+#[case::open_after_last_chunk("/open-after-last-chunk", 1)]
 fn plain_fopen_case(#[case] path: &str, #[case] connections: usize) {
     let _port = PORT.lock().unwrap_or_else(PoisonError::into_inner);
     assert_eq!(recorded(path), run(path, connections));

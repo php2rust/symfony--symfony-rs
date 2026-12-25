@@ -15,7 +15,8 @@
         "/body-apart": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogNQ0KDQo=",
         "/body-apart-chunked": "SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQo=",
         "/late-close": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogNQ0KDQpoZWxsbw==",
-        "/late-close-chunked": "SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQo1DQpoZWxsbw0KMA0KDQo="
+        "/late-close-chunked": "SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQo1DQpoZWxsbw0KMA0KDQo=",
+        "/open-after-last-chunk": "SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQo1DQpoZWxsbw0KMA0KDQo="
     },
     "second": {
         "/two-parts": "bG8=",
@@ -23,12 +24,27 @@
         "/body-apart": "aGVsbG8=",
         "/body-apart-chunked": "NQ0KaGVsbG8NCjANCg0K",
         "/late-close": "",
-        "/late-close-chunked": ""
+        "/late-close-chunked": "",
+        "/open-after-last-chunk": ""
     },
-    "wait_after_read": [
-        "/late-close",
-        "/late-close-chunked"
-    ],
+    "waits": {
+        "/late-close": "after_read",
+        "/late-close-chunked": "after_read",
+        "/open-after-last-chunk": "never",
+        "/": "after_open",
+        "/a/b.png": "after_open",
+        "/a/b.png?x=1": "after_open",
+        "/chunked": "after_open",
+        "/404": "after_open",
+        "/500": "after_open",
+        "/301": "after_open",
+        "/http10": "after_open",
+        "/gzip": "after_open",
+        "/two-parts": "after_open",
+        "/two-parts-chunked": "after_open",
+        "/body-apart": "after_open",
+        "/body-apart-chunked": "after_open"
+    },
     "cases": [
         {
             "path": "/",
@@ -1020,6 +1036,81 @@
             "fwrite_warnings": [],
             "requests": [
                 "R0VUIC9sYXRlLWNsb3NlLWNodW5rZWQgSFRUUC8xLjENCkhvc3Q6IDEyNy4wLjAuMTo4MDY2DQpDb25uZWN0aW9uOiBjbG9zZQ0KDQo="
+            ]
+        },
+        {
+            "path": "/open-after-last-chunk",
+            "opened": true,
+            "open_warnings": [],
+            "meta_keys": [
+                "timed_out",
+                "blocked",
+                "eof",
+                "wrapper_data",
+                "wrapper_type",
+                "stream_type",
+                "mode",
+                "unread_bytes",
+                "seekable",
+                "uri"
+            ],
+            "meta": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": false,
+                "wrapper_data": [
+                    "HTTP/1.1 200 OK"
+                ],
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 5,
+                "seekable": false,
+                "uri": "http://127.0.0.1:8066/open-after-last-chunk"
+            },
+            "fstat": false,
+            "ftell": 0,
+            "feof": false,
+            "fseek_end": -1,
+            "fseek_end_warnings": [
+                [
+                    2,
+                    "fseek(): Stream does not support seeking"
+                ]
+            ],
+            "fseek_start": -1,
+            "fseek_start_warnings": [
+                [
+                    2,
+                    "fseek(): Stream does not support seeking"
+                ]
+            ],
+            "reads": [
+                "aGVsbG8=",
+                ""
+            ],
+            "eof_flags": [
+                false,
+                true
+            ],
+            "ftell_after": 5,
+            "meta_after": {
+                "timed_out": false,
+                "blocked": true,
+                "eof": true,
+                "wrapper_type": "http",
+                "stream_type": "tcp_socket/ssl",
+                "mode": "r",
+                "unread_bytes": 0,
+                "seekable": false,
+                "uri": "http://127.0.0.1:8066/open-after-last-chunk"
+            },
+            "fflush": true,
+            "fflush_warnings": [],
+            "fwrite": 1,
+            "fwrite_warnings": [],
+            "requests": [
+                "R0VUIC9vcGVuLWFmdGVyLWxhc3QtY2h1bmsgSFRUUC8xLjENCkhvc3Q6IDEyNy4wLjAuMTo4MDY2DQpDb25uZWN0aW9uOiBjbG9zZQ0KDQo="
             ]
         }
     ],

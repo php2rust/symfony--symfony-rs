@@ -15,7 +15,9 @@
 // so the recorder fixes that order: the server has done all its steps
 // (the answer, for a path in $second a second write 100 ms later, the
 // close) before the reader goes on. The reader waits for that after
-// fopen(), or, for a path in $waitAfterRead, after its first fread().
+// fopen(), or, where $waits says so, after its first fread(), or never:
+// the server then closes the connection after the reader's last read
+// has started.
 //
 // Run by `scripts/record.sh http-client-plain-fopen`.
 
@@ -63,6 +65,7 @@ $answers = [
     '/body-apart-chunked' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n",
     '/late-close' => "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
     '/late-close-chunked' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+    '/open-after-last-chunk' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
 ];
 // What the server writes 100 ms after the answer, before it closes.
 $second = [
@@ -72,9 +75,11 @@ $second = [
     '/body-apart-chunked' => "5\r\nhello\r\n0\r\n\r\n",
     '/late-close' => '',
     '/late-close-chunked' => '',
+    '/open-after-last-chunk' => '',
 ];
-// The paths whose reader waits for the server after its first fread().
-$waitAfterRead = ['/late-close', '/late-close-chunked'];
+// Where the reader waits for the server's steps, for the paths that do
+// not wait after fopen(): after its first fread(), or never.
+$waits = ['/late-close' => 'after_read', '/late-close-chunked' => 'after_read', '/open-after-last-chunk' => 'never'];
 // How long the reader waits for the server's steps, in microseconds.
 $wait = 300000;
 $server = proc_open(
@@ -95,13 +100,13 @@ set_error_handler(static function ($type, $msg) use (&$warnings) {
 
 $out = [];
 $n = 0;
-foreach (['/', '/a/b.png', '/a/b.png?x=1', '/chunked', '/404', '/500', '/301', '/http10', '/gzip', '/two-parts', '/two-parts-chunked', '/body-apart', '/body-apart-chunked', '/late-close', '/late-close-chunked'] as $path) {
+foreach (['/', '/a/b.png', '/a/b.png?x=1', '/chunked', '/404', '/500', '/301', '/http10', '/gzip', '/two-parts', '/two-parts-chunked', '/body-apart', '/body-apart-chunked', '/late-close', '/late-close-chunked', '/open-after-last-chunk'] as $path) {
     $warnings = [];
     $url = 'http://127.0.0.1:'.$port.$path;
     $h = fopen($url, 'r');
     $case = ['path' => $path, 'opened' => (bool) $h, 'open_warnings' => $warnings];
-    $afterRead = in_array($path, $waitAfterRead, true);
-    if (!$afterRead) {
+    $waits[$path] ??= 'after_open';
+    if ('after_open' === $waits[$path]) {
         usleep($wait);
     }
     if ($h) {
@@ -122,7 +127,7 @@ foreach (['/', '/a/b.png', '/a/b.png?x=1', '/chunked', '/404', '/500', '/301', '
         while (!feof($h)) {
             $data = fread($h, 8192);
             $reads[] = false === $data ? false : base64_encode($data);
-            if ($afterRead && 1 === count($reads)) {
+            if ('after_read' === $waits[$path] && 1 === count($reads)) {
                 usleep($wait);
             }
             $eofFlags[] = stream_get_meta_data($h)['eof'];
@@ -193,4 +198,4 @@ $user = [
     'fflush' => [fflush($h), $warnings],
 ];
 
-echo json_encode(['php' => \PHP_VERSION, 'port' => $port, 'answers' => array_map('base64_encode', $answers), 'second' => array_map('base64_encode', $second), 'wait_after_read' => $waitAfterRead, 'cases' => $out, 'user_space' => $user], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE), "\n";
+echo json_encode(['php' => \PHP_VERSION, 'port' => $port, 'answers' => array_map('base64_encode', $answers), 'second' => array_map('base64_encode', $second), 'waits' => $waits, 'cases' => $out, 'user_space' => $user], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE), "\n";
