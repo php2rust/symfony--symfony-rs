@@ -15,8 +15,10 @@ use rstest::rstest;
 use symfony_doctrine_bridge::form::choice_list::EntityLoaderInterface;
 use symfony_uid::{AbstractUid, Uuid};
 
-use crate::doctrine_test_helper::{FIXTURES, create_test_configuration};
-use crate::orm_query_builder_loader_mock::{check, loader, loader_of};
+use crate::doctrine_test_helper::{
+    FIXTURES, create_test_configuration, create_test_entity_manager,
+};
+use crate::orm_query_builder_loader_mock::{check, loader_of};
 use crate::register_uid_types;
 
 /// `Uuid::fromString($uuid)->toBinary()`.
@@ -58,7 +60,10 @@ fn testFilterUid(#[case] entity_class: &str) {
 )]
 fn testUidThrowProperException(#[case] entity_class: &str, #[case] type_name: &str) {
     register_uid_types();
-    let (loader, calls) = loader(&format!("{FIXTURES}{entity_class}"));
+    let (loader, calls) = loader_of(
+        create_test_entity_manager(None),
+        &format!("{FIXTURES}{entity_class}"),
+    );
     let error = loader
         .get_entities_by_ids("id", &php_array!["hello"])
         .expect_err("a TransformationFailedException");
