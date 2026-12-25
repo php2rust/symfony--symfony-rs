@@ -87,6 +87,9 @@ symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 symfony-mime = { path = "../mime", optional = true }
 symfony-deprecation-contracts = { workspace = true }
+# Recursion as deep as the data, as PHP's call stack permits: the
+# Serializer follows the 511 nested objects that json_decode() reads.
+symfony-php-call-stack = { path = "../php-call-stack" }
 psr-cache = { workspace = true }
 symfony-property-access = { path = "../property-access" }
 symfony-property-info = { path = "../property-info" }
