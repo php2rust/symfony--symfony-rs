@@ -130,6 +130,8 @@ pub struct CurlHandler {
     /// `$options['on_progress']`.
     on_progress: Option<Value>,
     body: Body,
+    /// Whether curl read the body, so that sending it again needs a rewind.
+    body_read: bool,
     /// `$checkProtocol`.
     check_protocol: bool,
     /// `CURLINFO_RESPONSE_CODE`.
@@ -196,6 +198,7 @@ impl CurlHandler {
             resolve_redirect: options.resolve_redirect,
             on_progress: options.on_progress,
             body: options.body,
+            body_read: false,
             check_protocol: true,
             status: 0,
             tunnel: false,
@@ -382,6 +385,7 @@ impl CurlHandler {
 
     /// `readRequestBody()`, or `fread()` of a stream.
     fn read_body(&mut self, length: usize) -> Result<Vec<u8>> {
+        self.body_read = true;
         match &mut self.body {
             Body::None => Ok(Vec::new()),
             Body::Resource(resource, _) => Ok(stream::fread(
@@ -414,6 +418,26 @@ impl CurlHandler {
                 Ok(buffer.drain(..n).collect())
             }
         }
+    }
+
+    /// `fseek($body, $start + $offset)`, for a seekable stream.
+    fn seek_body(&self, offset: u64) -> bool {
+        matches!(&self.body, Body::Resource(body, Some(start))
+            if i64::try_from(offset)
+                .ok()
+                .and_then(|offset| start.checked_add(offset))
+                .is_some_and(|offset| stream::fseek(body, offset, 0).is_ok_and(|result| 0 == result)))
+    }
+
+    /// What libcurl does before it sends the body of a request again.
+    fn rewind_body(&mut self) -> Result<()> {
+        if self.body_read && !self.seek_body(0) {
+            return Err(Exception::transport(
+                "necessary data rewind was not possible",
+            ));
+        }
+        self.body_read = false;
+        Ok(())
     }
 }
 
@@ -474,11 +498,8 @@ impl Handler for CurlHandler {
 
     /// `CURLOPT_SEEKFUNCTION`: curl sends the body again.
     fn seek(&mut self, whence: SeekFrom) -> SeekResult {
-        if let (Body::Resource(body, Some(start)), SeekFrom::Start(offset)) = (&self.body, whence)
-            && let Some(offset) = i64::try_from(offset)
-                .ok()
-                .and_then(|offset| start.checked_add(offset))
-            && stream::fseek(body, offset, 0).is_ok_and(|result| 0 == result)
+        if let SeekFrom::Start(offset) = whence
+            && self.seek_body(offset)
         {
             SeekResult::Ok
         } else {
@@ -1097,6 +1118,9 @@ fn apply_plan(easy: &mut Easy2<CurlHandler>, plan: &RedirectPlan) -> Result<()> 
     let fail = |e: curl::Error| Exception::transport(e.description().to_owned());
     easy.url(&String::from_utf8_lossy(&plan.url))
         .map_err(fail)?;
+    if plan.method.is_none() {
+        easy.get_mut().rewind_body()?;
+    }
     if let Some(method) = &plan.method {
         easy.get(true).map_err(fail)?;
         if "HEAD" == method {

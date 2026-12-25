@@ -98,7 +98,9 @@ php-value does not model (details in `src/http_client_trait.rs`):
   or for a handle in a multi handle, and the crate forbids `unsafe`. So
   `CURLOPT_FOLLOWLOCATION` stays off and `CurlResponse` follows redirects
   itself (remove the handle, set the new URL, method and headers, add it
-  again), as upstream does for its own redirect rules. There is no HTTP/2
+  again), as upstream does for its own redirect rules. The bundled
+  libcurl fails a response with two different `Location` headers itself,
+  as PHP on such a libcurl does; `NativeHttpClient` takes the first one. There is no HTTP/2
   server push (no `CURLMOPT_PUSHFUNCTION`; `testHttp2PushVulcain*` are
   n/a), no share handle (the multi handle shares the DNS cache and
   connections; `share` is a number that `reset()` changes), no

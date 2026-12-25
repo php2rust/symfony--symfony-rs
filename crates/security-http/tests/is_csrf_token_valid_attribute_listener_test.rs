@@ -26,6 +26,7 @@ use symfony_http_kernel::controller_resolver::{ClassRegistry, ClosureObject, Con
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator, ResponseEvent};
 use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
 use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, Options};
+use symfony_security_core::exception::Class;
 use symfony_security_csrf::csrf_token::CsrfToken;
 use symfony_security_http::attribute::IsCsrfTokenValid;
 use symfony_security_http::event_listener::IsCsrfTokenValidAttributeListener;
@@ -618,10 +619,7 @@ fn testKernelWithoutControllerAttributesListenerChecksToken() {
     };
 
     assert!(
-        instance_of(
-            &*e,
-            "Symfony\\Component\\Security\\Core\\Exception\\InvalidCsrfTokenException"
-        ),
+        matches!(security_error(&e).class, Class::InvalidCsrfToken),
         "{e}"
     );
     assert_eq!(

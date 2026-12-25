@@ -281,16 +281,6 @@ fn testNormalize() {
 /// `provideMakeRelativeTests()` adds, as (absolute, base, relative).
 const MAKE_RELATIVE: &[(&str, &str, &str)] = &[
     (
-        "c:/webmozart/css/style.css",
-        "C:/webmozart/symfony",
-        "../css/style.css",
-    ),
-    (
-        "C:\\webmozart\\css\\style.css",
-        "c:\\webmozart\\symfony",
-        "../css/style.css",
-    ),
-    (
         "/webmozart/symfony/css/style.css",
         "/webmozart/symfony",
         "css/style.css",
@@ -420,6 +410,22 @@ fn testMakeRelative() -> TestResult {
             "{absolute} relative to {base}"
         );
     }
+    Ok(())
+}
+
+/// The rows upstream has on Windows only.
+#[cfg(windows)]
+#[rstest]
+#[case::slashes("c:/webmozart/css/style.css", "C:/webmozart/symfony")]
+#[case::backslashes("C:\\webmozart\\css\\style.css", "c:\\webmozart\\symfony")]
+fn testMakeRelativeIgnoresTheCaseOfTheDriveLetter(
+    #[case] path: &str,
+    #[case] base: &str,
+) -> TestResult {
+    assert_eq!(
+        Path::make_relative_in(path.as_bytes(), base.as_bytes(), &env())?,
+        b"../css/style.css"
+    );
     Ok(())
 }
 

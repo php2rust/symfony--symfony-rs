@@ -1366,7 +1366,7 @@ fn testParseHandlesLargeDocumentMarkers() -> TestResult {
 /// `serialize(new MemoryUsageRecorder())`. Upstream's object notes PHP's
 /// memory usage when it wakes up; here only the parsed data is compared.
 fn memory_usage_recorder() -> String {
-    let class = r"Symfony\Component\Yaml\Tests\MemoryUsageRecorder";
+    let class = replay::MEMORY_USAGE_RECORDER;
     format!("O:{}:\"{class}\":0:{{}}", class.len())
 }
 
@@ -1388,6 +1388,11 @@ fn descend(
 
 fn item(data: &Value, key: &str) -> Option<Value> {
     data.as_array()?.get(&Key::from(key)).cloned()
+}
+
+/// A parser that may create the classes of the upstream tests.
+fn parser() -> Parser {
+    Parser::with_environment(replay::environment())
 }
 
 fn assert_memory_usage_recorder(data: Option<&Value>) {
@@ -1440,7 +1445,7 @@ fn testParseNestedBlocksWithManyEmptyLines() -> TestResult {
         memory_usage_recorder()
     );
 
-    let data = Parser::new().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+    let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
 
     let data = descend(data, &Key::from("k"), 100)?;
     assert_eq!(item(&data, "a"), Some(Value::Int(1)));
@@ -1457,14 +1462,24 @@ fn testParseNestedSequencesOnOneLineWithManyCommentLines() -> TestResult {
         "\n#".repeat(10000)
     );
 
-    let data = Parser::new().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+    let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
 
     assert_memory_usage_recorder(Some(&descend(data, &Key::from(0), 100)?));
     replay("testParseNestedSequencesOnOneLineWithManyCommentLines")
 }
 
+/// On a thread with a larger stack: a debug build needs more than a test
+/// thread's 2 MiB for 256 levels.
 #[test]
 fn testParseNestedBlocksWithHigherMaxNestingLevel() -> TestResult {
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(parse_nested_blocks_with_higher_max_nesting_level)?
+        .join()
+        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+fn parse_nested_blocks_with_higher_max_nesting_level() -> TestResult {
     let yaml = format!(
         "{}!php/object {}{}",
         "- ".repeat(255),
@@ -1472,7 +1487,7 @@ fn testParseNestedBlocksWithHigherMaxNestingLevel() -> TestResult {
         format!("\n#{}", "-".repeat(200)).repeat(1000)
     );
 
-    let data = Parser::new()
+    let data = parser()
         .with_limits(256, 128)?
         .parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
 
@@ -1493,7 +1508,7 @@ fn testParseNestedBlocksWithManyBytes() -> TestResult {
         }
         write!(yaml, "{indent}b: !php/object {}", memory_usage_recorder())?;
 
-        let data = Parser::new().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+        let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
 
         let data = descend(data, &Key::from("k"), 100)?;
         assert_eq!(
@@ -1515,7 +1530,7 @@ fn testParseNestedSequencesOnOneLineWithManyLines() -> TestResult {
     }
     write!(yaml, "{indent}b: !php/object {}", memory_usage_recorder())?;
 
-    let data = Parser::new().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+    let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
 
     let data = descend(data, &Key::from(0), 100)?;
     assert_eq!(item(&data, "a9999"), Some(Value::Int(9999)));

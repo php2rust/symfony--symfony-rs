@@ -917,7 +917,7 @@
                     ],
                     [
                         "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                        "W0VSUk9SIDUyMl0gVmFsaWRhdGlvbiBmYWlsZWQ6IG5vIERURCBmb3VuZCAhIChpbiBuL2EgLSBsaW5lIDIsIGNvbHVtbiA2NykKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
+                        "W0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
                         0
                     ]
                 ],
@@ -987,7 +987,7 @@
                     ],
                     [
                         "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                        "W0VSUk9SIDUyMl0gVmFsaWRhdGlvbiBmYWlsZWQ6IG5vIERURCBmb3VuZCAhIChpbiBuL2EgLSBsaW5lIDIsIGNvbHVtbiA2NykKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
+                        "W0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
                         0
                     ]
                 ],

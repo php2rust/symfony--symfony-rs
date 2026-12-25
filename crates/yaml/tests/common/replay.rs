@@ -38,18 +38,27 @@ pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 
 const A: &str = r"Symfony\Component\Yaml\Tests\A";
 const B: &str = r"Symfony\Component\Yaml\Tests\B";
+pub const MEMORY_USAGE_RECORDER: &str = r"Symfony\Component\Yaml\Tests\MemoryUsageRecorder";
 const FOO_UNIT_ENUM: &str = r"Symfony\Component\Yaml\Tests\Fixtures\FooUnitEnum";
 const FOO_BACKED_ENUM: &str = r"Symfony\Component\Yaml\Tests\Fixtures\FooBackedEnum";
 const PARSE_EXCEPTION: &str = r"Symfony\Component\Yaml\Exception\ParseException";
 
 /// The environment of the upstream tests: PHP's constants, the Yaml
 /// class constants, the test classes `A` (DumperTest.php) and `B`
-/// (ParserTest.php) with their constants and defaults, which
+/// (ParserTest.php) with their constants and defaults, `stdClass` and
+/// `MemoryUsageRecorder`, which
 /// `unserialize()` may create, and the two fixture enums.
 pub fn environment() -> Arc<Environment> {
     static ENVIRONMENT: LazyLock<Arc<Environment>> = LazyLock::new(|| {
         let mut environment = Environment::new();
-        for (name, value) in [("FOO", "foo"), ("BAR", "bar"), ("BAZ", "baz")] {
+        for (name, value) in [
+            ("FOO", "foo"),
+            ("BAR", "bar"),
+            ("BAZ", "baz"),
+            ("TRUE_STRING", "true"),
+            ("ALIAS_STRING", "*foo"),
+            ("MERGE_KEY", "<<"),
+        ] {
             environment
                 .constants
                 .define(format!("{B}::{name}"), Value::from(value));
@@ -57,7 +66,9 @@ pub fn environment() -> Arc<Environment> {
         environment
             .classes
             .allow_with_defaults(A, php_array!["a" => "foo"])
-            .allow_with_defaults(B, php_array!["b" => "foo"]);
+            .allow_with_defaults(B, php_array!["b" => "foo"])
+            .allow(MEMORY_USAGE_RECORDER)
+            .allow("stdClass");
         environment.constants.define_enum(
             FOO_UNIT_ENUM,
             vec![EnumCase::new(FOO_UNIT_ENUM, "BAR", None)],

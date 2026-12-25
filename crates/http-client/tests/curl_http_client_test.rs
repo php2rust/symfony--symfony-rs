@@ -1478,10 +1478,28 @@ fn testProxyDoesNotReceiveTheFragment() {
     own::testProxyDoesNotReceiveTheFragment::<Curl>();
 }
 
+/// The bundled libcurl (8.22) refuses a response with two different
+/// `Location` headers itself; PHP's upstream test runs on an older one.
 #[test]
 fn testRedirectToTheFirstLocation() {
     let _guard = set_up();
-    own::testRedirectToTheFirstLocation::<Curl>();
+    let p = own::two_locations_server();
+    let client = get_http_client("testRedirectToTheFirstLocation");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8067/302/two-locations",
+        PhpArray::new(),
+    );
+    let e = response.get_status_code().unwrap_err();
+    p.stop();
+
+    assert!(
+        e.message()
+            .to_string()
+            .starts_with("Multiple Location headers"),
+        "{e}"
+    );
 }
 
 #[test]

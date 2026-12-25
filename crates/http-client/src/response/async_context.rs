@@ -20,7 +20,7 @@ use crate::contracts::{Chunk, HttpClientInterface, Response};
 use crate::exception::{Exception, Result};
 use crate::internal::generator::Generator;
 use crate::response::async_response::{ChunkIter, Passthru, State};
-use crate::response::transport::now;
+use crate::response::transport::{now, push_header};
 
 /// The error for a `max_duration` that is over.
 fn max_duration_reached(url: &Value) -> Exception {
@@ -145,12 +145,7 @@ impl AsyncContext {
                 let name = h[..i].to_ascii_lowercase();
                 let value = h[i + 1..].trim_ascii_start();
                 let key = Key::from(PhpString::from(name));
-                let mut values = match headers.get(&key) {
-                    Some(Value::Array(values)) => values.clone(),
-                    _ => PhpArray::new(),
-                };
-                let _ = values.push(Value::String(PhpString::from(value)));
-                headers.insert(key, Value::Array(values));
+                push_header(&mut headers, key, Value::String(PhpString::from(value)));
             }
         }
 

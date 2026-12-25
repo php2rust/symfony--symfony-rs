@@ -18,6 +18,8 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use symfony_security_core::authentication_events::AUTHENTICATION_SUCCESS;
+use symfony_security_core::event::AuthenticationSuccessEvent;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
@@ -686,7 +688,17 @@ fn testAuthenticateUserRunsThePostAuthCheckOfTheUserChecker(setup: Setup) {
     let user_checker = Arc::new(ExpiredUserChecker::default());
     setup
         .event_dispatcher
-        .add_subscriber(Arc::new(UserCheckerListener::new(user_checker.clone())))
+        .add_listener(
+            AUTHENTICATION_SUCCESS,
+            Listener::closure({
+                let listener = UserCheckerListener::new(user_checker.clone());
+                move |event, _, _| {
+                    let event = event.downcast_mut::<AuthenticationSuccessEvent>().unwrap();
+                    Ok(listener.post_check_credentials(event)?)
+                }
+            }),
+            0,
+        )
         .unwrap();
 
     let manager = setup.create_manager(
@@ -707,10 +719,10 @@ fn testAuthenticateUserRunsThePostAuthCheckOfTheUserChecker(setup: Setup) {
     ) else {
         panic!("The user checker should have rejected the user.");
     };
-    assert!(instance_of(
-        &*e,
-        "Symfony\\Component\\Security\\Core\\Exception\\AccountExpiredException"
-    ));
+    assert!(
+        matches!(e.downcast_ref::<Error>(), Some(e) if matches!(e.class, Class::AccountExpired)),
+        "{e}"
+    );
 
     let checked = user_checker.post_auth.lock().unwrap();
     assert_eq!(1, checked.len());

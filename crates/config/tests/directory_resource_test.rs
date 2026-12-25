@@ -280,7 +280,7 @@ fn testIsFreshWithUnreadableSubdirectory() -> TestResult {
     mkdir(&subdirectory);
     let resource = DirectoryResource::new(&t.directory, None)?;
     let path = os(&subdirectory);
-    set_permissions(&path, Permissions::from_mode(0))?;
+    set_permissions(&path, Permissions::from_mode(0o0))?;
 
     // This process can read directories without the read permission.
     let skip = read_dir(&path).is_ok();

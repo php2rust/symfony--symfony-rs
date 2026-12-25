@@ -68,6 +68,10 @@ fetches the whole suite where upstream's test looks for it.
   merged under `<<: &anchor`, an object as a merge item), the port returns
   a `ParseException` with the `TypeError`'s message, without its
   "called in <file> on line N" suffix.
+- The parser recurses, as upstream's does. A debug build needs more than
+  2 MiB of stack for a document near 256 nesting levels (the default limit
+  is 128); parse such a document on a thread with a larger stack
+  (`std::thread::Builder::stack_size`).
 
 ## The lint:yaml command
 

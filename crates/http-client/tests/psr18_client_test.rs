@@ -407,7 +407,10 @@ fn testRequestBodyNotMatchingItsSize(#[case] length: usize, #[case] expected_mes
 
     let e = client.send_request(&request).err().unwrap();
     assert!(matches!(e, Psr18Exception::Network(_)));
-    assert_eq!(expected_message, e.to_string());
+    assert_eq!(
+        format!("Symfony\\Component\\HttpClient\\Psr18NetworkException: {expected_message}"),
+        e.to_string()
+    );
 }
 
 #[test]
@@ -466,5 +469,8 @@ fn testTooManyResponseHeaders() {
         .err()
         .unwrap();
     assert!(matches!(e, Psr18Exception::Network(_)));
-    assert_eq!("The response has more than 1000 headers.", e.to_string());
+    assert_eq!(
+        "Symfony\\Component\\HttpClient\\Psr18NetworkException: The response has more than 1000 headers.",
+        e.to_string()
+    );
 }

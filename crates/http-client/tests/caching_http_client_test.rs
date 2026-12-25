@@ -3396,11 +3396,8 @@ fn testRfc850TwoDigitYearMoreThan50YearsAheadIsInThePastCentury() {
     let t = set_up();
     let year: i32 = gmdate("Y", time()).parse().unwrap();
     let new_year = |year: i32| {
-        let time = php_value::dateparse::strtotime(
-            format!("{year}-01-01 00:00:00 UTC").as_bytes(),
-            time(),
-        );
-        gmdate("l, d-M-y H:i:s \\G\\M\\T", time.unwrap().unwrap())
+        let date = php_date::DateTimeImmutable::new(&format!("{year}-01-01 00:00:00 UTC"), None);
+        gmdate("l, d-M-y H:i:s \\G\\M\\T", date.unwrap().get_timestamp())
     };
     let expiring = |body: &str, expires: &str| {
         response(body, with_response_headers(headers([("Expires", expires)])))

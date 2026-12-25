@@ -206,6 +206,8 @@ impl ConstraintValidatorInterface for XmlValidator {
 
 #[cfg(feature = "xml")]
 mod dom {
+    use std::borrow::Cow;
+
     use php_dom::{LoadError, LoadOptions, SchemaError, load_xml};
     use php_value::{PhpString, Value};
 
@@ -341,6 +343,39 @@ mod dom {
         names
     }
 
+    /// The document in UTF-8 when it declares an encoding that libxml gives to
+    /// iconv, which php-dom refuses.
+    fn with_known_encoding(value: &[u8]) -> Cow<'_, [u8]> {
+        const OF_LIBXML: [&str; 6] = ["UTF-8", "UTF8", "UTF-16", "ISO-8859-1", "ASCII", "US-ASCII"];
+        let Some(end) = value.iter().position(|b| *b == b'>') else {
+            return Cow::Borrowed(value);
+        };
+        if !value.starts_with(b"<?xml") {
+            return Cow::Borrowed(value);
+        }
+        let Some(name) = declared_encodings(&value[..end]).into_iter().next() else {
+            return Cow::Borrowed(value);
+        };
+        if OF_LIBXML
+            .iter()
+            .any(|known| name.eq_ignore_ascii_case(known))
+        {
+            return Cow::Borrowed(value);
+        }
+        let Some(text) = decode(value, &name) else {
+            return Cow::Borrowed(value);
+        };
+        // The declaration reads the same in both encodings: a document with
+        // another one is refused above.
+        let Some(at) = value[..end]
+            .windows(name.len())
+            .position(|window| window == name.as_bytes())
+        else {
+            return Cow::Borrowed(value);
+        };
+        Cow::Owned([&text[..at], b"UTF-8", &text[at + name.len()..]].concat())
+    }
+
     /// `iconv($encoding, 'UTF-8', $content)`: `None` when the content is not
     /// valid in the encoding, or the encoding is not known (iconv's names are
     /// read as WHATWG labels, so the document is then refused).
@@ -388,7 +423,7 @@ mod dom {
             None
         } else {
             match load_xml(
-                value.as_bytes(),
+                &with_known_encoding(value.as_bytes()),
                 LoadOptions {
                     validate_on_parse: false,
                 },

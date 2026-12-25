@@ -24,6 +24,8 @@ require __DIR__.'/lib/di_autoload.php';
 
 spl_autoload_register(static function (string $class): void {
     foreach ([
+        // the demo's vendor/ has no test classes
+        'Symfony\\Component\\DependencyInjection\\Tests\\' => '/work/upstream/symfony/dependency-injection/Tests/',
         'Symfony\\Component\\Yaml\\' => '/work/upstream/symfony/yaml/',
         'Symfony\\Component\\ExpressionLanguage\\' => '/work/upstream/symfony/expression-language/',
         'Symfony\\Component\\VarExporter\\' => '/work/upstream/symfony/var-exporter/',

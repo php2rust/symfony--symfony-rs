@@ -528,12 +528,12 @@
                 [
                     [
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
-                        "VW5hYmxlIHRvIGxvYWQgImludmFsaWQteG1sLXJlc291cmNlcy54bGYiOiBbRVJST1IgNTIyXSBWYWxpZGF0aW9uIGZhaWxlZDogbm8gRFREIGZvdW5kICEgKGluIG4vYSAtIGxpbmUgMiwgY29sdW1uIDY3KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IHRhcmdldCBsaW5lIDcgYW5kIHRyYW5zLXVuaXQgKGluIG4vYSAtIGxpbmUgOCwgY29sdW1uIDI2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IHRyYW5zLXVuaXQgbGluZSA1IGFuZCBib2R5IChpbiBuL2EgLSBsaW5lIDIxLCBjb2x1bW4gMTYpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogYm9keSBsaW5lIDQgYW5kIGZpbGUgKGluIG4vYSAtIGxpbmUgMjIsIGNvbHVtbiAxMikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiBmaWxlIGxpbmUgMyBhbmQgeGxpZmYgKGluIG4vYSAtIGxpbmUgMjMsIGNvbHVtbiA5KQpbRVJST1IgNzddIFByZW1hdHVyZSBlbmQgb2YgZGF0YSBpbiB0YWcgeGxpZmYgbGluZSAyIChpbiBuL2EgLSBsaW5lIDI0LCBjb2x1bW4gMSk=",
+                        "VW5hYmxlIHRvIGxvYWQgImludmFsaWQteG1sLXJlc291cmNlcy54bGYiOiBbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IHRhcmdldCBsaW5lIDcgYW5kIHRyYW5zLXVuaXQgKGluIG4vYSAtIGxpbmUgOCwgY29sdW1uIDI2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IHRyYW5zLXVuaXQgbGluZSA1IGFuZCBib2R5IChpbiBuL2EgLSBsaW5lIDIxLCBjb2x1bW4gMTYpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogYm9keSBsaW5lIDQgYW5kIGZpbGUgKGluIG4vYSAtIGxpbmUgMjIsIGNvbHVtbiAxMikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiBmaWxlIGxpbmUgMyBhbmQgeGxpZmYgKGluIG4vYSAtIGxpbmUgMjMsIGNvbHVtbiA5KQpbRVJST1IgNzddIFByZW1hdHVyZSBlbmQgb2YgZGF0YSBpbiB0YWcgeGxpZmYgbGluZSAyIChpbiBuL2EgLSBsaW5lIDI0LCBjb2x1bW4gMSk=",
                         0
                     ],
                     [
                         "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                        "W0VSUk9SIDUyMl0gVmFsaWRhdGlvbiBmYWlsZWQ6IG5vIERURCBmb3VuZCAhIChpbiBuL2EgLSBsaW5lIDIsIGNvbHVtbiA2NykKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
+                        "W0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
                         0
                     ]
                 ],
@@ -554,12 +554,12 @@
                 [
                     [
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
-                        "VW5hYmxlIHRvIGxvYWQgIi90bXAveGxpZmYvaW52YWxpZC14bWwtcmVzb3VyY2VzLnhsZiI6IFtFUlJPUiA1MjJdIFZhbGlkYXRpb24gZmFpbGVkOiBubyBEVEQgZm91bmQgISAoaW4gbi9hIC0gbGluZSAyLCBjb2x1bW4gNjcpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogdGFyZ2V0IGxpbmUgNyBhbmQgdHJhbnMtdW5pdCAoaW4gbi9hIC0gbGluZSA4LCBjb2x1bW4gMjYpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogdHJhbnMtdW5pdCBsaW5lIDUgYW5kIGJvZHkgKGluIG4vYSAtIGxpbmUgMjEsIGNvbHVtbiAxNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiBib2R5IGxpbmUgNCBhbmQgZmlsZSAoaW4gbi9hIC0gbGluZSAyMiwgY29sdW1uIDEyKQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGZpbGUgbGluZSAzIGFuZCB4bGlmZiAoaW4gbi9hIC0gbGluZSAyMywgY29sdW1uIDkpCltFUlJPUiA3N10gUHJlbWF0dXJlIGVuZCBvZiBkYXRhIGluIHRhZyB4bGlmZiBsaW5lIDIgKGluIG4vYSAtIGxpbmUgMjQsIGNvbHVtbiAxKQ==",
+                        "VW5hYmxlIHRvIGxvYWQgIi90bXAveGxpZmYvaW52YWxpZC14bWwtcmVzb3VyY2VzLnhsZiI6IFtFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogdGFyZ2V0IGxpbmUgNyBhbmQgdHJhbnMtdW5pdCAoaW4gbi9hIC0gbGluZSA4LCBjb2x1bW4gMjYpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogdHJhbnMtdW5pdCBsaW5lIDUgYW5kIGJvZHkgKGluIG4vYSAtIGxpbmUgMjEsIGNvbHVtbiAxNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiBib2R5IGxpbmUgNCBhbmQgZmlsZSAoaW4gbi9hIC0gbGluZSAyMiwgY29sdW1uIDEyKQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGZpbGUgbGluZSAzIGFuZCB4bGlmZiAoaW4gbi9hIC0gbGluZSAyMywgY29sdW1uIDkpCltFUlJPUiA3N10gUHJlbWF0dXJlIGVuZCBvZiBkYXRhIGluIHRhZyB4bGlmZiBsaW5lIDIgKGluIG4vYSAtIGxpbmUgMjQsIGNvbHVtbiAxKQ==",
                         0
                     ],
                     [
                         "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                        "W0VSUk9SIDUyMl0gVmFsaWRhdGlvbiBmYWlsZWQ6IG5vIERURCBmb3VuZCAhIChpbiBuL2EgLSBsaW5lIDIsIGNvbHVtbiA2NykKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
+                        "W0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0YXJnZXQgbGluZSA3IGFuZCB0cmFucy11bml0IChpbiBuL2EgLSBsaW5lIDgsIGNvbHVtbiAyNikKW0VSUk9SIDc2XSBPcGVuaW5nIGFuZCBlbmRpbmcgdGFnIG1pc21hdGNoOiB0cmFucy11bml0IGxpbmUgNSBhbmQgYm9keSAoaW4gbi9hIC0gbGluZSAyMSwgY29sdW1uIDE2KQpbRVJST1IgNzZdIE9wZW5pbmcgYW5kIGVuZGluZyB0YWcgbWlzbWF0Y2g6IGJvZHkgbGluZSA0IGFuZCBmaWxlIChpbiBuL2EgLSBsaW5lIDIyLCBjb2x1bW4gMTIpCltFUlJPUiA3Nl0gT3BlbmluZyBhbmQgZW5kaW5nIHRhZyBtaXNtYXRjaDogZmlsZSBsaW5lIDMgYW5kIHhsaWZmIChpbiBuL2EgLSBsaW5lIDIzLCBjb2x1bW4gOSkKW0VSUk9SIDc3XSBQcmVtYXR1cmUgZW5kIG9mIGRhdGEgaW4gdGFnIHhsaWZmIGxpbmUgMiAoaW4gbi9hIC0gbGluZSAyNCwgY29sdW1uIDEp",
                         0
                     ]
                 ],
@@ -20976,12 +20976,12 @@
                 [
                     [
                         "Symfony\\Component\\Translation\\Exception\\InvalidResourceException",
-                        "VW5hYmxlIHRvIGxvYWQgIjw/eG1sIHZlcnNpb249IjEuMCI/Pjx4bGlmZiI6IFtFUlJPUiA1MjJdIFZhbGlkYXRpb24gZmFpbGVkOiBubyBEVEQgZm91bmQgISAoaW4gbi9hIC0gbGluZSAxLCBjb2x1bW4gMjgpCltFUlJPUiA3M10gQ291bGRuJ3QgZmluZCBlbmQgb2YgU3RhcnQgVGFnIHhsaWZmIGxpbmUgMSAoaW4gbi9hIC0gbGluZSAxLCBjb2x1bW4gMjgp",
+                        "VW5hYmxlIHRvIGxvYWQgIjw/eG1sIHZlcnNpb249IjEuMCI/Pjx4bGlmZiI6IFtFUlJPUiA3M10gQ291bGRuJ3QgZmluZCBlbmQgb2YgU3RhcnQgVGFnIHhsaWZmIGxpbmUgMSAoaW4gbi9hIC0gbGluZSAxLCBjb2x1bW4gMjgp",
                         0
                     ],
                     [
                         "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                        "W0VSUk9SIDUyMl0gVmFsaWRhdGlvbiBmYWlsZWQ6IG5vIERURCBmb3VuZCAhIChpbiBuL2EgLSBsaW5lIDEsIGNvbHVtbiAyOCkKW0VSUk9SIDczXSBDb3VsZG4ndCBmaW5kIGVuZCBvZiBTdGFydCBUYWcgeGxpZmYgbGluZSAxIChpbiBuL2EgLSBsaW5lIDEsIGNvbHVtbiAyOCk=",
+                        "W0VSUk9SIDczXSBDb3VsZG4ndCBmaW5kIGVuZCBvZiBTdGFydCBUYWcgeGxpZmYgbGluZSAxIChpbiBuL2EgLSBsaW5lIDEsIGNvbHVtbiAyOCk=",
                         0
                     ]
                 ],
@@ -21040,7 +21040,7 @@
                 [
                     true,
                     true,
-                    1
+                    0
                 ]
             ]
         ],

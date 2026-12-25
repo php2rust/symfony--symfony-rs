@@ -16,6 +16,7 @@
 //!
 //! Upstream: symfony/http-client Response/TransportResponseTrait.php Response/CommonResponseTrait.php
 
+use std::mem;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
@@ -176,8 +177,8 @@ pub fn add_response_headers_debug(
     headers: &mut PhpArray,
     debug: &mut Vec<u8>,
 ) {
-    let mut lines = match info.get(&Key::from("response_headers")) {
-        Some(Value::Array(lines)) => lines.clone(),
+    let mut lines = match info.get_mut(&Key::from("response_headers")) {
+        Some(Value::Array(lines)) => mem::take(lines),
         _ => PhpArray::new(),
     };
     for h in response_headers {
@@ -190,12 +191,7 @@ pub fn add_response_headers_debug(
         } else if let Some(colon) = h.iter().position(|&b| b == b':') {
             let name = Key::from_bytes(&h[..colon].to_ascii_lowercase());
             let value = trim_start(&h[colon + 1..]);
-            let mut values = match headers.get(&name) {
-                Some(Value::Array(values)) => values.clone(),
-                _ => PhpArray::new(),
-            };
-            let _ = values.push(Value::String(value.into()));
-            headers.insert(name, Value::Array(values));
+            push_header(headers, name, Value::String(value.into()));
         }
         debug.extend_from_slice(b"< ");
         debug.extend_from_slice(h);
@@ -206,13 +202,28 @@ pub fn add_response_headers_debug(
     info.insert("response_headers", Value::Array(lines));
 }
 
+/// `$headers[$name][] = $value`, in place.
+pub(crate) fn push_header(headers: &mut PhpArray, name: Key, value: Value) {
+    if let Some(Value::Array(values)) = headers.get_mut(&name) {
+        let _ = values.push(value);
+    } else {
+        headers.insert(name, Value::Array(PhpArray::list([value])));
+    }
+}
+
 /// `preg_match('#^HTTP/\d+(?:\.\d+)? (\d\d\d)(?: |$)#', $h)` on a line of
 /// at least 11 bytes with `/` at offset 4.
 pub(crate) fn status_code(h: &[u8]) -> Option<i64> {
-    if h.len() < 11 || h[4] != b'/' || !h.starts_with(b"HTTP/") {
+    if h.len() < 11 {
         return None;
     }
-    let rest = &h[5..];
+    status_line_code(h)
+}
+
+/// `preg_match('#^HTTP/\d+(?:\.\d+)? (\d{3})(?: |$)#', $h)`, whatever the
+/// line's length: `HTTP/2 307` has ten bytes.
+pub(crate) fn status_line_code(h: &[u8]) -> Option<i64> {
+    let rest = h.strip_prefix(b"HTTP/")?;
     let major = rest.iter().take_while(|b| b.is_ascii_digit()).count();
     if major == 0 {
         return None;

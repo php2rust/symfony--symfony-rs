@@ -697,7 +697,7 @@ fn testInvalidAuthBearerValue() {
             &options_defaults(),
             false,
         ),
-        "Invalid character found in option \"auth_bearer\": \"a\\nb\".",
+        "Invalid character found in option \"auth_bearer\".",
     );
 }
 

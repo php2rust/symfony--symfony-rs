@@ -837,15 +837,14 @@ where
                 continue;
             };
             for header in lines(info, "response_headers") {
-                if let Some(status_code) = transport::status_code(&header) {
+                if let Some(status_code) = transport::status_line_code(&header) {
                     redirects.push((status_code, PhpArray::new()));
                 } else if let Some((_, headers)) = redirects.last_mut()
                     && let Some(at) = header.iter().position(|&b| b == b':')
                 {
                     let name = header[..at].to_ascii_lowercase();
-                    let mut values = array(headers, &String::from_utf8_lossy(&name));
-                    let _ = values.push(bytes(transport::trim_start(&header[at + 1..])));
-                    headers.insert(Key::from_bytes(&name), Value::Array(values));
+                    let value = bytes(transport::trim_start(&header[at + 1..]));
+                    transport::push_header(headers, Key::from_bytes(&name), value);
                 }
             }
         }
@@ -1716,9 +1715,8 @@ where
         return Ok(());
     }
 
-    let headers = context.get_headers();
-
     if chunk.is_first()? {
+        let headers = context.get_headers();
         let status_code = context.get_status_code();
 
         let attempt_tag = generate_chunk_key()?;
@@ -1954,6 +1952,8 @@ where
     let tags: [&[u8]; 3] = [&request.full_url_tag, &metadata_key, &attempt_tag];
 
     if chunk.is_last()? {
+        let headers = context.get_headers();
+
         // The last chunk comes before the full body when the response is canceled or destructed, or when the decorated client cancels it, unless there is no body
         let canceled = context.get_info(Some("canceled")).is_truthy()
             || context

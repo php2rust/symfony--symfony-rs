@@ -26,7 +26,7 @@ use symfony_http_client::{
     HttpClientInterface, NoPrivateNetworkHttpClient, Response, RetryableHttpClient,
     TraceableHttpClient,
 };
-use symfony_http_client_contracts::test::{Output, Request, TestHttpServer, web};
+use symfony_http_client_contracts::test::{Output, Process, Request, TestHttpServer, web};
 
 use crate::http_client_test_case::{
     CLIENT, Harness, REDIRECTION, TIMEOUT, closure, expect_exception, options, request, same, text,
@@ -1365,8 +1365,12 @@ fn two_locations(request: &Request, output: &mut Output<'_>) -> io::Result<()> {
     web::index(request, output)
 }
 
+pub fn two_locations_server() -> Process {
+    TestHttpServer::start_with(8067, two_locations).unwrap()
+}
+
 pub fn testRedirectToTheFirstLocation<H: Harness>() {
-    let p = TestHttpServer::start_with(8067, two_locations).unwrap();
+    let p = two_locations_server();
     let client = H::get_http_client("testRedirectToTheFirstLocation");
     let url = "http://localhost:8067/302/two-locations";
 
