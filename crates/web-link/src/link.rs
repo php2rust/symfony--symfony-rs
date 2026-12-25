@@ -31,6 +31,16 @@ pub struct Link {
 }
 
 impl Link {
+    /// A link with its relations (each once) and attributes, made at once
+    /// (upstream's closure bound to `Link`).
+    pub(crate) fn from_parts(href: String, rels: Vec<String>, attributes: PhpArray) -> Self {
+        Self {
+            rel: rels,
+            attributes,
+            href,
+        }
+    }
+
     pub const REL_ABOUT: &str = "about";
     pub const REL_ACL: &str = "acl";
     pub const REL_ALTERNATE: &str = "alternate";

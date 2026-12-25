@@ -2,6 +2,9 @@
 //!
 //! Upstream: symfony/web-link Tests/HttpHeaderParserTest.php
 
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
 use php_value::{Key, PhpArray, PhpString, Value};
 use rstest::rstest;
 use symfony_web_link::HttpHeaderParser;
@@ -84,6 +87,11 @@ fn testParseEmpty() {
     &["alternate"],
     &[("title", r#""escape me" "already escaped" """"#)],
 )]
+#[case::backslashes_in_attribute_value(
+    r#"</foo>; rel="alternate"; title="C:\\temp\\new, \a\101\x41""#,
+    &["alternate"],
+    &[("title", r"C:\temp\new, a101x41")],
+)]
 #[case::unquoted_attribute_value(
     "</foo>; rel=alternate; type=text/html",
     &["alternate"],
@@ -117,4 +125,98 @@ fn testParseVariousAttributes(
         .map(|(key, value)| (*key, string(value)))
         .collect();
     assert_eq!(&attributes(&expected), links[0].get_attributes());
+}
+
+/// The `empty_quoted_attribute_value` row of `provideHeaderParsingCases()`.
+#[test]
+fn testParseVariousAttributesWithAnEmptyQuotedValue() {
+    let links = HttpHeaderParser::new()
+        .parse(&[r#"</foo>; rel="alternate"; title=""; hreflang"#])
+        .get_links();
+
+    assert_eq!(1, links.len());
+    assert_eq!("/foo", links[0].get_href());
+    assert_eq!(vec!["alternate"], links[0].get_rels());
+    assert_eq!(
+        &attributes(&[("title", string("")), ("hreflang", Value::Bool(true))]),
+        links[0].get_attributes()
+    );
+}
+
+#[test]
+fn testParseDoesNotCarryRelsOverToTheNextLink() {
+    let links = HttpHeaderParser::new()
+        .parse(&[r#"</1>; rel="next", </2>, </3>; title="Hello""#])
+        .get_links();
+
+    assert_eq!(3, links.len());
+    assert_eq!(vec!["next"], links[0].get_rels());
+    assert_eq!(0, links[1].get_rels().len());
+    assert_eq!(0, links[2].get_rels().len());
+    assert_eq!(
+        &attributes(&[("title", string("Hello"))]),
+        links[2].get_attributes()
+    );
+}
+
+#[test]
+fn testParsedLinksAndProviderCanEvolve() {
+    let provider = HttpHeaderParser::new()
+        .parse(&[r#"</1>; rel="next prev"; title="One", </2>; title="Two""#]);
+    let links = provider.get_links();
+
+    let left = provider.without_link(&links[0]).get_links();
+    assert_eq!(1, left.len());
+    assert!(Arc::ptr_eq(&links[1], &left[0]));
+    assert_eq!(vec!["prev"], links[0].without_rel("next").get_rels());
+    assert_eq!(
+        &PhpArray::new(),
+        links[0].without_attribute("title").get_attributes()
+    );
+}
+
+/// `provideHeadersOfGrowingSize()`: a header and one 16 times longer.
+#[rstest]
+#[case::links("<>".repeat(1250), "<>".repeat(20000), 20000)]
+#[case::parameters(parameters(250), parameters(4000), 20)]
+fn testParseTimeGrowsLinearly(
+    #[case] header: String,
+    #[case] sixteen_times_longer_header: String,
+    #[case] link_count: usize,
+) {
+    let parser = HttpHeaderParser::new();
+    let time = |header: &str, times: usize| {
+        let start = Instant::now();
+        for _ in 0..times {
+            let _ = parser.parse(&[header]);
+        }
+        start.elapsed()
+    };
+
+    assert_eq!(
+        link_count,
+        parser
+            .parse(&[&sixteen_times_longer_header])
+            .get_links()
+            .len()
+    );
+
+    // Linear parsing takes as long for the long header as for 16 short
+    // ones, quadratic parsing takes 16 times longer.
+    let (mut short_time, mut long_time) = (Duration::MAX, Duration::MAX);
+    for _ in 0..5 {
+        short_time = short_time.min(time(&header, 16));
+        long_time = long_time.min(time(&sixteen_times_longer_header, 1));
+        if long_time < 4 * short_time {
+            break;
+        }
+    }
+    assert!(long_time < 4 * short_time, "{long_time:?} {short_time:?}");
+}
+
+fn parameters(count: usize) -> String {
+    let link: String = std::iter::once("<>".to_owned())
+        .chain((1..=count).map(|i| format!(";p{i}")))
+        .collect();
+    vec![link; 20].join(", ")
 }

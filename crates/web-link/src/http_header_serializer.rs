@@ -13,12 +13,12 @@ use crate::link::Link;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct HttpHeaderSerializer;
 
-/// `preg_replace('/(?<!\\\\)"/', '\"', $value)`: a `"` that has no
-/// backslash before it gets one.
-fn escape_quotes(value: &[u8]) -> Vec<u8> {
+/// `escape($value)`: the quotes and the backslashes of a quoted-string
+/// value get a backslash.
+fn escape(value: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(value.len());
-    for (i, &b) in value.iter().enumerate() {
-        if b == b'"' && (i == 0 || value[i - 1] != b'\\') {
+    for &b in value {
+        if matches!(b, b'"' | b'\\') {
             out.push(b'\\');
         }
         out.push(b);
@@ -26,12 +26,12 @@ fn escape_quotes(value: &[u8]) -> Vec<u8> {
     out
 }
 
-/// `sprintf('%s="%s"', $key, preg_replace(..., $value))`.
+/// `sprintf('%s="%s"', $key, self::escape($value))`.
 fn quoted(key: &[u8], value: &Value) -> Result<Vec<u8>, Thrown> {
     let value = ops::to_string(value)?;
     let mut part = key.to_vec();
     part.extend_from_slice(b"=\"");
-    part.extend(escape_quotes(value.as_bytes()));
+    part.extend(escape(value.as_bytes()));
     part.push(b'"');
     Ok(part)
 }
@@ -63,10 +63,8 @@ impl HttpHeaderSerializer {
             if link.is_templated() {
                 continue;
             }
-            let mut parts: Vec<Vec<u8>> = vec![
-                Vec::new(),
-                format!("rel=\"{}\"", link.get_rels().join(" ")).into_bytes(),
-            ];
+            let rels = Value::from(link.get_rels().join(" "));
+            let mut parts: Vec<Vec<u8>> = vec![Vec::new(), quoted(b"rel", &rels)?];
             for (key, value) in link.get_attributes().iter() {
                 let key = key.bytes();
                 match value {
@@ -80,7 +78,11 @@ impl HttpHeaderSerializer {
                     value => parts.push(quoted(&key, value)?),
                 }
             }
-            let mut element = format!("<{}>", link.get_href()).into_bytes();
+            let mut element = format!(
+                "<{}>",
+                link.get_href().replace('<', "%3C").replace('>', "%3E")
+            )
+            .into_bytes();
             element.extend(parts.join(&b"; "[..]));
             elements.push(element);
         }

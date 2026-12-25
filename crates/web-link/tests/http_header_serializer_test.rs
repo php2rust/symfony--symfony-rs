@@ -3,6 +3,7 @@
 //! Upstream: symfony/web-link Tests/HttpHeaderSerializerTest.php
 
 use php_value::{PhpArray, PhpString, Value};
+use rstest::rstest;
 use symfony_web_link::{HttpHeaderSerializer, Link};
 
 fn string(s: &str) -> Value {
@@ -51,11 +52,48 @@ fn testSerializeDoubleQuotesInAttributeValue() {
 
     assert_eq!(
         Some(PhpString::from(
-            r#"</foo>; rel="alternate"; title="\"escape me\" \"already escaped\" \"\"\"""#
+            r#"</foo>; rel="alternate"; title="\"escape me\" \\\"already escaped\\\" \"\"\\\"""#
         )),
         serializer
             .serialize(&[Link::new(Some("alternate"), "/foo")
                 .with_attribute("title", r#""escape me" \"already escaped\" ""\""#)])
             .unwrap()
+    );
+}
+
+#[rstest]
+#[case::quote(r#"a", </evil>; rel="stylesheet"#, r#"a\", </evil>; rel=\"stylesheet"#)]
+#[case::escaped_quote(
+    r#"a\", </evil>; rel=\"stylesheet"#,
+    r#"a\\\", </evil>; rel=\\\"stylesheet"#
+)]
+#[case::quote_after_two_backslashes(
+    r#"a\\", </evil>; rel="stylesheet"#,
+    r#"a\\\\\", </evil>; rel=\"stylesheet"#
+)]
+#[case::trailing_backslash(r"a\", r"a\\")]
+#[case::path(r"C:\dir", r"C:\\dir")]
+fn testSerializeEscapesRelsAndAttributeValues(#[case] value: &str, #[case] expected: &str) {
+    let link = Link::new(Some(value), "/foo")
+        .with_attribute("title", value)
+        .with_attribute("hreflang", php_value::php_array![value, "en"]);
+
+    assert_eq!(
+        Some(PhpString::from(format!(
+            r#"</foo>; rel="{expected}"; title="{expected}"; hreflang="{expected}"; hreflang="en""#
+        ))),
+        HttpHeaderSerializer::new().serialize(&[link]).unwrap()
+    );
+}
+
+#[test]
+fn testSerializeEncodesAngleBracketsInHref() {
+    let link = Link::new(Some("preload"), r#"/foo>; rel="stylesheet",</bar"#);
+
+    assert_eq!(
+        Some(PhpString::from(
+            r#"</foo%3E; rel="stylesheet",%3C/bar>; rel="preload""#
+        )),
+        HttpHeaderSerializer::new().serialize(&[link]).unwrap()
     );
 }

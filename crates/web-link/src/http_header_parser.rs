@@ -1,13 +1,14 @@
 //! Port of Symfony\Component\WebLink\HttpHeaderParser.php: the links of
 //! HTTP `Link` headers. Only the first `rel` parameter of a link is read;
-//! a quoted value is unescaped with `stripcslashes()`, a parameter
-//! without a value (or with an empty one) is `true`, and a parameter seen
-//! again becomes a list of its values.
+//! the quoted pairs of a quoted value are unescaped, a parameter without a
+//! value is `true`, and a parameter seen again becomes a list of its
+//! values.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/web-link HttpHeaderParser.php
 
+use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
 use php_pcre::{Groups, Pcre};
@@ -52,12 +53,15 @@ fn match_all(pattern: &LazyLock<Option<Pcre>>, subject: &[u8]) -> Vec<Groups> {
     all
 }
 
+/// The text of group `n`; `None` for a group that did not take part.
+fn matched<'a>(subject: &'a [u8], groups: &Groups, n: usize) -> Option<&'a [u8]> {
+    let (start, end) = groups.get(n).copied().flatten()?;
+    subject.get(start..end)
+}
+
 /// The text of group `n`; `''` for a group that did not take part.
 fn group<'a>(subject: &'a [u8], groups: &Groups, n: usize) -> &'a [u8] {
-    match groups.get(n).copied().flatten() {
-        Some((start, end)) => &subject[start..end],
-        None => b"",
-    }
+    matched(subject, groups, n).unwrap_or_default()
 }
 
 impl HttpHeaderParser {
@@ -80,21 +84,20 @@ impl HttpHeaderParser {
             .map(AsRef::as_ref)
             .collect::<Vec<_>>()
             .join(&b", "[..]);
-        let mut links = GenericLinkProvider::default();
+        let mut links = Vec::new();
 
         for link_match in match_all(&LINK_PATTERN, &headers) {
             let href = group(&headers, &link_match, 1);
             let attributes_string = group(&headers, &link_match, 2);
 
             let mut attributes = PhpArray::new();
-            let mut rels: Option<Vec<Vec<u8>>> = None;
+            let mut seen = HashSet::new();
+            let mut rels: Option<Vec<String>> = None;
             for pm in match_all(&PARAM_PATTERN, attributes_string) {
                 let key = group(attributes_string, &pm, 1);
-                let quoted = group(attributes_string, &pm, 2);
-                let plain = group(attributes_string, &pm, 3);
-                let value = if !quoted.is_empty() {
-                    Value::String(PhpString::from(stripcslashes(quoted)))
-                } else if !plain.is_empty() {
+                let value = if let Some(quoted) = matched(attributes_string, &pm, 2) {
+                    Value::String(PhpString::from(unescape(quoted)))
+                } else if let Some(plain) = matched(attributes_string, &pm, 3) {
                     Value::String(PhpString::from(plain))
                 } else {
                     Value::Bool(true)
@@ -105,8 +108,8 @@ impl HttpHeaderParser {
                         Value::String(value) => value
                             .as_bytes()
                             .split(|b| b.is_ascii_whitespace() || *b == 0x0b)
-                            .filter(|rel| !rel.is_empty())
-                            .map(<[u8]>::to_vec)
+                            .filter(|rel| !rel.is_empty() && seen.insert(rel.to_vec()))
+                            .map(|rel| String::from_utf8_lossy(rel).into_owned())
                             .collect(),
                         _ => Vec::new(),
                     });
@@ -126,68 +129,28 @@ impl HttpHeaderParser {
                 }
             }
 
-            let mut link = Link::new(None, &String::from_utf8_lossy(href));
-            for rel in rels.unwrap_or_default() {
-                link = link.with_rel(&String::from_utf8_lossy(&rel));
-            }
-            for (key, value) in attributes.iter() {
-                link = link.with_attribute(&String::from_utf8_lossy(&key.bytes()), value.clone());
-            }
-            links = links.with_link(Arc::new(link));
+            links.push(Arc::new(Link::from_parts(
+                String::from_utf8_lossy(href).into_owned(),
+                rels.unwrap_or_default(),
+                attributes,
+            )));
         }
 
-        links
+        GenericLinkProvider::from_new_links(links)
     }
 }
 
-/// `stripcslashes($string)`: C escapes `\a \b \f \n \r \t \v`, octal
-/// (one to three digits, the low byte kept) and hex (`\x` and one or two
-/// digits); any other escaped byte stands for itself; a final lone
-/// backslash is dropped. Written from PHP's documentation.
-fn stripcslashes(s: &[u8]) -> Vec<u8> {
+/// `preg_replace('/\\\\(.)/s', '$1', $value)`: each quoted pair gives its
+/// second byte; a final lone backslash stays.
+fn unescape(s: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(s.len());
-    let mut i = 0;
-    while i < s.len() {
-        if s[i] != b'\\' {
-            out.push(s[i]);
-            i += 1;
-            continue;
-        }
-        i += 1;
-        let Some(&c) = s.get(i) else { break };
-        match c {
-            b'n' => out.push(b'\n'),
-            b't' => out.push(b'\t'),
-            b'r' => out.push(b'\r'),
-            b'a' => out.push(0x07),
-            b'v' => out.push(0x0b),
-            b'b' => out.push(0x08),
-            b'f' => out.push(0x0c),
-            b'x' if s.get(i + 1).is_some_and(u8::is_ascii_hexdigit) => {
-                let mut value = 0u32;
-                let mut j = i + 1;
-                while j < s.len() && j < i + 3 && s[j].is_ascii_hexdigit() {
-                    value = value * 16 + char::from(s[j]).to_digit(16).unwrap_or(0);
-                    j += 1;
-                }
-                out.push(value.to_le_bytes()[0]);
-                i = j;
-                continue;
-            }
-            b'0'..=b'7' => {
-                let mut value = 0u32;
-                let mut j = i;
-                while j < s.len() && j < i + 3 && matches!(s[j], b'0'..=b'7') {
-                    value = value * 8 + u32::from(s[j] - b'0');
-                    j += 1;
-                }
-                out.push(value.to_le_bytes()[0]);
-                i = j;
-                continue;
-            }
-            other => out.push(other),
-        }
-        i += 1;
+    let mut bytes = s.iter().copied();
+    while let Some(b) = bytes.next() {
+        out.push(if b == b'\\' {
+            bytes.next().unwrap_or(b)
+        } else {
+            b
+        });
     }
     out
 }
