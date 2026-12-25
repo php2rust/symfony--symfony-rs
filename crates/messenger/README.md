@@ -108,5 +108,3 @@ assert_eq!(&Value::from("done"), handled.get_result());
 - **Deduplication.** `DeduplicateStamp`, `DeduplicateMiddleware` and
   `ReleaseDeduplicationLockOnFailureListener` need the `lock` feature
   (symfony-lock).
-- **Not yet ported.** The other transports and the other retry strategies
-  are pending (`parity/symfony/messenger.tsv`).

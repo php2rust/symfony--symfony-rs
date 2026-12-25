@@ -73,7 +73,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 - `CliDumper::$defaultOutput` is always standard output, and
   `php://output` is standard output too (there is no output buffering).
   The `fileLinkFormat` display option is a `%f`/`%l` format string,
-  `file://%f#L%l` by default (`FileLinkFormatter` is not ported). Only
+  `file://%f#L%l` by default. Only
   `php://stdout`, `php://stderr` and standard output can be a terminal.
 - A class's non-private properties come before its private ones in a
   dump (`ClassInfo` keeps the two apart); PHP keeps declaration order.
@@ -93,7 +93,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 - `castObjectStorage()` reads the objects and their info from
   `SplObjectStorage::__serialize()`, not from a clone it iterates: the
   same entries, and the storage's position does not move either way.
-- Not ported yet: `ServerDumper`, `ReflectionCaster::castReflectionGenerator()`
+- Not ported yet: `ReflectionCaster::castReflectionGenerator()`
   (no PHP generators), closure `use` variables, resources other than streams and extensions,
   `Stub::__serialize()`, a class name at the top of a clone as a
   `ClassDumpStub` (no class table),

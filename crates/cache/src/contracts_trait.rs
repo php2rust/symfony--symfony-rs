@@ -9,7 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/cache Traits/ContractsTrait.php
+//! Upstream: symfony/cache Traits/ContractsTrait.php Internal/ChainAdapterCallback.php
 
 use std::cell::Cell;
 use std::collections::HashSet;
@@ -66,8 +66,6 @@ impl std::fmt::Debug for WrapperContext<'_> {
 /// `Internal\ChainAdapterCallback`: whether the chain saves the computed
 /// value to its pools. Its `$callback` and `$pool` are what a Rust wrapper
 /// is written with.
-///
-/// Upstream: symfony/cache Internal/ChainAdapterCallback.php
 #[derive(Debug)]
 pub struct ChainAdapterCallback {
     save: Cell<bool>,

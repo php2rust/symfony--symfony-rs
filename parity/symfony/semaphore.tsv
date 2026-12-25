@@ -103,27 +103,27 @@ Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithDifferentKeysOnSameRe
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithDifferentResources	ported	crates/semaphore/tests/store/redis_store_test.rs::testSaveWithDifferentResources
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithLimitAt2	ported	crates/semaphore/tests/store/redis_store_test.rs::testSaveWithLimitAt2
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithWeightAndLimitAt3	ported	crates/semaphore/tests/store/redis_store_test.rs::testSaveWithWeightAndLimitAt3
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpirationIsNotTruncatedToTheSecond	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testPutOffExpiration	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testPutOffExpirationWhenSaveHasNotBeenCalled	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveAndPutOffExpirationWithFractionalTtl	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveExistAndDelete	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveTwice	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveTwicePutsOffExpiration	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentKeysOnSameResource	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithLimitAt2	pending	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithWeightAndLimitAt3	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpirationIsNotTruncatedToTheSecond	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testPutOffExpiration	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testPutOffExpirationWhenSaveHasNotBeenCalled	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveAndPutOffExpirationWithFractionalTtl	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveExistAndDelete	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveTwice	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveTwicePutsOffExpiration	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentKeysOnSameResource	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithLimitAt2	pending	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithWeightAndLimitAt3	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpirationIsNotTruncatedToTheSecond	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testPutOffExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testPutOffExpirationWhenSaveHasNotBeenCalled	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveAndPutOffExpirationWithFractionalTtl	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveExistAndDelete	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveTwice	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveTwicePutsOffExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentKeysOnSameResource	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithLimitAt2	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithWeightAndLimitAt3	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpirationIsNotTruncatedToTheSecond	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testPutOffExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testPutOffExpirationWhenSaveHasNotBeenCalled	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveAndPutOffExpirationWithFractionalTtl	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveExistAndDelete	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveTwice	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveTwicePutsOffExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentKeysOnSameResource	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithLimitAt2	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithWeightAndLimitAt3	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStore	ported	crates/semaphore/tests/store/store_factory_test.rs::testCreateStore
 Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials	ported	crates/semaphore/tests/store/store_factory_test.rs::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials

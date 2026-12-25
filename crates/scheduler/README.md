@@ -61,6 +61,3 @@ Differences:
   `messageContext` property holds only the name and the id.
 - `AddScheduleMessengerPass` reads `#[AsCommand]` from the container's
   class metadata, as the other passes of this workspace do.
-- Not ported yet: `ServiceCallMessageHandler` and the attributes
-  (`#[AsSchedule]`, `#[AsCronTask]`, `#[AsPeriodicTask]`), which only the
-  FrameworkBundle configuration uses.

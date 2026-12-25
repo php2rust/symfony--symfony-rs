@@ -132,32 +132,32 @@ Tests/Transport/RedisTransportTest.php	RedisTransportTest::testFind	ported	crate
 Tests/Transport/RedisTransportTest.php	RedisTransportTest::testItIsATransport	ported	crates/redis-messenger/tests/transport/redis_transport_test.rs::testItIsATransport
 Tests/Transport/RedisTransportTest.php	RedisTransportTest::testKeepalive	ported	crates/redis-messenger/tests/transport/redis_transport_test.rs::testKeepalive
 Tests/Transport/RedisTransportTest.php	RedisTransportTest::testReceivesMessages	ported	crates/redis-messenger/tests/transport/redis_transport_test.rs::testReceivesMessages
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testAbandonedDelayedMessageIsRetriedAfterRedeliverTimeout	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionBelowRedeliverTimeout	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionClaimAndRedeliver	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendAndGet	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendAndGetDelayed	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendDelayedMessagesWithSameContent	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendWithSameContent	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDbIndex	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageIsNotLostWhenAddingItToTheStreamFails	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageIsNotMovedTwiceWithZeroRedeliverTimeout	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageWithCluster	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testFromDsnWithMultipleHosts	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testGetAfterReject	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testGetNonBlocking	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testGetTheFirstAvailableMessage	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItConsumesEntriesAddedWithThePhpSerializerOfTheExtension	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItCountMessages	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItProperlyHandlesEmptyMessages	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testJsonError	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazy	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazyCluster	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazySentinel	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testMalformedDelayedMessageDoesNotBlockTheTransport	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testPendingMessagesAreNotReturnedAsDuplicatesBeforeAck	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testPendingMessagesAreReadAgainAfterClosing	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testPersistentConnectionSelectsTheDefaultDatabase	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testSentinel	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testStreamIsConsumedWhenAddingDelayedMessagesToItFails	pending	
-Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testTheExtensionDoesNotUnserializeEntries	pending	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testAbandonedDelayedMessageIsRetriedAfterRedeliverTimeout	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionBelowRedeliverTimeout	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionClaimAndRedeliver	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendAndGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendAndGetDelayed	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendDelayedMessagesWithSameContent	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendWithSameContent	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDbIndex	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageIsNotLostWhenAddingItToTheStreamFails	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageIsNotMovedTwiceWithZeroRedeliverTimeout	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageWithCluster	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testFromDsnWithMultipleHosts	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testGetAfterReject	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testGetNonBlocking	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testGetTheFirstAvailableMessage	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItConsumesEntriesAddedWithThePhpSerializerOfTheExtension	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItCountMessages	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItProperlyHandlesEmptyMessages	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testJsonError	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazy	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazyCluster	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazySentinel	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testMalformedDelayedMessageDoesNotBlockTheTransport	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testPendingMessagesAreNotReturnedAsDuplicatesBeforeAck	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testPendingMessagesAreReadAgainAfterClosing	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testPersistentConnectionSelectsTheDefaultDatabase	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testSentinel	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testStreamIsConsumedWhenAddingDelayedMessagesToItFails	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testTheExtensionDoesNotUnserializeEntries	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	

@@ -57,4 +57,5 @@ when it is read); `testStore` is n/a: its value holds a PHP reference,
 which php-value has not. PhpArrayAdapterWithFallbackTest
 (15 of 15 that upstream runs) is in `tests/php_array_adapter_with_fallback_test.rs`.
 
-Not ported yet: the Relay adapter.
+Not ported: the Relay connections (the relay extension of PHP). Use a Redis
+connection.
