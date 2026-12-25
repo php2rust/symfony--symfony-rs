@@ -19,6 +19,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use php_value::{Object, PhpArray, Value};
+use symfony_php_call_stack::with_room;
 
 use crate::constraint::{ConstraintRef, DEFAULT_GROUP};
 use crate::constraint_validator_factory::ConstraintValidatorFactoryInterface;
@@ -240,6 +241,18 @@ impl<'a> RecursiveContextualValidator<'a> {
         groups: &[Group],
         traversal_strategy: TraversalStrategy,
     ) -> Result<(), Error> {
+        // An object in an object comes back here: PHP's stack grows
+        with_room(|| self.validate_object_node(object, property_path, groups, traversal_strategy))
+    }
+
+    /// The body of `validateObject()`.
+    fn validate_object_node(
+        &mut self,
+        object: &Object,
+        property_path: &str,
+        groups: &[Group],
+        traversal_strategy: TraversalStrategy,
+    ) -> Result<(), Error> {
         let value = Value::Object(object.clone());
         let metadata = match self.metadata_factory.get_metadata_for(&value) {
             Ok(metadata) => metadata,
@@ -297,7 +310,8 @@ impl<'a> RecursiveContextualValidator<'a> {
                 // Also traverse nested arrays
                 Value::Array(array) => {
                     let items = array_items(array);
-                    self.validate_each_object_in(&items, &path, groups)?;
+                    // An array in an array: PHP's stack grows
+                    with_room(|| self.validate_each_object_in(&items, &path, groups))?;
                 }
                 // Scalar and null values in the collection are ignored
                 Value::Object(object) => {
