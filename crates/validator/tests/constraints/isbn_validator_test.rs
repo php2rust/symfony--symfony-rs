@@ -22,50 +22,69 @@ fn of_type(r#type: &str) -> IsbnOptions {
 }
 
 /// `getValidIsbn10()`.
-const VALID_ISBN10: [&str; 7] = [
+const VALID_ISBN10: [&str; 13] = [
     "2723442284",
+    "2723442276",
     "2723455041",
+    "2070546810",
     "2711858839",
+    "2756406767",
     "2870971648",
+    "226623854X",
     "2851806424",
+    "0321812700",
     "0-45122-5244",
+    "0-4712-92311",
     "0-9752298-0-X",
 ];
 
 /// `getInvalidIsbn10()`.
-const INVALID_ISBN10: [(&str, &str); 8] = [
+const INVALID_ISBN10: [(&str, &str); 14] = [
     ("27234422841", Isbn::TOO_LONG_ERROR),
+    ("272344228", Isbn::TOO_SHORT_ERROR),
     ("0-4712-9231", Isbn::TOO_SHORT_ERROR),
+    ("1234567890", Isbn::CHECKSUM_FAILED_ERROR),
     ("0987656789", Isbn::CHECKSUM_FAILED_ERROR),
+    ("7-35622-5444", Isbn::CHECKSUM_FAILED_ERROR),
     ("0-4X19-92611", Isbn::INVALID_CHARACTERS_ERROR),
+    ("X000000050", Isbn::INVALID_CHARACTERS_ERROR),
     ("0X00000009", Isbn::INVALID_CHARACTERS_ERROR),
+    ("0_45122_5244", Isbn::INVALID_CHARACTERS_ERROR),
     ("2870#971#648", Isbn::INVALID_CHARACTERS_ERROR),
+    ("0-9752298-0-x", Isbn::INVALID_CHARACTERS_ERROR),
     ("1A34567890", Isbn::INVALID_CHARACTERS_ERROR),
-    // chr(1) evaluates to 0
-    // 2070546810 is valid
     ("2\u{1}70546810", Isbn::INVALID_CHARACTERS_ERROR),
 ];
 
 /// `getValidIsbn13()`.
-const VALID_ISBN13: [&str; 6] = [
+const VALID_ISBN13: [&str; 12] = [
     "978-2723442282",
+    "978-2723442275",
     "978-2723455046",
+    "978-2070546817",
     "978-2711858835",
+    "978-2756406763",
     "978-2870971642",
+    "978-2266238540",
     "978-2851806420",
+    "978-0321812704",
     "978-0451225245",
+    "978-0471292319",
 ];
 
 /// `getInvalidIsbn13()`.
-const INVALID_ISBN13: [(&str, &str); 7] = [
+const INVALID_ISBN13: [(&str, &str); 12] = [
     ("978-27234422821", Isbn::TOO_LONG_ERROR),
+    ("978-272344228", Isbn::TOO_SHORT_ERROR),
     ("978-2723442-82", Isbn::TOO_SHORT_ERROR),
+    ("978-2723442281", Isbn::CHECKSUM_FAILED_ERROR),
     ("978-0321513774", Isbn::CHECKSUM_FAILED_ERROR),
+    ("979-0431225385", Isbn::CHECKSUM_FAILED_ERROR),
     ("980-0474292319", Isbn::CHECKSUM_FAILED_ERROR),
+    ("0-4X19-92619812", Isbn::INVALID_CHARACTERS_ERROR),
     ("978_2723442282", Isbn::INVALID_CHARACTERS_ERROR),
+    ("978#2723442282", Isbn::INVALID_CHARACTERS_ERROR),
     ("978-272C442282", Isbn::INVALID_CHARACTERS_ERROR),
-    // chr(1) evaluates to 0
-    // 978-2070546817 is valid
     ("978-2\u{1}70546817", Isbn::INVALID_CHARACTERS_ERROR),
 ];
 

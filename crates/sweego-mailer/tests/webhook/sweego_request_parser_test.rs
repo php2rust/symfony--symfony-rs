@@ -95,6 +95,18 @@ fn testParse(#[case] name: &str) {
     assert!(equals_recorded(&fixture.expected, parsed.as_ref()));
 }
 
+/// The change of v8.1.9 has no upstream test.
+#[test]
+fn a_timestamp_with_fractional_seconds_is_accepted() {
+    let payload = recorded_fixture(fixtures(), "delivered.json").payload;
+    let fractional = payload.replacen("+00:00\"", ".123456+00:00\"", 1);
+    assert_ne!(payload, fractional);
+
+    let parsed = SweegoRequestParserTest.parse(&fractional);
+
+    assert!(parsed.is_ok(), "{:?}", parsed.err());
+}
+
 #[test]
 fn testRequestSignedWithAnEmptySecretIsRejected() {
     let payload = recorded_fixture(fixtures(), "delivered.json").payload;

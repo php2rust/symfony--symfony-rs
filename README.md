@@ -726,6 +726,8 @@ Test vectors from real PHP: `scripts/record.sh <recorder>|all`
 scripts/upstream_watch.py` (a weekly scheduled workflow; the other checks
 run locally, there is no hosted CI) lists advisories and newer patch
 releases for the pinned packages; `parity/advisories.tsv` holds the triage.
+`parity/changelog-8.1.tsv` names, for each fix and feature of Symfony's 8.1
+changelog, the test that keeps it.
 
 ## Licence
 

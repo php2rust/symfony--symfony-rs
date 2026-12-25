@@ -401,6 +401,18 @@ fn decorated_and_non_decorated_output() -> Vec<(&'static str, &'static str, &'st
             false,
         ),
         (
+            "<href=mailto:foo@example.com><foo@example.com></>",
+            "<foo@example.com>",
+            "\x1b]8;;mailto:foo@example.com\x1b\\<foo@example.com>\x1b]8;;\x1b\\",
+            false,
+        ),
+        (
+            "<href=https://example.com>some URL</>> <foo>",
+            "some URL> <foo>",
+            "\x1b]8;;https://example.com\x1b\\some URL\x1b]8;;\x1b\\> <foo>",
+            false,
+        ),
+        (
             "<href=idea://open/?file=/path/SomeFile.php&line=12>some URL</>",
             "some URL",
             "some URL",

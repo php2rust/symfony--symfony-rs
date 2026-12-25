@@ -217,6 +217,12 @@ fn testRejectsAtMaxDepthBoundaryForDicts() {
 #[case::string_unpaired_low_surrogate("string_unpaired_low_surrogate", "[\"\\uDC00\"]", false)]
 #[case::key_unpaired_high_surrogate("key_unpaired_high_surrogate", "{\"\\uD800\":1}", false)]
 #[case::key_unpaired_low_surrogate("key_unpaired_low_surrogate", "{\"\\uDC00\":1}", false)]
+#[case::object_duplicated_key("object_duplicated_key", r#"{"a":"b","a":"c"}"#, false)]
+#[case::object_duplicated_key_and_value(
+    "object_duplicated_key_and_value",
+    r#"{"a":"b","a":"b"}"#,
+    false
+)]
 #[case::json_test_suite_missing("JSON Test Suite Missing", "{}", true)]
 fn testRfc8259Compliance(#[case] name: &str, #[case] json: &str, #[case] valid: bool) {
     let result = tokens(&stream(json.as_bytes()), 0, None);
