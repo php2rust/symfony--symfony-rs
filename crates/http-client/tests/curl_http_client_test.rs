@@ -1046,6 +1046,10 @@ fn proxy_from_process_env_child() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "http_proxy and HTTP_PROXY are the same environment variable on Windows."
+)]
 fn testProxyFromProcessEnvIsNotUsed() {
     // The server on port 8057 of this process answers the child.
     let _guard = set_up();
