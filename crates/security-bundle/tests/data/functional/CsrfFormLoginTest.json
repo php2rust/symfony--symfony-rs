@@ -14,7 +14,7 @@
         },
         "symfony/validator": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/security-csrf": {
             "dev_requirement": false,
@@ -30,7 +30,7 @@
         },
         "symfony/yaml": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/twig-bundle": {
             "dev_requirement": true,
@@ -46,7 +46,7 @@
         },
         "symfony/config": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/dependency-injection": {
             "dev_requirement": false,
@@ -94,7 +94,7 @@
         },
         "symfony/security-http": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/service-contracts": {
             "dev_requirement": false,
@@ -126,7 +126,7 @@
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/finder": {
             "dev_requirement": true,
@@ -1050,7 +1050,7 @@
             ]
         },
         {
-            "name": "Exception@anonymous\u0000/work/upstream/symfony/error-handler/ErrorHandler.php:202$18",
+            "name": "Exception@anonymous\u0000/work/upstream/symfony/error-handler/ErrorHandler.php:202$1c",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/error-handler/ErrorHandler.php",
@@ -1850,7 +1850,7 @@
             "constants": []
         },
         {
-            "name": "Psr\\Container\\ContainerInterface@anonymous\u0000/work/upstream/symfony/type-info/TypeResolver/TypeResolver.php:87$1e6",
+            "name": "Psr\\Container\\ContainerInterface@anonymous\u0000/work/upstream/symfony/type-info/TypeResolver/TypeResolver.php:87$1ee",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/type-info/TypeResolver/TypeResolver.php",
@@ -41363,6 +41363,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "defaultValue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "instantiateNode",
                     "returns": null,
                     "visibility": "protected",
@@ -42164,6 +42185,27 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
                     "doc": null,
                     "attributes": []
                 }
@@ -43214,6 +43256,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * @throws DuplicateKeyException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateType",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -45857,6 +45920,27 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "Traversable",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "walk",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "forHash",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Generator",
                     "doc": null,
                     "attributes": []
                 },
@@ -162416,7 +162500,7 @@
                         }
                     ],
                     "return": "?Symfony\\Component\\HttpFoundation\\Response",
-                    "doc": "/**\n     * Convenience method to programmatically login a user and return a\n     * Response *if any* for success.\n     *\n     * @param BadgeInterface[]     $badges     Optionally, pass some Passport badges to use for the manual login\n     * @param array<string, mixed> $attributes Optionally, pass some Passport attributes to use for the manual login\n     */",
+                    "doc": "/**\n     * Convenience method to programmatically login a user and return a\n     * Response *if any* for success.\n     *\n     * UserCheckerInterface::checkPreAuth() is not called: call it yourself\n     * before logging in a user who should pass its checks.\n     *\n     * @param BadgeInterface[]     $badges     Optionally, pass some Passport badges to use for the manual login\n     * @param array<string, mixed> $attributes Optionally, pass some Passport attributes to use for the manual login\n     */",
                     "attributes": []
                 }
             ],
@@ -166629,7 +166713,8 @@
             "final": false,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+                "Symfony\\Contracts\\Service\\ResetInterface"
             ],
             "traits": [],
             "doc": "/**\n * Firewall uses a FirewallMap to register security listeners for the given\n * request.\n *\n * It allows for different security strategies within the same application\n * (a Basic authentication for the /api, and a web based authentication for\n * everything else for instance).\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
@@ -166703,6 +166788,17 @@
                             "attributes": []
                         }
                     ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "reset",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
                     "return": "void",
                     "doc": null,
                     "attributes": []
@@ -168655,7 +168751,7 @@
                     "attributes": []
                 },
                 {
-                    "name": "generatesRequestPath",
+                    "name": "targetsMatchedRoute",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -168680,6 +168776,15 @@
                             "attributes": []
                         },
                         {
+                            "name": "matchedRoute",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
                             "name": "parameters",
                             "type": "array",
                             "default": null,
@@ -168690,7 +168795,46 @@
                         }
                     ],
                     "return": "bool",
-                    "doc": "/**\n     * Tells whether generating the given route leads to the path of the current request.\n     *\n     * This makes route aliases work, since matching a request always yields the canonical route name.\n     */",
+                    "doc": "/**\n     * Tells whether the given route name designates the route that matched the current request.\n     *\n     * This makes route aliases work, since matching a request always yields the canonical route name.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getRoute",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "routes",
+                            "type": "Symfony\\Component\\Routing\\RouteCollection",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "locale",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\Routing\\Route",
+                    "doc": "/**\n     * Returns the route that the URL generator uses for the given name.\n     */",
                     "attributes": []
                 }
             ],
@@ -169558,6 +169702,27 @@
                         }
                     ],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getOpenSession",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface",
                     "doc": null,
                     "attributes": []
                 }
@@ -183508,6 +183673,74 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Validator\\Constraints\\ComparableValuesTrait",
+            "kind": "trait",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/validator/Constraints/ComparableValuesTrait.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "canBeCompared",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value1",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value2",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * PHP compares values of different kinds in arbitrary ways, for example an array is greater than any number and \"abc\" is greater than \"5\".\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Validator\\Constraints\\CompoundValidator",
             "kind": "class",
             "internal": false,
@@ -185311,7 +185544,9 @@
             "final": false,
             "parent": "Symfony\\Component\\Validator\\Constraints\\AbstractComparisonValidator",
             "interfaces": [],
-            "traits": [],
+            "traits": [
+                "Symfony\\Component\\Validator\\Constraints\\ComparableValuesTrait"
+            ],
             "doc": "/**\n * Validates values are greater than or equal to the previous (>=).\n *\n * @author Daniel Holmes <daniel@danielholmes.org>\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [
@@ -185355,6 +185590,57 @@
                     "return": "?string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "canBeCompared",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value1",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value2",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * PHP compares values of different kinds in arbitrary ways, for example an array is greater than any number and \"abc\" is greater than \"5\".\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -185369,7 +185655,9 @@
             "final": false,
             "parent": "Symfony\\Component\\Validator\\Constraints\\AbstractComparisonValidator",
             "interfaces": [],
-            "traits": [],
+            "traits": [
+                "Symfony\\Component\\Validator\\Constraints\\ComparableValuesTrait"
+            ],
             "doc": "/**\n * Validates values are greater than the previous (>).\n *\n * @author Daniel Holmes <daniel@danielholmes.org>\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [
@@ -185411,6 +185699,57 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "canBeCompared",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value1",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value2",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * PHP compares values of different kinds in arbitrary ways, for example an array is greater than any number and \"abc\" is greater than \"5\".\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 }
@@ -185786,7 +186125,7 @@
                                 ],
                                 [
                                     "string",
-                                    "QlJcZHsyfVxkezh9XGR7NX1cZHsxMH1bQS1aXXsxfVtcZEEtWl17MX0="
+                                    "QlJcZHsyfVtcZEEtWl17OH1cZHs1fVxkezEwfVtcZEEtWl17MX1bXGRBLVpdezF9"
                                 ]
                             ],
                             [
@@ -185836,7 +186175,7 @@
                                 ],
                                 [
                                     "string",
-                                    "Q0lcZHsyfVtBLVpdezF9XGR7MjN9"
+                                    "Q0lcZHsyfVtBLVpdezJ9XGR7MjJ9"
                                 ]
                             ],
                             [
@@ -186646,7 +186985,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U1RcZHsyfVxkezh9XGR7MTF9XGR7Mn0="
+                                    "U1RcZHsyfVxkezR9XGR7NH1cZHsxMX1cZHsyfQ=="
                                 ]
                             ],
                             [
@@ -186935,14 +187274,14 @@
                     "SVG_NUMBER",
                     [
                         "string",
-                        "LT9bMC05XSpcLj9bMC05XSsoPzplWystXT9bMC05XSspPw=="
+                        "LT8oPzpbMC05XSorXC4pP1swLTldKysoPzplWystXT9bMC05XSsrKT8="
                     ]
                 ],
                 [
                     "SVG_LENGTH",
                     [
                         "string",
-                        "LT9bMC05XSpcLj9bMC05XSsoPzplWystXT9bMC05XSspPyg/aTpweHxpbnxjbXxtbXxwdHxwY3xxKT8="
+                        "LT8oPzpbMC05XSorXC4pP1swLTldKysoPzplWystXT9bMC05XSsrKT8oP2k6cHh8aW58Y218bW18cHR8cGN8cSk/"
                     ]
                 ]
             ]
@@ -187019,10 +187358,288 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "isNonPublicIp",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "ip",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether an address belongs to one of the non-public subnets, whatever its textual spelling.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
-            "constants": []
+            "constants": [
+                [
+                    "NON_PUBLIC_V4_SUBNETS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "MC4wLjAuMC84"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "MTAuMC4wLjAvOA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "MTAwLjY0LjAuMC8xMA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "MTI3LjAuMC4wLzg="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "MTY5LjI1NC4wLjAvMTY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "MTcyLjE2LjAuMC8xMg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "MTkyLjAuMi4wLzI0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
+                                ],
+                                [
+                                    "string",
+                                    "MTkyLjE2OC4wLjAvMTY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    8
+                                ],
+                                [
+                                    "string",
+                                    "MTk4LjE4LjAuMC8xNQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    9
+                                ],
+                                [
+                                    "string",
+                                    "MTk4LjUxLjEwMC4wLzI0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    10
+                                ],
+                                [
+                                    "string",
+                                    "MjAzLjAuMTEzLjAvMjQ="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    11
+                                ],
+                                [
+                                    "string",
+                                    "MjQwLjAuMC4wLzQ="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "NON_PUBLIC_V6_SUBNETS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "OjoxLzEyOA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "ZmMwMDo6Lzc="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "ZmU4MDo6LzEw"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "ZmVjMDo6LzEw"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "OjpmZmZmOjA6MC85Ng=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "OjovOTY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "MjAwMjo6LzE2"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
+                                ],
+                                [
+                                    "string",
+                                    "MjAwMTo6LzMy"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    8
+                                ],
+                                [
+                                    "string",
+                                    "MjAwMTpkYjg6Oi8zMg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    9
+                                ],
+                                [
+                                    "string",
+                                    "MjAwMTowMDAyOjovNDg="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    10
+                                ],
+                                [
+                                    "string",
+                                    "NjQ6ZmY5Yjo6Lzk2"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    11
+                                ],
+                                [
+                                    "string",
+                                    "NjQ6ZmY5YjoxOjovNDg="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\Validator\\Constraints\\IsFalseValidator",
@@ -187551,7 +188168,9 @@
             "final": false,
             "parent": "Symfony\\Component\\Validator\\Constraints\\AbstractComparisonValidator",
             "interfaces": [],
-            "traits": [],
+            "traits": [
+                "Symfony\\Component\\Validator\\Constraints\\ComparableValuesTrait"
+            ],
             "doc": "/**\n * Validates values are less than or equal to the previous (<=).\n *\n * @author Daniel Holmes <daniel@danielholmes.org>\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [
@@ -187595,6 +188214,57 @@
                     "return": "?string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "canBeCompared",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value1",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value2",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * PHP compares values of different kinds in arbitrary ways, for example an array is greater than any number and \"abc\" is greater than \"5\".\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -187609,7 +188279,9 @@
             "final": false,
             "parent": "Symfony\\Component\\Validator\\Constraints\\AbstractComparisonValidator",
             "interfaces": [],
-            "traits": [],
+            "traits": [
+                "Symfony\\Component\\Validator\\Constraints\\ComparableValuesTrait"
+            ],
             "doc": "/**\n * Validates values are less than the previous (<).\n *\n * @author Daniel Holmes <daniel@danielholmes.org>\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [
@@ -187651,6 +188323,57 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "canBeCompared",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value1",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value2",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * PHP compares values of different kinds in arbitrary ways, for example an array is greater than any number and \"abc\" is greater than \"5\".\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 }
@@ -188557,6 +189280,13 @@
                             ]
                         ]
                     ]
+                ],
+                [
+                    "INVISIBLE_CHARACTERS",
+                    [
+                        "string",
+                        "LwogICAgICAgIFx4ezFGM0Y0fVx4e0UwMDY3fVx4e0UwMDYyfSg/Olx4e0UwMDY1fVx4e0UwMDZFfVx4e0UwMDY3fXxceHtFMDA3M31ceHtFMDA2M31ceHtFMDA3NH18XHh7RTAwNzd9XHh7RTAwNkN9XHh7RTAwNzN9KVx4e0UwMDdGfSgqU0tJUCkoKkZBSUwpCiAgICAgICAgfCBbXHh7MTdCNH1ceHsxN0I1fVx4ezIwMEJ9XHh7MjAyQX0tXHh7MjAyRX1ceHsyMDYwfS1ceHsyMDZGfVx4ezMxNjR9XHh7RkVGRn1ceHtGRkEwfVx4e0ZGRjB9LVx4e0ZGRjh9XHh7MUJDQTB9LVx4ezFCQ0EzfVx4ezFEMTczfS1ceHsxRDE3QX1ceHtFMDAwMH0tXHh7RTAwRkZ9XHh7RTAxRjB9LVx4e0UwRkZGfV0KICAgICAgICB8IFx4ezExNUZ9KD8hW1x4ezExNjF9LVx4ezExQTd9XHh7RDdCMH0tXHh7RDdDNn1dfFx4ezExNjB9W1x4ezExQTh9LVx4ezExRkZ9XHh7RDdDQn0tXHh7RDdGQn1dKQogICAgICAgIHwgKD88IVtceHsxMTAwfS1ceHsxMTVGfVx4e0E5NjB9LVx4e0E5N0N9XSlceHsxMTYwfQogICAgL3h1"
+                    ]
                 ]
             ]
         },
@@ -188617,7 +189347,7 @@
             "parent": "Symfony\\Component\\Validator\\ConstraintValidator",
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Checks if a password has been leaked in a data breach using haveibeenpwned.com's API.\n * Use a k-anonymity model to protect the password being searched for.\n *\n * @see https://haveibeenpwned.com/API/v2#SearchingPwnedPasswordsByRange\n *\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
+            "doc": "/**\n * Checks if a password has been leaked in a data breach using haveibeenpwned.com's API.\n * Use a k-anonymity model to protect the password being searched for.\n *\n * @see https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange\n *\n * @author Kévin Dunglas <dunglas@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -189111,6 +189841,57 @@
                         }
                     ],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isGreaterThan",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "limit",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isFloatString",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 },
@@ -190001,6 +190782,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "getIdentityKey",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns a key that two values share if and only if they are identical (===).\n     *\n     * Returns null for values holding NAN, as they are identical to no other value.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getNormalizer",
                     "returns": null,
                     "visibility": "private",
@@ -190586,6 +191388,57 @@
                         }
                     ],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hasMarkupDeclarations",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Before libxml 2.11 for entities and 2.12 for attribute defaults, the declarations of an internal subset make the\n     * cost of parsing a document and of reading its values grow much faster than the document itself. They are looked\n     * for in the text that libxml decodes, and a document whose encoding is ambiguous or can't be decoded is refused.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "decode",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "encoding",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
                     "doc": null,
                     "attributes": []
                 }
@@ -205737,6 +206590,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "findEmbeddedMappingEnd",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "sequence",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "i",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the offset of the \",\" or \"]\" that ends the embedded mapping starting at $i.\n     *\n     * Tokens are split the same way as in Parser::lexInlineStructure().\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "parseMapping",
                     "returns": null,
                     "visibility": "private",
@@ -206213,7 +207096,7 @@
                     "parameters": [
                         {
                             "name": "value",
-                            "type": "string",
+                            "type": "array|string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -206252,7 +207135,7 @@
                         },
                         {
                             "name": "yaml",
-                            "type": "string",
+                            "type": "array|string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -206326,8 +207209,276 @@
                             "attributes": []
                         }
                     ],
+                    "return": "array|string",
+                    "doc": "/**\n     * Returns the next embed block of YAML.\n     *\n     * A long block, or a block that contains many empty or comment lines, is\n     * returned as an array that describes the lines to read in place.\n     *\n     * @param int|null $indentation The indent level at which the block is to be read, or null for default\n     * @param bool     $inSequence  True if the enclosing data structure is a sequence\n     *\n     * @throws ParseException When indentation problem are detected\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getBlockLine",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "indentation",
+                            "type": "?int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
                     "return": "string",
-                    "doc": "/**\n     * Returns the next embed block of YAML.\n     *\n     * @param int|null $indentation The indent level at which the block is to be read, or null for default\n     * @param bool     $inSequence  True if the enclosing data structure is a sequence\n     *\n     * @throws ParseException When indentation problem are detected\n     */",
+                    "doc": "/**\n     * Returns a line of a nested block as getNextEmbedBlock() reads it.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createBlock",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "firstLineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "lastLineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "indentation",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firstLine",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Describes the lines of a nested block, so that they are read in place.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "prependLine",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "block",
+                            "type": "array|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array|string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "useBlock",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "block",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "readBlock",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "block",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Reads a nested block in place, as cleanup() would have left it.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "skipLines",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "count",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getBlockText",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "block",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firstContentLineOnly",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty nor a comment.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "indexLines",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Indexes the blank and comment lines, so that nested blocks can skip them.\n     *\n     * A comment line points to the next line that is not a comment, any other line to the next content line.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getNextContentLineNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "lineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the number of the first line from the given one that is neither empty nor a comment.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getLine",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "lineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getLines",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -207141,6 +208292,64 @@
                     "default": [
                         "null"
                     ]
+                },
+                {
+                    "name": "nextLineNumbers",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "linesOffset",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "linesIndentation",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "linesIndentations",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "replacedLines",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
                 }
             ],
             "constants": [
@@ -207177,6 +208386,20 @@
                     [
                         "int",
                         128
+                    ]
+                ],
+                [
+                    "MAX_COPIED_BYTES",
+                    [
+                        "int",
+                        8192
+                    ]
+                ],
+                [
+                    "MAX_COPIED_EMPTY_LINES",
+                    [
+                        "int",
+                        8
                     ]
                 ]
             ]
@@ -207262,6 +208485,15 @@
                     "static": false,
                     "abstract": false,
                     "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
                         {
                             "name": "refValue",
                             "type": "mixed",
@@ -207363,6 +208595,54 @@
                     "default": [
                         "bool",
                         true
+                    ]
+                },
+                {
+                    "name": "maxAliasedNodeCount",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        9223372036854775807
+                    ]
+                },
+                {
+                    "name": "aliasedNodeCount",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "nodeCount",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "anchorNodeCounts",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
                     ]
                 }
             ],
@@ -208714,7 +209994,7 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Contracts\\Translation\\TranslatorInterface@anonymous\u0000/work/upstream/symfony/twig-bridge/Extension/TranslationExtension.php:50$116",
+            "name": "Symfony\\Contracts\\Translation\\TranslatorInterface@anonymous\u0000/work/upstream/symfony/twig-bridge/Extension/TranslationExtension.php:50$11e",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/twig-bridge/Extension/TranslationExtension.php",
@@ -208864,7 +210144,7 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Contracts\\Translation\\TranslatorInterface@anonymous\u0000/work/upstream/symfony/validator/ValidatorBuilder.php:404$18c",
+            "name": "Symfony\\Contracts\\Translation\\TranslatorInterface@anonymous\u0000/work/upstream/symfony/validator/ValidatorBuilder.php:404$194",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/validator/ValidatorBuilder.php",
@@ -239580,7 +240860,7 @@
             "interfaces": []
         },
         {
-            "name": "class@anonymous\u0000/work/upstream/symfony/dependency-injection/Compiler/AutowirePass.php:55$48",
+            "name": "class@anonymous\u0000/work/upstream/symfony/dependency-injection/Compiler/AutowirePass.php:55$4c",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/dependency-injection/Compiler/AutowirePass.php",
@@ -240885,7 +242165,7 @@
             null,
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"784192a91ebde8.rUBlpH-4lgYIUmEv2PPbh0kOv60xEFGRxqufb2Vq2WY.53cS8C3O_kdHJSRZkL2P9w9k_vd5QRL069_TAS4B4DTkJS72K4GmN2UAVQ\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"b6ff5056c08f3.TGb4ZZfZvngSNdZo8t5F4AOcuws0Cl6Eradu-lQSHRY.KheiIMad-khiXYYtxbkEilPo6TtnSy_24dM-q2FzWFU1UJky2oD0TmhesQ\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 []
             ],
@@ -240896,7 +242176,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "dda6154fcbd8112f7f01ba9d0c188d3f",
+                        "0968b8efdb4b735e922490327fd1f66e",
                         "/",
                         "",
                         false,
@@ -240905,7 +242185,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"a18de9\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"bcc528\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -240916,7 +242196,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/profile\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=5f2510f393e580.zX7LaTytGcZW0EwMJ9GuPtWF9j71g-k-oGFYSnElrrY.rgiCBAudQfYMoXVNEYbqWpvTugqWwbZk0REQDzIc4PSUDYAse55TtBmVKw\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=5036e62959f.6mMlCn8yHLG9MaZBv3lbiz3Pi6jEon3O-cmVO_X7-E8.iRVsZ0gCRIHnQJ8AiS4f73OZx5yn4CKUiLndfrbCtg2zEG5POAFWw_J0wQ\">Log out</a>.\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/profile\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=e.INVdb4rWMJpFhMuoIomqqyGI8TcguzkljJk1Az10o8k.UpBoWMWnSqwA24mfTdbb8mvDxEB202lN-d5GelFC4pNskDtauuVj7APOhg\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=2b19def4baa95.zAWqoBjFY-S2q1juE3JekWidM6tKMNbGcy7ndC2Wmtg.vkCfl1e0GdLz9BrZfC0vyCLWBtwcWIauBmmUDUGg24KAQMyVKPYwkvDhFQ\">Log out</a>.\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -240932,8 +242212,8 @@
             ],
             "Welcome! Hello johannes! You're browsing to path \"/profile\". Log out. Log out.",
             [
-                "http://localhost/logout_path?_csrf_token=5f2510f393e580.zX7LaTytGcZW0EwMJ9GuPtWF9j71g-k-oGFYSnElrrY.rgiCBAudQfYMoXVNEYbqWpvTugqWwbZk0REQDzIc4PSUDYAse55TtBmVKw",
-                "http://localhost/logout_path?_csrf_token=5036e62959f.6mMlCn8yHLG9MaZBv3lbiz3Pi6jEon3O-cmVO_X7-E8.iRVsZ0gCRIHnQJ8AiS4f73OZx5yn4CKUiLndfrbCtg2zEG5POAFWw_J0wQ"
+                "http://localhost/logout_path?_csrf_token=e.INVdb4rWMJpFhMuoIomqqyGI8TcguzkljJk1Az10o8k.UpBoWMWnSqwA24mfTdbb8mvDxEB202lN-d5GelFC4pNskDtauuVj7APOhg",
+                "http://localhost/logout_path?_csrf_token=2b19def4baa95.zAWqoBjFY-S2q1juE3JekWidM6tKMNbGcy7ndC2Wmtg.vkCfl1e0GdLz9BrZfC0vyCLWBtwcWIauBmmUDUGg24KAQMyVKPYwkvDhFQ"
             ],
             [
                 302,
@@ -240951,7 +242231,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"cb3b5e\",\"route\":\"form_logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"e50774\",\"route\":\"form_logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -240966,7 +242246,7 @@
             null,
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"38cf7ea66406ad9456413916.d91NoV9nKwzSQaPusT8vxGebTWd4RbPCN-H19TIuARI.IbA6zz0yWWuaKu-r-ntuigXMAxUgN-uKZ5mitFcWYnkBhHviNSV8euMmlw\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"b940b9d5edf84f88df46b1.9VuKaKFtmXKLdyllo3ytd9rv6sEbWz8KIL9LpYXZjwk.wBLQRdYl3z76JVAH-zicNJKekrBiGFFwF9Ia4LSJzWWvAb0m81zXG7kxeA\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 []
             ],
@@ -240977,7 +242257,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"36b9df\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"a6ed2b\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -240988,7 +242268,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><ul><li id=\"user_login_error1\">Invalid CSRF token.</li></ul><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" value=\"johannes\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"42357b23d463af99c2cdf6.VbFKJcDUSfJ0KrjR8kMQjW0I-RelLlt5SV0DMHxC5FE.A9w9S6KBO5U8QfSUuQdRww9ft2X9XAMxGSVUcRl6hzoj6HxmqpYehEVNjA\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><ul><li id=\"user_login_error1\">Invalid CSRF token.</li></ul><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" value=\"johannes\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"da3679ba20f7a278eebf32e.VhZCLgzkb6s4iJxcpy_nPT25kgeWSkEkIJwgVLsGay0.Y18YA3usKedJ2uU-_2vWfnXI6nbvCS9eF_FxEYpWKUEMTHVgXtUhwgrOzQ\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241008,12 +242288,12 @@
         "testFormLoginWithCustomTargetPath #0": [
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"2ed3629af4.KR-0AXX3mhR0tINDudlZlOWjaH_l6pl8j26SvdTZEdk.bUqFMhyB82A-0uFxiq8U_JzxHSWHh-lPzDTWx5OXKOBFevA0P4PuIET7zg\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"71e76d462cf.6tSveIZTb02nRNCeuzeVnbUSJX3m3sJVjHKmZ8SKWFU.pJvGOeAyHC7xMJPL3n3wyPBDFBKhn6kXoR6QIfzIPwero5gi9CULJtQtpw\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 [
                     [
                         "MOCKSESSID",
-                        "172f567ebe347a9aa8e27c87e9bd8123",
+                        "714bf42eebb4985f0478916c61b4cd49",
                         "/",
                         "",
                         false,
@@ -241029,7 +242309,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "a862738e091938f7b01f941f1ce90da2",
+                        "6398e36c3fecae0a26c07ebbe32e7498",
                         "/",
                         "",
                         false,
@@ -241038,7 +242318,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"38c69d\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"668407\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241049,7 +242329,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/foo\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=6c87777c9bc40730d759e.lFtqp7SpJVEHZ5BMUfL3mAGBR5mLJWBtbqytNU9TXGA.0xQY1Mf8EARgKNp_J6Cb8UfbKtz7ECs5GvjvcicmMQ3XGDD_jN1KNlYy0Q\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=384bd735182db9f29242df9d493cc9bb.X04-eh9fZpEQ-2UH5NaZjU-EsvYh6psxhdFeKaIh7uE.GAFMCWwKU8R3tC80koT15Ane37NR39Bl8YUcbspUg4wcDWQiJysJ9kGuJA\">Log out</a>.\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/foo\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=044fc466e9548396b9eec3078.GKs1r5jJQlb4uZFel-sJrnTIjAjQ9hD0dqab6LDU_3Q.IJxP8NeCJRWszMdopoA9xg6PyWe6ximdOcmrmYi9skFrzgDir5stYaHW8g\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=0a61fa52077d3578586138.lSJWGeo1Nk_j-FkLJs87E7Kiz6Dl3c0kCorKSC-QZw8.rRUsRqV-UQy3jQ89F6QPe8jlis-P7fRNReX6ORf5KjrmR2NU3WdZeLqXOg\">Log out</a>.\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241073,7 +242353,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "2c5df7a05991d72fcb27a0ce1a0b6ea4",
+                        "fdc8f52e38487da82a09983cf429a07e",
                         "/",
                         "",
                         false,
@@ -241082,7 +242362,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"ec9d34\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":40},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"dbe33a\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":40},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241093,7 +242373,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"bf29160ab81e4b5c854.Ml3gKBI2zCPyg0UGOaR8jkOjKM7BoCVvvalteyw5OUQ.Cz6RZ15lhFS5x3xrAZAN4AiOEPqmw0wr9JE6E1ZdeikAN79vUQCfErXqNg\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"2b1d6dcff3bb970320f9b52.FgM1HHUJbAFovk90kx6CULH_L0FawI0nd_UoV4Eb4wE.XnB9cztDKUVRjDUj0Fq0NYa-YyVqlPhNLsV6Z-ZukThGNlFaPmsFWTvdCg\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241114,7 +242394,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "1108042f29de60645a1ff9096a511089",
+                        "925eb9bf65be7ad5e89297c34843b1b9",
                         "/",
                         "",
                         false,
@@ -241123,7 +242403,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"c599e6\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"2173f6\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241134,7 +242414,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/protected-resource\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=16f5c3e94411aa67ca09dbd8cdbb4.XH-S-0ZUN8st3AVwGPDcAOlnP-JlqO2sPos1DJ-2OAs.NT7ByCcnUZlVunwJd7-WVY4WEo0wxabocb9Ne87aUE9sDeLCLBBAkWG_XA\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=4ba059362f5e21c61.0IW0Oosf_EcdjCP7B_Cyd8yXHzbO2WlDiE5iCOcPF1A.ucTnCepsmhVl6lqCaL_4IqvmMlmbtCIHx3oaf7ZjfxTg98QD4VuLHVHveg\">Log out</a>.\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/protected-resource\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=1a53d01d4d9225eb96c04c.NRAnt3uWCjZH2Ptc-gPDlQJHBoSKwYCxgfLIl-pOPwI.T3pD5BrnTQR-ncwzqmyt_no_RO7yuMr65Jeyr6F2CXRCJkj0P8dbeXGHzw\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=5ea8767882ece759a7fd6195ead.-lB1XlkrNKkSXRvtLRRyvtLEQR-TfHi9vooTHow5d1c.gDoRDThac5srGCyCfXsc1aq8A3XrBTL22-9pJscBQSGNZhodHXpl5iQCLw\">Log out</a>.\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241154,7 +242434,7 @@
             null,
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"43569e.hYNF3aY7vG4jADeyWPP8k0VviR4F7pkbHi4TJzDe4sA.qPl2gvlc6xtGSQH_PaG29SZfxFFslslJQWJXUmG0iJnE-xyv_1zxKlFtYg\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"3dbddae75a70caccfd10.E7C6mM30oyHm_dfyP4wI7locTamdZr8YV_Bxm2o4BrQ.WOnZ7oCflW3Wsr7HTdU4nzV3L5n6B-lPJcQV2lwPfvAj2I39_67ZVq6rhg\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 []
             ],
@@ -241165,7 +242445,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "304362cc50c8ef48f798158d31160461",
+                        "ef50682952a6a81071adaf88d66129c7",
                         "/",
                         "",
                         false,
@@ -241174,7 +242454,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"06d329\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"9ad6cc\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241185,7 +242465,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/profile\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=31afdfa98a38.K82vltz1iqZYRrPgZmb2lOUChiQSK-gL34MolVJ7goI.e4Ps_oSPwPEpPoXZHx_Ex4Fyy2hGRoxE7slZ4Asxy9pNlOrR7LPwyTAP3A\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=ce0d8.hDAcB6DKGx4KQLNlSyoLuuZOZFuVHXJIWWVs_3KKRoQ.1H5fb_iwUUl7OIVcMlM56YI-KRfBcBYHaC8diivAD9ziaVlAkIxhcWIJ3A\">Log out</a>.\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/profile\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=a91c11ec4ce70c81966612.1alZYUlMrmb09a9jjNC6cVIjOBMCX6L_Bk9Xok9xRy8.ndxrIhN161K_huc59pKNHTFHe1kvO-ulSBsN7wYyA3y23B0VDx3rErXG-g\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=e19f20761117b8acca7cd414.99LOWTtbNRnfOJfLgWEpA1tNByYSvoKFBlwv16DW20w.v6f8GmFicC2US9-R-yMebzgpRGw_2svfSAh1mumVnx-Up4otfQpwbZ4Lwg\">Log out</a>.\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241201,8 +242481,8 @@
             ],
             "Welcome! Hello johannes! You're browsing to path \"/profile\". Log out. Log out.",
             [
-                "http://localhost/logout_path?_csrf_token=31afdfa98a38.K82vltz1iqZYRrPgZmb2lOUChiQSK-gL34MolVJ7goI.e4Ps_oSPwPEpPoXZHx_Ex4Fyy2hGRoxE7slZ4Asxy9pNlOrR7LPwyTAP3A",
-                "http://localhost/logout_path?_csrf_token=ce0d8.hDAcB6DKGx4KQLNlSyoLuuZOZFuVHXJIWWVs_3KKRoQ.1H5fb_iwUUl7OIVcMlM56YI-KRfBcBYHaC8diivAD9ziaVlAkIxhcWIJ3A"
+                "http://localhost/logout_path?_csrf_token=a91c11ec4ce70c81966612.1alZYUlMrmb09a9jjNC6cVIjOBMCX6L_Bk9Xok9xRy8.ndxrIhN161K_huc59pKNHTFHe1kvO-ulSBsN7wYyA3y23B0VDx3rErXG-g",
+                "http://localhost/logout_path?_csrf_token=e19f20761117b8acca7cd414.99LOWTtbNRnfOJfLgWEpA1tNByYSvoKFBlwv16DW20w.v6f8GmFicC2US9-R-yMebzgpRGw_2svfSAh1mumVnx-Up4otfQpwbZ4Lwg"
             ],
             [
                 302,
@@ -241220,7 +242500,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"80937d\",\"route\":\"form_logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"f4a7d0\",\"route\":\"form_logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241235,7 +242515,7 @@
             null,
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"f872cae98399d441e3d59b1306d.OuPyzldAOFTS4KwFknBvXpMyfm-lPxVnR4acOczhJAk.d6CbjDl3bhCV1NlAqkUCAd9bB1f6WCU2CfLoSbq3bUtispinZTVyJbWKzw\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"ffcb.o2dkfIaE2A5LaGnmDr-1zXcof1ofM6BtYsOyUQ6bSnA.ziMDHu61uXcIHSSvftr4hA5aLghpcsceNIfIBlbtDyDqVidN9NyQeCcsDg\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 []
             ],
@@ -241246,7 +242526,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"5fb771\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"a4b358\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241257,7 +242537,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><ul><li id=\"user_login_error1\">Invalid CSRF token.</li></ul><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" value=\"johannes\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"34.IUY3e88HcHumTCcl9nYR6ojopEyUgbhLUJPZqv-p-78.bAVeOaEwJj_heFJgzkN8tcSB3XTL5ogaHuet2on_sv15F10S_XI6CsEmRA\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><ul><li id=\"user_login_error1\">Invalid CSRF token.</li></ul><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" value=\"johannes\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"a1ae464f3.KLTekxkil_ZfWnurZvGSteDgTA0sz56vitfyhT9r5xc.RfC58XET9o8cLzbiFpTf_JmSHV9ajvnc3JOI0mcdokdhhZ2ia3rfgDMeHA\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241277,12 +242557,12 @@
         "testFormLoginWithCustomTargetPath #1": [
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"981942cac0742e42c9d328fd9e.-ZowEZyeN_cAA8X7VXBuNO5Be3s_Zzc0krAZ9MO3oAY.qcBbc9LYeqc4T7XPAToJc7YFAxhGEHNDyINOvvvH8krIyXIhxa11sXpiqg\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"3e9580aa06237987.z3n67NlG6kJi0UxYg5a01ult-FN5d5pYhGpVauYEHmo.qECTiqtwkBVWhX4c5q_to6Q5qGNIQ6ML_BosHNZVcSb8EqPbkyiiMyGyLw\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 [
                     [
                         "MOCKSESSID",
-                        "48f14e986d0733d9973535d188dc5fed",
+                        "b3cc0ea64dc8b6b9e0d590a237feb3ce",
                         "/",
                         "",
                         false,
@@ -241298,7 +242578,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "df817b103e511ba4d4fedf39d3ca44c2",
+                        "7696bb7124cdd37d8879ec890cc4d52c",
                         "/",
                         "",
                         false,
@@ -241307,7 +242587,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"6fb4c4\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"c7d09f\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241318,7 +242598,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/foo\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=0.oLf7Jfi69xJKEWqR8SB5j_Aa9_cff-gZw_mqDyUd4X8.6_2pE5nYs3EhYV_QgBFLoqBcrr1mEt9TlbvyfVVftCft1plWyO-ZQToiDQ\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=c6d090b82eed2cc5f052aacfa8ea8.nMW-xW1gYskFobPt3__Pp-GQPTgkbKFBvomXyBA-000.14_s8wwCJqpu0Yasrs79irHWZHJdAZYL6MvPumB8hhXRpNy2XTUMmnWS1A\">Log out</a>.\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/foo\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=5594ce91c8351237047844b7.d6vq20I9vNMG5-wijvWPGnxs7lbefxJ6ZJXfw1sE1lM.Q-fblAl296NUhIdxypnIQj0rojmZGSIxL6C-gis9rGEV8ZrrF3LJ41-qpQ\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=0619c43a8f4c2ebd2a07dc3ed98c02.fSRV6AzujmjVh1ZIe86pydRHo3UOVeSDVkaefChxAqY.SWhkp0elxRiH5D0bP6LukZUA7xpJM9TIHXP_PVhIeJQffiXYWaH7WIzKHw\">Log out</a>.\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241342,7 +242622,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "77ebf52f7ee3347f540efaeacc5b758d",
+                        "cd8dd8bcd4429fd3f071c0b4da5ca6eb",
                         "/",
                         "",
                         false,
@@ -241351,7 +242631,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"dc9469\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":40},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"f01cbf\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":40},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241362,7 +242642,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"2e.AUF1XecXrujsg-5rp97ZwYxvSlqFIiUwbiXOMAK2a78.OC9YJKRdnK-18Z4T86qXo_RfGDvQenJpNGeBY1H_Kfl2dQccqC6XgbzUmQ\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n        \n    <form action=\"/login_check\" method=\"post\">\n        <div id=\"user_login\"><div><label for=\"user_login_username\" class=\"required\">Username</label><input type=\"text\" id=\"user_login_username\" name=\"user_login[username]\" required=\"required\" /></div><div><label for=\"user_login_password\" class=\"required\">Password</label><input type=\"password\" id=\"user_login_password\" name=\"user_login[password]\" required=\"required\" /></div><input type=\"hidden\" id=\"user_login__target_path\" name=\"user_login[_target_path]\" /><input type=\"hidden\" id=\"user_login__token\" name=\"user_login[_token]\" data-controller=\"csrf-protection\" value=\"0ecc7bca.h9I3tXY5SbigqUSvObv8AFJr0fluGzPCI_IG9iZdM5A._5Zg5AJXHfyT0yfiVNaXdygAk4EoK3ubZsVJv0UrRcDXh06MRFob8_HGcA\" /></div>\n\n                <input type=\"submit\" name=\"login\" />\n    </form>\n\n            </body>\n</html>\n",
                 null,
                 [
                     [
@@ -241383,7 +242663,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "dd128253c53a0aca38b248ee23a170de",
+                        "df7423c3979a4f7e488a3177529e9458",
                         "/",
                         "",
                         false,
@@ -241392,7 +242672,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"178562\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"276af7\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\CsrfFormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/CsrfFormLoginBundle\\/Controller\\/LoginController.php\",\"line\":45},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -241403,7 +242683,7 @@
             ],
             [
                 200,
-                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/protected-resource\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=39.wXOE3wA7palpE1gzwmIT7nGf348H_YUsAZVE5n2BmhE.rQq9l3YD8-E6fQhE8gchvCT4pc5Evr1Bec0z3hLo-HKOIeWcMALyyiZyDQ\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=b7f7d17ce1b2d322352031037485e7.XacKtd-AGeQR-j2mT-n1nr8er0g3ikdDNwD4NrxINxc.Md4z_am4T6xClG3Rf4zHzOp51Ql0yX8uT1iPDtMhVXQS9Wv277lOh16baA\">Log out</a>.\n            </body>\n</html>\n",
+                "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <title>Welcome!</title>\n            </head>\n    <body>\n            Hello johannes!<br /><br />\n    You're browsing to path \"/protected-resource\".<br /><br />\n    <a href=\"/logout_path?_csrf_token=219dca14179dc7f00dd22f2800852.vDiwqLDDxoGLjQxJ_j0jHo9f3Lc2rbwjdTIRVRtOYMM.igz74PPuhcn4-FomyQRMaOMApO1c_cxvE0VLN3MnV4H0Wejw7_Ot8f_CYw\">Log out</a>.\n    <a href=\"http://localhost/logout_path?_csrf_token=05a1368cf6986db90ae93d7f7.-Gx8SSXFKQy-k4t946WItram9S5N7lJVNhUF_Av_ClY.zlg3AWboakTN5t0S1JznwNr5jXQnviIZUGJfnmOWPRSwDSQRevVCfMrc5A\">Log out</a>.\n            </body>\n</html>\n",
                 null,
                 [
                     [

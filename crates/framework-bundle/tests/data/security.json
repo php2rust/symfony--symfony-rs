@@ -30,7 +30,7 @@
         },
         "symfony/config": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/dependency-injection": {
             "dev_requirement": false,
@@ -66,7 +66,7 @@
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/finder": {
             "dev_requirement": false,
@@ -130,7 +130,7 @@
         },
         "symfony/security-http": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/dom-crawler": {
             "dev_requirement": true,
@@ -18758,9 +18758,7 @@
             "abstract": false,
             "final": true,
             "parent": "Symfony\\Bundle\\SecurityBundle\\EventListener\\FirewallListener",
-            "interfaces": [
-                "Symfony\\Contracts\\Service\\ResetInterface"
-            ],
+            "interfaces": [],
             "traits": [],
             "doc": "/**\n * Firewall collecting called security listeners and authenticators.\n *\n * @author Robin Chalas <robin.chalas@gmail.com>\n */",
             "attributes": [],
@@ -41017,6 +41015,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "defaultValue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "instantiateNode",
                     "returns": null,
                     "visibility": "protected",
@@ -41818,6 +41837,27 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
                     "doc": null,
                     "attributes": []
                 }
@@ -42868,6 +42908,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * @throws DuplicateKeyException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateType",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -128909,7 +128970,7 @@
                         }
                     ],
                     "return": "?Symfony\\Component\\HttpFoundation\\Response",
-                    "doc": "/**\n     * Convenience method to programmatically login a user and return a\n     * Response *if any* for success.\n     *\n     * @param BadgeInterface[]     $badges     Optionally, pass some Passport badges to use for the manual login\n     * @param array<string, mixed> $attributes Optionally, pass some Passport attributes to use for the manual login\n     */",
+                    "doc": "/**\n     * Convenience method to programmatically login a user and return a\n     * Response *if any* for success.\n     *\n     * UserCheckerInterface::checkPreAuth() is not called: call it yourself\n     * before logging in a user who should pass its checks.\n     *\n     * @param BadgeInterface[]     $badges     Optionally, pass some Passport badges to use for the manual login\n     * @param array<string, mixed> $attributes Optionally, pass some Passport attributes to use for the manual login\n     */",
                     "attributes": []
                 }
             ],
@@ -130058,7 +130119,8 @@
             "final": false,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+                "Symfony\\Contracts\\Service\\ResetInterface"
             ],
             "traits": [],
             "doc": "/**\n * Firewall uses a FirewallMap to register security listeners for the given\n * request.\n *\n * It allows for different security strategies within the same application\n * (a Basic authentication for the /api, and a web based authentication for\n * everything else for instance).\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
@@ -130132,6 +130194,17 @@
                             "attributes": []
                         }
                     ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "reset",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
                     "return": "void",
                     "doc": null,
                     "attributes": []
@@ -131882,7 +131955,7 @@
                     "attributes": []
                 },
                 {
-                    "name": "generatesRequestPath",
+                    "name": "targetsMatchedRoute",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -131907,6 +131980,15 @@
                             "attributes": []
                         },
                         {
+                            "name": "matchedRoute",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
                             "name": "parameters",
                             "type": "array",
                             "default": null,
@@ -131917,7 +131999,46 @@
                         }
                     ],
                     "return": "bool",
-                    "doc": "/**\n     * Tells whether generating the given route leads to the path of the current request.\n     *\n     * This makes route aliases work, since matching a request always yields the canonical route name.\n     */",
+                    "doc": "/**\n     * Tells whether the given route name designates the route that matched the current request.\n     *\n     * This makes route aliases work, since matching a request always yields the canonical route name.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getRoute",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "routes",
+                            "type": "Symfony\\Component\\Routing\\RouteCollection",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "locale",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\Routing\\Route",
+                    "doc": "/**\n     * Returns the route that the URL generator uses for the given name.\n     */",
                     "attributes": []
                 }
             ],
@@ -132430,6 +132551,27 @@
                         }
                     ],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getOpenSession",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface",
                     "doc": null,
                     "attributes": []
                 }

@@ -46,7 +46,7 @@
         },
         "symfony/yaml": {
             "dev_requirement": true,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/web-link": {
             "dev_requirement": true,
@@ -58,7 +58,7 @@
         },
         "symfony/config": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/dependency-injection": {
             "dev_requirement": false,
@@ -130,7 +130,7 @@
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/polyfill-mbstring": {
             "dev_requirement": false,
@@ -29772,6 +29772,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "defaultValue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "instantiateNode",
                     "returns": null,
                     "visibility": "protected",
@@ -30573,6 +30594,27 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
                     "doc": null,
                     "attributes": []
                 }
@@ -31623,6 +31665,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * @throws DuplicateKeyException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateType",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -115296,6 +115359,27 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "canBeDumpedAsLiteralBlock",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -116726,6 +116810,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "findEmbeddedMappingEnd",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "sequence",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "i",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the offset of the \",\" or \"]\" that ends the embedded mapping starting at $i.\n     *\n     * Tokens are split the same way as in Parser::lexInlineStructure().\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "parseMapping",
                     "returns": null,
                     "visibility": "private",
@@ -117202,7 +117316,7 @@
                     "parameters": [
                         {
                             "name": "value",
-                            "type": "string",
+                            "type": "array|string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -117241,7 +117355,7 @@
                         },
                         {
                             "name": "yaml",
-                            "type": "string",
+                            "type": "array|string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -117315,8 +117429,276 @@
                             "attributes": []
                         }
                     ],
+                    "return": "array|string",
+                    "doc": "/**\n     * Returns the next embed block of YAML.\n     *\n     * A long block, or a block that contains many empty or comment lines, is\n     * returned as an array that describes the lines to read in place.\n     *\n     * @param int|null $indentation The indent level at which the block is to be read, or null for default\n     * @param bool     $inSequence  True if the enclosing data structure is a sequence\n     *\n     * @throws ParseException When indentation problem are detected\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getBlockLine",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "indentation",
+                            "type": "?int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
                     "return": "string",
-                    "doc": "/**\n     * Returns the next embed block of YAML.\n     *\n     * @param int|null $indentation The indent level at which the block is to be read, or null for default\n     * @param bool     $inSequence  True if the enclosing data structure is a sequence\n     *\n     * @throws ParseException When indentation problem are detected\n     */",
+                    "doc": "/**\n     * Returns a line of a nested block as getNextEmbedBlock() reads it.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createBlock",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "firstLineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "lastLineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "indentation",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firstLine",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Describes the lines of a nested block, so that they are read in place.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "prependLine",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "block",
+                            "type": "array|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array|string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "useBlock",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "block",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "readBlock",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "block",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Reads a nested block in place, as cleanup() would have left it.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "skipLines",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "count",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getBlockText",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "block",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firstContentLineOnly",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty nor a comment.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "indexLines",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Indexes the blank and comment lines, so that nested blocks can skip them.\n     *\n     * A comment line points to the next line that is not a comment, any other line to the next content line.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getNextContentLineNumber",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "lineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the number of the first line from the given one that is neither empty nor a comment.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getLine",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "lineNumber",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getLines",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -118130,6 +118512,64 @@
                     "default": [
                         "null"
                     ]
+                },
+                {
+                    "name": "nextLineNumbers",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "linesOffset",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "linesIndentation",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "linesIndentations",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "replacedLines",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
                 }
             ],
             "constants": [
@@ -118166,6 +118606,20 @@
                     [
                         "int",
                         128
+                    ]
+                ],
+                [
+                    "MAX_COPIED_BYTES",
+                    [
+                        "int",
+                        8192
+                    ]
+                ],
+                [
+                    "MAX_COPIED_EMPTY_LINES",
+                    [
+                        "int",
+                        8
                     ]
                 ]
             ]

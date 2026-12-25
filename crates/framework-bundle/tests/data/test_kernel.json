@@ -62,11 +62,11 @@
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/http-client": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "php-http/async-client-implementation": {
             "dev_requirement": false,
@@ -134,7 +134,7 @@
         },
         "symfony/config": {
             "dev_requirement": true,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/dependency-injection": {
             "dev_requirement": true,
@@ -350,6 +350,13 @@
         },
         {
             "name": "Closure",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "Collator",
             "kind": "class",
             "internal": true,
             "parent": null,
@@ -4020,6 +4027,96 @@
             ]
         },
         {
+            "name": "IntlBreakIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "IteratorAggregate",
+                "Traversable"
+            ]
+        },
+        {
+            "name": "IntlCalendar",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlChar",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlCodePointBreakIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlBreakIterator",
+            "interfaces": []
+        },
+        {
+            "name": "IntlDateFormatter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlDatePatternGenerator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlException",
+            "kind": "class",
+            "internal": true,
+            "parent": "Exception",
+            "interfaces": []
+        },
+        {
+            "name": "IntlGregorianCalendar",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlCalendar",
+            "interfaces": []
+        },
+        {
+            "name": "IntlIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Iterator",
+                "Traversable"
+            ]
+        },
+        {
+            "name": "IntlPartsIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlIterator",
+            "interfaces": []
+        },
+        {
+            "name": "IntlRuleBasedBreakIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlBreakIterator",
+            "interfaces": []
+        },
+        {
+            "name": "IntlTimeZone",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
             "name": "InvalidArgumentException",
             "kind": "class",
             "internal": true,
@@ -4091,10 +4188,24 @@
             "interfaces": []
         },
         {
+            "name": "Locale",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
             "name": "LogicException",
             "kind": "class",
             "internal": true,
             "parent": "Exception",
+            "interfaces": []
+        },
+        {
+            "name": "MessageFormatter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
@@ -4112,6 +4223,20 @@
             "kind": "class",
             "internal": true,
             "parent": "IteratorIterator",
+            "interfaces": []
+        },
+        {
+            "name": "Normalizer",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "NumberFormatter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
@@ -6437,6 +6562,17 @@
             "interfaces": []
         },
         {
+            "name": "ResourceBundle",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "IteratorAggregate",
+                "Traversable",
+                "Countable"
+            ]
+        },
+        {
             "name": "ReturnTypeWillChange",
             "kind": "class",
             "internal": true,
@@ -6706,6 +6842,13 @@
             "kind": "class",
             "internal": true,
             "parent": "SplFileObject",
+            "interfaces": []
+        },
+        {
+            "name": "Spoofchecker",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
@@ -42712,6 +42855,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "defaultValue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "instantiateNode",
                     "returns": null,
                     "visibility": "protected",
@@ -43513,6 +43677,27 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
                     "doc": null,
                     "attributes": []
                 }
@@ -44563,6 +44748,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * @throws DuplicateKeyException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateType",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -117902,6 +118108,13 @@
             ]
         },
         {
+            "name": "Transliterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
             "name": "Traversable",
             "kind": "interface",
             "internal": true,
@@ -117913,6 +118126,13 @@
             "kind": "class",
             "internal": true,
             "parent": "Error",
+            "interfaces": []
+        },
+        {
+            "name": "UConverter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
