@@ -103,7 +103,8 @@ foreach ($cases as $name => [$lines, $input, $verbosity, $decorated]) {
     }
     fclose($client);
     usleep(700000);
-    proc_terminate($child);
+    // SIGKILL: the child can ignore SIGTERM in a container.
+    proc_terminate($child, 9);
     $printed = stream_get_contents($pipes[1]);
     $errors = stream_get_contents($pipes[2]);
     proc_close($child);
