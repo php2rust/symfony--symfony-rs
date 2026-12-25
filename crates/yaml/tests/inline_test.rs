@@ -1,4 +1,4 @@
-//! InlineTest.php at symfony/yaml 6107ee26a25215c3df3af0a3315e56bb4fd0b7db.
+//! InlineTest.php at symfony/yaml 803d7c676f713d9ab1b6f2f2c7bde84213b0e33a.
 //! Names and assertions are PHPUnit's. Data-provider tests read the
 //! provider rows recorded from upstream (`tests/data/inline_test.json`,
 //! `scripts/record.sh yaml`), so they run on upstream's own data.
@@ -22,7 +22,7 @@ use php_value::datetime::{DateTime, DateTimeImmutable, Fields, TimeZone};
 use php_value::object::EnumCase;
 use php_value::serialize::serialize;
 use php_value::vectors::decode;
-use php_value::{Key, PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use serde_json::Value as Json;
 use symfony_yaml::inline::is_hash;
 use symfony_yaml::{Environment, Flags, Inline, ParseException, Parser, References, TaggedValue};
@@ -1092,4 +1092,242 @@ fn testParseKeyStartingWithNulByteWithMapObjectsThrowsParseException() {
         parse("{ foo: 1, \"\\0\": 1 }", Flags::PARSE_OBJECT_FOR_MAP),
         "Mapping keys starting with a NUL byte are not supported with the \"Yaml::PARSE_OBJECT_FOR_MAP\" flag",
     );
+}
+
+#[test]
+fn testParseLargeCollections() -> TestResult {
+    let expected = Value::Array(PhpArray::list(std::iter::repeat_n(Value::from("a"), 50000)));
+    let quoted = format!("[{}\"a\"]", "\"a\", ".repeat(49999));
+    assert_eq!(expected, parse(&quoted, Flags::NONE)?);
+    let plain = format!("[{}a]", "a, ".repeat(49999));
+    assert_eq!(expected, parse(&plain, Flags::NONE)?);
+
+    let mapping: PhpArray = (0..50000)
+        .map(|i| (Key::from(format!("k{i}").as_str()), Value::from("v")))
+        .collect();
+    let json: Vec<String> = (0..50000).map(|i| format!("\"k{i}\":\"v\"")).collect();
+    let json = format!("{{{}}}", json.join(","));
+    assert_eq!(Value::Array(mapping), parse(&json, Flags::NONE)?);
+    Ok(())
+}
+
+#[test]
+fn testQuotedScalarFollowedByUnexpectedCharactersInSequence() {
+    expect_message(
+        parse("['a' b]", Flags::NONE),
+        "Unexpected characters ( b]) at line 1 (near \"['a' b]\").",
+    );
+}
+
+#[test]
+fn testParseDeeplyNestedEmbeddedMappings() -> TestResult {
+    let mut expected = Value::Array(PhpArray::list([
+        Value::Array(php_array!["a" => "x"]),
+        Value::from("x"),
+    ]));
+    for _ in 1..30 {
+        expected = Value::Array(PhpArray::list([Value::Array(php_array!["a" => expected])]));
+    }
+    let yaml = format!("{}x, x{}", "[a: ".repeat(30), "]".repeat(30));
+    assert_eq!(expected, parse(&yaml, Flags::NONE)?);
+    Ok(())
+}
+
+#[test]
+fn testParseInvalidDeeplyNestedEmbeddedMappingsShouldThrowException() {
+    let yaml = format!("![a{}{}", ":[a: {]".repeat(30), "]".repeat(60));
+    expect_exception(parse(&yaml, Flags::NONE));
+}
+
+#[test]
+fn testParseEnumAsMappingKeyThrowsException() {
+    expect_message(
+        parse(
+            r"{!php/const Symfony\Component\Yaml\Tests\Fixtures\FooBackedEnum::BAR: 1}",
+            Flags::PARSE_CONSTANT,
+        ),
+        "Non-string keys are not supported. Quote your evaluable mapping keys instead",
+    );
+}
+
+#[test]
+fn testParsePhpConstantAndEnumAsMappingKeysInSequence() -> TestResult {
+    let expected = Value::Array(PhpArray::list([
+        Value::Array(php_array![i64::MAX => "foo"]),
+        Value::Array(php_array!["bar" => "baz"]),
+    ]));
+    assert_eq!(
+        expected,
+        parse(
+            r"[!php/const PHP_INT_MAX: foo, !php/enum Symfony\Component\Yaml\Tests\Fixtures\FooBackedEnum::BAR->value: baz]",
+            Flags::PARSE_CONSTANT
+        )?
+    );
+    Ok(())
+}
+
+#[test]
+fn testParseBinaryDataThatLooksLikeOtherScalars() -> TestResult {
+    for (name, args) in provider("testParseBinaryDataThatLooksLikeOtherScalars")? {
+        assert_eq!(args[1], parse(&text(&args[0]), Flags::NONE)?, "[{name}]");
+    }
+    Ok(())
+}
+
+#[test]
+fn testNotSupportedMissingValueBeforeAKey() {
+    expect_message(
+        parse("{foo, bar: baz}", Flags::NONE),
+        "Malformed inline YAML string: \"{foo, bar: baz}\" at line 1.",
+    );
+}
+
+#[test]
+fn testNotSupportedMissingValueBeforeAMapping() {
+    expect_message(
+        parse("[{foo}, {bar: baz}]", Flags::NONE),
+        "Malformed inline YAML string: \"[{foo}, {bar: baz}]\" at line 1.",
+    );
+}
+
+#[test]
+fn testComplexMappingKeyThrowsParseException() {
+    expect_message(
+        parse("{? foo: bar}", Flags::NONE),
+        "Complex mappings are not supported at line 1 (near \"{? foo: bar}\").",
+    );
+}
+
+#[test]
+fn testSequenceAsMappingKeyThrowsParseException() {
+    expect_message(
+        parse("{[foo]: bar}", Flags::NONE),
+        "Complex mappings are not supported at line 1 (near \"{[foo]: bar}\").",
+    );
+}
+
+#[test]
+fn testMappingAsMappingKeyThrowsParseException() {
+    expect_message(
+        parse("{&a {foo: bar}: baz}", Flags::NONE),
+        "Complex mappings are not supported at line 1 (near \"{&a {foo: bar}: baz}\").",
+    );
+}
+
+#[test]
+fn testUnterminatedSequenceEndingWithAnchor() {
+    expect_message(
+        parse("[&:", Flags::NONE),
+        "Malformed inline YAML string: \"[&:\"",
+    );
+}
+
+#[test]
+fn testUnterminatedMappingEndingWithAnchor() {
+    expect_message(
+        parse("{foo: &bar", Flags::NONE),
+        "Malformed inline YAML string: \"{foo: &bar\"",
+    );
+}
+
+#[test]
+fn testUnterminatedMappingEndingWithKeyAnchor() {
+    expect_message(
+        parse("{&foo", Flags::NONE),
+        "Malformed inline YAML string: \"{&foo\"",
+    );
+}
+
+#[test]
+fn testParseBinaryKeyStartingWithNulByteWithMapObjectsThrowsParseException() {
+    expect_message(
+        parse("{ !!binary AGE=: 1 }", Flags::PARSE_OBJECT_FOR_MAP),
+        "Mapping keys starting with a NUL byte are not supported with the \"Yaml::PARSE_OBJECT_FOR_MAP\" flag",
+    );
+}
+
+#[test]
+fn testParseAliasOfACollectionAsMappingKeyThrowsParseException() {
+    expect_message(
+        parse("{ foo: &a [bar], *a : baz }", Flags::NONE),
+        "Non-string keys are not supported",
+    );
+}
+
+// The next three lower `pcre.backtrack_limit` upstream, so that a pattern
+// that backtracks fails. The patterns here have no such limit.
+
+#[test]
+fn testDumpLongNumberLikeStrings() -> TestResult {
+    for (name, args) in provider("testDumpLongNumberLikeStrings")? {
+        assert_eq!(text(&args[0]), dump(&args[0], Flags::NONE)?, "[{name}]");
+    }
+    Ok(())
+}
+
+#[test]
+fn testParseLongNumberLikeStrings() -> TestResult {
+    for (name, args) in provider("testParseLongNumberLikeStrings")? {
+        assert_eq!(args[0], parse(&text(&args[0]), Flags::NONE)?, "[{name}]");
+    }
+    Ok(())
+}
+
+#[test]
+fn testParseTimestampLikeStringWithLongFraction() -> TestResult {
+    let value = format!("2001-12-14t21:59:43.{}z", "1".repeat(5000));
+    assert_eq!(Value::from(value.as_str()), parse(&value, Flags::NONE)?);
+    Ok(())
+}
+
+#[test]
+fn testBinaryMappingKey() -> TestResult {
+    let bytes = |bytes: &[u8]| Value::String(PhpString::from(bytes));
+    let value = Value::Array(PhpArray::from_iter([
+        (Key::from("a\u{1}b"), Value::from("foo")),
+        (
+            Key::from(PhpString::from(b"\xff".as_slice())),
+            Value::Array(php_array!["bar" => bytes(b"\xfe")]),
+        ),
+    ]));
+    assert_eq!(
+        value,
+        parse(
+            "{ !!binary YQFi: foo, !!binary /w==: { bar: !!binary /g== } }",
+            Flags::NONE
+        )?
+    );
+    assert_eq!(value, parse(&dump(&value, Flags::NONE)?, Flags::NONE)?);
+    assert_eq!(
+        Value::Array(php_array!["<<" => Value::Array(php_array!["k" => "v"])]),
+        parse("{ !!binary PDw=: { k: v } }", Flags::NONE)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testParseQuotedTaggedStringFollowedByUnexpectedCharacters() -> TestResult {
+    for (_, args) in provider("testParseQuotedTaggedStringFollowedByUnexpectedCharacters")? {
+        expect_message(
+            parse(&text(&args[0]), Flags::NONE),
+            "Unexpected characters near \" bar\"",
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testParseQuotedPhpConstAndEnumKeysAsRegularKeys() -> TestResult {
+    let value = Value::Array(php_array![
+        "!php/const" => "PHP_EOL",
+        "!php/enum" => Value::Array(php_array!["bar" => "baz"]),
+    ]);
+    let yaml = r#"{ '!php/const': PHP_EOL, "!php/enum": { bar: baz } }"#;
+    assert_eq!(value, parse(yaml, Flags::NONE)?);
+    assert_eq!(value, parse(yaml, Flags::PARSE_CONSTANT)?);
+    assert_eq!(
+        value,
+        parse(&dump(&value, Flags::NONE)?, Flags::PARSE_CONSTANT)?
+    );
+    Ok(())
 }

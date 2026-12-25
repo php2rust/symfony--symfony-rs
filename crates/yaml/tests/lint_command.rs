@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpArray, Value};
 use regex::Regex;
+use serde_json::{Value as Json, json};
 use symfony_console::ConsoleError;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::env::{getenv, putenv};
@@ -27,7 +28,8 @@ use symfony_yaml::command::lint_command::LintCommand;
 
 type R = Result<(), ConsoleError>;
 
-/// `setUp()` / `tearDown()`: files in sys_get_temp_dir()/framework-yml-lint-test.
+/// `setUp()` / `tearDown()`: files in a directory of this test in
+/// `sys_get_temp_dir()`.
 struct Files(Vec<PathBuf>);
 
 impl Files {
@@ -37,7 +39,7 @@ impl Files {
     }
 
     fn dir() -> PathBuf {
-        std::env::temp_dir().join("framework-yml-lint-test")
+        std::env::temp_dir().join("sf_yaml_lint_command_test")
     }
 
     /// `createFile($content)`: `tempnam()`, a new name each time.
@@ -177,6 +179,118 @@ fn testLintIncorrectFile() -> R {
             .get_display(false)?
             .trim()
             .contains("Unable to parse at line 3 (near \"bar\").")
+    );
+    Ok(())
+}
+
+#[test]
+fn testLintIncorrectFileWithMarkup() -> R {
+    let mut files = Files::new();
+    let mut tester = create_command_tester()?;
+    let filename = files.create_file("foo: bar\n</info>baz");
+
+    let ret = tester.execute(
+        input(vec![("filename", Value::string(filename))]),
+        undecorated(),
+    )?;
+
+    assert_eq!(1, ret);
+    assert!(
+        tester
+            .get_display(false)?
+            .contains(">> Unable to parse at line 2 (near \"</info>baz\").")
+    );
+    Ok(())
+}
+
+/// Upstream changes to the directory of the files; the tests of this
+/// program share one working directory, so the names are relative to it.
+#[test]
+fn testLintFilesWithMarkupInTheirName() -> R {
+    let directory = "../../target/yaml-lint-markup";
+    std::fs::create_dir_all(directory).expect("temporary directory");
+    let valid = format!("{directory}/a<comment>.yaml");
+    let invalid = format!("{directory}/b<comment>.yaml");
+    if std::fs::write(&valid, "foo: bar").is_err() || std::fs::write(&invalid, "foo:\nbar").is_err()
+    {
+        eprintln!("skipped: The filesystem does not support \"<\" and \">\" in file names.");
+        return Ok(());
+    }
+
+    let mut tester = create_command_tester()?;
+    tester.execute(
+        input(vec![("filename", list(&[&valid, &invalid]))]),
+        verbose(),
+    )?;
+
+    let display = tester.get_display(false)?;
+    assert!(display.contains(&format!("// OK in {valid}")), "{display}");
+    assert!(
+        display.contains(&format!("ERROR  in {invalid}")),
+        "{display}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+    Ok(())
+}
+
+#[test]
+fn testLintIncorrectFileWithJsonFormat() -> R {
+    let mut files = Files::new();
+    let mut tester = create_command_tester()?;
+    let filename = files.create_file("foo: bar\n<comment>baz");
+
+    let ret = tester.execute(
+        input(vec![
+            ("filename", Value::string(filename.as_str())),
+            ("--format", Value::string("json")),
+        ]),
+        ExecuteOptions {
+            decorated: Some(true),
+            ..ExecuteOptions::default()
+        },
+    )?;
+
+    assert_eq!(1, ret);
+    let display: Json = serde_json::from_str(&tester.get_display(false)?).expect("JSON");
+    assert_eq!(
+        json!([{
+            "file": filename,
+            "line": 2,
+            "valid": false,
+            "message": "Unable to parse at line 2 (near \"<comment>baz\").",
+        }]),
+        display
+    );
+    Ok(())
+}
+
+#[test]
+fn testLintFileWithInvalidUtf8NameWithJsonFormat() -> R {
+    let _files = Files::new();
+    let directory = Files::dir().to_string_lossy().replace('\\', "/");
+    let filename = [directory.as_bytes(), b"/\xFF.yaml"].concat();
+    let written =
+        php_value::path::to_path(&filename).filter(|path| std::fs::write(path, "foo: bar").is_ok());
+    let Some(path) = written else {
+        eprintln!("skipped: The filesystem does not support non-UTF-8 file names.");
+        return Ok(());
+    };
+
+    let mut tester = create_command_tester()?;
+    let ret = tester.execute(
+        input(vec![
+            ("filename", Value::String(filename.as_slice().into())),
+            ("--format", Value::string("json")),
+        ]),
+        undecorated(),
+    );
+    let _ = std::fs::remove_file(path);
+
+    assert_eq!(0, ret?);
+    let display: Json = serde_json::from_str(&tester.get_display(false)?).expect("JSON");
+    assert_eq!(
+        display[0]["file"],
+        format!("{directory}/\u{FFFD}.yaml").as_str()
     );
     Ok(())
 }

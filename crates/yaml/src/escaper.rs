@@ -114,7 +114,7 @@ pub fn escape_with_double_quotes(value: &[u8]) -> Vec<u8> {
 
 /// Whether a string needs single quoting: it is a YAML keyword, contains
 /// one of `\s ' " : { } [ ] , & * # ?`, or starts with one of
-/// `- ? | < > = ! % @` `` ` `` or a space separator.
+/// `- ? | < > = ! % @` `` ` ``, a space separator or a byte order mark.
 pub fn requires_single_quoting(value: &[u8]) -> bool {
     const KEYWORDS: [&[u8]; 13] = [
         b"null", b"~", b"true", b"false", b"y", b"n", b"yes", b"no", b"on", b"off", b".inf",
@@ -138,7 +138,11 @@ pub fn requires_single_quoting(value: &[u8]) -> bool {
         return true;
     }
     text.chars().next().is_some_and(|c| {
-        is_zs_u(c) || matches!(c, '-' | '?' | '|' | '<' | '>' | '=' | '!' | '%' | '@' | '`')
+        is_zs_u(c)
+            || matches!(
+                c,
+                '-' | '?' | '|' | '<' | '>' | '=' | '!' | '%' | '@' | '`' | '\u{FEFF}'
+            )
     })
 }
 

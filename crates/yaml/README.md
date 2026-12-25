@@ -1,6 +1,6 @@
 # Symfony Yaml
 
-Private workspace crate: a port of `symfony/yaml` v8.1.9 (`6107ee26`), as
+Private workspace crate: a port of `symfony/yaml` v8.1.15 (`803d7c67`), as
 installed by symfony/demo. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 Values are `php-value` values (PLAN.md decision 3).
@@ -8,13 +8,13 @@ Values are `php-value` values (PLAN.md decision 3).
 | Contract | Source | Evidence |
 |---|---|---|
 | `Yaml::PARSE_*` / `DUMP_*` flag values; `parse()`, `parseFile()`, `dump()` | `Yaml.php` | YamlTest (5 of 5), replayed |
-| `ParseException` message: final dot moved after ` in "<file>"` (json_encode, unescaped slashes and Unicode), ` at line N` (N ≥ 0), ` (near "<snippet>")` (truthy snippet) | `Exception/ParseException.php` | ParseExceptionTest (2); unit tests |
+| `ParseException` message: final dot moved after ` in "<file>"` (json_encode, unescaped slashes and Unicode), ` at line N` (N ≥ 0), ` (near "<snippet>")` (truthy snippet) | `Exception/ParseException.php` | ParseExceptionTest (3); unit tests |
 | Double-quoted escapes (`\0 \a \b \t \n \v \f \r \e \  \" \/ \\ \N \_ \L \P \xHH \uHHHH \UHHHHHHHH`), PCRE alternative order (`\xZZ` is `\x` + `ZZ`), `utf8chr()` bytes, `Found unknown escape character "%s".`; single-quoted `''` | `Unescaper.php` | 333 recorded cases |
 | When strings need double or single quoting (keywords, `\s`/`\p{Zs}` under `/u`), and how they are escaped (`str_replace` order) | `Escaper.php` | 347 recorded cases |
 | `TaggedValue` | `Tag/TaggedValue.php` | InlineTest tag tests |
-| Inline YAML: flow sequences and mappings, quoted and plain scalars, ints/floats/octal/hex/`.inf`/`.nan`, booleans and null, anchors and aliases, merge keys, `!!str` `!!float` `!!binary`, custom tags, `!php/const` `!php/enum` `!php/object` (a `ParseException` thrown while `unserialize()` runs ends the parse; `ParseException::into_thrown()`/`from_thrown()`), `PARSE_OBJECT_FOR_MAP`, nesting and alias limits, and `dump()` with the `DUMP_*` flags | `Inline.php`, `ParserState.php` | InlineTest (84 of 85; 1 `n/a`), on upstream's provider data |
-| Block YAML: mappings and sequences (compact and unindented), block scalars with chomping and indentation indicators, plain and quoted multi-line scalars, multi-line flow collections, anchors and aliases (circular references), merge keys, tags on blocks, `%YAML` headers, document markers and the root node's properties, line numbers and snippets in errors, `parseFile()` | `Parser.php` | ParserTest (172 of 172): recorded calls replayed; unreadable-file case exercised live on Unix against the unprivileged oracle |
-| Block YAML out: mappings and sequences up to the inline level, `DUMP_MULTI_LINE_LITERAL_BLOCK` (indentation and chomping indicators), tagged values, `DUMP_OBJECT_AS_MAP`, `DUMP_COMPACT_NESTED_MAPPING`, `DUMP_NUMERIC_KEY_AS_STRING`, the indentation | `Dumper.php` | DumperTest (66 of 66), replayed |
+| Inline YAML: flow sequences and mappings, quoted and plain scalars, ints/floats/octal/hex/`.inf`/`.nan`, booleans and null, anchors and aliases, merge keys, `!!str` `!!float` `!!binary`, custom tags, `!php/const` `!php/enum` `!php/object` (a `ParseException` thrown while `unserialize()` runs ends the parse; `ParseException::into_thrown()`/`from_thrown()`), `PARSE_OBJECT_FOR_MAP`, nesting and alias limits (with a bound on the nodes that collection aliases expand to), anchors, aliases, tags and constants as flow mapping keys, single pair mappings in flow sequences, and `dump()` with the `DUMP_*` flags | `Inline.php`, `ParserState.php` | InlineTest (107 of 108; 1 `n/a`), on upstream's provider data |
+| Block YAML: mappings and sequences (compact and unindented), block scalars with chomping and indentation indicators, plain and quoted multi-line scalars, multi-line flow collections, anchors and aliases (circular references), merge keys, tags on blocks, `%YAML` headers, document markers and the root node's properties, line numbers and snippets in errors, `parseFile()`; a byte order mark at the start of a stream is dropped | `Parser.php` | ParserTest (208 of 208): recorded calls replayed; unreadable-file case exercised live on Unix against the unprivileged oracle |
+| Block YAML out: mappings and sequences up to the inline level, `DUMP_MULTI_LINE_LITERAL_BLOCK` (indentation and chomping indicators), tagged values, `DUMP_OBJECT_AS_MAP`, `DUMP_COMPACT_NESTED_MAPPING`, `DUMP_NUMERIC_KEY_AS_STRING`, `DUMP_NULL_AS_EMPTY`, floats without loss of precision, the indentation | `Dumper.php` | DumperTest (69 of 69), replayed |
 | The YAML test suite cases upstream runs (200 of the 402 in yaml-test-suite 2022.01.17; upstream skips the rest) | `Parser.php` | YamlTestSuiteTest, replayed |
 | Timestamps: what PHP's date parser accepts among strings matching the timestamp regex, rollover of out-of-range fields, int/float timestamps and `PARSE_DATETIME` objects | `Inline.php` + PHP behaviour | 1,221 recorded inputs |
 
@@ -72,7 +72,7 @@ fetches the whole suite where upstream's test looks for it.
 ## The lint:yaml command
 
 `Command/LintCommand.php`, behind the `console` feature (symfony-console),
-with LintCommandTest (11 of 11) and 150 runs recorded from PHP
+with LintCommandTest (15 of 15) and 150 runs recorded from PHP
 (`tests/data/lint_command.json`: every format and verbosity,
 `--parse-tags`, several files, `--exclude`, a directory, errors). The
 parser takes an `Environment`: the constants `!php/const` may name.

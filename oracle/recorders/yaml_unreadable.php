@@ -19,7 +19,7 @@ $file = $fixtures . '/not_readable.yml';
 
 try {
     if (!mkdir($fixtures, 0o700)
-        || !copy('/work/upstream/symfony/yaml/Tests/Fixtures/not_readable.yml', $file)) {
+        || !copy('/work/upstream/symfony/yaml/Tests/Fixtures/index.yml', $file)) {
         throw new RuntimeException('Cannot copy the upstream fixture.');
     }
     $parser = new Parser();

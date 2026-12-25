@@ -24,7 +24,7 @@ use php_dom::{Document, LoadError, LoadOptions, libxml_use_internal_errors, load
 use php_pcre::{Pcre, preg_quote};
 use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode};
 use php_value::path::basename;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::ci::github_action_reporter::GithubActionReporter;
@@ -37,10 +37,10 @@ use symfony_console::input::input_argument::IS_ARRAY;
 use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_yaml::command::lint_command::walk;
 pub use symfony_yaml::command::lint_command::{
     DirectoryIteratorProvider, DirectoryWalk, IsReadableProvider,
 };
+use symfony_yaml::command::lint_command::{extension, is_readable, local, walk};
 
 use crate::util::xliff_utils::XliffUtils;
 
@@ -322,9 +322,9 @@ impl XliffLintCommand {
     }
 
     /// `getFiles($fileOrDirectory)`.
-    fn get_files(&self, file_or_directory: &str) -> Result<Vec<String>> {
-        if std::path::Path::new(file_or_directory).is_file() {
-            return Ok(vec![file_or_directory.to_owned()]);
+    fn get_files(&self, file_or_directory: &PhpString) -> Result<Vec<PhpString>> {
+        if local(file_or_directory).is_file() {
+            return Ok(vec![file_or_directory.clone()]);
         }
         let files = match &self.directory_iterator_provider {
             Some(provider) => provider(file_or_directory, &walk)?,
@@ -332,12 +332,12 @@ impl XliffLintCommand {
         };
         Ok(files
             .into_iter()
-            .filter(|file| matches!(extension(file), "xlf" | "xliff"))
+            .filter(|file| matches!(extension(file.as_bytes()), b"xlf" | b"xliff"))
             .collect())
     }
 
     /// `isReadable($fileOrDirectory)`.
-    fn is_readable(&self, file_or_directory: &str) -> bool {
+    fn is_readable(&self, file_or_directory: &PhpString) -> bool {
         match &self.is_readable_provider {
             Some(provider) => provider(file_or_directory, &is_readable),
             None => is_readable(file_or_directory),
@@ -407,10 +407,11 @@ impl CommandHandler for XliffLintCommand {
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
         // (array) $input->getArgument('filename')
-        let filenames: Vec<String> = match input.get_argument("filename")? {
+        let string = |value: &Value| value.to_php_string().unwrap_or_default();
+        let filenames: Vec<PhpString> = match input.get_argument("filename")? {
             Value::Null => Vec::new(),
-            Value::Array(array) => array.values().map(value_string).collect(),
-            other => vec![value_string(&other)],
+            Value::Array(array) => array.values().map(string).collect(),
+            other => vec![string(&other)],
         };
         self.format = Some(match input.get_option("format")? {
             Value::Null => if GithubActionReporter::is_github_action_environment() {
@@ -423,7 +424,7 @@ impl CommandHandler for XliffLintCommand {
         });
         self.display_correct_files = output.is_verbose();
 
-        if filenames == ["-"] {
+        if matches!(filenames.as_slice(), [one] if one.as_bytes() == b"-") {
             let mut content = Vec::new();
             std::io::stdin()
                 .read_to_end(&mut content)
@@ -448,13 +449,13 @@ impl CommandHandler for XliffLintCommand {
             }
 
             for file in self.get_files(filename)? {
-                let content = std::fs::read(&file).map_err(|e| {
+                let content = std::fs::read(local(&file)).map_err(|e| {
                     other(
                         "ErrorException",
                         &format!("file_get_contents({file}): Failed to open stream: {e}"),
                     )
                 })?;
-                files_info.push(self.validate(&content, Some(&file))?);
+                files_info.push(self.validate(&content, Some(&file.to_string_lossy()))?);
             }
         }
 
@@ -546,23 +547,4 @@ fn value_string(value: &Value) -> String {
     value
         .to_php_string()
         .map_or_default(|s| s.to_string_lossy().into_owned())
-}
-
-/// `SplFileInfo::getExtension()`.
-fn extension(path: &str) -> &str {
-    let name = php_value::path::basename_str(path);
-    match name.rfind('.') {
-        Some(i) => &name[i + 1..],
-        None => "",
-    }
-}
-
-/// `is_readable($path)`.
-fn is_readable(path: &str) -> bool {
-    let path = std::path::Path::new(path);
-    if path.is_dir() {
-        std::fs::read_dir(path).is_ok()
-    } else {
-        std::fs::File::open(path).is_ok()
-    }
 }
