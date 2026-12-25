@@ -556,7 +556,13 @@ fn mock_browser(
         ResponseFactory::callback(move |_, url, options| {
             let mut sent = record.lock().unwrap_or_else(PoisonError::into_inner);
             let headers = responses.get(sent.len()).cloned().unwrap_or_default();
-            sent.push((String::from_utf8_lossy(url).into_owned(), options.clone()));
+            let mut options = options.clone();
+            if matches!(options.get(&Key::from("body")), Some(Value::Object(_))) {
+                // a generator is read once: here, as upstream's callback does
+                let body = generated_body(&options);
+                options.insert("body", Value::from(body));
+            }
+            sent.push((String::from_utf8_lossy(url).into_owned(), options));
             let mut info = PhpArray::new();
             if headers.iter().any(|header| header.starts_with("Location:")) {
                 info.insert("http_code", Value::Int(302));
@@ -749,7 +755,10 @@ fn testMultiPartRequestSendsContentLength() {
 
     let length = sent_header(&sent, 0, "content-length");
     let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
-    let body = generated_body(&sent[0].1);
+    let Value::String(body) = at(&sent[0].1, "body") else {
+        panic!("the generated body");
+    };
+    let body = String::from_utf8_lossy(body.as_bytes()).into_owned();
     assert_eq!(length, Some(format!("Content-Length: {}", body.len())));
     assert!(body.contains("file1_content"), "{body:?}");
 }
@@ -795,7 +804,11 @@ fn testRedirectToAnotherOriginDropsTheDefaultCredentialsOfTheClient(
 #[test]
 fn testRequestAfterAFailedRedirectGetsTheDefaultCredentialsOfTheClient() {
     let (mut browser, sent) = mock_browser(
-        &[&["Location: /redirected"], &["Location: /redirected"]],
+        &[
+            &["Location: /redirected"],
+            &["Location: /redirected"],
+            &["Location: /redirected"],
+        ],
         php_array!["auth_bearer" => "foo"],
     );
     browser.set_max_redirects(1);

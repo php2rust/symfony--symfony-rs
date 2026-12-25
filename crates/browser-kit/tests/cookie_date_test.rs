@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value as Json;
+use symfony_browser_kit::Cookie;
 use symfony_browser_kit::cookie::{DATE_FORMATS, parse_date};
 use symfony_browser_kit::cookie_date::{create_from_format, date_create};
 
@@ -82,7 +83,11 @@ fn parse_date_matches_php() {
         let text = vector["text"].as_str().unwrap();
         let expected = vector["expires"].as_str();
         match parse_date(text) {
-            Ok(actual) => assert_eq!(actual.as_deref(), expected, "{text:?}"),
+            Ok(_) => {
+                let cookie = Cookie::from_string(&format!("foo=bar; expires={text}"), None);
+                let actual = cookie.unwrap().get_expires_time().map(ToOwned::to_owned);
+                assert_eq!(actual.as_deref(), expected, "{text:?}");
+            }
             Err(e) => assert!(
                 UNSUPPORTED.contains(&text),
                 "{text:?}: refused ({e:?}), PHP: {expected:?}"
