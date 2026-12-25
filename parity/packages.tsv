@@ -1,10 +1,10 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/http-foundation symfony/http-kernel symfony/routing (v8.1.11)
-# moved: symfony/config symfony/filesystem symfony/http-client symfony/security-http symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/config symfony/filesystem symfony/http-client symfony/property-info symfony/security-http symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
-# moved: symfony/css-selector symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/var-dumper (v8.1.14)
+# moved: symfony/css-selector symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
 # moved: symfony/asset symfony/browser-kit symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/finder symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/security-core symfony/string symfony/var-exporter (v8.1.15)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
@@ -126,7 +126,7 @@ symfony/prelude-notifier	v8.1.2	b5421261f7d3f36f92d6f6bd0981190b07e6021e	https:/
 symfony/primotexto-notifier	v8.1.0	9f171b3a3be43258ddf6d507b68b0f4e9cf47364	https://github.com/symfony/primotexto-notifier.git
 symfony/process	v8.1.15	40b982efba3bbccf83995c31cd27d0dfa52b7335	https://github.com/symfony/process.git
 symfony/property-access	v8.1.15	a4304cccffe1897a1c9785ddf359461f26b83cca	https://github.com/symfony/property-access.git
-symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://github.com/symfony/property-info.git
+symfony/property-info	v8.1.15	923d71257b56972d3a4ce048ec2d12c48ffae3ea	https://github.com/symfony/property-info.git
 symfony/psr-http-message-bridge	v8.1.15	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git
 symfony/pushover-notifier	v8.1.0	f3061100d569572c75602a51f0d973287ff8070c	https://github.com/symfony/pushover-notifier.git
 symfony/pushy-notifier	v8.1.14	5406ef95ff837ca978ee32702633a07d1180eb27	https://github.com/symfony/pushy-notifier.git
@@ -179,7 +179,7 @@ symfony/twig-bridge	v8.1.14	9b7a2d4004001e9a5192b6b21cf8c3a22d5b2f04	https://git
 symfony/twig-bundle	v8.1.14	bfcb50ab0e7a5a93e4f73b2a600235578219e708	https://github.com/symfony/twig-bundle.git
 symfony/twilio-notifier	v8.1.7	d52cb69dc7e68441be7832317928e885ac7bca1e	https://github.com/symfony/twilio-notifier.git
 symfony/twitter-notifier	v8.1.0	a6866856331c261ecedf342ed31aa68de99b288c	https://github.com/symfony/twitter-notifier.git
-symfony/type-info	v8.1.10	2083d4516f9041b8ac550d9029afb08fcf09d0ad	https://github.com/symfony/type-info.git
+symfony/type-info	v8.1.14	b9a6dad93c9b3bc61fe3f0324250f842ffc30b42	https://github.com/symfony/type-info.git
 symfony/uid	v8.1.14	674a5fac4ba25a57b25b3caf76c18d9d1af9736f	https://github.com/symfony/uid.git
 symfony/unifonic-notifier	v8.1.0	9affe0b98aa188048fec00d70ad193b8b7da8ea6	https://github.com/symfony/unifonic-notifier.git
 symfony/validator	v8.1.15	52f1475934438a00dce8a6b9748efab9e8423a04	https://github.com/symfony/validator.git

@@ -28,6 +28,8 @@ use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::{Exception, Type};
 use type_resolver::{Context as DocContext, ContextFactory, ReflectionClass, Reflector};
 
+use super::cache::Cache;
+use super::php_stan_extractor::{declaring_trait_or_class, trait_of_property};
 use super::reflection_extractor::{
     DEFAULT_ACCESSOR_PREFIXES, DEFAULT_ARRAY_MUTATOR_PREFIXES, DEFAULT_MUTATOR_PREFIXES, ucfirst,
 };
@@ -63,8 +65,8 @@ type DocBlockData = (Arc<DocBlock>, String);
 
 /// Extracts data using a `PHPDoc` parser.
 pub struct PhpDocExtractor {
-    doc_blocks: Mutex<HashMap<String, Found>>,
-    promoted_property_doc_blocks: Mutex<HashMap<String, Option<DocBlockData>>>,
+    doc_blocks: Cache<Found>,
+    promoted_property_doc_blocks: Cache<Option<DocBlockData>>,
     contexts: Mutex<HashMap<String, DocContext>>,
     doc_block_factory: DocBlockFactory,
     context_factory: ContextFactory,
@@ -139,6 +141,22 @@ fn method_doc_comment(class: &str, method: &MethodInfo) -> Option<String> {
             })
         })
         .filter(|doc| !doc.is_empty())
+}
+
+/// The abstract method of a trait that `method` implements.
+fn abstract_trait_method(method: &MethodInfo) -> Option<MethodInfo> {
+    let class = class_table::get(&method.class)?;
+    class.source.traits.iter().find_map(|name| {
+        let entry = class_table::get(name)?;
+        let is_abstract = entry
+            .source
+            .abstract_methods
+            .iter()
+            .any(|m| m.eq_ignore_ascii_case(&method.name));
+        is_abstract
+            .then(|| entry.info.get_method(&method.name).cloned())
+            .flatten()
+    })
 }
 
 /// `$reflector->isTrait()`.
@@ -347,7 +365,7 @@ fn resolve_class_keywords(ty: &Type, type_context: &TypeContext) -> Result<Type,
         }
         Type::Object(object) => Ok(match object.get_class_name() {
             "self" => Type::object_of(type_context.get_declaring_class()),
-            "static" => Type::object_of(type_context.get_called_class()),
+            "static" | "$this" => Type::object_of(type_context.get_called_class()),
             // if there is no parent for the current class, we keep the
             // "parent" raw string
             "parent" => type_context
@@ -371,8 +389,8 @@ impl PhpDocExtractor {
         array_mutator_prefixes: Option<Vec<String>>,
     ) -> Self {
         Self {
-            doc_blocks: Mutex::new(HashMap::new()),
-            promoted_property_doc_blocks: Mutex::new(HashMap::new()),
+            doc_blocks: Cache::default(),
+            promoted_property_doc_blocks: Cache::default(),
             contexts: Mutex::new(HashMap::new()),
             doc_block_factory: doc_block_factory.unwrap_or_else(|| {
                 DocBlockFactory::new(
@@ -426,15 +444,7 @@ impl PhpDocExtractor {
         let Some(reflection_constructor) = entry.info.constructor() else {
             return Ok(None);
         };
-        let declaring = class_table::get(&reflection_constructor.class);
-        let context = self
-            .context_factory
-            .create_from_reflector(&Reflector::Method(
-                declaring
-                    .as_deref()
-                    .map_or_else(ReflectionClass::default, reflection_class),
-            ))
-            .map_err(Exception::Thrown)?;
+        let context = self.create_from_method(reflection_constructor)?;
 
         match self.create_doc_block(
             method_doc_comment(class, reflection_constructor).as_deref(),
@@ -453,13 +463,8 @@ impl PhpDocExtractor {
     fn find_doc_block(&self, class: &str, property: &str) -> Result<Found, Exception> {
         let property_hash = format!("{class}::{property}");
 
-        if let Some(found) = self
-            .doc_blocks
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(&property_hash)
-        {
-            return Ok(found.clone());
+        if let Some(found) = self.doc_blocks.get(&property_hash) {
+            return Ok(found);
         }
 
         let reflection_property = reflection_property(class, property);
@@ -490,18 +495,15 @@ impl PhpDocExtractor {
                 declaring_class: Some(declaring_class),
             }
         } else if let Some(found) =
-            self.doc_block_from_method(class, &uc_first_property, Source::Accessor, None)?
+            self.doc_block_from_method(class, &uc_first_property, Source::Accessor)?
         {
             found
         } else {
-            self.doc_block_from_method(class, &uc_first_property, Source::Mutator, None)?
+            self.doc_block_from_method(class, &uc_first_property, Source::Mutator)?
                 .unwrap_or_default()
         };
 
-        self.doc_blocks
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(property_hash, data.clone());
+        self.doc_blocks.insert(property_hash, data.clone());
         Ok(data)
     }
 
@@ -529,10 +531,8 @@ impl PhpDocExtractor {
             reflector.info.name.clone()
         };
 
-        for trait_name in &reflector.source.traits {
-            if class_table::get(trait_name).is_some_and(|t| t.info.has_property(property)) {
-                return self.doc_block_from_property(trait_name, property, Some(&declaring_class));
-            }
+        if let Some(trait_name) = trait_of_property(&reflector, &reflection_property) {
+            return self.doc_block_from_property(trait_name, property, Some(&declaring_class));
         }
 
         let context = self.create_from_reflector(&reflector)?;
@@ -556,9 +556,7 @@ impl PhpDocExtractor {
         class: &str,
         uc_first_property: &str,
         source: Source,
-        original_class: Option<&str>,
     ) -> Result<Option<Found>, Exception> {
-        let original_class = original_class.unwrap_or(class);
         let prefixes = if source == Source::Accessor {
             &self.accessor_prefixes
         } else {
@@ -593,36 +591,30 @@ impl PhpDocExtractor {
                         && method.number_of_required_parameters() <= 1
                 }
             };
-            usable.then(|| (prefix.clone(), method_name, method.clone()))
+            usable.then(|| (prefix.clone(), method.clone()))
         });
 
-        let Some((prefix, method_name, method)) = found else {
+        let Some((prefix, mut method)) = found else {
             return Ok(None);
         };
 
-        let Some(reflector) = class_table::get(&method.class) else {
-            return Ok(None);
-        };
-        let declaring_class = if is_trait(&reflector) {
-            original_class.to_owned()
+        let declaring_class = method.class.clone();
+
+        // a method that implements an abstract trait method uses the docblock of
+        // the trait when its own docblock has no tag for the type, for example
+        // when PHP gives it the docblock of a "use" statement
+        let tag = if source == Source::Accessor {
+            "@return"
         } else {
-            reflector.info.name.clone()
+            "@param"
         };
-
-        for trait_name in &reflector.source.traits {
-            if class_table::get(trait_name)
-                .is_some_and(|t| t.info.get_method(&method_name).is_some())
-            {
-                return self.doc_block_from_method(
-                    trait_name,
-                    uc_first_property,
-                    source,
-                    Some(&declaring_class),
-                );
-            }
+        if !method_doc_comment(class, &method).is_some_and(|doc| doc.contains(tag))
+            && let Some(abstract_method) = abstract_trait_method(&method)
+        {
+            method = abstract_method;
         }
 
-        let context = self.create_from_reflector(&reflector)?;
+        let context = self.create_from_method(&method)?;
         let prefix = if source == Source::Accessor {
             None
         } else {
@@ -669,6 +661,14 @@ impl PhpDocExtractor {
             .ok()
     }
 
+    /// The context of the class or trait where the method is written.
+    fn create_from_method(&self, method: &MethodInfo) -> Result<DocContext, Exception> {
+        class_table::get(&declaring_trait_or_class(method)).map_or_else(
+            || Ok(DocContext::default()),
+            |entry| self.create_from_reflector(&entry),
+        )
+    }
+
     /// `createFromReflector($reflector)`, cached per namespace and file.
     fn create_from_reflector(&self, reflector: &ClassEntry) -> Result<DocContext, Exception> {
         let reflection_class = reflection_class(reflector);
@@ -706,13 +706,8 @@ impl PhpDocExtractor {
     ) -> Result<Option<DocBlockData>, Exception> {
         let property_hash = format!("{class}::{property}");
 
-        if let Some(data) = self
-            .promoted_property_doc_blocks
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(&property_hash)
-        {
-            return Ok(data.clone());
+        if let Some(data) = self.promoted_property_doc_blocks.get(&property_hash) {
+            return Ok(data);
         }
 
         let data = match reflection_property(class, property) {
@@ -723,8 +718,6 @@ impl PhpDocExtractor {
         };
 
         self.promoted_property_doc_blocks
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
             .insert(property_hash, data.clone());
         Ok(data)
     }
@@ -754,7 +747,10 @@ impl PhpDocExtractor {
                 continue;
             };
 
-            let ty = self.php_doc_type_helper.get_type(tag_type)?;
+            let ty = match self.php_doc_type_helper.get_type(tag_type) {
+                Err(Exception::InvalidArgument(_)) => None,
+                ty => ty?,
+            };
             types.push(match ty {
                 Some(ty) => Some(resolve_class_keywords(&ty, &type_context)?),
                 None => None,
@@ -865,19 +861,16 @@ impl ConstructorArgumentTypeExtractor for PhpDocExtractor {
         class: &str,
         property: &str,
     ) -> Result<Option<Type>, Exception> {
-        let mut types = Vec::new();
-
-        if let Some((doc_block, _)) = self.doc_block_from_constructor(class, property)? {
-            for tag in doc_block.get_tags_by_name("param") {
-                let Some(tag_type) = tag_type(tag) else {
-                    continue;
-                };
-
-                types.push(self.php_doc_type_helper.get_type(tag_type)?);
-            }
-        }
-
-        if let Some(Some(ty)) = types.into_iter().next() {
+        if let Some((doc_block, declaring_class)) =
+            self.doc_block_from_constructor(class, property)?
+            && let Some(ty) = self.type_from_doc_block(
+                &doc_block,
+                Source::Mutator,
+                class,
+                Some(&declaring_class),
+                None,
+            )?
+        {
             return Ok(Some(ty));
         }
 
@@ -898,5 +891,32 @@ impl PropertyDocBlockExtractor for PhpDocExtractor {
         property: &str,
     ) -> Result<Option<Arc<DocBlock>>, Exception> {
         Ok(self.find_doc_block(class, property)?.doc_block)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use php_value::reflection::ClassInfo;
+
+    use super::*;
+
+    #[test]
+    #[expect(non_snake_case, reason = "the test name is PHPUnit's")]
+    fn testDocBlocksCacheSizeLimit() {
+        let class = "PhpDocExtractorCacheDummy";
+        class_table::declare_class(ClassInfo::new(class));
+        let extractor = PhpDocExtractor::default();
+        for i in 0..2000 {
+            let ty = extractor.get_type(class, &format!("unknown{i}"), &Context::default());
+            assert_eq!(ty.unwrap(), None);
+        }
+        assert!(extractor.doc_blocks.len() <= 1001);
+        assert!(extractor.promoted_property_doc_blocks.len() <= 1001);
+        assert!(
+            extractor
+                .doc_blocks
+                .get(&format!("{class}::unknown1999"))
+                .is_some()
+        );
     }
 }

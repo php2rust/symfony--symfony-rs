@@ -13,6 +13,7 @@ description = "Port of symfony/property-info"
 dependency-injection = ["dep:symfony-dependency-injection"]
 
 [dependencies]
+indexmap = "2"
 php-value = { workspace = true }
 phpdocumentor-reflection-docblock = { workspace = true }
 phpdocumentor-type-resolver = { workspace = true }

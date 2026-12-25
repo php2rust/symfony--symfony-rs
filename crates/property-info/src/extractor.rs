@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+mod cache;
 pub mod constructor_extractor;
 pub mod php_doc_extractor;
 pub mod php_stan_extractor;

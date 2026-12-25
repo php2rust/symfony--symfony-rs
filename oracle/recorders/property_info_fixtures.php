@@ -8,6 +8,7 @@
 //
 //   php oracle/recorders/property_info_fixtures.php > crates/property-info/tests/data/fixtures.json
 
+require __DIR__.'/lib/traits.php';
 require __DIR__.'/lib/typed.php';
 
 $root = dirname(__DIR__, 2).'/upstream/symfony';
@@ -103,6 +104,7 @@ foreach ($names as $name) {
         'parent' => $c->getParentClass() ? $c->getParentClass()->name : null,
         'interfaces' => $c->getInterfaceNames(),
         'traits' => $c->getTraitNames(),
+        'method_traits' => method_traits($c),
         'doc' => $c->getDocComment() ?: null,
         'backing' => $c->isEnum() ? type((new ReflectionEnum($name))->getBackingType()) : null,
         'methods' => [],
@@ -130,7 +132,7 @@ foreach ($names as $name) {
             'name' => $p->name,
             'class' => $p->class,
             'visibility' => visibility($p),
-            'set_visibility' => $p->isPrivateSet() ? 'private' : ($p->isProtectedSet() ? 'protected' : null),
+            'set_visibility' => $p->isPrivateSet() ? 'private' : ($p->isProtectedSet() ? 'protected' : ($p->isReadOnly() && $p->isPublic() ? 'public' : null)),
             'static' => $p->isStatic(),
             'readonly' => $p->isReadOnly(),
             'virtual' => $p->isVirtual(),

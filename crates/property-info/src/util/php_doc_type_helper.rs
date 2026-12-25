@@ -72,6 +72,15 @@ fn object_or_builtin(php_type: &str, class: Option<&str>) -> Result<Type, Except
     }
 }
 
+/// `isIntersection($type)`: also between parentheses.
+fn is_intersection(ty: &DocType) -> bool {
+    match ty {
+        DocType::Intersection(_) => true,
+        DocType::Expression(ty) => matches!(**ty, DocType::Intersection(_)),
+        _ => false,
+    }
+}
+
 fn value_error(message: &str) -> php_value::Thrown {
     php_value::Thrown::new("ValueError", message, 0)
 }
@@ -102,6 +111,13 @@ impl PhpDocTypeHelper {
         if let DocType::Nullable(actual_type) = var_type {
             is_nullable = true;
             var_type = actual_type;
+        }
+
+        if is_intersection(var_type) {
+            // It's safer to fall back to other extractors here, as
+            // resolving intersection types correctly is not easy at the
+            // moment
+            return Ok(None);
         }
 
         let DocType::Compound(compound) = var_type else {
@@ -138,6 +154,10 @@ impl PhpDocTypeHelper {
             } else {
                 ty
             };
+
+            if is_intersection(ty) {
+                return Ok(None);
+            }
 
             var_types.push(ty);
         }
@@ -222,6 +242,18 @@ impl PhpDocTypeHelper {
             }
 
             return Type::generic(ty, variable_types).map(Some);
+        }
+
+        if matches!(doc_type, DocType::Iterable(_)) {
+            if doc_type_string == "iterable" {
+                return Type::iterable(None, None).map(Some);
+            }
+
+            return Type::iterable(
+                self.get_optional_type(doc_type.get_value_type().as_ref())?,
+                self.get_optional_type(doc_type.get_key_type().as_ref())?,
+            )
+            .map(Some);
         }
 
         if doc_type_string.is_empty() {

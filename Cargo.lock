@@ -7880,6 +7880,7 @@ dependencies = [
 name = "symfony-property-info"
 version = "0.1.0"
 dependencies = [
+ "indexmap",
  "php2rs-rustfony-string",
  "php2rust-value",
  "phpdocumentor-reflection-docblock",
@@ -8746,6 +8747,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-value",
  "phpstan-phpdoc-parser",
+ "rstest",
  "serde_json",
  "symfony-dependency-injection",
 ]

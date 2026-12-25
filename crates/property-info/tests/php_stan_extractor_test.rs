@@ -7,6 +7,8 @@
     reason = "test helpers and data providers; a failure fails the test"
 )]
 
+use std::sync::Arc;
+
 use php_value::Key;
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
 use symfony_property_info::extractor::php_stan_extractor::AccessFilter;
@@ -15,6 +17,8 @@ use symfony_property_info::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor, PropertyTypeExtractor,
 };
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
+use symfony_type_info::type_context_factory::TypeContextFactory;
+use symfony_type_info::type_resolver::StringTypeResolver;
 use symfony_type_info::{Exception, IsList, Type};
 
 use crate::common::{declare_fixtures, fixture};
@@ -228,7 +232,7 @@ fn testInvalid() {
     let class = fixture("InvalidDummy");
     check_rows(
         &extractor,
-        ["pub", "stat", "foo", "bar", "baz"]
+        ["pub", "stat", "foo", "bar", "baz", "invalidKeyType"]
             .into_iter()
             .map(|property| (class.clone(), property, None))
             .collect(),
@@ -412,11 +416,16 @@ fn testPropertiesDefinedByTraits() {
                 Some(fobj("Dummy")),
             ),
             (
-                class,
+                class.clone(),
                 "dummyInAnotherNamespace",
                 Some(fobj(
                     "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
                 )),
+            ),
+            (
+                class,
+                "redeclaredPropertyInTraitInAnotherNamespace",
+                Some(fobj("TraitUsage\\DummyUsedInTrait")),
             ),
         ],
     );
@@ -897,4 +906,194 @@ fn testPromotedPropertyDocBlock() {
         );
         assert_eq!(get_type(&extractor, &class, property), ty, "{name}");
     }
+}
+
+#[test]
+fn testMethodsDefinedByTraits() {
+    let class = fixture("TraitUsage\\DummyUsingTrait");
+    check_rows(
+        &extractor(),
+        vec![
+            (
+                class.clone(),
+                "methodInTraitPrimitiveType",
+                Some(Type::string()),
+            ),
+            (
+                class.clone(),
+                "methodInTraitObjectSameNamespace",
+                Some(fobj("TraitUsage\\DummyUsedInTrait")),
+            ),
+            (
+                class.clone(),
+                "methodInTraitObjectDifferentNamespace",
+                Some(fobj("Dummy")),
+            ),
+            (
+                class.clone(),
+                "methodInExternalTraitPrimitiveType",
+                Some(Type::string()),
+            ),
+            (
+                class.clone(),
+                "methodInExternalTraitObjectSameNamespace",
+                Some(fobj("Dummy")),
+            ),
+            (
+                class.clone(),
+                "methodInExternalTraitObjectDifferentNamespace",
+                Some(fobj("TraitUsage\\DummyUsedInTrait")),
+            ),
+            (
+                class.clone(),
+                "methodInTraitInAnotherNamespace",
+                Some(fobj(
+                    "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                )),
+            ),
+            (
+                class.clone(),
+                "aliasedMethodInTraitInAnotherNamespace",
+                Some(fobj(
+                    "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                )),
+            ),
+            (
+                class.clone(),
+                "overriddenMethodInTraitInAnotherNamespace",
+                Some(fobj("TraitUsage\\DummyUsedInTrait")),
+            ),
+            (
+                class.clone(),
+                "abstractMethodInTraitInAnotherNamespace",
+                None,
+            ),
+            (
+                class.clone(),
+                "overriddenAbstractMethodInTraitInAnotherNamespace",
+                Some(fobj("TraitUsage\\DummyUsedInTrait")),
+            ),
+            (
+                class.clone(),
+                "templateInTraitInAnotherNamespace",
+                Some(list(Type::template("T", None))),
+            ),
+            (
+                class,
+                "mutatorInTraitInAnotherNamespace",
+                Some(fobj(
+                    "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                )),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn testConstructorDefinedByTrait() {
+    let class = fixture("TraitUsage\\DummyUsingTrait");
+    check_constructor_rows(vec![
+        (
+            class.clone(),
+            "dummyInConstructor",
+            Some(fobj(
+                "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+            )),
+        ),
+        (
+            class,
+            "templateInConstructor",
+            Some(list(Type::template("T", None))),
+        ),
+    ]);
+}
+
+#[test]
+fn testExtractConstructorTypesReturnNullOnUnsupportedType() {
+    check_constructor_rows(vec![(
+        fixture("ConstructorDummyWithUnsupportedType"),
+        "flags",
+        None,
+    )]);
+}
+
+#[test]
+fn testClassImportsWinOverTraitAndParentImports() {
+    let class = fixture("TraitUsage\\DummyImportingDummy");
+    check_rows(
+        &extractor(),
+        vec![
+            (class.clone(), "dummy", Some(fobj("Dummy"))),
+            (
+                class.clone(),
+                "dummyFromTrait",
+                Some(fobj(
+                    "TraitUsage\\AnotherNamespace\\DummyInAnotherNamespace",
+                )),
+            ),
+            (
+                class,
+                "dummyFromParent",
+                Some(fobj("TraitUsage\\DummyUsedInTrait")),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn testInheritedPromotedPropertyWithConstructorOverride() {
+    let expected_type = || Some(dict(Type::int()));
+    check_rows(
+        &extractor(),
+        [
+            "ParentWithPromotedPropertyDocBlock",
+            "ChildWithoutConstructorOverride",
+            "ChildWithConstructorOverride",
+        ]
+        .into_iter()
+        .map(|class| {
+            (
+                fixture(&format!("Extractor\\{class}")),
+                "items",
+                expected_type(),
+            )
+        })
+        .collect(),
+    );
+}
+
+#[test]
+fn testExtraTypeAliases() {
+    declare_fixtures();
+    let extra_type_aliases: Vec<(String, String)> = [
+        ("Email", "non-empty-string"),
+        ("Unresolvable", "NoSuchClass"),
+    ]
+    .map(|(name, ty)| (name.to_owned(), ty.to_owned()))
+    .to_vec();
+    let string_type_resolver = Arc::new(StringTypeResolver::new(extra_type_aliases.clone()));
+    let type_context_factory = Arc::new(TypeContextFactory::with_string_type_resolver(
+        Arc::clone(&string_type_resolver),
+        extra_type_aliases,
+    ));
+    let extractor = PhpStanExtractor::with_type_resolver(
+        None,
+        None,
+        None,
+        AccessFilter::AllowPrivate,
+        string_type_resolver,
+        type_context_factory,
+    );
+    let class = fixture("TypeAliasDummy");
+    assert_eq!(Some(Type::string()), get_type(&extractor, &class, "email"));
+    assert_eq!(
+        Some(list(Type::string())),
+        get_type(&extractor, &class, "emails")
+    );
+    assert_eq!(
+        Some(Type::string()),
+        extractor
+            .get_type_from_constructor(&class, "email")
+            .unwrap()
+    );
 }
