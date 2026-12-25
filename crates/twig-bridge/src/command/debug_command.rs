@@ -127,7 +127,7 @@ impl DebugCommand {
                     Some(&format!("fg=black;bg=green;href={file_link}")),
                     " ",
                     true,
-                    false,
+                    true,
                 )?,
                 None => io.success(&[&current])?,
             }
@@ -825,7 +825,7 @@ fn error(io: &mut SymfonyStyle<'_>, message: &str, alternatives: &[String]) -> R
         message.push_str(&alternatives.join("\n    "));
     }
 
-    io.block(&[&message], None, Some("fg=white;bg=red"), " ", true, false)
+    io.block(&[&message], None, Some("fg=white;bg=red"), " ", true, true)
 }
 
 /// `parseTemplateName($name)`: the namespace and the short name.

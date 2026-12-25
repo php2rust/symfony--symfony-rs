@@ -436,7 +436,7 @@ fn testTerminationFailureIsRethrownAfterTheRequestCompletesAndStopsTheWorker(
         run(&application, loop_max).expect_err("The termination failure must be rethrown.");
 
     assert!(is_thrown(&caught, class));
-    assert_eq!("Termination failed", caught.to_string());
+    assert_eq!(format!("{class}: Termination failed"), caught.to_string());
     assert_eq!(1, worker.completed_requests());
     assert_eq!((1, 1), (application.handled(), application.terminated()));
 }
@@ -459,7 +459,7 @@ fn testKernelTerminatesWhenSendingTheResponseFails() {
 
     assert_eq!(0, run(&application, 1).unwrap());
 
-    assert_eq!(vec!["Sending failed"], worker.reported());
+    assert_eq!(vec!["LogicException: Sending failed"], worker.reported());
     assert_eq!(0, worker.completed_requests());
     let (handling_request, terminated) = termination.lock().unwrap().take().unwrap();
     assert!(handling_request);
@@ -486,7 +486,7 @@ fn testRunHandlesTheNextRequestWhenSendingTheResponseFails() {
 
     assert_eq!(0, run(&application, 500).unwrap());
 
-    assert_eq!(vec!["Sending failed"], worker.reported());
+    assert_eq!(vec!["LogicException: Sending failed"], worker.reported());
     assert_eq!(1, worker.completed_requests());
     assert_eq!((2, 2), (application.handled(), application.terminated()));
 }
@@ -510,7 +510,7 @@ fn testKernelDoesNotTerminateWhenHandlingTheRequestFails() {
 
     assert_eq!(0, run(&application, 500).unwrap());
 
-    assert_eq!(vec!["Handling failed"], worker.reported());
+    assert_eq!(vec!["LogicException: Handling failed"], worker.reported());
     assert_eq!(1, worker.completed_requests());
     assert_eq!((2, 1), (application.handled(), application.terminated()));
 }
@@ -530,8 +530,8 @@ fn testTerminationErrorIsRethrownWhenSendingTheResponseAlsoFails() {
 
     let caught = run(&application, 500).expect_err("The termination error must be rethrown.");
 
-    assert_eq!("Termination failed", caught.to_string());
-    assert_eq!(vec!["Sending failed"], worker.reported());
+    assert_eq!("Error: Termination failed", caught.to_string());
+    assert_eq!(vec!["LogicException: Sending failed"], worker.reported());
     assert_eq!((1, 1), (application.handled(), application.terminated()));
 }
 

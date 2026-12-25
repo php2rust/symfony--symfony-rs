@@ -392,7 +392,7 @@ fn assert_name_is_rejected(class: &str) {
         .unwrap_err();
 
     assert!(
-        error.to_string().starts_with(&format!(
+        error.to_string().contains(&format!(
             "Tag \"scheduler.task\" on service \"{class}\" cannot resolve the name of the command to run"
         )),
         "{error}"

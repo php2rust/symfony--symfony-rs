@@ -516,7 +516,7 @@ fn byte_args(v: &Value) -> Vec<Vec<u8>> {
 #[test]
 fn FilenameFilterIteratorTest_testAccept() -> TestResult {
     let rows = provider("FilenameFilterIteratorTest", "testAccept");
-    assert_eq!(rows.len(), 7);
+    assert_eq!(rows.len(), 13);
     for (_, args) in rows {
         let inner = infos(&strs(&["test.php", "test.py", "foo.php"]));
         let iterator =

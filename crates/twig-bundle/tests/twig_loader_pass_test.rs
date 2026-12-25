@@ -208,7 +208,9 @@ fn testDebugCommandFindsFilesystemLoaders(#[case] decorate_loader: bool) {
     }
     loader.load(&Value::from("console.php"), None).unwrap();
 
+    let this = Arc::downgrade(&builder);
     let mut builder = builder.lock().unwrap();
+    builder.set_shared(this);
     builder
         .get_definition("twig.command.debug")
         .unwrap()
@@ -220,6 +222,7 @@ fn testDebugCommandFindsFilesystemLoaders(#[case] decorate_loader: bool) {
         .get("twig.command.debug", InvalidBehavior::Exception)
         .unwrap()
         .unwrap();
+    drop(builder);
     let mut tester = CommandTester::new(SharedCommand::from_value(&command).unwrap());
     let options = ExecuteOptions {
         decorated: Some(false),

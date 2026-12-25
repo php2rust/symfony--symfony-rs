@@ -541,16 +541,9 @@ fn date_case(name: &str) -> Option<(Value, bool)> {
         "array-object-with-date" => {
             let paris = DateTimeZone::new("Europe/Paris").ok()?;
             let date = DateTimeImmutable::new("2009-10-11", Some(&paris)).ok()?;
-            let values = PhpArray::list([
-                Value::new_object(GenericObject::new("stdClass", PhpArray::new())),
-                Value::new_object(date),
-            ]);
-            (
-                Value::Object(new_object(
-                    Subclass::named("ArrayObject").instantiate(values, 0),
-                )),
-                false,
-            )
+            let values =
+                PhpArray::list([StdClass::object(PhpArray::new()), Value::new_object(date)]);
+            (Value::Object(new_object(ArrayObject::new(values))), false)
         }
         _ => return None,
     })

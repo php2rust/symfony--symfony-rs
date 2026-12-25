@@ -216,7 +216,10 @@ impl Glob {
                 let mut pattern: Vec<u8> = delimiter.into_iter().collect();
                 pattern.extend_from_slice(&class);
                 pattern.extend(delimiter);
-                return if matches!(Pcre::new(&pattern), Err(PcreError::Compile(_))) {
+                // without a delimiter, the brackets are PHP's delimiters: PCRE rejects a POSIX class on its own
+                let lone_class =
+                    delimiter.is_none() && class.starts_with(b"[[:") && class.ends_with(b":]]");
+                return if lone_class || matches!(Pcre::new(&pattern), Err(PcreError::Compile(_))) {
                     b"(?!)".to_vec()
                 } else {
                     class

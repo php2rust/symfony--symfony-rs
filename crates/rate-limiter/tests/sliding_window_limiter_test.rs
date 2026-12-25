@@ -365,7 +365,7 @@ fn testRejectIntervalBelowOneSecond() {
     let storage = storage();
     assert_error(
         SlidingWindowLimiter::new("test", 10, &interval("PT0S"), shared(&storage)),
-        "InvalidIntervalException",
+        "Symfony\\Component\\RateLimiter\\Exception\\InvalidIntervalException",
         "The interval must be positive integer, \"0\" given.",
     );
 }
@@ -379,7 +379,7 @@ fn testRejectNegativeInterval() {
     };
     assert_error(
         SlidingWindowLimiter::new("test", 10, &interval, shared(&storage)),
-        "InvalidIntervalException",
+        "Symfony\\Component\\RateLimiter\\Exception\\InvalidIntervalException",
         "The interval must be positive integer, \"-1\" given.",
     );
 }
@@ -394,7 +394,7 @@ fn testRejectSubsecondInterval() {
     };
     assert_error(
         SlidingWindowLimiter::new("test", 10, &interval, shared(&storage)),
-        "InvalidIntervalException",
+        "Symfony\\Component\\RateLimiter\\Exception\\InvalidIntervalException",
         "The interval must be positive integer, \"0\" given.",
     );
 }
