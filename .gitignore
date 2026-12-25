@@ -2,3 +2,5 @@
 /upstream
 /oracle/out/
 __pycache__/
+# What a Redis server started here for the tests writes.
+/dump.rdb
