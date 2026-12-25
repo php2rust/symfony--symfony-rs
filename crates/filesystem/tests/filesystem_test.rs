@@ -950,6 +950,23 @@ fn testLinkWithSameTarget() -> TestResult {
 #[case("/aa/bb/../../cc", "/aa/../dd/..", "cc/")]
 #[case("/../aa/bb/cc", "/aa/dd/..", "bb/cc/")]
 #[case("/../../aa/../bb/cc", "/aa/dd/..", "../bb/cc/")]
+#[cfg_attr(windows, case("C:/aa/bb/cc", "C:/aa/dd/..", "bb/cc/"))]
+#[cfg_attr(windows, case("C:/aa/bb/cc", "c:/aa/dd/..", "bb/cc/"))]
+#[cfg_attr(windows, case("c:/aa/../bb/cc", "c:/aa/dd/..", "../bb/cc/"))]
+#[cfg_attr(windows, case("C:/aa/bb/../../cc", "C:/aa/../dd/..", "cc/"))]
+#[cfg_attr(windows, case("C:/../aa/bb/cc", "C:/aa/dd/..", "bb/cc/"))]
+#[cfg_attr(windows, case("C:/../../aa/../bb/cc", "C:/aa/dd/..", "../bb/cc/"))]
+#[cfg_attr(windows, case("D:/", "C:/aa/../bb/cc", "D:/"))]
+#[cfg_attr(windows, case("D:/aa/bb", "C:/aa", "D:/aa/bb/"))]
+#[cfg_attr(windows, case("D:/../../aa/../bb/cc", "C:/aa/dd/..", "D:/bb/cc/"))]
+#[cfg_attr(
+    windows,
+    case(
+        "c:\\var\\lib/symfony/src/Symfony/",
+        "c:/var/lib/symfony/",
+        "src/Symfony/"
+    )
+)]
 fn testMakePathRelative(
     #[case] end_path: &str,
     #[case] start_path: &str,

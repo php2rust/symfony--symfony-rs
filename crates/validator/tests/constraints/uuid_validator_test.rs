@@ -166,9 +166,14 @@ fn testValidStrictUuidWithWhitespacesNamed() -> Result<(), Error> {
 }
 
 /// `getInvalidStrictUuids()`.
-const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
+const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 35] = [
     (
         "216fff40-98d9-11e3-a5e2_0800200c9a66",
+        Uuid::INVALID_CHARACTERS_ERROR,
+        None,
+    ),
+    (
+        "216gff40-98d9-11e3-a5e2-0800200c9a66",
         Uuid::INVALID_CHARACTERS_ERROR,
         None,
     ),
@@ -178,7 +183,17 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         None,
     ),
     (
+        "216fff40-98d9-11e3-a5e-20800200c9a66",
+        Uuid::INVALID_HYPHEN_PLACEMENT_ERROR,
+        None,
+    ),
+    (
         "216f-ff40-98d9-11e3-a5e2-0800200c9a66",
+        Uuid::INVALID_HYPHEN_PLACEMENT_ERROR,
+        None,
+    ),
+    (
+        "216fff40-98d9-11e3-a5e2-0800-200c9a66",
         Uuid::INVALID_HYPHEN_PLACEMENT_ERROR,
         None,
     ),
@@ -188,8 +203,18 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         None,
     ),
     (
+        "216fff40-98d9-11e3-a5e20800200c9a66",
+        Uuid::INVALID_HYPHEN_PLACEMENT_ERROR,
+        None,
+    ),
+    (
         "216fff4098d911e3a5e20800200c9a66",
         Uuid::INVALID_HYPHEN_PLACEMENT_ERROR,
+        None,
+    ),
+    (
+        "216fff40-98d9-11e3-a5e2-0800200c9a6",
+        Uuid::TOO_SHORT_ERROR,
         None,
     ),
     (
@@ -198,7 +223,17 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         None,
     ),
     (
+        "216fff40-98d9-01e3-a5e2-0800200c9a66",
+        Uuid::INVALID_VERSION_ERROR,
+        None,
+    ),
+    (
         "216fff40-98d9-91e3-a5e2-0800200c9a66",
+        Uuid::INVALID_VERSION_ERROR,
+        None,
+    ),
+    (
+        "216fff40-98d9-a1e3-a5e2-0800200c9a66",
         Uuid::INVALID_VERSION_ERROR,
         None,
     ),
@@ -208,7 +243,17 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         None,
     ),
     (
+        "216fff40-98d9-c1e3-a5e2-0800200c9a66",
+        Uuid::INVALID_VERSION_ERROR,
+        None,
+    ),
+    (
         "216fff40-98d9-d1e3-a5e2-0800200c9a66",
+        Uuid::INVALID_VERSION_ERROR,
+        None,
+    ),
+    (
+        "216fff40-98d9-e1e3-a5e2-0800200c9a66",
         Uuid::INVALID_VERSION_ERROR,
         None,
     ),
@@ -228,7 +273,17 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         Some(&[Uuid::V1_MAC, Uuid::V3_MD5, Uuid::V4_RANDOM, Uuid::V5_SHA1]),
     ),
     (
+        "216fff40-98d9-11e3-05e2-0800200c9a66",
+        Uuid::INVALID_VARIANT_ERROR,
+        None,
+    ),
+    (
         "216fff40-98d9-11e3-15e2-0800200c9a66",
+        Uuid::INVALID_VARIANT_ERROR,
+        None,
+    ),
+    (
+        "216fff40-98d9-11e3-25e2-0800200c9a66",
         Uuid::INVALID_VARIANT_ERROR,
         None,
     ),
@@ -238,7 +293,17 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         None,
     ),
     (
+        "216fff40-98d9-11e3-45e2-0800200c9a66",
+        Uuid::INVALID_VARIANT_ERROR,
+        None,
+    ),
+    (
         "216fff40-98d9-11e3-55e2-0800200c9a66",
+        Uuid::INVALID_VARIANT_ERROR,
+        None,
+    ),
+    (
+        "216fff40-98d9-11e3-65e2-0800200c9a66",
         Uuid::INVALID_VARIANT_ERROR,
         None,
     ),
@@ -248,7 +313,17 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         None,
     ),
     (
+        "216fff40-98d9-11e3-c5e2-0800200c9a66",
+        Uuid::INVALID_VARIANT_ERROR,
+        None,
+    ),
+    (
         "216fff40-98d9-11e3-d5e2-0800200c9a66",
+        Uuid::INVALID_VARIANT_ERROR,
+        None,
+    ),
+    (
+        "216fff40-98d9-11e3-e5e2-0800200c9a66",
         Uuid::INVALID_VARIANT_ERROR,
         None,
     ),
@@ -257,9 +332,13 @@ const INVALID_STRICT_UUIDS: [(&str, &str, Option<&[i64]>); 19] = [
         Uuid::INVALID_VARIANT_ERROR,
         None,
     ),
-    // Non-standard UUID allowed by some other systems
     (
         "{216fff40-98d9-11e3-a5e2-0800200c9a66}",
+        Uuid::INVALID_CHARACTERS_ERROR,
+        None,
+    ),
+    (
+        "[216fff40-98d9-11e3-a5e2-0800200c9a66]",
         Uuid::INVALID_CHARACTERS_ERROR,
         None,
     ),
@@ -281,13 +360,16 @@ fn testInvalidStrictUuids() -> Result<(), Error> {
 }
 
 /// `getValidNonStrictUuids()`.
-const VALID_NON_STRICT_UUIDS: [&str; 5] = [
-    "216fff40-98d9-11e3-a5e2-0800200c9a66", // Version 1 UUID in lowercase
-    "456daefb-5aa6-41b5-8dbc-068b05a8b201", // Version 4 UUID in lowercase
-    // Non-standard UUIDs allowed by some other systems
-    "216f-ff40-98d9-11e3-a5e2-0800-200c-9a66", // Non-standard dash positions (every 4 chars)
-    "216fff4098d911e3a5e20800200c9a66",        // No dashes at all
-    "[216fff40-98d9-11e3-a5e2-0800200c9a66]",  // Wrapped with squared braces
+const VALID_NON_STRICT_UUIDS: [&str; 9] = [
+    "216fff40-98d9-11e3-a5e2-0800200c9a66",
+    "216FFF40-98D9-11E3-A5E2-0800200C9A66",
+    "456daefb-5aa6-41b5-8dbc-068b05a8b201",
+    "456DAEFb-5AA6-41B5-8DBC-068b05a8B201",
+    "216f-ff40-98d9-11e3-a5e2-0800-200c-9a66",
+    "216fff40-98d911e3-a5e20800-200c9a66",
+    "216fff4098d911e3a5e20800200c9a66",
+    "{216fff40-98d9-11e3-a5e2-0800200c9a66}",
+    "[216fff40-98d9-11e3-a5e2-0800200c9a66]",
 ];
 
 fn non_strict(message: Option<&str>) -> Uuid {
@@ -307,9 +389,13 @@ fn testValidNonStrictUuids() -> Result<(), Error> {
 }
 
 /// `getInvalidNonStrictUuids()`.
-const INVALID_NON_STRICT_UUIDS: [(&str, &str); 4] = [
+const INVALID_NON_STRICT_UUIDS: [(&str, &str); 7] = [
     (
         "216fff40-98d9-11e3-a5e2_0800200c9a66",
+        Uuid::INVALID_CHARACTERS_ERROR,
+    ),
+    (
+        "216gff40-98d9-11e3-a5e2-0800200c9a66",
         Uuid::INVALID_CHARACTERS_ERROR,
     ),
     (
@@ -317,9 +403,14 @@ const INVALID_NON_STRICT_UUIDS: [(&str, &str); 4] = [
         Uuid::INVALID_CHARACTERS_ERROR,
     ),
     (
+        "216fff40-98d9-11e3-a5e2_0800200c9a6",
+        Uuid::INVALID_CHARACTERS_ERROR,
+    ),
+    (
         "216fff40-98d9-11e3-a5e-20800200c9a66",
         Uuid::INVALID_HYPHEN_PLACEMENT_ERROR,
     ),
+    ("216fff40-98d9-11e3-a5e2-0800200c9a6", Uuid::TOO_SHORT_ERROR),
     (
         "216fff40-98d9-11e3-a5e2-0800200c9a666",
         Uuid::TOO_LONG_ERROR,
