@@ -677,7 +677,7 @@ fn testAssociatedEntityReferencedByPrimaryKey(mut case: Case) {
 
     case.test
         .build_violation("This value is already used.")
-        .at_path("property.path.single")
+        .at_path("property.path.singleId")
         .set_parameter("{{ value }}", Value::Int(1))
         .set_invalid_value(Value::Int(1))
         .set_code(NOT_UNIQUE_ERROR)
@@ -1024,9 +1024,40 @@ fn testValidateMappingOfFieldNames(mut case: Case) {
 
     case.test
         .build_violation("myMessage")
-        .at_path("property.path.name")
+        .at_path("property.path.primaryName")
         .set_parameter("{{ value }}", "\"Foo\"")
         .set_invalid_value("Foo")
+        .set_cause(list(&[&entity]))
+        .set_code(NOT_UNIQUE_ERROR)
+        .assert_raised();
+}
+
+#[rstest]
+fn testValidateMappingOfFieldNamesWithErrorPath(mut case: Case) {
+    let names = php_array!["primaryName" => "name", "secondaryName" => "name2"];
+    let constraint = UniqueEntity {
+        error_path: Some("secondaryName".to_owned()),
+        ..entity_class_constraint(Value::from(names), "DoubleNameEntity")
+    };
+
+    let entity = double("DoubleNameEntity", 1, Some("Foo"), Some("Bar"));
+    let dto = fixture(
+        "CreateDoubleNameEntity",
+        &[
+            ("primaryName", Value::from("Foo")),
+            ("secondaryName", Value::from("Bar")),
+        ],
+    );
+
+    case.persist(&[&entity]);
+
+    case.validate(&dto, &constraint).unwrap();
+
+    case.test
+        .build_violation("myMessage")
+        .at_path("property.path.secondaryName")
+        .set_parameter("{{ value }}", "\"Bar\"")
+        .set_invalid_value("Bar")
         .set_cause(list(&[&entity]))
         .set_code(NOT_UNIQUE_ERROR)
         .assert_raised();

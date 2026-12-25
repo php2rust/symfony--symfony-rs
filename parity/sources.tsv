@@ -1496,6 +1496,7 @@ crates/doctrine-bridge/src/types/abstract_uid_type.rs	symfony/doctrine-bridge	Ty
 crates/doctrine-bridge/src/types/date_point_type.rs	symfony/doctrine-bridge	Types/DatePointType.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/src/types/date_point_type.rs	symfony/doctrine-bridge	Types/DayPointType.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/src/types/date_point_type.rs	symfony/doctrine-bridge	Types/TimePointType.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
+crates/doctrine-bridge/src/types/platform_helper.rs	symfony/doctrine-bridge	Types/PlatformHelper.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/src/types/ulid_type.rs	symfony/doctrine-bridge	Types/UlidType.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/src/types/uuid_type.rs	symfony/doctrine-bridge	Types/UuidType.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/src/validator/constraints/unique_entity.rs	symfony/doctrine-bridge	Validator/Constraints/UniqueEntity.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
@@ -1545,8 +1546,11 @@ crates/doctrine-bridge/tests/schema_listener/remember_me_token_provider_doctrine
 crates/doctrine-bridge/tests/security/remember_me/doctrine_token_provider_test.rs	symfony/doctrine-bridge	Tests/Security/RememberMe/DoctrineTokenProviderTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/tests/security/remember_me/doctrine_token_provider_test.rs	symfony/doctrine-bridge	Tests/Security/RememberMe/DoctrineTokenProviderPostgresTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/tests/security/user/entity_user_provider_test.rs	symfony/doctrine-bridge	Tests/Security/User/EntityUserProviderTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
+crates/doctrine-bridge/tests/types/abstract_uid_type_database_value_test.rs	symfony/doctrine-bridge	Tests/Types/AbstractUidTypeDatabaseValueTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
+crates/doctrine-bridge/tests/types/abstract_uid_type_test.rs	symfony/doctrine-bridge	Tests/Types/AbstractUidTypeTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/tests/types/date_point_type_test.rs	symfony/doctrine-bridge	Tests/Types/DatePointTypeTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/tests/types/day_point_type_test.rs	symfony/doctrine-bridge	Tests/Types/DayPointTypeTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
+crates/doctrine-bridge/tests/types/platform_helper_test.rs	symfony/doctrine-bridge	Tests/Types/PlatformHelperTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/tests/types/time_point_type_test.rs	symfony/doctrine-bridge	Tests/Types/TimePointTypeTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/tests/types/ulid_type_test.rs	symfony/doctrine-bridge	Tests/Types/UlidTypeTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c
 crates/doctrine-bridge/tests/types/uuid_type_test.rs	symfony/doctrine-bridge	Tests/Types/UuidTypeTest.php	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c

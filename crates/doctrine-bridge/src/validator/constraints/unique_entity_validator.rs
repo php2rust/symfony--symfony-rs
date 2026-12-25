@@ -261,12 +261,20 @@ impl ConstraintValidatorInterface for UniqueEntityValidator {
         }
 
         let first_field = fields.values().next().map_or_else(String::new, string_of);
-        let error_path = constraint
-            .error_path
-            .clone()
-            .unwrap_or_else(|| first_field.clone());
-        let invalid_value = criteria
+        let error_path =
+            constraint
+                .error_path
+                .clone()
+                .unwrap_or_else(|| match fields.iter().next() {
+                    Some((Key::Str(name), _)) => name.to_string_lossy().into_owned(),
+                    _ => first_field.clone(),
+                });
+        let error_field = fields
             .get(&Key::from(error_path.as_str()))
+            .filter(|field| !field.is_null())
+            .map_or_else(|| error_path.clone(), string_of);
+        let invalid_value = criteria
+            .get(&Key::from(error_field.as_str()))
             .filter(|value| !value.is_null())
             .or_else(|| criteria.get(&Key::from(first_field.as_str())))
             .cloned()

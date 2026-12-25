@@ -14,8 +14,8 @@ use php2rust_doctrine_dbal::types::{ConversionError, Type};
 use rstest::{fixture, rstest};
 use symfony_doctrine_bridge::types::UidDbalType;
 use symfony_doctrine_bridge::types::ulid_type::ulid_type;
-use symfony_uid::Ulid;
 use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{AbstractUid, Ulid};
 
 use super::mock_uid::MockUid;
 
@@ -60,23 +60,37 @@ fn testUlidConvertsToDatabaseValue(r#type: UidDbalType) {
     assert_equals(&expected, &actual);
 }
 
-/// A mocked uid whose `$method()` returns `'foo'`, converted on
-/// `platform`: `'foo'`, from one call.
-fn mock_converts(r#type: &UidDbalType, method: &'static str, platform: &dyn AbstractPlatform) {
+/// A mocked uid whose `$method()` returns `text`, converted on
+/// `platform`: `text`, from one call.
+fn mock_converts(
+    r#type: &UidDbalType,
+    method: &'static str,
+    text: &[u8],
+    platform: &dyn AbstractPlatform,
+) {
     let mock = Arc::new(MockUid {
         method,
+        text: text.to_vec(),
         ..MockUid::default()
     });
     let actual = r#type
         .convert_to_database_value(&Value::Object(mock.clone()), platform)
         .unwrap();
     assert_eq!(1, mock.calls());
-    assert_equals(&Value::from("foo"), &actual);
+    assert_equals(&Value::string(text.to_vec()), &actual);
 }
 
 #[rstest]
 fn testUlidInterfaceConvertsToDatabaseValue(r#type: UidDbalType) {
-    mock_converts(&r#type, "toRfc4122", &PostgreSQLPlatform::new());
+    let rfc4122 = Ulid::from_string(DUMMY_ULID.as_bytes())
+        .unwrap()
+        .to_rfc4122();
+    mock_converts(
+        &r#type,
+        "toRfc4122",
+        rfc4122.as_bytes(),
+        &PostgreSQLPlatform::new(),
+    );
 }
 
 #[rstest]
@@ -157,7 +171,7 @@ fn testReturnValueIfUlidForPHPValue(r#type: UidDbalType) {
 
 #[rstest]
 fn testGetName(r#type: UidDbalType) {
-    assert_eq!("ulid", r#type.uid_type().get_name());
+    assert_eq!(Some("ulid"), r#type.uid_type().get_name());
 }
 
 #[rstest]

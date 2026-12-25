@@ -14,8 +14,8 @@ use php2rust_doctrine_dbal::types::{ConversionError, Type};
 use rstest::{fixture, rstest};
 use symfony_doctrine_bridge::types::UidDbalType;
 use symfony_doctrine_bridge::types::uuid_type::uuid_type;
-use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{AbstractUid, Uuid};
 
 use super::mock_uid::MockUid;
 
@@ -55,28 +55,42 @@ fn testUuidConvertsToDatabaseValue(r#type: UidDbalType) {
     assert_equals(&expected, &actual);
 }
 
-/// A mocked uid whose `$method()` returns `'foo'`, converted on
-/// `platform`: `'foo'`, from one call.
-fn mock_converts(r#type: &UidDbalType, method: &'static str, platform: &dyn AbstractPlatform) {
+/// A mocked uid whose `$method()` returns `text`, converted on
+/// `platform`: `text`, from one call.
+fn mock_converts(
+    r#type: &UidDbalType,
+    method: &'static str,
+    text: &[u8],
+    platform: &dyn AbstractPlatform,
+) {
     let mock = Arc::new(MockUid {
         method,
+        text: text.to_vec(),
         ..MockUid::default()
     });
     let actual = r#type
         .convert_to_database_value(&Value::Object(mock.clone()), platform)
         .unwrap();
     assert_eq!(1, mock.calls());
-    assert_equals(&Value::from("foo"), &actual);
+    assert_equals(&Value::string(text.to_vec()), &actual);
 }
 
 #[rstest]
 fn testUuidInterfaceConvertsToNativeUidDatabaseValue(r#type: UidDbalType) {
-    mock_converts(&r#type, "toRfc4122", &PostgreSQLPlatform::new());
+    mock_converts(
+        &r#type,
+        "toRfc4122",
+        DUMMY_UUID.as_bytes(),
+        &PostgreSQLPlatform::new(),
+    );
 }
 
 #[rstest]
 fn testUuidInterfaceConvertsToBinaryDatabaseValue(r#type: UidDbalType) {
-    mock_converts(&r#type, "toBinary", &MySQLPlatform::new());
+    let binary = Uuid::from_string(DUMMY_UUID.as_bytes())
+        .unwrap()
+        .to_binary();
+    mock_converts(&r#type, "toBinary", &binary, &MySQLPlatform::new());
 }
 
 #[rstest]
@@ -151,7 +165,7 @@ fn testReturnValueIfUuidForPHPValue(r#type: UidDbalType) {
 
 #[rstest]
 fn testGetName(r#type: UidDbalType) {
-    assert_eq!("uuid", r#type.uid_type().get_name());
+    assert_eq!(Some("uuid"), r#type.uid_type().get_name());
 }
 
 #[rstest]

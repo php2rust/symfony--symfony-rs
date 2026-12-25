@@ -367,7 +367,10 @@ pub(crate) fn find_by_id(
         return Ok(id.clone());
     }
     if let Value::Array(id) = id
-        && id.iter().any(|(_, value)| value.is_null())
+        // Doctrine would load all the entities that match a list of values
+        && id
+            .values()
+            .any(|value| matches!(value, Value::Null | Value::Array(_)))
     {
         return Ok(Value::Null);
     }

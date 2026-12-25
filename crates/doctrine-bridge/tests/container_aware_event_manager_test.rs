@@ -10,7 +10,7 @@
 //! Upstream: symfony/doctrine-bridge Tests/ContainerAwareEventManagerTest.php
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use php_value::Thrown;
@@ -466,4 +466,43 @@ fn an_error_of_has_listeners_is_thrown_by_the_dispatch() {
 
     assert!(!manager.has_listeners("foo"));
     manager.dispatch_event("foo", None).unwrap();
+}
+
+#[rstest]
+fn testDispatchEventAfterALazyListenerFailedToInitialize() {
+    let [listener1, listener2, listener3] = [(); 3].map(|()| MyListener::new());
+    let fail = Arc::new(AtomicBool::new(true));
+    let locator: ListenerLocator = {
+        let fail = Arc::clone(&fail);
+        let listeners = [&listener1, &listener2, &listener3].map(Arc::clone);
+        Arc::new(move |id: &str| {
+            let [listener1, listener2, listener3] = &listeners;
+            Ok(match id {
+                "lazy1" => listener1.clone(),
+                "lazy2" if fail.load(Ordering::SeqCst) => {
+                    return Err("Cannot build lazy2.".into());
+                }
+                "lazy2" => listener2.clone(),
+                _ => listener3.clone(),
+            })
+        })
+    };
+    let evm = ContainerAwareEventManager::new(locator, Vec::new());
+    for id in ["lazy1", "lazy2", "lazy3"] {
+        evm.try_add_event_listener(&["foo"], &service(id)).unwrap();
+    }
+
+    let error = evm.try_dispatch_event("foo", None).unwrap_err();
+    assert_eq!("Cannot build lazy2.", error.to_string());
+
+    fail.store(false, Ordering::SeqCst);
+    evm.try_dispatch_event("foo", None).unwrap();
+
+    assert_eq!(
+        expected(&[&listener1, &listener2, &listener3]),
+        ids(&evm.try_get_listeners("foo").unwrap())
+    );
+    assert_eq!(1, listener1.event_name_count());
+    assert_eq!(1, listener2.event_name_count());
+    assert_eq!(1, listener3.event_name_count());
 }

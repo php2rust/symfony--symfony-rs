@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Key, Object, PhpArray, Thrown, Value};
+use php_value::{Handle, Key, Object, PhpArray, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_doctrine_bridge::argument_resolver::entity_value_resolver::{
     EntityValueResolver, ExpressionEvaluator,
@@ -665,4 +665,34 @@ fn testAlreadyResolved() {
     let argument = create_argument(Some("stdClass"), None, "arg", false);
 
     assert!(same(&[], &resolver.resolve(&request, &argument).unwrap()));
+}
+
+#[rstest]
+fn testResolveWithArrayIdArrayValue() {
+    let manager = Arc::new(MockManager::default());
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let request = request(&[("id", Value::from(php_array!["id" => php_array![1, 2]]))]);
+    let argument = create_argument(Some("stdClass"), None, "arg", true);
+
+    let resolved = resolver.resolve(&request, &argument).unwrap();
+
+    assert!(same(&[Value::Null], &resolved));
+    assert_eq!(Vec::<String>::new(), manager.get_repository_calls());
+}
+
+#[rstest]
+fn testResolveWithCompositeIdArrayValue() {
+    let manager = Arc::new(MockManager::default());
+    let resolver = resolver(Some(Arc::clone(&manager)));
+    let request = request(&[
+        ("foo", Value::Int(1)),
+        ("bar", Value::from(php_array![1, 2])),
+    ]);
+    let entity = map_entity(&[("id", Value::from(php_array!["foo", "bar"]))]);
+    let argument = create_argument(Some("stdClass"), Some(entity), "arg", false);
+
+    let (class, _) = error(resolver.resolve(&request, &argument));
+
+    assert_eq!(NOT_FOUND, class);
+    assert_eq!(Vec::<String>::new(), manager.get_repository_calls());
 }

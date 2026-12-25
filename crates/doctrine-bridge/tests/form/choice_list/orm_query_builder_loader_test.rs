@@ -7,12 +7,17 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php
 
-use php_value::php_array;
-use php2rust_doctrine_dbal::ArrayParameterType;
-use rstest::rstest;
+use std::sync::Arc;
 
-use super::orm_query_builder_loader_mock::check;
-use crate::doctrine_test_helper::FIXTURES;
+use php_value::{PhpArray, php_array};
+use php2rust_doctrine_dbal::{ArrayParameterType, DriverManager};
+use php2rust_doctrine_event_manager::EventManager;
+use php2rust_doctrine_orm::entity_manager::EntityManager;
+use rstest::rstest;
+use symfony_doctrine_bridge::form::choice_list::EntityLoaderInterface;
+
+use super::orm_query_builder_loader_mock::{check, check_on, loader_of};
+use crate::doctrine_test_helper::{FIXTURES, create_test_configuration};
 
 /// `checkIdentifierType($classname, $expectedType)`.
 fn check_identifier_type(classname: &str, expected_type: ArrayParameterType) {
@@ -85,6 +90,73 @@ fn testEmbeddedIdentifierName() {
             "ORMQueryBuilderLoader_getEntitiesByIds_id_value".to_owned(),
             php_array![1, 2, 3],
             ArrayParameterType::Integer,
+        ),
+    );
+}
+
+/// `createEntityManagerWithPlatform(new PostgreSQLPlatform())`: the
+/// version of the server is given, so nothing connects to it.
+fn create_postgresql_entity_manager() -> Arc<EntityManager> {
+    let config = create_test_configuration();
+    let params = php_array!["driver" => "pdo_pgsql", "serverVersion" => "16"];
+    let connection = Arc::new(DriverManager::get_connection(params, None).unwrap());
+    EntityManager::create(connection, config, Some(Arc::new(EventManager::new()))).unwrap()
+}
+
+#[rstest]
+#[case::GuidIdEntity("GuidIdEntity")]
+#[case::UuidIdEntity("UuidIdEntity")]
+fn testFilterInvalidGuidsOnNativeGuidPlatform(#[case] entity_class: &str) {
+    check_on(
+        create_postgresql_entity_manager(),
+        &format!("{FIXTURES}{entity_class}"),
+        "id",
+        &php_array![
+            "71c5fd46-3f16-4abb-bad7-90ac1e654a2d",
+            "B98E8E11-2897-44DF-AD24-D2627EB7F499",
+            "foo",
+            1,
+            "71c5fd463f164abbbad790ac1e654a2d",
+            "{4d0a0dcb-2ba2-4b30-b4b5-2b3e26b45ae7}",
+            "{4d0a0dcb-2ba2-4b30-b4b5-2b3e26b45ae7",
+            "71c5fd46-3f16-4abb-bad7-90ac1e654a2d\n"
+        ],
+        (
+            "ORMQueryBuilderLoader_getEntitiesByIds_id".to_owned(),
+            php_array![
+                "71c5fd46-3f16-4abb-bad7-90ac1e654a2d",
+                "B98E8E11-2897-44DF-AD24-D2627EB7F499"
+            ],
+            ArrayParameterType::String,
+        ),
+    );
+}
+
+#[test]
+fn testReturnEmptyWhenAllGuidsInvalidOnNativeGuidPlatform() {
+    let em = create_postgresql_entity_manager();
+    let (loader, calls) = loader_of(em, &format!("{FIXTURES}GuidIdEntity"));
+
+    let entities = loader
+        .get_entities_by_ids("id", &php_array!["foo", "123"])
+        .unwrap();
+
+    assert_eq!(PhpArray::new(), entities);
+    assert_eq!(0, calls.lock().unwrap().get_query);
+}
+
+#[rstest]
+#[case::GuidIdEntity("GuidIdEntity")]
+#[case::UuidIdEntity("UuidIdEntity")]
+fn testDoesNotFilterNonGuidValuesOnSqlite(#[case] entity_class: &str) {
+    check(
+        &format!("{FIXTURES}{entity_class}"),
+        "id",
+        php_array!["71c5fd46-3f16-4abb-bad7-90ac1e654a2d", "", "foo", 1],
+        (
+            "ORMQueryBuilderLoader_getEntitiesByIds_id".to_owned(),
+            php_array!["71c5fd46-3f16-4abb-bad7-90ac1e654a2d", "foo", 1],
+            ArrayParameterType::String,
         ),
     );
 }

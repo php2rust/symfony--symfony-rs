@@ -20,6 +20,7 @@ use symfony_console::attribute::reflection::reflection_member::{
     FunctionSource, MemberAttribute, Parameter, ReflectionMember,
 };
 use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::InputArgument;
 use symfony_console::input::input_definition::{InputDefinition, Item};
@@ -505,4 +506,187 @@ fn testResolveOptionAlreadyResolved() {
         &[],
         &resolve(&resolver, "entity", &input, &member).unwrap()
     ));
+}
+
+/// `resolve()` of a disabled parameter: nothing, and no manager is asked.
+fn assert_disabled(entities: &EntityValueResolver, input: &Input, member: &Parameter) {
+    let values = resolve(entities, "entity", input, member).unwrap();
+    assert!(same(&[], &values));
+}
+
+#[rstest]
+fn testResolveDisabledArgument() {
+    let input = input(php_array!["entity" => 1], vec![argument("entity")]);
+    let disabled = [("disabled", Value::Bool(true))];
+    let member = create_member("entity", "stdClass", &disabled, Member::default());
+
+    assert_disabled(&resolver(None), &input, &member);
+}
+
+#[rstest]
+fn testResolveDisabledOption() {
+    let input = input(php_array!["--entity" => 1], vec![option("entity")]);
+    let disabled = [("disabled", Value::Bool(true))];
+    let as_option = Member {
+        as_option: true,
+        ..Member::default()
+    };
+    let member = create_member("entity", "stdClass", &disabled, as_option);
+
+    assert_disabled(&resolver(None), &input, &member);
+}
+
+#[rstest]
+fn testResolveDisabledByDefault() {
+    let resolver = EntityValueResolver::new(
+        create_registry(None),
+        None,
+        map_entity(&[("disabled", Value::Bool(true))]),
+        Vec::new(),
+    );
+    let input = input(php_array!["entity" => 1], vec![argument("entity")]);
+    // createMember() without a #[MapEntity]
+    let member = Parameter::new("entity")
+        .typed("stdClass")
+        .with(Argument::default());
+
+    assert_disabled(&resolver, &input, &member);
+}
+
+/// `#[MapEntity(...$arguments)]`.
+fn map_entity_attribute(arguments: &[(&str, Value)]) -> MemberAttribute {
+    MemberAttribute::Other {
+        class: MAP_ENTITY.to_owned(),
+        object: map_entity(arguments).object(),
+    }
+}
+
+/// `?\stdClass $$name = null`.
+fn optional_entity(name: &str) -> Parameter {
+    Parameter::new(name)
+        .typed("?stdClass")
+        .optional(Value::Null)
+}
+
+/// Resolves the parameter `post` to the object that `find()` gives for 7.
+fn assert_finds_seven(input: &Input, post: &Parameter) {
+    let object = std_class();
+    let (manager, repository) = MockManager::with_repository(finding(Some(Object::clone(&object))));
+    let resolver = resolver(Some(Arc::clone(&manager)));
+
+    let values = resolve(&resolver, "post", input, post).unwrap();
+
+    assert!(same(&[Value::Object(object)], &values));
+    assert_eq!(vec![Value::Int(7)], repository.find_calls());
+    assert_eq!(vec!["stdClass"], manager.get_repository_calls());
+}
+
+#[rstest]
+fn testResolveByIdFromArgumentWithCustomInputName() {
+    let input = input(
+        php_array!["id" => 1, "post-id" => 7],
+        vec![argument("id"), argument("post-id")],
+    );
+    let post = Parameter::new("post")
+        .typed("stdClass")
+        .with(Argument::named("post-id"));
+
+    assert_finds_seven(&input, &post);
+}
+
+#[rstest]
+fn testResolveByIdFromOptionWithCustomInputName() {
+    let input = input(php_array!["--post-id" => 7], vec![option("post-id")]);
+    let named = OptionAttribute::new("", "post-id", &[], SuggestedValues::None);
+
+    assert_finds_seven(&input, &optional_entity("post").with(named));
+}
+
+#[rstest]
+fn testResolveArgumentByIdFromOption() {
+    let input = input(
+        php_array!["--post-id" => 7],
+        vec![option("post-id"), argument("post")],
+    );
+    let post = optional_entity("post")
+        .with(Argument::default())
+        .with(map_entity_attribute(&[("id", Value::from("postId"))]));
+
+    assert_finds_seven(&input, &post);
+}
+
+/// Resolves the parameter `post` to the object that `findOneBy()` gives
+/// for `criteria`.
+fn assert_finds_by(criteria: PhpArray, input: &Input, post: &Parameter) {
+    let object = std_class();
+    let (manager, repository) =
+        MockManager::with_repository(finding_one_by(Object::clone(&object)));
+    let resolver = resolver(Some(Arc::clone(&manager)));
+
+    let values = resolve(&resolver, "post", input, post).unwrap();
+
+    assert!(same(&[Value::Object(object)], &values));
+    assert_eq!(vec![criteria], repository.find_one_by_calls());
+    assert_eq!(vec!["stdClass"], manager.get_repository_calls());
+}
+
+#[rstest]
+fn testResolveArgumentByMappingFromArgumentAndOption() {
+    let input = input(
+        php_array!["post" => "foo", "--id" => 8],
+        vec![option("id"), argument("post")],
+    );
+    let mapping = Value::from(php_array!["post" => "name", "id" => "id"]);
+    let post = optional_entity("post")
+        .with(Argument::default())
+        .with(map_entity_attribute(&[("mapping", mapping)]));
+
+    assert_finds_by(php_array!["name" => "foo", "id" => 8], &input, &post);
+}
+
+#[rstest]
+fn testResolveOptionByMappingFromArgument() {
+    let input = input(
+        php_array!["name" => "foo"],
+        vec![argument("name"), option("post")],
+    );
+    let mapping = Value::from(php_array!["name"]);
+    let post = optional_entity("post")
+        .with(OptionAttribute::default())
+        .with(map_entity_attribute(&[("mapping", mapping)]));
+
+    assert_finds_by(php_array!["name" => "foo"], &input, &post);
+}
+
+#[rstest]
+fn testResolveByMappingPrefersInputsOfTheSameKind() {
+    let input = input(
+        php_array!["name" => "argument", "--name" => "option"],
+        vec![
+            argument("name"),
+            argument("from-argument"),
+            option("name"),
+            option("from-option"),
+        ],
+    );
+    let by_name = map_entity_attribute(&[("mapping", Value::from(php_array!["name"]))]);
+    let from_argument = Parameter::new("fromArgument")
+        .typed("stdClass")
+        .with(Argument::default())
+        .with(by_name.clone());
+    let from_option = optional_entity("fromOption")
+        .with(OptionAttribute::default())
+        .with(by_name);
+
+    for (parameter, expected) in [(from_argument, "argument"), (from_option, "option")] {
+        let (manager, repository) = MockManager::with_repository(finding_one_by(std_class()));
+        let resolver = resolver(Some(manager));
+
+        resolve(&resolver, &parameter.info.name, &input, &parameter).unwrap();
+
+        assert_eq!(
+            vec![php_array!["name" => expected]],
+            repository.find_one_by_calls()
+        );
+    }
 }
