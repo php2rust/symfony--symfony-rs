@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/asset-mapper ImportMap/RemotePackageStorage.php
 
-use symfony_filesystem::Filesystem;
+use symfony_filesystem::{Filesystem, Path};
 use symfony_finder::fs;
 
 use super::{ImportMapEntry, ImportMapType};
@@ -72,10 +72,17 @@ impl RemotePackageStorage {
             b"/",
             &entry.get_package_name(),
             b"/",
-            ltrim_slash(extra_filename),
+            &without_dot_segments(extra_filename),
         ]
         .concat()
     }
+}
+
+/// `ltrim(Path::canonicalize('/'.$path), '/')`: never above its directory.
+fn without_dot_segments(path: &[u8]) -> Vec<u8> {
+    // an absolute path needs no home directory: it cannot fail
+    let path = Path::canonicalize(&[b"/".as_slice(), path].concat()).unwrap_or_default();
+    ltrim_slash(&path).to_vec()
 }
 
 fn ltrim_slash(s: &[u8]) -> &[u8] {
@@ -189,6 +196,11 @@ impl RemotePackageStore for RemotePackageStorage {
         if !filename.ends_with(&extension) {
             filename.extend_from_slice(&extension);
         }
-        [self.vendor_dir.as_slice(), b"/", &filename].concat()
+        [
+            self.vendor_dir.as_slice(),
+            b"/",
+            &without_dot_segments(&filename),
+        ]
+        .concat()
     }
 }

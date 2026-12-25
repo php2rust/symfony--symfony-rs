@@ -7,48 +7,18 @@
 //! Upstream: symfony/asset-mapper Compiler/JavaScriptImportPathCompiler.php
 
 use std::fmt;
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
-use php_pcre::Pcre;
+use php_value::path::{dirname, realpath};
 use psr_log::LoggerInterface;
 use symfony_filesystem::Path;
 
-use super::parser::JavascriptSequenceParser;
+use super::parser::JavaScriptImportScanner;
 use super::{AssetCompilerInterface, MissingImportMode, handle_missing_import};
 use crate::asset_mapper_interface::AssetMapperInterface;
-use crate::exception::{Class, Error, Result};
+use crate::exception::{Class, Result};
 use crate::import_map::{ImportMapConfig, JavaScriptImport};
 use crate::mapped_asset::MappedAsset;
-use crate::php::{compile, group, preg_replace_callback};
-
-/// `IMPORT_PATTERN`.
-pub const IMPORT_PATTERN: &str = r#"/
-        ^(?:\/\/.*)                     # Lines that start with comments
-    |
-        (?:
-            \'(?:[^\'\\\n]|\\.)*+\'   # Strings enclosed in single quotes
-        |
-            "(?:[^"\\\n]|\\.)*+"      # Strings enclosed in double quotes
-        )
-    |
-        (?:                            # Import statements (script captured)
-            import\s*
-                (?:
-                    (?:\*\s*as\s+\w+|\s+[\w\s{},*]+)
-                    \s*from\s*
-                )?
-        |
-            export\s*
-                (?:\*(?:\s*as\s+\w+)?|\{[^}]*+\})
-                \s*from\s*
-        |
-            \bimport\(
-        )
-        \s*[\'"`](\.\/[^\'"`\n]++|(\.\.\/)*+[^\'"`\n]++)[\'"`]\s*[;\)]
-    ?
-/mxu"#;
-
-static PATTERN: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(IMPORT_PATTERN.as_bytes()));
 
 /// `final class JavaScriptImportPathCompiler`.
 pub struct JavaScriptImportPathCompiler {
@@ -80,12 +50,12 @@ impl JavaScriptImportPathCompiler {
         }
     }
 
-    fn handle_missing_import(&self, message: Vec<u8>, previous: Option<Error>) -> Result<()> {
+    fn handle_missing_import(&self, message: Vec<u8>) -> Result<()> {
         handle_missing_import(
             self.missing_import_mode,
             self.logger.as_ref(),
             message,
-            previous,
+            None,
         )
     }
 
@@ -116,7 +86,6 @@ impl JavaScriptImportPathCompiler {
                         b"\". Add it to \"importmap.php\", e.g. via the \"importmap:require\" command.",
                     ]
                     .concat(),
-                    None,
                 )?;
             }
             return Ok(None);
@@ -132,7 +101,15 @@ impl JavaScriptImportPathCompiler {
                     .convert_path_to_filesystem_path(&import_map_entry.path)?,
             )
         })();
-        incomplete_on_circular(found)
+        incomplete_on_circular(found, |dependent_asset| {
+            Ok(dependent_asset.logical_path == import_map_entry.path
+                || is_same_file(
+                    dependent_asset.source_path()?,
+                    &self
+                        .import_map_config_reader
+                        .convert_path_to_filesystem_path(&import_map_entry.path)?,
+                ))
+        })
     }
 
     fn find_asset_for_relative_import(
@@ -142,12 +119,15 @@ impl JavaScriptImportPathCompiler {
         asset_mapper: &dyn AssetMapperInterface,
     ) -> Result<Option<Arc<MappedAsset>>> {
         let source_path = asset.source_path()?;
-        let resolved_source_path =
-            Path::join(&[&php_value::path::dirname(source_path), imported_module])?;
+        let resolved_source_path = Path::join(&[&dirname(source_path), imported_module])?;
 
-        if let Some(dependent_asset) =
-            incomplete_on_circular(asset_mapper.get_asset_from_source_path(&resolved_source_path))?
-        {
+        let found = asset_mapper.get_asset_from_source_path(&resolved_source_path);
+        if let Some(dependent_asset) = incomplete_on_circular(found, |dependent_asset| {
+            Ok(is_same_file(
+                dependent_asset.source_path()?,
+                &resolved_source_path,
+            ))
+        })? {
             return Ok(Some(dependent_asset));
         }
 
@@ -191,44 +171,34 @@ impl JavaScriptImportPathCompiler {
                 Err(e) => return Err(e),
             }
         }
-        self.handle_missing_import(message, None)?;
+        self.handle_missing_import(message)?;
         Ok(None)
     }
 }
 
-/// `catch (CircularAssetsException $e) { return $e->getIncompleteMappedAsset(); }`.
+/// `catch (CircularAssetsException $exception)`: the incomplete asset when
+/// it is the imported one. A circular reference found while compiling a
+/// dependency of the imported asset is an error.
 fn incomplete_on_circular(
     found: Result<Option<Arc<MappedAsset>>>,
+    is_imported: impl Fn(&MappedAsset) -> Result<bool>,
 ) -> Result<Option<Arc<MappedAsset>>> {
     match found {
-        Err(e) if e.class() == Class::CircularAssets => {
-            Ok(e.incomplete_mapped_asset().map(Arc::clone))
-        }
+        Err(e) if e.class() == Class::CircularAssets => match e.incomplete_mapped_asset() {
+            Some(asset) if is_imported(asset)? => Ok(Some(Arc::clone(asset))),
+            _ => Err(e),
+        },
         other => other,
     }
 }
 
-fn contains(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack.windows(needle.len()).any(|w| w == needle)
+/// `isSameFile($path1, $path2)`.
+fn is_same_file(path1: &[u8], path2: &[u8]) -> bool {
+    path1 == path2 || realpath(path1).is_some_and(|real_path| Some(real_path) == realpath(path2))
 }
 
-/// `str_replace($search, $replace, $subject)`.
-fn str_replace(search: &[u8], replace: &[u8], subject: &[u8]) -> Vec<u8> {
-    if search.is_empty() {
-        return subject.to_vec();
-    }
-    let mut out = Vec::with_capacity(subject.len());
-    let mut at = 0;
-    while at < subject.len() {
-        if subject[at..].starts_with(search) {
-            out.extend_from_slice(replace);
-            at += search.len();
-        } else {
-            out.push(subject[at]);
-            at += 1;
-        }
-    }
-    out
+fn contains(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.windows(needle.len()).any(|w| w == needle)
 }
 
 /// `makeRelativeForJavaScript($path)`.
@@ -246,20 +216,14 @@ impl AssetCompilerInterface for JavaScriptImportPathCompiler {
         asset: &MappedAsset,
         asset_mapper: &dyn AssetMapperInterface,
     ) -> Result<Vec<u8>> {
-        let mut js_parser = JavascriptSequenceParser::new(content);
-        let re = PATTERN.as_ref().map_err(Clone::clone)?;
-        let replaced = preg_replace_callback(re, content, |subject, groups| {
-            let full_import_string = group(subject, groups, 0).unwrap_or_default();
-            js_parser.parse_until(groups[0].map_or(0, |(s, _)| s))?;
-            if !js_parser.is_executable() {
-                return Ok(full_import_string.to_vec());
-            }
-            // the comment and string branches capture nothing
-            let imported_module = group(subject, groups, 1).unwrap_or_default();
+        let mut compiled = Vec::with_capacity(content.len());
+        let mut copied = 0;
 
+        for import in JavaScriptImportScanner::scan(content) {
+            let imported_module = import.text;
             // absolute paths are not supported: ignored
-            if imported_module.starts_with(b"/") {
-                return Ok(full_import_string.to_vec());
+            if imported_module.is_empty() || imported_module.starts_with(b"/") {
+                continue;
             }
 
             let is_relative_import = imported_module.starts_with(b".");
@@ -269,18 +233,15 @@ impl AssetCompilerInterface for JavaScriptImportPathCompiler {
                 // URL or /absolute imports also go here, and are ignored
                 self.find_asset_for_bare_import(imported_module, asset, asset_mapper)?
             };
-            let Some(dependent_asset) = dependent_asset else {
-                return Ok(full_import_string.to_vec());
-            };
-
             // ignore a self-referencing import
-            if dependent_asset.logical_path == asset.logical_path {
-                return Ok(full_import_string.to_vec());
-            }
+            let Some(dependent_asset) =
+                dependent_asset.filter(|found| found.logical_path != asset.logical_path)
+            else {
+                continue;
+            };
 
             // a JavaScript import: relative imports join the importmap,
             // and all give the importmap's preloads
-            let is_lazy = contains(full_import_string, b"import(");
             let add_to_import_map = is_relative_import;
             let import_name = if add_to_import_map {
                 dependent_asset.public_path_without_digest()?.to_vec()
@@ -293,41 +254,27 @@ impl AssetCompilerInterface for JavaScriptImportPathCompiler {
                     dependent_asset.logical_path.clone(),
                     dependent_asset.source_path()?.to_vec(),
                 )
-                .lazy(is_lazy)
+                .lazy(import.is_dynamic)
                 .implicit(add_to_import_map),
             );
 
             if !add_to_import_map {
                 // only (potentially) adjust for automatic relative imports
-                return Ok(full_import_string.to_vec());
+                continue;
             }
 
             // the public files may have moved relative to each other
             let relative_import_path = Path::make_relative(
                 dependent_asset.public_path_without_digest()?,
-                &php_value::path::dirname(asset.public_path_without_digest()?),
+                &dirname(asset.public_path_without_digest()?),
             )?;
-            let relative_import_path = make_relative_for_java_script(relative_import_path);
-            Ok(str_replace(
-                imported_module,
-                &relative_import_path,
-                full_import_string,
-            ))
-        });
-        match replaced {
-            Ok(result) => result,
-            Err(e) => Err(Error::new(
-                Class::Runtime,
-                [
-                    b"Failed to compile JavaScript import paths in \"".as_slice(),
-                    asset.source_path().unwrap_or_default(),
-                    b"\". Error: \"",
-                    e.0.as_bytes(),
-                    b"\".",
-                ]
-                .concat(),
-            )),
+            compiled.extend_from_slice(&content[copied..import.offset]);
+            compiled.extend_from_slice(&make_relative_for_java_script(relative_import_path));
+            copied = import.offset + imported_module.len();
         }
+
+        compiled.extend_from_slice(&content[copied..]);
+        Ok(compiled)
     }
 
     fn supports(&self, asset: &MappedAsset) -> bool {

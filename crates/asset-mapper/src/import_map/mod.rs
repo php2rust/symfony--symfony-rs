@@ -35,7 +35,7 @@ pub use import_map_package_audit::{ImportMapPackageAudit, ImportMapPackageAuditV
 pub use import_map_renderer::{ImportMapData, ImportMapRenderer};
 pub use import_map_type::ImportMapType;
 pub use import_map_update_checker::ImportMapUpdateChecker;
-pub use import_map_version_checker::{ImportMapVersionChecker, VersionChecker};
+pub use import_map_version_checker::{ImportMapVersionChecker, VersionChecker, compare_versions};
 pub use java_script_import::JavaScriptImport;
 pub use package_require_options::PackageRequireOptions;
 pub use package_update_info::PackageUpdateInfo;

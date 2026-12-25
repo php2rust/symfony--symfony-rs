@@ -1,4 +1,4 @@
-# symfony/asset-mapper at 0842b428dca2e1cff36226b5438807eb73484743: upstream file	classes	code lines	status	rust files
+# symfony/asset-mapper at 796e9aafc212ee2cb66bd931bcb3f17775e1b636: upstream file	classes	code lines	status	rust files
 AssetMapper.php	AssetMapper	59	ported	crates/asset-mapper/src/asset_mapper.rs
 AssetMapperCompiler.php	AssetMapperCompiler	28	ported	crates/asset-mapper/src/asset_mapper_compiler.rs
 AssetMapperDevServerSubscriber.php	AssetMapperDevServerSubscriber	170	ported	crates/asset-mapper/src/asset_mapper_dev_server_subscriber.rs
@@ -7,9 +7,9 @@ AssetMapperRepository.php	AssetMapperRepository	122	ported	crates/asset-mapper/s
 Command/AssetMapperCompileCommand.php	AssetMapperCompileCommand	89	ported	crates/asset-mapper/src/command/asset_mapper_compile_command.rs
 Command/CompressAssetsCommand.php	CompressAssetsCommand	40	ported	crates/asset-mapper/src/command/compress_assets_command.rs
 Command/DebugAssetMapperCommand.php	DebugAssetMapperCommand	144	ported	crates/asset-mapper/src/command/debug_asset_mapper_command.rs
-Command/ImportMapAuditCommand.php	ImportMapAuditCommand	167	ported	crates/asset-mapper/src/command/import_map_audit_command.rs
+Command/ImportMapAuditCommand.php	ImportMapAuditCommand	168	ported	crates/asset-mapper/src/command/import_map_audit_command.rs
 Command/ImportMapInstallCommand.php	ImportMapInstallCommand	50	ported	crates/asset-mapper/src/command/import_map_install_command.rs
-Command/ImportMapOutdatedCommand.php	ImportMapOutdatedCommand	104	ported	crates/asset-mapper/src/command/import_map_outdated_command.rs
+Command/ImportMapOutdatedCommand.php	ImportMapOutdatedCommand	105	ported	crates/asset-mapper/src/command/import_map_outdated_command.rs
 Command/ImportMapRemoveCommand.php	ImportMapRemoveCommand	44	ported	crates/asset-mapper/src/command/import_map_remove_command.rs
 Command/ImportMapRequireCommand.php	ImportMapRequireCommand	131	ported	crates/asset-mapper/src/command/import_map_require_command.rs
 Command/ImportMapUpdateCommand.php	ImportMapUpdateCommand	55	ported	crates/asset-mapper/src/command/import_map_update_command.rs
@@ -17,8 +17,8 @@ Command/VersionProblemCommandTrait.php	VersionProblemCommandTrait	17	ported	crat
 CompiledAssetMapperConfigReader.php	CompiledAssetMapperConfigReader	33	ported	crates/asset-mapper/src/compiled_asset_mapper_config_reader.rs
 Compiler/AssetCompilerInterface.php	AssetCompilerInterface	11	ported	crates/asset-mapper/src/compiler/asset_compiler_interface.rs
 Compiler/CssAssetUrlCompiler.php	CssAssetUrlCompiler	80	ported	crates/asset-mapper/src/compiler/css_asset_url_compiler.rs
-Compiler/JavaScriptImportPathCompiler.php	JavaScriptImportPathCompiler	160	ported	crates/asset-mapper/src/compiler/java_script_import_path_compiler.rs
-Compiler/Parser/JavascriptSequenceParser.php	JavascriptSequenceParser	123	ported	crates/asset-mapper/src/compiler/parser/javascript_sequence_parser.rs
+Compiler/JavaScriptImportPathCompiler.php	JavaScriptImportPathCompiler	143	ported	crates/asset-mapper/src/compiler/java_script_import_path_compiler.rs
+Compiler/Parser/JavaScriptImportScanner.php	JavaScriptImportScanner	291	ported	crates/asset-mapper/src/compiler/parser/java_script_import_scanner.rs
 Compiler/SourceMappingUrlsCompiler.php	SourceMappingUrlsCompiler	25	ported	crates/asset-mapper/src/compiler/source_mapping_urls_compiler.rs
 Compressor/BrotliCompressor.php	BrotliCompressor	23	ported	crates/asset-mapper/src/compressor/brotli_compressor.rs
 Compressor/ChainCompressor.php	ChainCompressor	27	ported	crates/asset-mapper/src/compressor/chain_compressor.rs
@@ -38,25 +38,25 @@ Factory/MappedAssetFactory.php	MappedAssetFactory	101	ported	crates/asset-mapper
 Factory/MappedAssetFactoryInterface.php	MappedAssetFactoryInterface	6	ported	crates/asset-mapper/src/factory/mapped_asset_factory_interface.rs
 Factory/NonCachingSelfCheckingResourceChecker.php	NonCachingSelfCheckingResourceChecker	15	ported	crates/asset-mapper/src/factory/non_caching_self_checking_resource_checker.rs
 ImportMap/BatchHttpClient.php	BatchHttpClient	34	ported	crates/asset-mapper/src/import_map/batch_http_client.rs
-ImportMap/ImportMapAuditor.php	ImportMapAuditor	84	ported	crates/asset-mapper/src/import_map/import_map_auditor.rs
+ImportMap/ImportMapAuditor.php	ImportMapAuditor	92	ported	crates/asset-mapper/src/import_map/import_map_auditor.rs
 ImportMap/ImportMapConfigReader.php	ImportMapConfigReader	135	ported	crates/asset-mapper/src/import_map/import_map_config_reader.rs
 ImportMap/ImportMapEntries.php	ImportMapEntries	34	ported	crates/asset-mapper/src/import_map/import_map_entries.rs
 ImportMap/ImportMapEntry.php	ImportMapEntry	43	ported	crates/asset-mapper/src/import_map/import_map_entry.rs
 ImportMap/ImportMapGenerator.php	ImportMapGenerator	166	ported	crates/asset-mapper/src/import_map/import_map_generator.rs
-ImportMap/ImportMapManager.php	ImportMapManager	128	ported	crates/asset-mapper/src/import_map/import_map_manager.rs
+ImportMap/ImportMapManager.php	ImportMapManager	139	ported	crates/asset-mapper/src/import_map/import_map_manager.rs
 ImportMap/ImportMapPackageAudit.php	ImportMapPackageAudit	18	ported	crates/asset-mapper/src/import_map/import_map_package_audit.rs
 ImportMap/ImportMapPackageAuditVulnerability.php	ImportMapPackageAuditVulnerability	14	ported	crates/asset-mapper/src/import_map/import_map_package_audit.rs
 ImportMap/ImportMapRenderer.php	ImportMapRenderer	169	ported	crates/asset-mapper/src/import_map/import_map_renderer.rs
 ImportMap/ImportMapType.php	ImportMapType	7	ported	crates/asset-mapper/src/import_map/import_map_type.rs
-ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	70	ported	crates/asset-mapper/src/import_map/import_map_update_checker.rs
-ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	126	ported	crates/asset-mapper/src/import_map/import_map_version_checker.rs
+ImportMap/ImportMapUpdateChecker.php	ImportMapUpdateChecker	77	ported	crates/asset-mapper/src/import_map/import_map_update_checker.rs
+ImportMap/ImportMapVersionChecker.php	ImportMapVersionChecker	155	ported	crates/asset-mapper/src/import_map/import_map_version_checker.rs
 ImportMap/JavaScriptImport.php	JavaScriptImport	12	ported	crates/asset-mapper/src/import_map/java_script_import.rs
 ImportMap/PackageRequireOptions.php	PackageRequireOptions	14	ported	crates/asset-mapper/src/import_map/package_require_options.rs
 ImportMap/PackageUpdateInfo.php	PackageUpdateInfo	20	ported	crates/asset-mapper/src/import_map/package_update_info.rs
 ImportMap/PackageVersionProblem.php	PackageVersionProblem	11	ported	crates/asset-mapper/src/import_map/package_version_problem.rs
 ImportMap/RemotePackageDownloader.php	RemotePackageDownloader	119	ported	crates/asset-mapper/src/import_map/remote_package_downloader.rs
-ImportMap/RemotePackageStorage.php	RemotePackageStorage	72	ported	crates/asset-mapper/src/import_map/remote_package_storage.rs
-ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	244	ported	crates/asset-mapper/src/import_map/resolver/js_delivr_esm_resolver.rs
+ImportMap/RemotePackageStorage.php	RemotePackageStorage	73	ported	crates/asset-mapper/src/import_map/remote_package_storage.rs
+ImportMap/Resolver/JsDelivrEsmResolver.php	JsDelivrEsmResolver	262	ported	crates/asset-mapper/src/import_map/resolver/js_delivr_esm_resolver.rs
 ImportMap/Resolver/PackageResolverInterface.php	PackageResolverInterface	8	ported	crates/asset-mapper/src/import_map/resolver/package_resolver_interface.rs
 ImportMap/Resolver/ResolvedImportMapPackage.php	ResolvedImportMapPackage	12	ported	crates/asset-mapper/src/import_map/resolver/resolved_import_map_package.rs
 MappedAsset.php	MappedAsset	67	ported	crates/asset-mapper/src/mapped_asset.rs

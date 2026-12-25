@@ -4,7 +4,7 @@
 # moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
-# moved: symfony/css-selector symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
+# moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
 # moved: symfony/asset symfony/browser-kit symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/finder symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/security-core symfony/string symfony/var-exporter (v8.1.15)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
@@ -18,7 +18,7 @@ symfony/amazon-sns-notifier	v8.1.0	0ed6aca60b32bce46f2f4ad2e94f33d0581f98eb	http
 symfony/amazon-sqs-messenger	v8.1.12	b1d8cc80f18a16b24aba91dadae7a25636805062	https://github.com/symfony/amazon-sqs-messenger.git
 symfony/amqp-messenger	v8.1.12	6085fc8bd97f80db7c2d8d1a365c3b965551e672	https://github.com/symfony/amqp-messenger.git
 symfony/asset	v8.1.15	fddef155e687ec4ce4e8a83bb3747343252b5f30	https://github.com/symfony/asset.git
-symfony/asset-mapper	v8.1.9	0842b428dca2e1cff36226b5438807eb73484743	https://github.com/symfony/asset-mapper.git
+symfony/asset-mapper	v8.1.14	796e9aafc212ee2cb66bd931bcb3f17775e1b636	https://github.com/symfony/asset-mapper.git
 symfony/azure-mailer	v8.1.0	71619aa9d3a8225305a144d67a5b7fd94b99e8b7	https://github.com/symfony/azure-mailer.git
 symfony/bandwidth-notifier	v8.1.15	5aed34a0b4793a5103480ed93d18544e4d47e786	https://github.com/symfony/bandwidth-notifier.git
 symfony/beanstalkd-messenger	v8.1.12	ebaa7439ec394fef70cf73655769d881433bdd75	https://github.com/symfony/beanstalkd-messenger.git
@@ -40,7 +40,7 @@ symfony/debug-bundle	v8.1.0	2da1f202b38f646dbee032529cfd8e727cd12cd1	https://git
 symfony/dependency-injection	v8.1.15	351e4d1b5688aa08b4dad69b237240306f0ce6f6	https://github.com/symfony/dependency-injection.git
 symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
 symfony/discord-notifier	v8.1.15	9e403b81fbcb3b6954e0e03d138198834b7fc3df	https://github.com/symfony/discord-notifier.git
-symfony/doctrine-bridge	v8.1.9	1ada49a9fd7484e39b6831472a62a2c3d61000dc	https://github.com/symfony/doctrine-bridge.git
+symfony/doctrine-bridge	v8.1.14	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c	https://github.com/symfony/doctrine-bridge.git
 symfony/doctrine-messenger	v8.1.15	cde06c252f55af0c9cf098bff97b9a07ae9974b0	https://github.com/symfony/doctrine-messenger.git
 symfony/dom-crawler	v8.1.15	e21e858d572a998238335ea7eb99568a80eb6fcb	https://github.com/symfony/dom-crawler.git
 symfony/dotenv	v8.1.15	583119f868e95f709ec0d1ab75211ebefc662a3b	https://github.com/symfony/dotenv.git

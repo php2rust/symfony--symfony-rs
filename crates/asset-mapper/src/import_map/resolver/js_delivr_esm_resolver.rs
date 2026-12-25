@@ -7,10 +7,12 @@
 //!
 //! Upstream: symfony/asset-mapper ImportMap/Resolver/JsDelivrEsmResolver.php
 
+use std::collections::HashSet;
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
 use php_pcre::{Groups, Pcre};
+use php_value::url::rawurldecode;
 use php_value::{Key, PhpArray, Value};
 use symfony_filesystem::Path;
 use symfony_http_client::HttpClient;
@@ -32,6 +34,9 @@ pub const URL_PATTERN_ENTRYPOINT: &str =
     "https://data.jsdelivr.com/v1/packages/npm/%s@%s/entrypoints";
 
 pub const IMPORT_REGEX: &str = r#"#(?:import\s*(?:[\w$]+,)?(?:(?:\{[^}]*\}|[\w$]+|\*\s*as\s+[\w$]+)\s*\bfrom\s*)?|export\s*(?:\{[^}]*\}|\*)\s*from\s*|await\simport\()("/npm/((?:@[^/]+/)?[^@]+?)(?:@([^/]+))?((?:/[^/]+)*?)/\+esm")(?:\)*)#"#;
+
+/// The files requested so far, with their package.
+type RequestedFiles = HashSet<(Vec<u8>, Vec<u8>)>;
 
 const ES_MODULE_SHIMS: &[u8] = b"es-module-shims";
 
@@ -133,13 +138,16 @@ impl JsDelivrEsmResolver {
         for groups in preg_match_all(pattern(&IMPORT_PATTERN)?, content)? {
             let part = |n: usize| group(content, &groups, n).unwrap_or_default();
             // `?: null`: "" and "0" are no version
-            let version = Some(part(3)).filter(|v| !v.is_empty() && *v != b"0");
+            let version = Some(part(3))
+                .filter(|v| !v.is_empty() && *v != b"0")
+                .map(rawurldecode);
             // add the path if any
             let package_name = [part(2), part(4)].concat();
 
+            check_package_path(&package_name)?;
             dependencies.push(PackageRequireOptions::new(
                 package_name,
-                version,
+                version.as_deref(),
                 None,
                 None,
                 false,
@@ -166,6 +174,7 @@ impl JsDelivrEsmResolver {
                     let part = |n: usize| group(subject, groups, n).unwrap_or_default();
                     // add the path if any
                     let package_name = [part(2), part(4)].concat();
+                    check_package_path(&package_name)?;
                     dependencies.push(package_name.clone());
 
                     // replace the "/npm/package@version/+esm" with "package@version"
@@ -203,7 +212,8 @@ impl JsDelivrEsmResolver {
                 continue;
             }
 
-            let directory = php_value::path::dirname(source_file_path);
+            let source_file_path = [b"/".as_slice(), source_file_path].concat();
+            let directory = php_value::path::dirname(&source_file_path);
             extra_files.push(Path::join(&[&directory, path])?);
         }
 
@@ -440,6 +450,30 @@ impl JsDelivrEsmResolver {
         Ok(next_packages)
     }
 
+    /// Requests the files that are not in `requested`, and adds them there.
+    fn request_extra_files(
+        &self,
+        package: &[u8],
+        package_name: &[u8],
+        version: &[u8],
+        extra_files: Vec<Vec<u8>>,
+        requested: &mut RequestedFiles,
+    ) -> Result<Vec<ExtraFileRequest>> {
+        extra_files
+            .into_iter()
+            .filter(|file| requested.insert((package.to_vec(), file.clone())))
+            .map(|extra_file| {
+                let url = url(URL_PATTERN_DIST_CSS, &[package_name, version, &extra_file]);
+                Ok(ExtraFileRequest {
+                    response: self.get(&url)?,
+                    extra_file,
+                    package_name: package_name.to_vec(),
+                    version: version.to_vec(),
+                })
+            })
+            .collect()
+    }
+
     /// One pass of the extra files of `downloadPackages()`: their
     /// contents into `contents`; the files the CSS ones refer to.
     fn download_extra_files(
@@ -447,6 +481,7 @@ impl JsDelivrEsmResolver {
         package_file_responses: Vec<(Vec<u8>, Vec<ExtraFileRequest>)>,
         contents: &mut [(Vec<u8>, DownloadedPackage)],
         extra_file_errors: &mut Vec<(Vec<u8>, Response)>,
+        requested: &mut RequestedFiles,
     ) -> Result<Vec<(Vec<u8>, Vec<ExtraFileRequest>)>> {
         let mut extra_file_responses: Vec<(Vec<u8>, Vec<ExtraFileRequest>)> = Vec::new();
         for (package, responses) in package_file_responses {
@@ -483,25 +518,19 @@ impl JsDelivrEsmResolver {
                     }
                 }
 
-                if !extra_files.is_empty() {
-                    let mut requests = Vec::new();
-                    for new_extra_file in extra_files {
-                        requests.push(ExtraFileRequest {
-                            response: self.get(&url(
-                                URL_PATTERN_DIST_CSS,
-                                &[&request.package_name, &request.version, &new_extra_file],
-                            ))?,
-                            extra_file: new_extra_file,
-                            package_name: request.package_name.clone(),
-                            version: request.version.clone(),
-                        });
-                    }
-                    // `$extraFileResponses[$package] = [...]`
+                let requests = self.request_extra_files(
+                    &package,
+                    &request.package_name,
+                    &request.version,
+                    extra_files,
+                    requested,
+                )?;
+                if !requests.is_empty() {
                     match extra_file_responses
                         .iter_mut()
                         .find(|(name, _)| *name == package)
                     {
-                        Some(slot) => slot.1 = requests,
+                        Some(slot) => slot.1.extend(requests),
                         None => extra_file_responses.push((package.clone(), requests)),
                     }
                 }
@@ -512,6 +541,24 @@ impl JsDelivrEsmResolver {
 }
 
 /// `trim($specifier, '/')`.
+/// `checkPackagePath($packageName)`:
+/// `{(?:^|/)\.\.?(?:/|$)}` is no package.
+fn check_package_path(package_name: &[u8]) -> Result<()> {
+    if package_name
+        .split(|&c| c == b'/')
+        .any(|segment| matches!(segment, b"." | b".."))
+    {
+        return Err(Error::new(
+            Class::Runtime,
+            format!(
+                "Invalid import \"{}\": \".\" and \"..\" path segments are not allowed.",
+                s(package_name)
+            ),
+        ));
+    }
+    Ok(())
+}
+
 fn trim_slashes(mut text: &[u8]) -> &[u8] {
     while let Some(rest) = text.strip_prefix(b"/") {
         text = rest;
@@ -603,6 +650,7 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
         let mut errors = Vec::new();
         let mut contents: Vec<(Vec<u8>, DownloadedPackage)> = Vec::new();
         let mut extra_file_responses: Vec<(Vec<u8>, Vec<ExtraFileRequest>)> = Vec::new();
+        let mut requested = RequestedFiles::new();
         for (package, response, entry) in &responses {
             if response.get_status_code()? != 200 {
                 errors.push((package.clone(), Arc::clone(response)));
@@ -631,20 +679,18 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
                 },
             ));
 
-            if !extra_files.is_empty() {
-                let mut requests = Vec::new();
-                for extra_file in extra_files {
-                    let version = entry.version.clone().unwrap_or_default();
-                    requests.push(ExtraFileRequest {
-                        response: self.get(&url(
-                            URL_PATTERN_DIST_CSS,
-                            &[&entry.get_package_name(), &version, &extra_file],
-                        ))?,
-                        extra_file,
-                        package_name: entry.get_package_name(),
-                        version,
-                    });
-                }
+            let package_path = entry.get_package_path_string();
+            if !package_path.is_empty() {
+                requested.insert((package.clone(), package_path));
+            }
+            let requests = self.request_extra_files(
+                package,
+                &entry.get_package_name(),
+                entry.version.as_deref().unwrap_or_default(),
+                extra_files,
+                &mut requested,
+            )?;
+            if !requests.is_empty() {
                 extra_file_responses.push((package.clone(), requests));
             }
 
@@ -666,6 +712,7 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
                 extra_file_responses,
                 &mut contents,
                 &mut extra_file_errors,
+                &mut requested,
             )?;
         }
 

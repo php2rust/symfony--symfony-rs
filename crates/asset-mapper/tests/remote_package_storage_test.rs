@@ -153,6 +153,12 @@ const GET_DOWNLOAD_PATH_TESTS: &[(&str, &str, ImportMapType, &str)] = &[
         ImportMapType::Css,
         "/assets/vendor/foo/bar.css",
     ),
+    (
+        "javascript package with dot segments in its path",
+        "foo/../../../bar@1.0.0/bar.js",
+        ImportMapType::Js,
+        "/assets/vendor/bar@1.0.0/bar.js",
+    ),
 ];
 
 #[test]
@@ -167,4 +173,16 @@ fn testGetDownloadedPath() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn testSaveExtraFileKeepsItInThePackageDirectory() -> TestResult {
+    let root = ScratchDir::new("rps-save-extra-dots");
+    let storage = storage(&root);
+    storage.save_extra_file(&entry(), b"../../extra-file.woff2", b"any content")?;
+    let target_path = root.path("/assets/vendor/module_specifier/extra-file.woff2");
+    assert!(exists(&target_path));
+    assert!(storage.is_extra_file_downloaded(&entry(), b"../../extra-file.woff2")?);
+    assert!(!exists(&root.path("/extra-file.woff2")));
+    Ok(())
 }

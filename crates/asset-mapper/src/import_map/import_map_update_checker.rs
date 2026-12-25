@@ -10,14 +10,14 @@ use std::cmp::Ordering;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, Value};
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
 
 use super::batch_http_client::BatchHttpClient;
+use super::import_map_version_checker::{compare_strings, compare_versions, split_pre_release};
 use super::{ImportMapConfig, PackageUpdateInfo};
 use crate::exception::{Class, Error, Result};
-use crate::php::version_compare_op;
 
 const URL_PACKAGE_METADATA: &str = "https://registry.npmjs.org/%s";
 
@@ -38,20 +38,17 @@ impl fmt::Debug for ImportMapUpdateChecker {
     }
 }
 
-/// `explode('.', $version)[$part] ?? $version`.
+/// `getVersionCore($version)`.
+fn get_version_core(version: &[u8]) -> &[u8] {
+    split_pre_release(version).0
+}
+
+/// `getVersionPart($version, $part)`.
 fn get_version_part(version: &[u8], part: usize) -> &[u8] {
-    version.split(|&c| c == b'.').nth(part).unwrap_or(version)
-}
-
-/// `$a < $b` on two strings (numeric strings compare as numbers).
-fn less(a: &[u8], b: &[u8]) -> bool {
-    let string = |text: &[u8]| Value::from(PhpString::from(text.to_vec()));
-    php_value::ops::compare(&string(a), &string(b)) == Ordering::Less
-}
-
-/// `version_compare()` with a known operator.
-fn compare(a: &[u8], b: &[u8], operator: &str) -> bool {
-    version_compare_op(a, b, operator).unwrap_or(false)
+    get_version_core(version)
+        .split(|&c| c == b'.')
+        .nth(part)
+        .unwrap_or(version)
 }
 
 impl ImportMapUpdateChecker {
@@ -150,28 +147,35 @@ impl ImportMapUpdateChecker {
 
     /// `getUpdateType($currentVersion, $latestVersion)`.
     fn get_update_type(current_version: &[u8], latest_version: &[u8]) -> Result<&'static str> {
-        if compare(current_version, latest_version, ">") {
-            return Ok(PackageUpdateInfo::UPDATE_TYPE_DOWNGRADE);
+        match compare_versions(current_version, latest_version) {
+            Ordering::Greater => return Ok(PackageUpdateInfo::UPDATE_TYPE_DOWNGRADE),
+            Ordering::Equal => return Ok(PackageUpdateInfo::UPDATE_TYPE_UP_TO_DATE),
+            Ordering::Less => {}
         }
-        if compare(current_version, latest_version, "==") {
-            return Ok(PackageUpdateInfo::UPDATE_TYPE_UP_TO_DATE);
-        }
-        if less(
-            get_version_part(current_version, 0),
-            get_version_part(latest_version, 0),
-        ) {
+        let is_lower = |part| {
+            let current = get_version_part(current_version, part);
+            compare_strings(current, get_version_part(latest_version, part)).is_lt()
+        };
+        if is_lower(0) {
             return Ok(PackageUpdateInfo::UPDATE_TYPE_MAJOR);
         }
-        if less(
-            get_version_part(current_version, 1),
-            get_version_part(latest_version, 1),
-        ) {
-            return Ok(PackageUpdateInfo::UPDATE_TYPE_MINOR);
+        // like npm and Composer, ^0.186.0 excludes 0.187.0 and ^0.0.3 excludes 0.0.4
+        if is_lower(1) {
+            return Ok(if current_version.starts_with(b"0.") {
+                PackageUpdateInfo::UPDATE_TYPE_MAJOR
+            } else {
+                PackageUpdateInfo::UPDATE_TYPE_MINOR
+            });
         }
-        if less(
-            get_version_part(current_version, 2),
-            get_version_part(latest_version, 2),
-        ) {
+        if is_lower(2) {
+            return Ok(if current_version.starts_with(b"0.0.") {
+                PackageUpdateInfo::UPDATE_TYPE_MAJOR
+            } else {
+                PackageUpdateInfo::UPDATE_TYPE_PATCH
+            });
+        }
+        if get_version_core(current_version) == get_version_core(latest_version) {
+            // only the pre-release differs: npm and Composer both accept 2.0.0-beta.4 and 2.0.0 for ^2.0.0-beta.3
             return Ok(PackageUpdateInfo::UPDATE_TYPE_PATCH);
         }
 

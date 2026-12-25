@@ -51,6 +51,8 @@ services:
       - ../upstream/symfony/dependency-injection:/demo/vendor/symfony/dependency-injection:ro
       - ../upstream/symfony/console:/demo/vendor/symfony/console:ro
       - ../upstream/symfony/translation:/demo/vendor/symfony/translation:ro
+      - ../upstream/symfony/asset-mapper:/demo/vendor/symfony/asset-mapper:ro
+      - ../upstream/symfony/doctrine-bridge:/demo/vendor/symfony/doctrine-bridge:ro
   # Recorders that boot the demo's kernel (di_container.php): /demo stays
   # read-only and the kernel writes its cache to a tmpfs on /demo/var.
   # `docker compose run` has no --tmpfs flag, so the service declares it.

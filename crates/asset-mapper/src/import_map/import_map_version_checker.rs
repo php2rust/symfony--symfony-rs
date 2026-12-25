@@ -9,6 +9,7 @@
 //!
 //! Upstream: symfony/asset-mapper ImportMap/ImportMapVersionChecker.php
 
+use std::cmp::Ordering;
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
@@ -21,7 +22,51 @@ use symfony_http_client::contracts::{HttpClientInterface, Response};
 use super::batch_http_client::{BatchHttpClient, throw_first_error};
 use super::{ImportMapConfig, PackageDownloader, PackageVersionProblem};
 use crate::exception::{Class, Error, Result};
-use crate::php::{compile, group};
+use crate::php::{compile, group, version_compare};
+
+/// `compareVersions($version1, $version2)`: compares two npm versions using
+/// the semver precedence rules, where pre-releases come before their
+/// release.
+pub fn compare_versions(version: &[u8], other: &[u8]) -> Ordering {
+    let (core, pre_release) = split_pre_release(version);
+    let (other_core, other_pre_release) = split_pre_release(other);
+
+    let cores = version_compare(core, other_core).cmp(&0);
+    if cores.is_ne() {
+        return cores;
+    }
+    let (Some(pre_release), Some(other_pre_release)) = (pre_release, other_pre_release) else {
+        return pre_release.is_none().cmp(&other_pre_release.is_none());
+    };
+
+    let is_number = |text: &[u8]| !text.is_empty() && text.iter().all(u8::is_ascii_digit);
+    let identifiers: Vec<&[u8]> = pre_release.split(|&c| c == b'.').collect();
+    let other_identifiers: Vec<&[u8]> = other_pre_release.split(|&c| c == b'.').collect();
+    identifiers
+        .iter()
+        .zip(&other_identifiers)
+        .map(|(a, b)| match (is_number(a), is_number(b)) {
+            (true, true) => compare_strings(a, b),
+            (true, false) => Ordering::Less,
+            (false, true) => Ordering::Greater,
+            (false, false) => a.cmp(b),
+        })
+        .find(|order| order.is_ne())
+        .unwrap_or_else(|| identifiers.len().cmp(&other_identifiers.len()))
+}
+
+/// `explode('-', $version, 2) + [1 => null]`.
+pub(super) fn split_pre_release(version: &[u8]) -> (&[u8], Option<&[u8]>) {
+    match version.iter().position(|&c| c == b'-') {
+        Some(dash) => (&version[..dash], Some(&version[dash + 1..])),
+        None => (version, None),
+    }
+}
+
+/// `$a <=> $b` on two strings (numeric strings compare as numbers).
+pub(super) fn compare_strings(a: &[u8], b: &[u8]) -> Ordering {
+    php_value::ops::compare(&Value::string(a.to_vec()), &Value::string(b.to_vec()))
+}
 
 const PACKAGE_METADATA_PATTERN: &str = "https://registry.npmjs.org/%package%/%version%";
 

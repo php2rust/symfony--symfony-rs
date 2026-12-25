@@ -7,17 +7,19 @@
 
 use std::sync::Arc;
 
+use php_value::json::JSON_INVALID_UTF8_SUBSTITUTE;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::Row;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
-use symfony_console::output::output::{OUTPUT_NORMAL, OutputInterface};
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::{Result, console_error, json_encode, text, ucfirst};
@@ -101,8 +103,8 @@ impl ImportMapAuditCommand {
                     .map_or("default", |(_, color)| color);
                 rows.push(Row::cells([
                     format!("<fg={color}>{}</>", ucfirst(&severity)),
-                    text(&vulnerability.summary),
-                    text(&package_audit.package),
+                    OutputFormatter::escape(&text(&vulnerability.summary)),
+                    OutputFormatter::escape(&text(&package_audit.package)),
                     package_audit
                         .version
                         .as_deref()
@@ -221,7 +223,14 @@ impl ImportMapAuditCommand {
         json.insert("packages", Value::Array(PhpArray::list(packages)));
         json.insert("summary", Value::Array(summary_array));
 
-        io.write_all(&[json_encode(&Value::Array(json), 0)], false, OUTPUT_NORMAL)?;
+        io.write_all(
+            &[json_encode(
+                &Value::Array(json),
+                JSON_INVALID_UTF8_SUBSTITUTE,
+            )],
+            false,
+            OUTPUT_RAW,
+        )?;
 
         Ok(if total > 0 { FAILURE } else { SUCCESS })
     }

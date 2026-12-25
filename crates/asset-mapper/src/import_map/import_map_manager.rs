@@ -164,8 +164,16 @@ impl ImportMapManager {
     ) -> Result<Vec<ImportMapEntry>> {
         let mut current_entries = self.import_map_config_reader.get_entries()?;
 
+        let mut entries_to_remove: Vec<ImportMapEntry> = Vec::new();
         for package_name in packages_to_remove {
-            let Ok(entry) = current_entries.get(package_name) else {
+            let is_listed = entries_to_remove
+                .iter()
+                .any(|entry| entry.import_name == *package_name);
+            let Some(entry) = current_entries
+                .get(package_name)
+                .ok()
+                .filter(|_| !is_listed)
+            else {
                 return Err(Error::new(
                     Class::InvalidArgument,
                     format!(
@@ -175,11 +183,15 @@ impl ImportMapManager {
                 ));
             };
 
-            let entry = entry.clone();
-            self.cleanup_package_files(&entry)?;
-            current_entries.remove(package_name);
+            entries_to_remove.push(entry.clone());
         }
 
+        for entry in &entries_to_remove {
+            self.cleanup_package_files(entry)?;
+            current_entries.remove(&entry.import_name);
+        }
+
+        let mut removed_entries = Vec::new();
         if update {
             let entries: Vec<ImportMapEntry> = current_entries.iter().cloned().collect();
             for entry in entries {
@@ -200,12 +212,17 @@ impl ImportMapManager {
                 ));
 
                 // remove it: then it will be re-added
-                self.cleanup_package_files(&entry)?;
+                removed_entries.push(entry);
                 current_entries.remove(&import_name);
             }
         }
 
         let new_entries = self.require_packages(packages_to_require, &mut current_entries)?;
+
+        for entry in &removed_entries {
+            self.cleanup_package_files(entry)?;
+        }
+
         self.import_map_config_reader
             .write_entries(current_entries)?;
         self.package_downloader.download_packages(None)?;
@@ -284,6 +301,10 @@ impl ImportMapManager {
 
     /// `cleanupPackageFiles($entry)`: `@unlink()` of the package's file.
     fn cleanup_package_files(&self, entry: &ImportMapEntry) -> Result<()> {
+        if !entry.is_remote_package() {
+            return Ok(());
+        }
+
         if let Some(asset) = self.find_asset(&entry.path)? {
             let source_path = asset.source_path()?;
             if symfony_finder::fs::is_file(source_path)

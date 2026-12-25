@@ -255,7 +255,7 @@ pub fn debug_type(value: &php_value::Value) -> &'static str {
     }
 }
 
-pub use php_value::version::version_compare_op;
+pub use php_value::version::version_compare;
 
 #[cfg(test)]
 mod tests {

@@ -12,9 +12,9 @@ use php_value::{Key, PhpArray, Value};
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::HttpClientInterface;
 
+use super::import_map_version_checker::compare_versions;
 use super::{ImportMapConfig, ImportMapPackageAudit, ImportMapPackageAuditVulnerability};
 use crate::exception::{Class, Error, Result};
-use crate::php::version_compare_op;
 
 const AUDIT_URL: &str = "https://api.github.com/advisories";
 
@@ -117,13 +117,11 @@ impl ImportMapAuditor {
 
         let status = response.get_status_code()?;
         if status != 200 {
-            // the response is part of sprintf()'s format, as upstream
-            let format = [
-                b"Error %d auditing packages. Response: ".as_slice(),
+            let message = [
+                format!("Error {status} auditing packages. Response: ").as_bytes(),
                 response.get_content(false)?.as_bytes(),
             ]
             .concat();
-            let message = symfony_config::php::sprintf(&format, &[Value::Int(status)])?;
             return Err(Error::new(Class::Runtime, message));
         }
 
@@ -186,11 +184,19 @@ impl ImportMapAuditor {
                 [] => (b"=".as_slice(), b"".as_slice()),
             };
 
-            let Some(holds) = version_compare_op(version, other, &s(operator)) else {
-                return Err(Error::new(
-                    Class::ValueError,
-                    "version_compare(): Argument #3 ($operator) must be a valid comparison operator",
-                ));
+            let result = compare_versions(version, other);
+            let holds = match operator {
+                b"<" => result.is_lt(),
+                b"<=" => result.is_le(),
+                b">" => result.is_gt(),
+                b">=" => result.is_ge(),
+                b"=" => result.is_eq(),
+                _ => {
+                    return Err(Error::new(
+                        Class::UnhandledMatchError,
+                        format!("Unhandled match case '{}'", s(operator)),
+                    ));
+                }
             };
             if !holds {
                 return Ok(false);
