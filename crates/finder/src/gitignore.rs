@@ -15,24 +15,45 @@ use crate::pcre::{Pcre, preg_quote};
 pub(crate) struct Patterns {
     pub(crate) newline: Pcre,
     trailing_spaces: Pcre,
-    escape: Pcre,
-    bracket: Pcre,
+    parts: Pcre,
     double_star: Pcre,
     star: Pcre,
     question: Pcre,
-    range: Pcre,
+    bracket_item: Pcre,
 }
 
+/// git's character classes only match ASCII characters, and its "space"
+/// class matches neither vertical tabs nor form feeds.
+const CHARACTER_CLASSES: [(&[u8], &[u8]); 12] = [
+    (b"alnum", b"0-9A-Za-z"),
+    (b"alpha", b"A-Za-z"),
+    (b"blank", br"\t\x20"),
+    (b"cntrl", br"\x00-\x1F\x7F"),
+    (b"digit", b"0-9"),
+    (b"graph", br"\x21-\x7E"),
+    (b"lower", b"a-z"),
+    (b"print", br"\x20-\x7E"),
+    (b"punct", br"\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E"),
+    (b"space", br"\t\n\r\x20"),
+    (b"upper", b"A-Z"),
+    (b"xdigit", b"0-9A-Fa-f"),
+];
+
+/// An item of a bracket expression: a `[:class:]`, or a character
+/// optionally followed by "-" and the end of a range.
+const BRACKET_ITEM: &str = r"(?>\[:[^\]]*:\]|(?:\\.|[^\\])(?:-(?:\\.|[^\\\]]))?)";
+
 pub(crate) static PATTERNS: LazyLock<Result<Patterns, Error>> = LazyLock::new(|| {
+    let parts = format!(r"~(\\.|\[[!^]?+{BRACKET_ITEM}(?:(?!\]){BRACKET_ITEM})*+\])~s");
     Ok(Patterns {
-        newline: Pcre::new(br"~\r\n?|\n~")?,
+        // git skips a UTF-8 BOM at the start of the file
+        newline: Pcre::new(br"~^\xEF\xBB\xBF|\r\n?|\n~")?,
         trailing_spaces: Pcre::new(br"~(?<!\\)((?:\\\\)*+) +$~")?,
-        escape: Pcre::new(br"~\\(.)~s")?,
-        bracket: Pcre::new(br"~\\\[((?:\\[!^])?+)((?:\\\])?+[^\]]*)\\\]~")?,
-        double_star: Pcre::new(br"~(?:(?:\\\*){2,}(/?))+~")?,
-        star: Pcre::new(br"~\\\*~")?,
+        parts: Pcre::new(parts.as_bytes())?,
+        double_star: Pcre::new(br"~(?<=^|/|\\x2F)(?:(?:\\\*){2,}(/|$|(?=\\x2F)))+~")?,
+        star: Pcre::new(br"~(?:\\\*)+~")?,
         question: Pcre::new(br"~\\\?~")?,
-        range: Pcre::new(br"~(\\x[0-9A-F]{2}|\\?.)\\-(\\x[0-9A-F]{2}|\\?.)~")?,
+        bracket_item: Pcre::new(br"~\[:([^\]]*):\]|(\\?+.)(?:-(\\?+.))?~s")?,
     })
 });
 
@@ -163,39 +184,24 @@ impl Gitignore {
             }
             _ => false,
         };
-        let parts = preg_split(&p.escape, line, true)?;
-        if parts.last().is_some_and(|last| last.ends_with(b"\\")) {
-            return Ok(b"$f".to_vec()); // a trailing backslash never matches
-        }
         let mut regex = Vec::new();
-        for (i, part) in parts.iter().enumerate() {
-            // escaped characters are written in hex so that the replacements below leave them alone
-            if i % 2 == 1 {
-                regex.extend(format!(r"\x{:02X}", part.first().copied().unwrap_or(0)).bytes());
-            } else {
+        // bracket expressions are read as git's wildmatch.c does: a "]" right after "[", "[!" or "[^" is a character, not the end
+        for (i, part) in preg_split(&p.parts, line, true)?.iter().enumerate() {
+            if i % 2 == 0 {
+                if part.contains(&b'[') || part.ends_with(b"\\") {
+                    return Ok(b"$f".to_vec()); // an unterminated bracket expression or a trailing backslash never matches
+                }
                 regex.extend(preg_quote(part, Some(b'~')));
+            } else if let [b'\\', escaped, ..] = part[..] {
+                // escaped characters are written in hex so that the replacements below leave them alone
+                regex.extend(format!(r"\x{escaped:02X}").bytes());
+            } else if let Some(class) = Self::bracket_to_regex(part)? {
+                regex.extend(class);
+            } else {
+                return Ok(b"$f".to_vec()); // an unknown character class never matches
             }
         }
-        let mut failure = None;
-        let regex = p
-            .bracket
-            .replace_callback(&regex, |m| {
-                let mut out = if m.get(1).copied().flatten().is_some_and(|g| !g.is_empty()) {
-                    b"(?!/)[^".to_vec()
-                } else {
-                    b"[".to_vec()
-                };
-                match Self::ranges_to_regex(m.get(2).copied().flatten().unwrap_or_default()) {
-                    Ok(r) => out.extend(r),
-                    Err(e) => failure = Some(e),
-                }
-                out.push(b']');
-                out
-            })
-            .map_err(matching)?;
-        if let Some(e) = failure {
-            return Err(e);
-        }
+        // consecutive asterisks only match slashes when they form a whole path segment
         let regex = p
             .double_star
             .replace(&regex, b"(?:(?:(?!//).(?<!//))+$1)?")
@@ -214,35 +220,33 @@ impl Gitignore {
         Ok(out)
     }
 
-    /// Unescapes the "-" of each range. A range that ends before its
-    /// start only matches its start, as in git.
-    fn ranges_to_regex(class: &[u8]) -> Result<Vec<u8>, Error> {
-        let p = patterns()?;
-        let code = |c: &[u8]| -> u32 {
-            if c.len() == 4 {
-                std::str::from_utf8(&c[2..])
-                    .ok()
-                    .and_then(|h| u32::from_str_radix(h, 16).ok())
-                    .unwrap_or(0)
-            } else {
-                c.last().copied().map_or(0, u32::from)
-            }
-        };
-        p.range
-            .replace_callback(class, |m| {
-                let (a, b) = (
-                    m.get(1).copied().flatten().unwrap_or_default(),
-                    m.get(2).copied().flatten().unwrap_or_default(),
-                );
-                if code(a) <= code(b) {
-                    let mut out = a.to_vec();
-                    out.push(b'-');
-                    out.extend_from_slice(b);
-                    out
-                } else {
-                    a.to_vec()
+    /// Reads a bracket expression as git's wildmatch.c does, or returns
+    /// `None` when it uses an unknown character class.
+    ///
+    /// A range that ends before its start only matches its start, and no
+    /// bracket expression matches a slash.
+    fn bracket_to_regex(bracket: &[u8]) -> Result<Option<Vec<u8>>, Error> {
+        let is_negated = matches!(bracket.get(1), Some(b'!' | b'^'));
+        let mut is_known = true;
+        let items = &bracket[if is_negated { 2 } else { 1 }..bracket.len() - 1];
+        let class = patterns()?
+            .bracket_item
+            .replace_callback(items, |m| {
+                let last = |i: usize| m.get(i).copied().flatten().and_then(<[u8]>::last);
+                let Some(from) = last(2) else {
+                    let name = m.get(1).copied().flatten().unwrap_or_default();
+                    let class = CHARACTER_CLASSES.iter().find(|(known, _)| *known == name);
+                    is_known &= class.is_some();
+                    return class.map_or_else(Vec::new, |(_, class)| class.to_vec());
+                };
+                match last(3) {
+                    Some(to) if from < to => format!(r"\x{from:02X}-\x{to:02X}"),
+                    _ => format!(r"\x{from:02X}"),
                 }
+                .into_bytes()
             })
-            .map_err(matching)
+            .map_err(matching)?;
+        let open: &[u8] = if is_negated { b"(?!/)[^" } else { b"(?!/)[" };
+        Ok(is_known.then(|| [open, &class, b"]"].concat()))
     }
 }

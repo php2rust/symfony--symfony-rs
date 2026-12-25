@@ -11,7 +11,7 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::{
-    AttributeMetadata, ClassMetadata, ClassRegistry,
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
@@ -28,11 +28,16 @@ fn ns(class: &str) -> String {
 
 fn with_as_command(class: &str, arguments: PhpArray) -> ClassMetadata {
     let mut class = ClassMetadata::class(&ns(class));
-    class.attributes = vec![AttributeMetadata {
+    class.attributes = vec![as_command(arguments)];
+    class
+}
+
+/// `#[AsCommand(...$arguments)]`.
+fn as_command(arguments: PhpArray) -> AttributeMetadata {
+    AttributeMetadata {
         class: AS_COMMAND.to_owned(),
         arguments,
-    }];
-    class
+    }
 }
 
 /// The test file's fixture classes.
@@ -53,6 +58,21 @@ fn container() -> ContainerBuilder {
     registry.add_class(ClassMetadata::class(&ns(
         "MixedCommandAndPlainSchedulableCommand",
     )));
+    for class in [
+        "UnnamedSchedulableCommand",
+        "SchedulableCommandNamedInConfigure",
+    ] {
+        registry.add_class(ClassMetadata::class(&ns(class)));
+    }
+    let mut one = MethodMetadata::public("one");
+    one.attributes = vec![as_command(php_array!["name" => "one"])];
+    registry.add_class(
+        with_as_command(
+            "PrefixedMethodsSchedulableCommand",
+            php_array!["name" => "app"],
+        )
+        .with_method(one),
+    );
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));
     container
@@ -120,8 +140,8 @@ fn with(mut attributes: PhpArray, key: &str, value: impl Into<Value>) -> PhpArra
     "SchedulableCommand"
 )]
 #[case::array_options(
-    with(every_hour(), "arguments", php_array!["--option1" => "first", "--option2" => true, "--option3" => false]),
-    "schedulable --option1=first --option2=1 --option3",
+    with(every_hour(), "arguments", php_array!["--option1" => "first", "--option2" => "second", "--option3" => false]),
+    "schedulable --option1=first --option2=second --option3",
     "SchedulableCommand"
 )]
 #[case::array_arguments_and_options(
@@ -132,11 +152,11 @@ fn with(mut attributes: PhpArray, key: &str, value: impl Into<Value>) -> PhpArra
             "arg1" => "first_one",
             "arg2" => "second_one",
             "--option1" => "first",
-            "--option2" => true,
+            "--option2" => "second",
             "--option3" => false
         ]
     ),
-    "schedulable first_one second_one --option1=first --option2=1 --option3",
+    "schedulable first_one second_one --option1=first --option2=second --option3",
     "SchedulableCommand"
 )]
 #[case::alias_no_arguments(every_hour(), "schedulable-with-alias", "SchedulableCommandWithAlias")]
@@ -301,4 +321,90 @@ fn testProcessSchedulerTaskCommandWithClassLevelCommandAndTaskMethod() {
         Value::from("schedulable"),
         message(&tasks[0]).argument(0).unwrap()
     );
+}
+
+/// `['command' => $name, 'method' => 'one']`.
+fn method_one(name: &str) -> PhpArray {
+    php_array!["command" => name, "method" => "one"]
+}
+
+/// `processSchedulerTaskMethodLevelCommandNameProvider()`.
+#[rstest]
+#[case::class_level_name(vec![php_array!["command" => "app"], method_one("one")], "app:one")]
+#[case::class_level_name_with_aliases(
+    vec![php_array!["command" => "app|a"], method_one("one")],
+    "app:one"
+)]
+#[case::hidden_class_level_name(
+    vec![php_array!["command" => "|app"], method_one("one")],
+    "app:one"
+)]
+#[case::class_level_name_from_the_tag(
+    vec![php_array!["command" => "other"], method_one("one")],
+    "other:one"
+)]
+#[case::class_level_name_from_the_attribute(vec![PhpArray::new(), method_one("one")], "app:one")]
+#[case::no_class_level_tag(vec![method_one("one")], "app:one")]
+#[case::hidden_method_level_name(
+    vec![php_array!["command" => "app"], method_one("|one|o")],
+    "app:one"
+)]
+#[case::method_level_name_from_the_attribute(
+    vec![php_array!["command" => "app"], php_array!["method" => "one"]],
+    "app:one"
+)]
+fn testProcessSchedulerTaskMethodLevelCommandName(
+    #[case] command_tags: Vec<PhpArray>,
+    #[case] expected_command: &str,
+) {
+    let mut container = container();
+    let class = ns("PrefixedMethodsSchedulableCommand");
+
+    let definition = Definition::with_class(&class);
+    for command_tag in command_tags {
+        definition.add_tag("console.command", command_tag);
+    }
+    definition.add_tag("scheduler.task", with(every_hour(), "method", "one"));
+    container.set_definition(&class, definition).unwrap();
+
+    AddScheduleMessengerPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_eq!(
+        Value::from(expected_command),
+        message(&tasks(&container)[0]).argument(0).unwrap()
+    );
+}
+
+/// A `scheduler.task` on the command `class`, whose name is not known.
+fn assert_name_is_rejected(class: &str) {
+    let mut container = container();
+    let class = ns(class);
+
+    let definition = Definition::with_class(&class);
+    definition.add_tag("console.command", PhpArray::new());
+    definition.add_tag("scheduler.task", every_hour());
+    container.set_definition(&class, definition).unwrap();
+
+    let error = AddScheduleMessengerPass::new()
+        .process(&mut container)
+        .unwrap_err();
+
+    assert!(
+        error.to_string().starts_with(&format!(
+            "Tag \"scheduler.task\" on service \"{class}\" cannot resolve the name of the command to run"
+        )),
+        "{error}"
+    );
+}
+
+#[test]
+fn testCommandWithoutAResolvableNameIsRejected() {
+    assert_name_is_rejected("SchedulableCommandNamedInConfigure");
+}
+
+#[test]
+fn testInvokableCommandWithoutANameIsRejected() {
+    assert_name_is_rejected("UnnamedSchedulableCommand");
 }

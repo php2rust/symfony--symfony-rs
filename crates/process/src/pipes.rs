@@ -47,6 +47,10 @@ use crate::windows_pipes::OutputFiles;
 /// `PipesInterface::CHUNK_SIZE`.
 pub const CHUNK_SIZE: usize = 16384;
 
+/// `UnixPipes::MAX_READ_SIZE`: reading stops once this many bytes of a pipe
+/// were read, so that one piece of output stays bounded.
+const MAX_READ_SIZE: usize = 1_048_576;
+
 /// [`CHUNK_SIZE`] as `fread()`'s length.
 const CHUNK_SIZE_I64: i64 = 16384;
 
@@ -508,8 +512,8 @@ impl Pipes {
         while let Some(event) = next {
             self.apply(event, &mut read);
             next = match &self.events {
-                Some(events) => events.try_recv().ok(),
-                None => None,
+                Some(events) if !is_full(&read) => events.try_recv().ok(),
+                _ => None,
             };
         }
         Ok(read
@@ -548,14 +552,18 @@ impl Pipes {
         }
     }
 
-    /// Reads what the outputs still hold once the process ended: PHP reads
-    /// the pipes until they are empty.
-    pub fn read_remaining(&mut self) -> Vec<(usize, Vec<u8>)> {
+    /// Reads what the outputs still hold once the process ended, after what
+    /// was `read`: PHP reads the pipes until they are empty, one bounded
+    /// piece at a time.
+    pub fn read_remaining(&mut self, read: Vec<(usize, Vec<u8>)>) -> Vec<(usize, Vec<u8>)> {
+        let mut read: BTreeMap<usize, Vec<u8>> = read.into_iter().collect();
         if let Some(files) = self.files.as_mut() {
-            return files.read(true);
+            for (fd, data) in files.read(true) {
+                read.entry(fd).or_default().extend_from_slice(&data);
+            }
+            return read.into_iter().collect();
         }
-        let mut read: BTreeMap<usize, Vec<u8>> = BTreeMap::new();
-        while self.open[1] || self.open[2] {
+        while (self.open[1] || self.open[2]) && !is_full(&read) {
             let Some(events) = &self.events else {
                 break;
             };
@@ -590,5 +598,41 @@ impl Pipes {
         if let Some(files) = self.files.as_mut() {
             files.close();
         }
+    }
+}
+
+/// Whether a pipe gave [`MAX_READ_SIZE`] bytes.
+fn is_full(read: &BTreeMap<usize, Vec<u8>>) -> bool {
+    read.values().any(|data| data.len() >= MAX_READ_SIZE)
+}
+
+/// Port of Symfony\Component\Process\Tests\Pipes\UnixPipesTest.php: the
+/// reader thread's events stand for the stream that has more data.
+#[cfg(test)]
+#[allow(non_snake_case, reason = "PHPUnit's names")]
+mod unix_pipes_test {
+    use super::{CHUNK_SIZE, Event, MAX_READ_SIZE, Pipes, mpsc};
+
+    #[test]
+    fn testReadIsBoundedWhenMoreDataKeepsArriving() {
+        let (events, receiver) = mpsc::channel();
+        for _ in 0..3 * MAX_READ_SIZE / CHUNK_SIZE {
+            events.send(Event::Data(1, vec![b'a'; CHUNK_SIZE])).unwrap();
+        }
+        events.send(Event::Eof(1)).unwrap();
+
+        let mut pipes = Pipes::new(false, false, false, None, true).unwrap();
+        pipes.open[1] = true;
+        pipes.events = Some(receiver);
+
+        let mut pieces = Vec::new();
+        while pipes.are_open() {
+            for (_, data) in pipes.read_and_write(false).unwrap() {
+                pieces.push(data.len());
+            }
+        }
+
+        assert_eq!(3 * MAX_READ_SIZE, pieces.iter().sum::<usize>());
+        assert_eq!(Some(&MAX_READ_SIZE), pieces.iter().max());
     }
 }

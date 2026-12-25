@@ -20,6 +20,7 @@ impl HandlerInterface for CommentHandler {
         if reader.get_substring(2, 0) != b"/*" {
             return Ok(false);
         }
+        reader.move_forward(2);
         match reader.get_offset(b"*/") {
             None => reader.move_to_end(),
             Some(offset) => reader.move_forward(offset + 2),

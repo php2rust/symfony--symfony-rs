@@ -402,3 +402,18 @@ fn testLocaleUpper() {
 fn testLocaleTitle() {
     run_testLocaleTitle();
 }
+
+#[test]
+fn testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset() {
+    run_testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset();
+}
+
+#[test]
+fn testSnakeWithLongUppercaseRun() {
+    run_testSnakeWithLongUppercaseRun();
+}
+
+#[test]
+fn testEnsureStartAndEndWithManyRepetitions() {
+    run_testEnsureStartAndEndWithManyRepetitions();
+}

@@ -6565,6 +6565,7 @@ version = "0.1.0"
 dependencies = [
  "php2rs-rustfony-console",
  "php2rust-value",
+ "rstest",
  "serde_json",
  "symfony-dotenv",
 ]
@@ -7199,6 +7200,7 @@ dependencies = [
  "php2rust-value",
  "predis",
  "psr-cache",
+ "rstest",
  "sha1 0.11.0",
  "sha2 0.11.3",
  "symfony-cache",

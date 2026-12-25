@@ -9,7 +9,7 @@ use std::any::Any;
 )]
 use std::rc::Rc;
 
-use super::{CombinationTranslator, ExtensionInterface, entry};
+use super::{CombinationTranslator, ExtensionInterface, entry, positions_to_siblings};
 use crate::xpath::XPathExpr;
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -24,23 +24,31 @@ impl RelationExtension {
         mut xpath: XPathExpr,
         combined_xpath: XPathExpr,
     ) -> XPathExpr {
-        xpath.join(b"[descendant-or-self::", &combined_xpath, Some(b"]"), true);
+        xpath.join(b"descendant-or-self::*/", &combined_xpath);
         xpath
     }
 
     pub fn translate_relation_child(mut xpath: XPathExpr, combined_xpath: XPathExpr) -> XPathExpr {
-        xpath.join(b"[./", &combined_xpath, Some(b"]"), true);
+        xpath.join(b"./", &combined_xpath);
         xpath
     }
 
     pub fn translate_relation_direct_adjacent(
         mut xpath: XPathExpr,
-        mut combined_xpath: XPathExpr,
+        combined_xpath: XPathExpr,
     ) -> XPathExpr {
-        // position() = 1 must apply to the sibling, not the outer element,
-        // so it goes on combined_xpath before the join
-        combined_xpath.add_name_test().and(b"position() = 1");
-        xpath.join(b"[following-sibling::", &combined_xpath, Some(b"]"), true);
+        let combined_xpath = positions_to_siblings(combined_xpath);
+
+        // position() and last() are evaluated on the following-sibling step, keep it
+        if combined_xpath.uses_positions() {
+            xpath
+                .join(b"following-sibling::", &combined_xpath)
+                .add_name_test()
+                .and(b"position() = 1");
+        } else {
+            // libxml stops at the first sibling only when [1] is the last predicate of the step
+            xpath.join(b"following-sibling::*[1]/self::", &combined_xpath);
+        }
         xpath
     }
 
@@ -48,7 +56,10 @@ impl RelationExtension {
         mut xpath: XPathExpr,
         combined_xpath: XPathExpr,
     ) -> XPathExpr {
-        xpath.join(b"[following-sibling::", &combined_xpath, Some(b"]"), true);
+        xpath.join(
+            b"following-sibling::",
+            &positions_to_siblings(combined_xpath),
+        );
         xpath
     }
 }

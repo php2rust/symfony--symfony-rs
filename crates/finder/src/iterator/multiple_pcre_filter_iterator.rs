@@ -18,7 +18,7 @@ pub struct MultiplePcreFilter {
 }
 
 static REGEX_SHAPE: LazyLock<Option<Pcre>> =
-    LazyLock::new(|| Pcre::new(b"/^(.{3,}?)[imsxuADUn]*$/").ok());
+    LazyLock::new(|| Pcre::new(b"/^(.{3,}?)[imsxuADUnSXJr]*$/").ok());
 static BAD_DELIMITER: LazyLock<Option<Pcre>> =
     LazyLock::new(|| Pcre::new(br"/[*?[:alnum:] \\]/").ok());
 

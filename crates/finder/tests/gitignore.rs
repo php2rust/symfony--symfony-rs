@@ -86,3 +86,16 @@ fn testToRegexMatchingNegatedPatterns() -> TestResult {
     assert_eq!(rows.len(), 59);
     check(Gitignore::to_regex_matching_negated_patterns, rows)
 }
+
+#[test]
+fn testBomIsSkipped() -> TestResult {
+    assert_eq!(
+        Gitignore::to_regex(b"a\nb")?,
+        Gitignore::to_regex(b"\xEF\xBB\xBFa\nb")?
+    );
+    assert_eq!(
+        Gitignore::to_regex_matching_negated_patterns(b"!a\n!b")?,
+        Gitignore::to_regex_matching_negated_patterns(b"\xEF\xBB\xBF!a\n!b")?
+    );
+    Ok(())
+}

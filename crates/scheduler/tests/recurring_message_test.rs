@@ -4,14 +4,18 @@
 
 use std::sync::Arc;
 
+use php_date::{
+    DateTimeImmutable, DateTimeZone, date_default_timezone_get, date_default_timezone_set,
+};
 use php_value::Object;
 use php_value::object::StringableObject;
 #[cfg(feature = "messenger")]
 use symfony_messenger::Envelope;
 use symfony_scheduler::RecurringMessage;
 use symfony_scheduler::exception::Class;
+use symfony_scheduler::trigger::{DateInput, TimeZone};
 
-use crate::support::std_class;
+use crate::support::{date, std_class};
 
 const DUMMY_STRINGABLE_MESSAGE: &str =
     "Symfony\\Component\\Scheduler\\Tests\\DummyStringableMessage";
@@ -109,6 +113,69 @@ fn testEnvelopeIsTheMessageThatGetsDispatched() {
         &[envelope],
         &message.get_messages(&context).collect()
     ));
+}
+
+#[test]
+fn testPeriodicMessageIdUsesConfiguredBounds() {
+    let every = |from: Option<DateInput>| {
+        RecurringMessage::every(86400, std_class(), from, None)
+            .unwrap()
+            .get_id()
+    };
+    assert_eq!("9f927b4f", every(None));
+    assert_eq!(every(Some("now".into())), every(Some("now".into())));
+
+    let day = |from: DateTimeImmutable| {
+        RecurringMessage::every("1 day", std_class(), Some(from.into()), None)
+            .unwrap()
+            .get_id()
+    };
+    let from = date("2024-08-01 12:00:00.123456 Europe/London");
+    let id = day(from.clone());
+    assert_ne!(id, day(from.modify("+1 microsecond").unwrap()));
+    assert_ne!(
+        id,
+        day(from.set_timezone(&DateTimeZone::new("Africa/Lagos").unwrap()))
+    );
+}
+
+#[test]
+fn testPeriodicMessageIdDoesNotDependOnTheDefaultTimezone() {
+    let id = || {
+        RecurringMessage::every("1 day", std_class(), Some("09:00 UTC".into()), None)
+            .unwrap()
+            .get_id()
+    };
+    let timezone = date_default_timezone_get();
+
+    date_default_timezone_set("UTC");
+    let expected = id();
+    date_default_timezone_set("Europe/Paris");
+    let actual = id();
+    date_default_timezone_set(&timezone);
+
+    assert_eq!(expected, actual);
+}
+
+#[test]
+fn testCronMessageIdDependsOnTheTimezone() {
+    let cron = |timezone: Option<TimeZone>| {
+        RecurringMessage::cron("0 9 * * *", std_class(), timezone).unwrap()
+    };
+    let paris = cron(Some("Europe/Paris".into()));
+    let tokyo = cron(Some("Asia/Tokyo".into()));
+
+    assert_eq!("e78bf012", cron(None).get_id());
+    assert_eq!("0 9 * * *", paris.get_trigger().to_php_string());
+    assert_ne!(paris.get_id(), tokyo.get_id());
+    assert_ne!(
+        paris.with_jitter(60).get_id(),
+        tokyo.with_jitter(60).get_id()
+    );
+    assert_eq!(
+        paris.get_id(),
+        cron(Some(DateTimeZone::new("Europe/Paris").unwrap().into())).get_id()
+    );
 }
 
 #[test]

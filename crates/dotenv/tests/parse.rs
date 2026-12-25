@@ -29,7 +29,7 @@ fn parse_matches_php() -> TestResult {
     for case in cases {
         let data = base64(case["data"].as_str().ok_or("data")?)?;
         let what = String::from_utf8_lossy(&data).into_owned();
-        let result = Dotenv::new().parse(&globals(), &data, ".env");
+        let result = Dotenv::new().parse(&mut globals(), &data, ".env");
         let recorded = &case["result"];
         match (recorded[0].as_str(), result) {
             (Some("throws"), Err(e)) => {
@@ -51,7 +51,7 @@ fn parse_matches_php() -> TestResult {
 #[test]
 fn a_value_ending_in_an_open_command_fails_instead_of_looping() {
     // upstream reads past the end of the data and never returns
-    let result = Dotenv::new().parse(&Globals::new(), b"BAR=$(", ".env");
+    let result = Dotenv::new().parse(&mut Globals::new(), b"BAR=$(", ".env");
     let message = result.map_or_else(|e| e.to_string(), |_| String::new());
     assert!(
         message.starts_with("Missing closing parenthesis. in \".env\" at line 1."),

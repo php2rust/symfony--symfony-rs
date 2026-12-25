@@ -112,6 +112,7 @@ impl InputStream {
             stream: self.clone(),
             started: false,
             inner: None,
+            inner_empty: true,
             check_empty: false,
         }
     }
@@ -143,6 +144,8 @@ pub struct InputStreamIterator {
     started: bool,
     /// The iterator of a `yield from`.
     inner: Option<Arc<Mutex<crate::process_utils::InputIterator>>>,
+    /// The iterator gave no value yet.
+    inner_empty: bool,
     /// The code after the yield of the current input is still to run.
     check_empty: bool,
 }
@@ -159,8 +162,18 @@ impl Iterator for InputStreamIterator {
             if let Some(inner) = &self.inner {
                 let item = inner.lock().unwrap_or_else(PoisonError::into_inner).next();
                 match item {
-                    Some(item) => return Some(item),
+                    Some(item) => {
+                        self.inner_empty = false;
+                        return Some(item);
+                    }
                     None => self.inner = None,
+                }
+                if std::mem::replace(&mut self.inner_empty, true) {
+                    let state = self.stream.lock();
+                    if state.open && state.input.is_empty() {
+                        // Give control back to the caller so that onEmpty isn't called again in a busy loop
+                        return Some(Ok(Value::string("")));
+                    }
                 }
             }
             if self.check_empty {

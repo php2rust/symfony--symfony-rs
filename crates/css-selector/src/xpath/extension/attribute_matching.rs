@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use super::{AttributeMatchingTranslator, ExtensionInterface, entry, with_condition};
 use crate::exception::{Exception, Kind};
-use crate::php::{cat, truthy_opt};
+use crate::php::cat;
 use crate::xpath::{Translator, XPathExpr};
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -53,16 +53,18 @@ impl AttributeMatchingExtension {
         attribute: &[u8],
         value: Option<&[u8]>,
     ) -> XPathExpr {
-        let condition = match value {
-            Some(v) if truthy_opt(value) => cat(&[
+        let is_space = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0c);
+        let condition = if value.is_some_and(|v| v.is_empty() || v.iter().any(is_space)) {
+            b"0".to_vec()
+        } else {
+            cat(&[
                 attribute,
                 b" and contains(concat(' ', normalize-space(",
                 attribute,
                 b"), ' '), ",
-                &Translator::get_xpath_literal(&cat(&[b" ", v, b" "])),
+                &Translator::get_xpath_literal(&cat(&[b" ", value.unwrap_or_default(), b" "])),
                 b")",
-            ]),
-            _ => b"0".to_vec(),
+            ])
         };
         with_condition(xpath, &condition)
     }
@@ -92,62 +94,63 @@ impl AttributeMatchingExtension {
         xpath: XPathExpr,
         attribute: &[u8],
         value: Option<&[u8]>,
-    ) -> XPathExpr {
-        let condition = match value {
-            Some(v) if truthy_opt(value) => cat(&[
-                attribute,
-                b" and starts-with(",
-                attribute,
-                b", ",
-                &Translator::get_xpath_literal(v),
-                b")",
-            ]),
-            _ => b"0".to_vec(),
-        };
-        with_condition(xpath, &condition)
+    ) -> Result<XPathExpr, Exception> {
+        if value == Some(b"") {
+            return Ok(with_condition(xpath, b"0"));
+        }
+        let literal = literal(value)?;
+        let condition = cat(&[
+            attribute,
+            b" and starts-with(",
+            attribute,
+            b", ",
+            &literal,
+            b")",
+        ]);
+        Ok(with_condition(xpath, &condition))
     }
 
     pub fn translate_suffix_match(
         xpath: XPathExpr,
         attribute: &[u8],
         value: Option<&[u8]>,
-    ) -> XPathExpr {
-        let condition = match value {
-            Some(v) if truthy_opt(value) => cat(&[
-                attribute,
-                b" and substring(",
-                attribute,
-                b", string-length(",
-                attribute,
-                b")-",
-                (i64::try_from(v.len()).unwrap_or(i64::MAX) - 1)
-                    .to_string()
-                    .as_bytes(),
-                b") = ",
-                &Translator::get_xpath_literal(v),
-            ]),
-            _ => b"0".to_vec(),
-        };
-        with_condition(xpath, &condition)
+    ) -> Result<XPathExpr, Exception> {
+        if value == Some(b"") {
+            return Ok(with_condition(xpath, b"0"));
+        }
+        let literal = literal(value)?;
+        let condition = cat(&[
+            attribute,
+            b" and substring(",
+            attribute,
+            b", string-length(",
+            attribute,
+            b") - string-length(",
+            &literal,
+            b") + 1) = ",
+            &literal,
+        ]);
+        Ok(with_condition(xpath, &condition))
     }
 
     pub fn translate_substring_match(
         xpath: XPathExpr,
         attribute: &[u8],
         value: Option<&[u8]>,
-    ) -> XPathExpr {
-        let condition = match value {
-            Some(v) if truthy_opt(value) => cat(&[
-                attribute,
-                b" and contains(",
-                attribute,
-                b", ",
-                &Translator::get_xpath_literal(v),
-                b")",
-            ]),
-            _ => b"0".to_vec(),
-        };
-        with_condition(xpath, &condition)
+    ) -> Result<XPathExpr, Exception> {
+        if value == Some(b"") {
+            return Ok(with_condition(xpath, b"0"));
+        }
+        let literal = literal(value)?;
+        let condition = cat(&[
+            attribute,
+            b" and contains(",
+            attribute,
+            b", ",
+            &literal,
+            b")",
+        ]);
+        Ok(with_condition(xpath, &condition))
     }
 
     pub fn translate_different(
@@ -156,7 +159,7 @@ impl AttributeMatchingExtension {
         value: Option<&[u8]>,
     ) -> Result<XPathExpr, Exception> {
         let literal = literal(value)?;
-        let condition = if truthy_opt(value) {
+        let condition = if value != Some(b"") {
             cat(&[b"not(", attribute, b") or ", attribute, b" != ", &literal])
         } else {
             cat(&[attribute, b" != ", &literal])
@@ -182,18 +185,9 @@ impl ExtensionInterface for AttributeMatchingExtension {
                 Rc::new(|x, a, v| Ok(Self::translate_includes(x, a, v))),
             ),
             entry("|=", Rc::new(Self::translate_dash_match)),
-            entry(
-                "^=",
-                Rc::new(|x, a, v| Ok(Self::translate_prefix_match(x, a, v))),
-            ),
-            entry(
-                "$=",
-                Rc::new(|x, a, v| Ok(Self::translate_suffix_match(x, a, v))),
-            ),
-            entry(
-                "*=",
-                Rc::new(|x, a, v| Ok(Self::translate_substring_match(x, a, v))),
-            ),
+            entry("^=", Rc::new(Self::translate_prefix_match)),
+            entry("$=", Rc::new(Self::translate_suffix_match)),
+            entry("*=", Rc::new(Self::translate_substring_match)),
             entry("!=", Rc::new(Self::translate_different)),
         ]
     }

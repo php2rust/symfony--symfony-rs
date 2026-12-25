@@ -60,6 +60,9 @@ pub struct Globals {
     pub server: PhpArray,
     /// `putenv()` settings: a value, or `None` once unset.
     overlay: BTreeMap<Vec<u8>, Option<Vec<u8>>>,
+    /// `Dotenv::$checkedVars`, which every `Dotenv` shares: the names whose
+    /// value in `$_ENV` does not come from a request header.
+    pub(crate) checked_vars: Vec<Vec<u8>>,
     /// Whether `getenv()` falls back to the real process environment.
     process: bool,
     /// What runs `$(...)` commands.
@@ -91,6 +94,7 @@ impl Globals {
             env: PhpArray::new(),
             server: PhpArray::new(),
             overlay: BTreeMap::new(),
+            checked_vars: Vec::new(),
             process: false,
             commands: Box::new(Shell),
         }
@@ -104,6 +108,7 @@ impl Globals {
             env: self.env.clone(),
             server: self.server.clone(),
             overlay: self.overlay.clone(),
+            checked_vars: self.checked_vars.clone(),
             process: self.process,
             commands: Box::new(Shell),
         }
@@ -127,7 +132,8 @@ impl Globals {
         globals
     }
 
-    /// `getenv($name)`.
+    /// `getenv($name)` and `getenv($name, true)`: there is no SAPI whose
+    /// request variables the second one leaves out.
     pub fn getenv(&self, name: &[u8]) -> Option<Vec<u8>> {
         if let Some(setting) = self.overlay.get(name) {
             return setting.clone();

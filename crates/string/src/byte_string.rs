@@ -184,6 +184,13 @@ impl AbstractString for ByteString {
         }
     }
 
+    fn with_same_case(&self, string: Vec<u8>) -> Self {
+        Self {
+            string,
+            ignore_case: self.ignore_case,
+        }
+    }
+
     fn ignoring_case(&self) -> bool {
         self.ignore_case
     }
@@ -238,7 +245,7 @@ impl AbstractString for ByteString {
         // a leading uppercase letter followed by another one is kept
         let leading_caps =
             words.len() >= 2 && words[0].is_ascii_uppercase() && words[1].is_ascii_uppercase();
-        if !(leading_caps || (parts[0].len() != 1 && php::ctype_upper(&parts[0]))) {
+        if !leading_caps {
             parts[0] = php::lcfirst(&parts[0]);
         }
         Ok(self.with_string(parts.concat()))
@@ -355,10 +362,9 @@ impl AbstractString for ByteString {
 
     fn snake(&self) -> Result<Self> {
         let camel = self.camel()?;
-        // preg_replace(['/([A-Z]+)([A-Z][a-z])/', '/([a-z\d])([A-Z])/'], '\1_\2', ...)
-        let first = Regex::new(b"/([A-Z]+)([A-Z][a-z])/", "preg_replace")?.replace(
+        let first = Regex::new(b"/([A-Z])(?=[A-Z][a-z])/", "preg_replace")?.replace(
             camel.as_bytes(),
-            b"\\1_\\2",
+            b"\\1_",
             None,
         )?;
         let second = Regex::new(b"/([a-z\\d])([A-Z])/", "preg_replace")?

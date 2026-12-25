@@ -17,7 +17,7 @@ use crate::exception::Error;
 use crate::pcre::Pcre;
 
 static TEST: LazyLock<Option<Pcre>> = LazyLock::new(|| {
-    Pcre::new(br"#^\s*(==|!=|[<>]=?|after|since|before|until)?\s*(.+?)\s*$#i").ok()
+    Pcre::new(br"#^\s*+(==|!=|[<>]=?|after|since|before|until)?\s*(\S.*?)\s*$#i").ok()
 });
 
 /// A date test such as `since yesterday` or `< 2005-10-15`.
@@ -61,7 +61,7 @@ impl DateComparator {
                 String::from_utf8_lossy(date)
             )));
         };
-        let operator = String::from_utf8_lossy(group(1)).into_owned();
+        let operator = String::from_utf8_lossy(group(1)).to_lowercase();
         let operator = match operator.as_str() {
             "" => "==",
             "since" | "after" => ">",

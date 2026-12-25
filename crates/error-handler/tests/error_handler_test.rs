@@ -20,7 +20,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface, NullLogger};
 use rstest::rstest;
 use symfony_error_handler::engine::{
@@ -458,6 +458,64 @@ fn testHandleDeprecation() {
         )
     })
     .unwrap();
+    assert_eq!(1, mock.calls());
+    tear_down();
+}
+
+#[test]
+fn testHandleErrorDoesNotLogAPlaceholderForTheException() {
+    let mock = MockLogger::new(|_, message, context| {
+        assert_eq!("Warning: Undefined array key \"{ exception }\"", message);
+        let exception = context_thrown(context);
+        assert_eq!("ErrorException", exception.class);
+        assert_eq!(
+            b"Warning: Undefined array key \"{exception}\"".as_slice(),
+            exception.message.as_bytes()
+        );
+    });
+
+    let handler = ErrorHandler::new(None, false);
+    handler
+        .set_default_logger(&logger(&mock), Levels::Mask(E_ALL), false)
+        .unwrap();
+    handler.throw_at(0, true);
+    handler
+        .handle_error(
+            E_WARNING,
+            b"Undefined array key \"{exception}\"",
+            file!().as_bytes(),
+            i64::from(line!()),
+        )
+        .unwrap();
+    assert_eq!(1, mock.calls());
+    tear_down();
+}
+
+#[test]
+fn testHandleExceptionDoesNotLogAPlaceholderForTheException() {
+    let mock = MockLogger::new(|_, message, context| {
+        assert_eq!("Uncaught Exception: Invalid \"{ exception }\".", message);
+        assert_eq!(
+            b"Invalid \"{exception}\".".as_slice(),
+            context_thrown(context).message.as_bytes()
+        );
+    });
+
+    let handler = ErrorHandler::new(None, false);
+    handler
+        .set_default_logger(&logger(&mock), Levels::Mask(E_ERROR), false)
+        .unwrap();
+    handler.set_exception_handler(Some(ExceptionHandler::Callable(
+        ExceptionCallable::closure(Arc::new(|_| Ok(()))),
+    )));
+    handler
+        .handle_exception(Thrown::new(
+            "RuntimeException",
+            "Invalid \"{exception}\".",
+            0,
+        ))
+        .unwrap();
+
     assert_eq!(1, mock.calls());
     tear_down();
 }
@@ -1081,5 +1139,48 @@ fn testRenderExceptionDoesNotLogWhenErrorReportingExcludesErrors() {
     engine::set_error_reporting(error_reporting);
 
     assert_eq!("", error_log);
+    tear_down();
+}
+
+#[test]
+fn testRenderExceptionSendsOneHeaderLinePerValue() {
+    let handler = ErrorHandler::new(None, false);
+    handler.set_exception_handler(Some(ExceptionHandler::Render));
+    // new HttpException(405, 'foo', null, ['Allow' => 'GET', 'Vary' => ['Accept', 'Origin']])
+    let exception = Thrown::new(
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "foo",
+        0,
+    )
+    .with_property("statusCode", Value::Int(405))
+    .with_property(
+        "headers",
+        Value::Array(php_array!["Allow" => "GET", "Vary" => php_array!["Accept", "Origin"]]),
+    );
+
+    with_output(|o| o.calls.clear());
+    let prev_log_errors = engine::set_log_errors(false);
+    handler.handle_exception(exception).unwrap();
+    engine::set_log_errors(prev_log_errors);
+
+    let headers: Vec<(Vec<u8>, bool)> = with_output(|o| {
+        o.calls
+            .drain(..)
+            .filter_map(|call| match call {
+                OutputCall::Header { line, replace, .. } => {
+                    Some((line.as_bytes().to_vec(), replace))
+                }
+                _ => None,
+            })
+            .collect()
+    });
+    assert_eq!(
+        vec![
+            (b"Allow: GET".to_vec(), false),
+            (b"Vary: Accept".to_vec(), false),
+            (b"Vary: Origin".to_vec(), false),
+        ],
+        headers
+    );
     tear_down();
 }

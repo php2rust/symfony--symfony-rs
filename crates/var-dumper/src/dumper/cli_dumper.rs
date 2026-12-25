@@ -26,7 +26,7 @@ use php2rs_compatibility_tools::value::stream::stream_get_meta_data;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, vars};
 
 use super::abstract_dumper::{AbstractDumper, DataDumperInterface, Output};
-use super::html_dumper::{FileLinkFormatter, HtmlState};
+use super::html_dumper::{FileLinkFormatter, HtmlState, esc};
 use crate::cloner::cursor::Cursor;
 use crate::cloner::data::Data;
 use crate::cloner::dumper_interface::DumperInterface;
@@ -424,6 +424,11 @@ impl CliDumper {
                     let separator = match attr.get(&Key::from("separator")) {
                         None | Some(Value::Null) => b": ".to_vec(),
                         Some(v) => crate::string(v).as_bytes().to_vec(),
+                    };
+                    let separator = if self.is_html() {
+                        esc(&separator)
+                    } else {
+                        separator
                     };
                     let mut line = bin;
                     line.extend(self.style(style, &k1, &attr));

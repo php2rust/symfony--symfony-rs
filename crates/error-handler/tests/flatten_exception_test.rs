@@ -239,3 +239,31 @@ fn flatten_args_types() {
         trace[1].get(&Key::from("args"))
     );
 }
+
+#[test]
+fn testFlattenArgsOverLimit() {
+    let big = Value::Array(PhpArray::list((1..=10_005).map(Value::Int)));
+    let frame = |args: PhpArray| {
+        let mut frame = PhpArray::new();
+        frame.insert("args", Value::Array(args));
+        frame
+    };
+
+    let mut flattened = flatten(&Thrown::new("Exception", "test", 0));
+    flattened.set_trace(
+        &[
+            frame(PhpArray::list([big.clone()])),
+            frame(PhpArray::list([big, Value::from("second")])),
+        ],
+        Some(PhpString::from(file!())),
+        Some(i64::from(line!())),
+    );
+
+    let skipped = Value::Array(PhpArray::list([Value::Array(PhpArray::list([
+        Value::from("array"),
+        Value::from("*SKIPPED over 10000 entries*"),
+    ]))]));
+    let trace = flattened.get_trace();
+    assert_eq!(Some(&skipped), trace[1].get(&Key::from("args")));
+    assert_eq!(Some(&skipped), trace[2].get(&Key::from("args")));
+}

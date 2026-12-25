@@ -7,7 +7,8 @@
 use std::sync::{Arc, Mutex};
 
 use monolog::handler::HandlerInterface;
-use monolog::{Level, LogRecord};
+use monolog::{Level, LevelSpec, LogRecord};
+use rstest::rstest;
 use symfony_monolog_bridge::handler::NotifierHandler;
 use symfony_notifier::exception::Result;
 use symfony_notifier::notification::{IMPORTANCE_HIGH, IMPORTANCE_URGENT, SharedNotification};
@@ -109,4 +110,26 @@ fn testHandleSendsToAdminRecipients() {
     let recipients = notifier.recipients.lock().unwrap();
     assert_eq!(1, recipients.len());
     assert!(Arc::ptr_eq(&recipient, &recipients[0]));
+}
+
+/// `provideLevelsBelowError()`.
+#[rstest]
+#[case::level(LevelSpec::from(Level::Warning))]
+#[case::name(LevelSpec::from("warning"))]
+fn testLevelBelowErrorIsRaisedToError(#[case] level: LevelSpec) {
+    let notifier = Arc::new(RecordingNotifier::default());
+    let handler = NotifierHandler::new(Arc::clone(&notifier) as _, level, true).unwrap();
+
+    handler
+        .handle(record(Level::Warning, "Not handled"))
+        .unwrap();
+    assert!(notifier.notification.lock().unwrap().is_none());
+
+    handler
+        .handle(record(Level::Error, "Something went wrong"))
+        .unwrap();
+    assert_eq!(
+        "Something went wrong",
+        notifier.notification().get_subject()
+    );
 }

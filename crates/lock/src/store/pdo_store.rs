@@ -145,13 +145,30 @@ impl PdoStore {
         Ok(self.connection()?.driver_name())
     }
 
+    /// `getExpirationStatement($ttl)`: the SQL expression of the expiration
+    /// time of a lock. The value is rounded up where the database stores it
+    /// as an integer, so that the lock doesn't expire before its key.
+    fn expiration_statement(&self, ttl: f64) -> Result<String> {
+        let expiration = format!(
+            "{} + {}",
+            self.current_timestamp()?,
+            crate::php::float_to_string(ttl)
+        );
+        Ok(match self.driver()?.as_str() {
+            "mysql" | "pgsql" | "oci" => format!("CEIL({expiration})"),
+            "sqlsrv" => format!("CEILING({expiration})"),
+            _ => expiration,
+        })
+    }
+
     /// `getCurrentTimestampStatement()`.
     fn current_timestamp(&self) -> Result<String> {
         Ok(match self.driver()?.as_str() {
             // NOW() is in the session time zone, so UNIX_TIMESTAMP(NOW(6)) jumps by an hour when DST ends
             "mysql" => "UNIX_TIMESTAMP() + MICROSECOND(NOW(6)) / 1e6".to_owned(),
             "sqlite" => "(julianday('now') - 2440587.5) * 86400.0".to_owned(),
-            "pgsql" => "CAST(EXTRACT(epoch FROM NOW()) AS DOUBLE PRECISION)".to_owned(),
+            // NOW() is the time the transaction started, not the time of the statement
+            "pgsql" => "CAST(EXTRACT(epoch FROM statement_timestamp()) AS DOUBLE PRECISION)".to_owned(),
             "oci" => "(TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp)".to_owned(),
             "sqlsrv" => "CAST(DATEDIFF_BIG(ms, '1970-01-01', SYSUTCDATETIME()) AS FLOAT) / 1000.0".to_owned(),
             // (new \DateTimeImmutable())->format('U.u')
@@ -195,9 +212,8 @@ impl PdoStore {
             expiration_col,
         } = &self.table.options;
         let sql = format!(
-            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (:id, :token, {} + {})",
-            self.current_timestamp()?,
-            self.table.initial_ttl
+            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (:id, :token, {})",
+            self.expiration_statement(self.initial_ttl_f64())?
         );
         let conn = self.connection()?;
         let mut statement = match conn.prepare(&sql) {
@@ -234,9 +250,9 @@ impl PdoStore {
             expiration_col,
         } = &self.table.options;
         let now = self.current_timestamp()?;
-        let ttl = self.table.initial_ttl;
+        let expiration = self.expiration_statement(self.initial_ttl_f64())?;
         let sql = format!(
-            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (:id, :token, {now} + {ttl}) ON CONFLICT ({id_col}) DO UPDATE SET {token_col} = EXCLUDED.{token_col}, {expiration_col} = EXCLUDED.{expiration_col} WHERE {table}.{token_col} = EXCLUDED.{token_col} OR {table}.{expiration_col} <= {now}"
+            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (:id, :token, {expiration}) ON CONFLICT ({id_col}) DO UPDATE SET {token_col} = EXCLUDED.{token_col}, {expiration_col} = EXCLUDED.{expiration_col} WHERE {table}.{token_col} = EXCLUDED.{token_col} OR {table}.{expiration_col} <= {now}"
         );
         let conn = self.connection()?;
         let mut statement = match conn.prepare(&sql) {
@@ -295,9 +311,9 @@ impl PdoStore {
             expiration_col,
         } = &self.table.options;
         let now = self.current_timestamp()?;
+        let expiration = self.expiration_statement(ttl)?;
         let sql = format!(
-            "UPDATE {table} SET {expiration_col} = {now} + {}, {token_col} = :token1 WHERE {id_col} = :id AND ({token_col} = :token2 OR {expiration_col} <= {now})",
-            crate::php::float_to_string(ttl)
+            "UPDATE {table} SET {expiration_col} = {expiration}, {token_col} = :token1 WHERE {id_col} = :id AND ({token_col} = :token2 OR {expiration_col} <= {now})"
         );
         let conn = self.connection()?;
         let mut statement = conn.prepare(&sql).map_err(|e| pdo_exception(&e))?;

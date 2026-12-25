@@ -130,6 +130,11 @@ impl FunctionExtension {
         xpath: XPathExpr,
         function: &FunctionNode,
     ) -> Result<XPathExpr, Exception> {
+        if xpath.get_element() == b"*" {
+            return Err(Exception::expression(
+                "\"*:nth-of-type()\" is not implemented.",
+            ));
+        }
         Self::translate_nth_child(xpath, function, false, false)
     }
 
@@ -139,7 +144,7 @@ impl FunctionExtension {
     ) -> Result<XPathExpr, Exception> {
         if xpath.get_element() == b"*" {
             return Err(Exception::expression(
-                "\"*:nth-of-type()\" is not implemented.",
+                "\"*:nth-last-of-type()\" is not implemented.",
             ));
         }
         Self::translate_nth_child(xpath, function, true, false)

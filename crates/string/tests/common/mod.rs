@@ -800,6 +800,44 @@ macro_rules! ascii_tests {
             }
         }
 
+        pub(crate) fn run_testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset() {
+            let string = c("abcdefghij");
+            for needles in [["b", "j", "e"], ["e", "j", "b"]] {
+                assert_eq!(b"abcd", string.before_last(needles, false, -5).as_bytes());
+                assert_eq!(b"fghij", string.after_last(needles, false, -5).as_bytes());
+            }
+        }
+
+        pub(crate) fn run_testSnakeWithLongUppercaseRun() {
+            // a pattern that gives an uppercase run back one letter at a time exceeds a low limit
+            assert_eq!(
+                "a".repeat(2000).as_bytes(),
+                c("A".repeat(2000)).snake().unwrap().as_bytes()
+            );
+            assert_eq!(
+                ("a".repeat(2000) + "_ab").as_bytes(),
+                c("A".repeat(2001) + "b").snake().unwrap().as_bytes()
+            );
+        }
+
+        pub(crate) fn run_testEnsureStartAndEndWithManyRepetitions() {
+            // `$string->ensureStart($affix)` and `->ensureEnd($affix)` as text
+            let ensured = |string: &S| {
+                [string.ensure_start("ab"), string.ensure_end("ab")]
+                    .map(|s| String::from_utf8(s.unwrap().as_bytes().to_vec()).unwrap())
+            };
+            let run = "ab".repeat(50000);
+            assert_eq!(
+                [format!("ab\u{E9}{run}"), format!("{run}\u{E9}ab")],
+                ensured(&c(format!("{run}\u{E9}{run}")))
+            );
+            let (start, end) = ("aB".repeat(50000), "Ab".repeat(50000));
+            assert_eq!(
+                [format!("aB\u{E9}{end}"), format!("{start}\u{E9}Ab")],
+                ensured(&c(format!("{start}\u{E9}{end}")).ignore_case())
+            );
+        }
+
         pub(crate) fn run_testEnsureStart() {
             for (name, a) in rows("testEnsureStart") {
                 assert_eq!(

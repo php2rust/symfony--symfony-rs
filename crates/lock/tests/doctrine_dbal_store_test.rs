@@ -14,13 +14,15 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use php_value::{PhpArray, PhpString, Value};
+use php2rust_doctrine_dbal::cache::ArrayResult;
 use php2rust_doctrine_dbal::driver::BoxFuture;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::schema::{DefaultSchemaManagerFactory, Schema, Table};
 use php2rust_doctrine_dbal::{
     Configuration, Connection, ConnectionOverrides, DriverManager, Exception as DbalException,
-    ParameterTypes, TransactionIsolationLevel,
+    ParameterTypes, Result as DbalResult, TransactionIsolationLevel,
 };
+use rstest::rstest;
 use symfony_lock::Key;
 use symfony_lock::pdo::{Pdo, PdoInterface as _};
 use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
@@ -359,6 +361,7 @@ const POSTGRESQL: &str = "PostgreSQLPlatform_Stub";
 const SQLITE: &str = "SQLitePlatform_Stub";
 const SQLSERVER: &str = "SQLServerPlatform_Stub";
 const ORACLE: &str = "OraclePlatform_Stub";
+const MYSQL: &str = "AbstractMySQLPlatform_Stub";
 const ABSTRACT: &str = "AbstractPlatform_Stub";
 
 /// What a call of the mock's `executeStatement()` checks and gives.
@@ -424,6 +427,27 @@ impl ConnectionMock {
 }
 
 impl ConnectionOverrides for ConnectionMock {
+    fn execute_query<'c, 'a>(
+        &'a self,
+        connection: &'c Connection,
+        sql: &'a str,
+        _params: &'a PhpArray,
+        _types: &'a ParameterTypes,
+    ) -> Option<BoxFuture<'a, Result<DbalResult<'c>, DbalException>>>
+    where
+        'c: 'a,
+    {
+        self.statements.lock().unwrap().push(sql.to_owned());
+        // `rowCount()` and `fetchOne()` are 1
+        let rows = ArrayResult::new(
+            vec![PhpString::from("1")],
+            vec![PhpArray::list([Value::Int(1)])],
+        );
+        Some(Box::pin(async move {
+            Ok(DbalResult::new(Box::new(rows), connection))
+        }))
+    }
+
     fn execute_statement<'a>(
         &'a self,
         _connection: &'a Connection,
@@ -595,6 +619,63 @@ fn testConfigureSchemaTableExists() {
     );
 }
 
+/// `provideIntegerExpirationPlatforms()`.
+#[rstest]
+#[case::mysql(MYSQL, "CEIL(UNIX_TIMESTAMP() + MICROSECOND(NOW(6)) / 1e6")]
+#[case::postgre_sql(
+    POSTGRESQL,
+    "CEIL(CAST(EXTRACT(epoch FROM statement_timestamp()) AS DOUBLE PRECISION)"
+)]
+#[case::oracle(
+    ORACLE,
+    "CEIL((TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp)"
+)]
+#[case::sql_server(
+    SQLSERVER,
+    "CEILING(CAST(DATEDIFF_BIG(ms, '1970-01-01', SYSUTCDATETIME()) AS FLOAT) / 1000.0"
+)]
+fn testExpirationIsRoundedUpToTheNextSecond(
+    #[case] platform: &'static str,
+    #[case] expiration: &str,
+) {
+    let conn = ConnectionMock::new(Vec::new(), false, platform);
+    let store = conn.store(0.0);
+    let key = Key::new(test_method("testExpirationIsRoundedUpToTheNextSecond"));
+    store.save(&key).unwrap();
+    store.put_off_expiration(&key, 300.0).unwrap();
+
+    let queries = conn.statements();
+    assert_eq!(2, queries.len(), "{queries:?}");
+    assert!(
+        queries[0].contains(&format!("VALUES (?, ?, {expiration} + 300)")),
+        "{queries:?}"
+    );
+    assert!(
+        queries[1].contains(&format!("SET key_expiration = {expiration} + 300)")),
+        "{queries:?}"
+    );
+}
+
+#[test]
+fn testPostgreSqlClockIsTheTimeOfTheStatement() {
+    let conn = ConnectionMock::new(Vec::new(), false, POSTGRESQL);
+    let store = conn.store(1.0);
+    let key = Key::new(test_method("testPostgreSqlClockIsTheTimeOfTheStatement"));
+    store.save(&key).unwrap();
+    store.put_off_expiration(&key, 300.0).unwrap();
+    store.exists(&key).unwrap();
+
+    let queries = conn.statements();
+    assert_eq!(4, queries.len(), "{queries:?}");
+    for sql in &queries {
+        assert!(
+            sql.contains("EXTRACT(epoch FROM statement_timestamp())"),
+            "{sql}"
+        );
+        assert!(!sql.to_lowercase().contains("now()"), "{sql}");
+    }
+}
+
 #[test]
 fn testOracleClockCountsTheTimeOfDayOnce() {
     let conn = ConnectionMock::new(Vec::new(), false, ORACLE);
@@ -608,9 +689,47 @@ fn testOracleClockCountsTheTimeOfDayOnce() {
     let statements = conn.statements();
     assert_eq!(1, statements.len(), "{statements:?}");
     assert!(
-        statements[0].contains("VALUES (?, ?, (TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp) + 300)"),
+        statements[0].contains("VALUES (?, ?, CEIL((TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp) + 300)"),
         "{statements:?}"
     );
+}
+
+#[test]
+fn testPutOffExpirationKeepsTheFractionalPartOfTheTtl() {
+    let _guard = setup();
+    let conn = Arc::new(
+        DriverManager::get_connection(sqlite_params(db_file()), Some(dbal_config())).unwrap(),
+    );
+    let key = Key::new(test_method(
+        "testPutOffExpirationKeepsTheFractionalPartOfTheTtl",
+    ));
+    let store =
+        DoctrineDbalStore::with_connection(DbalConnOrUrl::Connection(Arc::clone(&conn))).unwrap();
+
+    store.save(&key).unwrap();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs_f64();
+    store.put_off_expiration(&key, 1.9).unwrap();
+
+    let token = key
+        .get_state("Symfony\\Component\\Lock\\Store\\DoctrineDbalStore")
+        .unwrap();
+    let expiration = poll(conn.fetch_one(
+        "SELECT key_expiration FROM lock_keys WHERE key_token = ?",
+        &PhpArray::list([token]),
+        &ParameterTypes::new(),
+    ))
+    .unwrap()
+    .unwrap();
+    let expiration: f64 = expiration
+        .to_php_string()
+        .unwrap()
+        .to_string_lossy()
+        .parse()
+        .unwrap();
+    assert!(expiration > now + 1.5, "{expiration} {now}");
 }
 
 /// `createMysqlStore()`: `DriverManager::getConnection(['driver' =>

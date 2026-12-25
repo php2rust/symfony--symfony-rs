@@ -33,6 +33,11 @@ use crate::support::date;
 #[case::data_set_18("#(1-15) * * * *", "1 * * * *")]
 #[case::data_set_19("#(1-15) * * * #(3-5)", "1 * * * 3")]
 #[case::data_set_20("#(1-15) * # * #(3-5)", "1 * 17 * 5")]
+#[case::data_set_21("#  # * * *", "30 0 * * *")]
+#[case::data_set_22("#\t# * * *", "30 0 * * *")]
+#[case::data_set_23(" # # * * * ", "30 0 * * *")]
+#[case::data_set_24("#daily ", "30 0 * * *")]
+#[case::data_set_25(" #hourly", "30 * * * *")]
 fn testHashedExpressionParsing(#[case] input: &str, #[case] expected: &str) {
     let trigger_a = CronExpressionTrigger::from_spec(input, Some("my task"), None).unwrap();
     let trigger_b = CronExpressionTrigger::from_spec(input, Some("my task"), None).unwrap();

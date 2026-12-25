@@ -67,6 +67,7 @@ mongodb = ["dep:symfony-php-mongodb"]
 zookeeper = ["dep:sha1"]
 
 [dev-dependencies]
+rstest = "0.26.1"
 # The PostgreSQL store tests: crc32() of a key, the id of its advisory lock.
 crc32fast = "1.5.0"
 # The DBAL store tests make their connections and doubles with DBAL.

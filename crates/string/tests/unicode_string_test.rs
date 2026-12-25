@@ -469,3 +469,78 @@ fn testLocaleUpper() {
 fn testLocaleTitle() {
     run_testLocaleTitle();
 }
+
+#[test]
+fn testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset() {
+    run_testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset();
+}
+
+#[test]
+fn testSnakeWithLongUppercaseRun() {
+    run_testSnakeWithLongUppercaseRun();
+}
+
+#[test]
+fn testEnsureStartAndEndWithManyRepetitions() {
+    run_testEnsureStartAndEndWithManyRepetitions();
+}
+
+#[test]
+fn testReplaceDoesNotSplitGraphemeClustersAfterManyBytes() {
+    let dashes = "-".repeat(257);
+
+    let string = UnicodeString::new(&format!("{dashes}q\u{303}-q"));
+    assert_eq!(
+        format!("{dashes}q\u{303}-X").as_bytes(),
+        string.replace(b"q", b"X").unwrap().as_bytes()
+    );
+
+    let string = UnicodeString::new(&format!("{dashes}\r\n-\r"));
+    assert_eq!(
+        format!("{dashes}\r\n-X").as_bytes(),
+        string.replace(b"\r", b"X").unwrap().as_bytes()
+    );
+    assert_eq!(2, string.split_str(b"\r", i64::MAX).unwrap().len());
+}
+
+#[test]
+fn testReplaceAndSplitDoNotDependOnTheDistanceToNonAsciiChars() {
+    let short = UnicodeString::new("a\u{1}bab-\u{E9}");
+    let long = UnicodeString::new(&format!("a\u{1}bab{}\u{E9}", "-".repeat(300)));
+
+    let replaced = |string: &UnicodeString| string.replace(b"ab", b"X").unwrap().slice(0, Some(3));
+    assert_eq!(replaced(&short).as_bytes(), replaced(&long).as_bytes());
+    let count = |string: &UnicodeString| string.split_str(b"ab", i64::MAX).unwrap().len();
+    assert_eq!(count(&short), count(&long));
+}
+
+#[test]
+fn testReplaceAndSplitWithManyMatches() {
+    let string = UnicodeString::new(&format!("\u{E9}{}\r\n", "@".repeat(100_000)));
+
+    assert_eq!(
+        format!("\u{E9}{}\r\n", " at ".repeat(100_000)).as_bytes(),
+        string.replace(b"@", b" at ").unwrap().as_bytes()
+    );
+    assert_eq!(100_001, string.split_str(b"@", i64::MAX).unwrap().len());
+
+    let string = UnicodeString::new(&"\u{E9}Q".repeat(50000)).ignore_case();
+
+    assert_eq!(
+        "\u{E9}-".repeat(50000).as_bytes(),
+        string.replace(b"q", b"-").unwrap().as_bytes()
+    );
+    assert_eq!(50001, string.split_str(b"q", i64::MAX).unwrap().len());
+}
+
+#[test]
+fn testEnsureStartOnNfdString() {
+    let string = UnicodeString::new(&("\u{AC00}".repeat(3) + "x"))
+        .normalize(<UnicodeString as AbstractString>::NFD)
+        .unwrap();
+
+    assert_eq!(
+        "\u{AC00}x".as_bytes(),
+        string.ensure_start("\u{AC00}").unwrap().as_bytes()
+    );
+}

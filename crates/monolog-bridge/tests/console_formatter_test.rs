@@ -4,7 +4,8 @@
 //!
 //! Upstream: symfony/monolog-bridge Tests/Formatter/ConsoleFormatterTest.php
 
-use php_value::{Value, php_array};
+use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_monolog_bridge::formatter::{ConsoleFormatter, ConsoleFormatterOptions};
 use symfony_var_dumper::{ClonerInterface, VarCloner};
@@ -103,5 +104,68 @@ fn testPlaceholderInMessageWithDataContext() {
             .format_record(&record)
             .unwrap()
             .contains("Hello <comment>alice</>")
+    );
+}
+
+#[rstest]
+#[case("say \"hi\"", "say \"hi\"")]
+#[case("\"alice\"", "\"alice\"")]
+#[case("\"", "\"")]
+#[case("\"a\nb\"", "\"a\\nb\"")]
+#[case("a\nb", "a\\nb")]
+fn testPlaceholderKeepsTheQuotesOfTheValue(#[case] value: &str, #[case] expected: &str) {
+    let record = RecordFactory {
+        message: "Hello {user}".to_owned(),
+        context: php_array!["user" => value],
+        ..RecordFactory::default()
+    }
+    .create();
+
+    let output = without_colors().format_record(&record).unwrap();
+
+    assert!(
+        output.contains(&format!("Hello <comment>{expected}</>")),
+        "{output}"
+    );
+}
+
+/// `new ConsoleFormatter(['colors' => false, 'format' => '%message%'])`.
+fn message_only() -> ConsoleFormatter {
+    ConsoleFormatter::new(&ConsoleFormatterOptions {
+        colors: Some(false),
+        format: Some("%message%".to_owned()),
+        ..ConsoleFormatterOptions::default()
+    })
+}
+
+#[test]
+fn testRemovingControlCharactersDoesNotCreatePlaceholders() {
+    let record = RecordFactory {
+        message: "Hello {user} and {user\u{1}} and {user\u{80}}".to_owned(),
+        context: php_array!["user" => "alice"],
+        ..RecordFactory::default()
+    }
+    .create();
+
+    assert_eq!(
+        "Hello <comment>alice</> and {user} and {user}",
+        message_only().format_record(&record).unwrap()
+    );
+}
+
+#[test]
+fn testPlaceholderWithManyContextKeys() {
+    let mut context = PhpArray::list((0..20_000).map(|_| Value::Null));
+    context.insert("user", Value::from("alice"));
+    let record = RecordFactory {
+        message: "Hello {user}, \0{0}\0 and \u{0}20000\0".replace("{0}", "0"),
+        context,
+        ..RecordFactory::default()
+    }
+    .create();
+
+    assert_eq!(
+        "Hello <comment>alice</>, 0 and 20000",
+        message_only().format_record(&record).unwrap()
     );
 }

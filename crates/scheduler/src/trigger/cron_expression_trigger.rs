@@ -110,12 +110,23 @@ impl CronExpressionTrigger {
         ))
     }
 
+    /// `getTimezone()`.
+    pub(crate) fn get_timezone(&self) -> Option<&str> {
+        self.timezone.as_deref()
+    }
+
     fn parse_hashed(expression: &str, context: &str) -> String {
+        // trim(): " \n\r\t\v\0"
+        let expression = expression.trim_matches([' ', '\n', '\r', '\t', '\x0b', '\0']);
         let expression = HASH_ALIAS_MAP
             .iter()
             .find(|(alias, _)| *alias == expression)
             .map_or(expression, |(_, value)| value);
-        let mut parts: Vec<String> = expression.split(' ').map(str::to_owned).collect();
+        let mut parts: Vec<String> = expression
+            .split(is_space)
+            .filter(|part| !part.is_empty())
+            .map(str::to_owned)
+            .collect();
         if parts.len() != 5 {
             return expression.to_owned();
         }
@@ -128,6 +139,11 @@ impl CronExpressionTrigger {
         }
         parts.join(" ")
     }
+}
+
+/// PCRE's `\s`.
+const fn is_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c')
 }
 
 /// `preg_match('#^\#(\((\d+)-(\d+)\))?$#', $part)`: the range a hashed

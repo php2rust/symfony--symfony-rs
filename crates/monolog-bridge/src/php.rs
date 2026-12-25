@@ -64,7 +64,10 @@ pub fn rtrim(s: &str) -> &str {
     s.trim_end_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
 }
 
-/// `trim($s, '"')`.
-pub fn trim_quotes(s: &str) -> &str {
-    s.trim_matches('"')
+/// `/^("""|")(.*)\1$/sD`: what is between the quotes, or `$s` without any.
+pub fn unquote(s: &str) -> &str {
+    ["\"\"\"", "\""]
+        .into_iter()
+        .find_map(|quote| s.strip_prefix(quote)?.strip_suffix(quote))
+        .unwrap_or(s)
 }

@@ -632,6 +632,12 @@ fn PathFilterIteratorTest_testFilter() -> TestResult {
         ),
         (&["{^A/B/}"], &[], &["abc.dat", "ab.dat"]),
         (&["/[unterminated/"], &[], &[]),
+        (&["/^A/S"], &[], &["abc.dat", "ab.dat", "a.dat"]),
+        (&["/^A/X"], &[], &["abc.dat", "ab.dat", "a.dat"]),
+        (&["{^A/B/}J"], &[], &["abc.dat", "ab.dat"]),
+        (&[], &["/^copy/J"], &["abc.dat", "ab.dat", "a.dat"]),
+        (&["/^A/r"], &[], &["abc.dat", "ab.dat", "a.dat"]),
+        (&[], &["/^copy/r"], &["abc.dat", "ab.dat", "a.dat"]),
     ];
     for (matches, no_matches, expected) in rows {
         let iterator = PathFilterIterator::new(

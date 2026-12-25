@@ -8,6 +8,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use php_value::Value;
+use rstest::rstest;
 use symfony_lock::Key;
 use symfony_lock::pdo::{ERRMODE_EXCEPTION, Pdo, PdoInterface, PdoResult, PdoStatementInterface};
 use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
@@ -267,11 +268,36 @@ fn testSavePostgresRefreshesSameKeyInsideTransaction() {
     run();
 }
 
-/// `createMock(\PDO::class)` of `testOracleClockCountsTheTimeOfDayOnce`:
-/// the `oci` driver, and one `prepare()` whose SQL it checks.
-#[derive(Debug, Default)]
-struct OracleMock {
-    prepared: Mutex<Vec<String>>,
+/// `createStub(\PDO::class)`: a driver's name, and the SQL that
+/// `prepare()` and `exec()` get.
+#[derive(Debug)]
+struct PdoStub {
+    driver: &'static str,
+    queries: Mutex<Vec<String>>,
+}
+
+impl PdoStub {
+    fn new(driver: &'static str) -> Arc<Self> {
+        Arc::new(Self {
+            driver,
+            queries: Mutex::new(Vec::new()),
+        })
+    }
+
+    /// `new PdoStore($pdo, [], $gcProbability)`.
+    fn store(self: &Arc<Self>, gc_probability: f64) -> PdoStore {
+        PdoStore::new(
+            PdoConnOrDsn::Pdo(Arc::clone(self) as Arc<dyn PdoInterface>),
+            PdoStoreOptions::default(),
+            gc_probability,
+            300,
+        )
+        .unwrap()
+    }
+
+    fn queries(&self) -> Vec<String> {
+        self.queries.lock().unwrap().clone()
+    }
 }
 
 /// `createStub(\PDOStatement::class)`.
@@ -287,7 +313,7 @@ impl PdoStatementInterface for StatementStub {
     }
 
     fn row_count(&self) -> i64 {
-        0
+        1
     }
 
     fn fetch_column(&mut self) -> PdoResult<Value> {
@@ -295,21 +321,22 @@ impl PdoStatementInterface for StatementStub {
     }
 }
 
-impl PdoInterface for OracleMock {
+impl PdoInterface for PdoStub {
     fn err_mode(&self) -> i64 {
         ERRMODE_EXCEPTION
     }
 
     fn driver_name(&self) -> String {
-        "oci".to_owned()
+        self.driver.to_owned()
     }
 
     fn prepare(&self, sql: &str) -> PdoResult<Box<dyn PdoStatementInterface>> {
-        self.prepared.lock().unwrap().push(sql.to_owned());
+        self.queries.lock().unwrap().push(sql.to_owned());
         Ok(Box::new(StatementStub))
     }
 
-    fn exec(&self, _sql: &str) -> PdoResult<i64> {
+    fn exec(&self, sql: &str) -> PdoResult<i64> {
+        self.queries.lock().unwrap().push(sql.to_owned());
         Ok(0)
     }
 
@@ -318,17 +345,73 @@ impl PdoInterface for OracleMock {
     }
 }
 
+/// `provideIntegerExpirationDrivers()`.
+#[rstest]
+#[case::mysql("mysql", "CEIL(UNIX_TIMESTAMP() + MICROSECOND(NOW(6)) / 1e6")]
+#[case::postgre_sql(
+    "pgsql",
+    "CEIL(CAST(EXTRACT(epoch FROM statement_timestamp()) AS DOUBLE PRECISION)"
+)]
+#[case::oracle(
+    "oci",
+    "CEIL((TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp)"
+)]
+#[case::sql_server(
+    "sqlsrv",
+    "CEILING(CAST(DATEDIFF_BIG(ms, '1970-01-01', SYSUTCDATETIME()) AS FLOAT) / 1000.0"
+)]
+fn testExpirationIsRoundedUpToTheNextSecond(
+    #[case] driver: &'static str,
+    #[case] expiration: &str,
+) {
+    let pdo = PdoStub::new(driver);
+    let store = pdo.store(0.0);
+    let key = Key::new(method(
+        "Store\\PdoStoreTest",
+        "testExpirationIsRoundedUpToTheNextSecond",
+    ));
+    store.save(&key).unwrap();
+    store.put_off_expiration(&key, 300.0).unwrap();
+
+    let queries = pdo.queries();
+    assert_eq!(2, queries.len(), "{queries:?}");
+    assert!(
+        queries[0].contains(&format!("VALUES (:id, :token, {expiration} + 300)")),
+        "{queries:?}"
+    );
+    assert!(
+        queries[1].contains(&format!("SET key_expiration = {expiration} + 300)")),
+        "{queries:?}"
+    );
+}
+
+#[test]
+fn testPostgreSqlClockIsTheTimeOfTheStatement() {
+    let pdo = PdoStub::new("pgsql");
+    let store = pdo.store(1.0);
+    let key = Key::new(method(
+        "Store\\PdoStoreTest",
+        "testPostgreSqlClockIsTheTimeOfTheStatement",
+    ));
+    store.save(&key).unwrap();
+    store.put_off_expiration(&key, 300.0).unwrap();
+    store.exists(&key).unwrap();
+
+    let queries = pdo.queries();
+    assert_eq!(4, queries.len(), "{queries:?}");
+    for sql in &queries {
+        assert!(
+            sql.contains("EXTRACT(epoch FROM statement_timestamp())"),
+            "{sql}"
+        );
+        assert!(!sql.to_lowercase().contains("now()"), "{sql}");
+    }
+}
+
 #[test]
 fn testOracleClockCountsTheTimeOfDayOnce() {
-    let pdo = Arc::new(OracleMock::default());
-
-    let store = PdoStore::new(
-        PdoConnOrDsn::Pdo(Arc::clone(&pdo) as Arc<dyn PdoInterface>),
-        PdoStoreOptions::default(),
-        0.0,
-        300,
-    )
-    .unwrap();
+    let pdo = PdoStub::new("oci");
+    let store = pdo.store(0.0);
     store
         .save(&Key::new(method(
             "Store\\PdoStoreTest",
@@ -336,10 +419,10 @@ fn testOracleClockCountsTheTimeOfDayOnce() {
         )))
         .unwrap();
 
-    let prepared = pdo.prepared.lock().unwrap();
+    let prepared = pdo.queries();
     assert_eq!(1, prepared.len(), "{prepared:?}");
     assert!(
-        prepared[0].contains("VALUES (:id, :token, (TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp) + 300)"),
+        prepared[0].contains("VALUES (:id, :token, CEIL((TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp) + 300)"),
         "{prepared:?}"
     );
 }

@@ -148,7 +148,7 @@ pub(crate) fn new_dump_id() -> String {
 }
 
 /// `esc()`: `htmlspecialchars($str, ENT_QUOTES, 'UTF-8')`.
-fn esc(s: &[u8]) -> Vec<u8> {
+pub(super) fn esc(s: &[u8]) -> Vec<u8> {
     htmlspecialchars(s)
 }
 
@@ -577,7 +577,7 @@ impl CliDumper {
         let pad = self.base.indent_pad.clone();
         self.base.line.extend(pad);
         self.base.line.extend_from_slice(b"<img src=\"data:");
-        self.base.line.extend(content_type);
+        self.base.line.extend(esc(&content_type));
         self.base.line.extend_from_slice(b";base64,");
         self.base
             .line
@@ -747,7 +747,7 @@ impl CliDumper {
             let mut ellipsis_class = b"sf-dump-ellipsis".to_vec();
             if let Some(kind) = isset(&attr, "ellipsis-type") {
                 ellipsis_class.extend_from_slice(b" sf-dump-ellipsis-");
-                ellipsis_class.extend(bytes(kind));
+                ellipsis_class.extend(esc(&bytes(kind)));
             }
             let label = esc(&substr(value, -e, None));
             let mut title = v.clone();

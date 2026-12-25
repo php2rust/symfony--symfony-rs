@@ -7,7 +7,7 @@
 
 use common::{TestResult, bytes, provider};
 use php2rs_compatibility_tools::value::Value;
-use php2rs_rustfony_finder::DateComparator;
+use php2rs_rustfony_finder::{DateComparator, Error};
 
 use crate::common;
 
@@ -49,4 +49,18 @@ fn testTest() -> TestResult {
         }
     }
     Ok(())
+}
+
+/// `provideEmptyDateExpressions()`.
+#[test]
+fn testRejectEmptyDateExpressions() {
+    for expression in [" ", "\t\n", "after ", "since  ", "> ", "<= "] {
+        assert!(
+            matches!(
+                DateComparator::new(expression.as_bytes()),
+                Err(Error::InvalidArgument(_))
+            ),
+            "{expression:?}"
+        );
+    }
 }

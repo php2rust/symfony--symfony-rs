@@ -5,6 +5,7 @@
 //! Upstream: symfony/finder Iterator/DepthRangeFilterIterator.php
 
 use super::{RecursiveFileIterator, RecursiveIteratorIterator};
+use crate::comparator::NumberComparator;
 use crate::exception::Error;
 use crate::spl_file_info::SplFileInfo;
 
@@ -13,6 +14,7 @@ use crate::spl_file_info::SplFileInfo;
 pub struct DepthRangeFilterIterator<R> {
     iterator: RecursiveIteratorIterator<R>,
     min_depth: i64,
+    excluded_depths: Vec<NumberComparator>,
 }
 
 impl<R: RecursiveFileIterator> DepthRangeFilterIterator<R> {
@@ -32,7 +34,16 @@ impl<R: RecursiveFileIterator> DepthRangeFilterIterator<R> {
         Ok(Self {
             iterator,
             min_depth,
+            excluded_depths: Vec::new(),
         })
+    }
+
+    /// The `\CallbackFilterIterator`s `Finder::searchInDirectory()` puts
+    /// around the iterator: each `!=` comparator tests the depth.
+    #[must_use]
+    pub fn excluding(mut self, excluded_depths: Vec<NumberComparator>) -> Self {
+        self.excluded_depths = excluded_depths;
+        self
     }
 }
 
@@ -43,7 +54,9 @@ impl<R: RecursiveFileIterator> Iterator for DepthRangeFilterIterator<R> {
         loop {
             match self.iterator.next()? {
                 Ok((depth, f)) => {
-                    if i64::try_from(depth).unwrap_or(i64::MAX) >= self.min_depth {
+                    let depth = i64::try_from(depth).unwrap_or(i64::MAX);
+                    if depth >= self.min_depth && self.excluded_depths.iter().all(|c| c.test(depth))
+                    {
                         return Some(Ok(f));
                     }
                 }

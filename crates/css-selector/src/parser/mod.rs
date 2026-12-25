@@ -33,12 +33,17 @@ pub trait ParserInterface {
 const HAS_NESTING_LIMIT: usize = 16;
 const NESTING_LIMIT: usize = 16;
 
+/// Nested nodes are freed recursively, so a selector with too many parts
+/// can overflow the stack.
+const MAX_PARTS: usize = 512;
+
 /// The CSS selector parser. The nesting depths are kept between calls,
 /// as upstream's properties are (and restored when a call fails).
 pub struct Parser {
     tokenizer: Tokenizer,
     has_nesting_depth: Cell<usize>,
     nesting_depth: Cell<usize>,
+    parts: Cell<usize>,
 }
 
 impl Default for Parser {
@@ -90,6 +95,7 @@ impl Parser {
             tokenizer: tokenizer.unwrap_or_default(),
             has_nesting_depth: Cell::new(0),
             nesting_depth: Cell::new(0),
+            parts: Cell::new(0),
         }
     }
 
@@ -118,7 +124,7 @@ impl Parser {
         }
         let joined: Vec<u8> = tokens
             .iter()
-            .flat_map(|t| t.get_value().unwrap_or_default().iter().copied())
+            .flat_map(|t| t.get_value().unwrap_or_default().to_ascii_lowercase())
             .collect();
         let joined = trim(&joined);
 
@@ -132,14 +138,10 @@ impl Parser {
 
         let split: Vec<&[u8]> = joined.split(|&b| b == b'n').collect();
         let first = split.first().copied().unwrap_or_default();
-        let a = if truthy(first) {
-            if first == b"-" || first == b"+" {
-                series_int(&cat(&[first, b"1"]))?
-            } else {
-                series_int(first)?
-            }
-        } else {
-            1
+        let a = match first {
+            b"" => 1,
+            b"-" | b"+" => series_int(&cat(&[first, b"1"]))?,
+            _ => series_int(first)?,
         };
         let b = match split.get(1) {
             Some(second) if truthy(second) => series_int(second)?,
@@ -158,6 +160,9 @@ impl Parser {
         loop {
             if is_argument && stream.get_peek()?.is_delimiter(&[b")"]) {
                 break;
+            }
+            if !is_argument {
+                self.parts.set(0);
             }
             selectors.push(self.parser_selector_node(stream, is_argument, false)?);
             if stream.get_peek()?.is_delimiter(&[b","]) {
@@ -205,6 +210,7 @@ impl Parser {
             } else {
                 b" ".to_vec()
             };
+            self.count_part()?;
             let (next_selector, next_pseudo) =
                 self.parse_simple_selector(stream, false, is_argument, inside_relative_selector)?;
             pseudo_element = next_pseudo;
@@ -275,7 +281,7 @@ impl Parser {
         stream.skip_whitespace()?;
 
         let selector_start = stream.get_used().len();
-        let mut result: Node = Self::parse_element_node(stream)?.into();
+        let mut result: Node = self.parse_element_node(stream)?.into();
         let mut pseudo_element: Option<Vec<u8>> = None;
 
         loop {
@@ -293,6 +299,8 @@ impl Parser {
                     b"not at the end of a selector",
                 ));
             }
+
+            self.count_part()?;
 
             if peek.is_hash() {
                 let next = stream.get_next()?;
@@ -325,8 +333,9 @@ impl Parser {
                 }
 
                 if !stream.get_peek()?.is_delimiter(&[b"("]) {
+                    let on_element = matches!(result, Node::Element(_));
                     result = PseudoNode::new(result, &identifier).into();
-                    if result.to_php_string() == b"Pseudo[Element[*]:scope]" {
+                    if on_element && result.to_php_string() == b"Pseudo[Element[*]:scope]" {
                         Self::check_scope_position(stream, inside_relative_selector)?;
                     }
                     continue;
@@ -439,12 +448,27 @@ impl Parser {
             ])));
         }
         let _depth = DepthGuard::enter(&self.nesting_depth);
-        self.parse_selector_list(stream, true)
+        let mut selectors = self.parse_selector_list(stream, true)?;
+
+        // pseudo-elements are invalid in :is() and :where(), whose forgiving selector list ignores them
+        selectors.retain(|selector| selector.get_pseudo_element().is_none());
+        Ok(selectors)
     }
 
-    fn parse_element_node(stream: &mut TokenStream) -> Result<ElementNode, Exception> {
+    fn count_part(&self) -> Result<(), Exception> {
+        self.parts.set(self.parts.get() + 1);
+        if self.parts.get() > MAX_PARTS {
+            return Err(Exception::syntax(format!(
+                "CSS selectors cannot have more than {MAX_PARTS} simple selectors and combinators."
+            )));
+        }
+        Ok(())
+    }
+
+    fn parse_element_node(&self, stream: &mut TokenStream) -> Result<ElementNode, Exception> {
         let peek = stream.get_peek()?;
         let (namespace, element) = if peek.is_identifier() || peek.is_delimiter(&[b"*"]) {
+            self.count_part()?;
             let namespace = if peek.is_identifier() {
                 stream.get_next()?.get_value().map(<[u8]>::to_vec)
             } else {

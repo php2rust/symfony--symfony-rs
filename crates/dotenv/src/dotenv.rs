@@ -123,27 +123,101 @@ fn server_or_env<'a>(g: &'a Globals, name: &[u8]) -> Option<&'a Value> {
     get(&g.server, name).or_else(|| get(&g.env, name))
 }
 
-/// `array_flip(explode(',', $_SERVER['SYMFONY_DOTENV_VARS'] ?? $_ENV['SYMFONY_DOTENV_VARS'] ?? ''))`
-fn dotenv_vars(g: &Globals) -> Names {
+/// `getLoadedVars()`: the names listed in `SYMFONY_DOTENV_VARS`.
+///
+/// This list can come from the env of the process, and `$_ENV` can contain
+/// request headers. Until Dotenv defines them, the `HTTP_*` vars of the
+/// list get their value from the env of the process.
+fn loaded_vars(g: &mut Globals) -> Names {
     let list = server_or_env(g, b"SYMFONY_DOTENV_VARS").map_or_default(string);
-    Names::parse(&list)
-}
-
-/// The same, without `''`.
-fn loaded_vars(g: &Globals) -> Names {
-    let mut names = dotenv_vars(g);
+    let mut names = Names::parse(&list);
     names.remove(b"");
+
+    for name in &names.0 {
+        if g.checked_vars.contains(name) {
+            continue;
+        }
+        g.checked_vars.push(name.clone());
+
+        if name.starts_with(b"HTTP_") {
+            match g.getenv(name) {
+                Some(val) => {
+                    g.env.insert(key(name), value(&val));
+                }
+                None => {
+                    g.env.remove(&key(name));
+                }
+            }
+        }
+    }
+
     names
 }
 
-/// `isset($_ENV[$name]) || isset($_SERVER[$name]) && !str_starts_with($name, 'HTTP_')`
-fn is_external(g: &Globals, name: &[u8]) -> bool {
-    isset(&g.env, name) || (isset(&g.server, name) && !name.starts_with(b"HTTP_"))
+/// `getExternalValue($name, $loadedVars)`: the value that a var already has
+/// in the environment, if any.
+///
+/// Web servers pass request headers as `HTTP_*` vars, which some SAPIs also
+/// expose in `$_ENV`: for these names, only the env of the process and the
+/// values loaded by Dotenv are read.
+fn external_value(g: &Globals, name: &[u8], loaded_vars: &Names) -> Option<Value> {
+    if !name.starts_with(b"HTTP_") {
+        return get(&g.env, name).or_else(|| get(&g.server, name)).cloned();
+    }
+
+    if loaded_vars.has(name) {
+        return get(&g.env, name).cloned();
+    }
+
+    g.getenv(name).map(|val| value(&val))
 }
 
 /// `'' !== $s && '$' / "\0" / '\\'`: whether the env key needs resolving.
 fn needs_resolving(s: &[u8]) -> bool {
     s.contains(&b'$') || s.contains(&0) || s.contains(&b'\\')
+}
+
+/// `$array[$name] = $backup`, or `unset($array[$name])` without a backup.
+fn restore_or_unset(array: &mut PhpArray, name: &[u8], backup: Option<Value>) {
+    match backup {
+        Some(backup) => {
+            array.insert(key(name), backup);
+        }
+        None => {
+            array.remove(&key(name));
+        }
+    }
+}
+
+/// The number of newlines.
+#[expect(
+    clippy::naive_bytecount,
+    reason = "short slices; no bytecount dependency"
+)]
+fn count_lines(text: &[u8]) -> i64 {
+    let lines = text.iter().filter(|&&b| b == b'\n').count();
+    i64::try_from(lines).unwrap_or(i64::MAX)
+}
+
+/// `\$\{(?:(?&nested)|\$(?!\{)|[^\}$])*+\}` at `i`: the end of a `${` with
+/// balanced braces around the variables in it.
+fn nested_braces(s: &[u8], i: usize) -> Option<usize> {
+    let mut depth = 0_usize;
+    let mut j = i;
+    loop {
+        if s[j..].starts_with(b"${") {
+            depth += 1;
+            j += 2;
+        } else if depth == 0 {
+            return None;
+        } else {
+            depth -= usize::from(*s.get(j)? == b'}');
+            j += 1;
+        }
+        if depth == 0 {
+            return Some(j);
+        }
+    }
 }
 
 /// `preg_match('/\$\{?'.preg_quote($name, '/').'(?![A-Za-z0-9_])/', $value)`
@@ -405,8 +479,12 @@ impl Dotenv {
             }
         }
 
-        let env = g.env.clone();
-        g.server.union(&env);
+        // HTTP_* vars in $_SERVER are request headers
+        for (name, val) in g.env.iter() {
+            if !name.bytes().starts_with(b"HTTP_") && !g.server.contains_key(name) {
+                g.server.insert(name.clone(), val.clone());
+            }
+        }
 
         let k = self.debug_key.clone();
         let k = k.as_bytes();
@@ -439,18 +517,19 @@ impl Dotenv {
     /// `$_ENV`, and `$_SERVER`).
     pub fn populate(&mut self, g: &mut Globals, values: &PhpArray, override_existing_vars: bool) {
         let mut update_loaded_vars = false;
-        let mut loaded_vars = dotenv_vars(g);
+        let mut loaded_vars = loaded_vars(g);
 
         for (name, val) in values.iter() {
             let name = string(&name.to_value());
             let not_http_name = !name.starts_with(b"HTTP_");
-            if isset(&g.server, &name) && not_http_name && !isset(&g.env, &name) {
-                let server = g.server.get(&key(&name)).cloned().unwrap_or(Value::Null);
-                g.env.insert(key(&name), server);
+            let external = external_value(g, &name, &loaded_vars);
+            let is_external = external.is_some();
+            if let Some(external) = external {
+                g.env.insert(key(&name), external);
             }
 
             // don't check existence with getenv() because of thread safety issues
-            if !loaded_vars.has(&name) && !override_existing_vars && isset(&g.env, &name) {
+            if !loaded_vars.has(&name) && !override_existing_vars && is_external {
                 continue;
             }
 
@@ -465,6 +544,8 @@ impl Dotenv {
             g.env.insert(key(&name), val.clone());
             if not_http_name {
                 g.server.insert(key(&name), val.clone());
+            } else if !g.checked_vars.contains(&name) {
+                g.checked_vars.push(name.clone());
             }
 
             if !loaded_vars.has(&name) {
@@ -474,7 +555,6 @@ impl Dotenv {
         }
 
         if update_loaded_vars {
-            loaded_vars.remove(b"");
             let list = loaded_vars.join();
             g.env.insert("SYMFONY_DOTENV_VARS", value(&list));
             g.server.insert("SYMFONY_DOTENV_VARS", value(&list));
@@ -487,13 +567,20 @@ impl Dotenv {
 
     /// `parse()`: parses the contents of an .env file; `path` is the file
     /// the data comes from, for error messages.
-    pub fn parse(&mut self, g: &Globals, data: &[u8], path: &str) -> Result<PhpArray, Error> {
+    pub fn parse(&mut self, g: &mut Globals, data: &[u8], path: &str) -> Result<PhpArray, Error> {
         self.start(data, path);
         let loaded_vars = loaded_vars(g);
         let result = self.parse_values(g, Some(&loaded_vars));
         self.values = PhpArray::new();
         self.reset();
         result
+    }
+
+    /// `getCheckedVars()`: the names of the vars whose value in `$_ENV`
+    /// doesn't come from a request header.
+    #[must_use]
+    pub fn get_checked_vars(g: &Globals) -> &[Vec<u8>] {
+        &g.checked_vars
     }
 
     fn start(&mut self, data: &[u8], path: &str) {
@@ -668,6 +755,7 @@ impl Dotenv {
                     // and mark $ as \x00 so it's not treated as a variable reference.
                     let inner = &self.data[self.cursor + 1..self.cursor + len];
                     v.extend(replace(&replace(inner, b"\\", b"\\\\"), b"$", b"\0"));
+                    self.lineno += count_lines(inner);
                     self.cursor += 1 + len;
                 }
                 b'"' => {
@@ -690,6 +778,7 @@ impl Dotenv {
                         }
                     }
                     self.cursor += 1;
+                    self.lineno += count_lines(&value);
                     let value = replace(&value, b"\\\"", b"\"");
                     let value = replace(&value, b"\\r", b"\r");
                     let value = replace(&value, b"\\n", b"\n");
@@ -753,20 +842,15 @@ impl Dotenv {
         Ok(v)
     }
 
-    /// `lexNestedExpression()`. Where upstream would read past the end of
-    /// the data (a value ending right after `$(`), this fails like an
-    /// unclosed parenthesis.
+    /// `lexNestedExpression()`.
     fn lex_nested_expression(&mut self) -> Result<Vec<u8>, Error> {
         self.cursor += 1;
         let mut value = Vec::new();
 
-        loop {
-            let Some(c) = self.byte(self.cursor) else {
-                return Err(self.format_exception("Missing closing parenthesis."));
-            };
-            if c == b'\n' || c == b')' {
-                break;
-            }
+        while let Some(c) = self
+            .byte(self.cursor)
+            .filter(|c| !matches!(c, b'\n' | b')'))
+        {
             value.push(c);
 
             if c == b'(' {
@@ -775,13 +859,9 @@ impl Dotenv {
             }
 
             self.cursor += 1;
-
-            if self.cursor == self.end {
-                return Err(self.format_exception("Missing closing parenthesis."));
-            }
         }
 
-        if self.byte(self.cursor) == Some(b'\n') {
+        if matches!(self.byte(self.cursor), None | Some(b'\n')) {
             return Err(self.format_exception("Missing closing parenthesis."));
         }
 
@@ -812,10 +892,7 @@ impl Dotenv {
         let mut env: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
         for (name, value) in self.values.iter() {
             let name = string(&name.to_value());
-            if loaded_vars.has(&name)
-                || (!isset(&g.env, &name)
-                    && (!isset(&g.server, &name) || name.starts_with(b"HTTP_")))
-            {
+            if loaded_vars.has(&name) || external_value(g, &name, loaded_vars).is_none() {
                 env.push((name, string(value)));
             }
         }
@@ -921,8 +998,8 @@ impl Dotenv {
         Ok(out)
     }
 
-    /// `(?<!\\)(?P<backslashes>\\*)\$(?!\()(?P<opening_brace>\{)?(?P<name>VARNAME)?(?P<default_value>:[-=][^\}]*+)?(?P<closing_brace>\})?`
-    /// at `i`.
+    /// `(?<!\\)(?P<backslashes>\\*)\$(?!\()(?P<opening_brace>\{)?(?P<name>VARNAME)?(?P<default_value>:[-=](?:(?P<nested>...)|[^\}])*+)?(?P<closing_brace>\})?`
+    /// at `i`; `nested` is a `${...}` with balanced braces ([`nested_braces`]).
     fn variable_at(s: &[u8], i: usize) -> Option<Variable> {
         if i > 0 && s[i - 1] == b'\\' {
             return None;
@@ -944,10 +1021,12 @@ impl Dotenv {
         });
         let default =
             (s.get(j) == Some(&b':') && matches!(s.get(j + 1), Some(b'-' | b'='))).then(|| {
-                let len = 2 + s[j + 2..].iter().take_while(|&&b| b != b'}').count();
-                let r = j..j + len;
-                j += len;
-                r
+                let start = j;
+                j += 2;
+                while s.get(j).is_some_and(|&b| b != b'}') {
+                    j = nested_braces(s, j).unwrap_or(j + 1);
+                }
+                start..j
             });
         let closing_brace = s.get(j) == Some(&b'}');
         if closing_brace {
@@ -992,12 +1071,9 @@ impl Dotenv {
         let own = get(&self.values, name).map(string);
         let mut val = if loaded_vars.has(name) && own.is_some() {
             own.clone().unwrap_or_default()
-        } else if let Some(v) = get(&g.env, name) {
+        } else if let Some(v) = external_value(g, name, loaded_vars) {
             is_external = true;
-            string(v)
-        } else if let Some(v) = get(&g.server, name).filter(|_| !name.starts_with(b"HTTP_")) {
-            is_external = true;
-            string(v)
+            string(&v)
         } else if let Some(own) = own {
             own
         } else {
@@ -1046,12 +1122,7 @@ impl Dotenv {
 
     fn move_cursor(&mut self, text: &[u8]) {
         self.cursor += text.len();
-        #[expect(
-            clippy::naive_bytecount,
-            reason = "short slices; no bytecount dependency"
-        )]
-        let lines = text.iter().filter(|&&b| b == b'\n').count();
-        self.lineno += i64::try_from(lines).unwrap_or(i64::MAX);
+        self.lineno += count_lines(text);
     }
 
     fn format_exception(&self, message: impl AsRef<[u8]>) -> Error {
@@ -1102,13 +1173,10 @@ impl Dotenv {
             for (name, val) in values.iter() {
                 let name = string(&name.to_value());
                 let val = string(val);
-                let already_external = is_external(g, &name);
+                let external = external_value(g, &name, &loaded_vars);
+                let already_external = external.is_some();
                 if !isset(&self.overridden_values, &name) {
-                    if already_external {
-                        let external = get(&g.env, &name)
-                            .or_else(|| get(&g.server, &name))
-                            .cloned()
-                            .unwrap_or(Value::Null);
+                    if let Some(external) = external {
                         self.overridden_values.insert(key(&name), external);
                     } else if is_self_referencing(&name, &val)
                         && let Some(external) = g.getenv(&name)
@@ -1244,9 +1312,7 @@ impl Dotenv {
                     if let Some(backup) = env_backup {
                         g.env.insert(key(name), backup);
                     }
-                    if let Some(backup) = server_backup {
-                        g.server.insert(key(name), backup);
-                    }
+                    restore_or_unset(&mut g.server, name, server_backup);
                     if let Some(backup) = getenv_backup {
                         g.putenv(&[&name[..], b"=", &backup].concat());
                     }

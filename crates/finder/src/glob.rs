@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/finder Glob.php
 
-use crate::pcre::preg_quote;
+use crate::pcre::{Pcre, PcreError, preg_quote};
 
 /// Glob matches globbing patterns against text.
 pub struct Glob;
@@ -31,6 +31,13 @@ impl Glob {
         let mut curlies: Vec<Vec<usize>> = Vec::new();
         let mut bracket_scan_end = 0usize;
         let mut regex: Vec<u8> = Vec::new();
+
+        let not_slash: &[u8] = if delimiter == Some(b'/') {
+            br"[^\/]"
+        } else {
+            b"[^/]"
+        };
+        let star = [not_slash, b"*"].concat();
 
         let unanchored = glob.starts_with(b"**/");
         let glob: Vec<u8> = if unanchored {
@@ -75,11 +82,6 @@ impl Glob {
                 car = c;
             }
             let single = if car.len() == 1 { Some(car[0]) } else { None };
-            let class = if single == Some(b'[') && !escaping && delimiter != Some(b'[') {
-                Self::bracket_expression_to_regex(&glob, &mut i, delimiter, &mut bracket_scan_end)
-            } else {
-                None
-            };
             match single {
                 Some(c)
                     if Some(c) == delimiter
@@ -88,16 +90,19 @@ impl Glob {
                     regex.push(b'\\');
                     regex.push(c);
                 }
-                Some(b'[') if class.is_some() => {
-                    regex.extend(class.unwrap_or_default());
-                }
+                Some(b'[') if !escaping => regex.extend(Self::bracket_expression_to_regex(
+                    &glob,
+                    &mut i,
+                    delimiter,
+                    &mut bracket_scan_end,
+                )),
                 Some(b'*') => {
                     if escaping || strict_wildcard_slash || !regex.ends_with(b".*") {
                         // ".*.*" matches the same as ".*" but backtracks quadratically
                         regex.extend_from_slice(if escaping {
                             br"\*"
                         } else if strict_wildcard_slash {
-                            b"[^/]*"
+                            &star
                         } else {
                             b".*"
                         });
@@ -106,7 +111,7 @@ impl Glob {
                 Some(b'?') => regex.extend_from_slice(if escaping {
                     br"\?"
                 } else if strict_wildcard_slash {
-                    b"[^/]"
+                    not_slash
                 } else {
                     b"."
                 }),
@@ -183,24 +188,22 @@ impl Glob {
         out
     }
 
-    /// Returns None when a "/" comes before the closing "]", and "\[" when
-    /// no "]" closes the "[" at position `i`.
+    /// Returns `\[` when no `]` closes the `[` at position `i`, or when a
+    /// `/` comes before the closing `]`.
     ///
-    /// `scan_end` is where the last scan stopped without finding a "]":
-    /// every "[" before that position gets the same result.
+    /// `scan_end` is where the last scan stopped without finding a `]`:
+    /// every `[` before that position gets the same result, except one
+    /// that starts a POSIX class such as `[:alpha:]`, which opens a
+    /// bracket expression of its own.
     fn bracket_expression_to_regex(
         glob: &[u8],
         i: &mut usize,
         delimiter: Option<u8>,
         scan_end: &mut usize,
-    ) -> Option<Vec<u8>> {
+    ) -> Vec<u8> {
         let size = glob.len();
-        if *i < *scan_end {
-            return if *scan_end < size {
-                None
-            } else {
-                Some(br"\[".to_vec())
-            };
+        if *i < *scan_end && posix_class_at(glob, *i).is_none() {
+            return br"\[".to_vec();
         }
         let mut class = b"[".to_vec();
         let mut j = *i + 1;
@@ -209,11 +212,18 @@ impl Glob {
             if car == b']' && j > *i + 1 {
                 *i = j;
                 class.push(b']');
-                return Some(class);
+                // PCRE rejects some bracket expressions that POSIX leaves undefined, such as a range whose endpoints are reversed: those match nothing
+                let mut pattern: Vec<u8> = delimiter.into_iter().collect();
+                pattern.extend_from_slice(&class);
+                pattern.extend(delimiter);
+                return if matches!(Pcre::new(&pattern), Err(PcreError::Compile(_))) {
+                    b"(?!)".to_vec()
+                } else {
+                    class
+                };
             }
             if car == b'/' || (car == b'\\' && glob.get(j + 1) == Some(&b'/')) {
-                *scan_end = j;
-                return None;
+                break;
             }
             if car == b'['
                 && let Some(len) = posix_class_at(glob, j)
@@ -228,7 +238,8 @@ impl Glob {
                     break;
                 }
                 class.extend(preg_quote(&glob[j..=j], delimiter));
-            } else if Some(car) == delimiter || b".()|+^$".contains(&car) {
+            } else if Some(car) == delimiter || b".()|+^$:".contains(&car) {
+                // ":" is escaped so that a class such as "[:alpha:]" is not read as a POSIX one
                 class.push(b'\\');
                 class.push(car);
             } else {
@@ -236,8 +247,8 @@ impl Glob {
             }
             j += 1;
         }
-        *scan_end = size;
-        Some(br"\[".to_vec())
+        *scan_end = j;
+        br"\[".to_vec()
     }
 }
 

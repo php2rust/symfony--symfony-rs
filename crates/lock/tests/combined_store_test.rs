@@ -5,7 +5,8 @@
 //! `RedisStore` over a Predis client of `REDIS_HOST`, one at a time with
 //! the other Redis tests; they skip without a server there.
 
-use std::sync::{Arc, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
 
 use symfony_lock::persisting_store_interface::{
     PersistingStoreInterface, SharedLockStoreInterface,
@@ -197,6 +198,38 @@ fn testPutOffExpirationIgnoreNonExpiringStorage() {
 
     store.put_off_expiration(&key, ttl).unwrap();
     assert_eq!(vec![(2, 2)], strategy.calls("isMet"));
+}
+
+#[test]
+fn testPutOffExpirationDoesNotPassATtlBelowOneSecond() {
+    let ttls = Arc::new(Mutex::new(Vec::new()));
+    let store = |sleep: Duration| {
+        let ttls = Arc::clone(&ttls);
+        Arc::new(
+            MockStore::new(Kind::Persisting).on("putOffExpiration", move |_, ttl| {
+                ttls.lock().unwrap().push(ttl);
+                std::thread::sleep(sleep);
+                Ok(true)
+            }),
+        )
+    };
+    let store1 = store(Duration::from_millis(1));
+    let store2 = store(Duration::ZERO);
+    let store = CombinedStore::new(
+        vec![store1.shared(), store2.shared()],
+        Arc::new(UnanimousStrategy),
+    );
+
+    store
+        .put_off_expiration(
+            &key("testPutOffExpirationDoesNotPassATtlBelowOneSecond"),
+            1.0,
+        )
+        .unwrap();
+
+    assert_eq!(vec![1.0, 1.0], *ttls.lock().unwrap());
+    assert_eq!(1, store1.count("putOffExpiration"));
+    assert_eq!(1, store2.count("putOffExpiration"));
 }
 
 #[test]

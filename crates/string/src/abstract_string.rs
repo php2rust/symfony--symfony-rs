@@ -146,6 +146,11 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     #[must_use]
     fn with_string(&self, string: Vec<u8>) -> Self;
 
+    /// `$str = clone $this; $str->ignoreCase = $this->ignoreCase;
+    /// $str->string = $string;`.
+    #[must_use]
+    fn with_same_case(&self, string: Vec<u8>) -> Self;
+
     /// `clone $this`.
     #[must_use]
     fn cloned(&self) -> Self {
@@ -339,13 +344,11 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     )]
     fn after_last(&self, needle: impl Into<Needle>, include_needle: bool, offset: i64) -> Self {
         let needle = needle.into();
-        let mut offset = offset;
         let mut found: Option<(usize, &[u8])> = None;
         for n in needle.list() {
             if let Some(j) = self.index_of_last_str(n, offset)
                 && found.is_none_or(|(i, _)| j >= i)
             {
-                offset = j as i64;
                 found = Some((j, n));
             }
         }
@@ -391,13 +394,11 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     )]
     fn before_last(&self, needle: impl Into<Needle>, include_needle: bool, offset: i64) -> Self {
         let needle = needle.into();
-        let mut offset = offset;
         let mut found: Option<(usize, &[u8])> = None;
         for n in needle.list() {
             if let Some(j) = self.index_of_last_str(n, offset)
                 && found.is_none_or(|(i, _)| j >= i)
             {
-                offset = j as i64;
                 found = Some((j, n));
             }
         }
@@ -452,7 +453,10 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
             return self.append(&[suffix]);
         }
         let quoted = php::preg_quote(suffix);
-        let mut regex = b"{(".to_vec();
+        // Trying each position that follows a suffix would cost a pass over the run of suffixes
+        let mut regex = b"{(?<!".to_vec();
+        regex.extend_from_slice(&quoted);
+        regex.extend_from_slice(b")(");
         regex.extend_from_slice(&quoted);
         regex.extend_from_slice(b")(?:");
         regex.extend_from_slice(&quoted);
@@ -473,14 +477,41 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
         if !self.starts_with_str(prefix.as_bytes()) {
             return self.prepend(&[prefix.as_bytes()]);
         }
-        let mut str = self.cloned();
-        let prefix_len = prefix.length();
-        let mut i = prefix_len;
-        while self.index_of_str(prefix.as_bytes(), i as i64) == Some(i) {
-            str = str.slice(prefix_len as i64, None);
-            i += prefix_len;
+        let prefix_len = prefix.length() as i64;
+        let string = self.as_bytes();
+        let mut offset = 0;
+
+        // Two repetitions of the prefix and the char after them fit in this many bytes, whatever their case or normalization form.
+        // Checking each repetition on these bytes only saves a pass over the rest of the string per repetition.
+        let head_length = 8 * prefix.as_bytes().len() + 4;
+
+        loop {
+            let mut end = offset + head_length;
+            // Don't cut a UTF-8 char
+            for _ in 0..3 {
+                if string.get(end).is_none_or(|b| b & 0xc0 != 0x80) {
+                    break;
+                }
+                end -= 1;
+            }
+
+            let str = self.with_same_case(string[offset..end.min(string.len())].to_vec());
+            let length = str.slice(0, Some(prefix_len)).as_bytes().len();
+            let str = self.with_same_case(str.as_bytes()[length..].to_vec());
+
+            // A repetition can be longer than planned when U+0345 matches an iota. Don't check the next one on a truncated head then.
+            if str.as_bytes().is_empty()
+                || (end < string.len() && 2 * str.as_bytes().len() < head_length)
+                || !str.starts_with_str(prefix.as_bytes())
+            {
+                break;
+            }
+
+            offset += length;
         }
-        Ok(str)
+
+        // Cloning resets ignoreCase and the normalization form, as in other methods
+        Ok(self.with_same_case(string[offset..].to_vec()).cloned())
     }
 
     /// `equalsTo($string)`.
@@ -501,22 +532,16 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     }
 
     /// `indexOfLast($needle, $offset)`.
-    #[expect(
-        clippy::cast_possible_wrap,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
     fn index_of_last(&self, needle: impl Into<Needle>, offset: i64) -> Option<usize> {
         match needle.into() {
             Needle::One(n) => self.index_of_last_str(&n, offset),
             Needle::Many(ns) => {
-                let mut offset = offset;
                 let mut i = None;
                 for n in &ns {
                     if let Some(j) = self.index_of_last_str(n, offset)
                         && i.is_none_or(|i| j >= i)
                     {
                         i = Some(j);
-                        offset = j as i64;
                     }
                 }
                 i
@@ -632,21 +657,28 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
             .any(|p| self.starts_with_str(p))
     }
 
-    /// `toByteString($toEncoding)`: UTF-8 is kept; Windows-1252 through
-    /// mbstring (a character it lacks becomes `?`); windows-1250 through
-    /// the `iconv()` fallback, which fails on such a character (a PHP
+    /// `toByteString($toEncoding)`: a string that already is in the
+    /// encoding is kept; Windows-1252 and ISO-8859-15 through mbstring (a
+    /// character they lack becomes `?`); windows-1250 through the
+    /// `iconv()` fallback, which fails on such a character (a PHP
     /// `TypeError` upstream). Other encodings are refused.
     fn to_byte_string(&self, to_encoding: Option<&str>) -> Result<ByteString> {
         let to = match to_encoding {
-            None | Some("utf8" | "utf-8" | "UTF8" | "UTF-8") => {
-                return Ok(ByteString::new(self.as_bytes()));
-            }
+            None => return Ok(ByteString::new(self.as_bytes())),
+            Some("utf8" | "utf-8" | "UTF8") => "UTF-8",
             Some(other) => other,
         };
+        let text = match std::str::from_utf8(self.as_bytes()) {
+            Err(_) if to == "Windows-1252" => return Ok(ByteString::new(self.as_bytes())),
+            Ok(text) => text.to_owned(),
+            Err(_) => mb::decode(self.as_bytes(), CodePage::Windows1252).unwrap_or_default(),
+        };
+        if to.eq_ignore_ascii_case("UTF-8") {
+            return Ok(ByteString::new(text.as_bytes()));
+        }
         let Some(page) = CodePage::from_name(to) else {
             return Err(Error::Unsupported(format!("encoding \"{to}\"")));
         };
-        let text = String::from_utf8_lossy(self.as_bytes());
         match mb::encode(&text, page) {
             Some(bytes) => Ok(ByteString::new(&bytes)),
             None => Err(Error::Php(

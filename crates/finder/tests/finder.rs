@@ -260,6 +260,24 @@ fn testDepthWithArrayParam() -> TestResult {
 }
 
 #[test]
+fn testDepthWithExcludedLevels() -> TestResult {
+    let dir = format!("{}/Fixtures/A", upstream_tests());
+    let mut finder = Finder::create();
+    finder.files().r#in(&dir)?.depth("!= 1")?;
+    assert_iterator(
+        fixtures(&["A/a.dat", "A/B/C/abc.dat"]),
+        finder.get_iterator()?,
+    );
+
+    finder.depth("!= 0")?;
+    assert_iterator(fixtures(&["A/B/C/abc.dat"]), finder.get_iterator()?);
+
+    finder.depth("<= 1")?;
+    assert_iterator(Vec::new(), finder.get_iterator()?);
+    Ok(())
+}
+
+#[test]
 fn testName() -> TestResult {
     let mut finder = build_finder();
     let p: *const Finder = &raw const finder;

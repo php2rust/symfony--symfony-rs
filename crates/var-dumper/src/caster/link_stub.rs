@@ -38,8 +38,13 @@ fn build(stub: &mut Stub, label: &[u8], line: i64, href: Option<&[u8]>) {
         }
         href = rest;
     } else if href.windows(3).any(|w| w == b"://") {
-        stub.attr
-            .insert("href", Value::String(PhpString::from(href.as_slice())));
+        let scheme = href.split(|b| *b == b':').next().unwrap_or_default();
+        if (scheme.eq_ignore_ascii_case(b"http") || scheme.eq_ignore_ascii_case(b"https"))
+            && href[scheme.len()..].starts_with(b"://")
+        {
+            stub.attr
+                .insert("href", Value::String(PhpString::from(href.as_slice())));
+        }
         return;
     }
 
