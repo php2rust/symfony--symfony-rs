@@ -12,6 +12,8 @@
 //!
 //! Upstream: symfony/cache Messenger/EarlyExpirationMessage.php
 
+use std::sync::Arc;
+
 use php_value::{Key, PhpArray, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::ReverseContainer;
@@ -48,6 +50,8 @@ pub struct EarlyExpirationMessage {
     item: CacheItem,
     pool: String,
     callback: MessageCallback,
+    /// The identity of the message's item.
+    identity: Arc<()>,
 }
 
 fn text(value: &Value) -> String {
@@ -71,7 +75,9 @@ impl EarlyExpirationMessage {
     /// $pool)`: `None` when the callback is an object (or the object of a
     /// method) that is not a service. A pool that is not a service (where
     /// upstream's constructor throws a `TypeError` on `null`) gives `None`
-    /// too.
+    /// too. Where upstream unwraps the callback and the pool of a
+    /// `ChainAdapter` or a `TraceableAdapter`, the caller gives the ones
+    /// `get()` was called with.
     pub fn create(
         reverse_container: &ReverseContainer,
         callback: &Value,
@@ -119,7 +125,13 @@ impl EarlyExpirationMessage {
             item,
             pool,
             callback,
+            identity: Arc::new(()),
         })
+    }
+
+    /// The identity of `getItem()`, the same in a copy of the message.
+    pub(crate) const fn identity(&self) -> &Arc<()> {
+        &self.identity
     }
 
     /// `getItem()`.

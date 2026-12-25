@@ -8,11 +8,14 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/FilesystemTagAwareAdapterTest.php Tests/Adapter/FilesystemAdapterTest.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Fixtures/FailingTagFilesystemAdapter.php
 
+use std::sync::Arc;
+
 use php_value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use symfony_cache::FilesystemTagAwareAdapter;
 use symfony_cache::abstract_adapter::{AbstractAdapter, Backend};
 use symfony_cache::abstract_tag_aware_adapter::{DeletedTags, TagData, TagStorage};
+use symfony_cache::exception::{Exception, Kind};
 use symfony_cache::filesystem_tag_aware_adapter::FilesystemTagAware;
 use symfony_cache::value_wrapper::Packed;
 use symfony_cache_contracts::ItemInterface;
@@ -42,7 +45,17 @@ impl cases::FileCase for Case {
 /// `FailingTagFilesystemAdapter`: its `doSave()` also gives the ids of the
 /// added tags as failed.
 #[derive(Debug)]
-struct FailingTagFilesystem(FilesystemTagAware);
+struct FailingTagFilesystem(FilesystemTagAware, Fails);
+
+/// Which of the methods fails.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Fails {
+    /// `doSave()`, for the tags: `FailingTagFilesystemAdapter`.
+    SaveTags,
+    /// `doDeleteYieldTags()` throws: the anonymous class of
+    /// `testDeleteItemsWhenFetchingTagsFails`.
+    DeleteYieldTags,
+}
 
 const FAILING_CLASS: &str =
     "Symfony\\Component\\Cache\\Tests\\Fixtures\\FailingTagFilesystemAdapter";
@@ -75,7 +88,7 @@ impl Backend for FailingTagFilesystem {
     }
 
     fn duplicate(&self) -> Self {
-        Self(self.0.duplicate())
+        Self(self.0.duplicate(), self.1)
     }
 }
 
@@ -91,14 +104,28 @@ impl TagStorage for FailingTagFilesystem {
             .0
             .do_save_tagged(values, lifetime, add_tag_data, remove_tag_data)?;
 
+        if self.1 != Fails::SaveTags {
+            return Ok(failed);
+        }
+
         // Simulate tag save failure by returning tag IDs as failed
         failed.extend(add_tag_data.keys().cloned());
 
         Ok(failed)
     }
 
-    fn do_delete_yield_tags(&self, ids: &[Vec<u8>]) -> Result<DeletedTags, Throwable> {
-        self.0.do_delete_yield_tags(ids)
+    fn do_delete_yield_tags(
+        &self,
+        ids: &[Vec<u8>],
+        tags: &mut DeletedTags,
+    ) -> Result<(), Throwable> {
+        if self.1 == Fails::DeleteYieldTags {
+            return Err(Arc::new(Exception::new(
+                Kind::Logic,
+                "Fetching tags failed.",
+            )));
+        }
+        self.0.do_delete_yield_tags(ids, tags)
     }
 
     fn do_delete_tag_relations(&self, tag_data: &TagData) -> Result<bool, Throwable> {
@@ -140,7 +167,8 @@ fn testCommitDoesNotFailWhenTagSaveFails() {
     let pool = cases::create_cache_pool::<Case>("testCommitDoesNotFailWhenTagSaveFails");
     let dir = pool.dir();
     let backend = FilesystemTagAware::new(FAILING_CLASS, b"", Some(&dir), None).unwrap();
-    let adapter = AbstractAdapter::new(FailingTagFilesystem(backend), b"", 0).unwrap();
+    let adapter =
+        AbstractAdapter::new(FailingTagFilesystem(backend, Fails::SaveTags), b"", 0).unwrap();
 
     let mut item = adapter.get_item(b"foo").unwrap();
     item.set(Value::from("bar"));
@@ -201,6 +229,11 @@ fn testClearWithInvalidPrefix() {
 #[test]
 fn testWeirdDataMatchingMetadataWrappedValues() {
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    cases::test_invalid_key_without_assertions::<Case>();
 }
 
 #[test]
@@ -294,4 +327,40 @@ fn testNamespacesAndTags() {
         return;
     }
     tag_cases::test_namespaces_and_tags::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenUnlinkFails() {
+    if can_symlink() {
+        cases::test_delete_items_when_unlink_fails::<Case>();
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn testDeleteItemsWhenFileIsNotReadable() {
+    cases::test_delete_items_when_file_is_not_readable::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenFetchingTagsFails() {
+    if !can_symlink() {
+        return;
+    }
+    let _clock = time_sensitive();
+    let pools = cases::create_cache_pool::<Case>("testDeleteItemsWhenFetchingTagsFails");
+    let backend = FilesystemTagAware::new(FAILING_CLASS, b"", Some(&pools.dir()), None).unwrap();
+    let pool = AbstractAdapter::new(
+        FailingTagFilesystem(backend, Fails::DeleteYieldTags),
+        b"",
+        0,
+    )
+    .unwrap();
+
+    let mut item = pool.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    pool.save(&item);
+
+    assert!(pool.delete_item(b"foo").unwrap());
+    assert!(!pool.has_item(b"foo").unwrap());
 }

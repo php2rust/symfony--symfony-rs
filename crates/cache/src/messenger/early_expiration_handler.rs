@@ -14,7 +14,7 @@
 //! Upstream: symfony/cache Messenger/EarlyExpirationHandler.php
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
 use php_value::{Key, PhpArray, PhpObject, Value};
@@ -22,7 +22,7 @@ use psr_cache::{CacheItemInterface, Throwable};
 use symfony_cache_contracts::{ItemInterface, METADATA_CTIME, METADATA_EXPIRY};
 use symfony_dependency_injection::ReverseContainer;
 
-use super::EarlyExpirationMessage;
+use super::{EarlyExpirationMessage, EarlyExpirationResult};
 use crate::cache_item::{CacheItem, microtime};
 use crate::contracts_trait::set_metadata;
 use crate::exception::Exception;
@@ -99,7 +99,13 @@ impl PhpObject for CallbackObject {
 
 /// `$this->processedNonces[$pool]`: the keys of a pool, newest first,
 /// with their `[$expiry, $ctime]`.
-type Nonces = IndexMap<Vec<u8>, (f64, i64)>;
+type Nonces = IndexMap<Vec<u8>, Nonce>;
+
+/// `(object) ['value' => [$expiry, $ctime]]`, compared by identity.
+type Nonce = Arc<(f64, i64)>;
+
+/// The handler has nothing to do for the message.
+struct Skipped;
 
 /// `EarlyExpirationHandler`.
 pub struct EarlyExpirationHandler {
@@ -128,51 +134,77 @@ impl EarlyExpirationHandler {
         }
     }
 
-    /// Whether the message was processed already or its item expired;
-    /// else it is noted as processed.
-    fn skip(&self, message: &EarlyExpirationMessage) -> bool {
+    fn nonces(&self) -> MutexGuard<'_, HashMap<String, Nonces>> {
+        self.processed_nonces
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Notes the message as processed: its nonce, when it has one; `Err`
+    /// when it was processed already or its item expired.
+    fn start(&self, message: &EarlyExpirationMessage) -> Result<Option<Nonce>, Skipped> {
         let metadata = message.get_item().get_metadata();
         let expiry = float(metadata.get(&Key::from(METADATA_EXPIRY)));
         let ctime = metadata
             .get(&Key::from(METADATA_CTIME))
             .map_or(0, php_value::ops::to_int);
         if expiry == 0.0 || ctime == 0 {
-            return false;
+            return Ok(None);
         }
         // skip duplicate or expired messages
-        let nonce = (expiry, ctime);
+        let nonce = Arc::new((expiry, ctime));
         let key = message.get_item().get_key().to_vec();
-        let mut processed = self
-            .processed_nonces
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let mut processed = self.nonces();
         let nonces = processed.entry(message.get_pool().to_owned()).or_default();
         if nonces.get(&key) == Some(&nonce) {
-            return true;
+            return Err(Skipped);
         }
         if microtime() >= expiry {
-            return true;
+            return Err(Skipped);
         }
         // `[$key => $nonce] + $nonces`: first, and once.
         nonces.shift_remove(&key);
-        nonces.shift_insert(0, key, nonce);
+        nonces.shift_insert(0, key, nonce.clone());
         if nonces.len() > 100 {
             nonces.pop();
         }
-        false
+        Ok(Some(nonce))
     }
 
-    /// `__invoke($message)`.
+    /// `__invoke($message)`: the computed item, `None` for a message that
+    /// was processed already or whose item expired.
     ///
     /// # Errors
     ///
     /// The container's error for a missing service, a `LogicException`
     /// for a pool or callback this port cannot call, and what the
     /// computation throws.
-    pub fn invoke(&self, message: &EarlyExpirationMessage) -> Result<(), Throwable> {
-        if self.skip(message) {
-            return Ok(());
+    pub fn invoke(
+        &self,
+        message: &EarlyExpirationMessage,
+    ) -> Result<Option<EarlyExpirationResult>, Throwable> {
+        let Ok(nonce) = self.start(message) else {
+            return Ok(None);
+        };
+        let result = self.compute(message);
+        if result.is_err()
+            && let Some(nonce) = nonce
+            && let Some(nonces) = self.nonces().get_mut(message.get_pool())
+        {
+            // a failed message can be handled again
+            let key = message.get_item().get_key();
+            if nonces.get(key).is_some_and(|n| Arc::ptr_eq(n, &nonce)) {
+                nonces.shift_remove(key);
+            }
         }
+        result.map(Some)
+    }
+
+    /// The `try` block of `__invoke()`.
+    fn compute(
+        &self,
+        message: &EarlyExpirationMessage,
+    ) -> Result<EarlyExpirationResult, Throwable> {
         let mut item = message.get_item().clone();
 
         let start_time = microtime();
@@ -193,9 +225,11 @@ impl EarlyExpirationHandler {
         })?;
         let mut save = true;
         let value = callback.invoke(&mut item, &mut save)?;
-        set_metadata(&mut item, start_time);
         item.set(value);
-        pool.save(&item);
-        Ok(())
+        if save {
+            set_metadata(&mut item, start_time);
+            pool.save(&item);
+        }
+        Ok(EarlyExpirationResult::of(message, item))
     }
 }

@@ -127,6 +127,16 @@ fn seed_params(seed: &str, timeout: f64, read_timeout: f64, auth: Option<Auth>) 
     }
 }
 
+/// The host that a node of the cluster is connected to: over TLS when the
+/// seeds are, which phpredis does when it is given a stream context.
+fn node_host(host: &str, tls: bool) -> String {
+    if tls {
+        format!("tls://{host}")
+    } else {
+        host.to_owned()
+    }
+}
+
 /// The masters of a `CLUSTER SLOTS` reply, and the master of each slot.
 fn nodes_of(
     reply: &Value,
@@ -164,11 +174,7 @@ fn nodes_of(
             i
         } else {
             let params = ConnectParams {
-                host: if tls {
-                    format!("tls://{host}")
-                } else {
-                    host.clone()
-                },
+                host: node_host(&host, tls),
                 port,
                 timeout,
                 read_timeout,
@@ -507,7 +513,16 @@ fn apply_options(nodes: &Nodes, options: &Options) {
 
 #[cfg(test)]
 mod tests {
-    use super::key_slot;
+    use super::{key_slot, node_host};
+
+    /// `testCreateTlsClusterConnection()` of `RedisAdapterTest.php`: the
+    /// nodes that the cluster names are connected to as the seeds are.
+    #[test]
+    #[expect(non_snake_case, reason = "the test name is PHPUnit's")]
+    fn testCreateTlsClusterConnection() {
+        assert_eq!("tls://h2", node_host("h2", true));
+        assert_eq!("h2", node_host("h2", false));
+    }
 
     #[test]
     fn slots_are_redis_cluster_slots() {

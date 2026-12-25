@@ -1,7 +1,7 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/http-kernel (v8.1.11)
-# moved: symfony/config symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/cache symfony/config symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
 # moved: symfony/css-selector symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
@@ -26,7 +26,7 @@ symfony/bluesky-notifier	v8.1.13	a414943eeeaae0f4b3927087d4a37e442690c841	https:
 symfony/brevo-mailer	v8.1.10	4c63f5e68a7572196f5814ea4f59f081151ab84c	https://github.com/symfony/brevo-mailer.git
 symfony/brevo-notifier	v8.1.12	ebc6b1d3c4d11f198806882cd40b405aeda14ace	https://github.com/symfony/brevo-notifier.git
 symfony/browser-kit	v8.1.15	25ad23e250f2f5d38c6826ab7a35abf21845b644	https://github.com/symfony/browser-kit.git
-symfony/cache	v8.1.10	385f37a95296a9d4bc0204c9c49ee4765d4fe989	https://github.com/symfony/cache.git
+symfony/cache	v8.1.15	9955e25447bb1952be769edbd0915312343e0942	https://github.com/symfony/cache.git
 symfony/cache-contracts	v3.7.1	9789738bc19af1106dc54d6afba9a0b467516cf2	https://github.com/symfony/cache-contracts.git
 symfony/chatwork-notifier	v8.1.0	663a20605435acbe9e11ee463bcd30d82e24dedd	https://github.com/symfony/chatwork-notifier.git
 symfony/click-send-notifier	v8.1.0	efde428ff834a4f843439ec2befb103968b1f804	https://github.com/symfony/click-send-notifier.git

@@ -111,6 +111,12 @@ impl PdoConnection {
         })
     }
 
+    /// A `\PDO` over an open connection, with the driver name that its
+    /// `getAttribute(PDO::ATTR_DRIVER_NAME)` gives.
+    pub fn from_connection(connection: Arc<dyn DriverConnection>, driver: &'static str) -> Self {
+        Self { connection, driver }
+    }
+
     /// `getAttribute(PDO::ATTR_DRIVER_NAME)`.
     pub const fn driver_name(&self) -> &'static str {
         self.driver
@@ -296,6 +302,22 @@ impl Pdo {
         Ok(self.get_connection()?.driver_name())
     }
 
+    /// `compareLifetime($operator, $now)`: subtracting avoids overflowing 32-bit
+    /// integer columns, but MySQL fails when an unsigned subtraction is
+    /// negative.
+    fn compare_lifetime(&self, operator: &str, now: &str) -> Result<String, Throwable> {
+        let Options {
+            lifetime_col,
+            time_col,
+            ..
+        } = &self.options;
+        Ok(if self.get_driver()? == "mysql" {
+            format!("{lifetime_col} + {time_col} {operator} {now}")
+        } else {
+            format!("{lifetime_col} {operator} {now} - {time_col}")
+        })
+    }
+
     /// `createTable()`.
     fn create_table(&self) -> Result<(), Throwable> {
         let Options {
@@ -380,13 +402,14 @@ impl Backend for Pdo {
             id_col,
             data_col,
             lifetime_col,
-            time_col,
+            ..
         } = &self.options;
         let now = php_value::clock::time();
         let mut expired = Vec::new();
 
         let sql = format!(
-            "SELECT {id_col}, CASE WHEN {lifetime_col} IS NULL OR {lifetime_col} + {time_col} > ? THEN {data_col} ELSE NULL END FROM {table} WHERE {id_col} IN ({})",
+            "SELECT {id_col}, CASE WHEN {lifetime_col} IS NULL OR {} THEN {data_col} ELSE NULL END FROM {table} WHERE {id_col} IN ({})",
+            self.compare_lifetime(">", "?")?,
             Self::placeholders(ids.len())
         );
         let mut params = vec![(Key::Int(1), Value::Int(now), ParameterType::Integer)];
@@ -416,7 +439,8 @@ impl Backend for Pdo {
 
         if !expired.is_empty() {
             let sql = format!(
-                "DELETE FROM {table} WHERE {lifetime_col} + {time_col} <= ? AND {id_col} IN ({})",
+                "DELETE FROM {table} WHERE {} AND {id_col} IN ({})",
+                self.compare_lifetime("<=", "?")?,
                 Self::placeholders(expired.len())
             );
             let mut params = vec![(Key::Int(1), Value::Int(now), ParameterType::Integer)];
@@ -434,11 +458,11 @@ impl Backend for Pdo {
             table,
             id_col,
             lifetime_col,
-            time_col,
             ..
         } = &self.options;
         let sql = format!(
-            "SELECT 1 FROM {table} WHERE {id_col} = :id AND ({lifetime_col} IS NULL OR {lifetime_col} + {time_col} > :time)"
+            "SELECT 1 FROM {table} WHERE {id_col} = :id AND ({lifetime_col} IS NULL OR {})",
+            self.compare_lifetime(">", ":time")?
         );
         let rows = self.get_connection()?.execute(
             &sql,
@@ -587,15 +611,11 @@ impl Backend for Pdo {
 impl PruneableInterface for Pdo {
     /// `prune()`: deletes the expired rows of the namespace.
     fn prune(&self) -> bool {
-        let Options {
-            table,
-            id_col,
-            lifetime_col,
-            time_col,
-            ..
-        } = &self.options;
-        let mut delete_sql =
-            format!("DELETE FROM {table} WHERE {lifetime_col} + {time_col} <= :time");
+        let Options { table, id_col, .. } = &self.options;
+        let Ok(expired) = self.compare_lifetime("<=", ":time") else {
+            return true;
+        };
+        let mut delete_sql = format!("DELETE FROM {table} WHERE {expired}");
         if !self.namespace.is_empty() {
             delete_sql.push_str(" AND ");
             delete_sql.push_str(id_col);
@@ -604,9 +624,6 @@ impl PruneableInterface for Pdo {
         let Ok(connection) = self.get_connection() else {
             return true;
         };
-        if connection.prepare(&delete_sql).is_err() {
-            return true;
-        }
         let mut params = vec![(
             Key::from(":time"),
             Value::Int(php_value::clock::time()),

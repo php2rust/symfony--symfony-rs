@@ -96,6 +96,28 @@ pub fn namespace(class: &str, dir: &[u8]) -> Vec<u8> {
     namespace
 }
 
+/// `testDeleteItemsWhenKeyHoldsAnotherType` of
+/// AbstractRedisAdapterTestCase.php: `getId($cache, 'bar')` is the
+/// namespace, `:` and the key.
+pub fn delete_items_when_key_holds_another_type<C: cases::Case>(
+    class: &str,
+    redis: &RedisConnection,
+) {
+    let cache = cases::create_cache_pool::<C>("testDeleteItemsWhenKeyHoldsAnotherType");
+
+    let mut item = cache.get_item(b"foo").unwrap();
+    item.set(Value::from("foo"));
+    assert!(cache.save(&item));
+    let id = [&namespace(class, &cache.dir())[..], b":bar"].concat();
+    redis.call("SADD", &id, &[b"bar"]).unwrap().unwrap();
+    assert!(cache.has_item(b"bar").unwrap());
+
+    cache.delete_items(&[b"foo", b"bar"]).unwrap();
+
+    assert!(!cache.has_item(b"foo").unwrap());
+    assert!(!cache.has_item(b"bar").unwrap());
+}
+
 /// `createCachePool($defaultLifetime, $testMethod)`.
 struct Case;
 
@@ -192,6 +214,25 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if !redis_available() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(
+        "Symfony.Component.Cache.Tests.Adapter.RedisAdapterTest",
+        &shared_redis(),
+    );
 }
 
 #[test]

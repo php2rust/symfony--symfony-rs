@@ -36,7 +36,7 @@ Loader/Configurator/RouteConfigurator.php	RouteConfigurator	32	ported	crates/rou
 Loader/Configurator/RoutesReference.php	RoutesReference	8	ported	crates/routing/src/loader/configurator/routes_reference.rs
 Loader/Configurator/RoutingConfigurator.php	RoutingConfigurator	44	ported	crates/routing/src/loader/configurator/routing_configurator.rs
 Loader/Configurator/Traits/AddTrait.php	AddTrait	26	ported	crates/routing/src/loader/configurator/traits/add_trait.rs
-Loader/Configurator/Traits/GlobResourceTrait.php	GlobResourceTrait	17	pending	
+Loader/Configurator/Traits/GlobResourceTrait.php	GlobResourceTrait	17	ported	crates/routing/src/loader/configurator/traits/glob_resource_trait.rs
 Loader/Configurator/Traits/HostTrait.php	HostTrait	32	ported	crates/routing/src/loader/configurator/traits/host_trait.rs
 Loader/Configurator/Traits/LocalizedRouteTrait.php	LocalizedRouteTrait	45	ported	crates/routing/src/loader/configurator/traits/localized_route_trait.rs
 Loader/Configurator/Traits/PrefixTrait.php	PrefixTrait	53	ported	crates/routing/src/loader/configurator/traits/prefix_trait.rs

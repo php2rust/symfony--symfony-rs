@@ -129,6 +129,14 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
 }
 
 #[test]
+fn testInvalidKeyWithoutAssertions() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
 fn testNullByteInKey() {
     if !redis_available() {
         return;

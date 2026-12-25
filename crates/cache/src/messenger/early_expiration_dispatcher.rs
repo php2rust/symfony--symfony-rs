@@ -6,7 +6,7 @@
 //! The bus is an [`EarlyExpirationBus`] in place of Messenger's
 //! `MessageBusInterface`: symfony-messenger reaches this crate through
 //! symfony-property-access, so this crate cannot depend on it. The bus
-//! says whether the envelope it gave back carries a `HandledStamp`.
+//! gives the envelope's `HandledStamp`s ([`EarlyExpirationEnvelope`]).
 //!
 //! A Rust pool's callback is a closure; [`EarlyExpirationDispatcher::invoke`]
 //! takes, beside it, the PHP callable it stands for (`None` for an
@@ -20,23 +20,35 @@ use std::sync::Arc;
 
 use php_value::Value;
 use psr_cache::{CacheItemInterface, Throwable};
-use psr_log::{LoggerInterface, context};
+use psr_log::context as log_context;
 use symfony_cache_contracts::Callback;
 use symfony_dependency_injection::ReverseContainer;
 
-use super::EarlyExpirationMessage;
+use super::{EarlyExpirationMessage, EarlyExpirationResult};
 use crate::cache_item::CacheItem;
-use crate::contracts_trait::CallbackWrapper;
+use crate::contracts_trait::{CallbackWrapper, WrapperContext};
+
+/// The envelope a bus gives back.
+#[derive(Debug, Clone, Default)]
+pub struct EarlyExpirationEnvelope {
+    /// Whether it carries a `HandledStamp` (a handler ran at once).
+    pub handled: bool,
+    /// The results of its `HandledStamp`s that are an
+    /// `EarlyExpirationResult`.
+    pub results: Vec<EarlyExpirationResult>,
+}
 
 /// `MessageBusInterface::dispatch()` for an [`EarlyExpirationMessage`].
 pub trait EarlyExpirationBus: Send + Sync {
-    /// `dispatch($message)`: whether the envelope carries a `HandledStamp`
-    /// (a handler ran at once).
+    /// `dispatch($message)`.
     ///
     /// # Errors
     ///
     /// What the bus throws.
-    fn dispatch(&self, message: EarlyExpirationMessage) -> Result<bool, Throwable>;
+    fn dispatch(
+        &self,
+        message: EarlyExpirationMessage,
+    ) -> Result<EarlyExpirationEnvelope, Throwable>;
 }
 
 /// `EarlyExpirationDispatcher`.
@@ -69,7 +81,8 @@ impl EarlyExpirationDispatcher {
         }
     }
 
-    /// `__invoke($callback, $item, $save, $pool, $setMetadata, $logger)`:
+    /// `__invoke($callback, $item, $save, $pool, $setMetadata, $logger,
+    /// $beta)`:
     /// `callable` is the PHP callable `callback` runs (`None` for an
     /// anonymous closure), `pool` the pool as a container value.
     ///
@@ -83,7 +96,7 @@ impl EarlyExpirationDispatcher {
         item: &mut CacheItem,
         save: &mut bool,
         pool: &Value,
-        logger: Option<&dyn LoggerInterface>,
+        context: &mut WrapperContext<'_>,
     ) -> Result<Value, Throwable> {
         let message = if item.is_hit() {
             callable.and_then(|callable| {
@@ -93,45 +106,54 @@ impl EarlyExpirationDispatcher {
             None
         };
         let Some(message) = message else {
-            // The item is stale or the callback cannot be reversed: we must compute the value now
-            if let Some(logger) = logger {
+            // The item is stale or the callback or pool cannot be reversed: we must compute the value now
+            if let Some(logger) = context.logger {
                 let reason = if item.is_hit() {
-                    "callback cannot be reversed"
+                    "callback or pool cannot be reversed"
                 } else {
                     "item is stale"
                 };
                 logger.info(
                     &format!("Computing item \"{{key}}\" online: {reason}"),
-                    context([("key", String::from_utf8_lossy(item.get_key()).into_owned())]),
+                    log_context([("key", String::from_utf8_lossy(item.get_key()).into_owned())]),
                 );
             }
             return match &self.callback_wrapper {
-                Some(wrapper) => wrapper(callback, item, save),
+                Some(wrapper) => wrapper(callback, item, save, context),
                 None => callback(item, save),
             };
         };
 
-        let value = message.get_item().get();
-        let handled = self.bus.dispatch(message)?;
+        let identity = message.identity().clone();
+        let envelope = self.bus.dispatch(message)?;
 
-        if let Some(logger) = logger {
+        if let Some(logger) = context.logger {
             let key = String::from_utf8_lossy(item.get_key()).into_owned();
-            if handled {
+            if envelope.handled {
                 logger.info(
                     "Item \"{key}\" was computed online",
-                    context([("key", key)]),
+                    log_context([("key", key)]),
                 );
             } else {
                 logger.info(
                     "Item \"{key}\" sent for recomputation",
-                    context([("key", key)]),
+                    log_context([("key", key)]),
                 );
             }
         }
 
         // The item's value is not stale, no need to write it to the backend
         *save = false;
+        // The handler owns saving through the entire chain, including the decision not to save.
+        // Early recomputation may have cleared the item's expiry: do not backfill earlier adapters with the old value.
+        if let Some(chain) = context.chain {
+            chain.cancel_save();
+        }
 
-        Ok(if value.is_null() { item.get() } else { value })
+        Ok(envelope
+            .results
+            .iter()
+            .find(|result| result.is_of(&identity))
+            .map_or_else(|| item.get(), |result| result.item.get()))
     }
 }

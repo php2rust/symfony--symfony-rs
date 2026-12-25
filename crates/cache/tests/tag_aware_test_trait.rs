@@ -8,7 +8,9 @@ use php_value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 use symfony_cache::TagAwareAdapterInterface;
 use symfony_cache::exception::{Exception, Kind};
-use symfony_cache_contracts::{ItemInterface, METADATA_TAGS, NamespacedPoolInterface};
+use symfony_cache_contracts::{
+    ItemInterface, METADATA_EXPIRY, METADATA_TAGS, NamespacedPoolInterface,
+};
 
 use crate::adapter_test_case::{
     Case, Pool, clock, create_cache_pool, create_cache_pool_with, pause,
@@ -201,6 +203,7 @@ where
 
     let i = pool.get_item(b"k").unwrap();
     assert_eq!(foo_tags(), tags_of(&i.get_metadata()));
+    assert_eq!(None, i.get_metadata().get(&Key::from(METADATA_EXPIRY)));
 }
 
 pub fn test_refresh_after_expires<C: Case>()

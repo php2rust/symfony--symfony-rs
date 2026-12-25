@@ -20,9 +20,10 @@ use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache::exception::Kind;
 use symfony_cache::{
     AdapterInterface, ArrayAdapter, CacheItem, CallbackWrapper, ChainAdapter, Exception,
-    FilesystemAdapter, ProxyAdapter, PruneableInterface,
+    FilesystemAdapter, FilesystemTagAwareAdapter, ProxyAdapter, PruneableInterface,
+    TagAwareAdapter,
 };
-use symfony_cache_contracts::{CacheInterface, Callback};
+use symfony_cache_contracts::{CacheInterface, Callback, ItemInterface};
 
 use crate::adapter_test_case::{self as cases, create_cache_pool, time_sensitive};
 use crate::external_adapter::ExternalAdapter;
@@ -137,6 +138,11 @@ fn testClearWithInvalidPrefix() {
 #[test]
 fn testWeirdDataMatchingMetadataWrappedValues() {
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    cases::test_invalid_key_without_assertions::<Case>();
 }
 
 #[test]
@@ -502,7 +508,7 @@ fn testSetCallbackWrapperPropagation() {
 
     let callback_wrapper_called = Arc::new(AtomicBool::new(false));
     let called = Arc::clone(&callback_wrapper_called);
-    let custom_wrapper: CallbackWrapper = Arc::new(move |callback, item, save| {
+    let custom_wrapper: CallbackWrapper = Arc::new(move |callback, item, save, _| {
         called.store(true, Ordering::SeqCst);
         callback(item, save)
     });
@@ -523,4 +529,101 @@ fn testSetCallbackWrapperPropagation() {
 
     assert!(callback_wrapper_called.load(Ordering::SeqCst));
     assert_eq!(result, Value::from("computed-value"));
+}
+
+fn save_expiring(cache: &dyn AdapterInterface, key: &[u8], ttl: i64) -> CacheItem {
+    let mut item = cache.get_item(key).unwrap();
+    item.expires_after(Some(Ttl::Seconds(ttl)));
+    item.set(Value::from("value"));
+    cache.save(&item);
+    item
+}
+
+#[test]
+fn testItemExpiryIsPreservedWhenPropagatedFromFilesystemAdapter() {
+    let _clock = time_sensitive();
+    let pools = create_cache_pool::<Case>("testItemExpiryIsPreserved");
+    let adapter1 = array(100);
+    let adapter2 = filesystem(b"", &pools.dir(), 100);
+    let cache = ChainAdapter::new(vec![adapter1.clone(), adapter2.clone()], 100).unwrap();
+
+    save_expiring(&cache, b"key", 2);
+
+    adapter1.clear();
+    cache.get_item(b"key").unwrap();
+    assert!(adapter1.has_item(b"key").unwrap());
+
+    sleep(3);
+
+    assert!(!adapter2.get_item(b"key").unwrap().is_hit());
+    assert!(!adapter1.get_item(b"key").unwrap().is_hit());
+}
+
+#[test]
+fn testItemSavedAgainWithoutExpiryIsPropagatedWithDefaultLifetime() {
+    let _clock = time_sensitive();
+    let pools = create_cache_pool::<Case>("testItemSavedAgainWithoutExpiry");
+    let adapter1 = array(100);
+    let adapter2 = filesystem(b"", &pools.dir(), 100);
+    let cache = ChainAdapter::new(vec![adapter1.clone(), adapter2.clone()], 100).unwrap();
+
+    let mut item = save_expiring(&cache, b"key", 2);
+    item.expires_after(None);
+    cache.save(&item);
+
+    adapter1.clear();
+    cache.get_item(b"key").unwrap();
+
+    sleep(3);
+
+    assert!(adapter2.get_item(b"key").unwrap().is_hit());
+    assert!(adapter1.get_item(b"key").unwrap().is_hit());
+}
+
+#[test]
+fn testPropagationToTagAwareAdapterWithDefaultLifetime() {
+    let _clock = time_sensitive();
+    let pools = create_cache_pool::<Case>("testPropagationToTagAwareAdapter");
+    let adapter1: Arc<dyn AdapterInterface> = Arc::new(
+        FilesystemTagAwareAdapter::create(b"tag-aware", 0, Some(&pools.dir()), None).unwrap(),
+    );
+    let adapter2 = filesystem(b"plain", &pools.dir(), 0);
+
+    save(&*adapter2, b"key", "value");
+
+    let cache = ChainAdapter::new(vec![adapter1.clone(), adapter2], 100).unwrap();
+    assert_eq!(Value::from("value"), cache.get_item(b"key").unwrap().get());
+    assert!(adapter1.commit());
+    assert!(adapter1.get_item(b"key").unwrap().is_hit());
+}
+
+#[test]
+fn testDefaultLifetimeAppliesToTaggedItemsPropagatedToPreviousAdapters() {
+    let _clock = time_sensitive();
+    let pools = create_cache_pool::<Case>("testDefaultLifetimeAppliesToTaggedItems");
+    let adapter1 = array(2);
+    let adapter2 = filesystem(b"", &pools.dir(), 2);
+    let chain = ChainAdapter::new(vec![adapter1.clone(), adapter2.clone()], 2).unwrap();
+    let cache = TagAwareAdapter::new(Arc::new(chain), None, None);
+
+    let mut metadata = PhpArray::new();
+    cache
+        .get(
+            b"key",
+            &mut |item, _| {
+                item.tag(&Value::from("tag")).unwrap();
+                Ok(Value::from("value"))
+            },
+            None,
+            &mut metadata,
+        )
+        .unwrap();
+    adapter1.clear();
+    assert!(cache.get_item(b"key").unwrap().is_hit());
+    assert!(adapter1.has_item(b"key").unwrap());
+
+    sleep(3);
+
+    assert!(!adapter2.get_item(b"key").unwrap().is_hit());
+    assert!(!cache.get_item(b"key").unwrap().is_hit());
 }

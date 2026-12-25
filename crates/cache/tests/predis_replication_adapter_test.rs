@@ -13,10 +13,13 @@ use std::sync::OnceLock;
 use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_cache::redis_adapter::RedisAdapter;
+use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
 use symfony_cache::redis_trait::{PREDIS_CLIENT_CLASS, RedisConnection};
 
 use crate::adapter_test_case::{self as cases, Case as _};
-use crate::redis_adapter_test::{namespace, options, redis_available};
+use crate::redis_adapter_test::{
+    delete_items_when_key_holds_another_type, namespace, options, redis_available,
+};
 
 /// The namespace of upstream's pools.
 const CLASS: &str = "Symfony.Component.Cache.Tests.Adapter.PredisReplicationAdapterTest";
@@ -108,6 +111,22 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if skip() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if skip() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(CLASS, &shared_client());
 }
 
 #[test]
@@ -206,4 +225,22 @@ fn shared_client() -> RedisConnection {
             RedisConnection::Predis(client)
         })
         .clone()
+}
+
+#[test]
+fn testDeleteItemsOnReadOnlyReplica() {
+    if skip() {
+        return;
+    }
+    let hosts = replication_hosts().unwrap_or_default();
+    let (host, port) = hosts.split(' ').next().unwrap().split_once(':').unwrap();
+    let parameters = options(&[("host", Value::from(host)), ("port", Value::from(port))]);
+    let replica = predis::Client::new(&Value::Array(parameters), &Value::Null).unwrap();
+    let replica = RedisConnection::Predis(replica);
+
+    let keys: &[&[u8]] = &[b"foo", b"bar"];
+    let pool = RedisAdapter::create(replica.clone(), b"", 0, None).unwrap();
+    assert!(!pool.delete_items(keys).unwrap());
+    let pool = RedisTagAwareAdapter::create(replica, b"", 0, None).unwrap();
+    assert!(!pool.delete_items(keys).unwrap());
 }

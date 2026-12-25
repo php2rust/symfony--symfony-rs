@@ -445,7 +445,16 @@ pub fn readlink(path: &[u8]) -> Option<Vec<u8>> {
 
 /// `unlink($filename)`.
 pub fn unlink(filename: &[u8]) -> bool {
-    local_path(filename).is_some_and(|p| std::fs::remove_file(p).is_ok())
+    local_path(filename).is_some_and(|p| remove_file(&p).is_ok())
+}
+
+/// Removes a file. PHP on Windows does not delete a read-only file, which
+/// `std::fs::remove_file()` does.
+fn remove_file(path: &std::path::Path) -> std::io::Result<()> {
+    if cfg!(windows) && std::fs::symlink_metadata(path)?.permissions().readonly() {
+        return Err(std::io::ErrorKind::PermissionDenied.into());
+    }
+    std::fs::remove_file(path)
 }
 
 /// `is_writable($filename)`.
@@ -928,7 +937,7 @@ pub fn unlink_boxed(filename: &[u8]) -> Boxed<bool> {
     let Some(path) = local_path(filename) else {
         return failed("No such file or directory".into());
     };
-    match std::fs::remove_file(path) {
+    match remove_file(&path) {
         Ok(()) => Boxed {
             value: true,
             warning: None,

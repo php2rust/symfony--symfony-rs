@@ -18,6 +18,7 @@ use symfony_finder::fs as finder;
 
 use crate::abstract_adapter::{AbstractAdapter, Backend};
 use crate::abstract_tag_aware_adapter::{DeletedTags, TagData, TagStorage};
+use crate::exception::Exception;
 use crate::filesystem_adapter::Filesystem;
 use crate::filesystem_common::FilesystemCommon;
 use crate::marshaller::{self, MarshallerInterface};
@@ -300,17 +301,23 @@ impl TagStorage for FilesystemTagAware {
 
     /// `doDeleteYieldTags()`: deletes the files, and reads the tags from
     /// the compact format of the [`TagAwareMarshaller`].
-    fn do_delete_yield_tags(&self, ids: &[Vec<u8>]) -> Result<DeletedTags, Throwable> {
-        let mut tags = Vec::new();
+    fn do_delete_yield_tags(
+        &self,
+        ids: &[Vec<u8>],
+        tags: &mut DeletedTags,
+    ) -> Result<(), Throwable> {
+        let mut failed = false;
         for id in ids {
             let file = self.common().get_file(id, false);
             if !finder::is_file(&file) {
                 continue;
             }
             let Ok(data) = fs::file_get_contents(&file) else {
+                failed = true;
                 continue;
             };
             if !fs::unlink(&file) {
+                failed = true;
                 continue;
             }
 
@@ -333,7 +340,11 @@ impl TagStorage for FilesystemTagAware {
                 tags.push((id.clone(), list));
             }
         }
-        Ok(tags)
+        if failed {
+            // Make deleteItems() retry deleting the items one by one
+            return Err(Exception::cache("Failed to delete some keys."));
+        }
+        Ok(())
     }
 
     /// `doDeleteTagRelations()`: deletes the links.

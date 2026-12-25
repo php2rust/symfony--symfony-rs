@@ -1,27 +1,27 @@
-# symfony/cache at 385f37a95296a9d4bc0204c9c49ee4765d4fe989: upstream file	classes	code lines	status	rust files
-Adapter/AbstractAdapter.php	AbstractAdapter	157	ported	crates/cache/src/abstract_adapter.rs
-Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	235	ported	crates/cache/src/abstract_tag_aware_adapter.rs
+# symfony/cache at 9955e25447bb1952be769edbd0915312343e0942: upstream file	classes	code lines	status	rust files
+Adapter/AbstractAdapter.php	AbstractAdapter	160	ported	crates/cache/src/abstract_adapter.rs
+Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	239	ported	crates/cache/src/abstract_tag_aware_adapter.rs
 Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter.rs
 Adapter/ApcuAdapter.php	ApcuAdapter	76	ported	crates/cache/src/apcu_adapter.rs
-Adapter/ArrayAdapter.php	ArrayAdapter	298	ported	crates/cache/src/array_adapter.rs
-Adapter/ChainAdapter.php	ChainAdapter	232	ported	crates/cache/src/chain_adapter.rs
+Adapter/ArrayAdapter.php	ArrayAdapter	322	ported	crates/cache/src/array_adapter.rs
+Adapter/ChainAdapter.php	ChainAdapter	245	ported	crates/cache/src/chain_adapter.rs
 Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	ported	crates/cache/src/couchbase_collection_adapter.rs
-Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	ported	crates/cache/src/doctrine_dbal_adapter.rs
+Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	356	ported	crates/cache/src/doctrine_dbal_adapter.rs
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/filesystem_adapter.rs
-Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
-Adapter/MemcachedAdapter.php	MemcachedAdapter	244	ported	crates/cache/src/memcached_adapter.rs
-Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
+Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	213	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
+Adapter/MemcachedAdapter.php	MemcachedAdapter	271	ported	crates/cache/src/memcached_adapter.rs
+Adapter/NullAdapter.php	NullAdapter	89	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	ported	crates/cache/src/parameter_normalizer.rs
-Adapter/PdoAdapter.php	PdoAdapter	310	ported	crates/cache/src/pdo_adapter.rs
+Adapter/PdoAdapter.php	PdoAdapter	317	ported	crates/cache/src/pdo_adapter.rs
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
 Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs
 Adapter/ProxyAdapter.php	ProxyAdapter	172	ported	crates/cache/src/proxy_adapter.rs
 Adapter/Psr16Adapter.php	Psr16Adapter	41	ported	crates/cache/src/psr16_adapter.rs
 Adapter/RedisAdapter.php	RedisAdapter	11	ported	crates/cache/src/redis_adapter.rs
-Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	ported	crates/cache/src/redis_tag_aware_adapter.rs
+Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	242	ported	crates/cache/src/redis_tag_aware_adapter.rs
 Adapter/TagAwareAdapter.php	TagAwareAdapter	317	ported	crates/cache/src/tag_aware_adapter.rs
 Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
-Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	ported	crates/cache/src/traceable_adapter.rs
+Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	248	ported	crates/cache/src/traceable_adapter.rs
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	ported	crates/cache/src/traceable_adapter.rs
 CacheItem.php	CacheItem	142	ported	crates/cache/src/cache_item.rs
 DataCollector/CacheDataCollector.php	CacheDataCollector	138	ported	crates/cache/src/data_collector/cache_data_collector.rs
@@ -33,15 +33,18 @@ Exception/BadMethodCallException.php	BadMethodCallException BadMethodCallExcepti
 Exception/CacheException.php	CacheException CacheException	12	ported	crates/cache/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentException	12	ported	crates/cache/src/exception.rs
 Exception/LogicException.php	LogicException LogicException	12	ported	crates/cache/src/exception.rs
+Internal/ChainAdapterCallback.php	ChainAdapterCallback	29	pending	
+Internal/TraceableAdapterCallback.php	TraceableAdapterCallback	19	pending	
 LockRegistry.php	LockRegistry	138	ported	crates/cache/src/lock_registry.rs
 Marshaller/DefaultMarshaller.php	DefaultMarshaller	68	ported	crates/cache/src/marshaller.rs
 Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	ported	crates/cache/src/deflate_marshaller.rs
 Marshaller/MarshallerInterface.php	MarshallerInterface	6	ported	crates/cache/src/marshaller.rs
 Marshaller/SodiumMarshaller.php	SodiumMarshaller	44	ported	crates/cache/src/sodium_marshaller.rs
 Marshaller/TagAwareMarshaller.php	TagAwareMarshaller	50	ported	crates/cache/src/tag_aware_marshaller.rs
-Messenger/EarlyExpirationDispatcher.php	EarlyExpirationDispatcher	35	ported	crates/cache/src/messenger/early_expiration_dispatcher.rs
-Messenger/EarlyExpirationHandler.php	EarlyExpirationHandler	53	ported	crates/cache/src/messenger/early_expiration_handler.rs
-Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	69	ported	crates/cache/src/messenger/early_expiration_message.rs
+Messenger/EarlyExpirationDispatcher.php	EarlyExpirationDispatcher	42	ported	crates/cache/src/messenger/early_expiration_dispatcher.rs
+Messenger/EarlyExpirationHandler.php	EarlyExpirationHandler	65	ported	crates/cache/src/messenger/early_expiration_handler.rs
+Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	81	ported	crates/cache/src/messenger/early_expiration_message.rs
+Messenger/EarlyExpirationResult.php	EarlyExpirationResult	8	ported	crates/cache/src/messenger/early_expiration_result.rs
 PruneableInterface.php	PruneableInterface	5	ported	crates/cache/src/lib.rs
 Psr16Cache.php	Psr16Cache	217	ported	crates/cache/src/psr16_cache.rs
 ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs
@@ -59,20 +62,26 @@ Traits/RedisClusterNodeProxy.php	RedisClusterNodeProxy	21	ported	crates/cache/sr
 Traits/RedisClusterProxy.php	RedisClusterProxy	909	ported	crates/cache/src/php_redis_cluster.rs
 Traits/RedisProxy.php	RedisProxy	1025	ported	crates/cache/src/php_redis.rs
 Traits/RedisProxyTrait.php	RedisProxyTrait	29	n/a: method signatures for one phpredis version; one Rust type covers all versions	
-Traits/RedisTrait.php	RedisTrait	679	ported	crates/cache/src/redis_trait.rs
+Traits/RedisTrait.php	RedisTrait	708	ported	crates/cache/src/redis_trait.rs
 Traits/Relay/Relay20Trait.php	Relay20Trait Relay20Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay21Trait.php	Relay21Trait Relay21Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/Relay/Relay22Trait.php	Relay22Trait Relay22Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay22Trait.php	Relay22Trait Relay22Trait Relay22Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay30Trait.php	Relay30Trait Relay30Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay40Trait.php	Relay40Trait Relay40Trait Relay40Trait Relay40Trait	66	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/Relay/Relay502Trait.php	Relay502Trait Relay502Trait	218	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay502Trait.php	Relay502Trait Relay502Trait Relay502Trait	326	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/Relay50Trait.php	Relay50Trait Relay50Trait	14	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay61Trait.php	Relay61Trait Relay61Trait	14	pending	
+Traits/Relay/Relay62Trait.php	Relay62Trait Relay62Trait	70	pending	
+Traits/Relay/Relay63Trait.php	Relay63Trait Relay63Trait	74	pending	
 Traits/Relay/RelayCluster20Trait.php	RelayCluster20Trait RelayCluster20Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster21Trait.php	RelayCluster21Trait RelayCluster21Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster30Trait.php	RelayCluster30Trait RelayCluster30Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster40Trait.php	RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait	102	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/Relay/RelayCluster502Trait.php	RelayCluster502Trait RelayCluster502Trait	114	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/RelayCluster502Trait.php	RelayCluster502Trait RelayCluster502Trait RelayCluster502Trait	170	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/Relay/RelayCluster50Trait.php	RelayCluster50Trait RelayCluster50Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/RelayClusterProxy.php	RelayClusterProxy	1027	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/RelayProxy.php	RelayProxy	1289	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
-Traits/ValueWrapper.php	\xA9	50	ported	crates/cache/src/value_wrapper.rs
+Traits/Relay/RelayCluster61Trait.php	RelayCluster61Trait RelayCluster61Trait	14	pending	
+Traits/Relay/RelayCluster62Trait.php	RelayCluster62Trait RelayCluster62Trait	82	pending	
+Traits/Relay/RelayCluster63Trait.php	RelayCluster63Trait RelayCluster63Trait	114	pending	
+Traits/RelayClusterProxy.php	RelayClusterProxy	977	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/RelayProxy.php	RelayProxy	1263	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/ValueWrapper.php	\xA9	54	ported	crates/cache/src/value_wrapper.rs

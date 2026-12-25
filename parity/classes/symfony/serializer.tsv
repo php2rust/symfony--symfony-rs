@@ -47,7 +47,7 @@ Encoder/JsonDecode.php	JsonDecode	50	ported	crates/serializer/src/encoder.rs
 Encoder/JsonEncode.php	JsonEncode	33	ported	crates/serializer/src/encoder.rs
 Encoder/JsonEncoder.php	JsonEncoder	34	ported	crates/serializer/src/encoder.rs
 Encoder/NormalizationAwareInterface.php	NormalizationAwareInterface	4	ported	crates/serializer/src/encoder.rs
-Encoder/XmlEncoder.php	XmlEncoder	427	ported	crates/serializer/src/encoder/xml_encoder.rs
+Encoder/XmlEncoder.php	XmlEncoder	427	ported	crates/serializer/src/encoder/document_type.rs crates/serializer/src/encoder/xml_encoder.rs
 Encoder/YamlEncoder.php	YamlEncoder	62	ported	crates/serializer/src/encoder/yaml_encoder.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/serializer/src/exception.rs
 Exception/CircularReferenceException.php	CircularReferenceException	4	ported	crates/serializer/src/exception.rs

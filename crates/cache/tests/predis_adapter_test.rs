@@ -11,6 +11,7 @@
 use std::sync::{Mutex, OnceLock};
 
 use php_value::{Key, PhpArray, Value};
+use predis::Parameters;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_cache::exception::Exception;
 use symfony_cache::php_redis::Command;
@@ -18,7 +19,9 @@ use symfony_cache::redis_adapter::RedisAdapter;
 use symfony_cache::redis_trait::{self, PREDIS_CLIENT_CLASS, RedisConnection};
 
 use crate::adapter_test_case::{self as cases, Case as _};
-use crate::redis_adapter_test::{namespace, options, redis_available, redis_host};
+use crate::redis_adapter_test::{
+    delete_items_when_key_holds_another_type, namespace, options, redis_available, redis_host,
+};
 
 /// The namespace of upstream's pools.
 const CLASS: &str = "Symfony.Component.Cache.Tests.Adapter.PredisAdapterTest";
@@ -110,6 +113,25 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if !redis_available() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(
+        CLASS,
+        &RedisConnection::Predis(shared_predis()),
+    );
 }
 
 #[test]
@@ -453,4 +475,65 @@ pub fn clear_with_glob_characters_in_connection_prefix() {
     cache.clear();
 
     assert!(!cache.has_item(b"foo").unwrap());
+}
+
+/// The parameters of a connection that the client's `connections` option
+/// makes to `host`.
+fn node_parameters(dsn: &str, host: &str, port: i64) -> Parameters {
+    let redis = redis_trait::create_connection(
+        dsn,
+        &options(&[
+            ("class", Value::from(PREDIS_CLIENT_CLASS)),
+            ("timeout", Value::Int(3)),
+        ]),
+    )
+    .unwrap();
+    let client = redis.as_predis().expect("a \\Predis\\Client");
+    let description = options(&[("host", Value::from(host)), ("port", Value::Int(port))]);
+    client
+        .options()
+        .connections()
+        .unwrap()
+        .create(&Value::Array(description))
+        .unwrap()
+        .parameters()
+        .clone()
+}
+
+/// `testCreateSslSentinelConnection`, which `PredisTagAwareAdapterTest.php`
+/// inherits: Predis builds the connections to the master and the replicas
+/// returned by the sentinels with this factory.
+pub fn create_ssl_sentinel_connection() {
+    let master = node_parameters(
+        "rediss:?host[localhost:26379]&redis_sentinel=mymaster&ssl[verify_peer]=0",
+        "master",
+        6380,
+    );
+    assert_eq!(Some("tls".to_owned()), master.string("scheme"));
+    let ssl = options(&[("verify_peer", Value::Bool(false))]);
+    assert_eq!(Some(&Value::Array(ssl)), master.get("ssl"));
+}
+
+/// `testCreateSslClusterConnection`, which `PredisTagAwareAdapterTest.php`
+/// inherits: Predis builds the connections to the nodes it is redirected
+/// to with this factory.
+pub fn create_ssl_cluster_connection() {
+    let node = node_parameters(
+        "rediss:?host[localhost:7000]&redis_cluster=1&ssl[cafile]=ca.pem",
+        "node",
+        7001,
+    );
+    assert_eq!(Some("tls".to_owned()), node.string("scheme"));
+    let ssl = options(&[("cafile", Value::from("ca.pem"))]);
+    assert_eq!(Some(&Value::Array(ssl)), node.get("ssl"));
+}
+
+#[test]
+fn testCreateSslSentinelConnection() {
+    create_ssl_sentinel_connection();
+}
+
+#[test]
+fn testCreateSslClusterConnection() {
+    create_ssl_cluster_connection();
 }

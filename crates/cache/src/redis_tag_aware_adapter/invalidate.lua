@@ -20,7 +20,7 @@ if '1' == ARGV[2] then
     until '0' == cursor;
 end
 
-redis.call('SUNIONSTORE', '{'..id..'}'..id, id)
+redis.call('SUNIONSTORE', KEYS[2], id)
 redis.call('DEL', id)
 
-return redis.call('SSCAN', '{'..id..'}'..id, '0', 'COUNT', 5000)
+return redis.call('SSCAN', KEYS[2], '0', 'COUNT', 5000)

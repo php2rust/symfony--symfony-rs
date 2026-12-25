@@ -19,6 +19,7 @@ use php_value::serialize::serialize;
 use php_value::value::{Object, new_object, same_object};
 use php_value::{PhpArray, PhpObject, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
+use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_cache::array_adapter::StoredValue;
 use symfony_cache::exception::{Exception, Kind};
 use symfony_cache::{AdapterInterface, ArrayAdapter};
@@ -496,6 +497,117 @@ fn testMaxItems() {
     assert!(!cache.has_item(b"bar").unwrap());
     assert!(cache.has_item(b"buz").unwrap());
     assert!(cache.has_item(b"foo").unwrap());
+}
+
+#[test]
+fn testClearKeepsLiveSubNamespaces() {
+    let cache = ArrayAdapter::new();
+    let child = cache
+        .with_sub_namespace(b"parent")
+        .unwrap()
+        .with_sub_namespace(b"child")
+        .unwrap();
+    child.save(&child.get_item(b"before").unwrap());
+
+    cache.clear();
+
+    assert!(!child.has_item(b"before").unwrap());
+    child.save(&child.get_item(b"after").unwrap());
+    drop(child);
+
+    assert!(
+        cache
+            .with_sub_namespace(b"parent")
+            .unwrap()
+            .with_sub_namespace(b"child")
+            .unwrap()
+            .has_item(b"after")
+            .unwrap()
+    );
+}
+
+/// A logger that lives as long as the pools that have it.
+struct HoldingLogger {
+    _value: Arc<()>,
+}
+
+impl LoggerInterface for HoldingLogger {
+    fn log(&self, _: LogLevel, _: &str, _: Context) {}
+}
+
+/// The `\WeakReference` of the child: an item it held is gone from the
+/// pool of the same namespace asked for afterwards, and no value is left.
+#[test]
+fn testClearReleasesUnusedSubNamespaces() {
+    let cache = ArrayAdapter::new();
+    let value = Arc::new(());
+    let released = Arc::downgrade(&value);
+    {
+        let child = cache
+            .with_sub_namespace(b"parent")
+            .unwrap()
+            .with_sub_namespace(b"child")
+            .unwrap();
+        child.set_logger(Arc::new(HoldingLogger { _value: value }));
+    }
+    assert!(released.upgrade().is_some());
+
+    cache.clear();
+
+    assert!(released.upgrade().is_none());
+}
+
+#[test]
+fn testExpiredItemDoesNotEvictOlderLiveItem() {
+    let clock = Arc::new(MockClock::new("now", None).unwrap());
+    let cache = ArrayAdapter::with_options(0, true, 0.0, 2, Some(clock.clone())).unwrap();
+
+    cache.save(&cache.get_item(b"live").unwrap());
+    let mut short = cache.get_item(b"short").unwrap();
+    short.expires_after(Some(Ttl::Seconds(1)));
+    cache.save(&short);
+    clock.sleep(2.0).unwrap();
+    cache.save(&cache.get_item(b"new").unwrap());
+
+    assert!(cache.has_item(b"live").unwrap());
+    assert!(!cache.has_item(b"short").unwrap());
+    assert!(cache.has_item(b"new").unwrap());
+}
+
+#[test]
+fn testExpiredLeastRecentlyUsedItemsAreVacuumedBeforeThePoolIsFull() {
+    let clock = Arc::new(MockClock::new("now", None).unwrap());
+    let cache = ArrayAdapter::with_options(0, true, 0.0, 3, Some(clock.clone())).unwrap();
+
+    let mut short = cache.get_item(b"short").unwrap();
+    short.expires_after(Some(Ttl::Seconds(1)));
+    cache.save(&short);
+    cache.save(&cache.get_item(b"live").unwrap());
+    clock.sleep(2.0).unwrap();
+    cache.save(&cache.get_item(b"new").unwrap());
+
+    let keys: Vec<Vec<u8>> = cache
+        .get_values(false)
+        .into_iter()
+        .map(|(key, _)| key)
+        .collect();
+    assert_eq!(vec![b"live".to_vec(), b"new".to_vec()], keys);
+}
+
+#[test]
+fn testValueThatFailsToUnserializeStaysAMiss() {
+    let _clock = time_sensitive();
+    let cache = create_cache_pool(0);
+    save(&cache, b"foo", Value::new_object(NotUnserializable));
+
+    assert!(!cache.get_item(b"foo").unwrap().is_hit());
+    assert!(!cache.get_item(b"foo").unwrap().is_hit());
+    assert!(!cache.get_items(&[b"foo"]).unwrap()[0].is_hit());
+    assert!(!cache.has_item(b"foo").unwrap());
+    assert_eq!(
+        Value::from("computed"),
+        get(&cache, b"foo", || Value::from("computed"))
+    );
 }
 
 #[test]

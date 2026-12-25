@@ -42,7 +42,7 @@ Read/LazyInstantiator.php	LazyInstantiator	22	ported	crates/json-streamer/src/re
 Read/Lexer.php	Lexer	224	ported	crates/json-streamer/src/read/lexer.rs
 Read/PhpGenerator.php	PhpGenerator	454	ported	crates/json-streamer/src/read/php_generator.rs
 Read/Splitter.php	Splitter	191	ported	crates/json-streamer/src/read/splitter.rs
-Read/StreamReaderGenerator.php	StreamReaderGenerator	197	ported	crates/json-streamer/src/read/stream_reader_generator.rs
+Read/StreamReaderGenerator.php	StreamReaderGenerator	197	ported	crates/json-streamer/src/indistinguishable_types.rs crates/json-streamer/src/read/stream_reader_generator.rs crates/json-streamer/src/read/type_check.rs
 StreamReaderInterface.php	StreamReaderInterface	6	ported	crates/json-streamer/src/read/stream_reader.rs
 StreamWriterInterface.php	StreamWriterInterface	6	ported	crates/json-streamer/src/write/stream_writer.rs
 StreamerDumper.php	StreamerDumper	68	ported	crates/json-streamer/src/streamer_dumper.rs
@@ -55,4 +55,4 @@ ValueTransformer/DateTimeToStringValueTransformer.php	DateTimeToStringValueTrans
 ValueTransformer/StringToDateTimeValueTransformer.php	StringToDateTimeValueTransformer	46	ported	crates/json-streamer/src/value_transformer/string_to_date_time_value_transformer.rs
 ValueTransformer/ValueTransformerInterface.php	ValueTransformerInterface	6	ported	crates/json-streamer/src/value_transformer/value_transformer_interface.rs
 Write/PhpGenerator.php	PhpGenerator	512	ported	crates/json-streamer/src/write/php_generator.rs
-Write/StreamWriterGenerator.php	StreamWriterGenerator	175	ported	crates/json-streamer/src/write/stream_writer_generator.rs
+Write/StreamWriterGenerator.php	StreamWriterGenerator	175	ported	crates/json-streamer/src/indistinguishable_types.rs crates/json-streamer/src/write/stream_writer_generator.rs

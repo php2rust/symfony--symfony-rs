@@ -7,13 +7,22 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/PdoAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
+use std::sync::{Arc, Mutex};
+
 use php_value::clock::sleep;
-use php_value::{Key, Value};
-use php2rust_doctrine_dbal::ParameterType;
+use php_value::{Key, PhpArray, PhpString, Value};
+use php2rust_doctrine_dbal::driver::middleware::AbstractConnectionMiddleware;
+use php2rust_doctrine_dbal::driver::{
+    BoxFuture, Connection as DriverConnection, Driver as _, NativeConnection,
+    Result as DriverResult, Statement, pdo_sqlite,
+};
+use php2rust_doctrine_dbal::{Exception as DbalException, ParameterType};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
+use symfony_cache::PruneableInterface;
 use symfony_cache::pdo_adapter::{self, ConnOrDsn, Options, PdoAdapter, PdoConnection};
 
 use crate::adapter_test_case::{self as cases, time_sensitive};
+use crate::doctrine_dbal_adapter_test::poll;
 
 /// `'sqlite:'.self::$dbFile` in the test's directory.
 fn dsn(dir: &[u8]) -> String {
@@ -125,6 +134,11 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
 }
 
 #[test]
+fn testInvalidKeyWithoutAssertions() {
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
 fn testNullByteInKey() {
     cases::test_null_byte_in_key::<Case>();
 }
@@ -233,4 +247,93 @@ fn testDsnWithSQLite() {
         }
     }
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The anonymous `\PDO` of `testLifetimeIsNotAddedToTimeOnPostgreSQL`: it
+/// records the queries it prepares.
+struct RecordingPdo {
+    inner: AbstractConnectionMiddleware,
+    queries: Mutex<Vec<String>>,
+}
+
+impl DriverConnection for RecordingPdo {
+    fn prepare<'a>(
+        &'a self,
+        sql: &'a str,
+    ) -> BoxFuture<'a, Result<Box<dyn Statement>, DbalException>> {
+        self.queries.lock().unwrap().push(sql.to_owned());
+        self.inner.prepare(sql)
+    }
+
+    fn query<'a>(
+        &'a self,
+        sql: &'a str,
+    ) -> BoxFuture<'a, Result<Box<dyn DriverResult>, DbalException>> {
+        self.inner.query(sql)
+    }
+
+    fn quote(&self, value: &[u8]) -> PhpString {
+        self.inner.quote(value)
+    }
+
+    fn exec<'a>(&'a self, sql: &'a str) -> BoxFuture<'a, Result<i64, DbalException>> {
+        self.inner.exec(sql)
+    }
+
+    fn last_insert_id(&self) -> BoxFuture<'_, Result<Value, DbalException>> {
+        self.inner.last_insert_id()
+    }
+
+    fn begin_transaction(&self) -> BoxFuture<'_, Result<(), DbalException>> {
+        self.inner.begin_transaction()
+    }
+
+    fn commit(&self) -> BoxFuture<'_, Result<(), DbalException>> {
+        self.inner.commit()
+    }
+
+    fn roll_back(&self) -> BoxFuture<'_, Result<(), DbalException>> {
+        self.inner.roll_back()
+    }
+
+    fn get_server_version(&self) -> BoxFuture<'_, Result<String, DbalException>> {
+        self.inner.get_server_version()
+    }
+
+    fn get_native_connection(&self) -> NativeConnection {
+        self.inner.get_native_connection()
+    }
+}
+
+#[test]
+fn testLifetimeIsNotAddedToTimeOnPostgreSQL() {
+    let _clock = time_sensitive();
+    let mut params = PhpArray::new();
+    params.insert("memory", Value::Bool(true));
+    let sqlite = poll(pdo_sqlite::Driver.connect(&params)).unwrap();
+    let pdo = Arc::new(RecordingPdo {
+        inner: AbstractConnectionMiddleware::new(sqlite),
+        queries: Mutex::default(),
+    });
+    let connection = PdoConnection::from_connection(pdo.clone(), "pgsql");
+    let pool =
+        PdoAdapter::create(ConnOrDsn::Pdo(connection), b"", 0, Options::default(), None).unwrap();
+    pool.create_table().unwrap();
+    let mut item = pool.get_item(b"key").unwrap();
+    item.set(Value::from("value"));
+    item.expires_after(Some(Ttl::Seconds(1)));
+    assert!(pool.save(&item));
+
+    sleep(2);
+    pdo.queries.lock().unwrap().clear();
+
+    assert!(!pool.has_item(b"key").unwrap());
+    assert!(!pool.get_item(b"key").unwrap().is_hit());
+    assert!(PruneableInterface::prune(&pool));
+
+    let queries = pdo.queries.lock().unwrap().clone();
+    assert_eq!(4, queries.len(), "{queries:?}");
+    for query in queries {
+        assert!(!query.contains("item_lifetime + item_time"), "{query}");
+    }
 }

@@ -48,9 +48,15 @@ pub trait TagStorage: Send + Sync {
         remove_tag_data: &TagData,
     ) -> Result<Vec<Vec<u8>>, Throwable>;
 
-    /// `doDeleteYieldTags($ids)`: deletes the items, and gives the tags
-    /// each one had.
-    fn do_delete_yield_tags(&self, ids: &[Vec<u8>]) -> Result<DeletedTags, Throwable>;
+    /// `doDeleteYieldTags($ids)`: deletes the items, and adds to `tags`
+    /// the tags each one had. An error after some items makes
+    /// `deleteItems()` try them again one by one; what `tags` got until
+    /// then still counts, as what PHP's generator gave.
+    fn do_delete_yield_tags(
+        &self,
+        ids: &[Vec<u8>],
+        tags: &mut DeletedTags,
+    ) -> Result<(), Throwable>;
 
     /// `doDeleteTagRelations($tagData)`: removes the ids from the tags.
     fn do_delete_tag_relations(&self, tag_data: &TagData) -> Result<bool, Throwable>;
@@ -64,8 +70,8 @@ pub trait TagStorage: Send + Sync {
 pub fn delete_yield_tags<B: Backend>(
     backend: &B,
     ids: &[Vec<u8>],
-) -> Result<DeletedTags, Throwable> {
-    let mut tags = Vec::new();
+    tags: &mut DeletedTags,
+) -> Result<(), Throwable> {
     for (id, value) in backend.do_fetch(ids)? {
         let list = match value {
             Packed::Value(Value::Array(value)) => match value.get(&Key::from("tags")) {
@@ -77,7 +83,7 @@ pub fn delete_yield_tags<B: Backend>(
         tags.push((id, list));
     }
     backend.do_delete(ids)?;
-    Ok(tags)
+    Ok(())
 }
 
 fn tag_bytes(tag: &Value) -> Vec<u8> {
@@ -389,19 +395,20 @@ impl<B: Backend> AbstractAdapter<B> {
         let mut ok = true;
         let mut tag_data = TagData::new();
         let all: Vec<Vec<u8>> = ids.values().cloned().collect();
-        match storage.do_delete_yield_tags(&all) {
-            Ok(list) => {
-                let mut state = self.state();
-                for (id, tags) in list {
-                    for tag in tags {
-                        match self.tag_id(&mut state, &tag_bytes(&tag)) {
-                            Ok(tag_id) => tag_data.entry(tag_id).or_default().push(id.clone()),
-                            Err(_) => ok = false,
-                        }
+        let mut list = DeletedTags::new();
+        if storage.do_delete_yield_tags(&all, &mut list).is_err() {
+            ok = false;
+        }
+        {
+            let mut state = self.state();
+            for (id, tags) in list {
+                for tag in tags {
+                    match self.tag_id(&mut state, &tag_bytes(&tag)) {
+                        Ok(tag_id) => tag_data.entry(tag_id).or_default().push(id.clone()),
+                        Err(_) => ok = false,
                     }
                 }
             }
-            Err(_) => ok = false,
         }
 
         let related =
@@ -409,6 +416,8 @@ impl<B: Backend> AbstractAdapter<B> {
         if related && ok {
             return true;
         }
+
+        ok = true;
 
         // When bulk-delete failed, retry each item individually
         for (key, id) in ids {

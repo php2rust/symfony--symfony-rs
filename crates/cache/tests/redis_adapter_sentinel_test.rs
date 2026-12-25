@@ -17,7 +17,7 @@ use symfony_cache::redis_adapter::RedisAdapter;
 use symfony_cache::redis_trait::{self, RedisConnection};
 
 use crate::adapter_test_case as cases;
-use crate::redis_adapter_test::{namespace, options};
+use crate::redis_adapter_test::{delete_items_when_key_holds_another_type, namespace, options};
 
 /// The namespace of upstream's pools.
 const CLASS: &str = "Symfony.Component.Cache.Tests.Adapter.RedisAdapterSentinelTest";
@@ -107,6 +107,22 @@ fn testWeirdDataMatchingMetadataWrappedValues() {
         return;
     }
     cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testInvalidKeyWithoutAssertions() {
+    if sentinel().is_none() {
+        return;
+    }
+    cases::test_invalid_key_without_assertions::<Case>();
+}
+
+#[test]
+fn testDeleteItemsWhenKeyHoldsAnotherType() {
+    if sentinel().is_none() {
+        return;
+    }
+    delete_items_when_key_holds_another_type::<Case>(CLASS, &shared_sentinel());
 }
 
 #[test]
