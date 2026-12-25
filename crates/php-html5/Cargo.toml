@@ -11,5 +11,8 @@ description = "The parse tree of PHP 8.4's Dom\\HTMLDocument (HTML5 tree constru
 # "HTML5 parsing for DomCrawler").
 html5ever = "0.40.1"
 
+[dev-dependencies]
+serde_json = "1.0.154"
+
 [lints]
 workspace = true

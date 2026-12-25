@@ -6,7 +6,8 @@
 //! The copy keeps what `copyFromHtml5ToDom()` keeps: elements whose tag
 //! name `createElement()` accepts, the attributes `setAttribute()`
 //! accepts, text, comments, CDATA sections and processing instructions,
-//! and a template's contents as its children (lexbor keeps them there).
+//! and a template's contents as its children (with `HTML_NO_DEFAULT_NS` PHP
+//! has them there).
 //! The doctype and the nodes outside the document element are left out.
 //! Scripting is off, as in PHP (`<noscript>` content is parsed). Elements and attributes are in no namespace,
 //! as `HTML_NO_DEFAULT_NS` leaves HTML ones; foreign ones keep their

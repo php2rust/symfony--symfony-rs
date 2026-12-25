@@ -60,7 +60,13 @@ impl HtmlSanitizer {
         if let Ok(max) = usize::try_from(self.config.get_max_input_length())
             && input.len() > max
         {
-            input = &input[..max];
+            // A multibyte character is not cut: the input would no longer be
+            // UTF-8.
+            let end = (1..=max)
+                .rev()
+                .find(|&end| input[end] & 0xc0 != 0x80)
+                .unwrap_or(0);
+            input = &input[..end];
         }
         // Text context: HTML encoding only.
         if context == CONTEXT_TEXT {
@@ -91,32 +97,34 @@ impl HtmlSanitizer {
         visitor.visit(&parsed).render()
     }
 
-    /// `createDomVisitorForContext()`: the head context keeps only head
+    /// `createDomVisitorForContext()`: the head context allows only head
     /// elements, the body context everything else.
+    ///
+    /// Elements are dropped in both contexts. They are blocked in both too,
+    /// unless the default action drops the elements of the other context.
     fn create_dom_visitor_for_context(&self, context: &str) -> DomVisitor {
         let head = context == CONTEXT_HEAD;
         let keep = |element: &str| contains(HEAD_ELEMENTS, element) == head;
+        let block_in_every_context = self.config.get_default_action() != HtmlSanitizerAction::Drop;
         let mut elements = IndexMap::new();
         for (element, attributes) in self.config.get_allowed_elements() {
             if keep(element) {
                 elements.insert(element.clone(), ElementConfig::Allow(attributes.clone()));
             }
         }
-        for (set, action) in [
-            (
-                self.config.get_blocked_elements(),
-                HtmlSanitizerAction::Block,
-            ),
-            (
-                self.config.get_dropped_elements(),
-                HtmlSanitizerAction::Drop,
-            ),
-        ] {
-            for element in set {
-                if keep(element) {
-                    elements.insert(element.clone(), ElementConfig::Action(action));
-                }
+        for element in self.config.get_blocked_elements() {
+            if block_in_every_context || keep(element) {
+                elements.insert(
+                    element.clone(),
+                    ElementConfig::Action(HtmlSanitizerAction::Block),
+                );
             }
+        }
+        for element in self.config.get_dropped_elements() {
+            elements.insert(
+                element.clone(),
+                ElementConfig::Action(HtmlSanitizerAction::Drop),
+            );
         }
         DomVisitor::new(self.config.clone(), elements)
     }

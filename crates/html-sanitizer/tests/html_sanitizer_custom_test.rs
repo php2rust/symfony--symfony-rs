@@ -733,3 +733,892 @@ fn testAllowRelativeLinksRejectsColonInFirstPathSegment(
         sanitize(config, &format!(r#"<a href="{href}">Hello world</a>"#))
     );
 }
+
+#[rstest]
+#[case::stylesheet(r#"<link rel="stylesheet" href="https://evil.example/x.css">"#, "")]
+#[case::data_stylesheet(r#"<link rel="stylesheet" href="data:text/css,body{background:url(https://evil.example/leak)}">"#, "")]
+#[case::import(r#"<link rel="import" href="https://evil.example/x.html">"#, "")]
+#[case::referrer_policy(r#"<meta name="referrer" content="unsafe-url">"#, "")]
+#[case::title("<title>Hello</title>", "<title>Hello</title>")]
+fn testSanitizeForHeadWithSafeElements(#[case] input: &str, #[case] expected: &str) {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        expected,
+        HtmlSanitizer::new(config).sanitize_for("head", input)
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsDropsReferrerPolicy() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        r#"<a href="https://evil.example/">Hello</a><img src="https://evil.example/pixel" />"#,
+        sanitize(
+            config,
+            r#"<a href="https://evil.example/" referrerpolicy="unsafe-url">Hello</a><img src="https://evil.example/pixel" referrerpolicy="unsafe-url">"#
+        )
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsDropsPlaintext() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        "Hello",
+        sanitize(config, "Hello<plaintext>the rest of the page")
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsBlocksHtmlAndBody() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        "<p>Hello</p>",
+        sanitize(config.clone(), "<body inert><p>Hello</p></body>")
+    );
+    assert_eq!(
+        "<p>Hello</p>",
+        sanitize(config.clone(), r#"<html dir="rtl"><p>Hello</p></html>"#)
+    );
+    assert_eq!(
+        "<div>Hello</div>",
+        sanitize(config.clone(), "<div><body inert>Hello</body></div>")
+    );
+    let document = r#"<html dir="rtl"><head><title>Hello</title></head><body inert><p>world</p></body></html>"#;
+    assert_eq!("<p>world</p>", sanitize(config.clone(), document));
+    assert_eq!(
+        "<p>world</p>",
+        HtmlSanitizer::new(config).sanitize_for("html", document)
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsDropsTheOpenerLinkType() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        r#"<a href="https://example.com/" target="_blank">Hello</a>"#,
+        sanitize(
+            config.clone(),
+            r#"<a href="https://example.com/" target="_blank" rel="opener">Hello</a>"#
+        )
+    );
+    assert_eq!(
+        r#"<a href="https://example.com/" target="_blank" rel="nofollow noreferrer">Hello</a>"#,
+        sanitize(
+            config.clone(),
+            r#"<a href="https://example.com/" target="_blank" rel="nofollow OPENER noreferrer">Hello</a>"#
+        )
+    );
+    assert_eq!(
+        r#"<area href="https://example.com/" target="_blank" />"#,
+        sanitize(
+            config,
+            r#"<area href="https://example.com/" target="_blank" rel="opener">"#
+        )
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsTurnsNamedTargetsIntoBlank() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    for target in ["foo", "_new", " _blank"] {
+        assert_eq!(
+            r#"<a href="https://example.com/" target="_blank">Hello</a>"#,
+            sanitize(
+                config.clone(),
+                &format!(r#"<a href="https://example.com/" target="{target}">Hello</a>"#)
+            )
+        );
+    }
+    for target in ["_blank", "_BLANK", "_self", "_parent", "_top"] {
+        let link =
+            format!(r#"<a href="https://example.com/" target="{target}" rel="noopener">Hello</a>"#);
+        assert_eq!(link, sanitize(config.clone(), &link));
+    }
+}
+
+#[rstest]
+#[case::named_target_of_a_form(
+    r#"<form action="https://example.com/" target="checkout"><button>Pay</button></form>"#,
+    r#"<form action="https://example.com/" target="_blank"><button>Pay</button></form>"#
+)]
+#[case::opener_link_type_of_a_form(r#"<form action="https://example.com/" target="_blank" rel="nofollow OPENER noreferrer"><button>Pay</button></form>"#, r#"<form action="https://example.com/" target="_blank" rel="nofollow noreferrer"><button>Pay</button></form>"#)]
+#[case::only_the_opener_link_type_of_a_form(r#"<form action="https://example.com/" target="_blank" rel="opener"><button>Pay</button></form>"#, r#"<form action="https://example.com/" target="_blank"><button>Pay</button></form>"#)]
+#[case::named_formtarget_of_a_button(
+    r#"<form action="https://example.com/"><button formtarget="_new">Pay</button></form>"#,
+    r#"<form action="https://example.com/"><button formtarget="_blank">Pay</button></form>"#
+)]
+#[case::named_formtarget_of_an_input(
+    r#"<form action="https://example.com/"><input type="submit" formtarget=" _blank" /></form>"#,
+    r#"<form action="https://example.com/"><input type="submit" formtarget="_blank" /></form>"#
+)]
+#[case::keywords(r#"<form action="https://example.com/" target="_top" rel="noopener"><button formtarget="_SELF">Pay</button><input type="image" formtarget="_parent" /></form>"#, r#"<form action="https://example.com/" target="_top" rel="noopener"><button formtarget="_SELF">Pay</button><input type="image" formtarget="_parent" /></form>"#)]
+fn testSanitizeWithStaticElementsTurnsNamedFormTargetsIntoBlankAndDropsTheOpenerLinkType(
+    #[case] input: &str,
+    #[case] expected: &str,
+) {
+    let config = HtmlSanitizerConfig::new().allow_static_elements();
+    assert_eq!(expected, HtmlSanitizer::new(config).sanitize(input));
+}
+
+#[test]
+fn testSanitizeTurnsTheNamedTargetOfBaseIntoBlank() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_safe_elements()
+        .allow_element("base", ["target"]);
+    assert_eq!(
+        r#"<base target="_blank" /><a href="https://example.com/">Pay</a>"#,
+        sanitize(
+            config,
+            r#"<base target="checkout" /><a href="https://example.com/">Pay</a>"#
+        )
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsDropsAttributesThatActOnThePage() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        r#"<img src="https://example.com/x.png" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img name="cookie" src="https://example.com/x.png">"#
+        )
+    );
+    assert_eq!(
+        "<details open><summary>Hello</summary>world</details>",
+        sanitize(
+            config.clone(),
+            r#"<details name="faq" open><summary>Hello</summary>world</details>"#
+        )
+    );
+    assert_eq!(
+        "<label>Hello</label>",
+        sanitize(
+            config.clone(),
+            r#"<label for="delete-account">Hello</label>"#
+        )
+    );
+    assert_eq!(
+        "<p>Hello</p>",
+        sanitize(config.clone(), r#"<p is="page-widget">Hello</p>"#)
+    );
+    assert_eq!(
+        "<span>Hello</span>",
+        sanitize(config.clone(), r#"<span slot="header">Hello</span>"#)
+    );
+    assert_eq!(
+        r#"<a href="https://example.com/">Hello</a>"#,
+        sanitize(
+            config,
+            r#"<a href="https://example.com/" accesskey="s" tabindex="1" download="invoice.pdf">Hello</a>"#
+        )
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsDropsElementsThatActOnThePage() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        "Hello",
+        sanitize(
+            config.clone(),
+            r#"Hello<button type="reset">world</button>"#
+        )
+    );
+    assert_eq!(
+        "Hello",
+        sanitize(config.clone(), "Hello<dialog open>world</dialog>")
+    );
+    assert_eq!(
+        "Hello",
+        sanitize(
+            config,
+            r#"Hello<datalist id="emails"><option>world</option></datalist>"#
+        )
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsKeepsIds() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_safe_elements()
+        .allow_relative_links(true);
+    assert_eq!(
+        r##"<a href="#intro">Hello</a><h2 id="intro">world</h2>"##,
+        sanitize(
+            config,
+            r##"<a href="#intro">Hello</a><h2 id="intro">world</h2>"##
+        )
+    );
+}
+
+#[test]
+fn testSanitizeWithSafeElementsKeepsImageMapNames() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        r##"<img src="https://example.com/x.png" usemap="#m" /><map name="m"><area href="https://example.com/" alt="Example" shape="rect" coords="0,0,10,10" /></map>"##,
+        sanitize(
+            config.clone(),
+            r##"<img src="https://example.com/x.png" usemap="#m"><map name="m"><area href="https://example.com/" alt="Example" shape="rect" coords="0,0,10,10"></map>"##
+        )
+    );
+    assert_eq!(
+        r#"<img src="https://example.com/x.png" /><a href="https://example.com/">Hello</a>"#,
+        sanitize(
+            config,
+            r#"<img name="m" src="https://example.com/x.png"><a name="m" href="https://example.com/">Hello</a>"#
+        )
+    );
+}
+
+#[test]
+fn testSanitizeDeeplyNestedHtml() -> Result<(), Box<dyn std::error::Error>> {
+    let config = HtmlSanitizerConfig::new()
+        .block_element("span")
+        .with_max_input_length(-1)?;
+    assert_eq!(
+        "Lorem",
+        sanitize(config, &format!("{}Lorem", "<span>".repeat(40_000)))
+    );
+    Ok(())
+}
+
+#[test]
+fn testSanitizeKeepsNestedSvgAndMathMlElements() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("p", [])
+        .allow_element("svg", [])
+        .allow_element("circle", [])
+        .allow_element("math", [])
+        .allow_element("mi", []);
+    assert_eq!(
+        "<p><svg><circle></circle></svg><math><mi>x</mi></math></p>",
+        sanitize(
+            config,
+            "<p><svg><circle></circle></svg><math><mi>x</mi></math></p>"
+        )
+    );
+}
+
+#[test]
+fn testSanitizeUnclosedFormattingElements() {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    let formatting: Vec<String> = (0..400).map(|i| format!("<b id={i}>")).collect();
+    let formatting = formatting.concat();
+    let input = format!("<p>{formatting}{}", "<p>x".repeat(1000));
+    let sanitizer = HtmlSanitizer::new(config);
+    assert!(sanitizer.sanitize(&input).len() < 2 * input.len());
+    assert!(sanitizer.sanitize_for("td", &input).len() < 2 * input.len());
+}
+
+#[test]
+fn testAllowLinksRelativeDoesNotAllowSchemeRelativeHosts() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("a", ["href"])
+        .allow_link_hosts(Some(&["trusted.com"]))
+        .allow_relative_links(true);
+    for href in [
+        "https:untrusted.com",
+        "https:untrusted.com/login",
+        "http:untrusted.com",
+        "https:/untrusted.com",
+        "https:///untrusted.com",
+        "///untrusted.com",
+        "//untrusted.com",
+        "https://://untrusted.com/",
+        "https://:/untrusted.com/",
+        "//:/untrusted.com/",
+    ] {
+        assert_eq!(
+            "<a>Hello world</a>",
+            sanitize(
+                config.clone(),
+                &format!(r#"<a href="{href}">Hello world</a>"#)
+            )
+        );
+    }
+    assert_eq!(
+        r#"<a href="/index.php">Hello world</a>"#,
+        sanitize(config.clone(), r#"<a href="/index.php">Hello world</a>"#)
+    );
+    assert_eq!(
+        r#"<a href="https://trusted.com/index.php">Hello world</a>"#,
+        sanitize(
+            config,
+            r#"<a href="https://trusted.com/index.php">Hello world</a>"#
+        )
+    );
+}
+
+#[rstest]
+#[case::iframe(
+    "body",
+    "iframe",
+    "src",
+    r#"<iframe src="data:text/html,&lt;script&gt;alert(1)&lt;/script&gt;"></iframe>"#,
+    "<iframe></iframe>"
+)]
+#[case::iframe_with_an_upper_case_scheme(
+    "body",
+    "iframe",
+    "src",
+    r#"<iframe src="DATA:text/html,x"></iframe>"#,
+    "<iframe></iframe>"
+)]
+#[case::embed(
+    "body",
+    "embed",
+    "src",
+    r#"<embed src="data:text/html;base64,eA==">"#,
+    "<embed />"
+)]
+#[case::object(
+    "body",
+    "object",
+    "data",
+    r#"<object data="data:text/html,x"></object>"#,
+    "<object></object>"
+)]
+#[case::portal(
+    "body",
+    "portal",
+    "src",
+    r#"<portal src="data:text/html,x"></portal>"#,
+    "<portal></portal>"
+)]
+#[case::link(
+    "head",
+    "link",
+    "href",
+    r#"<link href="data:text/css,a{}">"#,
+    "<link />"
+)]
+#[case::iframe_from_an_allowed_host(
+    "body",
+    "iframe",
+    "src",
+    r#"<iframe src="https://trusted.com/embed"></iframe>"#,
+    r#"<iframe src="https://trusted.com/embed"></iframe>"#
+)]
+#[case::image(
+    "body",
+    "img",
+    "src",
+    r#"<img src="data:image/png;base64,eA==">"#,
+    r#"<img src="data:image/png;base64,eA&#61;&#61;" />"#
+)]
+fn testAllowMediasHostsWithDataUrls(
+    #[case] context: &str,
+    #[case] element: &str,
+    #[case] attribute: &str,
+    #[case] input: &str,
+    #[case] expected: &str,
+) {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element(element, [attribute])
+        .allow_media_hosts(Some(&["trusted.com"]));
+    assert_eq!(
+        expected,
+        HtmlSanitizer::new(config).sanitize_for(context, input)
+    );
+}
+
+#[test]
+fn testDataUrlsInIframesWithoutAllowedMediaHosts() {
+    let config = HtmlSanitizerConfig::new().allow_element("iframe", ["src"]);
+    assert_eq!(
+        r#"<iframe src="data:text/html,x"></iframe>"#,
+        sanitize(config, r#"<iframe src="data:text/html,x"></iframe>"#)
+    );
+}
+
+#[test]
+fn testAllowMediasRelativeDoesNotAllowSchemeRelativeHosts() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["src"])
+        .allow_media_hosts(Some(&["trusted.com"]))
+        .allow_relative_medias(true);
+    for src in [
+        "https:untrusted.com/image.png",
+        "https:/untrusted.com/image.png",
+        "https:///untrusted.com/image.png",
+        "///untrusted.com/image.png",
+        "//untrusted.com/image.png",
+        "https://://untrusted.com/image.png",
+        "//:/untrusted.com/image.png",
+    ] {
+        assert_eq!(
+            "<img />",
+            sanitize(config.clone(), &format!(r#"<img src="{src}" />"#))
+        );
+    }
+    assert_eq!(
+        r#"<img src="/image.png" />"#,
+        sanitize(config.clone(), r#"<img src="/image.png" />"#)
+    );
+    assert_eq!(
+        r#"<img src="//trusted.com/image.png" />"#,
+        sanitize(config, r#"<img src="//trusted.com/image.png" />"#)
+    );
+}
+
+#[test]
+fn testAllowedHostsApplyToHostZero() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("a", ["href"])
+        .allow_element("img", ["src"])
+        .allow_link_hosts(Some(&["trusted.com"]))
+        .allow_relative_links(true)
+        .allow_media_hosts(Some(&["trusted.com"]))
+        .allow_relative_medias(true);
+    assert_eq!(
+        "<a>Hello world</a>",
+        sanitize(config.clone(), r#"<a href="https://0/">Hello world</a>"#)
+    );
+    assert_eq!(
+        "<a>Hello world</a>",
+        sanitize(config.clone(), r#"<a href="//0/login">Hello world</a>"#)
+    );
+    assert_eq!(
+        "<img />",
+        sanitize(config, r#"<img src="https://0/image.png" />"#)
+    );
+}
+
+#[test]
+fn testAllowMediasHostsInSrcset() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["src", "srcset"])
+        .allow_media_hosts(Some(&["trusted.com"]));
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/b.png 2x" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https://untrusted.com/a.png 1x, https://trusted.com/b.png 2x" />"#
+        )
+    );
+    assert_eq!(
+        "<img />",
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https://untrusted.com/a.png 1x" />"#
+        )
+    );
+    assert_eq!(
+        "<img />",
+        sanitize(config, r#"<img src="https://untrusted.com/a.png" />"#)
+    );
+}
+
+#[test]
+fn testAllowMediasSchemesInSrcset() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("picture", [])
+        .allow_element("source", ["srcset"])
+        .allow_element("img", ["src"])
+        .allow_media_schemes(&["https"]);
+    assert_eq!(
+        "<picture><source /><img /></picture>",
+        sanitize(
+            config.clone(),
+            r#"<picture><source srcset="http://trusted.com/a.png 1x"><img src="http://trusted.com/a.png"></picture>"#
+        )
+    );
+    assert_eq!(
+        r#"<picture><source srcset="https://trusted.com/a.png 1x" /></picture>"#,
+        sanitize(
+            config,
+            r#"<picture><source srcset="https://trusted.com/a.png 1x, ftp://trusted.com/b.png 2x"></picture>"#
+        )
+    );
+}
+
+#[test]
+fn testAllowMediasHostsInImageSrcset() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("link", ["rel", "as", "href", "imagesrcset"])
+        .allow_media_hosts(Some(&["trusted.com"]))
+        .allow_link_hosts(Some(&["trusted.com"]));
+    assert_eq!(r#"<link rel="preload" as="image" imagesrcset="https://trusted.com/b.png 2x" href="https://trusted.com/fallback.png" />"#, HtmlSanitizer::new(config.clone()).sanitize_for("head", r#"<link rel="preload" as="image" imagesrcset="https://untrusted.com/a.png 1x, https://trusted.com/b.png 2x" href="https://trusted.com/fallback.png">"#));
+    assert_eq!(r#"<link rel="preload" as="image" href="https://trusted.com/fallback.png" />"#, HtmlSanitizer::new(config).sanitize_for("head", r#"<link rel="preload" as="image" imagesrcset="https://untrusted.com/a.png 1x" href="https://trusted.com/fallback.png">"#));
+}
+
+#[test]
+fn testAllowedSrcsetIsPreservedWithItsDescriptors() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["src", "srcset"])
+        .allow_media_hosts(Some(&["trusted.com"]));
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png 1x, https://trusted.com/b.png 2x, https://trusted.com/c.png 640w, https://trusted.com/d.png" />"#,
+        sanitize(
+            config,
+            r#"<img srcset="https://trusted.com/a.png 1x, https://trusted.com/b.png 2x, https://trusted.com/c.png 640w, https://trusted.com/d.png" />"#
+        )
+    );
+}
+
+#[test]
+fn testSrcsetCommasInsideUrlsAreNotCandidateSeparators() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["srcset"])
+        .allow_media_hosts(Some(&["trusted.com"]));
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a,b.png 1x, https://trusted.com/c,d.png 2x" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https://trusted.com/a,b.png 1x,https://trusted.com/c,d.png 2x" />"#
+        )
+    );
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png, https://trusted.com/b.png 2x" />"#,
+        sanitize(
+            config,
+            r#"<img srcset="https://trusted.com/a.png,,, https://trusted.com/b.png 2x" />"#
+        )
+    );
+}
+
+#[test]
+fn testSrcsetCommasInsideDescriptorParenthesesAreNotCandidateSeparators() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["srcset"])
+        .allow_media_hosts(Some(&["trusted.com"]));
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png (a,b)" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https://trusted.com/a.png (a,b) , https://evil.com/x.png 1x" />"#
+        )
+    );
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png (a,b), https://trusted.com/c.png 1x" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https://trusted.com/a.png (a,b), https://trusted.com/c.png 1x" />"#
+        )
+    );
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png 1x" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https://evil.com/x.png (a,b) , https://trusted.com/a.png 1x" />"#
+        )
+    );
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png (a,b" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https://trusted.com/a.png (a,b" />"#
+        )
+    );
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png (a(b)" />"#,
+        sanitize(
+            config,
+            r#"<img srcset="https://trusted.com/a.png (a(b),c) 2x, https://evil.com/x.png 1x" />"#
+        )
+    );
+}
+
+/// The configuration of `provideSrcsetCandidatesWhoseUrlIsRebuiltWithATrailingComma()`.
+fn srcset() -> HtmlSanitizerConfig {
+    HtmlSanitizerConfig::new().allow_element("img", ["srcset"])
+}
+
+#[rstest]
+#[case::empty_port(
+    srcset(),
+    r#"<img srcset="https://trusted.com,: /a.png 2x" />"#,
+    "<img />"
+)]
+#[case::empty_port_before_a_valid_candidate(
+    srcset(),
+    r#"<img srcset="https://trusted.com,: /a.png 2x, https://trusted.com/b.png 1x" />"#,
+    r#"<img srcset="https://trusted.com/b.png 1x" />"#
+)]
+#[case::empty_port_in_a_nested_url(srcset().allow_media_schemes(&["https", "view-source"]), r#"<img srcset="view-source:https://trusted.com,: /a.png 2x" />"#, "<img />")]
+#[case::empty_port_without_descriptors(
+    srcset(),
+    r#"<img srcset="https://trusted.com,:, https://trusted.com/b.png 1x" />"#,
+    r#"<img srcset="https://trusted.com/b.png 1x" />"#
+)]
+#[case::hostless_scheme_with_a_host_list(srcset().allow_media_hosts(Some(&["trusted.com"])), r#"<img srcset="data://x,: https://evil.com/x.png 2x" />"#, "<img />")]
+#[case::descriptors_in_parentheses(srcset().allow_media_hosts(Some(&["trusted.com"])), r#"<img srcset="data://x,: (a, https://evil.com/x.png 1x, https://evil.com/y.png 2x" />"#, "<img />")]
+fn testSrcsetCandidateWhoseUrlIsRebuiltWithATrailingCommaIsDropped(
+    #[case] config: HtmlSanitizerConfig,
+    #[case] input: &str,
+    #[case] expected: &str,
+) {
+    assert_eq!(expected, HtmlSanitizer::new(config).sanitize(input));
+}
+
+#[test]
+fn testSrcsetDescriptorWhitespaceIsNormalized() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["srcset"])
+        .allow_media_hosts(Some(&["trusted.com"]));
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png 100w 2x, https://trusted.com/b.png 1x" />"#,
+        sanitize(
+            config,
+            "<img srcset=\"https://trusted.com/a.png \t 100w\n\n2x ,\t https://trusted.com/b.png   1x\" />"
+        )
+    );
+}
+
+#[test]
+fn testForceHttpsUrlsInSrcset() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["srcset"])
+        .force_https_urls(true);
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/a.png 1x" />"#,
+        sanitize(config, r#"<img srcset="http://trusted.com/a.png 1x" />"#)
+    );
+}
+
+#[test]
+fn testAllowRelativeMediasInSrcset() {
+    let config = HtmlSanitizerConfig::new().allow_element("img", ["srcset"]);
+    assert_eq!(
+        "<img />",
+        sanitize(config.clone(), r#"<img srcset="/a.png 1x" />"#)
+    );
+    assert_eq!(
+        r#"<img srcset="/a.png 1x" />"#,
+        sanitize(
+            config.allow_relative_medias(true),
+            r#"<img srcset="/a.png 1x" />"#
+        )
+    );
+}
+
+#[test]
+fn testAllowRelativeMediasInSrcsetDoesNotAllowSchemeRelativeHosts() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("img", ["srcset"])
+        .allow_media_hosts(Some(&["trusted.com"]))
+        .allow_relative_medias(true);
+    assert_eq!(
+        r#"<img srcset="/b.png 2x" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https:untrusted.com/a.png 1x, /b.png 2x" />"#
+        )
+    );
+    assert_eq!(
+        r#"<img srcset="https://trusted.com/c.png 3x" />"#,
+        sanitize(
+            config.clone(),
+            r#"<img srcset="https:/untrusted.com/a.png 1x, ///untrusted.com/b.png 2x, https://trusted.com/c.png 3x" />"#
+        )
+    );
+    assert_eq!(
+        "<img />",
+        sanitize(config, r#"<img srcset="https:untrusted.com/a.png 1x" />"#)
+    );
+}
+
+#[rstest]
+#[case::set(
+    r#"<svg><a><set attributeName="href" to="javascript:alert(1)"/><circle r="5"/></a></svg>"#,
+    r#"<svg><a><set to="javascript:alert(1)"></set><circle r="5"></circle></a></svg>"#
+)]
+#[case::animate_with_values(r#"<svg><a><animate attributeName="href" values="javascript:alert(1)" dur="1s"/><circle r="5"/></a></svg>"#, r#"<svg><a><animate values="javascript:alert(1)" dur="1s"></animate><circle r="5"></circle></a></svg>"#)]
+#[case::animate_with_from_and_to(r#"<svg><a><animate attributeName="href" from="javascript:alert(1)" to="javascript:alert(2)" dur="1s"/><circle r="5"/></a></svg>"#, r#"<svg><a><animate from="javascript:alert(1)" to="javascript:alert(2)" dur="1s"></animate><circle r="5"></circle></a></svg>"#)]
+#[case::link_of_another_element(r##"<svg><a id="link"><circle r="5"/></a><set href="#link" attributeName="href" to="javascript:alert(1)"/></svg>"##, r##"<svg><a id="link"><circle r="5"></circle></a><set href="#link" to="javascript:alert(1)"></set></svg>"##)]
+#[case::xlink_href(r#"<svg><a><set attributeName="xlink:href" to="javascript:alert(1)"/><circle r="5"/></a></svg>"#, r#"<svg><a><set to="javascript:alert(1)"></set><circle r="5"></circle></a></svg>"#)]
+#[case::character_references(r#"<svg><a><set attributeName="&#104;&#x72;ef" to="javascript:alert(1)"/><circle r="5"/></a></svg>"#, r#"<svg><a><set to="javascript:alert(1)"></set><circle r="5"></circle></a></svg>"#)]
+#[case::case_and_white_space(
+    r#"<svg><a><set attributeName=" HREF " to="javascript:alert(1)"/><circle r="5"/></a></svg>"#,
+    r#"<svg><a><set to="javascript:alert(1)"></set><circle r="5"></circle></a></svg>"#
+)]
+#[case::another_attribute(r#"<svg><circle r="5"><animate attributeName="r" values="5;9" dur="1s"/></circle></svg>"#, r#"<svg><circle r="5"><animate attributename="r" values="5;9" dur="1s"></animate></circle></svg>"#)]
+fn testSvgAnimationsCannotSetLinks(#[case] input: &str, #[case] expected: &str) {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("svg", [])
+        .allow_element("a", ["href", "id"])
+        .allow_element("circle", ["r"])
+        .allow_element("set", ["attributename", "to", "href"])
+        .allow_element("animate", ["attributename", "values", "from", "to", "dur"])
+        .allow_relative_medias(true);
+    assert_eq!(expected, HtmlSanitizer::new(config).sanitize(input));
+}
+
+#[rstest]
+#[case::javascript_link(
+    r#"<svg><a xlink:href="javascript:alert(1)"><text y="20">x</text></a></svg>"#,
+    r#"<svg><a><text y="20">x</text></a></svg>"#
+)]
+#[case::upper_case_javascript_link(
+    r#"<svg><a XLINK:HREF="javascript:alert(1)"><text y="20">x</text></a></svg>"#,
+    r#"<svg><a><text y="20">x</text></a></svg>"#
+)]
+#[case::link_to_another_host(
+    r#"<svg><a xlink:href="https://evil.com/"><text y="20">x</text></a></svg>"#,
+    r#"<svg><a><text y="20">x</text></a></svg>"#
+)]
+#[case::link_to_an_allowed_host(
+    r#"<svg><a xlink:href="https://trusted.com/"><text y="20">x</text></a></svg>"#,
+    r#"<svg><a xlink:href="https://trusted.com/"><text y="20">x</text></a></svg>"#
+)]
+#[case::image_from_another_host(
+    r#"<svg><image xlink:href="https://evil.com/a.png" /></svg>"#,
+    "<svg><image></image></svg>"
+)]
+#[case::image_from_an_allowed_host(
+    r#"<svg><image xlink:href="https://trusted.com/a.png" /></svg>"#,
+    r#"<svg><image xlink:href="https://trusted.com/a.png"></image></svg>"#
+)]
+fn testXlinkHrefAttributeIsSanitized(#[case] input: &str, #[case] expected: &str) {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("svg", [])
+        .allow_element("a", [])
+        .allow_element("image", [])
+        .allow_element("text", ["y"])
+        .allow_attribute("xlink:href", "*")
+        .allow_link_hosts(Some(&["trusted.com"]))
+        .allow_media_hosts(Some(&["trusted.com"]));
+    assert_eq!(expected, HtmlSanitizer::new(config).sanitize(input));
+}
+
+#[rstest]
+#[case::canonical("0;url=https://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::whitespace_separator("0 url=https://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::no_url_keyword("0;https://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::whitespace_around_comma("9 , https://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::comma_separator("0,https://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::fractional_time(".5;url=https://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::incomplete_url_keyword("0;uhttps://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::quoted_url(
+    "0;url=&#039;https://evil.example/&#039;",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::unparsable_directive("0:https://evil.example/", r#"<meta http-equiv="refresh" />"#)]
+#[case::vertical_tab_in_the_url_keyword(
+    "0;url\x0B=https://trusted.example/x",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::vertical_tab_as_separator(
+    "0\x0Bhttps://trusted.example/x",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::vertical_tab_before_the_time(
+    "\x0B0;url=https://evil.example/",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::unicode_whitespace_before_the_time(
+    "\u{3000}0;url=https://evil.example/",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::mixed_whitespace_before_the_time(
+    " \u{2028}\x0B\u{205F}.5,https://evil.example/",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::control_character_before_the_time(
+    "\x1F0;url=https://evil.example/",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::invisible_character_before_the_time(
+    "\u{FEFF}0;url=https://evil.example/",
+    r#"<meta http-equiv="refresh" />"#
+)]
+#[case::long_whitespace_before_the_time(&format!("{}\u{3000}0;url=https://evil.example/", " ".repeat(10000)), r#"<meta http-equiv="refresh" />"#)]
+#[case::allowed_host(
+    "0;url=https://trusted.example/x",
+    r#"<meta http-equiv="refresh" content="0;url&#61;https://trusted.example/x" />"#
+)]
+#[case::allowed_host_without_url_keyword(
+    "9 , https://trusted.example/x",
+    r#"<meta http-equiv="refresh" content="9 , https://trusted.example/x" />"#
+)]
+#[case::allowed_host_after_unicode_whitespace(
+    "\u{3000}0;url=https://trusted.example/x",
+    "<meta http-equiv=\"refresh\" content=\"\u{3000}0;url&#61;https://trusted.example/x\" />"
+)]
+#[case::long_trailing_whitespace(&format!("0;url=https://trusted.example/x{}y", " ".repeat(2000)), &format!("<meta http-equiv=\"refresh\" content=\"0;url&#61;https://trusted.example/x{}y\" />", "%20".repeat(2000)))]
+#[case::reload("5", r#"<meta http-equiv="refresh" content="5" />"#)]
+#[case::reload_with_an_empty_url(
+    "0;url&#61;",
+    r#"<meta http-equiv="refresh" content="0;url&#61;" />"#
+)]
+#[case::reload_with_an_empty_quoted_url(
+    "0;url&#61;&#039;&#039;",
+    r#"<meta http-equiv="refresh" content="0;url&#61;&#039;&#039;" />"#
+)]
+#[case::empty_quoted_url_followed_by_another_quote(
+    "0;url=&#039;&#039;/../admin/&#039;",
+    r#"<meta http-equiv="refresh" content="0;url&#61;&#039;&#039;" />"#
+)]
+#[case::empty_double_quoted_url_followed_by_another_quote(
+    "0;&#34;&#34;/../admin/&#34;",
+    r#"<meta http-equiv="refresh" content="0;&#34;&#34;" />"#
+)]
+#[case::not_a_refresh_directive(
+    "some text",
+    r#"<meta http-equiv="refresh" content="some text" />"#
+)]
+#[case::letters_before_a_number("第2回", r#"<meta http-equiv="refresh" content="第2回" />"#)]
+fn testMetaRefreshContentGrammar(#[case] content: &str, #[case] expected: &str) {
+    let config = HtmlSanitizerConfig::new()
+        .allow_static_elements()
+        .allow_link_hosts(Some(&["trusted.example"]));
+    assert_eq!(
+        expected,
+        HtmlSanitizer::new(config).sanitize_for(
+            "head",
+            format!(r#"<meta http-equiv="refresh" content="{content}">"#)
+        )
+    );
+}
+
+#[test]
+fn testMetaRefreshIncompleteUrlKeyword() {
+    let config = HtmlSanitizerConfig::new()
+        .allow_static_elements()
+        .allow_link_hosts(Some(&["trusted.example"]))
+        .allow_relative_links(true);
+    assert_eq!(
+        r#"<meta http-equiv="refresh" />"#,
+        HtmlSanitizer::new(config.clone()).sanitize_for(
+            "head",
+            r#"<meta http-equiv="refresh" content="0;url=https://evil.example/">"#
+        )
+    );
+    for content in [
+        "0;u//evil.example/",
+        "0;ur//evil.example/",
+        "0;url//evil.example/",
+    ] {
+        assert_eq!(
+            format!(r#"<meta http-equiv="refresh" content="{content}" />"#),
+            HtmlSanitizer::new(config.clone()).sanitize_for(
+                "head",
+                format!(r#"<meta http-equiv="refresh" content="{content}">"#)
+            )
+        );
+    }
+}
+
+#[test]
+fn testMaxInputLengthDoesNotCutAMultibyteCharacter() -> Result<(), Box<dyn std::error::Error>> {
+    let config = HtmlSanitizerConfig::new().allow_safe_elements();
+    assert_eq!(
+        "<p>abcde</p>",
+        sanitize(config.with_max_input_length(9)?, "<p>abcde§f</p>")
+    );
+    assert_eq!(
+        "<p>abcde</p>",
+        sanitize(config.with_max_input_length(10)?, "<p>abcde日f</p>")
+    );
+    assert_eq!(
+        "<p>abcde日</p>",
+        sanitize(config.with_max_input_length(11)?, "<p>abcde日f</p>")
+    );
+    assert_eq!(
+        "abcde",
+        HtmlSanitizer::new(config.with_max_input_length(6)?).sanitize_for("textarea", "abcde日")
+    );
+    Ok(())
+}

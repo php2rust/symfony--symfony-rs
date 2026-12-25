@@ -7739,6 +7739,7 @@ name = "symfony-php-html5"
 version = "0.1.0"
 dependencies = [
  "html5ever",
+ "serde_json",
 ]
 
 [[package]]

@@ -113,18 +113,26 @@ impl Tree {
         }
     }
 
-    /// `render()` of the document (iterative, for deep trees).
+    /// `render()` of the document.
     pub fn render(&self) -> String {
+        self.render_node(0)
+    }
+
+    /// `render()` of the node `id` (iterative, for deep trees); empty when
+    /// the tree has no such node.
+    pub fn render_node(&self, id: usize) -> String {
         enum Step {
             Open(usize),
             Close(usize),
         }
         let mut out = String::new();
-        let mut stack = vec![Step::Open(0)];
+        let mut stack = vec![Step::Open(id)];
         while let Some(step) = stack.pop() {
             match step {
                 Step::Open(id) => {
-                    let entry = &self.nodes[id];
+                    let Some(entry) = self.nodes.get(id) else {
+                        continue;
+                    };
                     match &entry.kind {
                         NodeKind::Text(text) => {
                             out.push_str(&encode_html_entities(text.as_bytes()));

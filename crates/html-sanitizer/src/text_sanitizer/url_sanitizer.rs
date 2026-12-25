@@ -20,10 +20,6 @@ static DENIED_CHARS: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// `~^(?:https?|ftp|wss?):(/[^/]|///)~i`.
-static SINGLE_OR_TRIPLE_SLASH: LazyLock<Regex> =
-    LazyLock::new(|| built_in(r"(?i-u)^(?:https?|ftp|wss?):(/[^/]|///)"));
-
 /// `#^[a-z][a-z0-9+.\-]*:#i`.
 static SCHEME_PREFIX: LazyLock<Regex> = LazyLock::new(|| built_in(r"(?i-u)^[a-z][a-z0-9+.\-]*:"));
 
@@ -42,6 +38,26 @@ fn truthy(value: Option<&str>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0")
 }
 
+/// `~^(?:https?|ftp|wss?):(?!//[^/])|^///~i`: whether a browser reads
+/// another host in the URL than RFC 3986 does.
+///
+/// Browsers ignore the number of slashes after these schemes, and read
+/// `///host` as an authority. So the URL must have exactly the two slashes
+/// that RFC 3986 requires.
+fn has_ambiguous_authority(input: &str) -> bool {
+    if input.starts_with("///") {
+        return true;
+    }
+    input.split_once(':').is_some_and(|(scheme, rest)| {
+        ["http", "https", "ftp", "ws", "wss"]
+            .iter()
+            .any(|special| scheme.eq_ignore_ascii_case(special))
+            && !rest
+                .strip_prefix("//")
+                .is_some_and(|authority| !authority.is_empty() && !authority.starts_with('/'))
+    })
+}
+
 /// `UrlSanitizer::sanitize()`: the URL when it is valid and its scheme,
 /// host and relativity are allowed, with `http` changed to `https` when
 /// `force_https` is set; `None` otherwise.
@@ -57,7 +73,7 @@ pub fn sanitize(
     allow_relative: bool,
 ) -> Option<String> {
     let input = input.filter(|i| truthy(Some(i)))?;
-    if input.contains('\\') || SINGLE_OR_TRIPLE_SLASH.is_match(input.as_bytes()) {
+    if input.contains('\\') || has_ambiguous_authority(input) {
         return None;
     }
     let mut url = parse(input.as_bytes())?;
@@ -92,27 +108,22 @@ pub fn sanitize(
     }
     // If the scheme used is not supposed to have a host, do not check the host
     if !is_hostless_scheme(url.scheme.as_deref()) {
-        let host = url.host.as_deref();
-        if !allow_relative && !truthy(host) {
-            return None;
-        }
-        if let Some(host) = host.filter(|h| truthy(Some(h)))
-            && let Some(allowed) = allowed_hosts
-            && !is_allowed_host(host, allowed)
-        {
-            return None;
+        match url.host.as_deref() {
+            // An empty authority is never a valid destination, and the
+            // rebuilt URL would have another number of slashes in front of
+            // the path, which browsers read as an authority.
+            Some("") => return None,
+            // Forbidden host
+            Some(host) if allowed_hosts.is_some_and(|allowed| !is_allowed_host(host, allowed)) => {
+                return None;
+            }
+            // No host and relative not allowed
+            None if !allow_relative => return None,
+            _ => {}
         }
     }
     if force_https && url.scheme.as_deref() == Some("http") {
         url.scheme = Some("https".to_owned());
-    }
-    // RFC 3986 forbids a colon in the first path segment without a scheme
-    // and an authority.
-    if !truthy(url.scheme.as_deref())
-        && url.host.is_none()
-        && COLON_IN_FIRST_SEGMENT.is_match(url.path.as_bytes())
-    {
-        return None;
     }
     uri_string::build(&url).ok()
 }
@@ -154,6 +165,14 @@ pub fn parse(url: &[u8]) -> Option<Components> {
     let mut parsed = uri_string::parse(&url).ok()?;
     if let Some(scheme) = &mut parsed.scheme {
         scheme.make_ascii_lowercase();
+    }
+    // RFC 3986 (section 4.2) forbids a colon in the first path segment
+    // without a scheme and an authority: it would be read as a scheme.
+    if parsed.scheme.is_none()
+        && parsed.host.is_none()
+        && COLON_IN_FIRST_SEGMENT.is_match(parsed.path.as_bytes())
+    {
+        return None;
     }
     if let Some(host) = &parsed.host
         && decode_unreserved_characters(host) != host.as_bytes()
