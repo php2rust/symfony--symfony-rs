@@ -23,6 +23,7 @@ use crate::exception_object::ExceptionObject;
 use crate::http_utils::HttpUtils;
 use crate::parameter_bag_utils;
 use crate::security_request_attributes::SecurityRequestAttributes;
+use crate::session::session_authentication_strategy::stateful_session;
 
 /// `DefaultAuthenticationFailureHandler`.
 pub struct DefaultAuthenticationFailureHandler {
@@ -141,21 +142,16 @@ impl AuthenticationFailureHandlerInterface for DefaultAuthenticationFailureHandl
             );
         }
 
-        request.with_mut(|r| {
-            if !r
-                .attributes()
-                .get_boolean("_stateless", false)
-                .map_err(boxed)?
-            {
-                r.get_session()
-                    .map_err(boxed)?
-                    .set(
-                        SecurityRequestAttributes::AUTHENTICATION_ERROR,
-                        ExceptionObject::value(exception.clone()),
-                    )
-                    .map_err(boxed)?;
-            }
+        if let Some(session) = stateful_session(request)? {
+            session
+                .set(
+                    SecurityRequestAttributes::AUTHENTICATION_ERROR,
+                    ExceptionObject::value(exception.clone()),
+                )
+                .map_err(boxed)?;
+        }
 
+        request.with_mut(|r| {
             let response =
                 self.http_utils
                     .create_redirect_response(r, failure_path.as_bytes(), 302)?;

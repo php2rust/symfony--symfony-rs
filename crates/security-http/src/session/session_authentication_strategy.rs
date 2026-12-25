@@ -67,6 +67,24 @@ fn boxed(e: impl std::error::Error + Send + Sync + 'static) -> Throwable {
     Arc::new(e)
 }
 
+/// The session of a request that is not `_stateless`; `None` when it is.
+/// The caller uses the session after the request is released, because the
+/// first use makes the session listener read the request.
+pub(crate) fn stateful_session(
+    request: &RequestHandle,
+) -> Result<Option<Arc<dyn SessionInterface>>, Throwable> {
+    request.with_mut(|request| {
+        let stateless = request
+            .attributes()
+            .get_boolean("_stateless", false)
+            .map_err(boxed)?;
+        if stateless {
+            return Ok(None);
+        }
+        request.get_session().map(Some).map_err(boxed)
+    })
+}
+
 /// `getOpenSession($request)`.
 fn open_session(request: &RequestHandle) -> Result<Arc<dyn SessionInterface>, Throwable> {
     let session = request.with_mut(Request::get_session).map_err(boxed)?;
