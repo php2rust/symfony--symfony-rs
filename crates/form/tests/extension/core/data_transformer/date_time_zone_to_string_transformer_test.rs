@@ -73,3 +73,12 @@ fn testUnknownTimezone() {
             .reverse_transform(&Value::from(list!["Foo/Bar"])),
     );
 }
+
+#[test]
+fn testTimezoneWithNullByte() {
+    assert_exception(
+        "TransformationFailedException",
+        DateTimeZoneToStringTransformer::default()
+            .reverse_transform(&Value::from("Europe/Amsterdam\0")),
+    );
+}

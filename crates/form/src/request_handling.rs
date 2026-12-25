@@ -11,7 +11,6 @@ use crate::callable::Callable;
 use crate::exception::Error;
 use crate::form_error::FormError;
 use crate::form_interface::FormRef;
-use crate::missing_data_handler::MissingDataHandler;
 use crate::util::form_util::FormUtil;
 use crate::util::server_params::ServerParams;
 
@@ -19,23 +18,6 @@ use crate::util::server_params::ServerParams;
 /// method whose request has no body, so the data is the query string.
 pub(crate) fn reads_query(method: &str) -> bool {
     matches!(method, "GET" | "HEAD" | "TRACE")
-}
-
-/// `$query[$name] ?? $missingData`, then the missing data handler: the
-/// data of a named form in a request without a body, or `None` when the
-/// form's name is not in the query.
-pub(crate) fn query_data(form: &FormRef, query: &PhpArray) -> Option<Value> {
-    let name = form.get_name();
-    if name.is_empty() {
-        return Some(Value::Array(query.clone()));
-    }
-    // Don't submit GET requests if the form's name does not exist
-    // in the request
-    let query_data = query
-        .get(&Key::from(name.as_str()))
-        .filter(|value| !matches!(value, Value::Null))?
-        .clone();
-    MissingDataHandler::handle(form, Some(query_data))
 }
 
 /// The `post_max_size` check: when the uploaded size was too large, the
@@ -58,6 +40,9 @@ pub(crate) fn post_max_size_exceeded(
 
     // Submit the form, but don't clear the default values
     form.submit(Value::Null, false)?;
+
+    // the errors of this empty submission, like a missing CSRF token, would hide the real cause
+    form.clear_errors(false);
 
     let message = form
         .get_config()
@@ -84,30 +69,17 @@ pub(crate) fn post_max_size_exceeded(
     Ok(true)
 }
 
-/// The body's parameters after the missing data handler, merged with the
-/// files: `None` when the form is not in the request.
-pub(crate) fn body_data(
-    form: &FormRef,
-    method: &str,
-    params: Option<Value>,
-    files: Value,
-) -> Option<Value> {
-    // Don't submit the form if it is not present in the request
-    let params = params?;
-
-    let params = if method == "PATCH" {
-        params
-    } else {
-        MissingDataHandler::handle(form, Some(params.clone())).unwrap_or(params)
-    };
-
-    Some(match (&params, &files) {
+/// The body's parameters merged with the files.
+pub(crate) fn body_data(params: Value, files: Value) -> Value {
+    match (&params, &files) {
         (Value::Array(params), Value::Array(files)) => {
             Value::Array(FormUtil::merge_params_and_files(params, files))
         }
-        _ if params.is_truthy() => params,
-        _ => files,
-    })
+        (Value::Null, _) => files,
+        (Value::String(params), _) if params.is_empty() => files,
+        (Value::Array(params), _) if params.is_empty() => files,
+        _ => params,
+    }
 }
 
 /// Whether a form without a name is submitted: at least one of its

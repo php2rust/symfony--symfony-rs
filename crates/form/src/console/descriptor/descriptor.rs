@@ -194,7 +194,11 @@ pub fn collect_options(type_: &dyn ResolvedFormTypeInterface) -> Result<Collecte
     let defined = options_resolver.get_defined_options();
     let own_options = array_diff(&own_defined, &defined);
     let mut own_and_undefined = own_defined;
-    own_and_undefined.extend(own_options_resolver.get_undefined_options());
+    for option in own_options_resolver.get_undefined_options() {
+        if !own_and_undefined.contains(&option) {
+            own_and_undefined.push(option);
+        }
+    }
     let overridden = array_intersect(&own_and_undefined, &defined);
 
     let mut overridden_options: Grouped = Vec::new();

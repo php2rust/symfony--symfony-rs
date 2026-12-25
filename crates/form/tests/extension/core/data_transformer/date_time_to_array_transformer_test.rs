@@ -3,6 +3,7 @@
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateTimeToArrayTransformerTest.php
 
 use php_value::Value;
+use rstest::rstest;
 use symfony_form::data_transformer_interface::DataTransformerInterface;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_transformer::DateTimeToArrayTransformer;
@@ -354,6 +355,64 @@ fn testReverseTransformPartiallyEmptySecond() -> Result<(), Error> {
         transformer.reverse_transform(&Value::from(
             arr!["year" => "2010", "month" => "2", "day" => "3", "hour" => "4", "minute" => "5"],
         )),
+    );
+    Ok(())
+}
+
+/// `provideZeroDateFields()`: each date field with each zero.
+#[rstest]
+fn testReverseTransformWithZeroDateField(
+    #[values("year", "month", "day")] field: &str,
+    #[values(Value::from(0), Value::from("0"), Value::from("00"))] value: Value,
+) -> Result<(), Error> {
+    let transformer = create(Some("UTC"), Some("UTC"))?;
+    let mut input = arr![
+        "year" => "2024", "month" => "2", "day" => "29",
+        "hour" => "0", "minute" => "0", "second" => "0",
+    ];
+    input.insert(field, value);
+
+    assert_exception(
+        TRANSFORMATION_FAILED,
+        transformer.reverse_transform(&Value::from(input)),
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testReverseTransformWithZeroPartialDateField(
+    #[values("year", "month", "day")] field: &str,
+    #[values(Value::from(0), Value::from("0"), Value::from("00"))] value: Value,
+) -> Result<(), Error> {
+    let transformer = DateTimeToArrayTransformer::new(
+        Some("UTC"),
+        Some("UTC"),
+        Some(fields(&[field])),
+        false,
+        None,
+    )?;
+
+    assert_exception(
+        TRANSFORMATION_FAILED,
+        transformer.reverse_transform(&Value::from(arr![field => value])),
+    );
+    Ok(())
+}
+
+#[test]
+fn testReverseTransformWithMissingDateFields() -> Result<(), Error> {
+    let transformer = DateTimeToArrayTransformer::new(
+        Some("UTC"),
+        Some("UTC"),
+        Some(fields(&["hour", "minute", "second"])),
+        false,
+        Some(date("2004-06-15 10:20:30 UTC")),
+    )?;
+    let input = arr!["hour" => "0", "minute" => "0", "second" => "0"];
+
+    assert_date_equals(
+        &date_time("2004-06-15 00:00:00 UTC"),
+        &transformer.reverse_transform(&Value::from(input))?,
     );
     Ok(())
 }

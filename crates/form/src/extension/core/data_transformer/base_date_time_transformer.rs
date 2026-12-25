@@ -71,6 +71,18 @@ impl BaseDateTimeTransformer {
         }
         Ok(date_time)
     }
+
+    /// `$dateTime->setTimezone(new \DateTimeZone($this->inputTimezone))`
+    /// when its zone is another one.
+    pub(crate) fn to_input(
+        &self,
+        date_time: DateTimeImmutable,
+    ) -> Result<DateTimeImmutable, Error> {
+        if self.input_timezone == date_time.get_timezone().get_name() {
+            return Ok(date_time);
+        }
+        Ok(date_time.set_timezone(&self.input_zone()?))
+    }
 }
 
 /// `$timezone ?: date_default_timezone_get()`.
@@ -133,10 +145,9 @@ pub(crate) fn checkdate(month: i64, day: i64, year: i64) -> bool {
 
 /// The shared steps of `reverseTransform()` in the RFC 3339 and HTML5
 /// transformers: the text matches `pattern` (its groups are year, month
-/// and day), becomes `new \DateTime($text, $zone)` in the input time zone,
-/// and names a date that exists.
+/// and day), becomes `new \DateTime($text, $zone)` and names a date that
+/// exists.
 pub(crate) fn local_date_time(
-    base: &BaseDateTimeTransformer,
     text: &[u8],
     pattern: &[u8],
     zone: Option<&DateTimeZone>,
@@ -163,12 +174,6 @@ pub(crate) fn local_date_time(
     let (year, month, day) = (group(1), group(2), group(3));
 
     let date_time = DateTimeImmutable::new(&shown, zone).map_err(|e| transformation_failed(&e))?;
-
-    let date_time = if base.input_timezone == date_time.get_timezone().get_name() {
-        date_time
-    } else {
-        date_time.set_timezone(&base.input_zone()?)
-    };
 
     let number = |text: &str| text.parse::<i64>().unwrap_or(0);
     if !checkdate(number(&month), number(&day), number(&year)) {

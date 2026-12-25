@@ -16,7 +16,7 @@ use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraints::email::{Email, EmailOptions};
 use symfony_validator::constraints::file::{File, FileOptions};
 use symfony_validator::constraints::is_true::IsTrue;
-use symfony_validator::constraints::length::{Length, LengthOptions};
+use symfony_validator::constraints::length::{CountUnit, Length, LengthOptions};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::not_null::NotNull;
 use symfony_validator::constraints::range::{Range, RangeOptions};
@@ -272,6 +272,57 @@ fn accept(type_guess: &TypeGuess) -> Option<Value> {
         Some(Value::Array(attr)) => attr.get(&"accept".into()).cloned(),
         _ => None,
     }
+}
+
+#[test]
+fn testGuessMaxLengthForConstraintCountingGraphemes() -> Result {
+    let constraint = Length::new(LengthOptions {
+        max: Some(2),
+        count_unit: Some(CountUnit::Graphemes),
+        ..LengthOptions::default()
+    })?;
+
+    let result = set_up()
+        .guesser
+        .guess_max_length_for_constraint(&constraint)?;
+    assert!(result.is_none());
+    Ok(())
+}
+
+#[rstest::rstest]
+#[case(None)]
+#[case(Some(CountUnit::Graphemes))]
+fn testGuessPatternForConstraintWithMinValue(#[case] count_unit: Option<CountUnit>) -> Result {
+    let constraint = Length::new(LengthOptions {
+        min: Some(3),
+        count_unit,
+        ..LengthOptions::default()
+    })?;
+
+    assert_eq!(
+        Some(value_guess(Value::from(".{3,}"), LOW_CONFIDENCE)),
+        set_up().guesser.guess_pattern_for_constraint(&constraint)?
+    );
+    Ok(())
+}
+
+#[rstest::rstest]
+#[case(Some(CountUnit::Bytes), None)]
+#[case(None, Some("ISO-8859-1"))]
+fn testGuessPatternForConstraintWithMinValueNotCountedInCodePoints(
+    #[case] count_unit: Option<CountUnit>,
+    #[case] charset: Option<&str>,
+) -> Result {
+    let constraint = Length::new(LengthOptions {
+        min: Some(3),
+        count_unit,
+        charset: charset.map(str::to_owned),
+        ..LengthOptions::default()
+    })?;
+
+    let result = set_up().guesser.guess_pattern_for_constraint(&constraint)?;
+    assert!(result.is_none());
+    Ok(())
 }
 
 #[test]

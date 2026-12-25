@@ -32,7 +32,6 @@ pub struct CsrfValidationListener {
     error_message: String,
     translator: Option<Arc<dyn TranslatorInterface>>,
     translation_domain: Option<String>,
-    server_params: ServerParams,
 }
 
 impl fmt::Debug for CsrfValidationListener {
@@ -63,7 +62,7 @@ impl CsrfValidationListener {
         error_message: impl Into<String>,
         translator: Option<Arc<dyn TranslatorInterface>>,
         translation_domain: Option<&str>,
-        server_params: Option<ServerParams>,
+        _server_params: Option<ServerParams>,
     ) -> Self {
         Self {
             field_name: field_name.into(),
@@ -72,7 +71,6 @@ impl CsrfValidationListener {
             error_message: error_message.into(),
             translator,
             translation_domain: translation_domain.map(str::to_owned),
-            server_params: server_params.unwrap_or_else(|| ServerParams::new(None)),
         }
     }
 
@@ -80,13 +78,8 @@ impl CsrfValidationListener {
     pub fn pre_submit(&self, event: &mut FormEvent) -> Result<(), Error> {
         let form = Arc::clone(event.get_form());
         let config = form.get_config();
-        let post_request_size_exceeded =
-            config.get_method()? == "POST" && self.server_params.has_post_max_size_been_exceeded();
 
-        if form.is_root()
-            && config.get_option("compound", Value::Null).is_truthy()
-            && !post_request_size_exceeded
-        {
+        if form.is_root() && config.get_option("compound", Value::Null).is_truthy() {
             let data = event.get_data().clone();
             let field = Key::from(self.field_name.as_str());
 

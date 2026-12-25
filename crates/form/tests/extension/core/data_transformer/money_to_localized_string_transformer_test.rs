@@ -124,3 +124,88 @@ fn testHighIntNumberConversion() {
         transformer.reverse_transform(&Value::Float(111_111_111_111_111_110.00)),
     );
 }
+
+/// `new MoneyToLocalizedStringTransformer($scale, false, null, 100, 'en',
+/// 'integer')`.
+fn integer_cents(scale: Option<i64>) -> MoneyToLocalizedStringTransformer {
+    MoneyToLocalizedStringTransformer::new(
+        scale,
+        Some(false),
+        None,
+        Some(100),
+        Some("en"),
+        Some("integer"),
+    )
+}
+
+#[test]
+fn testReverseTransformBigNumbers() -> Result<(), Error> {
+    Locale::set_default("en");
+
+    for (expected, transformer, text) in [
+        (
+            Value::Float(1_234_567_890_123.45),
+            transformer(),
+            "1234567890123.45",
+        ),
+        (
+            Value::Float(12_345_678_901_234.56),
+            transformer(),
+            "12345678901234.56",
+        ),
+        (
+            Value::Float(123_456_789_012_345.0),
+            divisor_100(None, None),
+            "1234567890123.45",
+        ),
+        (
+            Value::Int(123_456_789_012_345),
+            MoneyToLocalizedStringTransformer::new(
+                None,
+                None,
+                None,
+                Some(100),
+                None,
+                Some("integer"),
+            ),
+            "1234567890123.45",
+        ),
+    ] {
+        let actual = transformer.reverse_transform(&Value::from(text))?;
+        assert!(expected.identical(&actual), "{expected:?}: {actual:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testIntegerAmountDoesNotLoseAMinorUnit() -> Result<(), Error> {
+    let transformer = integer_cents(Some(2));
+    for amount in [
+        999_999_999_999_999,
+        1_000_000_000_000_000,
+        1_000_000_000_000_001,
+        1_000_000_000_000_003,
+        -1_000_000_000_000_003,
+    ] {
+        let text = transformer.transform(&Value::Int(amount))?;
+        assert_eq!(Value::Int(amount), transformer.reverse_transform(&text)?);
+    }
+
+    // A genuine fraction of a minor unit must still be truncated.
+    assert_eq!(
+        Value::Int(1_000_000_000_000_003),
+        integer_cents(Some(3)).reverse_transform(&Value::from("10000000000000.037"))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testReverseTransformDisallowsIntegerOverflow() {
+    let transformer =
+        MoneyToLocalizedStringTransformer::new(None, None, None, Some(100), None, Some("integer"));
+
+    assert_exception(
+        "TransformationFailedException",
+        transformer.reverse_transform(&Value::from("92233720368547758.08")),
+    );
+}

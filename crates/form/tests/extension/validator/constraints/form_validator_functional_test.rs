@@ -11,6 +11,7 @@ use std::sync::{Arc, LazyLock};
 
 use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo, PropertyStore};
 use php_value::{Key, PhpArray, PhpObject, Value};
+use rstest::rstest;
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
@@ -18,6 +19,7 @@ use symfony_form::extension::core::types::{
 };
 use symfony_form::extension::validator::validator_extension::validator_extension;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use symfony_form::form_error::{FormError, FormErrorRef};
 use symfony_form::form_error_iterator::FormErrorIterator;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryRef;
@@ -59,6 +61,8 @@ macro_rules! test_class {
 const FOO: &str = test_class!("Foo");
 const REVIEW: &str = test_class!("Review");
 const CUSTOMER: &str = test_class!("Customer");
+const PROFILE: &str = test_class!("Profile");
+const PERSON: &str = test_class!("Person");
 
 /// A class of public properties with a static `loadValidatorMetadata()`.
 fn entity_class(class: &str, properties: &[&str]) -> ClassInfo {
@@ -77,7 +81,11 @@ static REVIEW_CLASS: LazyLock<ClassInfo> =
     LazyLock::new(|| entity_class(REVIEW, &["rating", "title", "author"]));
 static CUSTOMER_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| entity_class(CUSTOMER, &["email"]));
 
-/// An object of `Foo`, `Review` or `Customer`: public properties only.
+static PROFILE_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| entity_class(PROFILE, &["person"]));
+static PERSON_CLASS: LazyLock<ClassInfo> =
+    LazyLock::new(|| entity_class(PERSON, &["name", "homeAddress", "officeAddress"]));
+
+/// An object of one of the data classes: public properties only.
 #[derive(Debug)]
 struct Entity {
     info: &'static ClassInfo,
@@ -140,7 +148,13 @@ fn length(options: LengthOptions) -> ConstraintRef {
 /// Declares the classes of the test file: the data classes (for
 /// `new $class()`, reflection and their static loaders) and the types.
 fn declare_classes() {
-    for info in [&*FOO_CLASS, &*REVIEW_CLASS, &*CUSTOMER_CLASS] {
+    for info in [
+        &*FOO_CLASS,
+        &*REVIEW_CLASS,
+        &*CUSTOMER_CLASS,
+        &*PROFILE_CLASS,
+        &*PERSON_CLASS,
+    ] {
         if class_table::get(&info.name).is_none() {
             class_table::declare_class(info.clone());
         }
@@ -148,6 +162,17 @@ fn declare_classes() {
     symfony_form::php::register_class(FOO, || Entity::object(&FOO_CLASS));
     symfony_form::php::register_class(REVIEW, || Entity::object(&REVIEW_CLASS));
     symfony_form::php::register_class(CUSTOMER, || Entity::object(&CUSTOMER_CLASS));
+    symfony_form::php::register_class(PROFILE, || Entity::object(&PROFILE_CLASS));
+    symfony_form::php::register_class(PERSON, || Entity::object(&PERSON_CLASS));
+    static_method_loader::register(PROFILE, "loadValidatorMetadata", |metadata| {
+        metadata.add_property_constraint("person", Arc::new(Valid::default()))?;
+        Ok(())
+    });
+    static_method_loader::register(PERSON, "loadValidatorMetadata", |metadata| {
+        metadata.add_property_constraint("homeAddress", not_blank())?;
+        metadata.add_property_constraint("officeAddress", not_blank())?;
+        Ok(())
+    });
     static_method_loader::register(FOO, "loadValidatorMetadata", |metadata| {
         metadata.add_property_constraint("bar", not_blank())?;
         Ok(())
@@ -707,6 +732,258 @@ fn testCascadeValidationToChildFormsUsingPropertyPaths() -> Result {
         "This value should not be blank.",
         "children[field2].data",
     );
+    Ok(())
+}
+
+/// `$form->getErrors($deep)->current()`.
+fn first_error(form: &FormRef, deep: bool) -> Result<FormErrorRef> {
+    let errors = form.get_errors(deep, true)?;
+    let first = errors.iter().find_map(|item| item.error().cloned());
+    Ok(first.ok_or("the form has no error")?)
+}
+
+/// `$error->getCause()->getPropertyPath()`.
+fn cause_path(error: &FormError) -> Option<String> {
+    ViolationObject::of(error.get_cause()).map(|cause| cause.get_property_path().to_owned())
+}
+
+/// `$form->getErrors(true)`, counted.
+fn deep_error_count(form: &FormRef) -> Result<usize> {
+    Ok(form.get_errors(true, true)?.count())
+}
+
+#[rstest]
+fn testFieldConstraintsStayInTheirCollectionWithSharedPropertyPaths(
+    #[values(["public", "private"], ["private", "public"])] names: [&str; 2],
+) -> Result {
+    assert_field_constraint_stays_in_its_collection(names, false)
+}
+
+#[rstest]
+fn testFieldConstraintsStayInTheirCollectionWithSharedPropertyPathsAndErrorBubbling(
+    #[values(["public", "private"], ["private", "public"])] names: [&str; 2],
+) -> Result {
+    assert_field_constraint_stays_in_its_collection(names, true)
+}
+
+fn assert_field_constraint_stays_in_its_collection(
+    names: [&str; 2],
+    error_bubbling: bool,
+) -> Result {
+    let t = set_up()?;
+    let data = Value::Array(arr! { "employees" => PhpArray::list([Value::from("")]) });
+    let form = t
+        .form_factory
+        .create(form_type::CLASS, data, PhpArray::new())?;
+
+    for name in names {
+        let mut entry_options = if name == "public" {
+            constraints(&[not_blank()])
+        } else {
+            constraints(&[])
+        };
+        entry_options.insert("error_bubbling", Value::Bool(error_bubbling));
+        add(
+            &form,
+            name,
+            Some(collection_type::CLASS),
+            options(vec![
+                ("property_path", Value::from("[employees]")),
+                ("entry_type", Value::from(text_type::CLASS)),
+                ("entry_options", Value::Array(entry_options)),
+                ("error_bubbling", Value::Bool(false)),
+            ]),
+        )?;
+    }
+
+    form.submit(
+        Value::Array(arr! {
+            "public" => PhpArray::list([Value::from("")]),
+            "private" => PhpArray::list([Value::from("175")]),
+        }),
+        true,
+    )?;
+
+    let public = form.get("public")?;
+    let private = form.get("private")?;
+    assert!(!form.is_valid()?);
+    assert!(!public.is_valid()?);
+    assert!(private.is_valid()?);
+    assert_eq!(1, deep_error_count(&public)?);
+    assert_eq!(0, deep_error_count(&private)?);
+    let error = first_error(&public, true)?;
+    let origin = error.get_origin().ok_or("the error has no origin")?;
+    assert!(Arc::ptr_eq(&public.get("0")?, &origin));
+    assert_eq!(
+        Some("children[public].children[0].data"),
+        cause_path(&error).as_deref()
+    );
+
+    let shown_on = if error_bubbling {
+        public
+    } else {
+        public.get("0")?
+    };
+    assert!(Arc::ptr_eq(&error, &first_error(&shown_on, false)?));
+    Ok(())
+}
+
+#[test]
+fn testTransformationErrorsStayOnTheirOriginatingFieldWithSharedPropertyPaths() -> Result {
+    let t = set_up()?;
+    let form = t.create(form_type::CLASS, PhpArray::new())?;
+    for name in ["first", "second"] {
+        add(
+            &form,
+            name,
+            Some(integer_type::CLASS),
+            options(vec![("property_path", Value::from("[value]"))]),
+        )?;
+    }
+
+    form.submit(
+        Value::Array(arr! { "first" => "invalid", "second" => "175" }),
+        true,
+    )?;
+
+    let first = form.get("first")?;
+    let second = form.get("second")?;
+    assert!(!form.is_valid()?);
+    assert!(!first.is_synchronized());
+    assert!(second.is_synchronized());
+    assert!(second.is_valid()?);
+    assert_eq!(1, error_count(&first)?);
+    assert_eq!(0, error_count(&second)?);
+    assert_eq!(1, deep_error_count(&form)?);
+    let origin = first_error(&first, false)?
+        .get_origin()
+        .ok_or("the error has no origin")?;
+    assert!(Arc::ptr_eq(&first, &origin));
+    Ok(())
+}
+
+#[rstest]
+#[case::in_order([("withStreet", "street"), ("withZip", "zip")])]
+#[case::reversed([("withZip", "zip"), ("withStreet", "street")])]
+fn testDataConstraintsReachTheSubFormHavingTheFieldWithSharedPropertyPaths(
+    #[case] fields: [(&str, &str); 2],
+) -> Result {
+    let t = set_up()?;
+    let street = Collection::new(
+        Some(vec![("street".into(), Field::from(not_blank()))]),
+        CollectionOptions {
+            allow_extra_fields: Some(true),
+            ..CollectionOptions::default()
+        },
+    )?;
+    let address = Collection::new(
+        Some(vec![(
+            "address".into(),
+            Field::from(Arc::new(street) as ConstraintRef),
+        )]),
+        CollectionOptions::default(),
+    )?;
+    let data = Value::Array(arr! { "address" => arr! { "street" => "", "zip" => "1" } });
+    let form = t
+        .form_factory
+        .create(form_type::CLASS, data, constraints(&[Arc::new(address)]))?;
+    for (name, field) in fields {
+        add(
+            &form,
+            name,
+            Some(form_type::CLASS),
+            options(vec![
+                ("property_path", Value::from("[address]")),
+                ("error_bubbling", Value::Bool(false)),
+            ]),
+        )?;
+        add(
+            &form.get(name)?,
+            field,
+            Some(text_type::CLASS),
+            PhpArray::new(),
+        )?;
+    }
+
+    form.submit(
+        Value::Array(arr! {
+            "withStreet" => arr! { "street" => "" },
+            "withZip" => arr! { "zip" => "1" },
+        }),
+        true,
+    )?;
+
+    let with_street = form.get("withStreet")?;
+    assert!(!form.is_valid()?);
+    assert_eq!(1, deep_error_count(&form)?);
+    assert_eq!(0, error_count(&form)?);
+    assert_eq!(0, error_count(&with_street)?);
+    assert_eq!(0, deep_error_count(&form.get("withZip")?)?);
+    assert_eq!(
+        Some("data[address][street]"),
+        cause_path(&*first_error(&with_street.get("street")?, false)?).as_deref()
+    );
+    Ok(())
+}
+
+#[test]
+fn testEntityConstraintsReachTheSubFormHavingTheFieldWithSharedPropertyPaths() -> Result {
+    let t = set_up()?;
+    let profile = Entity::object(&PROFILE_CLASS);
+    let person = Entity::object(&PERSON_CLASS);
+    profile
+        .as_object()
+        .and_then(|profile| profile.property_store())
+        .ok_or("a profile has properties")?
+        .set("person", person);
+    let form = t.form_factory.create(
+        form_type::CLASS,
+        profile,
+        options(vec![("data_class", Value::from(PROFILE))]),
+    )?;
+    for (name, field) in [
+        ("pub", "name"),
+        ("home", "homeAddress"),
+        ("office", "officeAddress"),
+    ] {
+        add(
+            &form,
+            name,
+            Some(form_type::CLASS),
+            options(vec![
+                ("property_path", Value::from("person")),
+                ("data_class", Value::from(PERSON)),
+            ]),
+        )?;
+        add(
+            &form.get(name)?,
+            field,
+            Some(text_type::CLASS),
+            PhpArray::new(),
+        )?;
+    }
+
+    form.submit(
+        Value::Array(arr! {
+            "pub" => arr! { "name" => "Jane" },
+            "home" => arr! { "homeAddress" => "" },
+            "office" => arr! { "officeAddress" => "" },
+        }),
+        true,
+    )?;
+
+    assert!(!form.is_valid()?);
+    assert_eq!(2, deep_error_count(&form)?);
+    assert_eq!(0, error_count(&form)?);
+    assert_eq!(0, deep_error_count(&form.get("pub")?)?);
+    for (name, field) in [("home", "homeAddress"), ("office", "officeAddress")] {
+        let child = form.get(name)?;
+        assert_eq!(0, error_count(&child)?);
+        assert_eq!(
+            Some(format!("data.person.{field}")),
+            cause_path(&*first_error(&child.get(field)?, false)?)
+        );
+    }
     Ok(())
 }
 

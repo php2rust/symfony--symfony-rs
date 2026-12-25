@@ -14,7 +14,7 @@ use super::date_time_test_case::{
 use crate::common::assert_exception;
 
 /// `dataProvider()`: the format, the text and the date.
-const DATA: [(&str, &str, &str); 23] = [
+const DATA: [(&str, &str, &str); 24] = [
     (
         "Y-m-d H:i:s",
         "2010-02-03 16:05:06",
@@ -50,6 +50,7 @@ const DATA: [(&str, &str, &str); 23] = [
     ("h:i:s a", "04:05:06 pm", "1970-01-01 16:05:06 UTC"),
     // seconds since Unix
     ("U", "1265213106", "2010-02-03 16:05:06 UTC"),
+    ("U", "0", "1970-01-01 00:00:00 UTC"),
     ("Y-z", "2010-33", "2010-02-03 00:00:00 UTC"),
 ];
 

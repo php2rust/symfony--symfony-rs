@@ -144,6 +144,9 @@ impl FormDataCollector {
         self.nb_errors = 0;
         self.cloned = false;
         self.base.data = Value::Array(PhpArray::new());
+        self.data_by_form.clear();
+        self.data_by_view.clear();
+        self.forms_by_view.clear();
     }
 
     /// `associateFormWithView($form, $view)`.

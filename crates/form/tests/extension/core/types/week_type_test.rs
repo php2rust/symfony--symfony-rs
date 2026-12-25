@@ -6,7 +6,8 @@
 use php_value::{PhpArray, Value};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::week_type;
-use symfony_form::{FormRef, FormViewRef};
+use symfony_form::form_interface::form_of;
+use symfony_form::{Callable, FormRef, FormViewRef};
 
 use super::base_type_test_case::{self as base, Case, assert_identical, child, var};
 use super::date_types_common::{error_bubbles_up, has_var};
@@ -266,8 +267,34 @@ fn testSubmitNullUsesDefaultEmptyData() -> Result<(), Error> {
 }
 
 /// `provideEmptyData()`.
-fn provide_empty_data() -> [(&'static str, &'static str, Value, Value); 2] {
+fn provide_empty_data() -> [(&'static str, &'static str, Value, Value); 4] {
+    let lazy_empty_data = Callable::new(|arguments| {
+        let year = arguments
+            .first()
+            .and_then(form_of)
+            .map(|form| form.get_config().get_option("years", Value::Null))
+            .as_ref()
+            .and_then(Value::as_array)
+            .and_then(|years| years.get(&0.into()).cloned())
+            .unwrap_or_default();
+        Ok(Value::from(
+            arr!["year" => year.to_php_string().unwrap_or_default(), "week" => "1"],
+        ))
+    })
+    .to_value();
     [
+        (
+            "Compound text field with lazy empty data",
+            "text",
+            lazy_empty_data.clone(),
+            Value::from(arr!["year" => 2019, "week" => 1]),
+        ),
+        (
+            "Compound choice field with lazy empty data",
+            "choice",
+            lazy_empty_data,
+            Value::from(arr!["year" => 2019, "week" => 1]),
+        ),
         (
             "Compound text field",
             "text",
@@ -286,7 +313,8 @@ fn provide_empty_data() -> [(&'static str, &'static str, Value, Value); 2] {
 #[test]
 fn testSubmitNullUsesDateEmptyDataString() -> Result<(), Error> {
     for (name, widget, empty_data, expected_data) in provide_empty_data() {
-        let form = create(arr!["widget" => widget, "empty_data" => empty_data])?;
+        let form =
+            create(arr!["widget" => widget, "years" => list![2019], "empty_data" => empty_data])?;
         form.submit(Value::Null, true)?;
 
         assert!(expected_data.identical(&form.get_data()?), "{name}");

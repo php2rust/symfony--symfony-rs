@@ -448,3 +448,60 @@ fn testSubmitNamedFormWithMissingCheckboxesWhenFormKeyIsPresentInRequest() -> Re
         Subject,
     >()
 }
+
+#[test]
+fn testMissingCheckboxIsNotExtraDataWhenItsParentIsReplacedOnSubmit() -> Result<(), Error> {
+    base::test_missing_checkbox_is_not_extra_data_when_its_parent_is_replaced_on_submit::<Subject>()
+}
+
+#[test]
+fn testSubmitMissingCheckboxWithNonNullFalseValue() -> Result<(), Error> {
+    base::test_submit_missing_checkbox_with_non_null_false_value::<Subject>()
+}
+
+#[test]
+fn testSubmitExpandedChoiceWithoutSelectionUsesEmptyData() -> Result<(), Error> {
+    base::test_submit_expanded_choice_without_selection_uses_empty_data::<Subject>()
+}
+
+#[test]
+fn testDoNotSubmitUnnamedFormWithCheckboxWhenRequestContainsNoneOfItsFields() -> Result<(), Error> {
+    base::test_do_not_submit_unnamed_form_with_checkbox_when_request_contains_none_of_its_fields::<
+        Subject,
+    >()
+}
+
+#[test]
+fn testSubmitUnnamedFormWithCheckboxWhenRequestContainsOneOfItsFields() -> Result<(), Error> {
+    base::test_submit_unnamed_form_with_checkbox_when_request_contains_one_of_its_fields::<Subject>(
+    )
+}
+
+#[test]
+fn testDoNotSubmitUnnamedFormHoldingOnlyCheckboxesOnEmptyRequest() -> Result<(), Error> {
+    base::test_do_not_submit_unnamed_form_holding_only_checkboxes_on_empty_request::<Subject>()
+}
+
+#[test]
+fn testDoNotSubmitUnnamedFormHoldingOnlyCheckboxesOfACollectionWithAllowDelete() -> Result<(), Error>
+{
+    base::test_do_not_submit_unnamed_form_holding_only_checkboxes_of_a_collection_with_allow_delete::<
+        Subject,
+    >()
+}
+
+#[test]
+fn testMissingCheckboxIsNotExtraDataWhenItsParentIsReplacedOnSubmitInUnnamedForm()
+-> Result<(), Error> {
+    base::test_missing_checkbox_is_not_extra_data_when_its_parent_is_replaced_on_submit_in_unnamed_form::<Subject>()
+}
+
+#[test]
+fn testSubmitZeroStringToSimpleForm() -> Result<(), Error> {
+    base::test_submit_zero_string_to_simple_form::<Subject>()
+}
+
+#[test]
+fn testPostMaxSizeErrorReplacesTheErrorsOfTheDiscardedSubmission() -> Result<(), Error> {
+    base::test_post_max_size_error_replaces_the_errors_of_the_discarded_submission::<Subject>()
+}

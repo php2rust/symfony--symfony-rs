@@ -4137,7 +4137,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "crc32fast",
  "curl",
@@ -4438,7 +4438,7 @@ dependencies = [
 [[package]]
 name = "php2rust-curl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4446,7 +4446,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4502,7 +4502,7 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4510,7 +4510,7 @@ dependencies = [
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4518,7 +4518,7 @@ dependencies = [
 [[package]]
 name = "php2rust-hash"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4544,7 +4544,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4552,7 +4552,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl-format"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4560,7 +4560,7 @@ dependencies = [
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4582,7 +4582,7 @@ dependencies = [
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4605,7 +4605,7 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#defc55f28083e9b65a4687951d4bd702d455b98c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#0dacf9693d1e7b50bc4b9b07aab03c403217756d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -6732,6 +6732,7 @@ dependencies = [
  "php2rust-intl-format",
  "php2rust-regex",
  "php2rust-value",
+ "rstest",
  "sha2 0.11.3",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",

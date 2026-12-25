@@ -4,18 +4,26 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/CollectionTypeTest.php
 
+use std::sync::Arc;
+
+use php_value::object::ArrayObject;
 use php_value::{Key, PhpArray, Value};
-use symfony_form::Form;
 use symfony_form::callable::Callable;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{
-    TextareaType, choice_type, collection_type, file_type, form_type, text_type,
+    TextareaType, choice_type, collection_type, file_type, form_type, integer_type, text_type,
 };
-use symfony_form::form_interface::{FormRef, form_of};
+use symfony_form::extension::csrf::csrf_extension;
+use symfony_form::form_factory_interface::FormFactoryInterface;
+use symfony_form::form_interface::{Child, FormRef, form_of};
 use symfony_form::form_view::{FormViewRef, view_of};
+use symfony_form::{Form, forms};
+use symfony_security_csrf::values::token_manager_value;
+use symfony_security_csrf::{CsrfTokenManager, Namespace};
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use crate::common::{assert_equals, assert_exception};
+use crate::fixtures::array_collection::ArrayCollectionObject;
 use crate::fixtures::author::Author;
 use crate::fixtures::collection_types::{
     self, AuthorType, BlockPrefixedFooTextType, CollectionWithPreSetDataType,
@@ -195,6 +203,57 @@ fn testResizedDownIfSubmittedWithMissingDataAndAllowDelete() -> Result<(), Error
 }
 
 #[test]
+fn testNotResizedIfSubmittedWithNullDataAndAllowDelete() -> Result<(), Error> {
+    let form = create(
+        Value::from(list!["foo@foo.com", "bar@bar.com"]),
+        text_entries(&arr!["allow_delete" => true]),
+    )?;
+    form.submit(Value::from(list!["foo@bar.com", Value::Null]), true)?;
+
+    assert!(form.has("1"));
+    assert_identical(
+        &Value::from(list!["foo@bar.com", Value::Null]),
+        &form.get_data()?,
+    );
+    assert_no_extra_data(&form);
+    Ok(())
+}
+
+#[test]
+fn testResizedDownIfSubmittedWithNullDataAndDeleteEmpty() -> Result<(), Error> {
+    let form = create(
+        Value::from(list!["foo@foo.com", "bar@bar.com"]),
+        text_entries(&arr!["allow_delete" => true, "delete_empty" => true]),
+    )?;
+    form.submit(Value::from(list!["foo@foo.com", Value::Null]), true)?;
+
+    assert!(!form.has("1"));
+    assert_identical(&Value::from(list!["foo@foo.com"]), &form.get_data()?);
+    assert_no_extra_data(&form);
+    Ok(())
+}
+
+#[test]
+fn testDeleteEmptyPreservesUnsubmittedEntries() -> Result<(), Error> {
+    let form = create(
+        Value::from(list!["kept", "", "original"]),
+        arr!["delete_empty" => true],
+    )?;
+
+    form.submit(Value::from(arr![2 => "updated"]), false)?;
+
+    assert_identical(
+        &Value::from(list!["kept", "", "updated"]),
+        &form.get_data()?,
+    );
+    assert!(!form.get("0")?.is_submitted());
+    assert!(!form.get("1")?.is_submitted());
+    assert!(form.get("2")?.is_submitted());
+    assert!(form.is_valid()?);
+    Ok(())
+}
+
+#[test]
 fn testResizedDownIfSubmittedWithEmptyDataAndDeleteEmpty() -> Result<(), Error> {
     let form = create(
         Value::Null,
@@ -337,6 +396,76 @@ fn testNotDeleteEmptyIfInvalid() -> Result<(), Error> {
 }
 
 #[test]
+fn testDeleteEmptyKeepsExistingEntriesOfAClonedForm() -> Result<(), Error> {
+    let form = create(
+        Value::from(list!["foo@foo.com", "bar@bar.com"]),
+        text_entries(&arr!["delete_empty" => true]),
+    )?
+    .php_clone();
+
+    form.submit(Value::from(list!["foo@foo.com", ""]), true)?;
+
+    assert_identical(
+        &Value::from(list!["foo@foo.com", Value::Null]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testDeleteEmptyRemovesNullEntriesLeftEmpty() -> Result<(), Error> {
+    let form = create(
+        Value::from(list![Value::Null, Value::Null]),
+        text_entries(&arr!["delete_empty" => true]),
+    )?;
+
+    form.submit(Value::from(list!["foo@foo.com", ""]), true)?;
+
+    assert!(form.has("0"));
+    assert!(!form.has("1"));
+    assert_identical(&Value::from(list!["foo@foo.com"]), &form.get_data()?);
+    Ok(())
+}
+
+#[test]
+fn testDontAddEmptyEntriesToAnObjectCollectionIfDeleteEmpty() -> Result<(), Error> {
+    let delete_empty = Callable::new(|arguments| {
+        let author = arguments.first().cloned().unwrap_or_default();
+        Ok(Value::Bool(!Author::get(&author, "firstName").is_truthy()))
+    });
+    let form = create(
+        Value::Null,
+        arr![
+            "entry_type" => AuthorType::CLASS,
+            "allow_add" => true,
+            "delete_empty" => delete_empty.to_value(),
+        ],
+    )?;
+
+    let authors = ArrayCollectionObject::object(list![author("first", Some("last"))]);
+    form.set_data(authors.clone())?;
+    form.submit(
+        Value::from(list![
+            arr!["firstName" => "s_first", "lastName" => "s_last"],
+            arr!["firstName" => "", "lastName" => ""],
+        ]),
+        true,
+    )?;
+
+    assert!(!form.has("1"));
+    let entry = |index: i64| {
+        authors
+            .as_object()
+            .and_then(|authors| authors.offset_get(&Value::Int(index)))
+            .and_then(Result::ok)
+            .unwrap_or_default()
+    };
+    assert_equals(&author("s_first", Some("s_last")), &entry(0));
+    assert_equals(&Value::Null, &entry(1));
+    Ok(())
+}
+
+#[test]
 fn testNoDeleteEmptyIfDeleteNotAllowed() -> Result<(), Error> {
     let form = create(
         Value::Null,
@@ -348,6 +477,24 @@ fn testNoDeleteEmptyIfDeleteNotAllowed() -> Result<(), Error> {
 
     assert!(form.has("0"));
     assert_equals(&Value::from(""), &entry_data(&form, "0")?);
+    Ok(())
+}
+
+#[test]
+fn testNoDeleteEmptyOfAnArrayObjectIfDeleteNotAllowed() -> Result<(), Error> {
+    let form = create(
+        Value::new_object(ArrayObject::new(list!["foo@foo.com"])),
+        text_entries(&arr!["allow_delete" => false, "delete_empty" => true]),
+    )?;
+
+    form.submit(Value::from(list![""]), true)?;
+
+    assert!(form.has("0"));
+    let data = form.get_data()?;
+    assert_equals(
+        &Value::new_object(ArrayObject::new(list![Value::Null])),
+        &data,
+    );
     Ok(())
 }
 
@@ -409,6 +556,35 @@ fn testResizedUpIfSubmittedWithExtraDataAndAllowAdd() -> Result<(), Error> {
     assert_equals(
         &Value::from(list!["foo@bar.com", "bar@bar.com"]),
         &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testIgnoresSubmittedEntriesWithInvalidNameWhenAllowAdd() -> Result<(), Error> {
+    let form = create(Value::Null, text_entries(&arr!["allow_add" => true]))?;
+    form.submit(Value::from(arr!["a.b" => "x", 0 => "y"]), true)?;
+
+    assert!(!form.has("a.b"));
+    assert!(form.has("0"));
+    assert_identical(&Value::from("y"), &entry_data(&form, "0")?);
+    assert_identical(
+        &Value::from(arr!["a.b" => "x"]),
+        &Value::from(form.get_extra_data()),
+    );
+    Ok(())
+}
+
+#[test]
+fn testIgnoresSubmittedEntriesWithEmptyNameWhenAllowAdd() -> Result<(), Error> {
+    let form = create(Value::Null, text_entries(&arr!["allow_add" => true]))?;
+    form.submit(Value::from(arr!["" => "x", 0 => "y"]), true)?;
+
+    assert!(!form.has(""));
+    assert_identical(&Value::from(list!["y"]), &form.get_data()?);
+    assert_identical(
+        &Value::from(arr!["" => "x"]),
+        &Value::from(form.get_extra_data()),
     );
     Ok(())
 }
@@ -667,6 +843,56 @@ fn testPrototypeOptionsAppliedToNewFields() -> Result<(), Error> {
     Ok(())
 }
 
+/// `$form->getExtraData()` is `[]`.
+#[track_caller]
+fn assert_no_extra_data(form: &FormRef) {
+    assert_identical(
+        &Value::from(PhpArray::new()),
+        &Value::from(form.get_extra_data()),
+    );
+}
+
+/// `$form->get($name)->isSubmitted()` for each name.
+#[track_caller]
+fn assert_submitted(form: &FormRef, names: &[&str]) -> Result<(), Error> {
+    for name in names {
+        assert!(form.get(name)?.is_submitted(), "{name}");
+    }
+    Ok(())
+}
+
+/// `$view->vars['block_prefixes']`.
+#[track_caller]
+fn assert_prefixes(expected: &[&str], view: &FormViewRef) {
+    let expected = PhpArray::list(expected.iter().map(|p| Value::from(*p)));
+    assert_identical(&Value::from(expected), &view.var("block_prefixes"));
+}
+
+const ENTRY_PREFIXES: [&str; 4] = ["form", "collection_entry", "text", "_fields_entry"];
+const CUSTOM_ENTRY_PREFIXES: [&str; 5] =
+    ["form", "collection_entry", "text", "field", "_fields_entry"];
+
+/// The block prefixes of the entry and of the prototype with `options`;
+/// the prototype has the same ones without an entry.
+fn assert_entry_and_prototype_prefixes(
+    options: &PhpArray,
+    entry: &[&str],
+    prototype: &[&str],
+) -> Result<(), Error> {
+    let view_of_data = |data: PhpArray| {
+        base::factory()
+            .create_named("fields", CASE.tested_type, data.into(), options.clone())?
+            .create_view(None)
+    };
+    let view = view_of_data(list![""])?;
+    assert_prefixes(entry, &base::child(&view, "0"));
+    assert_prefixes(prototype, &prototype_view(&view));
+
+    let view = view_of_data(PhpArray::new())?;
+    assert_prefixes(prototype, &prototype_view(&view));
+    Ok(())
+}
+
 /// `createNamed('fields', TESTED_TYPE, $data, $options)->createView()`,
 /// checked against the block prefixes of the first entry (if any) and of
 /// the prototype.
@@ -707,6 +933,34 @@ fn testEntriesBlockPrefixes() -> Result<(), Error> {
 }
 
 #[test]
+fn testEntriesBlockPrefixesWithCsrfProtection() -> Result<(), Error> {
+    let token_manager = CsrfTokenManager::new(None, None, Namespace::default());
+    let factory = forms::create_form_factory_builder()
+        .add_extension(Arc::new(csrf_extension(
+            token_manager_value(Arc::new(token_manager)),
+            None,
+            None,
+        )))
+        .get_form_factory();
+
+    let view = factory
+        .create_named(
+            "fields",
+            CASE.tested_type,
+            Value::from(list![""]),
+            PhpArray::new(),
+        )?
+        .create_view(None)?;
+
+    assert_prefixes(&ENTRY_PREFIXES, &base::child(&view, "0"));
+    assert_prefixes(
+        &["form", "hidden", "csrf_token", "_fields__token"],
+        &base::child(&view, "_token"),
+    );
+    Ok(())
+}
+
+#[test]
 fn testEntriesBlockPrefixesWithCustomBlockPrefix() -> Result<(), Error> {
     assert_block_prefixes(
         Value::from(list![""]),
@@ -730,6 +984,67 @@ fn testEntriesBlockPrefixesWithCustomBlockPrefixedType() -> Result<(), Error> {
             "_fields_entry",
         ],
     )
+}
+
+#[test]
+fn testPrototypeBlockPrefixesWithoutTheCustomBlockPrefixOfTheEntries() -> Result<(), Error> {
+    assert_entry_and_prototype_prefixes(
+        &arr![
+            "allow_add" => true,
+            "entry_options" => arr!["block_prefix" => "field"],
+            "prototype_options" => arr!["block_prefix" => Value::Null],
+        ],
+        &CUSTOM_ENTRY_PREFIXES,
+        &ENTRY_PREFIXES,
+    )
+}
+
+#[test]
+fn testPrototypeBlockPrefixesWithACustomBlockPrefixNotSetOnTheEntries() -> Result<(), Error> {
+    assert_entry_and_prototype_prefixes(
+        &arr![
+            "allow_add" => true,
+            "prototype_options" => arr!["block_prefix" => "field"],
+        ],
+        &ENTRY_PREFIXES,
+        &CUSTOM_ENTRY_PREFIXES,
+    )
+}
+
+#[test]
+fn testBlockPrefixesOfEntriesAddedOnSubmit() -> Result<(), Error> {
+    for (options, first, second) in [
+        (
+            arr![
+                "allow_add" => true,
+                "prototype_options" => arr!["block_prefix" => "field"],
+            ],
+            &ENTRY_PREFIXES[..],
+            &CUSTOM_ENTRY_PREFIXES[..],
+        ),
+        (
+            arr![
+                "allow_add" => true,
+                "entry_options" => arr!["block_prefix" => "field"],
+                "prototype_options" => arr!["block_prefix" => Value::Null],
+            ],
+            &CUSTOM_ENTRY_PREFIXES[..],
+            &ENTRY_PREFIXES[..],
+        ),
+    ] {
+        let form = base::factory().create_named(
+            "fields",
+            CASE.tested_type,
+            Value::from(list![""]),
+            options,
+        )?;
+        form.submit(Value::from(list!["", ""]), true)?;
+        let view = form.create_view(None)?;
+
+        assert_prefixes(first, &base::child(&view, "0"));
+        assert_prefixes(second, &base::child(&view, "1"));
+    }
+    Ok(())
 }
 
 #[test]
@@ -848,4 +1163,183 @@ fn testSubmitNullUsesDefaultEmptyData() -> Result<(), Error> {
         Value::from(PhpArray::new()),
         Value::from(PhpArray::new()),
     )
+}
+
+/// A collection with `keep_as_list` and `options`.
+fn keep_as_list(data: PhpArray, options: &PhpArray) -> Result<FormRef, Error> {
+    let mut all = arr!["keep_as_list" => true];
+    for (key, value) in options.iter() {
+        all.insert(key.clone(), value.clone());
+    }
+    create(data.into(), all)
+}
+
+#[test]
+fn testKeepAsListSubmitsTheEntriesOfAList() -> Result<(), Error> {
+    let form = keep_as_list(list!["a", "b"], &arr!["allow_add" => true])?;
+
+    form.submit(Value::from(list!["x", "y", "z"]), true)?;
+
+    assert_identical(&Value::from(list!["x", "y", "z"]), &form.get_data()?);
+    assert_submitted(&form, &["0", "1", "2"])
+}
+
+#[test]
+fn testKeepAsListKeepsTheTransformationErrorsOfTheEntries() -> Result<(), Error> {
+    let form = keep_as_list(
+        PhpArray::new(),
+        &arr!["entry_type" => integer_type::CLASS, "allow_add" => true],
+    )?;
+
+    form.submit(Value::from(list!["5", "not a number"]), true)?;
+
+    assert_identical(&Value::from(list![5, Value::Null]), &form.get_data()?);
+    assert_submitted(&form, &["1"])?;
+    assert!(!form.get("1")?.is_synchronized());
+    assert_identical(
+        &Value::from("not a number"),
+        &form.get("1")?.get_view_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testKeepAsListRenumbersTheEntriesThatFollowAGap() -> Result<(), Error> {
+    let form = keep_as_list(list!["a", "b", "c"], &arr!["allow_delete" => true])?;
+
+    form.submit(Value::from(arr![0 => "x", 2 => "z"]), true)?;
+
+    assert_identical(&Value::from(list!["x", "z"]), &form.get_data()?);
+    assert_submitted(&form, &["0"])?;
+    assert!(!form.has("2"));
+    assert_identical(&Value::from("z"), &entry_data(&form, "1")?);
+    let path = form.get("1")?.get_property_path();
+    assert_eq!(Some("[1]".to_owned()), path.map(|path| path.to_string()));
+    Ok(())
+}
+
+#[test]
+fn testKeepAsListRenumbersAnEntryAddedUnderTheIndexOfAMovedOne() -> Result<(), Error> {
+    let form = keep_as_list(arr![0 => "a", 2 => "c"], &arr!["allow_add" => true])?;
+
+    form.submit(
+        Value::from(arr![0 => "a", 2 => "c", 1 => "b", 3 => "d"]),
+        true,
+    )?;
+
+    assert_identical(&Value::from(list!["a", "c", "b", "d"]), &form.get_data()?);
+    let names: Vec<String> = form.all().iter().map(|(name, _)| name.clone()).collect();
+    assert_eq!(["0", "1", "2", "3"], names[..]);
+    assert_identical(&Value::from("c"), &entry_data(&form, "1")?);
+    assert_identical(&Value::from("b"), &entry_data(&form, "2")?);
+    Ok(())
+}
+
+/// `$form->add($name, TextType::class, ['disabled' => true])`.
+fn add_disabled_entry(form: &FormRef, name: &str) -> Result<(), Error> {
+    form.add(
+        Child::Name(name.to_owned()),
+        Some(text_type::CLASS),
+        &arr!["disabled" => true],
+    )
+}
+
+#[test]
+fn testKeepAsListKeepsTheOptionsOfAnEntryThatKeepsItsIndex() -> Result<(), Error> {
+    let form = keep_as_list(list!["a", "b", "c"], &PhpArray::new())?;
+    add_disabled_entry(&form, "1")?;
+
+    form.submit(Value::from(list!["x", "attack", "z"]), true)?;
+
+    assert_identical(&Value::from(list!["x", "b", "z"]), &form.get_data()?);
+    assert!(form.get("1")?.is_disabled());
+    Ok(())
+}
+
+#[test]
+fn testKeepAsListDoesNotSubmitADisabledEntryThatIsRenumbered() -> Result<(), Error> {
+    let form = keep_as_list(list!["a", "b", "c"], &arr!["allow_delete" => true])?;
+    add_disabled_entry(&form, "2")?;
+
+    form.submit(Value::from(arr![0 => "a", 2 => "attack"]), true)?;
+
+    assert_identical(&Value::from(list!["a", "c"]), &form.get_data()?);
+    Ok(())
+}
+
+#[test]
+fn testKeepAsListKeepsTheExtraFieldsNamedLikeTheNewIndexOfAnEntry() -> Result<(), Error> {
+    let form = keep_as_list(arr![2 => "old"], &PhpArray::new())?;
+
+    form.submit(Value::from(arr![2 => "new", 0 => "extra"]), true)?;
+
+    assert_identical(&Value::from(list!["new"]), &form.get_data()?);
+    assert_identical(
+        &Value::from(arr![0 => "extra"]),
+        &Value::from(form.get_extra_data()),
+    );
+    Ok(())
+}
+
+#[test]
+fn testKeepAsListKeepsTheTransformationErrorsOfTheRenumberedEntries() -> Result<(), Error> {
+    let form = keep_as_list(
+        PhpArray::new(),
+        &arr!["entry_type" => integer_type::CLASS, "allow_add" => true],
+    )?;
+
+    form.submit(Value::from(arr![1 => "not a number"]), true)?;
+
+    assert_identical(&Value::from(list![Value::Null]), &form.get_data()?);
+    assert_submitted(&form, &["0"])?;
+    assert!(!form.get("0")?.is_synchronized());
+    Ok(())
+}
+
+#[test]
+fn testKeepAsListSubmitsTheMissingFieldsOfTheRenumberedEntries() -> Result<(), Error> {
+    let form = keep_as_list(
+        PhpArray::new(),
+        &arr!["entry_type" => AuthorType::CLASS, "allow_add" => true],
+    )?;
+
+    form.submit(
+        Value::from(arr![1 => arr!["firstName" => "Bernhard", "extra" => "foo"]]),
+        true,
+    )?;
+
+    assert_equals(
+        &Value::from(list![author("Bernhard", None)]),
+        &form.get_data()?,
+    );
+    let entry = form.get("0")?;
+    assert_submitted(&entry, &["lastName"])?;
+    assert_identical(
+        &Value::from(arr!["extra" => "foo"]),
+        &Value::from(entry.get_extra_data()),
+    );
+    Ok(())
+}
+
+#[test]
+fn testKeepAsListKeepsTheMissingFieldsOfTheRenumberedEntriesWithoutClearingThem()
+-> Result<(), Error> {
+    let form = keep_as_list(
+        list![author("a", Some("b")), author("c", Some("d"))],
+        &arr!["entry_type" => AuthorType::CLASS, "allow_delete" => true],
+    )?;
+
+    form.submit(
+        Value::from(arr![1 => arr!["firstName" => "Bernhard"]]),
+        false,
+    )?;
+
+    assert_equals(
+        &Value::from(list![author("Bernhard", Some("d"))]),
+        &form.get_data()?,
+    );
+    let entry = form.get("0")?;
+    assert_submitted(&entry, &["firstName"])?;
+    assert!(!entry.get("lastName")?.is_submitted());
+    Ok(())
 }

@@ -9,7 +9,8 @@ use php_value::Value;
 use php_value::numeric::Number;
 
 use super::number_to_localized_string_transformer::{
-    divide, intl_number, multiply, number_value, numeric, pow10, round_scaled, symbol,
+    at_least_int_max, check_nan, divide, infinity, intl_number, multiply, number_value, numeric,
+    pow10, round_scaled, symbol,
 };
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
@@ -108,13 +109,20 @@ impl PercentToLocalizedStringTransformer {
     }
 
     /// `round()`.
-    fn round(&self, number: Number) -> Number {
+    ///
+    /// # Errors
+    ///
+    /// `TransformationFailedException` for a number that no integer holds.
+    fn round(&self, number: Number) -> Result<Number, Error> {
         // shift number to maintain the correct scale during rounding
         let mut coef = pow10(self.scale);
         if self.fractional {
             coef = multiply(coef, Number::Int(100));
         }
-        round_scaled(number, coef, self.rounding_mode)
+        if matches!(coef, Number::Int(1)) && at_least_int_max(number) {
+            return Err(infinity());
+        }
+        Ok(round_scaled(number, coef, self.rounding_mode))
     }
 }
 
@@ -153,13 +161,14 @@ impl DataTransformerInterface for PercentToLocalizedStringTransformer {
             formatter.get_attribute(NumberFormatter::GROUPING_USED),
             None | Some(IntlNumber::Int(0))
         );
+        check_nan(&text, &formatter)?;
         if dec_sep != "." && (!grouping || group_sep != ".") {
             text = text.replace('.', &dec_sep);
         }
         if dec_sep != "," && (!grouping || group_sep != ",") {
             text = text.replace(',', &dec_sep);
         }
-        let ty = if text.contains(dec_sep.as_str()) {
+        let ty = if text.contains(dec_sep.as_str()) || text.to_ascii_lowercase().contains("e-") {
             NumberFormatter::TYPE_DOUBLE
         } else {
             NumberFormatter::TYPE_INT64
@@ -185,6 +194,9 @@ impl DataTransformerInterface for PercentToLocalizedStringTransformer {
             Some(IntlNumber::Float(float)) => Number::Float(float),
             None => Number::Int(0),
         };
+        if matches!(result, Number::Float(float) if float.is_infinite()) {
+            return Err(infinity());
+        }
         if self.fractional {
             result = divide(result, Number::Int(100));
         }
@@ -203,6 +215,6 @@ impl DataTransformerInterface for PercentToLocalizedStringTransformer {
                 )));
             }
         }
-        Ok(number_value(self.round(result)))
+        self.round(result).map(number_value)
     }
 }

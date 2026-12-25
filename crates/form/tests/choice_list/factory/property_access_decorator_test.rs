@@ -5,11 +5,11 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
-use symfony_form::choice_list::ArrayChoiceList;
 use symfony_form::choice_list::factory::{
     ChoiceListFactoryInterface, DefaultChoiceListFactory, PropertyAccessDecorator, ViewOptions,
 };
 use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
+use symfony_form::choice_list::{ArrayChoiceList, ChoiceListRef};
 use symfony_form::exception::Error;
 use symfony_property_access::PropertyPath;
 
@@ -135,7 +135,7 @@ fn testCreateFromLoaderPropertyPathInstance() -> Result<(), Error> {
 }
 
 /// The object of the view tests, and the list of it.
-fn view_object() -> Result<(Value, ArrayChoiceList), Error> {
+fn view_object() -> Result<(Value, ChoiceListRef), Error> {
     let object = object(arr![
         "preferred_choice" => true,
         "view_label" => "foo",
@@ -143,7 +143,7 @@ fn view_object() -> Result<(Value, ArrayChoiceList), Error> {
         "view_group" => "bar",
         "view_attribute" => arr!["baz" => "foobar"],
     ]);
-    let list = ArrayChoiceList::new(&list![object.clone()], None)?;
+    let list: ChoiceListRef = Arc::new(ArrayChoiceList::new(&list![object.clone()], None)?);
     Ok((object, list))
 }
 
@@ -313,7 +313,7 @@ fn testCreateViewGroupsAsPropertyPathInstance() -> Result<(), Error> {
 // https://github.com/symfony/symfony/issues/5494
 #[test]
 fn testCreateViewAssumeNullIfGroupsPropertyPathUnreadable() -> Result<(), Error> {
-    let list = ArrayChoiceList::new(&arr![], None)?;
+    let list: ChoiceListRef = Arc::new(ArrayChoiceList::new(&arr![], None)?);
     let options = ViewOptions {
         group_by: Value::from("group.name"),
         ..ViewOptions::default()

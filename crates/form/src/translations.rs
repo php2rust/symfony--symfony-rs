@@ -38,8 +38,9 @@ macro_rules! catalogues {
 /// Every catalogue: its locale and the contents of its XLIFF file, in the
 /// order of the file names.
 pub static CATALOGUES: &[(&str, &str)] = catalogues![
-    "af", "ar", "az", "be", "bg", "bs", "ca", "cs", "cy", "da", "de", "el", "en", "es", "et", "eu",
-    "fa", "fi", "fr", "gl", "he", "hr", "hu", "hy", "id", "it", "ja", "lb", "lt", "lv", "mk", "mn",
-    "my", "nb", "nl", "nn", "no", "pl", "pt", "pt_BR", "ro", "ru", "sk", "sl", "sq", "sr_Cyrl",
-    "sr_Latn", "sv", "th", "tl", "tr", "uk", "ur", "uz", "vi", "zh_CN", "zh_TW",
+    "af", "ar", "az", "be", "bg", "bs", "ca", "ckb", "cs", "cy", "da", "de", "el", "en", "es",
+    "et", "eu", "fa", "fi", "fr", "gl", "he", "hr", "hu", "hy", "id", "it", "ja", "ko", "lb", "lt",
+    "lv", "mk", "mn", "my", "nb", "nl", "nn", "no", "pl", "pt", "pt_BR", "ro", "ru", "sk", "sl",
+    "sq", "sr_Cyrl", "sr_Latn", "sv", "tg", "th", "tl", "tr", "uk", "ur", "uz", "vi", "zgh",
+    "zh_CN", "zh_TW",
 ];

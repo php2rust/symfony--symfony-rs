@@ -10,7 +10,7 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
-use super::date_type::{current_year, range, string_option};
+use super::date_type::{current_year, part_empty_data, range, string_option};
 use super::{array_option, choice_type, integer_type, option, resolver_error};
 use crate::exception::Error;
 use crate::extension::core::data_transformer::WeekToArrayTransformer;
@@ -67,10 +67,7 @@ fn build_compound(
     for part in PARTS {
         let mut part_options = PhpArray::new();
         part_options.insert("error_bubbling", Value::Bool(true));
-        part_options.insert(
-            "empty_data",
-            php::isset_offset(&empty_data, &Key::from(part)).unwrap_or_else(|| Value::from("")),
-        );
+        part_options.insert("empty_data", part_empty_data(&empty_data, part));
         for name in ["invalid_message", "invalid_message_parameters"] {
             if !option(options, name).is_null() {
                 part_options.insert(name, option(options, name));

@@ -21,8 +21,8 @@ use symfony_form::{FormRef, FormViewRef};
 use super::base_type_test_case::{self as base, Case, assert_identical, child, var};
 use super::date_types_common::{
     COMPOUND_WIDGETS, ZERO_OFFSET_REGIONAL_TIMEZONES, assert_invalid_options, assert_logic,
-    choice_view, choices, date_time_with_zone, error_bubbles_up, has_var, immutable_with_zone,
-    timezone_mismatch, utc_equivalent_timezones,
+    assert_thrown, choice_view, choices, date_time_with_zone, error_bubbles_up, has_var,
+    immutable_with_zone, timezone_mismatch, utc_equivalent_timezones,
 };
 use crate::common::assert_equals;
 use crate::extension::core::data_transformer::date_time_test_case::{
@@ -252,26 +252,20 @@ pub fn testSubmitFromSingleTextRaw() -> Result<(), Error> {
 }
 
 #[test]
-pub fn testArrayDateWithReferenceDoesUseReferenceTimeOnZero() -> Result<(), Error> {
-    Locale::set_default("de_DE");
-
-    let input = Value::from(arr!["day" => "0", "month" => "0", "year" => "0"]);
-
-    let form = create(
-        input.clone(),
-        arr![
-            "format" => i64::from(IntlDateFormatter::MEDIUM),
-            "html5" => false,
-            "model_timezone" => "UTC",
-            "view_timezone" => "Europe/Berlin",
-            "input" => "array",
-            "widget" => "single_text",
-        ],
-    )?;
-
-    assert_identical(&input, &form.get_data()?);
-    assert_equals(&Value::from("01.01.1970"), &form.get_view_data()?);
-    Ok(())
+pub fn testArrayDateWithZeroFieldsIsRejected() {
+    assert_thrown(
+        "Symfony\\Component\\Form\\Exception\\TransformationFailedException",
+        Some("This month is invalid."),
+        create(
+            Value::from(arr!["day" => "0", "month" => "0", "year" => "0"]),
+            arr![
+                "model_timezone" => "UTC",
+                "view_timezone" => "Europe/Berlin",
+                "input" => "array",
+                "widget" => "single_text",
+            ],
+        ),
+    );
 }
 
 /// A compound form of the widget `widget` (and `options`) submitted
@@ -936,6 +930,24 @@ pub fn testYears() -> Result<(), Error> {
         .into_iter()
         .map(|y: i64| choice_view(y, &y.to_string(), y))
         .collect();
+
+    assert_equals(
+        &Value::from(PhpArray::list(list_choices)),
+        &choices(&view, "year"),
+    );
+    Ok(())
+}
+
+#[test]
+pub fn testYearsBelow101() -> Result<(), Error> {
+    let view = view(arr![
+        "widget" => "choice",
+        "format" => "yyyy-MM-dd",
+        "years" => list![50, 99, 100],
+    ])?;
+
+    let list_choices = [("0050", 50), ("0099", 99), ("0100", 100)]
+        .map(|(label, y): (_, i64)| choice_view(y, &y.to_string(), label));
 
     assert_equals(
         &Value::from(PhpArray::list(list_choices)),

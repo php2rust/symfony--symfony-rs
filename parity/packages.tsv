@@ -1,7 +1,7 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/http-kernel (v8.1.11)
-# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/form symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
 # moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
@@ -57,7 +57,7 @@ symfony/fake-sms-notifier	v8.1.0	bcf61faa7b3079d4fc673b6953d674907de392e9	https:
 symfony/filesystem	v8.1.15	b7c5246204a78326afd94d85e0b71eb0c28cb01e	https://github.com/symfony/filesystem.git
 symfony/finder	v8.1.15	7879d2c6571d6952f1bb88dad51c6fd959da1709	https://github.com/symfony/finder.git
 symfony/firebase-notifier	v8.1.0	ee7cd6138a5d85d3f0a46bea9bdcab7925e2098a	https://github.com/symfony/firebase-notifier.git
-symfony/form	v8.1.9	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e	https://github.com/symfony/form.git
+symfony/form	v8.1.15	7d22c8b1510ba0910924b5bd6194424da8292bf6	https://github.com/symfony/form.git
 symfony/forty-six-elks-notifier	v8.1.0	8de72e78331d7310224d7979d123f2e92843b695	https://github.com/symfony/forty-six-elks-notifier.git
 symfony/framework-bundle	v8.1.10	2332352f43f6689c3b1289ca0bb324c006f906c3	https://github.com/symfony/framework-bundle.git
 symfony/free-mobile-notifier	v8.1.14	48768c3a8203c262ba753450cb10be2cb229d74d	https://github.com/symfony/free-mobile-notifier.git

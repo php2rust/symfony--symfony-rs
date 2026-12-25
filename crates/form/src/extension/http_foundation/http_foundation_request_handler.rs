@@ -70,23 +70,29 @@ impl RequestHandlerInterface for HttpFoundationRequestHandler {
         // from the query string. Otherwise we look for data in the request body.
         let data = if request_handling::reads_query(&method) {
             let query = request.with(|request| request.query().all().clone());
-            let Some(data) = request_handling::query_data(form, &query) else {
-                return Ok(());
-            };
-            data
+            if name.is_empty() {
+                Value::Array(query)
+            } else {
+                // Don't submit GET requests if the form's name does not exist
+                // in the request
+                match query.get(&Key::from(name.as_str())) {
+                    Some(data) => data.clone(),
+                    None => return Ok(()),
+                }
+            }
         } else {
             if request_handling::post_max_size_exceeded(form, &self.server_params)? {
                 return Ok(());
             }
 
-            let (params, files) = request.with(|request| {
+            let body = request.with(|request| {
                 let post = request.request();
                 let files = request.files();
                 if name.is_empty() {
-                    (
-                        Some(Value::Array(post.all().clone())),
+                    Some((
+                        Value::Array(post.all().clone()),
                         Value::Array(files.all().clone()),
-                    )
+                    ))
                 } else if post.has(&name) || files.has(&name) {
                     let default = if config.get_compound() {
                         Value::Array(PhpArray::new())
@@ -99,16 +105,17 @@ impl RequestHandlerInterface for HttpFoundationRequestHandler {
                         .filter(|value| !matches!(value, Value::Null))
                         .cloned()
                         .unwrap_or_else(|| default.clone());
-                    (Some(params), files.get(&name, default))
+                    Some((params, files.get(&name, default)))
                 } else {
-                    (None, Value::Null)
+                    None
                 }
             });
 
-            let Some(data) = request_handling::body_data(form, &method, params, files) else {
+            // Don't submit the form if it is not present in the request
+            let Some((params, files)) = body else {
                 return Ok(());
             };
-            data
+            request_handling::body_data(params, files)
         };
 
         // Don't auto-submit the form unless at least one field is present.

@@ -28,6 +28,7 @@ use crate::choice_list::view::ChoiceListViewRef;
 use crate::choice_list::{ChoiceListInterface, ChoiceListRef};
 use crate::exception::Error;
 use crate::php::iterable_to_array;
+use crate::util::weak_map::WeakMap;
 
 /// `spl_object_id()` of what `object` points to: its address.
 pub fn object_id<T: ?Sized>(object: &T) -> i64 {
@@ -56,7 +57,7 @@ fn replace_objects(value: &Value) -> Value {
 pub struct CachingFactoryDecorator {
     decorated_factory: ChoiceListFactoryRef,
     lists: Mutex<HashMap<String, ChoiceListRef>>,
-    views: Mutex<HashMap<String, ChoiceListViewRef>>,
+    views: WeakMap<dyn ChoiceListInterface, HashMap<String, ChoiceListViewRef>>,
 }
 
 impl std::fmt::Debug for CachingFactoryDecorator {
@@ -96,7 +97,7 @@ impl CachingFactoryDecorator {
         Self {
             decorated_factory,
             lists: Mutex::default(),
-            views: Mutex::default(),
+            views: WeakMap::default(),
         }
     }
 
@@ -111,10 +112,7 @@ impl CachingFactoryDecorator {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clear();
-        self.views
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clear();
+        self.views.clear();
         cache::reset();
     }
 
@@ -240,7 +238,7 @@ impl ChoiceListFactoryInterface for CachingFactoryDecorator {
 
     fn create_view(
         &self,
-        list: &dyn ChoiceListInterface,
+        list: &ChoiceListRef,
         options: &ViewOptions,
     ) -> Result<ChoiceListViewRef, Error> {
         let mut cache = true;
@@ -297,7 +295,6 @@ impl ChoiceListFactoryInterface for CachingFactoryDecorator {
 
         let hash = Self::generate_hash(
             &Value::from(PhpArray::list([
-                Value::Int(object_id::<dyn ChoiceListInterface>(list)),
                 options.preferred_choices.clone(),
                 options.label.clone(),
                 options.index.clone(),
@@ -309,22 +306,18 @@ impl ChoiceListFactoryInterface for CachingFactoryDecorator {
             "",
         );
 
-        if let Some(view) = self
-            .views
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(&hash)
-        {
-            return Ok(Arc::clone(view));
+        if !self.views.contains(list) {
+            self.views.insert(list, HashMap::new());
+        }
+        let cached = self.views.read(list, |views| views.get(&hash).cloned());
+        if let Some(view) = cached.flatten() {
+            return Ok(view);
         }
         let view = self.decorated_factory.create_view(list, &options)?;
-        Ok(Arc::clone(
-            self.views
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .entry(hash)
-                .or_insert(view),
-        ))
+        self.views.change(list, |views| {
+            views.insert(hash, Arc::clone(&view));
+        });
+        Ok(view)
     }
 }
 

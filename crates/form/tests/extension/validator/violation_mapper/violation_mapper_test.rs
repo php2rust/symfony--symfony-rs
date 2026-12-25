@@ -12358,3 +12358,426 @@ fn testFileUploadErrorIsRemovedIfFileSizeConstraintViolationWasRaisedOnFieldWith
     assert_eq!(0, child.get_errors(false, true)?.count());
     Ok(())
 }
+
+/// `assertCount(0, $form->getErrors())` for each form.
+#[track_caller]
+fn assert_no_errors_on(forms: &[&FormRef]) -> Result<(), Error> {
+    forms.iter().try_for_each(|form| assert_no_errors(form, ""))
+}
+
+#[test]
+fn testBacktrackIfSeveralSubFormsWithSamePropertyPathAndTheFirstOneHasTheChild() -> Result<(), Error>
+{
+    let parent = get_form("parent", None)?;
+    let child1 = get_form("subform1", Some("address"))?;
+    let child2 = get_form("subform2", Some("address"))?;
+    let grand_child = get_form("street", None)?;
+
+    add(&parent, &child2)?;
+    add(&parent, &child1)?;
+    add(&child2, &grand_child)?;
+
+    submit(&parent)?;
+
+    let violation = violation("data.address[street]");
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &child1, &child2])?;
+    assert_error(&violation, &grand_child, "")
+}
+
+#[test]
+fn testBacktrackToTheSubFormHavingTheFieldWithSharedPropertyPath() -> Result<(), Error> {
+    let mapper = mapper();
+    let parent = get_form("parent", None)?;
+    let mut children = Vec::new();
+
+    for (name, field) in [
+        ("home", "homeAddress"),
+        ("office", "officeAddress"),
+        ("name", "name"),
+    ] {
+        let child = get_form(name, Some("person"))?;
+        let grand_child = get_form(field, Some(field))?;
+        add(&child, &grand_child)?;
+        add(&parent, &child)?;
+        children.push((name.to_owned(), child));
+        children.push((format!("{name}.{field}"), grand_child));
+    }
+
+    submit(&parent)?;
+
+    for expected_target in ["home.homeAddress", "office.officeAddress", "name.name"] {
+        let field = expected_target.split('.').next_back().unwrap_or_default();
+        let violation = violation(&format!("data.person.{field}"));
+        mapper.map_violation(&violation, &parent, false)?;
+
+        assert_no_errors(&parent, expected_target)?;
+
+        for (name, child) in &children {
+            if name == expected_target {
+                assert_error(&violation, child, name)?;
+                child.clear_errors(false);
+            } else {
+                assert_no_errors(child, name)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testBacktrackThroughNestedSubFormsWithSamePropertyPath() -> Result<(), Error> {
+    let parent = get_form("parent", None)?;
+    let first = get_form("first", Some("person"))?;
+    let first_address = get_form("address", Some("address"))?;
+    let street = get_form("street", Some("[street]"))?;
+    let second = get_form("second", Some("person"))?;
+    let second_address = get_form("address", Some("address"))?;
+    add(&first_address, &street)?;
+    add(&first, &first_address)?;
+    add(&second, &second_address)?;
+    add(&parent, &first)?;
+    add(&parent, &second)?;
+    submit(&parent)?;
+    let violation = violation("data.person.address[street]");
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &first, &first_address, &second, &second_address])?;
+    assert_error(&violation, &street, "")
+}
+
+#[test]
+fn testBacktrackToTheSubFormHavingTheCamelizedField() -> Result<(), Error> {
+    let parent = get_form("parent", None)?;
+    let first = get_form("first", Some("person_info"))?;
+    let home_address = get_form("home_address", Some("home_address"))?;
+    let second = get_form("second", Some("person_info"))?;
+    add(&first, &home_address)?;
+    add(&parent, &first)?;
+    add(&parent, &second)?;
+    submit(&parent)?;
+    let violation = violation("data.personInfo.homeAddress");
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &first, &second])?;
+    assert_error(&violation, &home_address, "")
+}
+
+#[test]
+fn testBacktrackToTheSynchronizedSubFormWithSharedPropertyPath() -> Result<(), Error> {
+    let parent = get_form("parent", None)?;
+    let first = get_form("first", Some("address"))?;
+    let first_street = get_form("street", Some("[street]"))?;
+    let second = get_form_with(
+        "second",
+        Some("address"),
+        None,
+        &[],
+        false,
+        false,
+        PhpArray::new(),
+    )?;
+    let second_street = get_form("street", Some("[street]"))?;
+    add(&first, &first_street)?;
+    add(&second, &second_street)?;
+    add(&parent, &first)?;
+    add(&parent, &second)?;
+    parent.submit(
+        Value::Array(arr!["first" => PhpArray::new(), "second" => "invalid"]),
+        true,
+    )?;
+    let violation = violation("data.address[street]");
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &first, &second, &second_street])?;
+    assert_error(&violation, &first_street, "")
+}
+
+#[test]
+fn testOriginatingChildTakesPrecedenceOverTheSubFormHavingTheField() -> Result<(), Error> {
+    let parent = get_form("parent", None)?;
+    let first = get_form("first", Some("address"))?;
+    let second = get_form("second", Some("address"))?;
+    let city = get_form("city", Some("[city]"))?;
+    add(&second, &city)?;
+    add(&parent, &first)?;
+    add(&parent, &second)?;
+    submit(&parent)?;
+    let violation = violation("children[first].data[city]");
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &second, &city])?;
+    assert_error(&violation, &first, "")
+}
+
+/// `assertErrorMappedWithSharedPropertyPath($violationPath, $propertyPath,
+/// $expectedTarget, $inheritData, $errorMapping)`.
+fn assert_error_mapped_with_shared_property_path(
+    violation_path: &str,
+    property_path: &str,
+    expected_target: &str,
+    inherit_data: bool,
+    error_mapping: &[(&str, &str)],
+) -> Result<(), Error> {
+    let parent = get_form_mapped("parent", None, error_mapping)?;
+    let scope = if inherit_data {
+        let group = inheriting("group")?;
+        add(&parent, &group)?;
+        group
+    } else {
+        Arc::clone(&parent)
+    };
+
+    let mut children = Vec::new();
+    for name in ["first", "second"] {
+        let child = get_form(name, Some(property_path))?;
+        let street = get_form("street", Some("[street]"))?;
+        add(&child, &street)?;
+        add(&scope, &child)?;
+        children.push((name.to_owned(), child));
+        children.push((format!("{name}.street"), street));
+    }
+
+    submit(&parent)?;
+    let violation = violation(violation_path);
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors(&parent, violation_path)?;
+
+    for (name, child) in &children {
+        if name == expected_target {
+            assert_error(&violation, child, name)?;
+        } else {
+            assert_no_errors(child, name)?;
+        }
+    }
+    Ok(())
+}
+
+#[rstest::rstest]
+#[case("children[first].data", "address", "first", false)]
+#[case("children[second].data", "address", "second", false)]
+#[case(
+    "children[first].children[street].data",
+    "address",
+    "first.street",
+    false
+)]
+#[case(
+    "children[second].children[street].data",
+    "address",
+    "second.street",
+    false
+)]
+#[case("children[first].data[street]", "address", "first.street", false)]
+#[case(
+    "children[first].children[street].data",
+    "person.address",
+    "first.street",
+    false
+)]
+#[case(
+    "children[first].children[street].data",
+    "[address]",
+    "first.street",
+    false
+)]
+#[case(
+    "children[group].children[first].children[street].data",
+    "address",
+    "first.street",
+    true
+)]
+fn testMapErrorToOriginatingChildWithSharedPropertyPath(
+    #[case] violation_path: &str,
+    #[case] property_path: &str,
+    #[case] expected_target: &str,
+    #[case] inherit_data: bool,
+) -> Result<(), Error> {
+    assert_error_mapped_with_shared_property_path(
+        violation_path,
+        property_path,
+        expected_target,
+        inherit_data,
+        &[],
+    )
+}
+
+#[rstest::rstest]
+#[case("data.address[street]", "second.street")]
+#[case("data.address[city]", "second")]
+fn testMapDataErrorToLastChildWithSharedPropertyPath(
+    #[case] violation_path: &str,
+    #[case] expected_target: &str,
+) -> Result<(), Error> {
+    assert_error_mapped_with_shared_property_path(
+        violation_path,
+        "address",
+        expected_target,
+        false,
+        &[],
+    )
+}
+
+#[rstest::rstest]
+#[case(("address", "second"))]
+#[case(("address[street]", "second.street"))]
+fn testErrorMappingTakesPrecedenceOverOriginatingChild(
+    #[case] error_mapping: (&str, &str),
+) -> Result<(), Error> {
+    assert_error_mapped_with_shared_property_path(
+        "children[first].children[street].data",
+        "address",
+        "second.street",
+        false,
+        &[error_mapping],
+    )
+}
+
+#[test]
+fn testMapErrorToNestedOriginatingChildWithSharedPropertyPath() -> Result<(), Error> {
+    let parent = get_form("parent", None)?;
+    let address = get_form("address", Some("person.address"))?;
+    let first = get_form("first", Some("[street]"))?;
+    let second = get_form("second", Some("[street]"))?;
+    add(&parent, &address)?;
+    add(&address, &first)?;
+    add(&address, &second)?;
+    submit(&parent)?;
+    let violation = violation("children[address].children[first].data");
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &address, &second])?;
+    assert_error(&violation, &first, "")
+}
+
+#[test]
+fn testMapErrorToOriginatingSubformWithDisjointChildren() -> Result<(), Error> {
+    let parent = get_form("parent", None)?;
+    let home = get_form("home", Some("person"))?;
+    let office = get_form("office", Some("person"))?;
+    let home_address = get_form_with(
+        "homeAddress",
+        Some("[homeAddress]"),
+        None,
+        &[],
+        false,
+        true,
+        arr!["error_bubbling" => true],
+    )?;
+    let office_address = get_form("officeAddress", Some("[officeAddress]"))?;
+    add(&home, &home_address)?;
+    add(&office, &office_address)?;
+    add(&parent, &home)?;
+    add(&parent, &office)?;
+    submit(&parent)?;
+    let violation = violation("children[home].children[homeAddress].data");
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &home_address])?;
+    assert_eq!(0, office.get_errors(true, true)?.count());
+    let expected = form_error(&violation, &home_address)?;
+    let actual = errors(&home)?;
+    assert_eq!([&*expected], [&*actual[0]]);
+    assert_eq!(1, actual.len());
+    Ok(())
+}
+
+#[test]
+fn testPreferLongerPropertyPathOverOriginatingChild() -> Result<(), Error> {
+    let parent = get_form("parent", None)?;
+    let child = get_form("address", Some("address"))?;
+    let street = get_form("street", Some("address[street]"))?;
+    add(&parent, &child)?;
+    add(&parent, &street)?;
+    submit(&parent)?;
+    let violation = violation("children[address].data[street]");
+
+    mapper().map_violation(&violation, &parent, false)?;
+
+    assert_no_errors_on(&[&parent, &child])?;
+    assert_error(&violation, &street, "")
+}
+
+#[test]
+fn testMapViolationsOfSeveralForms() -> Result<(), Error> {
+    let mapper = mapper();
+    let mut forms = Vec::new();
+    for _ in 0..2 {
+        let parent = get_form("parent", None)?;
+        let child = get_form("address", None)?;
+        add(&parent, &child)?;
+        submit(&parent)?;
+        forms.push((parent, child, violation("data[address]")));
+    }
+
+    for (parent, _, violation) in &forms {
+        mapper.map_violation(violation, parent, false)?;
+    }
+
+    for (_, child, violation) in &forms {
+        assert_error(violation, child, "")?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testMapViolationToChildAddedAfterPreviousViolation() -> Result<(), Error> {
+    let mapper = mapper();
+    let parent = get_form("parent", None)?;
+    add(&parent, &get_form("street", None)?)?;
+
+    mapper.map_violation(&violation("data[street]"), &parent, false)?;
+
+    let child = get_form("city", None)?;
+    add(&parent, &child)?;
+    let violation = violation("data[city]");
+    mapper.map_violation(&violation, &parent, false)?;
+
+    assert_no_errors(&parent, "")?;
+    assert_error(&violation, &child, "")
+}
+
+/// The cases are the `UPLOAD_ERR_*` codes.
+#[rstest::rstest]
+#[case::ini_size(1)]
+#[case::form_size(2)]
+#[case::partial(3)]
+#[case::no_tmp_dir(6)]
+#[case::cant_write(7)]
+#[case::extension(8)]
+fn testFileUploadErrorIsRemovedIfFileUploadConstraintViolationWasRaised(
+    #[case] upload_error_code: i64,
+) -> Result<(), Error> {
+    let form = get_form("form", None)?;
+    form.add_error(file_upload_error())?;
+
+    let file = symfony_validator::constraints::file::File::new(
+        symfony_validator::constraints::file::FileOptions::default(),
+    )
+    .map_err(|e| Error::php(Thrown::new("Error", e.to_string(), 0)))?;
+    let violation: ViolationRef = Arc::new(
+        ConstraintViolation::new(
+            "Upload failed.",
+            Some(PhpString::from("Upload failed.")),
+            PhpArray::new(),
+            Value::from(""),
+            Some("data".to_owned()),
+            Value::Null,
+        )
+        .with_code(Some(upload_error_code.to_string()))
+        .with_constraint(Some(Arc::new(file))),
+    );
+    mapper().map_violation(&violation, &form, false)?;
+
+    assert_eq!("Upload failed.", only_message(&form)?);
+    Ok(())
+}

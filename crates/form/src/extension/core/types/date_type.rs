@@ -7,8 +7,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use php_date::DateTimeImmutable;
 use php_date::object::date_of;
-use php_date::{DateTimeImmutable, DateTimeZone};
 use php_intl::Locale;
 use php_intl_format::{Calendar, IntlDateFormatter};
 use php_value::{Key, PhpArray, Value};
@@ -762,10 +762,7 @@ fn format_timestamps(
             .map_err(php::intl_error)?;
 
         for (timestamp, choice) in timestamps {
-            #[expect(
-                clippy::cast_precision_loss,
-                reason = "timestamps of the years PHP's gmmktime() gives"
-            )]
+            #[expect(clippy::cast_precision_loss, reason = "timestamps of years")]
             let label = formatter
                 .format_timestamp(*timestamp as f64)
                 .map_err(php::intl_error)?;
@@ -784,22 +781,18 @@ fn format_timestamps(
     Ok(formatted_timestamps)
 }
 
-/// `gmmktime(0, 0, 0, $month, $day, $year)`: two-digit years (0 to 100)
-/// are 1970 to 2069, and no year is this year.
-pub(crate) fn gmmktime(month: i64, day: i64, year: Option<i64>) -> Result<i64, Error> {
-    let utc = DateTimeZone::new("UTC").map_err(|e| Error::php(php_date::object::thrown(&e)))?;
-    let now = DateTimeImmutable::now().set_timezone(&utc);
-    let year = match year {
-        None => current_year(),
-        Some(year @ 0..70) => year + 2000,
-        Some(year @ 70..=100) => year + 1900,
-        Some(year) => year,
-    };
-    let date = now
-        .set_date(year, month, day)
-        .and_then(|date| date.set_time(0, 0, 0, 0))
-        .map_err(|e| Error::php(php_date::object::thrown(&e)))?;
-    Ok(date.get_timestamp())
+/// `(new \DateTimeImmutable('@0'))->setDate($year, $month,
+/// $day)->format('U')`.
+fn utc_timestamp(year: i64, month: i64, day: i64) -> Result<i64, Error> {
+    DateTimeImmutable::new("@0", None)
+        .and_then(|epoch| epoch.set_date(year, month, day))
+        .map(|date| date.get_timestamp())
+        .map_err(|e| Error::php(php_date::object::thrown(&e)))
+}
+
+/// `gmmktime(0, 0, 0, $month, $day)`: a day of this year.
+fn gmmktime(month: i64, day: i64) -> Result<i64, Error> {
+    utc_timestamp(current_year(), month, day)
 }
 
 /// `listYears($years)`.
@@ -808,7 +801,7 @@ fn list_years(years: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
         .values()
         .map(|year| {
             Ok((
-                gmmktime(6, 15, Some(php_value::ops::to_int(year)))?,
+                utc_timestamp(php_value::ops::to_int(year), 6, 15)?,
                 year.clone(),
             ))
         })
@@ -819,18 +812,13 @@ fn list_years(years: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
 fn list_months(months: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
     months
         .values()
-        .map(|month| {
-            Ok((
-                gmmktime(php_value::ops::to_int(month), 15, None)?,
-                month.clone(),
-            ))
-        })
+        .map(|month| Ok((gmmktime(php_value::ops::to_int(month), 15)?, month.clone())))
         .collect()
 }
 
 /// `listDays($days)`.
 fn list_days(days: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
     days.values()
-        .map(|day| Ok((gmmktime(5, php_value::ops::to_int(day), None)?, day.clone())))
+        .map(|day| Ok((gmmktime(5, php_value::ops::to_int(day))?, day.clone())))
         .collect()
 }

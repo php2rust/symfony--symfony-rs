@@ -9,7 +9,7 @@
 //! Upstream: symfony/form Extension/Core/Type/ChoiceType.php
 
 use std::any::Any;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value, ops};
 use symfony_options_resolver::exception::Error as ResolverError;
@@ -44,10 +44,14 @@ use crate::extension::core::event_listener::MergeCollectionListener;
 use crate::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use crate::form_error::FormError;
 use crate::form_event::listener;
-use crate::form_interface::{FormRef, form_object};
+use crate::form_interface::{FormInterface, FormRef, form_object};
 use crate::form_type_interface::FormTypeInterface;
 use crate::form_view::FormViewRef;
+use crate::util::weak_map::WeakMap;
 use crate::{form_events, php};
+
+/// `$unknownValuesByForm`: the submitted values that are not choices.
+type UnknownValues = WeakMap<dyn FormInterface, PhpArray>;
 
 /// `ChoiceType::class`.
 pub const CLASS: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType";
@@ -156,7 +160,7 @@ impl ChoiceType {
         options: &PhpArray,
     ) -> Result<Arc<ChoiceListView>, Error> {
         self.choice_list_factory.create_view(
-            choice_list.as_ref(),
+            choice_list,
             &ViewOptions {
                 preferred_choices: option(options, "preferred_choices"),
                 label: option(options, "choice_label"),
@@ -252,7 +256,7 @@ fn pre_submit(
     choice_list: &ChoiceListRef,
     multiple: bool,
     expanded: bool,
-    unknown_values: &Mutex<PhpArray>,
+    unknown_values_by_form: &UnknownValues,
 ) -> Result<(), Error> {
     let form = Arc::clone(event.get_form());
     let mut data = event.get_data().clone();
@@ -282,7 +286,7 @@ fn pre_submit(
     };
 
     // A map from submitted values to integers
-    // `null` entries are produced by MissingDataHandler for unchecked checkbox children
+    // The value of an unchecked checkbox is `null`
     let mut value_map = PhpArray::new();
     for (key, value) in data.iter() {
         if matches!(value, Value::Null) {
@@ -342,9 +346,9 @@ fn pre_submit(
         )));
     }
 
-    *unknown_values
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner) = unknown;
+    if !unknown.is_empty() {
+        unknown_values_by_form.insert(&form, unknown);
+    }
 
     event.set_data(Value::Array(known_values))
 }
@@ -377,7 +381,7 @@ impl FormTypeInterface for ChoiceType {
         builder: &dyn FormBuilderInterface,
         options: &PhpArray,
     ) -> Result<(), Error> {
-        let unknown_values: Arc<Mutex<PhpArray>> = Arc::default();
+        let unknown_values_by_form: Arc<UnknownValues> = Arc::default();
         let choice_list = self.create_choice_list(options)?;
         builder.set_attribute("choice_list", choice_list_value(Arc::clone(&choice_list)))?;
 
@@ -432,11 +436,17 @@ impl FormTypeInterface for ChoiceType {
             // Make sure that scalar, submitted values are converted to arrays
             // which can be submitted to the checkboxes/radio buttons
             let choice_list = Arc::clone(&choice_list);
-            let unknown_values = Arc::clone(&unknown_values);
+            let unknown_values_by_form = Arc::clone(&unknown_values_by_form);
             builder.add_event_listener(
                 form_events::PRE_SUBMIT,
                 listener(move |event| {
-                    pre_submit(event, &choice_list, multiple, expanded, &unknown_values)
+                    pre_submit(
+                        event,
+                        &choice_list,
+                        multiple,
+                        expanded,
+                        &unknown_values_by_form,
+                    )
                 }),
                 0,
             )?;
@@ -453,15 +463,11 @@ impl FormTypeInterface for ChoiceType {
             builder.add_event_listener(
                 form_events::POST_SUBMIT,
                 listener(move |event| {
-                    let unknown = unknown_values
-                        .lock()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .clone();
-                    // Throw exception if unknown values were submitted
-                    if unknown.is_empty() {
-                        return Ok(());
-                    }
                     let form = event.get_form();
+                    // Throw exception if unknown values were submitted
+                    let Some(unknown) = unknown_values_by_form.take(form) else {
+                        return Ok(());
+                    };
                     let view_data = form.get_view_data()?;
 
                     let client_data_as_string = match &view_data {

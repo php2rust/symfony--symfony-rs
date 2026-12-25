@@ -3,6 +3,7 @@
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateTimeToHtml5LocalDateTimeTransformerTest.php
 
 use php_value::Value;
+use rstest::rstest;
 use symfony_form::data_transformer_interface::DataTransformerInterface;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_transformer::DateTimeToHtml5LocalDateTimeTransformer;
@@ -75,7 +76,25 @@ const TRANSFORM: [(&str, &str, Option<&str>, &str, bool); 10] = [
 ];
 
 /// `reverseTransformProvider()`.
-const REVERSE_TRANSFORM: [(&str, &str, Option<&str>, &str); 13] = [
+const REVERSE_TRANSFORM: [(&str, &str, Option<&str>, &str); 17] = [
+    (
+        "UTC",
+        "Europe/Warsaw",
+        Some("2026-03-29 00:59:00 UTC"),
+        "2026-03-29T01:59",
+    ),
+    (
+        "UTC",
+        "Europe/Warsaw",
+        Some("2026-03-29 01:00:00 UTC"),
+        "2026-03-29T03:00",
+    ),
+    (
+        "UTC",
+        "Europe/Warsaw",
+        Some("2026-03-29 01:30:00 UTC"),
+        "2026-03-29T02:30:00+01:00",
+    ),
     // format without seconds, as appears in some browsers
     (
         "UTC",
@@ -145,6 +164,12 @@ const REVERSE_TRANSFORM: [(&str, &str, Option<&str>, &str); 13] = [
         Some("2018-10-03T10:00:00.000Z"),
         "2018-10-03T10:00:00.000Z",
     ),
+    (
+        "UTC",
+        "UTC",
+        Some("2018-10-03T10:00:00.000Z"),
+        "2018-10-03T10:00:00.000",
+    ),
 ];
 
 /// `new DateTimeToHtml5LocalDateTimeTransformer($inputTimezone, $outputTimezone)`.
@@ -213,6 +238,17 @@ fn testReverseTransformRequiresString() -> Result<(), Error> {
 }
 
 #[test]
+fn testReverseTransformRejectsTimeInDaylightSavingGap() -> Result<(), Error> {
+    let transformer = create(Some("UTC"), Some("Europe/Warsaw"))?;
+
+    assert_exception(
+        TRANSFORMATION_FAILED,
+        transformer.reverse_transform(&Value::from("2026-03-29T02:30")),
+    );
+    Ok(())
+}
+
+#[test]
 fn testReverseTransformWithNonExistingDate() -> Result<(), Error> {
     let transformer = create(Some("UTC"), Some("UTC"))?;
 
@@ -223,13 +259,22 @@ fn testReverseTransformWithNonExistingDate() -> Result<(), Error> {
     Ok(())
 }
 
-#[test]
-fn testReverseTransformExpectsValidDateString() -> Result<(), Error> {
+#[rstest]
+#[case("2010-2010-2010")]
+#[case("2026-11-18T24:00")]
+#[case("2026-11-18T24:15")]
+#[case("2026-11-18T10:00:60")]
+#[case("2026-11-18T10:00:60Z")]
+#[case("2026-05-14T09:00 +99999999 years")]
+#[case("2026-05-14T09:00:00 next monday")]
+#[case("2026-05-14T09:00:00Z +1 day")]
+#[case("2026-05-14T09:00:00+02:00 midnight")]
+fn testReverseTransformExpectsValidDateString(#[case] date: &str) -> Result<(), Error> {
     let transformer = create(Some("UTC"), Some("UTC"))?;
 
     assert_exception(
         TRANSFORMATION_FAILED,
-        transformer.reverse_transform(&Value::from("2010-2010-2010")),
+        transformer.reverse_transform(&Value::from(date)),
     );
     Ok(())
 }

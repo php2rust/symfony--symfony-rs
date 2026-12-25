@@ -616,6 +616,35 @@ fn testReset() -> Result<(), Error> {
 }
 
 #[test]
+fn testResetReleasesTheCollectedForms() -> Result<(), Error> {
+    let mut t = Fixture::new()?;
+    let builder =
+        t.factory
+            .create_named_builder("form", form_type::CLASS, Value::Null, PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("name"),
+        Some(text_type::CLASS),
+        PhpArray::new(),
+    )?;
+    let form = builder.get_form()?;
+    form.submit(array([("name", Value::from("value"))]), true)?;
+    let view = form.create_view(None)?;
+
+    t.data_collector.collect_configuration(&form)?;
+    t.data_collector.collect_submitted_data(&form)?;
+    t.data_collector.collect_view_variables(&view);
+    t.data_collector.build_final_form_tree(&form, &view);
+
+    let form_reference = Arc::downgrade(&form);
+    drop((builder, form, view));
+
+    t.data_collector.reset();
+
+    assert!(form_reference.upgrade().is_none());
+    Ok(())
+}
+
+#[test]
 fn testCollectMissingDataFromChildFormAddedOnFormEvents() -> Result<(), Error> {
     let mut t = Fixture::new()?;
     let mut options = PhpArray::new();

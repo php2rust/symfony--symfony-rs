@@ -7,8 +7,8 @@ use std::sync::Arc;
 use php_value::{PhpArray, Value};
 use symfony_form::CallbackTransformer;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::checkbox_type;
-use symfony_form::form_interface::FormRef;
+use symfony_form::extension::core::types::{checkbox_type, form_type};
+use symfony_form::form_interface::{Child, FormRef};
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use crate::common::assert_exception;
@@ -180,6 +180,42 @@ fn testCustomFalseValues() -> Result<(), Error> {
         form.submit(Value::from(false_value), true)?;
         assert_identical(&Value::Bool(false), &form.get_data()?);
     }
+    Ok(())
+}
+
+/// A form with the checked field `checkbox`, whose false value is `'0'`.
+fn form_with_checkbox() -> Result<FormRef, Error> {
+    let form = base::factory().create(
+        form_type::CLASS,
+        Value::from(arr!["checkbox" => true]),
+        PhpArray::new(),
+    )?;
+    form.add(
+        Child::Name("checkbox".to_owned()),
+        Some(CASE.tested_type),
+        &arr!["false_values" => list!["0"]],
+    )?;
+    Ok(form)
+}
+
+#[test]
+fn testMissingCheckboxIsSubmittedWithItsFirstFalseValue() -> Result<(), Error> {
+    let form = form_with_checkbox()?;
+
+    form.submit(Value::from(PhpArray::new()), true)?;
+
+    assert!(form.get("checkbox")?.is_synchronized());
+    assert_identical(&Value::Bool(false), &form.get("checkbox")?.get_data()?);
+    Ok(())
+}
+
+#[test]
+fn testMissingCheckboxIsLeftUntouchedWhenMissingFieldsAreNotCleared() -> Result<(), Error> {
+    let form = form_with_checkbox()?;
+
+    form.submit(Value::from(PhpArray::new()), false)?;
+
+    assert_identical(&Value::Bool(true), &form.get("checkbox")?.get_data()?);
     Ok(())
 }
 

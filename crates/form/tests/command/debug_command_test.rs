@@ -80,7 +80,7 @@ impl FormTypeInterface for FooType {
                 .declared(closure_declaration(
                     Self::CLASS,
                     FILE,
-                    (295, 299),
+                    (304, 308),
                     &[(OPTIONS, "options")],
                 )),
             )?;
@@ -104,11 +104,52 @@ impl FormTypeInterface for FooType {
                 .declared(closure_declaration(
                     Self::CLASS,
                     FILE,
-                    (302, 302),
+                    (311, 311),
                     &[(OPTIONS, "options"), ("", "value")],
                 )),
             )?;
             resolver.set_info("foo", "Info")?;
+            Ok(())
+        })()
+        .map_err(|e| resolver_error(&e))
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `InheritedOptionsType`: configures options of its parent `TextType`.
+#[derive(Debug, Default, Clone, Copy)]
+struct InheritedOptionsType;
+
+impl InheritedOptionsType {
+    const CLASS: &'static str = "Symfony\\Component\\Form\\Tests\\Command\\InheritedOptionsType";
+}
+
+impl FormTypeInterface for InheritedOptionsType {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(text_type::CLASS.to_owned())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        (|| {
+            resolver.add_normalizer(
+                "by_reference",
+                OptionClosure::new(|_options, value| Ok(value)),
+                false,
+            )?;
+            resolver.set_deprecated(
+                "empty_data",
+                "vendor/package",
+                "1.1",
+                DEFAULT_DEPRECATION_MESSAGE,
+            )?;
+            resolver.set_info("label", "Info")?;
             Ok(())
         })()
         .map_err(|e| resolver_error(&e))
@@ -144,6 +185,9 @@ fn command(
     types: Vec<String>,
 ) -> Result<symfony_console::application::SharedCommand, Box<dyn std::error::Error>> {
     register_type(FooType::CLASS, || Arc::new(FooType));
+    register_type(InheritedOptionsType::CLASS, || {
+        Arc::new(InheritedOptionsType)
+    });
     debug::register();
     let form_registry = Arc::new(FormRegistry::new(
         Vec::new(),
@@ -453,5 +497,25 @@ fn testComplete() -> TestResult {
         let tester = CommandCompletionTester::new(command(None, Vec::new())?);
         assert_eq!(expected_suggestions, tester.complete(&input)?, "{name}");
     }
+    Ok(())
+}
+
+#[test]
+fn testDebugCustomFormTypeConfiguringInheritedOptions() -> TestResult {
+    let mut tester = create_command_tester(Some(&[]), &[InheritedOptionsType::CLASS])?;
+    let ret = tester.execute(
+        input(&[("class", Value::from(InheritedOptionsType::CLASS))]),
+        undecorated(None),
+    )?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    let display = tester.get_display(true)?;
+    assert!(
+        string_matches_format(
+            "%AOverridden options%AFormType%Aby_reference%Aempty_data%Alabel%A",
+            &display
+        ),
+        "{display}"
+    );
     Ok(())
 }

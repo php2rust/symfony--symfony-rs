@@ -77,10 +77,16 @@ impl RequestHandlerInterface for NativeRequestHandler {
         // from the query string. Otherwise we look for data in the request body.
         let data = if request_handling::reads_query(&method) {
             let query = with_globals(|globals| globals.get.clone());
-            let Some(data) = request_handling::query_data(form, &query) else {
-                return Ok(());
-            };
-            data
+            if name.is_empty() {
+                Value::Array(query)
+            } else {
+                // Don't submit GET requests if the form's name does not exist
+                // in the request
+                match query.get(&Key::from(name.as_str())) {
+                    Some(Value::Null) | None => return Ok(()),
+                    Some(data) => data.clone(),
+                }
+            }
         } else {
             if request_handling::post_max_size_exceeded(form, &self.server_params)? {
                 return Ok(());
@@ -98,7 +104,7 @@ impl RequestHandlerInterface for NativeRequestHandler {
 
             let key = Key::from(name.as_str());
             let (params, files) = if name.is_empty() {
-                (Some(Value::Array(post)), Value::Array(fixed_files))
+                (Value::Array(post), Value::Array(fixed_files))
             } else if post.contains_key(&key) || fixed_files.contains_key(&key) {
                 let default = if config.get_compound() {
                     Value::Array(PhpArray::new())
@@ -107,15 +113,13 @@ impl RequestHandlerInterface for NativeRequestHandler {
                 };
                 let params = post.get(&key).cloned().unwrap_or_else(|| default.clone());
                 let files = fixed_files.get(&key).cloned().unwrap_or(default);
-                (Some(params), files)
+                (params, files)
             } else {
-                (None, Value::Null)
-            };
-
-            let Some(data) = request_handling::body_data(form, &method, params, files) else {
+                // Don't submit the form if it is not present in the request
                 return Ok(());
             };
-            data
+
+            request_handling::body_data(params, files)
         };
 
         // Don't auto-submit the form unless at least one field is present.

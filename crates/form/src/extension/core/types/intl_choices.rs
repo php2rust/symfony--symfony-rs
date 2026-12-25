@@ -38,14 +38,13 @@ pub(crate) fn array_flip(array: &PhpArray) -> PhpArray {
     flipped
 }
 
-/// `$options[$name]` as an optional string (`choice_translation_locale`).
-pub(crate) fn optional_string(
+/// `$options['choice_translation_locale'] ?? \Locale::getDefault()`.
+pub(crate) fn choice_translation_locale(
     options: &OptionsResolver,
-    name: &str,
-) -> Result<Option<String>, ResolverError> {
-    Ok(match options.offset_get(name)? {
-        Value::String(value) => Some(value.to_string_lossy().into_owned()),
-        _ => None,
+) -> Result<String, ResolverError> {
+    Ok(match options.offset_get("choice_translation_locale")? {
+        Value::String(value) => value.to_string_lossy().into_owned(),
+        _ => php_intl::Locale::get_default(),
     })
 }
 

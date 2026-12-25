@@ -1330,9 +1330,19 @@ fn testReverseTransformExpectsValidNumber() {
 #[test]
 fn testReverseTransformDisallowsNaN() {
     // nanRepresentationProvider()
-    for nan in ["nan", "NaN", "NAN"] {
+    for nan in ["nan", "NaN", "NAN", "nAn", "-NaN", "-nan", "NaN "] {
         assert_reverse_fails(nan);
     }
+}
+
+#[test]
+fn testReverseTransformDisallowsLocalizedNaN() {
+    Locale::set_default("fi");
+    assert_exception(
+        "TransformationFailedException",
+        NumberToLocalizedStringTransformer::new(None, None, None, None)
+            .reverse_transform(&Value::from("ep\u{e4}luku")),
+    );
 }
 
 #[test]
@@ -1431,6 +1441,24 @@ fn testReverseTransformBigInt() -> Result<(), Error> {
 }
 
 #[test]
+fn testReverseTransformIntegerLimits() -> Result<(), Error> {
+    set_up();
+    for scale in [None, Some(0), Some(2)] {
+        let transformer = NumberToLocalizedStringTransformer::new(scale, None, None, None);
+        for int in [i64::MAX, i64::MIN] {
+            let result = transformer.reverse_transform(&Value::from(int.to_string()))?;
+            assert!(Value::Int(int).identical(&result), "{scale:?}: {result:?}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testReverseTransformDisallowsIntegerOverflow() {
+    assert_reverse_fails("99999999999999999999");
+}
+
+#[test]
 fn testReverseTransformSmallInt() -> Result<(), Error> {
     set_up();
     let transformer = NumberToLocalizedStringTransformer::new(None, Some(true), None, None);
@@ -1488,5 +1516,61 @@ fn testReverseTransformDoesNotCauseIntegerPrecisionLoss() -> Result<(), Error> {
     let large_int = i64::MAX - 1;
     let result = transformer.reverse_transform(&Value::from(large_int.to_string()))?;
     assert!(Value::Int(large_int).identical(&result), "{result:?}");
+    Ok(())
+}
+
+#[test]
+fn testReverseTransformBigNumbersWithScale() -> Result<(), Error> {
+    set_up();
+    let half_up = NumberFormatter::ROUND_HALFUP;
+    for (expected, scale, rounding_mode, text) in [
+        (
+            Value::Float(1_234_567_890_123.45),
+            2,
+            half_up,
+            "1234567890123.45",
+        ),
+        (
+            Value::Float(1_234_567_890_123.45),
+            2,
+            NumberFormatter::ROUND_DOWN,
+            "1234567890123.45",
+        ),
+        (
+            Value::Float(60_000_000_000_000.0),
+            2,
+            half_up,
+            "60000000000000.00",
+        ),
+        (
+            Value::Int(6_000_000_000_000_000),
+            0,
+            half_up,
+            "6000000000000000",
+        ),
+        (
+            Value::Int(123_456_789_012_345_680),
+            0,
+            half_up,
+            "123456789012345680",
+        ),
+        (
+            Value::Int(9_223_372_036_854_774_784),
+            0,
+            half_up,
+            "9223372036854774784",
+        ),
+        (
+            Value::Int(-9_223_372_036_854_774_784),
+            0,
+            half_up,
+            "-9223372036854774784",
+        ),
+    ] {
+        let transformer =
+            NumberToLocalizedStringTransformer::new(Some(scale), None, Some(rounding_mode), None);
+        let actual = transformer.reverse_transform(&Value::from(text))?;
+        assert!(expected.identical(&actual), "{text}: {actual:?}");
+    }
     Ok(())
 }

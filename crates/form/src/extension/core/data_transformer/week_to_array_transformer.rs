@@ -17,18 +17,19 @@ use crate::php::implode_keys;
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct WeekToArrayTransformer;
 
-/// `'/^(?P<year>\d{4})-W(?P<week>\d{2})$/'`: the year and the week.
+/// `'/^(?P<year>\d{4,})-W(?P<week>\d{2})$/'`: the year and the week.
 fn parse(value: &[u8]) -> Option<(i64, i64)> {
     let digits = |bytes: &[u8]| {
-        bytes
-            .iter()
-            .all(u8::is_ascii_digit)
-            .then(|| bytes.iter().fold(0i64, |n, b| n * 10 + i64::from(b - b'0')))
+        bytes.iter().all(u8::is_ascii_digit).then(|| {
+            bytes.iter().fold(0i64, |n, b| {
+                n.saturating_mul(10).saturating_add(i64::from(b - b'0'))
+            })
+        })
     };
     // `$` also matches before a final newline.
     let value = value.strip_suffix(b"\n").unwrap_or(value);
     match value {
-        [y @ .., b'-', b'W', w0, w1] if y.len() == 4 => Some((digits(y)?, digits(&[*w0, *w1])?)),
+        [y @ .., b'-', b'W', w0, w1] if y.len() >= 4 => Some((digits(y)?, digits(&[*w0, *w1])?)),
         _ => None,
     }
 }
@@ -110,18 +111,25 @@ impl DataTransformerInterface for WeekToArrayTransformer {
             )));
         };
 
+        if year < 1 {
+            return Err(Error::transformation_failed(format!(
+                "Year \"{year}\" is not a valid year."
+            )));
+        }
+
         // The 28th December is always in the last week of the year
-        let last_week = DateTimeImmutable::new(&format!("{year}-12-28"), None)
+        let last_week = DateTimeImmutable::new("@0", None)
+            .and_then(|date| date.set_date(year, 12, 28))
             .map_err(|e| transformation_failed(&e))?
             .format("W")
             .parse::<i64>()
             .unwrap_or(0);
-        if last_week < week {
+        if week < 1 || week > last_week {
             return Err(Error::transformation_failed(format!(
                 "Week \"{week}\" does not exist for year \"{year}\"."
             )));
         }
 
-        Ok(Value::from(format!("{year}-W{week:02}")))
+        Ok(Value::from(format!("{year:04}-W{week:02}")))
     }
 }

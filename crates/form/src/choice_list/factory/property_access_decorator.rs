@@ -12,12 +12,12 @@ use symfony_property_access::property_path_builder::PathArg;
 use symfony_property_access::{PropertyAccess, PropertyAccessorInterface, PropertyPath};
 
 use crate::callable::Callable;
+use crate::choice_list::ChoiceListRef;
 use crate::choice_list::factory::choice_list_factory_interface::{
     ChoiceListFactoryInterface, ChoiceListFactoryRef, ViewOptions,
 };
 use crate::choice_list::loader::ChoiceLoaderRef;
 use crate::choice_list::view::ChoiceListViewRef;
-use crate::choice_list::{ChoiceListInterface, ChoiceListRef};
 use crate::exception::Error;
 
 /// A shared property accessor.
@@ -192,7 +192,7 @@ impl ChoiceListFactoryInterface for PropertyAccessDecorator {
 
     fn create_view(
         &self,
-        list: &dyn ChoiceListInterface,
+        list: &ChoiceListRef,
         options: &ViewOptions,
     ) -> Result<ChoiceListViewRef, Error> {
         let options = ViewOptions {

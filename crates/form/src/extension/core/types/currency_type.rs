@@ -16,7 +16,7 @@ use symfony_intl::{Currencies, Validity};
 use symfony_options_resolver::exception::{Class as ResolverClass, Error as ResolverError};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
-use super::intl_choices::{array_flip, intl_error, loader, optional_string};
+use super::intl_choices::{array_flip, choice_translation_locale, intl_error, loader};
 use super::{choice_type, resolver_error};
 use crate::choice_list::factory::caching_factory_decorator::object_id;
 use crate::exception::Error;
@@ -32,7 +32,7 @@ pub struct CurrencyType;
 /// The filters of the currencies.
 #[derive(Debug, Clone)]
 struct Filters {
-    choice_translation_locale: Option<String>,
+    choice_translation_locale: String,
     active_at: Option<DateTimeImmutable>,
     not_active_at: Option<DateTimeImmutable>,
     legal_tender: Option<bool>,
@@ -42,7 +42,7 @@ struct Filters {
 impl Filters {
     /// The currency names by their codes, flipped.
     fn choices(&self) -> Result<PhpArray, symfony_intl::Error> {
-        let locale = self.choice_translation_locale.as_deref();
+        let locale = Some(self.choice_translation_locale.as_str());
         if self.active_at.is_none() && self.not_active_at.is_none() && self.legal_tender.is_none() {
             return Ok(array_flip(&Currencies::get_names(locale)?));
         }
@@ -104,9 +104,7 @@ impl Filters {
 
         format!(
             "{}{date_cache_key}{legal_tender_cache_key}{}",
-            self.choice_translation_locale
-                .as_deref()
-                .unwrap_or_default(),
+            self.choice_translation_locale,
             i64::from(self.include_undated)
         )
     }
@@ -134,7 +132,7 @@ impl FormTypeInterface for CurrencyType {
         let this = object_id(self);
         let choice_loader = DefaultValue::lazy(move |options| {
             let filters = Filters {
-                choice_translation_locale: optional_string(options, "choice_translation_locale")?,
+                choice_translation_locale: choice_translation_locale(options)?,
                 active_at: optional_date(options, "active_at")?,
                 not_active_at: optional_date(options, "not_active_at")?,
                 legal_tender: match options.offset_get("legal_tender")? {

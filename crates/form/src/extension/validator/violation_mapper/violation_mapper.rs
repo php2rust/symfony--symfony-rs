@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Validator/ViolationMapper/ViolationMapper.php
 
+use std::collections::HashMap;
 use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
@@ -28,8 +29,6 @@ use crate::php;
 
 /// `Symfony\Component\Validator\Constraints\File`.
 const FILE_CONSTRAINT: &str = "Symfony\\Component\\Validator\\Constraints\\File";
-/// `(string) \UPLOAD_ERR_INI_SIZE`.
-const UPLOAD_ERR_INI_SIZE: &str = "1";
 
 /// `ViolationMapper`: adds each violation of a validated form tree to the
 /// form it belongs to, following the `error_mapping` options.
@@ -188,29 +187,27 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
         .any(|window| window == needle)
 }
 
-impl ViolationMapper {
-    /// `new ViolationMapper($formRenderer, $translator)`.
-    pub fn new(
-        form_renderer: Option<Arc<dyn FormRendererInterface>>,
-        translator: Option<Arc<dyn TranslatorInterface>>,
-    ) -> Self {
-        Self {
-            form_renderer,
-            translator,
-        }
-    }
+/// `$originForms`: the forms that the elements of a reconstructed property
+/// path come from, by the offset in the path.
+type OriginForms = HashMap<usize, FormRef>;
 
+/// The search of the form that a property path maps to.
+struct Matcher {
+    allow_non_synchronized: bool,
+    origin_forms: OriginForms,
+}
+
+impl Matcher {
     /// `acceptsErrors($form)`.
-    fn accepts_errors(allow_non_synchronized: bool, form: &FormRef) -> bool {
-        allow_non_synchronized || form.is_synchronized()
+    fn accepts_errors(&self, form: &FormRef) -> bool {
+        self.allow_non_synchronized || form.is_synchronized()
     }
 
-    /// `matchChild($form, $it)`: the child that the start of the path at
-    /// the cursor's position maps to.
-    fn match_child(form: &FormRef, it: &mut Cursor) -> Result<Option<FormRef>, Error> {
-        let mut target = None;
+    /// `matchChild($form, $it, $originForms)`: the child that the start of
+    /// the path at the cursor's position maps to.
+    fn match_child(&self, form: &FormRef, it: &mut Cursor) -> Result<Option<FormRef>, Error> {
         let mut chunk = String::new();
-        let mut found_at_index = None;
+        let mut found: Option<(usize, &Vec<FormRef>)> = None;
 
         // The mapping rules of the form; dot rules come at the very end.
         let mut rules: Vec<MappingRule> = error_mapping(form)
@@ -223,8 +220,15 @@ impl ViolationMapper {
 
         let mut all_children = Vec::new();
         inherit_data_aware_children(form, &mut all_children);
-        let mut children: Vec<Option<FormRef>> = all_children.iter().cloned().map(Some).collect();
+        let mut children: HashMap<String, Vec<FormRef>> = HashMap::new();
+        for child in &all_children {
+            children
+                .entry(property_path_string(child))
+                .or_default()
+                .push(child.clone());
+        }
         let start_index = it.valid().then_some(it.key);
+        let origin = start_index.and_then(|index| self.origin_forms.get(&index));
 
         while it.valid() {
             if it.is_index() {
@@ -250,43 +254,40 @@ impl ViolationMapper {
             }
             rules = kept;
 
-            for slot in &mut children {
-                let Some(child) = slot else { continue };
-                let child_path = property_path_string(child);
-                if child_path == chunk {
-                    target = Some(child.clone());
-                    found_at_index = Some(it.key);
-                } else if child_path.starts_with(&chunk) {
-                    continue;
-                }
-                *slot = None;
+            if let Some(candidates) = children.get(&chunk) {
+                found = Some((it.key, candidates));
             }
 
             it.next();
         }
 
-        // No child matched the violation path verbatim: retry with
-        // camelized paths.
-        if target.is_none()
-            && let Some(start_index) = start_index
+        let Some((found_at_index, candidates)) = found else {
+            // No child matched the violation path verbatim: retry with
+            // camelized paths.
+            return match start_index {
+                Some(start_index) => self.match_camelized_child(&all_children, it, start_index),
+                None => Ok(None),
+            };
+        };
+
+        if let Some(origin) = origin
+            && candidates.iter().any(|child| Arc::ptr_eq(child, origin))
         {
-            return Ok(Self::match_camelized_child(&all_children, it, start_index));
-        }
-
-        if let Some(found_at_index) = found_at_index {
             it.seek(found_at_index);
+            return Ok(Some(origin.clone()));
         }
 
-        Ok(target)
+        self.select_candidate(candidates, it, found_at_index)
     }
 
-    /// `matchCamelizedChild($children, $it, $startIndex)`.
+    /// `matchCamelizedChild($children, $it, $startIndex, $originForms)`.
     fn match_camelized_child(
+        &self,
         children: &[FormRef],
         it: &mut Cursor,
         start_index: usize,
-    ) -> Option<FormRef> {
-        let mut target = None;
+    ) -> Result<Option<FormRef>, Error> {
+        let mut candidates = Vec::new();
         let mut chunk = String::new();
         let mut found_at_index = None;
         let mut child_paths: Vec<Option<String>> = children
@@ -305,11 +306,14 @@ impl ViolationMapper {
                 chunk.push_str(&camelize(it.current()));
             }
 
-            for (i, slot) in child_paths.iter_mut().enumerate() {
+            for (child, slot) in children.iter().zip(&mut child_paths) {
                 let Some(child_path) = slot else { continue };
                 if *child_path == chunk {
-                    target = Some(children[i].clone());
-                    found_at_index = Some(it.key);
+                    if found_at_index != Some(it.key) {
+                        candidates.clear();
+                        found_at_index = Some(it.key);
+                    }
+                    candidates.push(child.clone());
                 } else if child_path.starts_with(&chunk) {
                     continue;
                 }
@@ -318,19 +322,81 @@ impl ViolationMapper {
             it.next();
         }
 
-        if let Some(found_at_index) = found_at_index {
-            it.seek(found_at_index);
+        found_at_index.map_or(Ok(None), |index| {
+            self.select_candidate(&candidates, it, index)
+        })
+    }
+
+    /// `selectCandidate($candidates, $it, $foundAtIndex, $originForms)`:
+    /// the candidate through which the longest part of the property path
+    /// can be matched, the last one on a tie.
+    fn select_candidate(
+        &self,
+        candidates: &[FormRef],
+        it: &mut Cursor,
+        found_at_index: usize,
+    ) -> Result<Option<FormRef>, Error> {
+        let mut target = candidates.last();
+
+        if candidates.len() > 1 {
+            let mut deepest_index = 0;
+
+            for candidate in candidates {
+                it.seek(found_at_index);
+
+                let index = self.match_descendants(candidate, it)?;
+                if deepest_index <= index {
+                    target = Some(candidate);
+                    deepest_index = index;
+                }
+            }
         }
 
-        target
+        it.seek(found_at_index);
+
+        Ok(target.cloned())
+    }
+
+    /// `matchDescendants($form, $it, $originForms)`: the index of the last
+    /// element of the property path that the mapping can reach through the
+    /// descendants of the form.
+    fn match_descendants(&self, form: &FormRef, it: &mut Cursor) -> Result<usize, Error> {
+        let mut index = it.key;
+        let mut form = form.clone();
+
+        it.next();
+        while self.accepts_errors(&form) && it.valid() {
+            let Some(child) = self.match_child(&form, it)? else {
+                break;
+            };
+            form = child;
+            index = it.key;
+            it.next();
+        }
+
+        Ok(index)
+    }
+}
+
+impl ViolationMapper {
+    /// `new ViolationMapper($formRenderer, $translator)`.
+    pub fn new(
+        form_renderer: Option<Arc<dyn FormRendererInterface>>,
+        translator: Option<Arc<dyn TranslatorInterface>>,
+    ) -> Self {
+        Self {
+            form_renderer,
+            translator,
+        }
     }
 
     /// `reconstructPath($violationPath, $origin)`: the violation path
     /// with the child forms (`children[...]`) replaced by their property
-    /// paths.
+    /// paths. Notes in `origin_forms` where each of them is.
     fn reconstruct_path(
         violation_path: &ViolationPath,
         origin: &FormRef,
+        origin_forms: &mut OriginForms,
     ) -> Result<Option<RelativePath>, Error> {
         let to_form = |e: symfony_property_access::exception::Error| Error::php(e.to_thrown());
         let mut builder =
@@ -361,6 +427,9 @@ impl ViolationMapper {
                     // not happen.
                     break;
                 };
+                if let Ok(offset) = usize::try_from(i) {
+                    origin_forms.insert(offset, scope.clone());
+                }
                 builder
                     .replace(i, 1, PathArg::Path(&property_path), 0, 0)
                     .map_err(to_form)?;
@@ -462,21 +531,25 @@ impl ViolationMapperInterface for ViolationMapper {
         form: &FormRef,
         allow_non_synchronized: bool,
     ) -> Result<(), Error> {
-        let accepts_errors = |form: &FormRef| Self::accepts_errors(allow_non_synchronized, form);
-
         // The scope is the most specific form found so far that the error
         // is mapped to. The mapper then looks for more specific matches in
         // the children of the scope.
         let mut violation_path = None;
         let mut relative_path = None;
-        let mut matched = false;
+        let mut origin_forms = OriginForms::new();
+        let mut found = false;
 
         // No ViolationPath for an empty property path.
         if !violation.get_property_path().is_empty() {
             let path = ViolationPath::new(violation.get_property_path())?;
-            relative_path = Self::reconstruct_path(&path, form)?;
+            relative_path = Self::reconstruct_path(&path, form, &mut origin_forms)?;
             violation_path = Some(path);
         }
+
+        let matcher = Matcher {
+            allow_non_synchronized,
+            origin_forms,
+        };
 
         // An empty violation path: the violation belongs to the root form.
         let mut scope = form.clone();
@@ -489,13 +562,13 @@ impl ViolationMapperInterface for ViolationMapper {
             scope = relative_path.get_root().clone();
             let mut it = Cursor::new(&**relative_path);
 
-            while accepts_errors(&scope) {
-                let Some(child) = Self::match_child(&scope, &mut it)? else {
+            while matcher.accepts_errors(&scope) {
+                let Some(child) = matcher.match_child(&scope, &mut it)? else {
                     break;
                 };
                 scope = child;
                 it.next();
-                matched = true;
+                found = true;
             }
         }
 
@@ -504,12 +577,12 @@ impl ViolationMapperInterface for ViolationMapper {
         // mapped form of the violation path ("children[foo].children[bar]
         // .data.baz" -> "bar").
         if let Some(violation_path) = &violation_path
-            && !matched
+            && !found
         {
             scope = form.clone();
             let mut it = violation_path.get_iterator();
 
-            while accepts_errors(&scope) && it.valid() && it.maps_form() {
+            while matcher.accepts_errors(&scope) && it.valid() && it.maps_form() {
                 let current = it.current().unwrap_or_default();
                 if !scope.has(current) {
                     // A reference to a child that does not exist.
@@ -521,7 +594,7 @@ impl ViolationMapperInterface for ViolationMapper {
         }
 
         // Follow the dot rules to the final target.
-        while accepts_errors(&scope) {
+        while matcher.accepts_errors(&scope) {
             let Some((_, target)) = error_mapping(&scope)
                 .into_iter()
                 .find(|(property_path, _)| property_path == ".")
@@ -532,14 +605,17 @@ impl ViolationMapperInterface for ViolationMapper {
         }
 
         // Only add the error if the form is synchronized.
-        if !accepts_errors(&scope) {
+        if !matcher.accepts_errors(&scope) {
             return Ok(());
         }
 
         if violation
             .get_constraint()
             .is_some_and(|constraint| constraint.is_a(FILE_CONSTRAINT))
-            && violation.get_code() == Some(UPLOAD_ERR_INI_SIZE)
+            // the File constraint reports upload errors with their UPLOAD_ERR_* code
+            && violation.get_code().is_some_and(|code| {
+                !code.is_empty() && code.bytes().all(|byte| byte.is_ascii_digit())
+            })
         {
             let mut errors_target = scope.clone();
             while errors_target.get_config().get_error_bubbling() {
