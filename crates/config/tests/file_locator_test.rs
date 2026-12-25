@@ -1,4 +1,4 @@
-//! FileLocatorTest.php at symfony/config v8.1.10. Names, providers and
+//! FileLocatorTest.php at symfony/config v8.1.15. Names, providers and
 //! assertions are PHPUnit's. Upstream's `__DIR__` (Tests/, holding
 //! FileLocatorTest.php and Fixtures/) is a temporary directory laid out
 //! the same way; `isAbsolutePath()`, reached by reflection upstream, is

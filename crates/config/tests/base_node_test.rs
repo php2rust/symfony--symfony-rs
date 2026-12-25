@@ -1,4 +1,4 @@
-//! BaseNodeTest.php at symfony/config v8.1.10. The anonymous `BaseNode`
+//! BaseNodeTest.php at symfony/config v8.1.15. The anonymous `BaseNode`
 //! subclass is a [`CustomNode`]; the stubbed parent `NodeInterface` is a
 //! custom node whose `getPath()` returns the stubbed path.
 //!

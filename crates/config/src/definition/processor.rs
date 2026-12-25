@@ -69,8 +69,7 @@ impl Processor {
 
     /// `Processor::normalizeConfig($config, $key, $plural)`: `$plural`
     /// (default: the key and "s") when set, else the singular as a list
-    /// (a string, or an array whose first key is not an int, is one
-    /// element), else `[]`.
+    /// (one element, unless it is an array whose first key is an int), else `[]`.
     pub fn normalize_config(
         config: &PhpArray,
         key: &[u8],
@@ -98,23 +97,10 @@ impl Processor {
         let Some(value) = config.get(&Key::from_bytes(key)).filter(|v| !v.is_null()) else {
             return Ok(PhpArray::new());
         };
-        match value {
-            Value::Array(array) if matches!(array.first(), Some((Key::Int(_), _))) => {
-                Ok(array.clone())
-            }
-            // A string, an array keyed by a string or empty, or an object
-            // (`key()` on an object is deprecated but works; its property
-            // names are not ints here).
-            Value::String(_) | Value::Array(_) | Value::Object(_) => {
-                Ok(PhpArray::list([value.clone()]))
-            }
-            other => Err(Error::new(
-                Class::TypeError,
-                format!(
-                    "key(): Argument #1 ($array) must be of type array, {} given",
-                    php::error_type_name(other)
-                ),
-            )),
-        }
+        Ok(match value {
+            Value::Array(array) if matches!(array.first(), Some((Key::Int(_), _))) => array.clone(),
+            // only one
+            _ => PhpArray::list([value.clone()]),
+        })
     }
 }

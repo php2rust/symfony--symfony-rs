@@ -984,27 +984,24 @@ impl<C: class::Marker, P: Clone> Definition<C, P> {
         self.def.get_node(force_root_node)
     }
 
-    /// `defaultValue($value)`. `ArrayNodeDefinition` and
-    /// `BooleanNodeDefinition` first set the null equivalent from it.
+    /// `defaultValue($value)`. `ArrayNodeDefinition`,
+    /// `BooleanNodeDefinition` and `StringNodeDefinition` first derive the
+    /// null equivalent from it, unless `treatNullLike()` gave another one.
     pub fn default_value(&self, value: impl Into<DefaultValue>) -> Result<Self, Error> {
         let value = value.into();
         let is_null = matches!(&value, DefaultValue::Value(Value::Null));
-        match self.def.builtin() {
-            Some(Builtin::Array) => self.def.write(|s| {
-                s.null_equivalent = if is_null {
-                    Value::Null
-                } else {
-                    Value::Array(PhpArray::new())
-                };
-            }),
-            Some(Builtin::Boolean) => self.def.write(|s| {
-                s.null_equivalent = if is_null {
-                    Value::Null
-                } else {
-                    Value::Bool(true)
-                };
-            }),
-            _ => {}
+        let derived = match self.def.builtin() {
+            Some(Builtin::Array) => Some(Value::Array(PhpArray::new())),
+            Some(Builtin::Boolean) => Some(Value::Bool(true)),
+            Some(Builtin::String) => Some(Value::from("")),
+            _ => None,
+        };
+        if let Some(derived) = derived {
+            self.def.write(|s| {
+                if s.null_equivalent.is_null() || s.null_equivalent.identical(&derived) {
+                    s.null_equivalent = if is_null { Value::Null } else { derived };
+                }
+            });
         }
         if self.def.read(|s| s.required) {
             return Err(self.required_and_default());

@@ -1,4 +1,4 @@
-//! ComposerResourceTest.php at symfony/config v8.1.10. Names and
+//! ComposerResourceTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's. PHP reflects its own Composer autoloader
 //! (`ComposerAutoloaderInit*`, `Composer\Autoload\ClassLoader`); here the
 //! program registers its autoloader's vendor directory, so the test makes

@@ -11,7 +11,7 @@ use php_value::{Number, Value};
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node, ScalarKind};
 use crate::definition::exception::Error;
 use crate::definition::numeric_node::NumericData;
-use crate::definition::scalar_node::{invalid_type, scalar};
+use crate::definition::scalar_node::{scalar, validate_unless_null};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\FloatNode";
 
@@ -48,6 +48,6 @@ impl FloatNode {
 pub(crate) fn validate_type(node: &Node, value: &Value) -> Result<(), Error> {
     match value {
         Value::Int(_) | Value::Float(_) => Ok(()),
-        _ => Err(invalid_type(node, "float", value)),
+        _ => validate_unless_null(node, "float", value),
     }
 }

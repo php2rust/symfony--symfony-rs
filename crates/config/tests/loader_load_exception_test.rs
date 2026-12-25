@@ -1,4 +1,4 @@
-//! LoaderLoadExceptionTest.php at symfony/config v8.1.10. Names and
+//! LoaderLoadExceptionTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's; `new \Exception($message)` is an `Error` of
 //! class `\Exception`.
 //!

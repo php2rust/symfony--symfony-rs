@@ -1,13 +1,14 @@
-//! IntegerNodeTest.php at symfony/config v8.1.10. Names and assertions
+//! IntegerNodeTest.php at symfony/config v8.1.15. Names and assertions
 //! are PHPUnit's; provider rows are upstream's, written as literals.
 //! Placeholders are thread-local here, so each test starts from none.
 //!
 //! Upstream: symfony/config Tests/Definition/IntegerNodeTest.php
 
-use common::{TestResult, expect_class};
+use common::{TestResult, expect_class, expect_exception};
 use php_value::object::StdClass;
 use php_value::{Number, PhpArray, Value, php_array};
 use symfony_config::Class;
+use symfony_config::definition::builder::IntegerNodeDefinition;
 use symfony_config::definition::{IntegerNode, reset_placeholders, set_placeholder};
 
 use crate::common;
@@ -66,5 +67,45 @@ fn testFinalizeAcceptsEnvPlaceholderBelowMin() -> TestResult {
     let result = node.finalize(Value::from("env_BAR"));
     reset_placeholders();
     assert_eq!(result?, Value::from("env_BAR"));
+    Ok(())
+}
+
+#[test]
+fn testNullIsAcceptedWhenTheDefaultIsNull() -> TestResult {
+    let node = IntegerNodeDefinition::new("test")
+        .default_null()?
+        .min(4)?
+        .get_node(false)?;
+
+    assert!(node.normalize(Value::Null)?.is_null());
+    assert!(node.finalize(Value::Null)?.is_null());
+    Ok(())
+}
+
+#[test]
+fn testInvalidValueWhenTheDefaultIsNull() -> TestResult {
+    let node = IntegerNodeDefinition::new("test")
+        .default_null()?
+        .get_node(false)?;
+
+    expect_exception(
+        node.normalize("foo".into()),
+        Class::InvalidType,
+        "Invalid type for path \"test\". Expected \"int\" or \"null\", but got \"string\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testNullIsRejectedWhenTheDefaultIsNotNull() -> TestResult {
+    let node = IntegerNodeDefinition::new("test")
+        .default_value(Value::Int(3))?
+        .get_node(false)?;
+
+    expect_exception(
+        node.normalize(Value::Null),
+        Class::InvalidType,
+        "Invalid type for path \"test\". Expected \"int\", but got \"null\".",
+    );
     Ok(())
 }

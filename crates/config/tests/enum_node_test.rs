@@ -1,4 +1,4 @@
-//! EnumNodeTest.php at symfony/config v8.1.10. Names and assertions are
+//! EnumNodeTest.php at symfony/config v8.1.15. Names and assertions are
 //! PHPUnit's. The fixtures' enums are registered in a Registry
 //! (`common::enums`), as PHP's autoloader would load them. Placeholders are
 //! thread-local here, so each test starts from none; the two placeholder
@@ -322,5 +322,73 @@ fn testFinalizeNullableBackedEnum() -> TestResult {
     let node = EnumNode::of_enum("status", None, &fixture("StringBackedTestEnum"), &e)?;
     node.set_allow_empty_value(true)?; // Equivalent to ->defaultNull() in the builder
     assert!(node.finalize(Value::Null)?.is_null());
+    Ok(())
+}
+
+#[test]
+fn testFinalizeWithIntegerEnumFqcnAcceptsLosslessNumericString() -> TestResult {
+    let e = enums();
+    let node = EnumNode::of_enum("foo", None, &fixture("IntegerBackedTestEnum"), &e)?;
+    for value in ["1", "+1", "01", "1.0", "1e0", " 1 ", "1\n"] {
+        assert_eq!(
+            node.finalize(value.into())?,
+            case(&e, "IntegerBackedTestEnum::One"),
+            "{value:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testFinalizeWithIntegerEnumFqcnRejectsFractionalOrOutOfRangeString() -> TestResult {
+    let e = enums();
+    let fqcn = fixture("IntegerBackedTestEnum");
+    let node = EnumNode::of_enum("foo", None, &fqcn, &e)?;
+    for value in [
+        "1.5",
+        "-1.5",
+        "15e-1",
+        "1e1",
+        "9223372036854775807.0",
+        "1e20",
+        "9223372036854775808",
+    ] {
+        expect_exception(
+            node.finalize(value.into()),
+            Class::InvalidConfiguration,
+            &format!(
+                "The value \"{value}\" is not allowed for path \"foo\". Permissible values: 1, 2 (cases of the \"{fqcn}\" enum)."
+            ),
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testFinalizeWithNonFiniteFloats() -> TestResult {
+    let node = EnumNode::new(
+        "foo",
+        None,
+        vec![1.5.into(), f64::INFINITY.into(), f64::NEG_INFINITY.into()],
+    )?;
+
+    expect_exception(
+        node.finalize(f64::NAN.into()),
+        Class::InvalidConfiguration,
+        "The value of type \"float\" is not allowed for path \"foo\". Permissible values: 1.5, INF, -INF.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testFinalizeWithEnumCaseOfAnotherEnum() -> TestResult {
+    let e = enums();
+    let node = EnumNode::new("foo", None, vec!["foo".into(), case(&e, "TestEnum::Foo")])?;
+
+    expect_exception(
+        node.finalize(case(&e, "TestEnum2::Foo")),
+        Class::InvalidConfiguration,
+        "The value of type \"Symfony\\Component\\Config\\Tests\\Fixtures\\TestEnum2\" is not allowed for path \"foo\". Permissible values: \"foo\", Symfony\\Component\\Config\\Tests\\Fixtures\\TestEnum::Foo.",
+    );
     Ok(())
 }

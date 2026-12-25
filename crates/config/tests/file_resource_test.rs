@@ -1,4 +1,4 @@
-//! FileResourceTest.php at symfony/config v8.1.10. Names and assertions
+//! FileResourceTest.php at symfony/config v8.1.15. Names and assertions
 //! are PHPUnit's. `sys_get_temp_dir()` is a private temporary directory;
 //! `serialize()`/`unserialize()` go through `__serialize()` and
 //! `from_serialized()`.

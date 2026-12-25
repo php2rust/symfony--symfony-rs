@@ -23278,7 +23278,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 77] Premature end of data in tag a line 1 (in n/a - line 1, column 4)",
+                "[ERROR 77] Premature end of data in tag a line 1 (in n/a - line 1, column 4)",
                 0,
                 null
             ]
@@ -23289,7 +23289,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 76] Opening and ending tag mismatch: a line 1 and b (in n/a - line 1, column 8)",
+                "[ERROR 76] Opening and ending tag mismatch: a line 1 and b (in n/a - line 1, column 8)",
                 0,
                 null
             ]
@@ -23319,7 +23319,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[WARNING 100] xmlns: URI rel is not absolute (in n/a - line 1, column 15)\n[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 15)\n[ERROR 76] Opening and ending tag mismatch: b line 2 and a (in n/a - line 3, column 5)\n[ERROR 77] Premature end of data in tag a line 1 (in n/a - line 3, column 5)",
+                "[WARNING 100] xmlns: URI rel is not absolute (in n/a - line 1, column 15)\n[ERROR 76] Opening and ending tag mismatch: b line 2 and a (in n/a - line 3, column 5)\n[ERROR 77] Premature end of data in tag a line 1 (in n/a - line 3, column 5)",
                 0,
                 null
             ]
@@ -23374,7 +23374,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 5] Extra content at the end of the document (in n/a - line 1, column 5)",
+                "[ERROR 5] Extra content at the end of the document (in n/a - line 1, column 5)",
                 0,
                 null
             ]
@@ -23385,7 +23385,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 26] Entity 'undefined' not defined (in n/a - line 1, column 15)",
+                "[ERROR 26] Entity 'undefined' not defined (in n/a - line 1, column 15)",
                 0,
                 null
             ]
@@ -23396,7 +23396,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 9] Input is not proper UTF-8, indicate encoding !\nBytes: 0x80 0x3C 0x2F 0x61 (in n/a - line 1, column 4)",
+                "[ERROR 9] Input is not proper UTF-8, indicate encoding !\nBytes: 0x80 0x3C 0x2F 0x61 (in n/a - line 1, column 4)",
                 0,
                 null
             ]
@@ -23451,7 +23451,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 42] Attribute c redefined (in n/a - line 2, column 15)\n[ERROR 76] Opening and ending tag mismatch: d line 4 and a (in n/a - line 5, column 5)\n[ERROR 77] Premature end of data in tag a line 1 (in n/a - line 5, column 5)",
+                "[ERROR 42] Attribute c redefined (in n/a - line 2, column 15)\n[ERROR 76] Opening and ending tag mismatch: d line 4 and a (in n/a - line 5, column 5)\n[ERROR 77] Premature end of data in tag a line 1 (in n/a - line 5, column 5)",
                 0,
                 null
             ]
@@ -23500,7 +23500,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 62] Sequence ']]>' not allowed in content (in n/a - line 1, column 4)",
+                "[ERROR 62] Sequence ']]>' not allowed in content (in n/a - line 1, column 4)",
                 0,
                 null
             ]
@@ -24573,7 +24573,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 2, column 6)\n[ERROR 77] Premature end of data in tag root line 2 (in n/a - line 3, column 1)",
+                "[ERROR 77] Premature end of data in tag root line 2 (in n/a - line 3, column 1)",
                 0,
                 null
             ]
@@ -24584,7 +24584,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[WARNING 100] xmlns: URI rel is not absolute (in n/a - line 2, column 15)\n[ERROR 522] Validation failed: no DTD found ! (in n/a - line 2, column 15)\n[ERROR 76] Opening and ending tag mismatch: b line 3 and a (in n/a - line 4, column 5)\n[ERROR 77] Premature end of data in tag a line 2 (in n/a - line 5, column 1)",
+                "[WARNING 100] xmlns: URI rel is not absolute (in n/a - line 2, column 15)\n[ERROR 76] Opening and ending tag mismatch: b line 3 and a (in n/a - line 4, column 5)\n[ERROR 77] Premature end of data in tag a line 2 (in n/a - line 5, column 1)",
                 0,
                 null
             ]
@@ -24603,7 +24603,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 1, column 3)\n[ERROR 5] Extra content at the end of the document (in n/a - line 2, column 1)",
+                "[ERROR 5] Extra content at the end of the document (in n/a - line 2, column 1)",
                 0,
                 null
             ]
@@ -24778,7 +24778,7 @@
             [
                 "throws",
                 "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
-                "[ERROR 522] Validation failed: no DTD found ! (in n/a - line 2, column 6)\n[ERROR 77] Premature end of data in tag root line 2 (in n/a - line 3, column 1)",
+                "[ERROR 77] Premature end of data in tag root line 2 (in n/a - line 3, column 1)",
                 0,
                 null
             ]

@@ -889,6 +889,7 @@ impl Node {
                 ScalarKind::String => string_node::validate_type(self, value),
                 ScalarKind::Enum(_) => enum_node::validate_type(self, value),
             },
+            Kind::Prototyped(_, proto) if value.is_null() && proto.default_to_null => Ok(()),
             Kind::Array(data) | Kind::Prototyped(data, _) => {
                 array_node::validate_type(self, &data, value)
             }

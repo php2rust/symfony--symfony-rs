@@ -66,6 +66,31 @@ pub(crate) fn invalid_type(node: &Node, expected: &str, value: &Value) -> Error 
     )
 }
 
+/// `validateType()` of a string, float or int node for a value of another
+/// type: `null` passes when it is the node's default.
+pub(crate) fn validate_unless_null(
+    node: &Node,
+    expected: &str,
+    value: &Value,
+) -> Result<(), Error> {
+    if !defaults_to_null(node)? {
+        return Err(invalid_type(node, expected, value));
+    }
+    if value.is_null() {
+        return Ok(());
+    }
+    Err(invalid_type(
+        node,
+        &format!("{expected}\" or \"null"),
+        value,
+    ))
+}
+
+/// `$node->hasDefaultValue() && null === $node->getDefaultValue()`.
+pub(crate) fn defaults_to_null(node: &Node) -> Result<bool, Error> {
+    Ok(node.has_default_value() && node.get_default_value()?.is_null())
+}
+
 /// `ScalarNode`'s `validateType()`.
 pub(crate) fn validate_type(node: &Node, value: &Value) -> Result<(), Error> {
     match value {

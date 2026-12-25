@@ -228,6 +228,12 @@ impl GlobResource {
 
     /// `getIterator()`: the paths found, in upstream's order.
     pub fn get_iterator(&self) -> Result<Vec<Vec<u8>>, Error> {
+        self.walk(false)
+    }
+
+    /// `walk()`: for the hash, what a recursive search finds needs neither
+    /// an order nor to be a file (a broken link).
+    fn walk(&self, for_hash: bool) -> Result<Vec<Vec<u8>>, Error> {
         let mut out = Vec::new();
         if (!self.recursive && self.pattern.is_empty()) || !fs::file_exists(&self.prefix) {
             return Ok(out);
@@ -338,8 +344,10 @@ impl GlobResource {
                     continue;
                 }
                 let mut files = Vec::new();
-                self.walk(&path, rx, prefix_len, &mut files)?;
-                files.sort_by(|a, b| strnatcmp(a, b));
+                self.descend(&path, rx, prefix_len, for_hash, &mut files)?;
+                if !for_hash {
+                    files.sort_by(|a, b| strnatcmp(a, b));
+                }
                 out.extend(files);
             }
 
@@ -382,12 +390,13 @@ impl GlobResource {
 
     /// `RecursiveIteratorIterator(RecursiveCallbackFilterIterator(
     /// RecursiveDirectoryIterator($path, SKIP_DOTS | FOLLOW_SYMLINKS),
-    /// …), LEAVES_ONLY)`, keeping files.
-    fn walk(
+    /// …), LEAVES_ONLY)`, keeping files, or every leaf for the hash.
+    fn descend(
         &self,
         dir: &[u8],
         rx: Option<&[u8]>,
         prefix_len: usize,
+        for_hash: bool,
         out: &mut Vec<Vec<u8>>,
     ) -> Result<(), Error> {
         let names = fs::read_dir(dir).map_err(|reason| {
@@ -413,8 +422,8 @@ impl GlobResource {
                 continue;
             }
             if is_dir {
-                self.walk(&path, rx, prefix_len, out)?;
-            } else if fs::is_file(&path) {
+                self.descend(&path, rx, prefix_len, for_hash, out)?;
+            } else if for_hash || fs::is_file(&path) {
                 out.push(path);
             }
         }
@@ -422,12 +431,11 @@ impl GlobResource {
     }
 
     fn compute_hash(&self) -> Result<Vec<u8>, Error> {
-        let mut data = Vec::new();
-        for path in self.get_iterator()? {
-            data.extend_from_slice(&path);
-            data.push(b'\n');
-        }
-        Ok(xxh128(&data))
+        // only the list of paths matters
+        let mut paths = self.walk(true)?;
+        paths.sort_unstable();
+        paths.dedup();
+        Ok(xxh128(&paths.join(&b'\n')))
     }
 }
 
@@ -448,7 +456,7 @@ impl ResourceInterface for GlobResource {
         s.push(if self.for_exclusion { b'1' } else { b'0' });
         s.extend_from_slice(&php::implode(
             b"\0",
-            self.excluded_prefixes.values().map(php::to_bytes),
+            self.excluded_prefixes.keys().map(php::key_bytes),
         ));
         s
     }

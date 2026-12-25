@@ -1,4 +1,4 @@
-//! NormalizationTest.php at symfony/config v8.1.10. Names, providers and
+//! NormalizationTest.php at symfony/config v8.1.15. Names, providers and
 //! assertions are PHPUnit's; `assertSame()` is `identical()`.
 //!
 //! Upstream: symfony/config Tests/Definition/NormalizationTest.php
@@ -228,4 +228,30 @@ fn testFloatLikeValueAsMapKeyAttribute() -> TestResult {
         )]),
         array(php_array!["3.0" => array(php_array!["foo" => "bar"])]),
     )
+}
+
+#[test]
+fn testScalarUnderSingularKey() -> TestResult {
+    for (kind, value) in [
+        ("integer", Value::Int(80)),
+        ("float", Value::Float(1.5)),
+        ("boolean", Value::Bool(true)),
+        ("scalar", Value::from("foo")),
+    ] {
+        let tb = TreeBuilder::new("root")?;
+        tb.get_root_node()
+            .fix_xml_config("item", None)
+            .children()
+            .node("items", "array")?
+            .downcast::<class::Array>()
+            .ok_or("not an ArrayNodeDefinition")?
+            .prototype(kind)?;
+
+        assert_normalized(
+            &tb.build_tree()?,
+            array(php_array!["item" => value.clone()]),
+            array(php_array!["items" => array(PhpArray::list([value]))]),
+        )?;
+    }
+    Ok(())
 }

@@ -1,4 +1,4 @@
-//! XmlReferenceDumperTest.php at symfony/config v8.1.10. Names and
+//! XmlReferenceDumperTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's; `PHP_EOL` is `"\n"`, so upstream's
 //! `str_replace("\n", PHP_EOL, ...)` leaves the strings as they are.
 //!

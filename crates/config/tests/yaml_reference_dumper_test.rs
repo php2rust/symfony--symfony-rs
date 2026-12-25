@@ -1,4 +1,4 @@
-//! YamlReferenceDumperTest.php at symfony/config v8.1.10. Names and
+//! YamlReferenceDumperTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's; the data provider is a list of cases.
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/YamlReferenceDumperTest.php

@@ -1,4 +1,4 @@
-//! LoaderTest.php at symfony/config v8.1.10. Names and assertions are
+//! LoaderTest.php at symfony/config v8.1.15. Names and assertions are
 //! PHPUnit's; `assertSame()` on objects is `Arc::ptr_eq`, and a mock's
 //! `expects($this->once())->with(...)` is checked on its recorded calls.
 //!

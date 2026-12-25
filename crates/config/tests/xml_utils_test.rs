@@ -1,4 +1,4 @@
-//! XmlUtilsTest.php at symfony/config v8.1.10. Names and assertions are
+//! XmlUtilsTest.php at symfony/config v8.1.15. Names and assertions are
 //! PHPUnit's; provider rows are upstream's, written as literals. The
 //! fixtures are upstream's Tests/Fixtures, copied to tests/fixtures.
 //!
@@ -431,4 +431,29 @@ fn testLoadWrongEmptyXMLWithErrorHandler() -> TestResult {
         Some(Validation::Schema(&schema)),
     )?;
     Ok(())
+}
+
+#[test]
+fn testParseDoesNotResolveExternalEntities() {
+    // the target is not well-formed on its own, so expanding it would abort the parsing
+    let target = fixtures().join("invalid.xml");
+    let uri = format!(
+        "file:///{}",
+        target
+            .display()
+            .to_string()
+            .replace('\\', "/")
+            .replace(' ', "%20")
+            .trim_start_matches('/')
+    );
+    let content = format!(
+        "<?xml version=\"1.0\"?><!DOCTYPE foo [<!ENTITY xxe SYSTEM \"{uri}\">]><root>&xxe;</root>"
+    );
+
+    // the document is rejected for carrying a doctype, not for failing DTD validation,
+    // which means the doctype was never processed and the entity was never resolved
+    match XmlUtils::parse(content.as_bytes(), None) {
+        Ok(_) => panic!("An exception should have been raised."),
+        Err(e) => assert_eq!("Document types are not allowed.", message(&e)),
+    }
 }

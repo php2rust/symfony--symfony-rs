@@ -1,4 +1,4 @@
-//! ArrayNodeDefinitionTest.php at symfony/config v8.1.10. Names and
+//! ArrayNodeDefinitionTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's; provider rows are upstream's, written as
 //! literals. `getField()` (`ReflectionProperty`) is `property()`, and
 //! the `children` property `getChildNodeDefinitions()`. `assertEquals()`
@@ -756,5 +756,65 @@ fn testFindShouldWorkProperlyForNonDefaultPathSeparator() -> TestResult {
         Array,
         &root_node.find("mailer.configuration.|transports")?,
     );
+    Ok(())
+}
+
+#[test]
+fn testPrototypedArrayWithNullDefaultAcceptsNull() -> TestResult {
+    let list = |items: Value| Value::Array(php_array!["list" => items]);
+    let a = || Value::Array(PhpArray::list([Value::from("a")]));
+    for (name, configs, expected) in [
+        ("unset", vec![Value::Array(PhpArray::new())], Value::Null),
+        ("null", vec![list(Value::Null)], Value::Null),
+        (
+            "list then null",
+            vec![list(a()), list(Value::Null)],
+            Value::Null,
+        ),
+        ("null then list", vec![list(Value::Null), list(a())], a()),
+    ] {
+        let node = ArrayNodeDefinition::new("root");
+        node.children()
+            .array_node("list", None)?
+            .default_null()?
+            .string_prototype()?;
+
+        let processed =
+            Processor::new().process(&node.get_node(false)?, &PhpArray::list(configs))?;
+        assert!(list(expected).identical(&Value::Array(processed)), "{name}");
+    }
+    Ok(())
+}
+
+fn normalize_null(node: &ArrayNodeDefinition) -> Result<Value, Error> {
+    node.scalar_prototype()?;
+    node.get_node(false)?.normalize(Value::Null)
+}
+
+#[test]
+fn testTreatNullLikeIsNotOverriddenByTheDefault() -> TestResult {
+    let bar = || Value::Array(PhpArray::list([Value::from("bar")]));
+    let baz = Value::Array(PhpArray::list([Value::from("baz")]));
+
+    let node = ArrayNodeDefinition::new("root");
+    node.treat_null_like(bar()).default_value(baz)?;
+    assert!(bar().identical(&normalize_null(&node)?));
+
+    let node = ArrayNodeDefinition::new("root");
+    node.treat_null_like(bar()).default_null()?;
+    assert!(bar().identical(&normalize_null(&node)?));
+
+    let node = ArrayNodeDefinition::new("root");
+    node.default_null()?.treat_null_like(bar());
+    assert!(bar().identical(&normalize_null(&node)?));
+    Ok(())
+}
+
+#[test]
+fn testNullIsNormalizedToAnEmptyArrayWhenTheDefaultIsChangedFromNull() -> TestResult {
+    let baz = Value::Array(PhpArray::list([Value::from("baz")]));
+    let node = ArrayNodeDefinition::new("root");
+    node.default_null()?.default_value(baz)?;
+    assert!(Value::Array(PhpArray::new()).identical(&normalize_null(&node)?));
     Ok(())
 }
