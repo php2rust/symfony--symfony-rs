@@ -1,7 +1,7 @@
 # Symfony ExpressionLanguage
 
-Private workspace crate: a port of `symfony/expression-language` v8.1.9
-(`9c2729bc`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/expression-language` v8.1.15
+(`30652032`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. No PHP source code is used: the PHP operators
 and built-ins in `src/php.rs` are written from PHP's documented and
 recorded behaviour, on `php-value` and `php-pcre`. Unofficial, not
@@ -37,7 +37,7 @@ Vectors: `scripts/record.sh expression-language` runs
 compiled PHP compare our source with the source PHP ran, and PHP's
 result with the upstream assertion.
 
-Parity: 101 of 106 upstream tests ported. The 5 `testSerialization`
+Parity: 119 of 124 upstream tests ported. The 5 `testSerialization`
 tests are `n/a`: they test PHP's `serialize()` of objects.
 
 ## Differences

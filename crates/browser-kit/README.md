@@ -1,7 +1,7 @@
 # Symfony BrowserKit
 
-Private workspace crate: a port of `symfony/browser-kit` v8.1.9
-(`90f77a84`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/browser-kit` v8.1.15
+(`25ad23e2`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
