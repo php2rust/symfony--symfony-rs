@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use php_value::clock::{sleep, usleep};
+use php_value::date_interval::DateInterval;
 use symfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::{LimiterInterface, php};
@@ -356,5 +357,44 @@ fn testRejectNegativeLimit() {
         SlidingWindowLimiter::new("test", -1, &interval("PT12S"), shared(&storage)),
         "InvalidArgumentException",
         "Cannot set the limit of \"Symfony\\Component\\RateLimiter\\Policy\\SlidingWindowLimiter\" to 0, as that would never accept any hit.",
+    );
+}
+
+#[test]
+fn testRejectIntervalBelowOneSecond() {
+    let storage = storage();
+    assert_error(
+        SlidingWindowLimiter::new("test", 10, &interval("PT0S"), shared(&storage)),
+        "InvalidIntervalException",
+        "The interval must be positive integer, \"0\" given.",
+    );
+}
+
+#[test]
+fn testRejectNegativeInterval() {
+    let storage = storage();
+    let interval = DateInterval {
+        invert: true,
+        ..interval("PT1S")
+    };
+    assert_error(
+        SlidingWindowLimiter::new("test", 10, &interval, shared(&storage)),
+        "InvalidIntervalException",
+        "The interval must be positive integer, \"-1\" given.",
+    );
+}
+
+/// `DateInterval::createFromDateString('200 milliseconds')`.
+#[test]
+fn testRejectSubsecondInterval() {
+    let storage = storage();
+    let interval = DateInterval {
+        microsecond: 200_000,
+        ..interval("PT0S")
+    };
+    assert_error(
+        SlidingWindowLimiter::new("test", 10, &interval, shared(&storage)),
+        "InvalidIntervalException",
+        "The interval must be positive integer, \"0\" given.",
     );
 }

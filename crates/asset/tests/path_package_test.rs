@@ -9,8 +9,11 @@ use symfony_asset::{PackageInterface, PathPackage};
 
 use crate::common::{StubContext, StubVersionStrategy, TestResult, s};
 
+/// The `data:` URL of `getConfigs()`.
+const SVG: &str = "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22/%3E";
+
 /// `getConfigs()`: (basePath, format, path, expected).
-const CONFIGS: [(&str, &str, &str, &str); 13] = [
+const CONFIGS: [(&str, &str, &str, &str); 16] = [
     (
         "/foo",
         "",
@@ -24,10 +27,18 @@ const CONFIGS: [(&str, &str, &str, &str); 13] = [
         "https://example.com/foo",
     ),
     ("/foo", "", "//example.com/foo", "//example.com/foo"),
+    ("/foo", "", SVG, SVG),
     ("", "", "/foo", "/foo?v1"),
     ("/foo", "", "/bar", "/bar?v1"),
     ("/foo", "", "bar", "/foo/bar?v1"),
+    (
+        "/media",
+        "%s",
+        "thumbnail?src=https://example.com/photo.jpg",
+        "/media/thumbnail?src=https://example.com/photo.jpg",
+    ),
     ("foo", "", "bar", "/foo/bar?v1"),
+    ("0", "", "bar", "/0/bar?v1"),
     ("foo/", "", "bar", "/foo/bar?v1"),
     ("/foo/", "", "bar", "/foo/bar?v1"),
     ("/foo", "version-%2$s/%1$s", "/bar", "/version-v1/bar"),

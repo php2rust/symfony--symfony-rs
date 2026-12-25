@@ -60,7 +60,22 @@ impl Package {
 
     /// `isAbsoluteUrl($url)`: it contains `://` or starts with `//`.
     pub fn is_absolute_url(url: &[u8]) -> bool {
-        url.windows(3).any(|window| window == b"://") || url.starts_with(b"//")
+        let starts_with = |prefix: &[u8]| {
+            url.get(..prefix.len())
+                .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+        };
+        if starts_with(b"data:") || starts_with(b"//") {
+            return true;
+        }
+        let Some(colon) = url.iter().position(|&b| b == b':') else {
+            return false;
+        };
+        let scheme = &url[..colon];
+        scheme.first().is_some_and(u8::is_ascii_alphabetic)
+            && scheme
+                .iter()
+                .all(|b| b.is_ascii_alphanumeric() || b"+.-".contains(b))
+            && url[colon + 1..].starts_with(b"//")
     }
 }
 

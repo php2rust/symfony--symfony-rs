@@ -9,10 +9,11 @@
 //!
 //! Upstream: symfony/stopwatch Tests/StopwatchTest.php
 
+use std::sync::Arc;
 use std::thread::sleep;
 use std::time::Duration;
 
-use php2rs_rustfony_stopwatch::Stopwatch;
+use php2rs_rustfony_stopwatch::{Host, Section, Stopwatch, SystemHost};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -124,6 +125,34 @@ fn testSection() -> TestResult {
     assert_eq!(2, stopwatch.get_section_events("2").len());
     assert_eq!(2, stopwatch.get_section_events("0").len());
     Ok(())
+}
+
+/// `(new Section($origin))->startEvent($name, null)->getOrigin()`.
+fn event_origin(section: &Section, name: &str) -> f64 {
+    section.start_event(name, None).get_origin()
+}
+
+#[test]
+fn testSectionWithZeroOrigin() {
+    let section = Section::new(Arc::new(SystemHost), Some(0.0), false);
+
+    assert_eq!(0.0, event_origin(&section, "foo"));
+    assert_eq!(0.0, event_origin(&section, "bar"));
+}
+
+#[test]
+fn testSectionWithExplicitOrigin() {
+    let section = Section::new(Arc::new(SystemHost), Some(123.5), false);
+
+    assert_eq!(123.5, event_origin(&section, "foo"));
+}
+
+#[test]
+fn testSectionWithoutOrigin() {
+    let section = Section::new(Arc::new(SystemHost), None, false);
+
+    let now = SystemHost.microtime() * 1000.0;
+    assert!((now - event_origin(&section, "foo")).abs() <= DELTA);
 }
 
 #[test]

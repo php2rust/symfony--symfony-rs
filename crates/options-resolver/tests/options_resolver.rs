@@ -2318,6 +2318,35 @@ fn testRemoveLazyOption() -> TestResult {
 }
 
 #[test]
+fn testRemoveNestedOption() -> TestResult {
+    let resolver = OptionsResolver::new();
+    resolver.set_options(
+        "database",
+        nested(|resolver, _| {
+            resolver.set_default("host", "localhost")?;
+            Ok(())
+        }),
+    )?;
+    resolver.remove("database")?;
+
+    assert!(!resolver.is_nested("database"));
+
+    resolver.set_options(
+        "database",
+        nested(|resolver, _| {
+            resolver.set_default("port", 3306)?;
+            Ok(())
+        }),
+    )?;
+
+    assert_same(
+        php_array!["database" => php_array!["port" => 3306]],
+        resolver.resolve(&empty())?,
+    );
+    Ok(())
+}
+
+#[test]
 fn testRemoveNormalizer() -> TestResult {
     let resolver = OptionsResolver::new();
     resolver.set_default("foo", "bar")?;

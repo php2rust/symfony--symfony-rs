@@ -1178,6 +1178,7 @@ impl OptionsResolver {
             state.required.remove(&option);
             state.resolved.remove(&option);
             state.lazy.remove(&option);
+            state.nested.remove(&option);
             state.normalizers.remove(&option);
             state.allowed_types.remove(&option);
             state.allowed_values.remove(&option);
