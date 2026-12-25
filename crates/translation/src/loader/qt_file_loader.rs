@@ -4,20 +4,15 @@
 //! As upstream (recorded on PHP 8.4.27, libxml 2.9.14):
 //! - the resource is checked as the XLIFF loader checks a file name
 //!   (`stream_is_local()`, `file_exists()`), then read with `XmlUtils`'s
-//!   `loadFile()`; its `InvalidArgumentException` becomes
-//!   `Unable to load "%s".` with that code and the exception as previous;
-//! - the domain is pasted into the XPath `//TS/context/name[text()="%s"]`
-//!   without escaping, so a domain with `"` changes the expression (an
-//!   invalid one finds nothing; a valid one is evaluated);
-//! - only when exactly one node is found: from its next sibling's
-//!   grandparent (the TS), every `message` element by local name, in all
-//!   contexts; the text content of the first `translation`, when truthy (not
-//!   `''` or `'0'`), is set for the text content of the first `source` (`''`
-//!   when there is none); then the catalogue gets a `FileResource`;
-//! - a found node with no next sibling is PHP's `\Error` (a method called
-//!   on `null`), and `libxml_use_internal_errors()` stays `true`.
-//!
-//! An expression outside php-dom's XPath subset is [`Class::Refused`].
+//!   `parse()`, without the `<!DOCTYPE TS>` that Qt's tools write; its
+//!   `InvalidArgumentException` becomes `Unable to load "%s".` with that
+//!   code and the exception as previous;
+//! - only when exactly one `//TS/context/name` has the domain as its text:
+//!   the `message` children of its context without an obsolete or vanished
+//!   `translation`; the text content of the first `translation`, when not
+//!   empty, is set for the text content of the first `source` (`''` when
+//!   there is none); then the catalogue gets a `FileResource`;
+//! - `<byte value="xN"/>` is the character `N` in every text.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -25,8 +20,9 @@
 
 use std::sync::Arc;
 
-use php_dom::{XPathError, libxml_use_internal_errors, xpath};
+use php_dom::{Document, NodeId, NodeType, libxml_use_internal_errors};
 use php_value::PhpArray;
+use php_value::numeric::string_to_int;
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 
@@ -76,7 +72,15 @@ impl LoaderInterface for QtFileLoader {
             }
         };
 
-        let dom = match XmlUtils::load_file_named(&path, resource, None) {
+        let content = std::fs::read(&path).unwrap_or_default();
+        if content.iter().all(|b| b" \t\n\r\0\x0B".contains(b)) {
+            return Err(Error::new(
+                Class::InvalidResource,
+                quoted("Unable to load \"", resource, "\"."),
+            ));
+        }
+
+        let dom = match XmlUtils::parse(&without_qt_doctype(content), None) {
             Ok(dom) => dom,
             Err(e) if e.class().is_a(&symfony_config::Class::InvalidArgument) => {
                 return Err(Error::with_previous(
@@ -96,44 +100,31 @@ impl LoaderInterface for QtFileLoader {
 
         let internal_errors = libxml_use_internal_errors(Some(true));
 
-        let mut expression = b"//TS/context/name[text()=\"".to_vec();
-        expression.extend_from_slice(domain);
-        expression.extend_from_slice(b"\"]");
-        let nodes = match xpath::evaluate(&dom, &expression) {
-            Ok(nodes) => nodes,
-            // evaluate() returns false: `1 == false->length` is false
-            Err(XPathError::Invalid) => Vec::new(),
-            Err(refused @ XPathError::Refused(_)) => {
-                libxml_use_internal_errors(Some(internal_errors));
-                return Err(Error::new(Class::Refused, refused.to_string()));
-            }
-        };
+        let contexts: Vec<NodeId> = dom
+            .get_elements_by_tag_name(dom.root(), "TS")
+            .into_iter()
+            .flat_map(|ts| children(&dom, ts, "context"))
+            .flat_map(|context| children(&dom, context, "name"))
+            .filter(|&name| text(&dom, name).as_bytes() == domain)
+            .filter_map(|name| dom.parent(name))
+            .collect();
 
         let catalogue = MessageCatalogue::new(locale, PhpArray::new());
-        if nodes.len() == 1 {
-            let Some(sibling) = dom.next_sibling(nodes[0]) else {
-                // `null->parentNode->parentNode->getElementsByTagName()`
-                return Err(Error::new(
-                    Class::PhpError,
-                    "Call to a member function getElementsByTagName() on null",
-                ));
-            };
-            let Some(ts) = dom.parent(sibling).and_then(|context| dom.parent(context)) else {
-                // A node that the path found always has a grandparent;
-                // without one, PHP calls the method on `null`.
-                return Err(Error::new(
-                    Class::PhpError,
-                    "Call to a member function getElementsByTagName() on null",
-                ));
-            };
-            for message in dom.get_elements_by_tag_name(ts, "message") {
+        if let [context] = contexts[..] {
+            for message in children(&dom, context, "message") {
+                if children(&dom, message, "translation")
+                    .iter()
+                    .any(|&t| matches!(dom.get_attribute(t, "type"), "obsolete" | "vanished"))
+                {
+                    continue;
+                }
                 let first = |name: &str| {
                     dom.get_elements_by_tag_name(message, name)
                         .first()
-                        .map_or_default(|&n| dom.text_content(n))
+                        .map_or_default(|&n| text(&dom, n))
                 };
                 let translation = first("translation");
-                if !translation.is_empty() && translation != "0" {
+                if !translation.is_empty() {
                     catalogue.set(first("source").as_bytes(), translation.as_bytes(), domain);
                 }
             }
@@ -147,4 +138,76 @@ impl LoaderInterface for QtFileLoader {
 
         Ok(catalogue)
     }
+}
+
+/// The content without its `<!DOCTYPE TS>`: Qt's tools always write it, and
+/// it declares nothing. Another document type is left for the parser to
+/// refuse.
+fn without_qt_doctype(mut content: Vec<u8>) -> Vec<u8> {
+    // /^(<\?xml[^>]*+>)?(\s*+)<!DOCTYPE\s++TS\s*+>/
+    let space = |bytes: &[u8]| {
+        bytes
+            .iter()
+            .take_while(|b| b" \t\n\x0B\x0C\r".contains(b))
+            .count()
+    };
+    let declaration = content
+        .strip_prefix(b"<?xml")
+        .and_then(|rest| rest.iter().position(|&b| b == b'>'))
+        .map_or(0, |i| b"<?xml".len() + i + 1);
+    let start = declaration + space(&content[declaration..]);
+    let end = content[start..]
+        .strip_prefix(b"<!DOCTYPE")
+        .filter(|rest| space(rest) > 0)
+        .and_then(|rest| rest[space(rest)..].strip_prefix(b"TS"))
+        .and_then(|rest| rest[space(rest)..].strip_prefix(b">"))
+        .map(|rest| content.len() - rest.len());
+    if let Some(end) = end {
+        content.drain(start..end);
+    }
+    content
+}
+
+/// The child elements named `name`, without a namespace.
+fn children(dom: &Document, parent: NodeId, name: &str) -> Vec<NodeId> {
+    let named = |&id: &NodeId| {
+        dom.node_type(id) == NodeType::Element
+            && dom.namespace_uri(id).is_none()
+            && dom.local_name(id) == Some(name)
+    };
+    dom.children(parent).iter().copied().filter(named).collect()
+}
+
+/// `textContent`, with the character of each `<byte value="xN"/>`: Qt writes
+/// control characters so, because XML 1.0 does not allow them.
+fn text(dom: &Document, node: NodeId) -> String {
+    let mut out = String::new();
+    for &child in dom.children(node) {
+        match dom.node_type(child) {
+            NodeType::Text | NodeType::CData => {
+                out.push_str(dom.node_value(child).unwrap_or_default());
+            }
+            NodeType::Element
+                if dom.local_name(child) == Some("byte") && dom.has_attribute(child, "value") =>
+            {
+                out.extend(byte(dom.get_attribute(child, "value")));
+            }
+            NodeType::Element => out.push_str(&text(dom, child)),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The character of a `byte` element's value, hexadecimal after an `x`;
+/// `None` when there is none.
+fn byte(value: &str) -> Option<char> {
+    let code = match value.strip_prefix('x') {
+        Some(hex) => {
+            let end = hex.find(|c: char| !c.is_ascii_hexdigit());
+            i64::from_str_radix(&hex[..end.unwrap_or(hex.len())], 16).unwrap_or(0)
+        }
+        None => string_to_int(value.as_bytes()),
+    };
+    u32::try_from(code).ok().and_then(char::from_u32)
 }

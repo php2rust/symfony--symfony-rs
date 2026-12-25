@@ -9,8 +9,8 @@ use std::path::Path;
 
 use php_value::Value;
 
-use super::file_loader::{FileLoader, contents, file_loader_interface};
-use crate::exception::{Class, Error};
+use super::file_loader::{FileLoader, contents, file_loader_interface, unable_to_load};
+use crate::exception::Error;
 use crate::php::ini::parse_ini;
 
 /// `IniFileLoader`.
@@ -18,14 +18,10 @@ use crate::php::ini::parse_ini;
 pub struct IniFileLoader;
 
 impl FileLoader for IniFileLoader {
-    fn load_resource(&self, _resource: &[u8], path: &Path) -> Result<Value, Error> {
-        // `false` (a syntax error) returned for `: array` is a TypeError.
-        parse_ini(&contents(path), false).map(Value::Array).ok_or_else(|| {
-            Error::new(
-                Class::TypeError,
-                "Symfony\\Component\\Translation\\Loader\\IniFileLoader::loadResource(): Return value must be of type array, false returned",
-            )
-        })
+    fn load_resource(&self, resource: &[u8], path: &Path) -> Result<Value, Error> {
+        parse_ini(&contents(path))
+            .map(Value::Array)
+            .ok_or_else(|| unable_to_load(resource))
     }
 }
 

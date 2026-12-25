@@ -18944,11 +18944,97 @@
                     "locale": "en",
                     "messages": [
                         "array",
-                        []
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "cHJlZml4ZWQ="
+                                            ],
+                                            [
+                                                "string",
+                                                "cA=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
                     ],
                     "metadata": [
                         "array",
-                        []
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "cHJlZml4ZWQ="
+                                            ],
+                                            [
+                                                "array",
+                                                [
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "c291cmNl"
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "cHJlZml4ZWQ="
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "ZmlsZQ=="
+                                                        ],
+                                                        [
+                                                            "array",
+                                                            [
+                                                                [
+                                                                    [
+                                                                        "string",
+                                                                        "b3JpZ2luYWw="
+                                                                    ],
+                                                                    [
+                                                                        "string",
+                                                                        "bw=="
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "aWQ="
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "MQ=="
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
                     ],
                     "catalogue_metadata": [
                         "array",
@@ -18986,11 +19072,21 @@
                                         [
                                             [
                                                 "string",
+                                                "cHM="
+                                            ],
+                                            [
+                                                "string",
+                                                "dA=="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
                                                 "czI="
                                             ],
                                             [
                                                 "string",
-                                                "czI="
+                                                "cHQ="
                                             ]
                                         ],
                                         [
@@ -19019,6 +19115,58 @@
                                 [
                                     "array",
                                     [
+                                        [
+                                            [
+                                                "string",
+                                                "cHM="
+                                            ],
+                                            [
+                                                "array",
+                                                [
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "c291cmNl"
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "cHM="
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "ZmlsZQ=="
+                                                        ],
+                                                        [
+                                                            "array",
+                                                            [
+                                                                [
+                                                                    [
+                                                                        "string",
+                                                                        "b3JpZ2luYWw="
+                                                                    ],
+                                                                    [
+                                                                        "string",
+                                                                        "bw=="
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "aWQ="
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "MQ=="
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ],
                                         [
                                             [
                                                 "string",
@@ -19122,6 +19270,27 @@
                                                                     [
                                                                         "int",
                                                                         0
+                                                                    ],
+                                                                    [
+                                                                        "array",
+                                                                        [
+                                                                            [
+                                                                                [
+                                                                                    "string",
+                                                                                    "Y29udGVudA=="
+                                                                                ],
+                                                                                [
+                                                                                    "string",
+                                                                                    "cG4="
+                                                                                ]
+                                                                            ]
+                                                                        ]
+                                                                    ]
+                                                                ],
+                                                                [
+                                                                    [
+                                                                        "int",
+                                                                        1
                                                                     ],
                                                                     [
                                                                         "array",
@@ -20884,11 +21053,55 @@
                     "locale": "en",
                     "messages": [
                         "array",
-                        []
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "cw=="
+                                            ],
+                                            [
+                                                "string",
+                                                "cw=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
                     ],
                     "metadata": [
                         "array",
-                        []
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "cw=="
+                                            ],
+                                            [
+                                                "array",
+                                                []
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
                     ],
                     "catalogue_metadata": [
                         "array",
@@ -26807,14 +27020,120 @@
             "en",
             "domain1",
             [
-                "throws",
-                [
-                    [
-                        "TypeError",
-                        "YXJyYXlfbWFwKCk6IEFyZ3VtZW50ICMyICgkYXJyYXkpIG11c3QgYmUgb2YgdHlwZSBhcnJheSwgU2ltcGxlWE1MRWxlbWVudCBnaXZlbg==",
-                        0
-                    ]
-                ],
+                "ok",
+                {
+                    "locale": "en",
+                    "messages": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMStpbnRsLWljdQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "bm90ZXM="
+                                            ],
+                                            [
+                                                "string",
+                                                "e2csIHNlbGVjdCwgYSB7dH19"
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "metadata": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMStpbnRsLWljdQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "bm90ZXM="
+                                            ],
+                                            [
+                                                "array",
+                                                [
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "cGdzLXN3aXRjaA=="
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "c2VsZWN0Omc="
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "bm90ZXM="
+                                                        ],
+                                                        [
+                                                            "array",
+                                                            [
+                                                                [
+                                                                    [
+                                                                        "int",
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        "array",
+                                                                        [
+                                                                            [
+                                                                                [
+                                                                                    "string",
+                                                                                    "Y2F0ZWdvcnk="
+                                                                                ],
+                                                                                [
+                                                                                    "string",
+                                                                                    "Yw=="
+                                                                                ]
+                                                                            ],
+                                                                            [
+                                                                                [
+                                                                                    "string",
+                                                                                    "Y29udGVudA=="
+                                                                                ],
+                                                                                [
+                                                                                    "string",
+                                                                                    "bg=="
+                                                                                ]
+                                                                            ]
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "catalogue_metadata": [
+                        "array",
+                        []
+                    ],
+                    "resources": []
+                },
                 [
                     true,
                     true,
@@ -26828,14 +27147,110 @@
             "en",
             "domain1",
             [
-                "throws",
-                [
-                    [
-                        "TypeError",
-                        "YXJyYXlfbWFwKCk6IEFyZ3VtZW50ICMyICgkYXJyYXkpIG11c3QgYmUgb2YgdHlwZSBhcnJheSwgU2ltcGxlWE1MRWxlbWVudCBnaXZlbg==",
-                        0
-                    ]
-                ],
+                "ok",
+                {
+                    "locale": "en",
+                    "messages": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMStpbnRsLWljdQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "bm9ub3Rlcw=="
+                                            ],
+                                            [
+                                                "string",
+                                                "e2csIHNlbGVjdCwgYSB7dH19"
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "metadata": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "ZG9tYWluMStpbnRsLWljdQ=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "bm9ub3Rlcw=="
+                                            ],
+                                            [
+                                                "array",
+                                                [
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "cGdzLXN3aXRjaA=="
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "c2VsZWN0Omc="
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "string",
+                                                            "bm90ZXM="
+                                                        ],
+                                                        [
+                                                            "array",
+                                                            [
+                                                                [
+                                                                    [
+                                                                        "int",
+                                                                        0
+                                                                    ],
+                                                                    [
+                                                                        "array",
+                                                                        [
+                                                                            [
+                                                                                [
+                                                                                    "string",
+                                                                                    "Y29udGVudA=="
+                                                                                ],
+                                                                                [
+                                                                                    "string",
+                                                                                    "bg=="
+                                                                                ]
+                                                                            ]
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "catalogue_metadata": [
+                        "array",
+                        []
+                    ],
+                    "resources": []
+                },
                 [
                     true,
                     true,

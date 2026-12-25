@@ -8,7 +8,7 @@ use std::path::Path;
 
 use php_value::{PhpArray, Value};
 
-use super::file_loader::{FileLoader, contents, file_loader_interface};
+use super::file_loader::{FileLoader, contents, file_loader_interface, unable_to_load};
 use crate::exception::{Class, Error};
 use crate::php::{JsonError, json_decode};
 
@@ -27,18 +27,19 @@ const fn json_error_message(error: JsonError) -> &'static str {
 }
 
 impl FileLoader for JsonFileLoader {
-    fn load_resource(&self, _resource: &[u8], path: &Path) -> Result<Value, Error> {
+    fn load_resource(&self, resource: &[u8], path: &Path) -> Result<Value, Error> {
         let data = contents(path);
-        // `if ($data = file_get_contents(...))`: `""` and `"0"` are falsy.
-        if data.is_empty() || data == b"0" {
+        if data.is_empty() {
             return Ok(Value::Array(PhpArray::new()));
         }
-        json_decode(&data).map_err(|e| {
-            Error::new(
+        match json_decode(&data) {
+            Ok(messages @ Value::Array(_)) => Ok(messages),
+            Ok(_) => Err(unable_to_load(resource)),
+            Err(e) => Err(Error::new(
                 Class::InvalidResource,
                 format!("Error parsing JSON: {}", json_error_message(e)),
-            )
-        })
+            )),
+        }
     }
 }
 

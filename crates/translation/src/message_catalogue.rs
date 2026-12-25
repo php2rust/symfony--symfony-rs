@@ -99,11 +99,6 @@ fn set2(array: &mut PhpArray, a: Key, b: Key, value: Value) {
     array.insert(a, Value::Array(inner));
 }
 
-/// `!$value` for a string.
-fn falsy(s: &[u8]) -> bool {
-    s.is_empty() || s == b"0"
-}
-
 /// A message as a string (`get()`'s `string` return type).
 fn message_string(value: &Value) -> PhpString {
     value
@@ -432,14 +427,14 @@ impl MessageCatalogue {
 
     pub fn delete_metadata(&self, key: &[u8], domain: &[u8]) {
         let mut inner = self.lock();
-        delete(&mut inner.metadata, key, domain, <[u8]>::is_empty);
+        delete(&mut inner.metadata, key, domain);
     }
 
     /// `getCatalogueMetadata($key, $domain)`; a domain or key of `"0"` counts
     /// as empty (`!$domain`).
     pub fn get_catalogue_metadata(&self, key: &[u8], domain: &[u8]) -> Value {
         let inner = self.lock();
-        if falsy(domain) {
+        if domain.is_empty() {
             return Value::Array(inner.catalogue_metadata.clone());
         }
         if let Some(values) = inner
@@ -447,7 +442,7 @@ impl MessageCatalogue {
             .get(&Key::from_bytes(domain))
             .filter(|v| !v.is_null())
         {
-            if falsy(key) {
+            if key.is_empty() {
                 return values.clone();
             }
             if let Some(value) = isset2(&inner.catalogue_metadata, domain, key) {
@@ -469,7 +464,7 @@ impl MessageCatalogue {
 
     pub fn delete_catalogue_metadata(&self, key: &[u8], domain: &[u8]) {
         let mut inner = self.lock();
-        delete(&mut inner.catalogue_metadata, key, domain, falsy);
+        delete(&mut inner.catalogue_metadata, key, domain);
     }
 
     /// The raw arrays, as the private properties hold them (messages by
@@ -485,10 +480,10 @@ impl MessageCatalogue {
     }
 }
 
-fn delete(array: &mut PhpArray, key: &[u8], domain: &[u8], empty: fn(&[u8]) -> bool) {
-    if empty(domain) {
+fn delete(array: &mut PhpArray, key: &[u8], domain: &[u8]) {
+    if domain.is_empty() {
         *array = PhpArray::new();
-    } else if empty(key) {
+    } else if key.is_empty() {
         array.remove(&Key::from_bytes(domain));
     } else {
         let domain_key = Key::from_bytes(domain);

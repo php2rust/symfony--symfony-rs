@@ -1,4 +1,4 @@
-//! PoFileLoaderTest.php at symfony/translation v8.1.5. Names and
+//! PoFileLoaderTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures.
 //!
@@ -7,7 +7,7 @@
 use php_value::{Key, Value};
 use symfony_translation::{Class, LoaderInterface, MessageCatalogue, PoFileLoader};
 
-use crate::common::{assert_file_resource, fixture, load_error, messages};
+use crate::common::{assert_file_resource, fixture, load_contents, load_error, messages};
 
 fn load(name: &str) -> MessageCatalogue {
     PoFileLoader
@@ -115,4 +115,39 @@ fn testMissingPlurals() {
         messages(&[("foo|foos", "-|bar|-|bars")])
     );
     assert_eq!(catalogue.get_locale().as_bytes(), b"en");
+}
+
+#[test]
+fn testLoadPlainAndIndexedMsgstr() {
+    assert_eq!(
+        messages(&[("foo", "bar|bars"), ("baz", "qux|-|")]),
+        load("plain-and-indexed-msgstr.po").all(Some(b"domain1"))
+    );
+}
+
+#[test]
+fn testLoadZeroMessages() {
+    let contents = r#"msgid ""
+msgstr "header"
+
+msgid "0"
+msgstr "zero"
+
+msgid "count"
+msgstr "0"
+
+msgid "empty"
+msgstr ""
+
+msgid "normal"
+msgstr "text""#;
+    assert_eq!(
+        messages(&[
+            ("0", "zero"),
+            ("count", "0"),
+            ("empty", ""),
+            ("normal", "text")
+        ]),
+        load_contents(&PoFileLoader, contents.as_bytes())
+    );
 }

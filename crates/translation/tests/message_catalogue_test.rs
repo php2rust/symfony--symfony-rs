@@ -1,4 +1,4 @@
-//! MessageCatalogueTest.php at symfony/translation v8.1.5. Names and
+//! MessageCatalogueTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's. The `ResourceInterface` stubs are a struct
 //! whose `__toString()` returns the stubbed text.
 //!
@@ -439,4 +439,53 @@ fn testMetadataMerge() {
         meta(&[("messages", "a", "b"), ("domain", "b", "c")]),
         "Cat1 contains merged metadata."
     );
+}
+
+#[test]
+fn testCatalogueMetadataWithZeroKey() {
+    let catalogue = catalogue("en", &[]);
+    catalogue.set_catalogue_metadata(b"0", Value::string("zero"), b"messages");
+    catalogue.set_catalogue_metadata(b"other", Value::string("value"), b"messages");
+    let get = |key: &[u8]| catalogue.get_catalogue_metadata(key, b"messages");
+
+    assert_eq!(Value::string("zero"), get(b"0"));
+    assert_eq!(
+        Value::Array(messages(&[("0", "zero"), ("other", "value")])),
+        get(b"")
+    );
+
+    catalogue.delete_catalogue_metadata(b"0", b"messages");
+
+    assert_eq!(Value::Null, get(b"0"));
+    assert_eq!(Value::string("value"), get(b"other"));
+}
+
+#[test]
+fn testCatalogueMetadataWithZeroDomain() {
+    let catalogue = catalogue("en", &[]);
+    catalogue.set_catalogue_metadata(b"key", Value::string("zero domain"), b"0");
+    catalogue.set_catalogue_metadata(b"other", Value::string("keep"), b"0");
+    catalogue.set_catalogue_metadata(b"key", Value::string("default domain"), b"messages");
+    let get = |key: &[u8], domain: &[u8]| catalogue.get_catalogue_metadata(key, domain);
+
+    assert_eq!(Value::string("zero domain"), get(b"key", b"0"));
+    assert_eq!(
+        Value::Array(messages(&[("key", "zero domain"), ("other", "keep")])),
+        get(b"", b"0")
+    );
+
+    catalogue.delete_catalogue_metadata(b"key", b"0");
+
+    assert_eq!(Value::Null, get(b"key", b"0"));
+    assert_eq!(Value::string("keep"), get(b"other", b"0"));
+    assert_eq!(Value::string("default domain"), get(b"key", b"messages"));
+
+    catalogue.delete_catalogue_metadata(b"", b"0");
+
+    let left = domains(&[("messages", messages(&[("key", "default domain")]))]);
+    assert_eq!(Value::Array(left), get(b"", b""));
+
+    catalogue.delete_catalogue_metadata(b"", b"");
+
+    assert_eq!(Value::Array(PhpArray::new()), get(b"", b""));
 }

@@ -5,6 +5,8 @@
 //!
 //! Upstream: symfony/translation Dumper/QtFileDumper.php
 
+use std::fmt::Write as _;
+
 use php_value::{Key, PhpArray, Value};
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper};
@@ -87,7 +89,18 @@ impl FileDumper for QtFileDumper {
             encoding: "utf-8".to_owned(),
             children: vec![ts],
         };
-        Ok(document.save_xml().into_bytes())
+        // Like Qt, write control characters as <byte value="xN"/> because
+        // XML 1.0 does not allow them
+        let mut xml = String::new();
+        for c in document.save_xml().chars() {
+            if matches!(c, '\x01'..='\x08' | '\x0B' | '\x0C' | '\x0E'..='\x1F') {
+                // Writing to a String cannot fail.
+                let _ = write!(xml, "<byte value=\"x{:x}\"/>", u32::from(c));
+            } else {
+                xml.push(c);
+            }
+        }
+        Ok(xml.into_bytes())
     }
 
     fn get_extension(&self) -> &'static str {

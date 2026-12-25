@@ -324,3 +324,24 @@ fn testExtractionSkipsClassesNamedTranslatableMessageInOtherNamespaces() {
         Value::Array(catalogue.all(Some(b"messages")))
     );
 }
+
+#[test]
+fn testExtractionSkipsFilesWithSyntaxErrors() {
+    let Some(dir) = test_dir() else {
+        return;
+    };
+    let extractor = extractor(vec![Arc::new(TransMethodVisitor::new())]);
+    let catalogue = MessageCatalogue::new("en", PhpArray::new());
+    let directory = format!("{dir}/../Fixtures/extractor-ast-syntax-error/");
+
+    extractor
+        .extract(&Resource::Path(directory.into_bytes()), &catalogue)
+        .expect("extract()");
+
+    let mut expected = PhpArray::new();
+    expected.insert(
+        "message from a valid file",
+        Value::string("message from a valid file"),
+    );
+    assert_eq!(expected, catalogue.all(Some(b"messages")));
+}

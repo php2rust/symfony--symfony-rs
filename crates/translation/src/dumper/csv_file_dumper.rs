@@ -11,7 +11,7 @@ use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper};
 use super::relative_path_template;
 use crate::exception::Error;
 use crate::message_catalogue::MessageCatalogue;
-use crate::php::csv::fputcsv_escaped;
+use crate::php::csv::fputcsv;
 
 /// `CsvFileDumper`.
 #[derive(Debug, Clone)]
@@ -56,11 +56,11 @@ impl FileDumper for CsvFileDumper {
         let mut output = Vec::new();
         for (source, target) in messages.all(Some(domain)).iter() {
             let target = target.to_php_string().unwrap_or_default();
-            output.extend_from_slice(&fputcsv_escaped(
+            output.extend_from_slice(&fputcsv(
                 &[source.bytes().into_owned(), target.as_bytes().to_vec()],
                 self.delimiter,
                 self.enclosure,
-                b'\\',
+                b"\n",
             ));
         }
         Ok(output)

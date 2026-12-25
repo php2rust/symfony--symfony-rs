@@ -1,4 +1,4 @@
-//! TranslationDataCollectorTest.php at symfony/translation v8.1.5. Names
+//! TranslationDataCollectorTest.php at symfony/translation v8.1.15. Names
 //! and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/translation Tests/DataCollector/TranslationDataCollectorTest.php

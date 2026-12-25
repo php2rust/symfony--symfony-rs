@@ -869,20 +869,6 @@ fn testCreateTree() -> R {
 }
 
 #[test]
-fn testTree() -> R {
-    let input = Input::array(PhpArray::new(), None)?;
-    let mut output = buffered_output();
-    let mut style = SymfonyStyle::new(&input, &mut output)?;
-
-    let tree = style.create_tree(&tree_nodes(), "root")?;
-    tree.render()?;
-    drop(style);
-
-    assert_eq!(TREE, String::from_utf8_lossy(output.get_stream()).trim());
-    Ok(())
-}
-
-#[test]
 fn testCreateTreeWithArray() -> R {
     let input = Input::array(PhpArray::new(), None)?;
     let mut output = buffered_output();

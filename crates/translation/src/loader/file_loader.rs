@@ -56,6 +56,14 @@ fn not_found(resource: &[u8]) -> Error {
     )
 }
 
+/// The exception for a resource that is not an array.
+pub(super) fn unable_to_load(resource: &[u8]) -> Error {
+    Error::new(
+        Class::InvalidResource,
+        quoted("Unable to load file \"", resource, "\"."),
+    )
+}
+
 /// `FileLoader::load()`.
 pub fn load_file(
     loader: &dyn FileLoader,
@@ -67,12 +75,7 @@ pub fn load_file(
     let messages = match loader.load_resource(resource, &path)? {
         Value::Null => php_value::PhpArray::new(),
         Value::Array(array) => array,
-        _ => {
-            return Err(Error::new(
-                Class::InvalidResource,
-                quoted("Unable to load file \"", resource, "\"."),
-            ));
-        }
+        _ => return Err(unable_to_load(resource)),
     };
     let catalogue = ArrayLoader::load_array(&messages, locale, domain);
     let file = FileResource::new(resource)

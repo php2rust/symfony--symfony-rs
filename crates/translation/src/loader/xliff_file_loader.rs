@@ -44,7 +44,6 @@ use crate::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 use crate::util::xliff_utils::XliffUtils;
 
 const XLIFF_12_NS: &str = "urn:oasis:names:tc:xliff:document:1.2";
-const XLIFF_20_NS: &str = "urn:oasis:names:tc:xliff:document:2.0";
 const METADATA_NS: &str = "urn:oasis:names:tc:xliff:metadata:2.0";
 const PGS_NS: &str = "urn:oasis:names:tc:xliff:pgs:1.0";
 
@@ -210,15 +209,19 @@ fn extract(dom: &Document, catalogue: &MessageCatalogue, domain: &[u8]) -> Resul
 
 // SimpleXML, as the loader uses it ------------------------------------------
 
-/// `$el->name`: child elements named `name` without a namespace prefix.
+/// `$el->children($ns)->name`: child elements named `name` of the
+/// document's namespace, whatever their prefix.
 fn children(dom: &Document, el: NodeId, name: &str) -> Vec<NodeId> {
+    let ns = dom
+        .document_element()
+        .and_then(|xliff| dom.namespace_uri(xliff));
     dom.children(el)
         .iter()
         .copied()
         .filter(|&c| {
             dom.node_type(c) == NodeType::Element
                 && dom.local_name(c) == Some(name)
-                && (dom.namespace_uri(c).is_none() || dom.prefix(c).is_none())
+                && dom.namespace_uri(c) == ns
         })
         .collect()
 }
@@ -410,7 +413,11 @@ fn extract_xliff2(
         catalogue.set_catalogue_metadata(key.as_bytes(), Value::string(text(dom, meta)), domain);
     }
 
-    for unit in descendants(dom, dom.root(), XLIFF_20_NS, "unit") {
+    let namespace = dom
+        .document_element()
+        .and_then(|xliff| dom.namespace_uri(xliff))
+        .unwrap_or_default();
+    for unit in descendants(dom, dom.root(), namespace, "unit") {
         if let Some(switch) = attribute_ns(dom, unit, PGS_NS, "switch") {
             extract_xliff2_pgs_unit(dom, unit, catalogue, domain, switch, encoding)?;
             continue;
@@ -486,15 +493,7 @@ fn extract_xliff2_pgs_unit(
     let mut metadata = PhpArray::new();
     metadata.insert("pgs-switch", Value::string(pgs_switch));
     if let Some(notes) = child(dom, unit, "notes") {
-        if !children(dom, notes, "note").is_empty() {
-            // array_map('strval', $noteNode->attributes() ?? []): attributes()
-            // is a SimpleXMLElement, never an array
-            return Err(Error::new(
-                Class::TypeError,
-                "array_map(): Argument #2 ($array) must be of type array, SimpleXMLElement given",
-            ));
-        }
-        metadata.insert("notes", Value::Array(PhpArray::new()));
+        metadata.insert("notes", Value::Array(notes_array(dom, notes)));
     }
 
     catalogue.set_metadata(source.as_bytes(), Value::Array(metadata), &intl_domain);

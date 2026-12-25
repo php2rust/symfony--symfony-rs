@@ -1,4 +1,4 @@
-//! TranslationPullCommandTest.php at symfony/translation v8.1.5. Names and
+//! TranslationPullCommandTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's; the provider is a recording mock
 //! (`translation_provider_test_case::MockProvider`).
 //!

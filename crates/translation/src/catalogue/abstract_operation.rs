@@ -218,6 +218,11 @@ impl AbstractOperation {
                 Value::Int(i) => i.to_string().into_bytes(),
                 _ => continue,
             };
+            // the messages of intl domains are moved with the ones of their base domain
+            if domain.ends_with(INTL_DOMAIN_SUFFIX.as_bytes()) {
+                continue;
+            }
+
             let intl = intl_domain(&domain);
             let messages = self.messages(&domain, Batch::try_from(batch)?)?;
             if messages.is_empty()

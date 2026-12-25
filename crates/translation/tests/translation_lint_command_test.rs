@@ -1,4 +1,4 @@
-//! TranslationLintCommandTest.php at symfony/translation v8.1.5. Names and
+//! TranslationLintCommandTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's; the messages are PHP 8.4's (the
 //! `\PHP_VERSION_ID < 80500` branch). The terminal is 120 columns wide: the
 //! upstream expected text wraps there.
@@ -183,6 +183,29 @@ fn testLintMalformedIcuTranslations() -> R {
             " [ERROR] Invalid message format (error #65807): msgfmt_create: message formatter creation failed:\n",
             "         U_DEFAULT_KEYWORD_MISSING",
         )),
+        "{display}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testLintMalformedTranslationsWithMarkupInKey() -> R {
+    let _l = DefaultLocale::en();
+    let translator = translator();
+    add(
+        &translator,
+        &[("<comment>invalid_key</comment>", "{unclosed")],
+        "en",
+        "messages+intl-icu",
+    );
+
+    let mut tester = CommandTester::new(create_command(translator, &["en"])?);
+
+    assert_eq!(1, tester.execute(PhpArray::new(), undecorated())?);
+
+    let display = normalized_display(&mut tester)?;
+    assert!(
+        display.contains("Translation key \"<comment>invalid_key</comment>\" is invalid:"),
         "{display}"
     );
     Ok(())

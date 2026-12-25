@@ -1,12 +1,13 @@
-//! IniFileLoaderTest.php at symfony/translation v8.1.5. Names and
+//! IniFileLoaderTest.php at symfony/translation v8.1.15. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures.
 //!
 //! Upstream: symfony/translation Tests/Loader/IniFileLoaderTest.php
 
+use rstest::rstest;
 use symfony_translation::{Class, IniFileLoader, LoaderInterface};
 
-use crate::common::{assert_file_resource, fixture, load_error, messages};
+use crate::common::{assert_file_resource, assert_unable_to_load, fixture, load_error, messages};
 
 #[test]
 fn testLoad() {
@@ -34,4 +35,11 @@ fn testLoadDoesNothingIfEmpty() {
 fn testLoadNonExistingResource() {
     let e = load_error(&IniFileLoader, &fixture("non-existing.ini"));
     assert_eq!(*e.class(), Class::NotFoundResource);
+}
+
+#[rstest]
+#[case("[invalid\nfoo=bar")]
+#[case("foo=\"unterminated")]
+fn testLoadInvalidResource(#[case] contents: &str) {
+    assert_unable_to_load(&IniFileLoader, contents);
 }

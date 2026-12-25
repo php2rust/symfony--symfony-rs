@@ -1,7 +1,7 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/http-kernel (v8.1.11)
-# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
 # moved: symfony/css-selector symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
@@ -171,7 +171,7 @@ symfony/sweego-notifier	v8.1.7	7c3b80bd508fe4ca3aadc5f6f634f134a49e00a5	https://
 symfony/telegram-notifier	v8.1.14	d9ad3259b94db166cdd45838c3ca8d1f1dd4d453	https://github.com/symfony/telegram-notifier.git
 symfony/telnyx-notifier	v8.1.0	5e813bbea1a115db5deb63fea3074588985cb9e1	https://github.com/symfony/telnyx-notifier.git
 symfony/termii-notifier	v8.1.0	dbf1412967300e49381376b1bc7044d222878e18	https://github.com/symfony/termii-notifier.git
-symfony/translation	v8.1.5	d9e1caba0d6b6f9a26710af8a2f88d37f001215a	https://github.com/symfony/translation.git
+symfony/translation	v8.1.15	7cdf35fc82029116354501a4fd5041eb9c6a3d36	https://github.com/symfony/translation.git
 symfony/translation-contracts	v3.7.1	ccb206b98faccc511ebae8e5fad50f2dc0b30621	https://github.com/symfony/translation-contracts.git
 symfony/tui	v8.1.15	cce4454a05aacdecd3fedce2c37fb19d7190708d	https://github.com/symfony/tui.git
 symfony/turbo-sms-notifier	v8.1.0	23d8ea3ee49d510dadd190a82e84539637cd350a	https://github.com/symfony/turbo-sms-notifier.git

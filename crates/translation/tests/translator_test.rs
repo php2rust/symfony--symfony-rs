@@ -1,4 +1,4 @@
-//! TranslatorTest.php at symfony/translation v8.1.5. Names, data sets and
+//! TranslatorTest.php at symfony/translation v8.1.15. Names, data sets and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures (the `.mo` one read from `upstream/`).
 //!
@@ -878,4 +878,289 @@ fn testTransICUWithGlobalParameters() {
         .trans_message(Some(b"apples"), &apples(1), Some(domain), None)
         .expect("trans");
     assert_eq!(translated.as_bytes(), b"There is one apple");
+}
+
+/// `new TranslatableMessage($message, $parameters)`.
+fn translatable(message: &str, parameters: &[(&str, Value)]) -> Value {
+    let mut array = PhpArray::new();
+    for (key, value) in parameters {
+        array.insert(*key, value.clone());
+    }
+    TranslatableMessage::new(message, array, None).value()
+}
+
+#[test]
+fn testAddingAResourceRefreshesTranslatedGlobalParameters() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[("welcome", "Hello {team}"), ("team", "Blue")]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    t.add_global_parameter("{team}", translatable("team", &[]));
+
+    assert_eq!("Hello Blue", trans(&t, "welcome"));
+    t.add_resource("array", array(&[("team", "Green")]), "en", None)
+        .expect("resource");
+    assert_eq!("Hello Green", trans(&t, "welcome"));
+}
+
+#[test]
+fn testAddingAResourceRefreshesImplicitFallbacks() {
+    let _l = DefaultLocale::en();
+    let t = with_array("fr_CA");
+    t.add_resource("array", array(&[("tea", "thé")]), "fr", None)
+        .expect("resource");
+
+    assert_eq!("thé", trans(&t, "tea"));
+    t.add_resource("array", array(&[("tea", "thé vert")]), "fr", None)
+        .expect("resource");
+    assert_eq!("thé vert", trans(&t, "tea"));
+}
+
+#[test]
+fn testChangingFallbacksRefreshesTranslatedGlobalParameters() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource("array", array(&[("welcome", "Hello {team}")]), "en", None)
+        .expect("resource");
+    t.add_resource("array", array(&[("team", "Bleu")]), "fr", None)
+        .expect("resource");
+    t.add_resource("array", array(&[("team", "Blau")]), "de", None)
+        .expect("resource");
+    t.add_global_parameter("{team}", translatable("team", &[]));
+
+    t.set_fallback_locales(&["fr"]).expect("fallback");
+    assert_eq!("Hello Bleu", trans(&t, "welcome"));
+    t.set_fallback_locales(&["de"]).expect("fallback");
+    assert_eq!("Hello Blau", trans(&t, "welcome"));
+}
+
+#[test]
+fn testNestedTranslatableGlobalParameters() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[
+            ("title", "Report %brand%"),
+            ("brand", "%color% Team"),
+            ("color", "Blue"),
+        ]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    t.add_global_parameter("%brand%", translatable("brand", &[]));
+    t.add_global_parameter("%color%", translatable("color", &[]));
+
+    assert_eq!("Report Blue Team", trans(&t, "title"));
+    let other = messages(&[("%brand%", "Other")]);
+    assert_eq!("Report Other", trans_in(&t, "title", &other, None, None));
+    assert_eq!("Report Blue Team", trans(&t, "title"));
+}
+
+#[test]
+fn testNestedIcuGlobalParameters() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[
+            ("title", "Report {brand}"),
+            ("brand", "{count, plural, other {{color} Team}}"),
+            ("color", "Blue"),
+        ]),
+        "en",
+        Some("messages+intl-icu"),
+    )
+    .expect("resource");
+    t.add_global_parameter(
+        "{brand}",
+        translatable("brand", &[("count", Value::from(2))]),
+    );
+    t.add_global_parameter("%color%", translatable("color", &[]));
+
+    assert_eq!("Report Blue Team", trans(&t, "title"));
+}
+
+#[test]
+fn testCircularGlobalParameterKeepsTheUnresolvedPlaceholder() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[("title", "Report %name%"), ("name", "%name%")]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    t.add_global_parameter("%name%", translatable("name", &[]));
+
+    assert_eq!("Report %name%", trans(&t, "title"));
+}
+
+#[rstest]
+#[case(["a", "b"])]
+#[case(["b", "a"])]
+fn testMutuallyRecursiveGlobalParametersKeepTheirOwnPlaceholders(#[case] order: [&str; 2]) {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[
+            ("title", "%a% / %b% / %color%"),
+            ("a", "%b%"),
+            ("b", "%a%"),
+            ("color", "Blue"),
+        ]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    for key in order {
+        t.add_global_parameter(&format!("%{key}%"), translatable(key, &[]));
+    }
+    t.add_global_parameter("%color%", translatable("color", &[]));
+
+    assert_eq!("%a% / %b% / Blue", trans(&t, "title"));
+}
+
+#[test]
+fn testLiteralTextIsNotAnIcuGlobalReference() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[
+            ("title", "{a} / {b}"),
+            ("a", "beta '{b}' {count, plural, other {b}}"),
+            ("b", "{a} Team"),
+        ]),
+        "en",
+        Some("messages+intl-icu"),
+    )
+    .expect("resource");
+    t.add_global_parameter("{a}", translatable("a", &[("count", Value::from(2))]));
+    t.add_global_parameter("{b}", translatable("b", &[]));
+
+    assert_eq!("beta {b} b / beta {b} b Team", trans(&t, "title"));
+}
+
+#[test]
+fn testLocalParameterBreaksACycle() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[("title", "%a% / %b%"), ("a", "%b%"), ("b", "%a%")]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    t.add_global_parameter("%a%", translatable("a", &[("%b%", Value::from("Blue"))]));
+    t.add_global_parameter("%b%", translatable("b", &[]));
+
+    assert_eq!("Blue / Blue", trans(&t, "title"));
+}
+
+#[test]
+fn testCircularGlobalParametersAroundTextKeepTheirPlaceholders() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[
+            ("title", "%a% / %b% / %c%"),
+            ("a", "A(%b%)"),
+            ("b", "B(%a%)"),
+            ("c", "C(%c%)"),
+        ]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    t.add_global_parameter("%a%", translatable("a", &[]));
+    t.add_global_parameter("%b%", translatable("b", &[]));
+    t.add_global_parameter("%c%", translatable("c", &[]));
+
+    assert_eq!("%a% / %b% / %c%", trans(&t, "title"));
+}
+
+#[rstest]
+#[case::plural(None, "one {b}|many", "%count%")]
+#[case::icu_plural(
+    Some("messages+intl-icu"),
+    "{count, plural, one {{b}} other {many}}",
+    "count"
+)]
+fn testGlobalParameterReferencedInAnUnselectedBranchIsNotACycle(
+    #[case] domain: Option<&str>,
+    #[case] a: &str,
+    #[case] count: &str,
+    #[values(["a", "b"], ["b", "a"])] order: [&str; 2],
+) {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    let resource = array(&[("title", "{a} / {b}"), ("a", a), ("b", "{a}")]);
+    t.add_resource("array", resource, "en", domain)
+        .expect("resource");
+    for key in order {
+        let count = [(count, Value::Int(5))];
+        let parameters: &[(&str, Value)] = if key == "a" { &count } else { &[] };
+        t.add_global_parameter(&format!("{{{key}}}"), translatable(key, parameters));
+    }
+
+    assert_eq!("many / many", trans(&t, "title"));
+}
+
+#[test]
+fn testTranslatableGlobalParameterWithIcuMessage() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource(
+        "array",
+        array(&[("welcome", "Welcome on {url}!")]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    t.add_resource(
+        "array",
+        array(&[("url", "{scheme}example.com")]),
+        "en",
+        Some("global+intl-icu"),
+    )
+    .expect("resource");
+    let scheme = messages(&[("scheme", "https://")]);
+    let url = TranslatableMessage::new("url", scheme, Some("global"));
+    t.add_global_parameter("{url}", url.value());
+
+    assert_eq!("Welcome on https://example.com!", trans(&t, "welcome"));
+}
+
+#[test]
+fn testGlobalParameterFailureIsNotCached() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    t.add_resource("array", array(&[("title", "Report %a%")]), "en", None)
+        .expect("resource");
+    t.add_resource(
+        "array",
+        array(&[("a", "{invalid")]),
+        "en",
+        Some("messages+intl-icu"),
+    )
+    .expect("resource");
+    t.add_global_parameter("%a%", translatable("a", &[]));
+
+    for _ in 0..2 {
+        let error = t
+            .trans_message(Some(b"title"), &PhpArray::new(), None, None)
+            .expect_err("an exception");
+        assert!(is_invalid_argument(&error), "{error:?}");
+    }
 }

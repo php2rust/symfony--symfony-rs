@@ -161,10 +161,13 @@ impl FileLoader for PoFileLoader {
                         *last = Some(index);
                     }
                     other => {
-                        // `$item['translated'][n] = ...` on null makes an
-                        // array; on a string it would write one byte (a
-                        // `msgstr` line before `msgstr[n]`, not met here).
-                        *other = Translated::Plural(BTreeMap::from([(index, value)]), Some(index));
+                        // `(array) $item['translated']`
+                        let mut forms = match std::mem::take(other) {
+                            Translated::Single(first) => BTreeMap::from([(0, first)]),
+                            _ => BTreeMap::new(),
+                        };
+                        forms.insert(index, value);
+                        *other = Translated::Plural(forms, Some(index));
                     }
                 }
             }
@@ -186,12 +189,8 @@ fn save_item(messages: &mut PhpArray, item: &mut Item, flags: &mut Vec<Vec<u8>>)
 
 /// `addMessage()`.
 fn add_message(messages: &mut PhpArray, item: &Item) {
-    // `!empty($item['ids']['singular'])`
-    let Some(singular) = item
-        .singular
-        .as_ref()
-        .filter(|s| !s.is_empty() && *s != b"0")
-    else {
+    // `isset($item['ids']['singular'][0])`
+    let Some(singular) = item.singular.as_ref().filter(|s| !s.is_empty()) else {
         return;
     };
     let mut id = stripcslashes(singular);

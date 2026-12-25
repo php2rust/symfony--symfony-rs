@@ -85,6 +85,24 @@ impl Files {
         path.to_string_lossy().replace('\\', "/")
     }
 
+    /// `createXliff2File($targetLanguage)`.
+    fn create_xliff2_file(&mut self, target_language: &str) -> String {
+        let xml = format!(
+            r#"<?xml version="1.0"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="{target_language}">
+    <file id="messages">
+        <unit id="hello">
+            <segment>
+                <source>Hello</source>
+                <target>Bonjour</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>"#
+        );
+        self.write("messages.en.xlf", &xml)
+    }
+
     fn create_default_file(&mut self) -> String {
         self.create_file("note", "en", "messages.%locale%.xlf")
     }
@@ -567,5 +585,135 @@ fn help_matches_php() -> Result<(), Box<dyn std::error::Error>> {
     let recorded: Json = serde_json::from_str(include_str!("data/xliff_lint_command.json"))?;
     let command = XliffLintCommand::command(None, None, None, true)?;
     assert_eq!(recorded["help"].as_str().ok_or("help")?, command.get_help());
+    Ok(())
+}
+
+/// The status and the display of the command for these arguments, with the
+/// line breaks and the padding of its blocks removed.
+fn lint(
+    entries: Vec<(&str, Value)>,
+    options: ExecuteOptions,
+) -> Result<(i64, String), ConsoleError> {
+    let mut tester = create_command_tester(true)?;
+    let status = tester.execute(input(entries), options)?;
+    let display = tester.get_display(true)?;
+    let words: Vec<&str> = display.split_whitespace().collect();
+    Ok((status, words.join(" ")))
+}
+
+#[test]
+fn testLintXliff2TargetLanguageMatchesFilename() -> R {
+    let mut files = Files::new("testLintXliff2TargetLanguageMatchesFilename");
+    let filename = files.create_xliff2_file("en");
+
+    let (status, _) = lint(vec![("filename", Value::string(filename))], undecorated())?;
+
+    assert_eq!(0, status);
+    Ok(())
+}
+
+#[test]
+fn testLintXliff2TargetLanguageMismatch() -> R {
+    let mut files = Files::new("testLintXliff2TargetLanguageMismatch");
+    let filename = files.create_xliff2_file("fr");
+
+    let (status, display) = lint(vec![("filename", Value::string(filename))], undecorated())?;
+
+    assert_eq!(1, status);
+    assert!(display.contains("There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"fr\" value used in the \"trgLang\" attribute of the file."), "{display}");
+    Ok(())
+}
+
+const MARKUP_MISMATCH: &str = "There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"<comment>es\" value used in the \"target-language\" attribute of the file.";
+
+#[test]
+fn testLintIncorrectTargetLanguageWithMarkup() -> R {
+    let mut files = Files::new("testLintIncorrectTargetLanguageWithMarkup");
+    let filename = files.create_file("note", "&lt;comment&gt;es", "messages.%locale%.xlf");
+
+    let (status, display) = lint(vec![("filename", Value::string(filename))], undecorated())?;
+
+    assert_eq!(1, status);
+    assert!(display.contains(MARKUP_MISMATCH), "{display}");
+    Ok(())
+}
+
+/// Windows has no `<` in file names.
+#[cfg(unix)]
+#[test]
+fn testLintFilesWithMarkupInTheirName() -> R {
+    let mut files = Files::new("testLintFilesWithMarkupInTheirName");
+    let valid = files.create_file("note", "en", "a<comment>.%locale%.xlf");
+    let invalid = files.create_file("note", "es", "b<comment>.%locale%.xlf");
+
+    let filenames = list(&[&valid, &invalid]);
+    let (_, display) = lint(vec![("filename", filenames)], verbose())?;
+
+    // upstream changes the working directory; it is the process's here
+    assert!(display.contains(&format!("// OK in {valid}")), "{display}");
+    assert!(
+        display.contains(&format!("ERROR in {invalid}")),
+        "{display}"
+    );
+    assert!(
+        display.contains("the file name (\"b<comment>.en.xlf\")"),
+        "{display}"
+    );
+    Ok(())
+}
+
+/// The command's JSON for `filename`.
+fn lint_json(filename: Value, decorated: bool) -> Result<(i64, Json), ConsoleError> {
+    let mut tester = create_command_tester(true)?;
+    let status = tester.execute(
+        input(vec![
+            ("filename", filename),
+            ("--format", Value::from("json")),
+        ]),
+        ExecuteOptions {
+            decorated: Some(decorated),
+            ..ExecuteOptions::default()
+        },
+    )?;
+    let json = serde_json::from_str(&tester.get_display(false)?).expect("JSON");
+    Ok((status, json))
+}
+
+#[test]
+fn testLintIncorrectTargetLanguageWithJsonFormat() -> R {
+    let mut files = Files::new("testLintIncorrectTargetLanguageWithJsonFormat");
+    let filename = files.create_file("note", "&lt;comment&gt;es", "messages.%locale%.xlf");
+
+    let (status, json) = lint_json(Value::string(filename), true)?;
+
+    assert_eq!(1, status);
+    assert_eq!(MARKUP_MISMATCH, json[0]["messages"][0]["message"]);
+    Ok(())
+}
+
+/// Only Linux's file systems take a name that is not UTF-8.
+#[cfg(target_os = "linux")]
+#[test]
+fn testLintFileWithInvalidUtf8NameWithJsonFormat() -> R {
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+
+    let mut files = Files::new("testLintFileWithInvalidUtf8NameWithJsonFormat");
+    let valid = PathBuf::from(files.create_default_file());
+    let name = std::ffi::OsString::from_vec(b"messages\xFF.en.xlf".to_vec());
+    let filename = valid.with_file_name(name);
+    std::fs::rename(&valid, &filename).expect("rename()");
+    files.files.push(filename.clone());
+
+    let (status, json) = lint_json(
+        Value::string(filename.as_os_str().as_bytes().to_vec()),
+        false,
+    )?;
+
+    assert_eq!(0, status);
+    let file = valid.with_file_name("messages\u{FFFD}.en.xlf");
+    assert_eq!(
+        serde_json::json!([{"file": file, "valid": true, "messages": []}]),
+        json
+    );
     Ok(())
 }

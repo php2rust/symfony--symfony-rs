@@ -4,9 +4,11 @@
 //! Upstream: symfony/translation Tests/Dumper/IniFileDumperTest.php
 
 use php_value::PhpArray;
+use symfony_translation::IniFileLoader;
 use symfony_translation::dumper::IniFileDumper;
 
 use super::{assert_equals_fixture, catalogue_with, format};
+use crate::common::{load_contents, messages};
 
 #[test]
 fn testFormatCatalogue() {
@@ -18,4 +20,24 @@ fn testFormatCatalogue() {
         "resources.ini",
         &format(&dumper, &catalogue, "messages", &PhpArray::new()),
     );
+}
+
+#[test]
+fn testRoundTripPreservesLiteralValues() {
+    let pairs = [
+        ("path", r"\\server\share"),
+        ("placeholder", r#"Use "${name}" in your template."#),
+        ("price", "The total is $5."),
+        ("multiline", "Say \"hi\"\nand \"leave\"\r\n"),
+    ];
+    let catalogue = catalogue_with("en", &pairs);
+
+    let contents = format(
+        &IniFileDumper::new(),
+        &catalogue,
+        "messages",
+        &PhpArray::new(),
+    );
+
+    assert_eq!(messages(&pairs), load_contents(&IniFileLoader, &contents));
 }
