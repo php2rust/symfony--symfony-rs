@@ -1,5 +1,5 @@
 //! `BinaryFileResponse` against PHP 8.4.27 running the pinned
-//! symfony/http-foundation (v8.1.11), recorded by
+//! symfony/http-foundation (v8.1.15), recorded by
 //! `oracle/recorders/http_foundation_binary_file.php` (`scripts/record.sh
 //! http-foundation-binary-file`): 1,500 generated scripts.
 //!
@@ -126,7 +126,11 @@ impl Dir {
     fn normalize(&self, text: &[u8]) -> Vec<u8> {
         let mut out = String::from_utf8_lossy(text).into_owned();
         let encoded = String::from_utf8_lossy(&rawurlencode(self.path.as_bytes())).into_owned();
-        out = out.replace(&self.path, "{dir}").replace(&encoded, "{dir}");
+        // X-Sendfile keeps the slashes
+        let slashes = encoded.replace("%2F", "/");
+        for path in [&self.path, &encoded, &slashes] {
+            out = out.replace(path, "{dir}");
+        }
         out.into_bytes()
     }
 }

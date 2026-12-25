@@ -1,5 +1,5 @@
 //! Session/Flash/AutoExpireFlashBagTest.php at symfony/http-foundation
-//! v8.1.11 (which imports `AutoExpireFlashBag` as `FlashBag`). Names and
+//! v8.1.15 (which imports `AutoExpireFlashBag` as `FlashBag`). Names and
 //! assertions are PHPUnit's. `setUp()` is [`set_up`], which also returns
 //! the reference standing for `$this->array`.
 //!
@@ -194,13 +194,22 @@ fn testAll() -> TestResult {
 
 #[test]
 fn testClear() -> TestResult {
+    let (bag, array) = set_up()?;
+    bag.add("notice", s("A new flash message"))?;
+    bag.add("success", s("Another new flash message"))?;
+
     assert_eq!(
         Value::Array(map(vec![(
             "notice",
             Value::Array(list(&["A previous flash message"]))
         )])),
-        set_up()?.0.clear()?
+        bag.clear()?
     );
+    assert_eq!(PhpArray::new(), bag.peek_all()?);
+
+    bag.initialize(&array)?;
+
+    assert_eq!(PhpArray::new(), bag.peek_all()?);
     Ok(())
 }
 

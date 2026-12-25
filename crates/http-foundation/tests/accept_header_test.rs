@@ -10,6 +10,7 @@
 )]
 
 use php_value::{Key, php_array};
+use rstest::rstest;
 use symfony_http_foundation::accept_header::{AcceptHeader, AcceptHeaderItem};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -39,6 +40,20 @@ fn testFirst() -> TestResult {
         Some(&b"text/html"[..]),
         header.first().map(AcceptHeaderItem::value)
     );
+    Ok(())
+}
+
+#[rstest]
+#[case("gzip, deflate", "deflate", true)]
+#[case("gzip, deflate", "br", false)]
+#[case("text/plain;Format=flowed", "text/plain;format=flowed", true)]
+#[case("text/plain;format=flowed", "text/plain", false)]
+#[case("*/*", "text/plain", false)]
+#[case("Safe", "safe", true)]
+#[case("text/html", "TEXT/HTML", true)]
+fn testHas(#[case] string: &str, #[case] value: &str, #[case] expected: bool) -> TestResult {
+    let header = AcceptHeader::from_string(Some(string.as_bytes()));
+    assert_eq!(expected, header.has(value.as_bytes())?);
     Ok(())
 }
 
@@ -291,6 +306,13 @@ fn provide_default_value_data() -> Vec<(&'static str, &'static str, Option<f64>)
             Some(1.0),
         ),
         ("text/*;format=flowed", "text/plain", None),
+        // flag param followed by a mismatching param, or versus a param with a value
+        (
+            "text/plain;flowed;format=fixed",
+            "text/plain;flowed;format=flowed",
+            None,
+        ),
+        ("text/plain;flowed=1", "text/plain;flowed", None),
         // Wildcards and specificity
         (
             "*/*;q=0.1, text/*;format=flowed;q=0.5, text/plain;q=0.8",
@@ -299,6 +321,9 @@ fn provide_default_value_data() -> Vec<(&'static str, &'static str, Option<f64>)
         ),
         ("*/*;param=test", "text/plain;param=test", Some(1.0)),
         ("*/*;param=test", "text/plain", None),
+        // q=0 overrides a wildcard
+        ("text/*, text/html;q=0", "text/html", Some(0.0)),
+        ("*, fr;q=0", "fr", Some(0.0)),
         // Non-media types
         ("utf-8;q=0.9, *;q=0.5", "iso-8859-1", Some(0.5)),
         ("*;q=0.5", "en-US", Some(0.5)),

@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/NullSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
 //! each test runs on a thread of its own (PHPUnit: a process of its own).
 //! The anonymous subclass that records `destroy()` is a handler on
 //! `AbstractSessionHandler` with `NullSessionHandler`'s abstract methods.

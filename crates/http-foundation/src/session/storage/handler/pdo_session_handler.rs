@@ -37,7 +37,7 @@ use symfony_php_pdo::{
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
-    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    ExistingSession, HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface, max_lifetime,
 };
 use crate::exception::{Class, Error};
@@ -196,6 +196,7 @@ pub struct PdoSessionHandler {
     connection_options: PhpArray,
     lock_mode: i64,
     ttl: Option<Ttl>,
+    existing_session: ExistingSession,
     state: Mutex<State>,
 }
 
@@ -287,6 +288,7 @@ impl PdoSessionHandler {
             connection_options: options.db_connection_options,
             lock_mode: options.lock_mode,
             ttl: options.ttl,
+            existing_session: ExistingSession::default(),
             state: Mutex::new(state),
         })
     }
@@ -918,6 +920,16 @@ fn convert_string_to_int(string: &[u8]) -> i64 {
     int2.wrapping_add(int1.wrapping_shl(32))
 }
 
+/// The options of a PostgreSQL URL's query that go into the DSN.
+const PGSQL_OPTIONS: [&str; 6] = [
+    "sslmode",
+    "sslrootcert",
+    "sslcert",
+    "sslkey",
+    "sslcrl",
+    "gssencmode",
+];
+
 /// `buildDsnFromUrl($dsnOrUrl)`: the PDO DSN of a URL, and its user and
 /// password as the lazy connection's.
 #[expect(clippy::too_many_lines, reason = "upstream's method, kept whole")]
@@ -1010,6 +1022,16 @@ fn build_dsn_from_url(dsn_or_url: &str, state: &mut State) -> HandlerResult<Stri
             if let Some(path) = &path {
                 let _ = write!(dsn, "dbname={};", without_first(path));
             }
+            if driver == "pgsql" {
+                let params = php_value::vars::parse_str(query.unwrap_or_default().as_bytes());
+                for option in PGSQL_OPTIONS {
+                    if let Some(Value::String(value)) = params.get(&Key::from(option))
+                        && !value.is_empty()
+                    {
+                        let _ = write!(dsn, "{option}={};", value.to_string_lossy());
+                    }
+                }
+            }
             Ok(dsn)
         }
         "sqlite" => Ok(format!(
@@ -1061,6 +1083,7 @@ impl Backend for PdoSessionHandler {
             let unlock = self.do_advisory_lock(&*pdo, &driver, session_id)?;
             self.state().unlock_statements.push(unlock);
         }
+        self.existing_session.set_read(session_id, b"");
         let select_sql = self.get_select_sql(&driver)?;
         let mut select = pdo.prepare(&select_sql).map_err(pdo_error)?;
         select
@@ -1076,7 +1099,7 @@ impl Backend for PdoSessionHandler {
                     self.state().session_expired = true;
                     return Ok(Some(PhpString::default()));
                 }
-                return Ok(Some(match row.first() {
+                let data = match row.first() {
                     Some(Value::Resource(stream)) => {
                         php_value::stream::stream_get_contents(stream, None, -1)
                             .map_err(|e| throwable(Error::new(Class::PhpError, e.to_string())))?
@@ -1084,7 +1107,9 @@ impl Backend for PdoSessionHandler {
                     }
                     Some(value) => value.to_php_string().unwrap_or_default(),
                     None => PhpString::default(),
-                }));
+                };
+                self.existing_session.set_read(session_id, data.as_bytes());
+                return Ok(Some(data));
             }
             if inserted {
                 self.rollback()?;
@@ -1129,6 +1154,14 @@ impl Backend for PdoSessionHandler {
     fn do_write(&self, session_id: &[u8], data: &[u8]) -> HandlerResult<bool> {
         let max_lifetime = max_lifetime(self.ttl.as_ref());
         let (pdo, driver) = self.pdo()?;
+        // A session destroyed after it was read, for example by a concurrent logout, must not be recreated
+        if self.existing_session.is(session_id) {
+            let mut update =
+                self.get_update_statement(&*pdo, &driver, session_id, data, max_lifetime)?;
+            let executed = update.execute();
+            self.guarded(executed)?;
+            return Ok(true);
+        }
         // We use a single MERGE SQL query when supported by the database.
         if let Some(mut merge) =
             self.get_merge_statement(&*pdo, &driver, session_id, data, max_lifetime)?
@@ -1158,6 +1191,7 @@ impl Backend for PdoSessionHandler {
 
     /// `doDestroy($sessionId)`.
     fn do_destroy(&self, session_id: &[u8]) -> HandlerResult<bool> {
+        self.existing_session.forget(session_id);
         let (pdo, _) = self.pdo()?;
         // delete the record associated with this id
         let sql = format!("DELETE FROM {} WHERE {} = :id", self.table, self.id_col);

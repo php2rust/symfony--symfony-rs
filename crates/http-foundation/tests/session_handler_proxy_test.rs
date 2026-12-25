@@ -1,5 +1,5 @@
 //! Session/Storage/Proxy/SessionHandlerProxyTest.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
 //! the mocks are [`session_handlers`]': a bare handler, and one with
 //! `\SessionUpdateTimestampHandlerInterface` (upstream's
 //! `TestSessionHandler`). Each data set of the provider is a case of the

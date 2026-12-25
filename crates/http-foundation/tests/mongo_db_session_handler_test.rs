@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/MongoDbSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
 //! each data set of `provideInvalidOptions()` is a case.
 //!
 //! The manager is the workspace's `MongoDB` client (`symfony-php-mongodb`);
@@ -299,6 +299,22 @@ fn testReplaceSessionData() -> TestResult {
     let sessions = case.get_sessions()?;
     assert_eq!(2, sessions.len());
     assert_eq!(b"foobar", data(&sessions[0]));
+    Ok(())
+}
+
+#[test]
+fn testWriteDoesNotRecreateSessionThatWasRead() -> TestResult {
+    let Some(case) = set_up()? else {
+        return Ok(());
+    };
+    case.insert_session("foo", "bar", 0)?;
+    assert_eq!(Some("bar".into()), case.storage.read(b"foo")?);
+
+    let manager = Mongo::Manager(Arc::clone(&case.manager));
+    MongoDbSessionHandler::new(manager, &case.options)?.destroy(b"foo")?;
+
+    assert!(case.storage.write(b"foo", b"baz")?);
+    assert_eq!(0, case.get_sessions()?.len());
     Ok(())
 }
 

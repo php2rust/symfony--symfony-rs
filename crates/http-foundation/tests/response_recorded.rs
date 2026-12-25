@@ -1,5 +1,5 @@
 //! `Response` against PHP 8.4.27 running the pinned symfony/http-foundation
-//! (v8.1.11), recorded by `oracle/recorders/http_foundation_response.php`
+//! (v8.1.15), recorded by `oracle/recorders/http_foundation_response.php`
 //! (`scripts/record.sh http-foundation-response`): 1,200 generated
 //! scripts of up to ten calls each (status, content, headers, cache
 //! directives, dates, `ETag`, Vary, `setCache()` with values of every type,
@@ -498,9 +498,7 @@ fn responses_answer_as_php() -> Result<(), TestError> {
             }
         }
     }
-    // `strtotime()` texts php-value refuses (crates/php-value/tests/dates.rs):
-    // the If-Modified-Since `-1`, which PHP reads as a zone offset.
-    assert_eq!(vec!["-1"; 2], refused);
+    assert_eq!(Vec::<String>::new(), refused);
     let total = failures.len();
     failures.truncate(30);
     assert!(

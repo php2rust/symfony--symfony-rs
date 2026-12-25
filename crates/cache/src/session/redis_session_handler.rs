@@ -15,8 +15,8 @@ use symfony_http_foundation::session::storage::handler::abstract_session_handler
     self, AbstractSessionHandler, Backend,
 };
 use symfony_http_foundation::session::storage::handler::{
-    HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface, Ttl,
-    max_lifetime,
+    ExistingSession, HandlerResult, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface, Ttl, max_lifetime,
 };
 
 use super::{check_options, option};
@@ -37,6 +37,7 @@ pub struct RedisSessionHandler {
     redis: RedisConnection,
     prefix: Vec<u8>,
     ttl: Option<Ttl>,
+    existing_session: ExistingSession,
 }
 
 impl RedisSessionHandler {
@@ -63,6 +64,7 @@ impl RedisSessionHandler {
                 },
             ),
             ttl: option(options, "ttl").map(|ttl| Ttl::Seconds(php_value::numeric::int_cast(ttl))),
+            existing_session: ExistingSession::default(),
         })
     }
 
@@ -105,24 +107,32 @@ impl Backend for RedisSessionHandler {
     /// `doRead($sessionId)`: `false` for an error reply, `''` for a
     /// missing session.
     fn do_read(&self, session_id: &[u8]) -> HandlerResult<Option<PhpString>> {
-        Ok(match self.redis.call("GET", &self.key(session_id), &[])? {
-            Err(_) => None,
-            Ok(data) if data.is_truthy() => Some(data.to_php_string().unwrap_or_default()),
-            Ok(_) => Some(PhpString::default()),
-        })
+        let data = match self.redis.call("GET", &self.key(session_id), &[])? {
+            Err(_) => return Ok(None),
+            Ok(data) if data.is_truthy() => data.to_php_string().unwrap_or_default(),
+            Ok(_) => PhpString::default(),
+        };
+        self.existing_session.set_read(session_id, data.as_bytes());
+        Ok(Some(data))
     }
 
-    /// `doWrite($sessionId, $data)`: `SETEX` with the time to live.
+    /// `doWrite($sessionId, $data)`: `SETEX` with the time to live;
+    /// `SET ... EX $ttl XX` for a session that existed when it was read.
     fn do_write(&self, session_id: &[u8], data: &[u8]) -> HandlerResult<bool> {
         let ttl = self.ttl_argument();
-        let result = self
-            .redis
-            .call("SETEX", &self.key(session_id), &[&ttl, data])?;
-        Ok(result.is_ok_and(|result| result.is_truthy()))
+        let key = self.key(session_id);
+        if !self.existing_session.is(session_id) {
+            let result = self.redis.call("SETEX", &key, &[&ttl, data])?;
+            return Ok(result.is_ok_and(|result| result.is_truthy()));
+        }
+        // A session destroyed after it was read, for example by a concurrent logout, must not be recreated
+        let result = self.redis.call("SET", &key, &[data, b"EX", &ttl, b"XX"])?;
+        Ok(result.is_ok())
     }
 
     /// `doDestroy($sessionId)`: `UNLINK`, or `DEL` once it failed.
     fn do_destroy(&self, session_id: &[u8]) -> HandlerResult<bool> {
+        self.existing_session.forget(session_id);
         let key = self.key(session_id);
         if UNLINK.load(Ordering::Relaxed) {
             let unlink = match self.redis.call("UNLINK", &key, &[]) {

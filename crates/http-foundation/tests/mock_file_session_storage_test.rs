@@ -1,5 +1,5 @@
 //! Session/Storage/MockFileSessionStorageTest.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's.
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's.
 //! `setUp()` and `tearDown()` are [`Fixture`]; each test has a directory
 //! of its own (`sys_get_temp_dir().'/sftest'` and a suffix), as Rust runs
 //! the tests in parallel.

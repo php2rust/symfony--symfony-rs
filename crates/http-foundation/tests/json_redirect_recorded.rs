@@ -1,5 +1,5 @@
 //! `JsonResponse` and `RedirectResponse` against PHP 8.4.27 running the
-//! pinned symfony/http-foundation (v8.1.11), recorded by
+//! pinned symfony/http-foundation (v8.1.15), recorded by
 //! `oracle/recorders/http_foundation_json_redirect.php`
 //! (`scripts/record.sh http-foundation-json-redirect`): 1,500 generated
 //! `JsonResponse` scripts (each constructor, then `setData()`,

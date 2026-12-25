@@ -199,7 +199,7 @@ impl InputBag {
         } else {
             default
         };
-        let options = normalize_options(options)?;
+        let options = normalize_options(options);
         let flags = flags_of(&options)?.unwrap_or(0);
         if matches!(value, Value::Array(_))
             && flags & (FILTER_REQUIRE_ARRAY | FILTER_FORCE_ARRAY) == 0

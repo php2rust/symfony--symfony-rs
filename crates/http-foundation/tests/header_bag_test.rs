@@ -9,8 +9,13 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
+use php_value::clock::time;
+use php_value::datetime::gmdate;
 use php_value::{Key, PhpString, Value};
+use rstest::rstest;
 use symfony_http_foundation::header_bag::{HeaderBag, HeaderValues, Values};
+
+use crate::common;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -80,6 +85,101 @@ fn testGetDateException() {
     let bag = HeaderBag::new([("foo", "Tue")]);
     let e = bag.get_date("foo", None).unwrap_err();
     assert!(e.is_a("RuntimeException"));
+}
+
+/// `provideHttpDates()`.
+#[rstest]
+#[case::imf_fixdate("Sun, 06 Nov 1994 08:49:37 GMT")]
+#[case::rfc_850("Sunday, 06-Nov-94 08:49:37 GMT")]
+#[case::asctime("Sun Nov  6 08:49:37 1994")]
+#[case::lowercase("sunday, 06-nov-94 08:49:37 gmt")]
+#[case::utc("Sun, 06 Nov 1994 08:49:37 UTC")]
+#[case::numeric_offset("Sun, 06 Nov 1994 10:49:37 +0200")]
+#[case::one_digit_day_and_hour("Sun, 6 Nov 1994 8:49:37 GMT")]
+#[case::zone_abbreviation("Sun, 06 Nov 1994 09:49:37 CET")]
+fn testGetDateParsesHttpDates(#[case] value: &str) -> TestResult {
+    let _timezone = common::DefaultTimezone::set("Europe/Paris");
+
+    let date = HeaderBag::new([("foo", value)]).get_date("foo", None)?;
+    assert_eq!(Some(784_111_777), date.map(|date| date.timestamp()));
+    Ok(())
+}
+
+#[test]
+fn testGetDateReadsTwoDigitYearsMoreThan50YearsAheadInThePastCentury() -> TestResult {
+    let year: i64 = gmdate("Y", time()).parse()?;
+    for year in [year + 50, year + 51 - 100] {
+        let first_day =
+            php_date::DateTimeImmutable::new(&format!("{year}-01-01 00:00:00 UTC"), None)?
+                .get_timestamp();
+        let value = gmdate("l, d-M-y H:i:s \\G\\M\\T", first_day);
+
+        let date = HeaderBag::new([("foo", value.as_str())])
+            .get_date("foo", None)?
+            .ok_or("no date")?;
+
+        assert_eq!(
+            format!("{year}-01-01 00:00:00"),
+            date.format("Y-m-d H:i:s"),
+            "{value}"
+        );
+    }
+    Ok(())
+}
+
+/// `provideHttpDatesAfter2038()`.
+#[rstest]
+#[case::imf_fixdate("Thu, 31 Dec 2099 23:59:59 GMT", "2099-12-31 23:59:59")]
+#[case::rfc_850("Saturday, 01-Jan-50 00:00:00 GMT", "2050-01-01 00:00:00")]
+#[case::asctime("Thu Dec 31 23:59:59 2099", "2099-12-31 23:59:59")]
+fn testGetDateParsesDatesAfter2038(#[case] value: &str, #[case] expected: &str) -> TestResult {
+    let date = HeaderBag::new([("foo", value)])
+        .get_date("foo", None)?
+        .ok_or("no date")?;
+    assert_eq!(expected, date.format("Y-m-d H:i:s"));
+    Ok(())
+}
+
+/// `provideInvalidHttpDates()`.
+#[rstest]
+#[case::mismatching_weekday("Mon, 06 Nov 1994 08:49:37 GMT")]
+#[case::mismatching_weekday_in_rfc_850("Monday, 06-Nov-94 08:49:37 GMT")]
+#[case::mismatching_weekday_in_asctime("Mon Nov  6 08:49:37 1994")]
+#[case::out_of_range_day("Thu, 31 Nov 1994 08:49:37 GMT")]
+#[case::out_of_range_hour("Sun, 06 Nov 1994 24:49:37 GMT")]
+#[case::two_digit_year("Sun, 06 Nov 94 08:49:37 GMT")]
+#[case::timestamp("784111777")]
+#[case::negative_number("-1")]
+fn testGetDateRejectsInvalidDates(#[case] value: &str) {
+    let error = HeaderBag::new([("foo", value)])
+        .get_date("foo", None)
+        .unwrap_err();
+    assert!(error.is_a("RuntimeException"));
+}
+
+#[test]
+fn testReplaceClearsCacheControlDirectives() -> TestResult {
+    let mut bag = HeaderBag::new([("Cache-Control", "public, max-age=600")]);
+
+    bag.replace([("X-Test", "value")])?;
+
+    assert!(!bag.has("Cache-Control"));
+    assert!(!bag.has_cache_control_directive("public"));
+    assert_eq!(Value::Null, bag.get_cache_control_directive("max-age"));
+
+    bag.add_cache_control_directive("no-cache", true)?;
+
+    assert_eq!(s("no-cache"), bag.get("Cache-Control", None));
+
+    bag.replace([("Cache-Control", "private, max-age=30")])?;
+
+    assert_eq!(
+        Value::from("30"),
+        bag.get_cache_control_directive("max-age")
+    );
+    assert!(bag.has_cache_control_directive("private"));
+    assert!(!bag.has_cache_control_directive("no-cache"));
+    Ok(())
 }
 
 #[test]

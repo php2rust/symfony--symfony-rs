@@ -1,5 +1,5 @@
 //! RequestFunctionalTest.php and ResponseFunctionalTest.php at
-//! symfony/http-foundation v8.1.11, through the PHP-FPM emulation
+//! symfony/http-foundation v8.1.15, through the PHP-FPM emulation
 //! (`sapi`) in place of PHP's built-in server: each request is what the
 //! test's `file_get_contents()` sends, its fixture script is written in
 //! Rust from `Tests/Fixtures/{request,response}-functional/`, and what the

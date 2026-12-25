@@ -62,6 +62,26 @@ fn has_file_keys(data: &PhpArray) -> bool {
     all && only
 }
 
+/// `isIncompletePhpFileEntry($entry)`: whether PHP built an entry with
+/// only some of the file keys. The values found under the other keys then
+/// come from the client, like file names or content types, and must not be
+/// read as file information.
+fn is_incomplete_php_file_entry(entry: &PhpArray) -> bool {
+    let only_file_keys = entry.keys().all(|k| match k {
+        Key::Str(s) => FILE_KEYS.iter().any(|f| f.as_bytes() == s.as_bytes()),
+        Key::Int(_) => false,
+    });
+    !entry.is_empty() && only_file_keys && !has_file_keys(entry) && !has_uploaded_file(entry)
+}
+
+/// Whether an `UploadedFile` is in the array, at any depth.
+fn has_uploaded_file(array: &PhpArray) -> bool {
+    array.values().any(|value| match value {
+        Value::Array(inner) => has_uploaded_file(inner),
+        leaf => uploaded_file(leaf).is_some(),
+    })
+}
+
 fn field<'a>(data: &'a PhpArray, key: &str) -> Option<&'a Value> {
     data.get(&Key::from(key))
 }
@@ -207,6 +227,7 @@ impl FileBag {
     /// other value is PHP's `InvalidArgumentException`.
     pub fn set(&mut self, key: &str, value: Value) -> Result<()> {
         let converted = match value {
+            Value::Array(array) if is_incomplete_php_file_entry(&array) => Value::Null,
             Value::Array(array) => convert_array(&array, 0)?,
             value if uploaded_file(&value).is_some() => value,
             _ => {

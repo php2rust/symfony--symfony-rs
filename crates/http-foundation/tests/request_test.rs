@@ -1,4 +1,4 @@
-//! RequestTest.php at symfony/http-foundation v8.1.11. Names and
+//! RequestTest.php at symfony/http-foundation v8.1.15. Names and
 //! assertions are PHPUnit's; a data provider's rows run in its test, with
 //! the row in the failure message. `tearDown()` and the tests' reflection
 //! resets are `Request::reset_statics()`, which a guard runs as the test
@@ -16,10 +16,12 @@
 use std::sync::Arc;
 
 use php_value::compare::loose_equals;
+use php_value::vars::{MAX_INPUT_VARS, parse_str};
 use php_value::{PhpArray, PhpString, Value, php_array};
+use rstest::rstest;
 use symfony_http_foundation::exception::Error;
 use symfony_http_foundation::file_bag::FileBag;
-use symfony_http_foundation::header_bag::HeaderBag;
+use symfony_http_foundation::header_bag::{HeaderBag, HeaderValues};
 use symfony_http_foundation::input_bag::InputBag;
 use symfony_http_foundation::ip_utils;
 use symfony_http_foundation::parameter_bag::ParameterBag;
@@ -513,6 +515,20 @@ fn testHttpMethodOverrideCannotBeAppliedToCertainMethods() {
 }
 
 #[test]
+fn testCreateWithUppercaseScheme() -> TestResult {
+    let _t = TearDown;
+    let mut request = Request::create("HTTPS://test.com/foo")?;
+    assert!(request.is_secure()?);
+    assert_eq!(Value::Int(443), request.get_port()?);
+    assert_eq!("https://test.com/foo", text(&request.get_uri()?));
+
+    let mut request = create_with_server("HTTP://test.com/foo", "GET", &[("HTTPS", "on")])?;
+    assert!(!request.is_secure()?);
+    assert_eq!("http://test.com/foo", text(&request.get_uri()?));
+    Ok(())
+}
+
+#[test]
 fn testCreateWithRequestUri() -> TestResult {
     let _t = TearDown;
     for (uri, expected, host, http_host, port, secure) in [
@@ -606,6 +622,7 @@ fn testGetRequestUri() -> TestResult {
     let modify = "Do not modify the path.";
     let host = "Handle when the scheme, host are on REQUEST_URI.";
     let port = "Handle when the scheme, host and port are on REQUEST_URI.";
+    let no_path = "Handle when the scheme and host are on REQUEST_URI without a path.";
     let fragment = "Fragment should not be included in the URI";
     for (server_request_uri, expected, message) in [
         ("/foo", "/foo", modify),
@@ -615,6 +632,9 @@ fn testGetRequestUri() -> TestResult {
         ("http://test.com:80/foo", "/foo", port),
         ("https://test.com:8080/foo", "/foo", port),
         ("https://test.com:443/foo", "/foo", port),
+        ("http://test.com", "/", no_path),
+        ("http://test.com?bar=baz", "/?bar=baz", no_path),
+        ("http://test.com:8080?bar=baz", "/?bar=baz", no_path),
         ("http://test.com/foo#bar", "/foo", fragment),
         ("/foo#bar", "/foo", fragment),
     ] {
@@ -647,6 +667,30 @@ fn testGetRequestUriWithoutRequiredHeader() -> TestResult {
         Value::string(""),
         request.server().get("REQUEST_URI", Value::Null),
         "Normalize the request URI."
+    );
+    Ok(())
+}
+
+#[test]
+fn testCreateWithHtmlEntitiesInQueryString() -> TestResult {
+    let _t = TearDown;
+    let mut request = Request::create("http://test.com/foo?a=1&amp;b=2&amp;c=%26amp%3B")?;
+
+    assert_eq!(
+        php_array!["a" => "1", "b" => "2", "c" => "&amp;"],
+        *request.query().all()
+    );
+    assert_eq!(
+        Value::string("a=1&b=2&c=%26amp%3B"),
+        request.server().get("QUERY_STRING", Value::Null)
+    );
+    assert_eq!(
+        "/foo?a=1&b=2&c=%26amp%3B",
+        text(&request.get_request_uri()?)
+    );
+    assert_eq!(
+        Request::create("http://test.com/foo?a=1&b=2&c=%26amp%3B")?.get_uri()?,
+        request.get_uri()?
     );
     Ok(())
 }
@@ -832,6 +876,27 @@ fn testGetFormatFromMimeType() {
             );
         }
     }
+}
+
+#[test]
+fn testGetFormatIgnoresTheCaseOfTheMediaType() {
+    let _t = TearDown;
+    let request = Request::default();
+    let format = |mime: &str| request.get_format(Some(mime.as_bytes()), false);
+    assert_eq!(some("html"), format("TEXT/HTML"));
+    assert_eq!(some("json"), format("Application/JSON; charset=utf-8"));
+    assert_eq!(some("json"), format("Application/Vnd.Foo+JSON"));
+    assert_eq!(some("csv"), request.get_format(Some(b"Text/CSV"), true));
+
+    request.set_format("xlsm", ["application/vnd.ms-excel.sheet.macroEnabled.12"]);
+    assert_eq!(
+        some("xlsm"),
+        format("Application/Vnd.MS-Excel.Sheet.MacroEnabled.12")
+    );
+
+    request.set_format("custom", ["application/vnd.foo.api;version=A"]);
+    assert_eq!(some("custom"), format("Application/Vnd.Foo.Api;version=A"));
+    assert_eq!(None, format("application/vnd.foo.api;version=a"));
 }
 
 #[test]
@@ -1186,6 +1251,10 @@ fn testGetRelativeUriForPath() -> TestResult {
         ("../baz/me.png", "/foo/bar/b", "/foo/baz/me.png"),
         ("../../fooz/baz/me.png", "/foo/bar/b", "/fooz/baz/me.png"),
         ("baz/me.png", "/foo/bar/b", "baz/me.png"),
+        (r"./\\example.com", "/foo/bar", r"/foo/\\example.com"),
+        (r"./\/example.com", "/foo/bar", r"/foo/\/example.com"),
+        ("./ //example.com", "/foo/bar", "/foo/ //example.com"),
+        ("./\t//example.com", "/foo/bar", "/foo/\t//example.com"),
     ] {
         let mut request = Request::create(pathinfo)?;
         assert_eq!(
@@ -1245,6 +1314,39 @@ fn testGetSchemeAndHttpHost() -> TestResult {
     assert_eq!(
         "http://servername:90",
         text(&request.get_scheme_and_http_host()?)
+    );
+    Ok(())
+}
+
+/// `provideQueriesWithMorePairsThanMaxInputVars()`.
+#[rstest]
+#[case::space("+", "lang=xx")]
+#[case::encoded_space("%20", "lang=xx")]
+#[case::name_after_a_nul_byte("%00x", "lang=xx")]
+#[case::spaces_with_a_value("+=x", "lang=xx")]
+#[case::parameter("x=1", "lang=xx&x=1")]
+fn testGetUriDescribesTheParametersPhpReads(
+    #[case] pair: &str,
+    #[case] expected_query: &str,
+) -> TestResult {
+    let _t = TearDown;
+    let pairs = format!("&{pair}").repeat(MAX_INPUT_VARS - 1);
+    let query = format!("lang=xx{pairs}&lang=fr");
+
+    let mut request = Request::new(Parameters {
+        query: parse_str(query.as_bytes()),
+        server: server(&[("HTTP_HOST", "localhost"), ("QUERY_STRING", &query)]),
+        ..Parameters::default()
+    })?;
+
+    assert_eq!(
+        expected_query,
+        text(&Request::normalize_query_string(Some(query.as_bytes()))?)
+    );
+    assert_eq!(some(expected_query), request.get_query_string()?);
+    assert_eq!(
+        format!("http://localhost/?{expected_query}"),
+        text(&request.get_uri()?)
     );
     Ok(())
 }
@@ -1605,6 +1707,39 @@ fn testUnsafeMethodOverride() -> TestResult {
     Ok(())
 }
 
+#[rstest]
+#[case("")]
+#[case("PUT ")]
+fn testInvalidMethodOverrideHeader(#[case] method: &str) -> TestResult {
+    let _t = TearDown;
+    let mut request = Request::default();
+    request.set_method("POST");
+    set_header(&mut request, "X-HTTP-METHOD-OVERRIDE", method)?;
+
+    expect_err(
+        request.get_method(),
+        SUSPICIOUS,
+        "Invalid HTTP method override.",
+    );
+    Ok(())
+}
+
+#[test]
+fn testEmptyMethodOverrideParameter() -> TestResult {
+    let _t = TearDown;
+    let mut request = Request::default();
+    request.set_method("POST");
+    request.request_mut().set("_method", Value::string(""))?;
+    Request::enable_http_method_parameter_override();
+
+    expect_err(
+        request.get_method(),
+        SUSPICIOUS,
+        "Invalid HTTP method override.",
+    );
+    Ok(())
+}
+
 type IpRow = (
     &'static [&'static str],
     &'static str,
@@ -1612,7 +1747,7 @@ type IpRow = (
     Option<&'static [&'static str]>,
 );
 
-const CLIENT_IPS: [IpRow; 28] = [
+const CLIENT_IPS: [IpRow; 36] = [
     // simple IPv4
     (&["88.88.88.88"], "88.88.88.88", None, None),
     // trust the IPv4 remote addr
@@ -1646,6 +1781,20 @@ const CLIENT_IPS: [IpRow; 28] = [
     (
         &["88.88.88.88"],
         "123.45.67.89",
+        Some("88.88.88.88"),
+        Some(&["123.45.67.0/24"]),
+    ),
+    // forwarded for with remote IPv4-mapped addr in a trusted IPv4 range
+    (
+        &["88.88.88.88"],
+        "::ffff:123.45.67.89",
+        Some("88.88.88.88"),
+        Some(&["123.45.67.0/24"]),
+    ),
+    // forwarded for with remote IPv4-mapped addr out of the trusted IPv4 range
+    (
+        &["::ffff:123.45.68.89"],
+        "::ffff:123.45.68.89",
         Some("88.88.88.88"),
         Some(&["123.45.67.0/24"]),
     ),
@@ -1783,6 +1932,43 @@ const CLIENT_IPS: [IpRow; 28] = [
         Some("}__test|O:21:&quot;JDatabaseDriverMysqli&quot;:3:{s:2,88.88.88.88"),
         Some(&["127.0.0.1"]),
     ),
+    // a hop that isn't an IP hides the client, so the values on its left are ignored
+    (
+        &["127.0.0.1"],
+        "127.0.0.1",
+        Some("10.1.2.3, unknown"),
+        Some(&["127.0.0.1"]),
+    ),
+    (
+        &["127.0.0.1"],
+        "127.0.0.1",
+        Some("10.1.2.3, _hidden"),
+        Some(&["127.0.0.1"]),
+    ),
+    (
+        &["127.0.0.1"],
+        "127.0.0.1",
+        Some("10.1.2.3, unix:"),
+        Some(&["127.0.0.1"]),
+    ),
+    (
+        &["127.0.0.1"],
+        "127.0.0.1",
+        Some("123.45.67.89, unknown"),
+        Some(&["127.0.0.1", "123.45.67.89"]),
+    ),
+    (
+        &["123.45.67.89"],
+        "127.0.0.1",
+        Some("10.1.2.3, unknown, 123.45.67.89"),
+        Some(&["127.0.0.1", "123.45.67.89"]),
+    ),
+    (
+        &["88.88.88.88", "10.1.2.3"],
+        "127.0.0.1",
+        Some("10.1.2.3, unknown, 88.88.88.88"),
+        Some(&["127.0.0.1"]),
+    ),
 ];
 
 /// `getRequestInstanceForClientIpTests()` and its `Forwarded` twin.
@@ -1850,8 +2036,20 @@ fn testGetClientIps() -> TestResult {
 #[test]
 fn testGetClientIpsForwarded() -> TestResult {
     let _t = TearDown;
-    let rows: [(&[&str], &str, &str, Option<&[&str]>); 10] = [
+    let rows: [(&[&str], &str, &str, Option<&[&str]>); 12] = [
         (&["127.0.0.1"], "127.0.0.1", r#"for="_gazonk""#, None),
+        (
+            &["127.0.0.1"],
+            "127.0.0.1",
+            "for=10.1.2.3, for=unknown",
+            Some(&["127.0.0.1"]),
+        ),
+        (
+            &["127.0.0.1"],
+            "127.0.0.1",
+            r#"for=10.1.2.3, for="_hidden""#,
+            Some(&["127.0.0.1"]),
+        ),
         (
             &["127.0.0.1"],
             "127.0.0.1",
@@ -1879,7 +2077,7 @@ fn testGetClientIpsForwarded() -> TestResult {
         (
             &["2001:db8:cafe::17"],
             "::1",
-            r#"for="[2001:db8:cafe::17]:4711"#,
+            r#"for="[2001:db8:cafe::17]:4711""#,
             Some(&["::1"]),
         ),
         (
@@ -1919,11 +2117,13 @@ fn testGetClientIpsForwarded() -> TestResult {
     Ok(())
 }
 
-const CONFLICTING_HEADERS: [(&str, &str); 5] = [
+const CONFLICTING_HEADERS: [(&str, &str); 7] = [
     ("for=87.65.43.21", "192.0.2.60"),
     ("for=87.65.43.21, for=192.0.2.60", "192.0.2.60"),
     ("for=192.0.2.60", "192.0.2.60,87.65.43.21"),
     (r#"for="::face", for=192.0.2.60"#, "192.0.2.60,192.0.2.43"),
+    (r#"for=", for=192.0.2.60"#, "87.65.43.21"),
+    (r#"by=", for=192.0.2.60"#, "87.65.43.21"),
     ("for=87.65.43.21, for=192.0.2.60", "192.0.2.60,87.65.43.21"),
 ];
 
@@ -1940,6 +2140,102 @@ fn forwarded_request(forwarded: &str, forwarded_for: &str, set: i64) -> Result<R
         ],
     )?;
     Ok(request)
+}
+
+const UNPARSABLE: &str = "The request has a trusted \"FORWARDED\" header that cannot be parsed.";
+
+fn forwarded_client(forwarded: &str) -> Result<Request, Error> {
+    client_ip_request(
+        "10.0.0.1",
+        ("HTTP_FORWARDED", Some(forwarded)),
+        Some(&["10.0.0.1"]),
+        Request::HEADER_FORWARDED,
+    )
+}
+
+/// `provideForwardedHeadersWithAnUnterminatedQuotedString()`.
+#[rstest]
+#[case(r#"for=6.6.6.6, for=", for=1.2.3.4"#)]
+#[case(r#"for=6.6.6.6, for="x, for="[2001:db8::1]""#)]
+#[case(r#"for=6.6.6.6, for="x\", for=1.2.3.4"#)]
+#[case(r#"for=6.6.6.6;by="x, for=1.2.3.4"#)]
+#[case(r#"for=", for=1.2.3.4"#)]
+fn testGetClientIpsRejectsForwardedHeadersWithAnUnterminatedQuotedString(
+    #[case] forwarded: &str,
+) -> TestResult {
+    let _t = TearDown;
+    let mut request = forwarded_client(forwarded)?;
+
+    expect_err(request.get_client_ips(), CONFLICTING, UNPARSABLE);
+
+    assert_eq!(ips(&["0.0.0.0", "10.0.0.1"]), request.get_client_ips()?);
+    assert_eq!(some("0.0.0.0"), request.get_client_ip()?);
+    Ok(())
+}
+
+/// `provideGettersOfForwardedValues()`.
+#[rstest]
+#[case::get_host(|r: &mut Request| r.get_host().map(Value::String), Value::string("example.com"))]
+#[case::is_secure(|r: &mut Request| r.is_secure().map(Value::Bool), Value::Bool(false))]
+#[case::get_port(Request::get_port, Value::Int(80))]
+fn testForwardedHeadersWithAnUnterminatedQuotedStringAreRejectedForAllValues(
+    #[case] getter: fn(&mut Request) -> Result<Value, Error>,
+    #[case] fallback: Value,
+) -> TestResult {
+    let _t = TearDown;
+    let mut request =
+        forwarded_client(r#"for=1.2.3.4;host=foo.example;proto=https;by=", for=5.6.7.8"#)?;
+    set_header(&mut request, "Host", "example.com")?;
+
+    expect_err(getter(&mut request), CONFLICTING, UNPARSABLE);
+
+    assert_eq!(fallback, getter(&mut request)?);
+    Ok(())
+}
+
+#[test]
+fn testGetClientIpsKeepsForwardedHeadersWithClosedQuotedStrings() -> TestResult {
+    let _t = TearDown;
+    let mut request = forwarded_client(r#"for="6.6.6.6, \"x", for="[2001:db8::1]""#)?;
+
+    assert_eq!(ips(&["2001:db8::1"]), request.get_client_ips()?);
+    Ok(())
+}
+
+#[test]
+fn testGetClientIpsKeepsTheLastHopAfterALongQuotedString() -> TestResult {
+    let _t = TearDown;
+    let hidden = "a".repeat(10_000);
+    let mut request = forwarded_client(&format!(r#"for=6.6.6.6, for="_{hidden}", for=1.2.3.4"#))?;
+
+    assert_eq!(some("1.2.3.4"), request.get_client_ip()?);
+    Ok(())
+}
+
+/// `getClientIpsWithSeveralHeaderLinesProvider()`.
+#[rstest]
+#[case("X-Forwarded-For", Request::HEADER_X_FORWARDED_FOR, "")]
+#[case("Forwarded", Request::HEADER_FORWARDED, "for=")]
+fn testGetClientIpsWithSeveralHeaderLines(
+    #[case] name: &str,
+    #[case] trusted_header_set: i64,
+    #[case] prefix: &str,
+) -> TestResult {
+    let _t = TearDown;
+    Request::set_trusted_proxies(["10.0.0.2"], trusted_header_set)?;
+
+    let mut request = create_with_server("/", "GET", &[("REMOTE_ADDR", "10.0.0.2")])?;
+    for last in ["203.0.113.9", "203.0.113.10"] {
+        let lines = [format!("{prefix}192.168.1.10"), format!("{prefix}{last}")];
+        request.headers_mut().set(
+            name.as_bytes(),
+            HeaderValues::from(lines.iter().map(|line| some(line)).collect::<Vec<_>>()),
+            true,
+        )?;
+
+        assert_eq!(ips(&[last, "192.168.1.10"]), request.get_client_ips()?);
+    }
+    Ok(())
 }
 
 #[test]
@@ -2354,7 +2650,7 @@ fn testGetPreferredLanguage() -> TestResult {
 #[test]
 fn testPreferredLanguageWithLocales() -> TestResult {
     let _t = TearDown;
-    let rows: [(Option<&str>, Option<&str>, &[&str]); 23] = [
+    let rows: [(Option<&str>, Option<&str>, &[&str]); 25] = [
         (Some("es_PA"), Some("es-pa, en-us; q=0.8, en; q=0.6"), &[]),
         (None, None, &[]),
         (Some("fr"), None, &["fr", "en"]),
@@ -2434,6 +2730,9 @@ fn testPreferredLanguageWithLocales() -> TestResult {
         ),
         (Some("en"), Some("fi"), &["en", "fil"]),
         (Some("fil"), Some("fi, fil-ph;q=0.5"), &["en", "fil"]),
+        // "fr" is not acceptable
+        (None, Some("fr;q=0"), &[]),
+        (Some("en"), Some("de, fr;q=0"), &["en", "fr"]),
     ];
     for (expected, accept_language, locales) in rows {
         let mut request = Request::default();
@@ -2498,6 +2797,10 @@ fn testGetCharsets() -> TestResult {
         strings(&["ISO-8859-1", "utf-8", "*"]),
         request.get_charsets()
     );
+
+    let mut request = Request::default();
+    set_header(&mut request, "Accept-Charset", "utf-8, ISO-8859-1;q=0")?;
+    assert_eq!(strings(&["utf-8"]), request.get_charsets());
     Ok(())
 }
 
@@ -2526,6 +2829,10 @@ fn testGetEncodings() -> TestResult {
         strings(&["deflate", "compress", "gzip"]),
         request.get_encodings()
     );
+
+    let mut request = Request::default();
+    set_header(&mut request, "Accept-Encoding", "gzip, identity;q=0")?;
+    assert_eq!(strings(&["gzip"]), request.get_encodings());
     Ok(())
 }
 
@@ -2570,7 +2877,7 @@ fn languages(values: &[&str]) -> PhpArray {
 #[test]
 fn testGetLanguages() -> TestResult {
     let _t = TearDown;
-    let rows: [(&[&str], Option<&str>); 8] = [
+    let rows: [(&[&str], Option<&str>); 10] = [
         (&[], None),
         (&["zh", "en_US", "en"], Some("zh, en-us; q=0.8, en; q=0.6")),
         (&["zh", "en", "en_US"], Some("zh, en-us; q=0.6, en; q=0.8")),
@@ -2587,6 +2894,10 @@ fn testGetLanguages() -> TestResult {
             &["en_US", "en_CA", "en_GB", "en"],
             Some("en-us, en-ca, en-gb, en"),
         ),
+        // quality zero is not acceptable
+        (&["en"], Some("fr;q=0, en")),
+        // duplicates are removed
+        (&["en", "fr"], Some("EN, en, fr")),
     ];
     for (expected, accept_language) in rows {
         let mut request = Request::default();
@@ -2924,6 +3235,8 @@ fn testGetBaseUrlDoesNotStartWithTwoSlashes() -> TestResult {
     for request_uri in [
         "//evil.example/public/index.php/admin",
         r"/\evil.example/public/index.php/admin",
+        "/\t/evil.example/public/index.php/admin",
+        "/\r\n\\evil.example/public/index.php/admin",
     ] {
         let mut request = with_server(&[
             ("REQUEST_URI", request_uri),
@@ -2941,7 +3254,12 @@ fn testGetBaseUrlDoesNotStartWithTwoSlashes() -> TestResult {
 #[test]
 fn testGetBaseUrlDoesNotStartWithTwoSlashesWhenTheScriptNameIsTheRequestPath() -> TestResult {
     let _t = TearDown;
-    for request_uri in ["//evil.example/index.php", r"/\evil.example/index.php"] {
+    for request_uri in [
+        "//evil.example/index.php",
+        r"/\evil.example/index.php",
+        "/\t/evil.example/index.php",
+        "/\n\\evil.example/index.php",
+    ] {
         let mut request = with_server(&[
             ("REQUEST_URI", request_uri),
             ("SCRIPT_FILENAME", "/var/www/public/index.php"),
@@ -3698,6 +4016,59 @@ fn testTrustedPrefixEmpty() -> TestResult {
     Ok(())
 }
 
+/// `provideTrustedPrefixesThatAreNotPaths()`.
+#[rstest]
+fn testTrustedPrefixThatIsNotAPathIsIgnored(
+    #[values(
+        "prefix",
+        ".example.net",
+        "@example.net",
+        ":8080",
+        "https://example.net",
+        "//example.net",
+        r"\example.net",
+        r"/\example.net",
+        "/\t/example.net",
+        "/prefix?a=b",
+        "/prefix#a"
+    )]
+    prefix: &str,
+) -> TestResult {
+    let _t = TearDown;
+    Request::set_trusted_proxies(["1.1.1.1"], Request::HEADER_X_FORWARDED_PREFIX)?;
+
+    let mut request = Request::create("http://example.com/method")?;
+    set_server(&mut request, "REMOTE_ADDR", Value::string("1.1.1.1"));
+    set_header(&mut request, "X-Forwarded-Prefix", prefix)?;
+
+    assert_eq!("", text(&request.get_base_url()?));
+    assert_eq!("", text(&request.get_base_path()?));
+    assert_eq!("/method", text(&request.get_path_info()?));
+    assert_eq!("http://example.com/method", text(&request.get_uri()?));
+    assert_eq!(
+        "http://example.com/other",
+        text(&request.get_uri_for_path(b"/other")?)
+    );
+    Ok(())
+}
+
+#[test]
+fn testTrustedPrefixThatIsAPath() -> TestResult {
+    let _t = TearDown;
+    Request::set_trusted_proxies(["1.1.1.1"], Request::HEADER_X_FORWARDED_PREFIX)?;
+
+    let mut request = Request::create("http://example.com/method")?;
+    set_server(&mut request, "REMOTE_ADDR", Value::string("1.1.1.1"));
+    set_header(&mut request, "X-Forwarded-Prefix", "/my%20prefix/@v1:2/")?;
+
+    assert_eq!("/my%20prefix/@v1:2", text(&request.get_base_url()?));
+    assert_eq!(
+        "http://example.com/my%20prefix/@v1:2/method",
+        text(&request.get_uri()?)
+    );
+    Ok(())
+}
+
 #[test]
 fn testTrustedPort() -> TestResult {
     let _t = TearDown;
@@ -3834,6 +4205,7 @@ fn testPreferSafeContent() -> TestResult {
         (&[("HTTPS", "on")], false),
         (&[("HTTPS", "off"), ("HTTP_PREFER", "safe")], false),
         (&[("HTTPS", "on"), ("HTTP_PREFER", "safe")], true),
+        (&[("HTTPS", "on"), ("HTTP_PREFER", "Safe")], true),
         (
             &[("HTTPS", "on"), ("HTTP_PREFER", "unknown-preference")],
             false,
@@ -3873,7 +4245,7 @@ fn testReservedFlags() {
 #[test]
 fn testMalformedUrls() {
     let _t = TearDown;
-    let rows: [(&[u8], &str); 20] = [
+    let rows: [(&[u8], &str); 27] = [
         (
             b"http://normal.com[@vulndetector.com/",
             "Invalid URI: Userinfo is malformed.",
@@ -3927,6 +4299,13 @@ fn testMalformedUrls() {
         (b"http>://example.com", "Invalid URI: Scheme is malformed."),
         (b"0http://example.com", "Invalid URI: Scheme is malformed."),
         (b":path", "Invalid URI: Path is malformed."),
+        (b"http:example.com/path", "Invalid URI: Host is missing."),
+        (b"http:/example.com/path", "Invalid URI: Host is missing."),
+        (b"HTTPS:/example.com/path", "Invalid URI: Host is missing."),
+        (b"http:@example.com/path", "Invalid URI: Host is missing."),
+        (b"Https:example.com/path", "Invalid URI: Host is missing."),
+        (b"http:", "Invalid URI: Host is missing."),
+        (b"http:?foo=bar", "Invalid URI: Host is missing."),
     ];
     for (url, expected) in rows {
         expect_err(Request::create(url), BAD_REQUEST, expected);
@@ -3958,7 +4337,7 @@ fn testLegitimateUrls() -> TestResult {
 #[test]
 fn testGetAcceptableContentTypesRfc9110() -> TestResult {
     let _t = TearDown;
-    let rows: [(&str, &[&str]); 18] = [
+    let rows: [(&str, &[&str]); 19] = [
         (
             "text/html;q=0.9, application/json;q=0.8, text/plain;q=1.0",
             &["text/plain", "text/html", "application/json"],
@@ -4043,6 +4422,11 @@ fn testGetAcceptableContentTypesRfc9110() -> TestResult {
             "Text/HTML, Application/JSON",
             &["Text/HTML", "Application/JSON"],
         ),
+        // Quality zero means not acceptable
+        (
+            "text/html;q=0, application/json, text/plain;q=0.000",
+            &["application/json"],
+        ),
     ];
     for (accept, expected) in rows {
         let mut request = Request::default();
@@ -4059,7 +4443,7 @@ fn testGetAcceptableContentTypesRfc9110() -> TestResult {
 #[test]
 fn testGetPreferredFormatRfc9110() -> TestResult {
     let _t = TearDown;
-    let rows: [(&str, Option<&str>, Option<&str>); 21] = [
+    let rows: [(&str, Option<&str>, Option<&str>); 23] = [
         ("application/json;charset=utf-8", Some("json"), Some("html")),
         ("application/xml;version=1.0", Some("xml"), Some("html")),
         (
@@ -4125,6 +4509,10 @@ fn testGetPreferredFormatRfc9110() -> TestResult {
             Some("atom"),
             Some("html"),
         ),
+        // Media types are case-insensitive
+        ("TEXT/HTML, application/json;q=0.9", Some("html"), None),
+        // Quality zero means not acceptable
+        ("application/json;q=0", Some("html"), Some("html")),
     ];
     for (accept, expected, default) in rows {
         let mut request = Request::default();

@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\HttpFoundation\RequestMatcher\AttributesRequestMatcher.php:
 //! each attribute must be a string matching its pattern
-//! (`preg_match('{'.$regexp.'}', $attribute)`).
+//! (`preg_match('{'.$regexp.'}sD', $attribute)`): `s` and `D` make `.` and
+//! `$` read newlines the same way as the router.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -25,7 +26,7 @@ impl AttributesRequestMatcher {
         Self {
             regexps: regexps
                 .into_iter()
-                .map(|(key, regexp)| (key.into(), Pattern::new(regexp.as_ref(), b"")))
+                .map(|(key, regexp)| (key.into(), Pattern::new(regexp.as_ref(), b"sD")))
                 .collect(),
         }
     }
@@ -37,7 +38,8 @@ impl RequestMatcherInterface for AttributesRequestMatcher {
             let Value::String(attribute) = request.attributes().get(key, Value::Null) else {
                 return Ok(false);
             };
-            if !regexp.is_match(attribute.as_bytes()) {
+            let what = format!("the \"{key}\" attribute of the request");
+            if !regexp.is_match(attribute.as_bytes(), &what)? {
                 return Ok(false);
             }
         }

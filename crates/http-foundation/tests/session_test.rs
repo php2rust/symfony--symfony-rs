@@ -1,4 +1,4 @@
-//! Session/SessionTest.php at symfony/http-foundation v8.1.11. Names and
+//! Session/SessionTest.php at symfony/http-foundation v8.1.15. Names and
 //! assertions are PHPUnit's; each data set of a provider is a case of the
 //! same test. `setUp()` is [`set_up`]. `assertSame()` of objects compares
 //! the `Arc`s' addresses.

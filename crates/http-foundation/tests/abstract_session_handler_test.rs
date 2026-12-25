@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/AbstractSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.11: `testSession`, one case per fixture
+//! symfony/http-foundation v8.1.15: `testSession`, one case per fixture
 //! (`Fixtures/*.php`), each compared with its `.expected` file.
 //!
 //! PHPUnit runs each fixture in PHP's built-in server with the cookie

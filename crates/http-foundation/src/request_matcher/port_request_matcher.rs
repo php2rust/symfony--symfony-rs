@@ -1,6 +1,8 @@
 //! Port of Symfony\Component\HttpFoundation\RequestMatcher\PortRequestMatcher.php:
-//! `$request->getPort() === $port`, so a port read as a string from
-//! `SERVER_PORT` never matches.
+//! the port the request was received on, `SERVER_PORT`, is the matcher's.
+//! `Request::getPort()` reads the `Host` header, whose port the client
+//! chooses: it is asked only without `SERVER_PORT`, or when a trusted
+//! proxy sends `X-Forwarded-Port`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -9,6 +11,7 @@
 use std::sync::Arc;
 
 use php_value::Value;
+use php_value::ops::to_int;
 
 use crate::request::Request;
 use crate::request_matcher_interface::RequestMatcherInterface;
@@ -28,9 +31,15 @@ impl PortRequestMatcher {
 
 impl RequestMatcherInterface for PortRequestMatcher {
     fn matches(&self, request: &mut Request) -> Result<bool, Throwable> {
-        let port = request
-            .get_port()
-            .map_err(|e| -> Throwable { Arc::new(e) })?;
-        Ok(port.identical(&Value::Int(self.port)))
+        let throwable = |e| -> Throwable { Arc::new(e) };
+        let mut port = request.server_mut().get("SERVER_PORT", Value::Null);
+        if port.is_null()
+            || request.is_from_trusted_proxy().map_err(throwable)?
+                && Request::get_trusted_header_set() & Request::HEADER_X_FORWARDED_PORT != 0
+                && request.headers().has("X-Forwarded-Port")
+        {
+            port = request.get_port().map_err(throwable)?;
+        }
+        Ok(to_int(&port) == self.port)
     }
 }

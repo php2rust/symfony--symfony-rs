@@ -1,5 +1,5 @@
 //! ResponseTest.php and its base ResponseTestCase.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's.
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's.
 //! The class is `time-sensitive`: each test runs on a mocked clock.
 //!
 //! PHP objects are handles; a Rust value is owned. Where a test keeps a
@@ -24,7 +24,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use php_value::clock::{self, MockClock, time};
-use php_value::datetime::{DateTimeImmutable, TimeZone};
+use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
 use php_value::object::StringableObject;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::cookie::{Cookie, Options};
@@ -315,6 +315,59 @@ fn testIsNotModifiedLastModified() -> TestResult {
 }
 
 #[test]
+fn testIsNotModifiedIgnoresInvalidDates() -> TestResult {
+    let _clock = clock();
+    let mut request = Request::default();
+    let mut response = Response::default();
+
+    set_header(&mut request, "If-Modified-Since", "-1");
+    set(
+        &mut response,
+        "Last-Modified",
+        "Sun, 25 Aug 2013 18:33:31 GMT",
+    );
+    assert!(!response.is_not_modified(&mut request)?);
+
+    set_header(
+        &mut request,
+        "If-Modified-Since",
+        "Mon, 25 Aug 2013 18:33:31 GMT",
+    );
+    assert!(!response.is_not_modified(&mut request)?);
+
+    set_header(
+        &mut request,
+        "If-Modified-Since",
+        "Sun, 25 Aug 2013 18:33:31 GMT",
+    );
+    set(&mut response, "Last-Modified", "not a date");
+    assert!(!response.is_not_modified(&mut request)?);
+    Ok(())
+}
+
+#[test]
+fn testIsNotModifiedReadsAsctimeDatesAsUtc() -> TestResult {
+    let _clock = clock();
+    let _timezone = crate::common::DefaultTimezone::set("Europe/Paris");
+    let mut request = Request::default();
+    set_header(
+        &mut request,
+        "If-Modified-Since",
+        "Sun Aug 25 18:33:31 2013",
+    );
+
+    let mut response = Response::default();
+    set(
+        &mut response,
+        "Last-Modified",
+        "Sun, 25 Aug 2013 18:33:31 GMT",
+    );
+
+    assert!(response.is_not_modified(&mut request)?);
+    Ok(())
+}
+
+#[test]
 fn testIsNotModifiedEtag() -> TestResult {
     let _clock = clock();
     let etag_one = "randomly_generated_etag";
@@ -548,6 +601,51 @@ fn testGetMaxAge() -> TestResult {
         response.get_max_age()?,
         "->getMaxAge() returns null if no freshness information available"
     );
+    Ok(())
+}
+
+#[test]
+fn testGetMaxAgeReadsExpiresInEachHttpDateFormat() -> TestResult {
+    let _clock = clock();
+    let expires = time() + 3600;
+    let mut response = Response::default();
+    set(
+        &mut response,
+        "Date",
+        gmdate("D, d M Y H:i:s \\G\\M\\T", expires - 3600).as_str(),
+    );
+
+    let rfc850 = gmdate("l, d-M-y H:i:s \\G\\M\\T", expires);
+    set(&mut response, "Expires", rfc850.as_str());
+    assert_eq!(Some(3600), response.get_max_age()?);
+
+    let asctime = format!(
+        "{} {:>2} {}",
+        gmdate("D M", expires),
+        gmdate("j", expires),
+        gmdate("H:i:s Y", expires)
+    );
+    set(&mut response, "Expires", asctime.as_str());
+    assert_eq!(Some(3600), response.get_max_age()?);
+
+    let mismatching_weekday = format!(
+        "{}{}",
+        gmdate("D", expires + 86400),
+        gmdate(", d M Y H:i:s \\G\\M\\T", expires)
+    );
+    set(&mut response, "Expires", mismatching_weekday.as_str());
+    assert_eq!(Some(0), response.get_max_age()?);
+    Ok(())
+}
+
+#[test]
+fn testGetExpiresAfter2038() -> TestResult {
+    let _clock = clock();
+    let mut response = Response::default();
+    set(&mut response, "Expires", "Thu, 31 Dec 2099 23:59:59 GMT");
+
+    let expires = response.get_expires()?.ok_or("no date")?;
+    assert_eq!("2099-12-31 23:59:59", expires.format("Y-m-d H:i:s"));
     Ok(())
 }
 

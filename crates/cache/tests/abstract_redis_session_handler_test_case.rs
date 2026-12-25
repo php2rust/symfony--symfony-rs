@@ -109,6 +109,26 @@ pub fn write_session(case: &Case) {
     assert_eq!(Value::from("data"), case.redis("GET", "id", &[]));
 }
 
+pub fn write_session_that_was_read(case: &Case) {
+    case.redis("SET", "id", &[b"data"]);
+    assert_eq!(Some("data".into()), case.storage.read(b"id").unwrap());
+
+    assert!(case.storage.write(b"id", b"new data").unwrap());
+
+    assert_eq!(Value::from("new data"), case.redis("GET", "id", &[]));
+    assert!(case.ttl("id") > 0);
+}
+
+pub fn write_does_not_recreate_session_destroyed_since_read(case: &Case) {
+    case.redis("SET", "id", &[b"data"]);
+    assert_eq!(Some("data".into()), case.storage.read(b"id").unwrap());
+
+    case.redis("DEL", "id", &[]);
+
+    assert!(case.storage.write(b"id", b"new data").unwrap());
+    assert!(!case.exists("id"));
+}
+
 pub fn use_session_gc_max_lifetime_as_time_to_live(case: &Case) {
     case.storage.write(b"id", b"data").unwrap();
     let ttl = case.ttl("id");

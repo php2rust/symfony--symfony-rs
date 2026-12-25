@@ -7,7 +7,7 @@
 //! whitespace, so nothing is given back. Results are PHP arrays of byte
 //! strings, nested once per separator.
 //!
-//! `makeDisposition()` is v8.1.11's: its ASCII check on the fallback
+//! `makeDisposition()` is v8.1.15's: its ASCII check on the fallback
 //! filename is anchored with `/D`, so a fallback ending in a newline is
 //! refused (v8.1.10 let it through into the header; PLAN.md decision 16).
 //!
@@ -325,7 +325,8 @@ pub fn make_disposition(
 /// `parse_str()`, but dots and spaces in names are kept. Each name is
 /// hex-encoded up to its first `[` (the rest `rawurlencode()`d) before
 /// `parse_str()` and decoded after it. With `ignore_brackets`, every name
-/// is a plain key collecting a list of its values.
+/// is a plain key collecting a list of its values. PHP's
+/// `arg_separator.input` is `&`, its default.
 pub fn parse_query(query: &[u8], ignore_brackets: bool, separator: &[u8]) -> Result<PhpArray> {
     if separator.is_empty() {
         return Err(Error::new(
@@ -336,6 +337,7 @@ pub fn parse_query(query: &[u8], ignore_brackets: bool, separator: &[u8]) -> Res
     let mut lists = PhpArray::new();
     let mut encoded: Vec<Vec<u8>> = Vec::new();
     for v in explode(separator, query) {
+        let is_empty = v.is_empty();
         let v = until_nul(v);
         let (k, v) = match v.iter().position(|&b| b == b'=') {
             None => (url::urldecode(v), &b""[..]),
@@ -361,6 +363,12 @@ pub fn parse_query(query: &[u8], ignore_brackets: bool, separator: &[u8]) -> Res
             continue;
         }
 
+        if k.is_empty() && v.is_empty() && !is_empty {
+            // PHP counts a pair for max_input_vars even when it declares no parameter
+            encoded.push(b"=".to_vec());
+            continue;
+        }
+
         let mut pair = match k.iter().position(|&b| b == b'[') {
             None => url::bin2hex(k),
             Some(i) => {
@@ -369,7 +377,14 @@ pub fn parse_query(query: &[u8], ignore_brackets: bool, separator: &[u8]) -> Res
                 pair
             }
         };
-        pair.extend_from_slice(v);
+        // Preserve literal ampersands when a different separator is used.
+        for &byte in v {
+            if byte == b'&' {
+                pair.extend_from_slice(b"%26");
+            } else {
+                pair.push(byte);
+            }
+        }
         encoded.push(pair);
     }
     if ignore_brackets {

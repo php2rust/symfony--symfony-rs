@@ -167,6 +167,7 @@ impl SessionBagInterface for AutoExpireFlashBag {
     }
 
     fn clear(&self) -> Result<Value> {
+        self.with(|f| f.insert(new_key(), Value::Array(PhpArray::new())));
         self.all().map(Value::Array)
     }
 

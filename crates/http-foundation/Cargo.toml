@@ -35,6 +35,7 @@ symfony-php-pdo = { path = "../php-pdo", optional = true }
 axum = "0.8.9"
 getrandom = "0.4.3"
 hmac = "0.13.0"
+php-date = { workspace = true }
 php-pcre = { workspace = true }
 php-value = { workspace = true }
 sha2 = { version = "0.11.2", default-features = false }
@@ -59,7 +60,6 @@ symfony-php-pdo = { path = "../php-pdo" }
 symfony-http-foundation = { path = ".", features = ["intl", "mongodb", "pdo", "rate-limiter"] }
 php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
-php-date = { workspace = true }
 base64 = "0.23.1"
 rstest = "0.26.1"
 serde = { version = "1.0.229", features = ["derive"] }

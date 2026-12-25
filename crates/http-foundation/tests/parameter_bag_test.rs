@@ -25,6 +25,7 @@ use php_value::filter::{
 };
 use php_value::object::{Closure, GenericObject, StringableObject};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use rstest::rstest;
 use symfony_http_foundation::exception::Error;
 use symfony_http_foundation::parameter_bag::ParameterBag;
 
@@ -555,6 +556,17 @@ fn testFilter() -> TestResult {
 }
 
 #[test]
+fn testFilterWithZeroFlags() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => "42"]);
+
+    assert_eq!(
+        Value::Int(42),
+        bag.filter("foo", Value::Null, FILTER_VALIDATE_INT, &Value::Int(0))?
+    );
+    Ok(())
+}
+
+#[test]
 fn testFilterCallback() {
     let bag = ParameterBag::new(php_array!["foo" => "bar"]);
     expect(
@@ -781,5 +793,80 @@ fn testGetEnumThrowsExceptionWithInvalidValueType() {
         Some(
             "Parameter \"invalid-value\" cannot be converted to enum: Symfony\\Component\\HttpFoundation\\Tests\\Fixtures\\FooEnum::from(): Argument #1 ($value) must be of type int, array given.",
         ),
+    );
+}
+
+/// `provideValidNumericEnumValues()`.
+#[rstest]
+#[case::int_string(s("1"))]
+#[case::signed_int_string(s("+1"))]
+#[case::zero_padded_int_string(s("01"))]
+#[case::exact_float(Value::Float(1.0))]
+fn testGetEnumAcceptsValidNumericValues(#[case] value: Value) -> TestResult {
+    let enums = foo_enum_registry();
+    let mut parameters = PhpArray::new();
+    parameters.insert("valid-value", value);
+
+    assert_eq!(
+        Some(foo_bar()),
+        ParameterBag::new(parameters)
+            .get_enum("valid-value", &enums, FOO_ENUM, None)?
+            .map(Value::Object)
+    );
+    Ok(())
+}
+
+fn expect_invalid_enum_value(value: Value, reason: &str) {
+    let enums = foo_enum_registry();
+    let mut parameters = PhpArray::new();
+    parameters.insert("invalid-value", value);
+
+    expect(
+        ParameterBag::new(parameters).get_enum("invalid-value", &enums, FOO_ENUM, None),
+        "UnexpectedValueException",
+        Some(&format!(
+            "Parameter \"invalid-value\" cannot be converted to enum: {reason}"
+        )),
+    );
+}
+
+/// `provideInvalidNumericEnumValues()`.
+#[rstest]
+#[case::float_with_fraction(s("1.5"))]
+#[case::negative_float_with_fraction(s("-1.5"))]
+#[case::float_with_zero_fraction(s("1.0"))]
+#[case::scientific_notation(s("1e0"))]
+#[case::fractional_scientific_notation(s("15e-1"))]
+#[case::leading_whitespace(s(" 1"))]
+#[case::trailing_whitespace(s("1 "))]
+#[case::trailing_newline(s("1\n"))]
+#[case::fractional_float(Value::Float(1.5))]
+#[case::negative_fractional_float(Value::Float(-1.5))]
+#[case::float_max_overflow_string(s("9223372036854775807.0"))]
+#[case::scientific_notation_overflow(s("1e20"))]
+#[case::php_int_max_plus_1(s("9223372036854775808"))]
+#[case::php_int_min_minus_1(s("-9223372036854775809"))]
+fn testGetEnumThrowsExceptionOnNonIntegerNumericValue(#[case] value: Value) -> TestResult {
+    let text = value
+        .to_php_string()
+        .ok_or("text")?
+        .to_string_lossy()
+        .into_owned();
+    expect_invalid_enum_value(
+        value,
+        &format!("\"{text}\" is not a valid backing value for enum \"{FOO_ENUM}\"."),
+    );
+    Ok(())
+}
+
+/// `provideOutOfRangeFloatEnumValues()`.
+#[rstest]
+#[case::float_overflow(1e20)]
+#[case::infinite_float(f64::INFINITY)]
+#[case::nan_float(f64::NAN)]
+fn testGetEnumThrowsExceptionOnOutOfRangeFloatValue(#[case] value: f64) {
+    expect_invalid_enum_value(
+        Value::Float(value),
+        &format!("{FOO_ENUM}::from(): Argument #1 ($value) must be of type int, float given."),
     );
 }

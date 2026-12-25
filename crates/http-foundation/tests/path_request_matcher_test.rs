@@ -1,4 +1,4 @@
-//! RequestMatcher/PathRequestMatcherTest.php at symfony/http-foundation v8.1.11. Names
+//! RequestMatcher/PathRequestMatcherTest.php at symfony/http-foundation v8.1.15. Names
 //! and assertions are PHPUnit's; each data set of a provider is a case
 //! of the same test.
 //!
@@ -7,6 +7,8 @@
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+
+use crate::common::assert_bad_request;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -86,5 +88,39 @@ fn testWithEncodedControlCharacters() -> TestResult {
         &PathRequestMatcher::new("^/admin/.*$"),
         &mut request
     )?);
+    Ok(())
+}
+
+#[test]
+fn testDoesNotMatchBeforeATrailingNewLine() -> TestResult {
+    let matcher = PathRequestMatcher::new("^/admin$");
+    assert!(matches(&matcher, &mut Request::create("/admin")?)?);
+    assert!(!matches(&matcher, &mut Request::create("/admin%0A")?)?);
+
+    let matcher = PathRequestMatcher::new("^/(?!admin$)");
+    assert!(!matches(&matcher, &mut Request::create("/admin")?)?);
+    assert!(matches(&matcher, &mut Request::create("/admin%0A")?)?);
+    Ok(())
+}
+
+#[test]
+fn testPcreErrorIsNotReadAsNoMatch() -> TestResult {
+    let matcher = PathRequestMatcher::new(r"^/reports/\d+/\w+(-\w+)*$");
+    let mut request = Request::create(format!("/reports/42/q3{}", "-a".repeat(200)))?;
+
+    assert!(matches(&matcher, &mut request)?);
+
+    assert_bad_request(
+        &matcher,
+        &mut request,
+        r#"Cannot match the path of the request against "^/reports/\d+/\w+(-\w+)*$": "#,
+    );
+    Ok(())
+}
+
+#[test]
+fn testInvalidPatternDoesNotMatch() -> TestResult {
+    let matcher = PathRequestMatcher::new("^/admin(");
+    assert!(!matches(&matcher, &mut Request::create("/admin")?)?);
     Ok(())
 }

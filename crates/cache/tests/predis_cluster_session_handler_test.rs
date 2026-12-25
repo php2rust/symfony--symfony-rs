@@ -1,4 +1,4 @@
-//! PredisClusterSessionHandlerTest.php at symfony/http-foundation v8.1.11:
+//! PredisClusterSessionHandlerTest.php at symfony/http-foundation v8.1.15:
 //! the tests of AbstractRedisSessionHandlerTestCase.php over
 //! `new \Predis\Client([['host' => ..., 'port' => ...]], ['cluster' =>
 //! 'redis'])` of `REDIS_HOST`.
@@ -52,6 +52,18 @@ fn testReadSession() {
 fn testWriteSession() {
     let Some(case) = set_up() else { return };
     base::write_session(&case);
+}
+
+#[test]
+fn testWriteSessionThatWasRead() {
+    let Some(case) = set_up() else { return };
+    base::write_session_that_was_read(&case);
+}
+
+#[test]
+fn testWriteDoesNotRecreateSessionDestroyedSinceRead() {
+    let Some(case) = set_up() else { return };
+    base::write_does_not_recreate_session_destroyed_since_read(&case);
 }
 
 #[test]

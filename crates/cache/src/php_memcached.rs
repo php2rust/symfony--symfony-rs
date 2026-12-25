@@ -733,9 +733,17 @@ impl Memcached {
     }
 
     /// `add($key, $value, $expiration)`: stores the value only when the
-    /// key does not exist (`RES_NOTSTORED` otherwise).
+    /// key does not exist (`RES_NOTSTORED` otherwise, `RES_DATA_EXISTS` with
+    /// the binary protocol).
     pub fn add(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
         self.store_one(key, value, expiration, StoreMode::Add)
+    }
+
+    /// `replace($key, $value, $expiration)`: stores the value only when the
+    /// key exists (`RES_NOTSTORED` otherwise, `RES_NOTFOUND` with the binary
+    /// protocol).
+    pub fn replace(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
+        self.store_one(key, value, expiration, StoreMode::Replace)
     }
 
     /// `cas($casToken, $key, $value, $expiration)`: stores the value only
@@ -1013,6 +1021,7 @@ const OP_GET_KQ: u8 = 0x0d;
 const OP_NOOP: u8 = 0x0a;
 const OP_SET: u8 = 0x01;
 const OP_ADD: u8 = 0x02;
+const OP_REPLACE: u8 = 0x03;
 const OP_DELETE: u8 = 0x04;
 const OP_FLUSH: u8 = 0x08;
 const OP_TOUCH: u8 = 0x1c;
@@ -1291,6 +1300,7 @@ fn encode(state: &State, value: &Value) -> (Vec<u8>, u32) {
 enum StoreMode {
     Set,
     Add,
+    Replace,
     Cas(u64),
 }
 
@@ -1322,6 +1332,7 @@ fn store_as(
             let (opcode, cas) = match mode {
                 StoreMode::Set => (OP_SET, 0),
                 StoreMode::Add => (OP_ADD, 0),
+                StoreMode::Replace => (OP_REPLACE, 0),
                 StoreMode::Cas(cas) => (OP_SET, cas),
             };
             stream.write_all(&binary_request_cas(opcode, &extras, &wire, &data, cas))?;
@@ -1329,7 +1340,6 @@ fn store_as(
             return Ok(match (response.status, mode) {
                 (0, _) => Ok(()),
                 (1, _) => Err(RES_NOTFOUND),
-                (2, StoreMode::Add) => Err(RES_NOTSTORED),
                 (2, _) => Err(RES_DATA_EXISTS),
                 (3, _) => Err(RES_E2BIG),
                 _ => Err(RES_FAILURE),
@@ -1338,6 +1348,7 @@ fn store_as(
         let mut request = match mode {
             StoreMode::Set => b"set ".to_vec(),
             StoreMode::Add => b"add ".to_vec(),
+            StoreMode::Replace => b"replace ".to_vec(),
             StoreMode::Cas(_) => b"cas ".to_vec(),
         };
         request.extend_from_slice(&wire);

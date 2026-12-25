@@ -1,5 +1,5 @@
 //! `StreamedResponse` against PHP 8.4.27 running the pinned
-//! symfony/http-foundation (v8.1.11), recorded by
+//! symfony/http-foundation (v8.1.15), recorded by
 //! `oracle/recorders/http_foundation_streamed_response.php`
 //! (`scripts/record.sh http-foundation-streamed-response`): 1,500
 //! generated scripts. Each builds a streamed response from a callback

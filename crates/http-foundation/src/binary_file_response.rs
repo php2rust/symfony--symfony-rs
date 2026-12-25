@@ -449,7 +449,7 @@ pub(crate) fn prepare(response: &mut Response, request: &mut Request) -> Result<
 
     if let Some(kind) = kind {
         sendfile_headers(response, request, file.as_ref(), kind)?;
-    } else if request.headers().has("Range") && request.is_method("GET")? {
+    } else if 0 < file_size && request.headers().has("Range") && request.is_method("GET")? {
         // Process the range headers.
         let if_range_valid = !request.headers().has("If-Range")
             || has_valid_if_range_header(response, request.headers().get("If-Range", None))?;
@@ -525,9 +525,17 @@ fn sendfile_headers(
             }
         }
     } else {
+        // mod_xsendfile and lighttpd URL-decode the path
+        let encoded: Vec<u8> = path
+            .iter()
+            .flat_map(|&byte| match byte {
+                b'/' | b'\\' => vec![byte],
+                _ => rawurlencode(&[byte]),
+            })
+            .collect();
         response
             .headers_mut()
-            .set(kind.as_bytes(), PhpString::from(path), true)?;
+            .set(kind.as_bytes(), PhpString::from(encoded), true)?;
         response.binary_mut()?.maxlen = 0;
     }
     Ok(())
@@ -535,6 +543,7 @@ fn sendfile_headers(
 
 /// The `Range` of `bytes=start-end`, once parsed.
 fn range_headers(response: &mut Response, start: &[u8], end: &[u8], file_size: i64) -> Result<()> {
+    let is_open = start.is_empty() || end.is_empty();
     let mut end = if end.is_empty() {
         file_size - 1
     } else {
@@ -549,10 +558,12 @@ fn range_headers(response: &mut Response, start: &[u8], end: &[u8], file_size: i
         int_of_digits(start)
     };
 
-    if start <= end {
+    // Only an explicit end before the start makes the range invalid (RFC 9110, section 14.1.1).
+    if is_open || start <= end {
         end = end.min(file_size - 1);
         if start < 0 || start > end {
             response.set_status_code(416, None)?;
+            response.headers_mut().set(b"Content-Length", "0", true)?;
             response.headers_mut().set(
                 b"Content-Range",
                 format!("bytes */{file_size}").as_str(),

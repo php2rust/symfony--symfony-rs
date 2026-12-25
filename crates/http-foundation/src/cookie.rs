@@ -14,6 +14,7 @@
 
 use std::fmt;
 
+use php_date::{DateTimeImmutable as LocalTime, DateTimeZone};
 use php_value::PhpString;
 use php_value::clock::time;
 use php_value::dateparse::strtotime;
@@ -188,13 +189,61 @@ fn expires_timestamp(expire: &Expire) -> Result<i64> {
             } else {
                 0
             }),
-            None => match strtotime(text.as_bytes(), time()) {
-                Ok(Some(timestamp)) => Ok(positive(timestamp)),
-                Ok(None) => Err(invalid("The cookie expiration time is not valid.")),
-                Err(unsupported) => Err(Error::new(Class::NotPorted, unsupported.to_string())),
-            },
+            None => {
+                if let Some(timestamp) = modify_current_time(text.as_bytes())
+                    .or_else(|| date_in_default_zone(text.as_bytes()))
+                {
+                    return Ok(positive(timestamp));
+                }
+                match strtotime(text.as_bytes(), time()) {
+                    Ok(Some(timestamp)) => Ok(positive(timestamp)),
+                    Ok(None) => Err(invalid("The cookie expiration time is not valid.")),
+                    Err(unsupported) => Err(Error::new(Class::NotPorted, unsupported.to_string())),
+                }
+            }
         },
     }
+}
+
+/// A text with a complete date, read in the default zone unless it names
+/// its own. php-value's `strtotime()` reads such a text in UTC.
+fn date_in_default_zone(text: &[u8]) -> Option<i64> {
+    let zone = php_date::date_default_timezone_get();
+    if zone.get_name() == "UTC" {
+        return None;
+    }
+    let text = std::str::from_utf8(text).ok()?;
+    let parsed = php_date::date_parse(text).ok()?;
+    if parsed.year.is_none() || parsed.month.is_none() || parsed.day.is_none() {
+        return None;
+    }
+    let date = LocalTime::new(text, Some(&zone)).ok()?;
+    Some(date.get_timestamp())
+}
+
+/// A text without a date and without a zone, applied to the current time
+/// in the default zone: unlike `strtotime()`, `modify()` keeps the DST
+/// offset of the current time during the repeated hour of a DST change.
+/// `None` for any other text.
+fn modify_current_time(text: &[u8]) -> Option<i64> {
+    let text = std::str::from_utf8(text).ok()?;
+    let parsed = php_date::date_parse(text).ok()?;
+    if parsed.year.is_some() || parsed.month.is_some() || parsed.day.is_some() {
+        return None;
+    }
+    // `isset($parsed['zone_type'])`: the text's own zone wins over the one
+    // the constructor is given, here one that no text names.
+    let marker = DateTimeZone::new("+13:37").ok()?;
+    let zone = LocalTime::new(text, Some(&marker)).ok()?.get_timezone();
+    if zone.get_name() != marker.get_name() {
+        return None;
+    }
+    LocalTime::create_from_timestamp(time())
+        .ok()?
+        .set_timezone(&php_date::date_default_timezone_get())
+        .modify(text)
+        .ok()
+        .map(|date| date.get_timestamp())
 }
 
 /// `validateAttribute()`: rejects what PHP's `setcookie()` rejects.

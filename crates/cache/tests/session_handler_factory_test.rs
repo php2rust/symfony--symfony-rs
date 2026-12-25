@@ -1,5 +1,5 @@
 //! The Redis tests of SessionHandlerFactoryTest.php at
-//! symfony/http-foundation v8.1.11, whose handlers this crate's
+//! symfony/http-foundation v8.1.15, whose handlers this crate's
 //! `session_handler_factory` makes (the other tests are
 //! symfony-http-foundation's). Names and assertions are PHPUnit's.
 //! `ReflectionProperty::getValue()` is the handler's getters, and

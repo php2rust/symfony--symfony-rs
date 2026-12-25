@@ -15,8 +15,8 @@ use symfony_http_foundation::session::storage::handler::abstract_session_handler
     self, AbstractSessionHandler, Backend,
 };
 use symfony_http_foundation::session::storage::handler::{
-    HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface, Ttl,
-    max_lifetime,
+    ExistingSession, HandlerResult, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface, Ttl, max_lifetime,
 };
 
 use super::{check_options, option};
@@ -34,6 +34,8 @@ pub trait MemcachedInterface: Send + Sync + std::fmt::Debug {
     fn get_result_code(&self) -> i64;
     /// `set($key, $value, $expiration)`.
     fn set(&self, key: &[u8], value: &Value, expiration: i64) -> bool;
+    /// `replace($key, $value, $expiration)`.
+    fn replace(&self, key: &[u8], value: &Value, expiration: i64) -> bool;
     /// `touch($key, $expiration)`.
     fn touch(&self, key: &[u8], expiration: i64) -> bool;
     /// `delete($key)`.
@@ -53,6 +55,10 @@ impl MemcachedInterface for Memcached {
 
     fn set(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
         Self::set(self, key, value, expiration)
+    }
+
+    fn replace(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
+        Self::replace(self, key, value, expiration)
     }
 
     fn touch(&self, key: &[u8], expiration: i64) -> bool {
@@ -78,6 +84,7 @@ pub struct MemcachedSessionHandler {
     memcached: Arc<dyn MemcachedInterface>,
     ttl: Option<Ttl>,
     prefix: Vec<u8>,
+    existing_session: ExistingSession,
 }
 
 impl MemcachedSessionHandler {
@@ -106,6 +113,7 @@ impl MemcachedSessionHandler {
                         .to_vec()
                 },
             ),
+            existing_session: ExistingSession::default(),
         })
     }
 
@@ -140,8 +148,9 @@ impl MemcachedSessionHandler {
         let ttl = max_lifetime(self.ttl.as_ref());
         // If the relative TTL that is used exceeds 30 days, memcached will treat the value as Unix time.
         // We have to convert it to an absolute Unix time at this point, to make sure the TTL is correct.
+        // Memcached's text protocol parses that Unix time as a 32-bit signed integer.
         if ttl > MAX_RELATIVE_TTL {
-            return ttl.saturating_add(time());
+            return ttl.saturating_add(time()).min(i64::from(i32::MAX));
         }
         ttl
     }
@@ -163,21 +172,28 @@ impl Backend for MemcachedSessionHandler {
         if data.is_none() && self.memcached.get_result_code() != php_memcached::RES_NOTFOUND {
             return Ok(None);
         }
-        Ok(Some(match data {
+        let data = match data {
             Some(data) if data.is_truthy() => data.to_php_string().unwrap_or_default(),
             _ => PhpString::default(),
-        }))
+        };
+        self.existing_session.set_read(session_id, data.as_bytes());
+        Ok(Some(data))
     }
 
     fn do_write(&self, session_id: &[u8], data: &[u8]) -> HandlerResult<bool> {
-        Ok(self.memcached.set(
-            &self.key(session_id),
-            &Value::String(PhpString::from(data)),
-            self.get_compatible_ttl(),
-        ))
+        let key = self.key(session_id);
+        let data = Value::String(PhpString::from(data));
+        let ttl = self.get_compatible_ttl();
+        if !self.existing_session.is(session_id) {
+            return Ok(self.memcached.set(&key, &data, ttl));
+        }
+        // A session destroyed after it was read, for example by a concurrent logout, must not be recreated
+        Ok(self.memcached.replace(&key, &data, ttl)
+            || self.memcached.get_result_code() == php_memcached::RES_NOTSTORED)
     }
 
     fn do_destroy(&self, session_id: &[u8]) -> HandlerResult<bool> {
+        self.existing_session.forget(session_id);
         let result = self.memcached.delete(&self.key(session_id));
         Ok(result || self.memcached.get_result_code() == php_memcached::RES_NOTFOUND)
     }

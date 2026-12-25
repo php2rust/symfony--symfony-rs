@@ -20,6 +20,7 @@ use std::path::PathBuf;
 
 use files::{TestResult, fixture};
 use php_value::{Key, PhpArray, PhpString, Value};
+use rstest::rstest;
 use symfony_http_foundation::file_bag::{FileBag, uploaded_file};
 use symfony_http_foundation::php::UPLOAD_ERR_NO_FILE;
 use symfony_http_foundation::uploaded_file::UploadedFile;
@@ -282,5 +283,88 @@ fn testWebkitDirectoryUpload() -> TestResult {
         &PhpString::from("webkitdirectory/nested/test.txt"),
         second.get_client_original_path()
     );
+    Ok(())
+}
+
+/// `provideIncompletePhpFileEntries()`.
+#[rstest]
+#[case::file_names("full_path", &["name", "error"])]
+#[case::content_types("type", &["name", "error"])]
+#[case::client_names("name", &["error"])]
+#[case::no_tmp_name("type", &["name", "error", "tmp_name"])]
+fn testShouldIgnoreIncompletePhpFileEntries(
+    #[case] client_key: &str,
+    #[case] missing_keys: &[&str],
+) -> TestResult {
+    let dir = FormTest::new(&format!("incomplete-{client_key}-{}", missing_keys.len()))?;
+    let (tmp_file, _) = dir.create_temp_file()?;
+    let keys = ["name", "type", "tmp_name", "error", "size", "zzz"];
+    let parallel = || array(keys.iter().map(|key| (*key, s(""))).collect());
+    let sizes = array(keys.iter().map(|key| (*key, Value::Int(0))).collect());
+    let entry = [
+        ("name", parallel()),
+        ("full_path", parallel()),
+        ("type", parallel()),
+        ("tmp_name", parallel()),
+        ("error", parallel()),
+        ("size", sizes),
+    ];
+    // the values that PHP takes from the client, like file names, form a file record of their own
+    let record = array(vec![
+        ("name", s("a.txt")),
+        ("type", s("text/plain")),
+        ("tmp_name", s(&tmp_file)),
+        ("error", s("0")),
+        ("size", s("1")),
+    ]);
+    let entry = entry
+        .into_iter()
+        .filter(|(key, _)| !missing_keys.contains(key))
+        .map(|(key, value)| {
+            (
+                key,
+                if key == client_key {
+                    record.clone()
+                } else {
+                    value
+                },
+            )
+        })
+        .collect();
+
+    let bag = bag(vec![("photos", array(entry))])?;
+
+    assert_eq!(Value::Null, bag.get("photos", Value::Null));
+    Ok(())
+}
+
+#[test]
+fn testShouldConvertCompletePhpFileEntriesWithChildrenNamedLikeFileKeys() -> TestResult {
+    let dir = FormTest::new("children")?;
+    let (tmp_file, _) = dir.create_temp_file()?;
+    let bag = bag(vec![(
+        "photos",
+        array(vec![
+            ("name", array(vec![("name", s("a.txt"))])),
+            ("type", array(vec![("name", s("text/plain"))])),
+            ("tmp_name", array(vec![("name", s(&tmp_file))])),
+            ("error", array(vec![("name", Value::Int(0))])),
+            ("size", array(vec![("name", Value::Int(1))])),
+        ]),
+    )])?;
+
+    assert!(uploaded_file(at(&bag.get("photos", Value::Null), "name")).is_some());
+    Ok(())
+}
+
+#[test]
+fn testShouldKeepUploadedFilesUnderChildrenNamedLikeFileKeys() -> TestResult {
+    let dir = FormTest::new("kept")?;
+    let (tmp_file, _) = dir.create_temp_file()?;
+    let file = Value::new_object(text_plain(&tmp_file, "a.txt"));
+    let photos = array(vec![("name", file)]);
+    let bag = bag(vec![("photos", photos.clone())])?;
+
+    assert!(photos.identical(&bag.get("photos", Value::Null)));
     Ok(())
 }

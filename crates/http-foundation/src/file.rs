@@ -280,11 +280,7 @@ impl File {
     /// `guessExtension()`: the first extension of the guessed MIME type.
     pub fn guess_extension(&self) -> Result<Option<String>> {
         let Some(mime_type) = self.get_mime_type()? else {
-            // MimeTypes::getExtensions(string $mimeType) given null
-            return Err(Error::new(
-                Class::PhpTypeError,
-                "Symfony\\Component\\Mime\\MimeTypes::getExtensions(): Argument #1 ($mimeType) must be of type string, null given",
-            ));
+            return Ok(None);
         };
         Ok(MimeTypes::get_default()
             .get_extensions(&mime_type)

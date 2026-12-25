@@ -1,4 +1,4 @@
-//! JsonResponseTest.php at symfony/http-foundation v8.1.11. Names and
+//! JsonResponseTest.php at symfony/http-foundation v8.1.15. Names and
 //! assertions are PHPUnit's. `expectException()` checks the class the
 //! error carries; the anonymous `\Stringable` class is a
 //! `StringableObject`, and `JsonSerializableObject` a Rust object whose
@@ -16,7 +16,7 @@ use std::sync::Arc;
 
 use php_value::compare::loose_equals;
 use php_value::json::{
-    JSON_FORCE_OBJECT, JSON_HEX_AMP, JSON_HEX_APOS, JSON_HEX_QUOT, JSON_HEX_TAG,
+    JSON_FORCE_OBJECT, JSON_HEX_AMP, JSON_HEX_APOS, JSON_HEX_QUOT, JSON_HEX_TAG, JSON_PRETTY_PRINT,
 };
 use php_value::object::{StdClass, StringableObject};
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
@@ -190,6 +190,40 @@ fn testSetEncodingOptions() {
     response.set_encoding_options(JSON_FORCE_OBJECT).unwrap();
 
     assert_eq!(br#"{"0":{"0":1,"1":2,"2":3}}"#, content(&response));
+}
+
+#[test]
+fn testChangingEncodingOptionsRejectsLossyIntegerConversion() {
+    let json = r#"{"id":9223372036854775809}"#;
+    let mut response = JsonResponse::from_json_string(json, 200, NO_HEADERS).unwrap();
+
+    let error = response
+        .set_encoding_options(JSON_PRETTY_PRINT)
+        .unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("Cannot re-encode JSON containing integers outside the PHP integer range."),
+        "{error}"
+    );
+    assert_throws::<()>("InvalidArgumentException", Err(error));
+    assert_eq!(json.as_bytes(), content(&response));
+    assert_eq!(
+        JsonResponse::DEFAULT_ENCODING_OPTIONS,
+        response.get_encoding_options()
+    );
+}
+
+#[test]
+fn testChangingEncodingOptionsAcceptsLargeNumericStrings() {
+    let json = r#"["9223372036854775809",9223372036854775807]"#;
+    let mut response = JsonResponse::from_json_string(json, 200, NO_HEADERS).unwrap();
+    response.set_encoding_options(JSON_FORCE_OBJECT).unwrap();
+
+    assert_eq!(
+        br#"{"0":"9223372036854775809","1":9223372036854775807}"#,
+        content(&response)
+    );
 }
 
 #[test]

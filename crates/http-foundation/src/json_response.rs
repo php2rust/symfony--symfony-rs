@@ -23,7 +23,9 @@ use std::ops::{Deref, DerefMut};
 use std::sync::OnceLock;
 
 use php_pcre::Pcre;
-use php_value::json::{EncodeFailure, JSON_THROW_ON_ERROR, JsonError, decode_object, encode};
+use php_value::json::{
+    EncodeFailure, JSON_THROW_ON_ERROR, JsonError, decode_assoc, decode_object, encode,
+};
 use php_value::numeric::float_to_string;
 use php_value::object::ArrayObject;
 use php_value::{PhpString, Thrown, Value};
@@ -168,6 +170,23 @@ fn callback_pattern() -> std::result::Result<&'static Pcre, Error> {
         .get_or_init(|| Pcre::new(CALLBACK_PATTERN).map_err(|e| e.to_string()))
         .as_ref()
         .map_err(|e| Error::new(Class::NotPorted, e.clone()))
+}
+
+/// Whether decoding the JSON silently converts an integer outside PHP's
+/// range to a float: a run of 19 digits or more that is no int, and that
+/// `JSON_BIGINT_AS_STRING` reads otherwise.
+fn has_integer_outside_range(json: &[u8]) -> bool {
+    let overflows = json
+        .split(|b| !b.is_ascii_digit())
+        .filter(|digits| digits.len() >= 19)
+        .filter_map(|digits| std::str::from_utf8(digits).ok())
+        .any(|digits| digits.parse::<i64>().is_err());
+    if !overflows {
+        return false;
+    }
+    let decode =
+        |bigint_as_string| decode_assoc(json, DEPTH, bigint_as_string).unwrap_or(Value::Null);
+    !decode(false).identical(&decode(true))
 }
 
 impl JsonResponse {
@@ -319,8 +338,18 @@ impl JsonResponse {
     /// (`json_decode()`, objects as `stdClass`; null when it is not
     /// valid JSON) and encoded again.
     ///
-    /// Fails as [`set_data`](Self::set_data) does.
+    /// Fails with `\InvalidArgumentException`, and changes nothing, when an
+    /// integer of the data would become a float, and as
+    /// [`set_data`](Self::set_data) does.
     pub fn set_encoding_options(&mut self, encoding_options: i64) -> Result<&mut Self> {
+        if has_integer_outside_range(self.data.as_bytes()) {
+            return Err(Error::new(
+                Class::PhpInvalidArgument,
+                "Cannot re-encode JSON containing integers outside the PHP integer range.",
+            )
+            .into());
+        }
+
         self.encoding_options = encoding_options;
 
         let data = decode_object(self.data.as_bytes(), DEPTH, false).unwrap_or(Value::Null);

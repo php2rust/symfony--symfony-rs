@@ -16,9 +16,13 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 
 use php_value::{PhpArray, Value};
+use rstest::rstest;
 use symfony_cache::marshaller::PhpException;
 use symfony_cache::memcached_adapter;
-use symfony_cache::php_memcached::{self as memcached, Deleted, Memcached};
+use symfony_cache::php_memcached::{
+    self as memcached, Deleted, Memcached, OPT_BINARY_PROTOCOL, RES_DATA_EXISTS, RES_NOTFOUND,
+    RES_NOTSTORED,
+};
 
 use crate::memcached_adapter_test::memcached_host;
 
@@ -357,6 +361,40 @@ fn raw_get(key: &str) -> (u32, Vec<u8>) {
     reader.read_exact(&mut data).unwrap();
     data.truncate(len);
     (flags, data)
+}
+
+/// The result codes of `replace()` and `add()`, as PHP gave them with
+/// libmemcached 1.1.4 and each protocol.
+#[rstest]
+#[case::text(false, RES_NOTSTORED, RES_NOTSTORED)]
+#[case::binary(true, RES_NOTFOUND, RES_DATA_EXISTS)]
+fn replaces_and_adds_as_the_extension(
+    #[case] binary: bool,
+    #[case] missing: i64,
+    #[case] exists: i64,
+) {
+    if !server_available() {
+        return;
+    }
+    let client = memcached_adapter::create_connection(
+        &Value::from(format!("memcached://{}", memcached_host())),
+        &PhpArray::new(),
+    )
+    .unwrap();
+    client
+        .set_option(OPT_BINARY_PROTOCOL, &Value::Bool(binary))
+        .unwrap();
+    let key = format!("symfony-rs-replaced-{binary}-{}", std::process::id()).into_bytes();
+
+    assert!(!client.replace(&key, &Value::from("v"), 100));
+    assert_eq!(missing, client.get_result_code());
+    assert!(client.add(&key, &Value::from("a"), 100));
+    assert!(client.replace(&key, &Value::from("v"), 100));
+    assert_eq!(0, client.get_result_code());
+    assert_eq!(Some(Value::from("v")), client.get(&key));
+    assert!(!client.add(&key, &Value::from("z"), 100));
+    assert_eq!(exists, client.get_result_code());
+    client.delete(&key);
 }
 
 #[test]

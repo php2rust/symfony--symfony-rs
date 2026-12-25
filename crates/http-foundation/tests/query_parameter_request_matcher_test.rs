@@ -1,10 +1,11 @@
-//! RequestMatcher/QueryParameterRequestMatcherTest.php at symfony/http-foundation v8.1.11. Names
+//! RequestMatcher/QueryParameterRequestMatcherTest.php at symfony/http-foundation v8.1.15. Names
 //! and assertions are PHPUnit's; each data set of a provider is a case
 //! of the same test.
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/QueryParameterRequestMatcherTest.php
 
 use php_value::{PhpArray, PhpString, Value};
+use rstest::rstest;
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 
@@ -44,20 +45,24 @@ fn matches(
 
 use symfony_http_foundation::request_matcher::query_parameter_request_matcher::QueryParameterRequestMatcher;
 
-fn get_data_for_array() -> [(&'static str, bool); 5] {
+fn get_data_for_array() -> [(&'static str, bool); 8] {
     [
         ("https://example.com?foo=&bar=", true),
         ("https://example.com?foo=foo1&bar=bar1", true),
+        ("https://example.com?bar=bar1&foo=foo1", true),
         ("https://example.com?foo=foo1&bar=bar1&baz=baz1", true),
+        ("https://example.com?baz=baz1&foo=foo1&bar=bar1", true),
+        ("https://example.com?foo=foo1&baz=baz1&bar=bar1", true),
         ("https://example.com?foo=", false),
         ("https://example.com", false),
     ]
 }
 
-fn get_data_for_single_string() -> [(&'static str, bool); 5] {
+fn get_data_for_single_string() -> [(&'static str, bool); 6] {
     [
         ("https://example.com?foo=&bar=", true),
         ("https://example.com?foo=foo1", true),
+        ("https://example.com?bar=bar1&foo=foo1", true),
         ("https://example.com?foo=", true),
         ("https://example.com?bar=bar1&baz=baz1", false),
         ("https://example.com", false),
@@ -91,5 +96,24 @@ fn testSingleString() -> TestResult {
         let mut request = Request::create(uri)?;
         assert_eq!(expected, matches(&matcher, &mut request)?, "{uri}");
     }
+    Ok(())
+}
+
+/// `getDataForParameterNames()`.
+#[rstest]
+#[case(&["authorizationCode"], "https://example.com?authorizationCode=abc", true)]
+#[case(&["authorizationCode"], "https://example.com?authorizationcode=abc", false)]
+#[case(&["foo"], "https://example.com?Foo=1", false)]
+#[case(&["foo", "foo"], "https://example.com?foo=1", true)]
+#[case(&["0"], "https://example.com?extra=1&0=2", true)]
+#[case(&[], "https://example.com?foo=1", true)]
+fn testParameterNames(
+    #[case] parameters: &[&str],
+    #[case] uri: &str,
+    #[case] expected: bool,
+) -> TestResult {
+    let matcher = QueryParameterRequestMatcher::new(parameters.iter().copied());
+
+    assert_eq!(expected, matches(&matcher, &mut Request::create(uri)?)?);
     Ok(())
 }

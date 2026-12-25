@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/MarshallingSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.11. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
 //! the mocks are [`session_handlers`]'. The serialization tests and the
 //! igbinary one are `n/a` (parity manifest): a Rust handler cannot be
 //! given to `serialize()`, and igbinary is absent here as in the oracle.
@@ -178,14 +178,38 @@ fn testValidateId() -> TestResult {
 
 #[test]
 fn testUpdateTimestamp() -> TestResult {
+    let marshaller = MockMarshaller::new().marshalls_to("marshalled_data");
     let handler = set_up().returns(true);
-    let marshalling_session_handler = marshalling(&handler, &MockMarshaller::new())?;
-    marshalling_session_handler
-        .update_timestamp(b"session_id", b"data")
-        .map_err(|x| x.to_string())?;
+    let marshalling_session_handler = marshalling(&handler, &marshaller)?;
+
+    assert!(
+        marshalling_session_handler
+            .update_timestamp(b"session_id", b"data")
+            .map_err(|x| x.to_string())?
+    );
     assert_eq!(
-        ["updateTimestamp session_id data"],
+        ["marshall data=data failed=0"],
+        marshaller.calls().as_slice()
+    );
+    assert_eq!(
+        ["updateTimestamp session_id marshalled_data"],
         handler.calls().as_slice()
     );
+    Ok(())
+}
+
+#[test]
+fn testUpdateTimestampDoesNotMarshallEmptyData() -> TestResult {
+    let marshaller = MockMarshaller::new();
+    let handler = set_up().returns(true);
+    let marshalling_session_handler = marshalling(&handler, &marshaller)?;
+
+    assert!(
+        marshalling_session_handler
+            .update_timestamp(b"session_id", b"")
+            .map_err(|x| x.to_string())?
+    );
+    assert_eq!(Vec::<String>::new(), marshaller.calls());
+    assert_eq!(["updateTimestamp session_id "], handler.calls().as_slice());
     Ok(())
 }

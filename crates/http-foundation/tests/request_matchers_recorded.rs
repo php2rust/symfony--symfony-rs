@@ -1,5 +1,5 @@
 //! The `RequestMatcher` classes and `ChainRequestMatcher` against PHP 8.4.27
-//! running the pinned symfony/http-foundation (v8.1.11) and
+//! running the pinned symfony/http-foundation (v8.1.15) and
 //! symfony/expression-language, recorded by
 //! `oracle/recorders/http_foundation_request_matchers.php`
 //! (`scripts/record.sh http-foundation-request-matchers`): 1,500 generated

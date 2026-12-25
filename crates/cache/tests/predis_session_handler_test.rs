@@ -1,4 +1,4 @@
-//! PredisSessionHandlerTest.php at symfony/http-foundation v8.1.11: the
+//! PredisSessionHandlerTest.php at symfony/http-foundation v8.1.15: the
 //! tests of AbstractRedisSessionHandlerTestCase.php over
 //! `new \Predis\Client(['host' => ..., 'port' => ...])` of `REDIS_HOST`,
 //! and the class's own tests of `SessionHandlerFactory` with Predis DSNs.
@@ -65,6 +65,18 @@ fn testReadSession() {
 fn testWriteSession() {
     let Some(case) = set_up() else { return };
     base::write_session(&case);
+}
+
+#[test]
+fn testWriteSessionThatWasRead() {
+    let Some(case) = set_up() else { return };
+    base::write_session_that_was_read(&case);
+}
+
+#[test]
+fn testWriteDoesNotRecreateSessionDestroyedSinceRead() {
+    let Some(case) = set_up() else { return };
+    base::write_does_not_recreate_session_destroyed_since_read(&case);
 }
 
 #[test]

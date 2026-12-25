@@ -1,4 +1,4 @@
-//! StreamedResponseTest.php at symfony/http-foundation v8.1.11. Names and
+//! StreamedResponseTest.php at symfony/http-foundation v8.1.15. Names and
 //! assertions are PHPUnit's.
 //!
 //! A PHP closure echoing is a Rust closure writing through

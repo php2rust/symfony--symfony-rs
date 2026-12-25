@@ -1,5 +1,5 @@
 //! Session/Attribute/AttributeBagTest.php at symfony/http-foundation
-//! v8.1.11. Names and assertions are PHPUnit's; each data set of a provider
+//! v8.1.15. Names and assertions are PHPUnit's; each data set of a provider
 //! is a case of the same test. `setUp()` is [`set_up`]; the array the bag
 //! is initialized with is a [`Reference`].
 //!
