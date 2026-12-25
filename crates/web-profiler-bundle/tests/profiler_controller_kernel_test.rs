@@ -8,10 +8,12 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php_value::{PhpArray, php_array};
+use rstest::rstest;
+use serde_json::Value as Json;
 use symfony_browser_kit::{AbstractBrowser, RequestOptions};
-use symfony_dom_crawler::Crawler;
-use symfony_framework_bundle::kernel_browser::KernelBrowser;
+use symfony_dom_crawler::{Crawler, Extracted};
+use symfony_framework_bundle::kernel_browser::{KernelBrowser, KernelBrowserMethods as _};
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::kernel::KernelInterface;
 
@@ -19,7 +21,12 @@ use super::web_profiler_bundle_kernel::{CLASS, DATA, WebProfilerBundleKernel};
 
 /// `new KernelBrowser(new WebProfilerBundleKernel())`.
 pub fn client() -> AbstractBrowser<KernelBrowser> {
-    let kernel: Arc<dyn KernelInterface> = WebProfilerBundleKernel::create();
+    client_of(false)
+}
+
+/// `new KernelBrowser(new WebProfilerBundleKernel($interceptRedirects))`.
+fn client_of(intercept_redirects: bool) -> AbstractBrowser<KernelBrowser> {
+    let kernel: Arc<dyn KernelInterface> = WebProfilerBundleKernel::create(intercept_redirects);
     KernelBrowser::browser(CLASS, kernel, &PhpArray::new(), None, None)
 }
 
@@ -38,13 +45,23 @@ fn header(response: &Response, name: &str) -> Option<String> {
         .map(|v| v.to_string_lossy().into_owned())
 }
 
-/// The last response, compared with PHP's for `test`.
-pub fn response(client: &AbstractBrowser<KernelBrowser>, test: &str) -> Response {
-    let response = client
+/// `$client->getResponse()`.
+fn last_response(client: &AbstractBrowser<KernelBrowser>) -> Response {
+    client
         .get_response()
         .expect("getResponse")
-        .with(Clone::clone);
-    let expected = &DATA["tests"][test];
+        .with(Clone::clone)
+}
+
+/// The last response, compared with PHP's for `test`.
+pub fn response(client: &AbstractBrowser<KernelBrowser>, test: &str) -> Response {
+    let response = last_response(client);
+    assert_recorded(&DATA["tests"][test], &response, test);
+    response
+}
+
+/// Compares `response` with the recorded one.
+fn assert_recorded(expected: &Json, response: &Response, test: &str) {
     assert_eq!(
         expected["status"].as_i64(),
         Some(response.get_status_code()),
@@ -56,11 +73,10 @@ pub fn response(client: &AbstractBrowser<KernelBrowser>, test: &str) -> Response
     ] {
         assert_eq!(
             expected[key].as_str().map(str::to_owned),
-            header(&response, name),
+            header(response, name),
             "{test}: {name}"
         );
     }
-    response
 }
 
 #[test]
@@ -259,4 +275,136 @@ fn testSearchActionWithoutToken() {
     assert_eq!(DATA["tests"][test]["link"].as_bool(), Some(link));
     assert!(results_found);
     assert!(link);
+}
+
+#[test]
+fn testProfilerPageDoesNotDisableCspOfLaterRequests() {
+    let test = "testProfilerPageDoesNotDisableCspOfLaterRequests";
+    let mut client = client();
+    client.disable_reboot();
+
+    request(&mut client, "/_profiler/latest");
+    request(&mut client, "/csp");
+
+    let response = response(&client, test);
+    let has_csp = response.headers().has("Content-Security-Policy");
+    assert_eq!(DATA["tests"][test]["csp"].as_bool(), Some(has_csp));
+    assert!(has_csp);
+}
+
+/// `provideRefererLinks()`.
+#[rstest]
+#[case::data_set_0(0, "http://localhost/form", true)]
+#[case::data_set_1(1, "HTTPS://localhost/form", true)]
+#[case::data_set_2(2, "javascript:alert(1)", false)]
+#[case::data_set_3(3, " javascript:alert(1)", false)]
+fn testPanelActionLinksToHttpRefererOnly(
+    #[case] set: usize,
+    #[case] referer: &str,
+    #[case] is_linked: bool,
+) {
+    let test = "testPanelActionLinksToHttpRefererOnly";
+    let recorded = &DATA["tests"][test][set];
+    let mut client = client();
+
+    let options = RequestOptions {
+        server: php_array!["HTTP_REFERER" => referer],
+        ..RequestOptions::default()
+    };
+    client.request("POST", "/", options).expect("request");
+    let crawler = request(&mut client, "/_profiler/latest");
+
+    assert_recorded(recorded, &last_response(&client), test);
+    let links = crawler.filter("a.referer").expect("filter").count();
+    assert_eq!(recorded["links"].as_u64(), u64::try_from(links).ok());
+    assert_eq!(usize::from(is_linked), links);
+}
+
+/// `provideRedirectLocations()`.
+#[rstest]
+#[case::data_set_0(0, "http://localhost/target", true)]
+#[case::data_set_1(1, "/target", true)]
+#[case::data_set_2(2, "javascript:alert(1)", false)]
+#[case::data_set_3(3, "javascript://%0aalert(1)", false)]
+fn testToolbarRedirectLinksToHttpLocationOnly(
+    #[case] set: usize,
+    #[case] location: &str,
+    #[case] is_linked: bool,
+) {
+    let test = "testToolbarRedirectLinksToHttpLocationOnly";
+    let recorded = &DATA["tests"][test][set];
+    let mut client = client_of(true);
+
+    let options = RequestOptions {
+        parameters: php_array!["location" => location],
+        ..RequestOptions::default()
+    };
+    let crawler = client
+        .request("GET", "/redirect", options)
+        .expect("request");
+
+    let response = last_response(&client);
+    assert_recorded(recorded, &response, test);
+    assert_eq!(200, response.get_status_code());
+
+    let links = crawler.filter(".block-exception a").expect("filter");
+    let links: Vec<String> = links
+        .extract(&["href"])
+        .into_iter()
+        .map(|link| match link {
+            Extracted::One(href) => href,
+            Extracted::Many(_) => panic!("one attribute is asked for"),
+        })
+        .collect();
+    assert_eq!(recorded["links"], serde_json::json!(links));
+    if is_linked {
+        assert_eq!(1, links.len());
+    }
+    for link in links {
+        let link = link.to_ascii_lowercase();
+        assert!(
+            ["http://", "https://", "/"]
+                .iter()
+                .any(|p| link.starts_with(p))
+        );
+    }
+}
+
+#[test]
+fn testToolbarIsLoadedWithTheNoncesOfThePage() {
+    let test = "testToolbarIsLoadedWithTheNoncesOfThePage";
+    let mut client = client();
+
+    request(&mut client, "/");
+    let response = response(&client, test);
+    let content = response.get_content().expect("content").to_string_lossy();
+
+    let nonce_after = |start: &str| {
+        let (_, rest) = content.split_once(start).expect("a nonce");
+        rest.split_once('"').expect("a nonce").0
+    };
+    let script_nonce = nonce_after("<script nonce=\"");
+    let style_nonce = nonce_after("<link rel=\"stylesheet\" nonce=\"");
+
+    let found = [
+        format!("xhr.setRequestHeader('X-SymfonyProfiler-Script-Nonce', '{script_nonce}');"),
+        format!("xhr.setRequestHeader('X-SymfonyProfiler-Style-Nonce', '{style_nonce}');"),
+        format!("script.nonce = '{script_nonce}';"),
+    ]
+    .map(|needle| content.contains(&needle));
+    assert_eq!(DATA["tests"][test]["found"], serde_json::json!(found));
+    assert_eq!([true; 3], found);
+}
+
+/// Not in PHPUnit: the page of a source file, whose template reads the
+/// constants of `Kernel`.
+#[test]
+fn a_booted_kernel_shows_a_source_file() {
+    let mut client = client();
+
+    request(&mut client, "/_profiler/open?file=composer.json&line=1");
+
+    let response = last_response(&client);
+    assert_eq!(200, response.get_status_code());
+    assert!(content_contains(&client, "https://symfony.com/doc/8.1/"));
 }

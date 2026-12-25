@@ -243,9 +243,15 @@ fn testListenerPriorityIsLowerThanProfilerListener() {
         .iter()
         .find(|(name, _)| *name == KernelEvents::RESPONSE)
         .map(|(_, subscription)| subscription);
-    assert!(response.is_some());
-    assert!(matches!(
-        response,
-        Some(Subscription::Prioritized("onKernelResponse", -2048))
-    ));
+    let Some(Subscription::Methods(methods)) = response else {
+        panic!("not a list of methods");
+    };
+    assert_eq!(
+        &[
+            ("keepFlashesOfInterceptedRedirects", -999),
+            ("applyCspNoncesToDumps", -1023),
+            ("onKernelResponse", -2048),
+        ],
+        methods.as_slice()
+    );
 }

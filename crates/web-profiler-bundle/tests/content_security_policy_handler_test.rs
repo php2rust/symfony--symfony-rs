@@ -259,3 +259,57 @@ fn testOnKernelResponse(
         .collect();
     assert_eq!(expected_csp, actual);
 }
+
+/// `provideCspHeadersToParseLikeBrowsers()`.
+#[rstest]
+#[case::tab_after_a_directive_name(
+    "script-src\t'self'; style-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'nonce-abc'; style-src 'self' 'unsafe-inline' 'nonce-abc'"
+)]
+#[case::directive_names_in_upper_case(
+    "Script-Src 'self'; STYLE-SRC 'self'",
+    "script-src 'self' 'unsafe-inline' 'nonce-abc'; style-src 'self' 'unsafe-inline' 'nonce-abc'"
+)]
+#[case::first_of_duplicate_directives(
+    "script-src 'self'; script-src 'unsafe-inline'; style-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'nonce-abc'; style-src 'self' 'unsafe-inline' 'nonce-abc'"
+)]
+#[case::empty_directives(
+    "default-src 'self';; ",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'nonce-abc'; style-src 'self' 'unsafe-inline' 'nonce-abc'"
+)]
+#[case::several_spaces_between_sources(
+    "script-src  'self'  ; style-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'nonce-abc'; style-src 'self' 'unsafe-inline' 'nonce-abc'"
+)]
+fn testCspHeaderIsParsedLikeBrowsersDo(#[case] csp: &str, #[case] expected_csp: &str) {
+    let csp_handler = ContentSecurityPolicyHandler::new(Arc::new(StubNonceGenerator("abc")));
+    let mut response = create_response(&[("Content-Security-Policy", csp)]);
+
+    csp_handler
+        .update_response_headers(&create_request(&[]), &mut response)
+        .unwrap();
+
+    assert_eq!(
+        Some(expected_csp.to_owned()),
+        response
+            .headers()
+            .get("Content-Security-Policy", None)
+            .map(|v| v.to_string_lossy().into_owned())
+    );
+}
+
+#[test]
+fn testResetReEnablesCsp() {
+    let csp_handler = ContentSecurityPolicyHandler::new(Arc::new(StubNonceGenerator("")));
+
+    csp_handler.disable_csp();
+    csp_handler.reset();
+
+    let mut response = create_response(&[("Content-Security-Policy", "default-src 'self'")]);
+    csp_handler
+        .update_response_headers(&Request::default(), &mut response)
+        .unwrap();
+
+    assert!(response.headers().has("Content-Security-Policy"));
+}

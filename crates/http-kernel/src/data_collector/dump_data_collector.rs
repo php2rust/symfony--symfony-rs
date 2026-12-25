@@ -170,6 +170,23 @@ pub struct RenderedDump {
     pub label: PhpString,
 }
 
+impl RenderedDump {
+    /// The dump as the array that the templates get.
+    fn into_value(self) -> Value {
+        Value::Array(PhpArray::from_iter(
+            [
+                ("data", Value::String(self.data)),
+                ("name", Value::String(self.name)),
+                ("file", Value::String(self.file)),
+                ("line", Value::Int(self.line)),
+                ("fileExcerpt", self.file_excerpt),
+                ("label", Value::String(self.label)),
+            ]
+            .map(|(key, value)| (Key::from(key), value)),
+        ))
+    }
+}
+
 /// What the clones share (`$rootRefs`): `$data`, `$dataCount`,
 /// `$isCollected` and `$clonesCount`.
 #[derive(Debug)]
@@ -915,6 +932,31 @@ impl DataDumperInterface for DumpDataCollector {
 impl ProfiledCollector for DumpDataCollector {
     fn class(&self) -> &str {
         CLASS
+    }
+
+    fn template_methods(&self) -> Vec<&'static str> {
+        vec!["getDumpsCount", "getDumps"]
+    }
+
+    fn call_template_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, Thrown>> {
+        let int = |i: usize| arguments.get(i).map_or(-1, php_value::ops::to_int);
+        match name.to_ascii_lowercase().as_str() {
+            "getdumpscount" => Some(Ok(Value::Int(self.get_dumps_count()))),
+            "getdumps" => {
+                let format = arguments.first().and_then(Value::to_php_string);
+                let format = format.unwrap_or_default().to_string_lossy().into_owned();
+                Some(self.get_dumps(&format, int(1), int(2)).map(|dumps| {
+                    Value::Array(PhpArray::list(
+                        dumps.into_iter().map(RenderedDump::into_value),
+                    ))
+                }))
+            }
+            _ => None,
+        }
     }
 
     fn serialize(&self) -> PhpArray {

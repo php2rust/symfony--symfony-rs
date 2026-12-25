@@ -7360,7 +7360,9 @@ crates/web-profiler-bundle/tests/configuration_test.rs	symfony/web-profiler-bund
 crates/web-profiler-bundle/tests/content_security_policy_handler_test.rs	symfony/web-profiler-bundle	Tests/Csp/ContentSecurityPolicyHandlerTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
 crates/web-profiler-bundle/tests/icon_test.rs	symfony/web-profiler-bundle	Tests/Resources/IconTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
 crates/web-profiler-bundle/tests/mailer_panel_test.rs	symfony/web-profiler-bundle	Tests/Resources/MailerPanelTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
+crates/web-profiler-bundle/tests/messenger_panel_test.rs	symfony/web-profiler-bundle	Tests/Resources/MessengerPanelTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
 crates/web-profiler-bundle/tests/minify_test.rs	symfony/web-profiler-bundle	Tests/Resources/MinifyTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
+crates/web-profiler-bundle/tests/panel_macro_calls_test.rs	symfony/web-profiler-bundle	Tests/Resources/PanelMacroCallsTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
 crates/web-profiler-bundle/tests/profiler_controller_kernel_test.rs	symfony/web-profiler-bundle	Tests/Controller/ProfilerControllerTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
 crates/web-profiler-bundle/tests/profiler_controller_test.rs	symfony/web-profiler-bundle	Tests/Controller/ProfilerControllerTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93
 crates/web-profiler-bundle/tests/router_controller_test.rs	symfony/web-profiler-bundle	Tests/Controller/RouterControllerTest.php	f61955fd41ac1f7a414d3f2f02a3f03b83600c93

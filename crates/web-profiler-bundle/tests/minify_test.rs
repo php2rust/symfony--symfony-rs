@@ -1,8 +1,5 @@
 //! Port of Symfony\Bundle\WebProfilerBundle\Tests\Resources\MinifyTest.php.
 //!
-//! Upstream reads `base_js.html.twig` for each `*js.html.twig` file (its
-//! loop variable is only in the message); so does this port.
-//!
 //! Upstream: symfony/web-profiler-bundle Tests/Resources/MinifyTest.php
 
 use std::fs;
@@ -24,8 +21,11 @@ fn testNoSingleLineComments() {
     assert_ne!(0, js_files.len());
 
     for js_file in js_files {
-        let file_contents = fs::read_to_string(dir.join("base_js.html.twig")).unwrap();
-        let file_contents = file_contents.replace("'//'", "");
+        let file_contents = fs::read_to_string(&js_file).unwrap();
+        let file_contents = file_contents
+            .replace("'//'", "")
+            .replace("http://", "")
+            .replace("https://", "");
 
         assert_eq!(
             0,

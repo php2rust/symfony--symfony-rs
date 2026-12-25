@@ -15,6 +15,7 @@
 //! Upstream: symfony/web-profiler-bundle Controller/ProfilerController.php
 
 use std::fmt;
+use std::fs::File;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
@@ -33,7 +34,7 @@ use symfony_http_kernel::profiler::{Find, ProfileRef, Profiler};
 use symfony_routing::url_generator::ReferenceType;
 use symfony_twig_bridge::event_listener::TemplateRenderer;
 
-use crate::csp::content_security_policy_handler::CspHandlerInterface;
+use crate::csp::content_security_policy_handler::{CspHandlerInterface, Nonces};
 use crate::event_listener::web_debug_toolbar_listener::{SharedUrlGenerator, keep_flashes};
 use crate::profiler::template_manager::{ProfilerCollectors, TemplateExists, TemplateManager};
 
@@ -744,18 +745,19 @@ impl ProfilerController {
     /// A `NotFoundHttpException` without a base directory, for a path with
     /// a dot segment or a file that cannot be read; what Twig throws.
     pub fn open_action(&self, request: &RequestHandle) -> Result<Response, Throwable> {
+        self.deny_access_if_profiler_disabled()?;
+
         let Some(base_dir) = &self.base_dir else {
             return Err(not_found("The base dir should be set."));
         };
 
-        if let Some(profiler) = &self.profiler {
-            profiler.disable();
-        }
-
-        let file = query(request, "file", Value::Null)?;
-        let line = query(request, "line", Value::Null)?;
-        let file_name = file.to_php_string().unwrap_or_default();
-        let file_name = file_name.to_string_lossy().into_owned();
+        let file = request
+            .with(|r| r.query().get_string("file", ""))
+            .map_err(foundation)?;
+        let line = request
+            .with(|r| r.query().get_int("line", 0))
+            .map_err(foundation)?;
+        let file_name = file.to_string_lossy().into_owned();
 
         let full_path = format!("{base_dir}{}{file_name}", std::path::MAIN_SEPARATOR);
 
@@ -763,8 +765,8 @@ impl ProfilerController {
         let hidden = file_name.as_bytes().iter().enumerate().any(|(i, b)| {
             *b == b'.' && (i == 0 || matches!(file_name.as_bytes()[i - 1], b'/' | b'\\'))
         });
-        let readable = std::fs::File::open(&full_path).is_ok();
-        if hidden || !readable {
+        let readable = Path::new(&full_path).is_file() && File::open(&full_path).is_ok();
+        if file_name.is_empty() || hidden || !readable {
             return Err(not_found(format!(
                 "The file \"{file_name}\" cannot be opened."
             )));
@@ -772,8 +774,8 @@ impl ProfilerController {
 
         let mut variables = PhpArray::new();
         variables.insert("file_info", FileInfo::value(&full_path));
-        variables.insert("file", file);
-        variables.insert("line", line);
+        variables.insert("file", Value::String(file));
+        variables.insert("line", Value::Int(line));
         self.render_with_csp_nonces(request, "@WebProfiler/Profiler/open.html.twig", variables)
     }
 
@@ -828,8 +830,10 @@ impl ProfilerController {
             Some(csp_handler) => request
                 .with(|r| csp_handler.get_nonces(r, &mut response))
                 .map_err(|e| -> Throwable { Arc::new(e) })?,
-            None => crate::csp::content_security_policy_handler::Nonces::default(),
+            None => Nonces::default(),
         };
+
+        set_dump_nonces(&variables, &nonces)?;
 
         variables.insert(
             "csp_script_nonce",
@@ -859,6 +863,31 @@ impl ProfilerCollectors for NoProfiler {
     fn has(&self, _name: &str) -> bool {
         false
     }
+}
+
+/// `$variables['profile']->getCollector('dump')->setNonce(...)`: the
+/// stored dumps are rendered with the nonces of this response.
+fn set_dump_nonces(variables: &PhpArray, nonces: &Nonces) -> Result<(), Throwable> {
+    let Some(profile) = variables
+        .get(&php_value::Key::from("profile"))
+        .and_then(Value::as_object)
+        .and_then(|object| object.downcast_ref::<ProfileObject>())
+    else {
+        return Ok(());
+    };
+    if !profile.0.has_collector("dump") {
+        return Ok(());
+    }
+    let collector = profile.0.get_collector("dump")?;
+    let mut collector = collector.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(dump) = collector.as_any_mut().downcast_mut::<DumpDataCollector>() {
+        let text = |nonce: Option<&PhpString>| nonce.map(|n| n.to_string_lossy().into_owned());
+        dump.set_nonce(
+            text(nonces.csp_script_nonce.as_ref()).as_deref(),
+            text(nonces.csp_style_nonce.as_ref()).as_deref(),
+        );
+    }
+    Ok(())
 }
 
 /// A profile as the PHP object the templates get.

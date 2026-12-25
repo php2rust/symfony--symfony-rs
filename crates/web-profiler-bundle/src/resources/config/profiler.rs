@@ -68,7 +68,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
 
     services
         .set(Some("web_profiler.csp.handler"), Some(CSP_HANDLER))?
-        .args(php_array![inline_service(Some(NONCE_GENERATOR))])?;
+        .args(php_array![inline_service(Some(NONCE_GENERATOR))])?
+        .tag("kernel.reset", php_array!["method" => "reset"])?;
 
     services
         .set(
@@ -91,7 +92,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
                     false,
                 )?,
         ])?
-        .tag("twig.extension", PhpArray::new())?;
+        .tag("twig.extension", PhpArray::new())?
+        .tag("kernel.reset", php_array!["method" => "reset"])?;
 
     services
         .set(Some("debug.file_link_formatter"), Some(FILE_LINK_FORMATTER))?

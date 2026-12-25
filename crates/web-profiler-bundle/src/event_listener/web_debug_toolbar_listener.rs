@@ -34,6 +34,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::server_event::ServerEvent;
 use symfony_http_foundation::session::flash::auto_expire_flash_bag::AutoExpireFlashBag;
+use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::streamed_response::Callback;
 use symfony_http_kernel::data_collector::dump_data_collector::DumpDataCollector;
 use symfony_http_kernel::event::ResponseEvent;
@@ -225,6 +226,75 @@ impl WebDebugToolbarListener {
         Ok(())
     }
 
+    /// `applyCspNoncesToDumps($event)`: the nonces of the response for
+    /// the dumps that the dump collector writes to the output.
+    ///
+    /// # Errors
+    ///
+    /// What generating a nonce throws.
+    pub fn apply_csp_nonces_to_dumps(&self, event: &ResponseEvent) -> Result<(), Throwable> {
+        if let Some(csp_handler) = &self.csp_handler
+            && event.is_main_request()
+            && let Some(collector) = &self.dump_data_collector
+            && collector.get_dumps_count() > 0
+        {
+            let nonces = event
+                .get_request()
+                .with(|request| {
+                    event
+                        .get_response()
+                        .with_mut(|response| csp_handler.get_nonces(request, response))
+                })
+                .map_err(thrown)?;
+            set_nonces(&**collector, Some(&nonces));
+        }
+        Ok(())
+    }
+
+    /// `keepFlashesOfInterceptedRedirects($event)`: the flashes of the
+    /// previous request and of this one stay for the request after the
+    /// page that shows the redirect.
+    ///
+    /// # Errors
+    ///
+    /// What the request's format or the session throws.
+    pub fn keep_flashes_of_intercepted_redirects(
+        &self,
+        event: &ResponseEvent,
+    ) -> Result<(), Throwable> {
+        let request = event.get_request();
+        if !event.is_main_request()
+            || !self.intercept_redirects
+            || request.with(symfony_http_foundation::request::Request::is_xml_http_request)
+            || !event
+                .get_response()
+                .with(|r| r.is_redirect(None) && r.headers().has("Location"))
+            || !is_html(request)?
+        {
+            return Ok(());
+        }
+
+        let Some(session) = started_session(request, true)? else {
+            return Ok(());
+        };
+        let Some(aware) = session.as_flash_bag_aware() else {
+            return Ok(());
+        };
+        let bag = aware.get_flash_bag().map_err(foundation)?;
+        if bag.as_any().downcast_ref::<AutoExpireFlashBag>().is_none() {
+            return Ok(());
+        }
+        // keep current flashes for one more request if using AutoExpireFlashBag
+        for (kind, messages) in &bag.peek_all().map_err(foundation)? {
+            let kind = kind.to_value().to_php_string().unwrap_or_default();
+            for (_, message) in messages.as_array().into_iter().flatten() {
+                bag.add(&kind.to_string_lossy(), message.clone())
+                    .map_err(foundation)?;
+            }
+        }
+        Ok(())
+    }
+
     /// `onKernelResponse($event)`.
     ///
     /// # Errors
@@ -282,12 +352,7 @@ impl WebDebugToolbarListener {
             if let Some(collector) = &self.dump_data_collector
                 && collector.get_dumps_count() > 0
             {
-                let get = |nonce: Option<&PhpString>| {
-                    nonce.map(|n| String::from_utf8_lossy(n.as_bytes()).into_owned())
-                };
-                let script = get(updated.as_ref().and_then(|n| n.csp_script_nonce.as_ref()));
-                let style = get(updated.as_ref().and_then(|n| n.csp_style_nonce.as_ref()));
-                collector.set_nonce(script.as_deref(), style.as_deref());
+                set_nonces(&**collector, updated.as_ref());
             }
             updated
         } else {
@@ -311,20 +376,11 @@ impl WebDebugToolbarListener {
             return Ok(());
         }
 
-        let request_format = || {
-            request
-                .with_mut(|r| r.get_request_format(Some("html")))
-                .map_err(foundation)
-                .map(|format| format.is_some_and(|f| f.as_bytes() == b"html"))
-        };
-
         let intercept = response.with(|r| r.headers().has("X-Debug-Token") && r.is_redirect(None))
             && self.intercept_redirects
-            && request_format()?
+            && is_html(&request)?
             && response.with(|r| r.headers().has("Location"));
         if intercept {
-            self.keep_flashes(&request)?;
-
             let location = response.with(|r| r.headers().get("Location", None));
             let host = request
                 .with_mut(symfony_http_foundation::request::Request::get_scheme_and_http_host)
@@ -371,7 +427,7 @@ impl WebDebugToolbarListener {
                         .windows(4)
                         .any(|w| w == b"html"))
         });
-        if skip || !request_format()? {
+        if skip || !is_html(&request)? {
             return Ok(());
         }
         let disposition = response.with(|r| {
@@ -384,13 +440,6 @@ impl WebDebugToolbarListener {
         }
 
         response.with_mut(|r| self.inject_toolbar(r, &request, nonces.as_ref()))
-    }
-
-    /// Keeps the current flashes for one more request when the session
-    /// uses an `AutoExpireFlashBag`.
-    fn keep_flashes(&self, request: &RequestHandle) -> Result<(), Throwable> {
-        let _ = self;
-        keep_flashes(request)
     }
 
     /// The `EventStreamResponse` part: `symfony:debug:started` before the
@@ -508,9 +557,15 @@ impl WebDebugToolbarListener {
     /// `getSubscribedEvents()`.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
         vec![(
-            // Run after ProfilerListener::onKernelResponse since we need the X-Debug-Token header
             KernelEvents::RESPONSE,
-            Subscription::Prioritized("onKernelResponse", -2048),
+            Subscription::Methods(vec![
+                // Run before AbstractSessionListener::onKernelResponse since it saves the session
+                ("keepFlashesOfInterceptedRedirects", -999),
+                // Run before ProfilerListener::onKernelResponse since the dump collector can write dumps to the output there
+                ("applyCspNoncesToDumps", -1023),
+                // Run after ProfilerListener::onKernelResponse since we need the X-Debug-Token header
+                ("onKernelResponse", -2048),
+            ]),
         )]
     }
 }
@@ -649,24 +704,27 @@ impl Callable for WebDebugToolbarListener {
         _event_name: &str,
         _dispatcher: &dyn EventDispatcherInterface,
     ) -> Result<(), symfony_event_dispatcher::Throwable> {
-        match method {
-            "onKernelResponse" => {
-                let Some(event) = event.downcast_mut::<ResponseEvent>() else {
-                    return Err(boxed(
-                        PhpException::new(
-                            PhpClass::TypeError,
-                            format!(
-                                "{CLASS}::onKernelResponse(): Argument #1 ($event) must be of type {}",
-                                ResponseEvent::CLASS
-                            ),
-                        )
-                        .throwable(),
-                    ));
-                };
-                self.on_kernel_response(event).map_err(boxed)
+        let listen: fn(&Self, &mut ResponseEvent) -> Result<(), Throwable> = match method {
+            "keepFlashesOfInterceptedRedirects" => {
+                |listener, event| listener.keep_flashes_of_intercepted_redirects(event)
             }
-            other => Err(UndefinedMethod::error(CLASS, other)),
-        }
+            "applyCspNoncesToDumps" => |listener, event| listener.apply_csp_nonces_to_dumps(event),
+            "onKernelResponse" => Self::on_kernel_response,
+            other => return Err(UndefinedMethod::error(CLASS, other)),
+        };
+        let Some(event) = event.downcast_mut::<ResponseEvent>() else {
+            return Err(boxed(
+                PhpException::new(
+                    PhpClass::TypeError,
+                    format!(
+                        "{CLASS}::{method}(): Argument #1 ($event) must be of type {}",
+                        ResponseEvent::CLASS
+                    ),
+                )
+                .throwable(),
+            ));
+        };
+        listen(self, event).map_err(boxed)
     }
 }
 
@@ -676,22 +734,45 @@ impl EventSubscriber for WebDebugToolbarListener {
     }
 }
 
-/// Keeps the current flashes for one more request when the session is
-/// started and its flash bag is an `AutoExpireFlashBag`.
-pub(crate) fn keep_flashes(request: &RequestHandle) -> Result<(), Throwable> {
+/// `'html' === $request->getRequestFormat()`.
+fn is_html(request: &RequestHandle) -> Result<bool, Throwable> {
+    request
+        .with_mut(|r| r.get_request_format(Some("html")))
+        .map_err(foundation)
+        .map(|format| format.is_some_and(|f| f.as_bytes() == b"html"))
+}
+
+/// `$dumpDataCollector->setNonce($nonces['csp_script_nonce'],
+/// $nonces['csp_style_nonce'])`.
+fn set_nonces(collector: &dyn DumpNonceTarget, nonces: Option<&Nonces>) {
+    let get = |nonce: Option<&PhpString>| nonce.map(|n| n.to_string_lossy().into_owned());
+    let script = get(nonces.and_then(|n| n.csp_script_nonce.as_ref()));
+    let style = get(nonces.and_then(|n| n.csp_style_nonce.as_ref()));
+    collector.set_nonce(script.as_deref(), style.as_deref());
+}
+
+/// `$request->hasSession($skipIfUninitialized)` and
+/// `$request->getSession()->isStarted()`: the started session.
+fn started_session(
+    request: &RequestHandle,
+    skip_if_uninitialized: bool,
+) -> Result<Option<Arc<dyn SessionInterface>>, Throwable> {
     let session = request.with_mut(|r| {
-        if r.has_session(false) {
+        if r.has_session(skip_if_uninitialized) {
             r.get_session().map(Some)
         } else {
             Ok(None)
         }
     });
-    let Some(session) = session.map_err(foundation)? else {
+    Ok(session.map_err(foundation)?.filter(|s| s.is_started()))
+}
+
+/// Keeps the current flashes for one more request when the session is
+/// started and its flash bag is an `AutoExpireFlashBag`.
+pub(crate) fn keep_flashes(request: &RequestHandle) -> Result<(), Throwable> {
+    let Some(session) = started_session(request, false)? else {
         return Ok(());
     };
-    if !session.is_started() {
-        return Ok(());
-    }
     let Some(aware) = session.as_flash_bag_aware() else {
         return Ok(());
     };

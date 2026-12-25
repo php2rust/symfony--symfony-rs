@@ -47,8 +47,8 @@ $tmp = sys_get_temp_dir();
 $root = static fn (string $s): string => str_replace([COPY, '/work/upstream', $tmp], ['ROOT/bundle', 'ROOT/vendor', 'ROOT/tmp'], $s);
 
 /** A test's client on a new kernel; its directories are removed after it. */
-$test = static function (callable $body) use ($fs): array {
-    $kernel = new WebProfilerBundleKernel();
+$test = static function (callable $body, bool $interceptRedirects = false) use ($fs): array {
+    $kernel = new WebProfilerBundleKernel($interceptRedirects);
     $client = new KernelBrowser($kernel);
     try {
         return $body($client);
@@ -164,6 +164,52 @@ $results['testSearchActionWithoutToken'] = $test(static function (KernelBrowser 
         'results_found' => str_contains($content, 'results found'),
         'link' => str_contains($content, \sprintf('<a href="/_profiler/%s">%s</a>', $token, $token)),
     ];
+});
+
+// testProfilerPageDoesNotDisableCspOfLaterRequests: whether the response
+// of /csp keeps its Content-Security-Policy.
+$results['testProfilerPageDoesNotDisableCspOfLaterRequests'] = $test(static function (KernelBrowser $client) use ($response) {
+    $client->disableReboot();
+    $client->request('GET', '/_profiler/latest');
+    $client->request('GET', '/csp');
+
+    return $response($client) + ['csp' => $client->getResponse()->headers->has('Content-Security-Policy')];
+});
+
+// testPanelActionLinksToHttpRefererOnly: for each referer, the number of
+// links to it.
+foreach (['http://localhost/form', 'HTTPS://localhost/form', 'javascript:alert(1)', ' javascript:alert(1)'] as $referer) {
+    $results['testPanelActionLinksToHttpRefererOnly'][] = $test(static function (KernelBrowser $client) use ($response, $referer) {
+        $client->request('POST', '/', [], [], ['HTTP_REFERER' => $referer]);
+        $crawler = $client->request('GET', '/_profiler/latest');
+
+        return $response($client) + ['links' => $crawler->filter('a.referer')->count()];
+    });
+}
+
+// testToolbarRedirectLinksToHttpLocationOnly: for each location, the links
+// of the page that shows the redirect.
+foreach (['http://localhost/target', '/target', 'javascript:alert(1)', 'javascript://%0aalert(1)'] as $location) {
+    $results['testToolbarRedirectLinksToHttpLocationOnly'][] = $test(static function (KernelBrowser $client) use ($response, $location) {
+        $crawler = $client->request('GET', '/redirect', ['location' => $location]);
+
+        return $response($client) + ['links' => $crawler->filter('.block-exception a')->extract(['href'])];
+    }, true);
+}
+
+// testToolbarIsLoadedWithTheNoncesOfThePage: whether the page's script
+// gives the nonces of the page to the request for the toolbar.
+$results['testToolbarIsLoadedWithTheNoncesOfThePage'] = $test(static function (KernelBrowser $client) use ($response) {
+    $client->request('GET', '/');
+    $content = $client->getResponse()->getContent();
+    preg_match('/<script nonce="([^"]+)"/', $content, $scriptNonce);
+    preg_match('/<link rel="stylesheet" nonce="([^"]+)"/', $content, $styleNonce);
+
+    return $response($client) + ['found' => [
+        str_contains($content, "xhr.setRequestHeader('X-SymfonyProfiler-Script-Nonce', '".$scriptNonce[1]."');"),
+        str_contains($content, "xhr.setRequestHeader('X-SymfonyProfiler-Style-Nonce', '".$styleNonce[1]."');"),
+        str_contains($content, "script.nonce = '".$scriptNonce[1]."';"),
+    ]];
 });
 
 // testDownloadFontAction: the response.

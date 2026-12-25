@@ -65,6 +65,12 @@ symfony-security-core = { path = "../security-core" }
 # MailerPanelTest: a MessageDataCollector of logged messages.
 symfony-mailer = { path = "../mailer", features = ["data-collector"] }
 symfony-mime = { path = "../mime" }
+# MessengerPanelTest and PanelMacroCallsTest: the data collectors of a
+# message bus, of a form and of a translator.
+symfony-messenger = { path = "../messenger", features = ["data-collector"] }
+symfony-form = { path = "../form", features = ["data-collector"] }
+symfony-translation = { path = "../translation", features = ["data-collector"] }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 # The functional kernel (WebProfilerBundleKernel): FrameworkBundle's
 # micro kernel and KernelBrowser, the recorded classes, the console
 # bundle, and the crawler of the responses.

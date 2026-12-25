@@ -144,7 +144,7 @@ fn testPanelRendersWhenTheAttachedFileIsDeleted() {
 
     assert!(panel.contains("Attachments <span>(1 file / 0 bytes)</span>"));
     assert!(panel.contains("(the file is not readable anymore)"));
-    assert!(panel.contains("The raw message is not readable anymore."));
+    assert!(panel.contains("The raw message cannot be generated."));
     assert!(!panel.contains("Download as EML file"));
 }
 
@@ -172,5 +172,50 @@ fn testPanelRendersWhenTheFileOfANonEmailMessageIsDeleted() {
     let panel = render_panel(message.into(), &attachment, true);
 
     assert!(panel.contains("The body is not readable anymore."));
-    assert!(panel.contains("The raw message is not readable anymore."));
+    assert!(panel.contains("The raw message cannot be generated."));
+}
+
+#[test]
+fn testPanelRendersAnEmailWithoutBody() {
+    let mut email = Email::new(None, None);
+    email.from(["fabien@example.com"]).unwrap();
+    email.to(["helene@example.com"]).unwrap();
+    email.subject("Hello").unwrap();
+
+    let panel = render_panel(email.into(), &Attachment::new(), false);
+
+    assert!(panel.contains("The text body is empty."));
+    assert!(panel.contains("The HTML body is empty."));
+    assert_eq!(2, panel.matches("The message has no body.").count());
+    assert!(!panel.contains("Download as EML file"));
+}
+
+#[test]
+fn testPanelRendersAMessageWithoutBody() {
+    let mut headers = Headers::default();
+    headers
+        .add_mailbox_list_header("From", ["fabien@example.com"])
+        .unwrap();
+
+    let message = Message::new(Some(headers), None);
+    let panel = render_panel(message.into(), &Attachment::new(), false);
+
+    assert!(panel.contains("The body is empty."));
+    assert_eq!(1, panel.matches("The message has no body.").count());
+    assert!(panel.contains("Download as EML file"));
+}
+
+#[test]
+fn testPanelRendersAnEmailWithoutSender() {
+    let mut email = Email::new(None, None);
+    email.to(["helene@example.com"]).unwrap();
+    email.subject("Hello").unwrap();
+    email.text(Some("Hello!".into()), "utf-8").unwrap();
+
+    let panel = render_panel(email.into(), &Attachment::new(), false);
+
+    assert!(panel.contains("text/plain charset: utf-8"));
+    assert!(panel.contains("The raw message cannot be generated."));
+    assert!(!panel.contains("The message has no body."));
+    assert!(!panel.contains("Download as EML file"));
 }
