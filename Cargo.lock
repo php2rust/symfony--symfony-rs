@@ -7800,6 +7800,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-php-call-stack"
+version = "0.1.0"
+dependencies = [
+ "stacker",
+]
+
+[[package]]
 name = "symfony-php-classes"
 version = "0.1.0"
 dependencies = [
@@ -8366,6 +8373,7 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-mime",
+ "symfony-php-call-stack",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-serializer",
@@ -8879,6 +8887,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-intl",
  "symfony-mime",
+ "symfony-php-call-stack",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-translation",

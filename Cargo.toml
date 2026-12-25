@@ -17,6 +17,7 @@ members = [
     "crates/phpunit-bridge",
     "crates/ldap",
     "crates/web-link",
+    "crates/php-call-stack",
     "crates/php-classes",
     "crates/php-mongodb",
     "crates/php-pdo",
