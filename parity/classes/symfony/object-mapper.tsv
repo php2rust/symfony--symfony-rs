@@ -1,4 +1,4 @@
-# symfony/object-mapper at 81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3: upstream file	classes	code lines	status	rust files
+# symfony/object-mapper at c45400c2574230f3faa5fa14ac5f7cce1a85fc17: upstream file	classes	code lines	status	rust files
 Attribute/Map.php	Map	12	ported	crates/object-mapper/src/attribute/map.rs
 ClassHierarchyTrait.php	ClassHierarchyTrait	29	ported	crates/object-mapper/src/object_mapper.rs
 Condition/ClassRule.php	ClassRule	31	ported	crates/object-mapper/src/condition/class_rule.rs
@@ -18,9 +18,9 @@ Exception/NoSuchPropertyException.php	NoSuchPropertyException	4	ported	crates/ob
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/object-mapper/src/exception.rs
 Metadata/Mapping.php	Mapping	14	ported	crates/object-mapper/src/metadata/mapping.rs
 Metadata/ObjectMapperMetadataFactoryInterface.php	ObjectMapperMetadataFactoryInterface	5	ported	crates/object-mapper/src/metadata/object_mapper_metadata_factory_interface.rs
-Metadata/ReflectionObjectMapperMetadataFactory.php	ReflectionObjectMapperMetadataFactory	33	ported	crates/object-mapper/src/metadata/reflection_object_mapper_metadata_factory.rs
-Metadata/ReverseClassObjectMapperMetadataFactory.php	ReverseClassObjectMapperMetadataFactory	57	ported	crates/object-mapper/src/metadata/reverse_class_object_mapper_metadata_factory.rs
-ObjectMapper.php	ObjectMapper	416	ported	crates/object-mapper/src/object_mapper.rs
+Metadata/ReflectionObjectMapperMetadataFactory.php	ReflectionObjectMapperMetadataFactory	37	ported	crates/object-mapper/src/metadata/reflection_object_mapper_metadata_factory.rs
+Metadata/ReverseClassObjectMapperMetadataFactory.php	ReverseClassObjectMapperMetadataFactory	72	ported	crates/object-mapper/src/metadata/reverse_class_object_mapper_metadata_factory.rs
+ObjectMapper.php	ObjectMapper	578	ported	crates/object-mapper/src/object_mapper.rs
 ObjectMapperAwareInterface.php	ObjectMapperAwareInterface	5	ported	crates/object-mapper/src/object_mapper_aware_interface.rs
 ObjectMapperInterface.php	ObjectMapperInterface	8	ported	crates/object-mapper/src/object_mapper_interface.rs
 Transform/MapCollection.php	MapCollection	32	ported	crates/object-mapper/src/transform/map_collection.rs

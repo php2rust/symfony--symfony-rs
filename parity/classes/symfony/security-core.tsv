@@ -1,5 +1,5 @@
-# symfony/security-core at 41968f1068f89edf881ef4ae0e691e0d9dd5d448: upstream file	classes	code lines	status	rust files
-Authentication/AuthenticationTrustResolver.php	AuthenticationTrustResolver	18	ported	crates/security-core/src/authentication/authentication_trust_resolver.rs
+# symfony/security-core at 2b2a739e65e653117095aab89ea577c9dc373a9a: upstream file	classes	code lines	status	rust files
+Authentication/AuthenticationTrustResolver.php	AuthenticationTrustResolver	22	ported	crates/security-core/src/authentication/authentication_trust_resolver.rs
 Authentication/AuthenticationTrustResolverInterface.php	AuthenticationTrustResolverInterface	8	ported	crates/security-core/src/authentication/authentication_trust_resolver.rs
 Authentication/RememberMe/CacheTokenVerifier.php	CacheTokenVerifier	35	ported	crates/security-core/src/authentication/remember_me/cache_token_verifier.rs
 Authentication/RememberMe/InMemoryTokenProvider.php	InMemoryTokenProvider	34	ported	crates/security-core/src/authentication/remember_me/in_memory_token_provider.rs
@@ -20,7 +20,7 @@ Authentication/Token/TokenInterface.php	TokenInterface	17	ported	crates/security
 Authentication/Token/UsernamePasswordToken.php	UsernamePasswordToken	32	ported	crates/security-core/src/authentication/token/username_password_token.rs
 AuthenticationEvents.php	AuthenticationEvents	9	ported	crates/security-core/src/authentication_events.rs
 Authorization/AccessDecision.php	AccessDecision	25	ported	crates/security-core/src/authorization/access_decision.rs
-Authorization/AccessDecisionManager.php	AccessDecisionManager	102	ported	crates/security-core/src/authorization/access_decision_manager.rs
+Authorization/AccessDecisionManager.php	AccessDecisionManager	109	ported	crates/security-core/src/authorization/access_decision_manager.rs
 Authorization/AccessDecisionManagerInterface.php	AccessDecisionManagerInterface	6	ported	crates/security-core/src/authorization/access_decision_manager.rs
 Authorization/AuthorizationChecker.php	AuthorizationChecker	43	ported	crates/security-core/src/authorization/authorization_checker.rs
 Authorization/AuthorizationCheckerInterface.php	AuthorizationCheckerInterface	5	ported	crates/security-core/src/authorization/authorization_checker.rs
@@ -31,12 +31,13 @@ Authorization/Strategy/AffirmativeStrategy.php	AffirmativeStrategy	30	ported	cra
 Authorization/Strategy/ConsensusStrategy.php	ConsensusStrategy	37	ported	crates/security-core/src/authorization/strategy/mod.rs
 Authorization/Strategy/PriorityStrategy.php	PriorityStrategy	26	ported	crates/security-core/src/authorization/strategy/mod.rs
 Authorization/Strategy/UnanimousStrategy.php	UnanimousStrategy	30	ported	crates/security-core/src/authorization/strategy/mod.rs
-Authorization/TraceableAccessDecisionManager.php	TraceableAccessDecisionManager	68	ported	crates/security-core/src/authorization/traceable_access_decision_manager.rs
+Authorization/TokenAuthorizationChecker.php	TokenAuthorizationChecker	32	ported	crates/security-core/src/authorization/token_authorization_checker.rs
+Authorization/TraceableAccessDecisionManager.php	TraceableAccessDecisionManager	70	ported	crates/security-core/src/authorization/traceable_access_decision_manager.rs
 Authorization/UserAuthorizationCheckerInterface.php	UserAuthorizationCheckerInterface	6	ported	crates/security-core/src/authorization/authorization_checker.rs
 Authorization/Voter/AuthenticatedVoter.php	AuthenticatedVoter	83	ported	crates/security-core/src/authorization/voter/authenticated_voter.rs
 Authorization/Voter/CacheableVoterInterface.php	CacheableVoterInterface	6	ported	crates/security-core/src/authorization/voter/voter_interface.rs
-Authorization/Voter/ClosureVoter.php	ClosureVoter	42	ported	crates/security-core/src/authorization/voter/closure_voter.rs
-Authorization/Voter/ExpressionVoter.php	ExpressionVoter	70	ported	crates/security-core/src/authorization/voter/expression_voter.rs
+Authorization/Voter/ClosureVoter.php	ClosureVoter	48	ported	crates/security-core/src/authorization/voter/closure_voter.rs
+Authorization/Voter/ExpressionVoter.php	ExpressionVoter	75	ported	crates/security-core/src/authorization/voter/expression_voter.rs
 Authorization/Voter/RoleHierarchyVoter.php	RoleHierarchyVoter	16	ported	crates/security-core/src/authorization/voter/role_voter.rs
 Authorization/Voter/RoleVoter.php	RoleVoter	42	ported	crates/security-core/src/authorization/voter/role_voter.rs
 Authorization/Voter/TraceableVoter.php	TraceableVoter	30	ported	crates/security-core/src/authorization/voter/traceable_voter.rs
@@ -83,7 +84,7 @@ Role/SwitchUserRole.php	SwitchUserRole	6	n/a: reads Symfony 4 session payloads o
 Signature/Exception/ExpiredSignatureException.php	ExpiredSignatureException	5	ported	crates/security-core/src/signature/mod.rs
 Signature/Exception/InvalidSignatureException.php	InvalidSignatureException	5	ported	crates/security-core/src/signature/mod.rs
 Signature/ExpiredSignatureStorage.php	ExpiredSignatureStorage	27	ported	crates/security-core/src/signature/expired_signature_storage.rs
-Signature/SignatureHasher.php	SignatureHasher	68	ported	crates/security-core/src/signature/signature_hasher.rs
+Signature/SignatureHasher.php	SignatureHasher	72	ported	crates/security-core/src/signature/signature_hasher.rs
 Test/AccessDecisionStrategyTestCase.php	AccessDecisionStrategyTestCase	46	ported	crates/security-core/tests/access_decision_manager_test.rs
 User/AttributesBasedUserProviderInterface.php	AttributesBasedUserProviderInterface	6	ported	crates/security-core/src/user/user_provider_interface.rs
 User/ChainUserChecker.php	ChainUserChecker	20	ported	crates/security-core/src/user/chain_user_checker.rs

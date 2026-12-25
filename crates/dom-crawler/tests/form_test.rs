@@ -1429,7 +1429,7 @@ fn testConstructorLoadsFieldsOfADetachedForm() {
 /// The new cases of `provideInitializeValues()`, `testGetValues()`,
 /// `testGetPhpValues()` and `testGetPhpFiles()`.
 #[test]
-fn testValuesOfDisabledFieldsetsAndUnusualNames() {
+fn values_of_disabled_fieldsets_and_unusual_names() {
     let form = form_of(
         "<input type=\"reset\" name=\"foo\" value=\"foo\" /><input type=\"button\" name=\"bar\" value=\"bar\" />",
     );

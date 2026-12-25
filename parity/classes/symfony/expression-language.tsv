@@ -1,24 +1,24 @@
-# symfony/expression-language at 9c2729bca940d84938dc0b435d037e4844f237c9: upstream file	classes	code lines	status	rust files
+# symfony/expression-language at 30652032b5eaf3a371f537235d2e33777ffaa689: upstream file	classes	code lines	status	rust files
 Compiler.php	Compiler	73	ported	crates/expression-language/src/compiler.rs
 Expression.php	Expression	12	ported	crates/expression-language/src/expression.rs
 ExpressionFunction.php	ExpressionFunction	40	ported	crates/expression-language/src/expression_function.rs
 ExpressionFunctionProviderInterface.php	ExpressionFunctionProviderInterface	5	ported	crates/expression-language/src/expression_function.rs
 ExpressionLanguage.php	ExpressionLanguage	101	ported	crates/expression-language/src/expression_language.rs
-Lexer.php	Lexer	68	ported	crates/expression-language/src/lexer.rs
+Lexer.php	Lexer	72	ported	crates/expression-language/src/lexer.rs
 Node/ArgumentsNode.php	ArgumentsNode	19	ported	crates/expression-language/src/node/arguments_node.rs
-Node/ArrayNode.php	ArrayNode	80	ported	crates/expression-language/src/node/array_node.rs
-Node/BinaryNode.php	BinaryNode	157	ported	crates/expression-language/src/node/binary_node.rs
-Node/ConditionalNode.php	ConditionalNode	34	ported	crates/expression-language/src/node/conditional_node.rs
-Node/ConstantNode.php	ConstantNode	58	ported	crates/expression-language/src/node/constant_node.rs
+Node/ArrayNode.php	ArrayNode	84	ported	crates/expression-language/src/node/array_node.rs
+Node/BinaryNode.php	BinaryNode	160	ported	crates/expression-language/src/node/binary_node.rs
+Node/ConditionalNode.php	ConditionalNode	47	ported	crates/expression-language/src/node/conditional_node.rs
+Node/ConstantNode.php	ConstantNode	60	ported	crates/expression-language/src/node/constant_node.rs
 Node/FunctionNode.php	FunctionNode	41	ported	crates/expression-language/src/node/function_node.rs
-Node/GetAttrNode.php	GetAttrNode	148	ported	crates/expression-language/src/node/get_attr_node.rs
+Node/GetAttrNode.php	GetAttrNode	172	ported	crates/expression-language/src/node/get_attr_node.rs
 Node/NameNode.php	NameNode	24	ported	crates/expression-language/src/node/name_node.rs
 Node/Node.php	Node	71	ported	crates/expression-language/src/node/mod.rs
-Node/NullCoalesceNode.php	NullCoalesceNode	40	ported	crates/expression-language/src/node/null_coalesce_node.rs
+Node/NullCoalesceNode.php	NullCoalesceNode	43	ported	crates/expression-language/src/node/null_coalesce_node.rs
 Node/NullCoalescedNameNode.php	NullCoalescedNameNode	24	ported	crates/expression-language/src/node/null_coalesced_name_node.rs
 Node/UnaryNode.php	UnaryNode	44	ported	crates/expression-language/src/node/unary_node.rs
 ParsedExpression.php	ParsedExpression	15	ported	crates/expression-language/src/parsed_expression.rs
-Parser.php	Parser	337	ported	crates/expression-language/src/parser.rs
+Parser.php	Parser	348	ported	crates/expression-language/src/parser.rs
 Resources/bin/generate_operator_regex.php	-	14	ported	crates/expression-language/src/lexer.rs
 SerializedParsedExpression.php	SerializedParsedExpression	15	ported	crates/expression-language/src/serialized_parsed_expression.rs
 SyntaxError.php	SyntaxError	26	ported	crates/expression-language/src/syntax_error.rs
