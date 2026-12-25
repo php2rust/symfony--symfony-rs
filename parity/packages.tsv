@@ -1,6 +1,7 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/http-foundation symfony/http-kernel symfony/routing (v8.1.11)
+# moved: symfony/config symfony/filesystem symfony/http-client symfony/security-http symfony/validator symfony/yaml (v8.1.15)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -27,7 +28,7 @@ symfony/chatwork-notifier	v8.1.0	663a20605435acbe9e11ee463bcd30d82e24dedd	https:
 symfony/click-send-notifier	v8.1.0	efde428ff834a4f843439ec2befb103968b1f804	https://github.com/symfony/click-send-notifier.git
 symfony/clickatell-notifier	v8.1.0	64186c39863b125dbec105acbd7dedc398396fda	https://github.com/symfony/clickatell-notifier.git
 symfony/clock	v8.1.9	945ea3b64d6da9c1c2c354fe5c07b27455df6442	https://github.com/symfony/clock.git
-symfony/config	v8.1.10	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec	https://github.com/symfony/config.git
+symfony/config	v8.1.15	6bd333b54b79bc5cce8129b59018bc0f179e9165	https://github.com/symfony/config.git
 symfony/contact-everyone-notifier	v8.1.14	05538d5ebdb1281255f8f1b1098f53ad14939300	https://github.com/symfony/contact-everyone-notifier.git
 symfony/crowdin-translation-provider	v8.1.11	17dbae0d89c8a3ebee13aee2e9ad6750dd308bc7	https://github.com/symfony/crowdin-translation-provider.git
 symfony/css-selector	v8.1.6	08e2905152a39cf3fd1745d83f8c483e258887d9	https://github.com/symfony/css-selector.git
@@ -49,7 +50,7 @@ symfony/expo-notifier	v8.1.0	ea8ed4555f296d06cac89539b121fc3c3845241b	https://gi
 symfony/expression-language	v8.1.9	9c2729bca940d84938dc0b435d037e4844f237c9	https://github.com/symfony/expression-language.git
 symfony/fake-chat-notifier	v8.1.8	a510dc49ade193de66382388bc2c4f3fc0fd49c2	https://github.com/symfony/fake-chat-notifier.git
 symfony/fake-sms-notifier	v8.1.0	bcf61faa7b3079d4fc673b6953d674907de392e9	https://github.com/symfony/fake-sms-notifier.git
-symfony/filesystem	v8.1.9	43d109c803d22c00bb820ed45df250b6a8792ca2	https://github.com/symfony/filesystem.git
+symfony/filesystem	v8.1.15	b7c5246204a78326afd94d85e0b71eb0c28cb01e	https://github.com/symfony/filesystem.git
 symfony/finder	v8.1.10	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43	https://github.com/symfony/finder.git
 symfony/firebase-notifier	v8.1.0	ee7cd6138a5d85d3f0a46bea9bdcab7925e2098a	https://github.com/symfony/firebase-notifier.git
 symfony/form	v8.1.9	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e	https://github.com/symfony/form.git
@@ -61,7 +62,7 @@ symfony/go-ip-notifier	v8.1.14	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0	https://
 symfony/google-chat-notifier	v8.1.14	8d71bfbfdf30223d44e326e5524f6df72e9b175c	https://github.com/symfony/google-chat-notifier.git
 symfony/google-mailer	v8.1.0	eca006d2b52442a356884675b9d54bc6f41482b4	https://github.com/symfony/google-mailer.git
 symfony/html-sanitizer	v8.1.15	308de9ab324be2a6b58075eeaf05a3e388443bc3	https://github.com/symfony/html-sanitizer.git
-symfony/http-client	v8.1.9	f892301df77ac25613b19fc2450139c950d1368a	https://github.com/symfony/http-client.git
+symfony/http-client	v8.1.15	84fe6e9983e65ee327a63fe36a148e3f7fe73365	https://github.com/symfony/http-client.git
 symfony/http-client-contracts	v3.7.3	35be0019e2c2c9fba80f9dc033290a5240f7b44f	https://github.com/symfony/http-client-contracts.git
 symfony/http-foundation	v8.1.11	30fa3efe6e736b0d06f5331cc6abe813582c0a26	https://github.com/symfony/http-foundation.git
 symfony/http-kernel	v8.1.11	460658504e26a2794aa614b4fbe6cf9bac2076fe	https://github.com/symfony/http-kernel.git
@@ -139,7 +140,7 @@ symfony/scheduler	v8.1.12	85e7a2cc8bbe4504607f85f8db415a9f7f6b7d3b	https://githu
 symfony/security-bundle	v8.1.9	31993005911620056ea14e282b9c5cb11223ea6c	https://github.com/symfony/security-bundle.git
 symfony/security-core	v8.1.9	41968f1068f89edf881ef4ae0e691e0d9dd5d448	https://github.com/symfony/security-core.git
 symfony/security-csrf	v8.1.0	c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f	https://github.com/symfony/security-csrf.git
-symfony/security-http	v8.1.9	f3733837bb5ac0b0eed6895b14e374892547c97e	https://github.com/symfony/security-http.git
+symfony/security-http	v8.1.15	6bdf337c95ed16ea24e1ba47ae7c156ba80c0cc3	https://github.com/symfony/security-http.git
 symfony/semaphore	v8.1.15	9af3febc3696f6a30adf39cc4766da06697c9086	https://github.com/symfony/semaphore.git
 symfony/sendberry-notifier	v8.1.0	432cd2588734043ceea7ba7eff10bb15a9002268	https://github.com/symfony/sendberry-notifier.git
 symfony/sendgrid-mailer	v8.1.7	a0d04df46e6ce07aec5e9533c9a00b846f843c01	https://github.com/symfony/sendgrid-mailer.git
@@ -177,7 +178,7 @@ symfony/twitter-notifier	v8.1.0	a6866856331c261ecedf342ed31aa68de99b288c	https:/
 symfony/type-info	v8.1.10	2083d4516f9041b8ac550d9029afb08fcf09d0ad	https://github.com/symfony/type-info.git
 symfony/uid	v8.1.9	cb487cf30380f0b0b090973bb9c0588193c06685	https://github.com/symfony/uid.git
 symfony/unifonic-notifier	v8.1.0	9affe0b98aa188048fec00d70ad193b8b7da8ea6	https://github.com/symfony/unifonic-notifier.git
-symfony/validator	v8.1.9	020b0f92a34367a36ffad5956501f971545a3b9b	https://github.com/symfony/validator.git
+symfony/validator	v8.1.15	52f1475934438a00dce8a6b9748efab9e8423a04	https://github.com/symfony/validator.git
 symfony/var-dumper	v8.1.10	3412a5af7d34a19515a77890fc804fe8e50d1a4f	https://github.com/symfony/var-dumper.git
 symfony/var-exporter	v8.1.10	e94442cdefc1df995528d26acb40d25c2d50504d	https://github.com/symfony/var-exporter.git
 symfony/vonage-notifier	v8.1.7	620038b48debc682c1000488dc81a2fefc33bbb8	https://github.com/symfony/vonage-notifier.git
@@ -185,7 +186,7 @@ symfony/web-link	v8.1.0	87ca04297acf837a1de25d3f6c31b9551235dcbd	https://github.
 symfony/web-profiler-bundle	v8.1.9	481a6d4b0b6bce7e83573576abcf01d9674cd934	https://github.com/symfony/web-profiler-bundle.git
 symfony/webhook	v8.1.15	4dac5fb3da92133b7600d29840ce1e804bb7ba7a	https://github.com/symfony/webhook.git
 symfony/workflow	v8.1.12	cac1ee8e28edb771d63a913e1d73b5145c0f7795	https://github.com/symfony/workflow.git
-symfony/yaml	v8.1.9	6107ee26a25215c3df3af0a3315e56bb4fd0b7db	https://github.com/symfony/yaml.git
+symfony/yaml	v8.1.15	803d7c676f713d9ab1b6f2f2c7bde84213b0e33a	https://github.com/symfony/yaml.git
 symfony/yunpian-notifier	v8.1.0	3caf0fd6f3d055729b3a2fef7ecd813bbbfad048	https://github.com/symfony/yunpian-notifier.git
 symfony/zendesk-notifier	v8.1.0	1fe29bde0cd1434b6750fd02099bb1ba51fb8bb5	https://github.com/symfony/zendesk-notifier.git
 symfony/zulip-notifier	v8.1.0	5a8935f594b95cd3c5d77b2a3085aca638946e8d	https://github.com/symfony/zulip-notifier.git

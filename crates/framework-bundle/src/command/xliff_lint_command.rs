@@ -7,9 +7,10 @@
 //!
 //! Upstream: symfony/framework-bundle Command/XliffLintCommand.php
 
-use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_value::PhpString;
+use php_value::path::to_path;
 use symfony_console::application::ApplicationHandle;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -47,25 +48,27 @@ impl XliffLintCommand {
         let application: Arc<Mutex<Option<ApplicationHandle>>> = Arc::new(Mutex::new(None));
 
         let provider_application = Arc::clone(&application);
-        let directory_iterator_provider = move |directory: &str, default: &DirectoryWalk| {
-            let mut directory = directory.to_owned();
-            if !Path::new(&directory).is_dir() {
+        let directory_iterator_provider = move |directory: &PhpString, default: &DirectoryWalk| {
+            let mut directory = directory.clone();
+            if !to_path(directory.as_bytes()).is_some_and(|path| path.is_dir()) {
                 let application = provider_application
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner)
                     .clone();
                 let kernel = application_kernel(application.as_ref())?;
                 directory = kernel
-                    .locate_resource(&directory)
-                    .map_err(|e| di_error(&e))?;
+                    .locate_resource(&directory.to_string_lossy())
+                    .map_err(|e| di_error(&e))?
+                    .into();
             }
 
             default(&directory)
         };
 
-        let is_readable_provider = |file_or_directory: &str, default: &dyn Fn(&str) -> bool| {
-            file_or_directory.starts_with('@') || default(file_or_directory)
-        };
+        let is_readable_provider =
+            |file_or_directory: &PhpString, default: &dyn Fn(&PhpString) -> bool| {
+                file_or_directory.as_bytes().starts_with(b"@") || default(file_or_directory)
+            };
 
         Command::with_handler(
             Self {

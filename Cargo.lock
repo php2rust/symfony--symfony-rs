@@ -4339,7 +4339,7 @@ version = "0.1.0+3.7.1"
 
 [[package]]
 name = "php2rs-rustfony-filesystem"
-version = "0.1.0+8.1.9"
+version = "0.1.0+8.1.15"
 dependencies = [
  "getrandom 0.4.4",
  "php2rs-compatibility-tools",
@@ -6932,6 +6932,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-mime",
  "symfony-rate-limiter",
+ "xxhash-rust",
 ]
 
 [[package]]

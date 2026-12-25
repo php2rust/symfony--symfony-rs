@@ -6,7 +6,7 @@
 //!
 //! Upstream: none
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
@@ -34,6 +34,7 @@ const INTERFACES: [&str; 8] = [
 /// router reads the shared context each time it is locked.
 #[derive(Debug)]
 pub struct RouterObject {
+    this: Weak<Self>,
     router: Mutex<Router>,
     context: Mutex<Arc<RequestContextObject>>,
 }
@@ -62,10 +63,12 @@ impl RouterObject {
 
     /// The router as a PHP value, sharing `context`.
     pub fn with_context(router: Router, context: Arc<RequestContextObject>) -> Value {
-        Value::new_object(Self {
+        let object: Arc<Self> = Arc::new_cyclic(|this| Self {
+            this: Weak::clone(this),
             router: Mutex::new(router),
             context: Mutex::new(context),
-        })
+        });
+        Value::Object(object)
     }
 
     /// `getContext()`: the shared context object.
@@ -112,6 +115,7 @@ impl PhpObject for RouterObject {
             "getRouteCollection",
             "match",
             "generate",
+            "getGenerator",
             "getContext",
             "setContext",
             "getOption",
@@ -162,6 +166,16 @@ impl PhpObject for RouterObject {
                     .map(Value::String)
                     .map_err(|e| thrown(&e))
             }
+            "getgenerator" => match router.base_mut().get_generator() {
+                Ok(generator) => Ok(self.this.upgrade().map_or(Value::Null, |router| {
+                    Value::new_object(GeneratorObject {
+                        class: generator.class().to_owned(),
+                        configurable: generator.as_configurable().is_some(),
+                        router,
+                    })
+                })),
+                Err(e) => Err(thrown(&e)),
+            },
             "getcontext" => Ok(Value::Object(self.context())),
             "setcontext" => match arguments.first().and_then(RequestContextObject::of) {
                 Some(context) => {
@@ -208,5 +222,63 @@ impl PhpObject for RouterObject {
             "getsubscribedservices" => Ok(Value::Array(Router::get_subscribed_services())),
             _ => return None,
         })
+    }
+}
+
+/// `ConfigurableRequirementsInterface`.
+const CONFIGURABLE: &str =
+    "Symfony\\Component\\Routing\\Generator\\ConfigurableRequirementsInterface";
+
+/// What `getGenerator()` returns: the generator inside the router.
+#[derive(Debug)]
+struct GeneratorObject {
+    class: String,
+    configurable: bool,
+    router: Arc<RouterObject>,
+}
+
+impl PhpObject for GeneratorObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(&self.class)
+            || class.eq_ignore_ascii_case(
+                "Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface",
+            )
+            || (self.configurable && class.eq_ignore_ascii_case(CONFIGURABLE))
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let name = name.to_ascii_lowercase();
+        if name == "generate" {
+            return self.router.call_method("generate", arguments);
+        }
+
+        let mut router = self.router.lock();
+        let generator = match router.base_mut().get_generator() {
+            Ok(generator) => generator,
+            Err(e) => return Some(Err(thrown(&e))),
+        };
+        let configurable = generator.as_configurable()?;
+        match name.as_str() {
+            "isstrictrequirements" => Some(Ok(configurable
+                .is_strict_requirements()
+                .map_or(Value::Null, Value::Bool))),
+            "setstrictrequirements" => {
+                configurable.set_strict_requirements(match arguments.first() {
+                    None | Some(Value::Null) => None,
+                    Some(enabled) => Some(enabled.is_truthy()),
+                });
+                Some(Ok(Value::Null))
+            }
+            _ => None,
+        }
     }
 }
