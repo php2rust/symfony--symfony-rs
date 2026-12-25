@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 
 use php_value::stream::{Resource, stream_get_contents, temp_stream};
 use php_value::{PhpArray, PhpString, Value};
+use symfony_http_foundation::php::{self, OutputCall, with_output};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::response::Response;
@@ -414,4 +415,40 @@ fn testResetClearsNonces() {
     for text in ["script-abc", "style-xyz", "nonce="] {
         assert!(!html.contains(text), "{text} in {html}");
     }
+}
+
+/// Not upstream's: in a web SAPI, `php://output` is the request's output,
+/// and `$webMode` is on.
+#[test]
+fn dumps_go_to_the_output_of_a_web_request() {
+    fn echoed() -> String {
+        with_output(|o| std::mem::take(&mut o.calls))
+            .into_iter()
+            .map(|call| match call {
+                OutputCall::Echo(text) => text.to_string_lossy().into_owned(),
+                other => panic!("{other:?}"),
+            })
+            .collect()
+    }
+
+    let globals = php::take_globals();
+    with_output(|o| o.sapi = PhpString::from("fpm-fcgi"));
+
+    let mut collector = DumpDataCollector::default();
+    collector.dump(&data(123)).unwrap();
+    let line = line!() - 1;
+    collector.collect(&Request::default(), &Response::default(), None);
+    assert_eq!(
+        format!("{} on line {line}:\n123\n", this_file_name()),
+        echoed()
+    );
+
+    let mut collector = DumpDataCollector::default();
+    collector.dump(&data(456)).unwrap();
+    collector.destruct();
+    let html = echoed();
+    assert!(html.contains("<pre class=sf-dump"), "{html}");
+    assert!(html.contains("456"), "{html}");
+
+    php::set_globals(globals);
 }

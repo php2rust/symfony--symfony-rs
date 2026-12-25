@@ -8,11 +8,11 @@
 //!   (`#[track_caller]`): the file as the compiler names it, its line, and
 //!   the file's base name. There is no file excerpt (`false`, as for a
 //!   PHP file).
-//! - `php://output` is standard output, or the stream given to
-//!   [`DumpDataCollector::set_output_stream`] (output buffering does not
-//!   exist here).
-//! - The collector is not in a web SAPI: `$webMode` defaults to `false`
-//!   (the `cli` SAPI the tests run in).
+//! - `php://output` is the request's recorded output
+//!   ([`symfony_http_foundation::php::Output`], as for `StreamedResponse`)
+//!   in a web SAPI and standard output in a CLI one, or the stream given
+//!   to [`DumpDataCollector::set_output_stream`]. `PHP_SAPI` is that
+//!   output's `sapi`.
 //! - `dd()` is not ported, so no dump is "dump and die".
 //! - A `FileLinkFormatter` is a callback; `__serialize()` writes it as
 //!   `false` (a Rust closure has no serialized form), and a `CliDumper`
@@ -33,6 +33,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use php_value::object::GenericObject;
 use php_value::stream::{Resource, stream_get_contents, temp_stream};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use symfony_http_foundation::php::{OutputCall, with_output};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
@@ -208,6 +209,11 @@ enum Entry {
     Value(Value),
 }
 
+/// `!\in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true)`.
+fn is_web_sapi() -> bool {
+    with_output(|o| !matches!(o.sapi.as_bytes(), b"cli" | b"phpdbg" | b"embed"))
+}
+
 /// `DumpDataCollector`.
 pub struct DumpDataCollector {
     shared: Arc<Mutex<Shared>>,
@@ -220,7 +226,7 @@ pub struct DumpDataCollector {
     web_mode: bool,
     script_nonce: Option<String>,
     style_nonce: Option<String>,
-    /// `php://output`: standard output when `None`.
+    /// `php://output`: the SAPI's when `None`.
     output: Option<Resource>,
 }
 
@@ -275,7 +281,7 @@ impl DumpDataCollector {
                 .to_owned(),
             request_stack,
             dumper: dumper.map(|d| Arc::new(Mutex::new(d))),
-            web_mode: web_mode.unwrap_or(false),
+            web_mode: web_mode.unwrap_or_else(is_web_sapi),
             script_nonce: None,
             style_nonce: None,
             output: None,
@@ -362,7 +368,21 @@ impl DumpDataCollector {
     }
 
     fn php_output(&self) -> Output {
-        self.output.clone().map_or(Output::Stdout, Output::Stream)
+        if let Some(stream) = &self.output {
+            return Output::Stream(stream.clone());
+        }
+        if !is_web_sapi() {
+            return Output::Stdout;
+        }
+        Output::Callable(Box::new(|line, depth, indent_pad| {
+            let Ok(depth) = usize::try_from(depth) else {
+                return;
+            };
+            let mut text = indent_pad.repeat(depth);
+            text.extend_from_slice(line);
+            text.push(b'\n');
+            with_output(|o| o.calls.push(OutputCall::Echo(PhpString::from(text))));
+        }))
     }
 
     /// `setNonce()`: without a style nonce, the script nonce is used for
