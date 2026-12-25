@@ -32,7 +32,6 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::path::Path;
-use std::rc::Rc;
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
@@ -53,9 +52,16 @@ pub struct TimeLimit {
     pub request_time_float: Option<f64>,
 }
 
+/// A lock file that this thread opened.
+#[expect(
+    clippy::disallowed_types,
+    reason = "a computation holds its lock file while the callback uses the registry again"
+)]
+type LockFile = std::rc::Rc<File>;
+
 /// A lock file opened by [`LockRegistry::compute`]: `None` when it could
 /// not be opened.
-type Handle = Option<Rc<File>>;
+type Handle = Option<LockFile>;
 
 /// The registry's state in one request.
 #[derive(Default)]
@@ -280,7 +286,7 @@ enum Outcome {
 
 /// The slot of the key: its lock file and the handle, `None` when locking
 /// is off, this request already holds a lock, or the file cannot be opened.
-fn slot_of(state: &mut State, key: &[u8]) -> Option<(PhpString, Rc<File>)> {
+fn slot_of(state: &mut State, key: &[u8]) -> Option<(PhpString, LockFile)> {
     if !state.locked_files.is_empty() {
         return None;
     }
@@ -327,13 +333,13 @@ fn wait_for_shared_lock(handle: &File) -> bool {
 
 /// `self::open($file)`: the file opened for reading and writing, else for
 /// reading, once per thread; `None` when it cannot be opened.
-fn open(state: &mut State, file: &PhpString) -> Option<Rc<File>> {
+fn open(state: &mut State, file: &PhpString) -> Option<LockFile> {
     if let Some(handle) = state.opened_files.get(file) {
         return handle.clone();
     }
     let opened = php_value::path::to_path(file.as_bytes())
         .and_then(|path| open_file(&path))
-        .map(Rc::new);
+        .map(LockFile::new);
     state.opened_files.insert(file.clone(), opened.clone());
     opened
 }

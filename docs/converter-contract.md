@@ -1,4 +1,4 @@
-# Converter contract (provisional, version 0.4)
+# Converter contract (provisional, version 0.5)
 
 What code generated from a Symfony application may assume about this
 runtime, and what the runtime may assume about that code. It is the
@@ -8,7 +8,7 @@ the crates in this workspace.
 **Status: provisional.** Version 0.1 was written before any converter
 output existed (PLAN.md, M1-D); 0.2 adds what the first fixture showed;
 0.3 moves the fixture onto the ported Symfony kernel; 0.4 compiles its
-listeners (the listener seam). The converter fixture pins the version it was built
+listeners (the listener seam); 0.5 gives each request a thread of its own. The converter fixture pins the version it was built
 against. Each change to this document bumps the version and adds a row to
 the change log at the end. Nothing here is stable before M8.
 
@@ -142,7 +142,8 @@ identity maps).
 
 - The HTTP boundary is `symfony-runtime`'s `FrontController`, which serves
   `public/index.php` as nginx and PHP-FPM would: one request on each thread,
-  which ends with the request, a kernel built per request by the generated factory, and
+  which ends with the request (so a PHP static that must not outlive the
+  request is a `thread_local!`, never a process-wide `static`), a kernel built per request by the generated factory, and
   `HttpKernelRunner` running the ported `HttpKernel` on a
   `CompiledEventDispatcher` holding the listeners the application's
   container registers (FrameworkBundle's `RouterListener` and
@@ -186,3 +187,4 @@ identity maps).
 | 0.2 | From the first fixture: a service's state includes the services it reaches (section 4); non-HTTP exceptions reach listeners through `Exception::from_throwable`, and request exceptions become 400s (section 5) |
 | 0.3 | The fixture on the ported kernel: the container is a PSR-11 container and request-scoped services are `Send + Sync` (section 4); exceptions are shared `Throwable`s (section 5); the boundary is `symfony-runtime`'s front controller, routes a routing `RouteCollection`, controllers declared classes resolved by the `ContainerControllerResolver` with `$this` through `Method::with_this`, and bodies synchronous (sections 6 and 7) |
 | 0.4 | The listener seam: the kernel's dispatcher is a `CompiledEventDispatcher` built from a `ListenerMap`; generated pipelines implement `ListenerPipeline` (section 6) |
+| 0.5 | Each request runs on a thread of its own that ends with it, so the thread-local state of PHP statics starts empty (section 6) |
