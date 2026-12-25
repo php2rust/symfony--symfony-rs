@@ -16,6 +16,7 @@ use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::debug::services::StopwatchObject;
 use symfony_http_kernel::profiler::services::ProfilerObject;
+use symfony_routing::service_url_generator::ServiceUrlGenerator;
 
 /// `Symfony\Component\EventDispatcher\EventSubscriberInterface`.
 const EVENT_SUBSCRIBER_INTERFACE: &str =
@@ -87,6 +88,10 @@ fn construct_console_profiler_listener(arguments: &PhpArray) -> Result<Value> {
         )
     })?;
     let cli_mode = argument(arguments, 3, "cliMode").is_truthy();
+    let router = argument(arguments, 4, "urlGenerator");
+    let url_generator = (!router.is_null()).then(|| {
+        Arc::new(ServiceUrlGenerator::new(router)) as console_profiler_listener::UrlGenerator
+    });
     let factory: console_profiler_listener::ProfilerFactory = Box::new(move || {
         let value =
             symfony_dependency_injection::service_object::initialize_lazy_object(&profiler_value)
@@ -106,7 +111,8 @@ fn construct_console_profiler_listener(arguments: &PhpArray) -> Result<Value> {
             request_stack,
             stopwatch,
             cli_mode,
-        ),
+        )
+        .with_url_generator(url_generator),
     ))
     .into_value())
 }

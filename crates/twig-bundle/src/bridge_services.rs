@@ -23,9 +23,9 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::{PhpArray, PhpObject, Value};
 use symfony_asset::service_object::{PACKAGES, PackagesObject};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
@@ -43,10 +43,7 @@ use symfony_http_kernel::profiler::services::{
 use symfony_http_kernel::services::{
     ErrorRendererObject, add_static, arc_of, renderer_debug, renderer_debug_value,
 };
-use symfony_routing::exception::{Class, Error as RoutingError};
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::request_context_object::RequestContextObject;
-use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
+pub use symfony_routing::service_url_generator::ServiceUrlGenerator;
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::data_collector::TwigDataCollector;
 use symfony_twig_bridge::error_renderer::{TwigErrorRenderer, twig_error_renderer};
@@ -125,85 +122,6 @@ fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Value) -
             given.debug_type()
         ),
     )
-}
-
-/// The `router` service (or any `UrlGeneratorInterface` object) as the
-/// generator of `RoutingExtension`: it calls the object's `generate()`.
-#[derive(Debug)]
-pub struct ServiceUrlGenerator {
-    router: Value,
-    context: OnceLock<RequestContext>,
-}
-
-impl ServiceUrlGenerator {
-    /// The generator that calls `router`.
-    #[must_use]
-    pub const fn new(router: Value) -> Self {
-        Self {
-            router,
-            context: OnceLock::new(),
-        }
-    }
-
-    fn call(&self, method: &str, arguments: &[Value]) -> std::result::Result<Value, RoutingError> {
-        let Value::Object(router) = &self.router else {
-            return Err(RoutingError::new(
-                Class::PhpError,
-                format!("Call to a member function {method}() on null"),
-            ));
-        };
-        router
-            .call_method(method, arguments)
-            .unwrap_or_else(|| {
-                Err(Thrown::new(
-                    "Error",
-                    PhpString::from(format!(
-                        "Call to undefined method {}::{method}()",
-                        router.class()
-                    )),
-                    0,
-                ))
-            })
-            .map_err(|thrown| {
-                let class = Class::from_name(&thrown.class).unwrap_or(Class::PhpError);
-                RoutingError::new(class, thrown.message)
-            })
-    }
-}
-
-impl UrlGeneratorInterface for ServiceUrlGenerator {
-    fn generate(
-        &self,
-        name: &[u8],
-        parameters: PhpArray,
-        reference_type: ReferenceType,
-    ) -> std::result::Result<PhpString, RoutingError> {
-        let url = self.call(
-            "generate",
-            &[
-                Value::String(PhpString::from(name)),
-                Value::Array(parameters),
-                Value::Int(reference_type.value()),
-            ],
-        )?;
-        Ok(url.to_php_string().unwrap_or_default())
-    }
-
-    fn set_context(&mut self, context: RequestContext) {
-        self.context = OnceLock::from(context.clone());
-        // The router keeps the context; a router that refuses it keeps its own.
-        let _refused = self.call("setContext", &[RequestContextObject::value(context)]);
-    }
-
-    /// The router's context when it is first asked for.
-    fn context(&self) -> &RequestContext {
-        self.context.get_or_init(|| {
-            self.call("getContext", &[])
-                .ok()
-                .and_then(|context| RequestContextObject::of(&context))
-                .map_or_default(|context| context.get())
-        })
-    }
 }
 
 /// `new ProfilerExtension($profile, $stopwatch)`.

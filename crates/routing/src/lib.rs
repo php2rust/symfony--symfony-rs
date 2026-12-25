@@ -44,6 +44,7 @@ pub mod route_collection;
 pub mod route_compiler;
 #[cfg(feature = "config")]
 pub mod router;
+pub mod service_url_generator;
 pub mod static_prefix_collection;
 pub mod traceable_url_matcher;
 pub mod url_generator;

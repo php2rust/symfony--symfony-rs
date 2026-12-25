@@ -42,6 +42,8 @@ pub struct EventOutput {
     verbosity: i64,
     formatter: OutputFormatter,
     changes: Vec<Change>,
+    /// `getErrorOutput()` of a `ConsoleOutputInterface`.
+    error: Option<Box<Self>>,
     /// The output itself, when the caller shares it.
     shared: Option<SharedOutputRef>,
 }
@@ -55,6 +57,7 @@ impl EventOutput {
             verbosity: output.get_verbosity(),
             formatter,
             changes: Vec::new(),
+            error: output.get_error_output().map(|e| Box::new(Self::of(e))),
             shared: None,
         }
     }
@@ -66,6 +69,9 @@ impl EventOutput {
         let mut event_output =
             Self::of(&mut *output.lock().unwrap_or_else(PoisonError::into_inner));
         event_output.shared = Some(output);
+        // SharedOutput::error_output_of() gives the error output of a
+        // shared output.
+        event_output.error = None;
         event_output
     }
 
@@ -92,11 +98,13 @@ impl EventOutput {
             verbosity: self.verbosity,
             formatter: self.formatter.clone(),
             changes: std::mem::take(&mut self.changes),
+            error: self.error.as_mut().map(|error| Box::new(error.take())),
             shared: self.shared.clone(),
         }
     }
 
-    /// Applies what the listeners wrote and changed to `output`.
+    /// Applies what the listeners wrote and changed to `output`, then what
+    /// they wrote and changed to its error output.
     pub fn replay(self, output: &mut dyn OutputInterface) -> Result<()> {
         for change in self.changes {
             match change {
@@ -112,6 +120,11 @@ impl EventOutput {
                 Change::Decorated(decorated) => output.set_decorated(decorated),
                 Change::Formatter(formatter) => output.set_formatter(formatter),
             }
+        }
+        if let Some(error) = self.error
+            && let Some(output) = output.get_error_output()
+        {
+            error.replay(output)?;
         }
         Ok(())
     }
@@ -175,5 +188,14 @@ impl OutputInterface for EventOutput {
 
     fn get_formatter(&mut self) -> &mut OutputFormatter {
         &mut self.formatter
+    }
+
+    fn get_error_output(&mut self) -> Option<&mut dyn OutputInterface> {
+        self.error.as_deref_mut().map(|error| error as _)
+    }
+
+    fn has_error_output(&self) -> bool {
+        self.with_shared(|output| output.has_error_output())
+            .unwrap_or_else(|| self.error.is_some())
     }
 }

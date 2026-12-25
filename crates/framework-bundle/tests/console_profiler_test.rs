@@ -10,6 +10,8 @@
 //! Composer, see the console `Application`), PHP's is the installed
 //! package's.
 //!
+//! The `See profile` tests are not upstream's.
+//!
 //! Upstream: symfony/framework-bundle Tests/Functional/ConsoleProfilerTest.php
 
 use std::sync::{Arc, PoisonError};
@@ -22,11 +24,13 @@ use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::REQUIRED;
 use symfony_console::output::null_output::NullOutput;
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OutputInterface, VERBOSITY_NORMAL, VERBOSITY_VERBOSE};
+use symfony_console::output::test_output::TestOutput;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
 use symfony_event_dispatcher::{Closure, Listener};
 use symfony_framework_bundle::console::Application;
+use symfony_framework_bundle::routing::RouterObject;
 use symfony_framework_bundle::test::{TestContainer, TestKernel};
 use symfony_http_kernel::console::CommandDataCollector;
 use symfony_http_kernel::data_collector::ExceptionDataCollector;
@@ -34,6 +38,10 @@ use symfony_http_kernel::profiler::Profiler;
 use symfony_http_kernel::profiler::profile::ProfileRef;
 use symfony_http_kernel::profiler::profiler_storage_interface::Find;
 use symfony_http_kernel::profiler::services::ProfilerObject;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::Route;
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_generator::UrlGenerator;
 use symfony_var_dumper::Data;
 
 use super::functional_app::{Case, data, with_test_case};
@@ -458,5 +466,66 @@ fn testProfileNestedProfiledSubCommand() {
         assert_eq!(Some(parent.get_token()), child.get_parent_token());
         assert!(text(parent.get_url()).contains("app:parent"));
         assert!(text(child.get_url()).contains("app:profiled"));
+    });
+}
+
+/// The `router` service generates `_profiler`, as with the routes of
+/// `WebProfilerBundle`.
+fn add_profiler_route(case: &Case) {
+    let mut collection = RouteCollection::new();
+    collection.add(
+        "_profiler",
+        Route::new("/_profiler/{token}").expect("a route"),
+        0,
+    );
+    let generator = UrlGenerator::new(collection, RequestContext::default(), None, None);
+    let router = RouterObject::of(&service(case, "router")).expect("a Router");
+    router.lock().base_mut().set_generator(Box::new(generator));
+}
+
+/// The profiled command's output and error output.
+fn output_of_profiled_run(case: &Case, verbosity: i64) -> (String, String) {
+    let mut application = create_application(case);
+    let mut input = Input::array(profiled(), None).expect("ArrayInput");
+    let mut output = TestOutput::new(false, verbosity, None);
+    let exit_code = application.run(&mut input, &mut output).expect("run");
+    assert_eq!(SUCCESS, exit_code);
+    (
+        output.get_output_contents(),
+        output.get_error_output_contents(),
+    )
+}
+
+#[test]
+fn a_verbose_profiled_run_writes_the_link_to_the_profile() {
+    with_test_case(
+        CLASS,
+        "a_verbose_profiled_run_writes_the_link_to_the_profile",
+        |case| {
+            set_up(case);
+            add_profiler_route(case);
+
+            let (output, error_output) = output_of_profiled_run(case, VERBOSITY_VERBOSE);
+
+            let token = load_profile(case).get_token();
+            assert!(!output.contains("See profile"), "{output}");
+            assert!(
+                error_output.ends_with(&format!("See profile {token}\n")),
+                "{error_output}"
+            );
+        },
+    );
+}
+
+#[test]
+fn a_normal_profiled_run_writes_no_link() {
+    with_test_case(CLASS, "a_normal_profiled_run_writes_no_link", |case| {
+        set_up(case);
+        add_profiler_route(case);
+
+        assert_eq!(
+            (String::new(), String::new()),
+            output_of_profiled_run(case, VERBOSITY_NORMAL)
+        );
     });
 }
