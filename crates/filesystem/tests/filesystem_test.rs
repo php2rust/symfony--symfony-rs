@@ -1,4 +1,4 @@
-//! FilesystemTest.php at symfony/filesystem v8.1.9: the tests of the
+//! FilesystemTest.php at symfony/filesystem v8.1.15: the tests of the
 //! ported subset (`dumpFile()`, `readFile()`, `chmod()`, `tempnam()`,
 //! `copy()`, `remove()`, `symlink()`, `hardlink()`, `makePathRelative()`,
 //! `mirror()`). Tests that `chdir()` take a lock around the change, as the
@@ -571,6 +571,122 @@ fn testRemoveThrowsExceptionOnPermissionDenied() -> TestResult {
     );
     assert!(message.contains(&expected), "{message}");
     assert!(message.contains("Permission denied"), "{message}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testRemoveRestoresDirectoryWhenNestedRemovalFails(ws: Workspace) -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    if !modes_bind(&ws) {
+        return Ok(()); // a superuser removes the file anyway
+    }
+    let directory = ws.join("/directory");
+    let sub = os(&ws.join("/directory/sub"));
+    let file = ws.join("/directory/sub/file");
+    std::fs::create_dir_all(&sub)?;
+    std::fs::write(os(&file), "")?;
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o500))?;
+
+    let result = Filesystem::new().remove(&[&directory]);
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o777))?;
+
+    let e = result.expect_err("Filesystem::remove() should throw an exception");
+    assert!(e.is_io(), "{e}");
+    let message = String::from_utf8_lossy(e.message()).into_owned();
+    let expected = format!(
+        "Failed to remove file \"{}\": unlink(",
+        String::from_utf8_lossy(&file)
+    );
+    assert!(message.starts_with(&expected), "{message}");
+    assert!(message.ends_with("): Permission denied"), "{message}");
+    assert!(os(&file).exists());
+    assert_eq!(std::fs::read_dir(&ws.path)?.count(), 1);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testRemoveThrowsExceptionOnUnreadableDirectory(ws: Workspace) -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    if !modes_bind(&ws) {
+        return Ok(()); // a superuser reads the directory anyway
+    }
+    let directory = ws.join("/directory");
+    let path = os(&directory);
+    std::fs::create_dir(&path)?;
+    std::fs::write(path.join("file"), "")?;
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o300))?;
+
+    let result = Filesystem::new().remove(&[&directory]);
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o777))?;
+
+    let e = result.expect_err("Filesystem::remove() should throw an exception");
+    assert!(e.is_io(), "{e}");
+    let message = String::from_utf8_lossy(e.message()).into_owned();
+    let expected = format!(
+        "Failed to remove directory \"{}\": FilesystemIterator::__construct(",
+        path.display()
+    );
+    assert!(message.starts_with(&expected), "{message}");
+    assert!(
+        message.ends_with("): Failed to open directory: Permission denied"),
+        "{message}"
+    );
+    assert!(path.join("file").exists());
+    assert_eq!(std::fs::read_dir(&ws.path)?.count(), 1);
+    Ok(())
+}
+
+/// The umask is the process's: the removal runs in a process of its own,
+/// this test with `REMOVE_WITH_UMASK` set.
+#[cfg(unix)]
+#[rstest]
+fn testRemoveWithRestrictiveUmask(ws: Workspace) -> TestResult {
+    const VARIABLE: &str = "REMOVE_WITH_UMASK";
+    if let Some(directory) = std::env::var_os(VARIABLE) {
+        Filesystem::new().remove(&[directory.as_encoded_bytes()])?;
+        return Ok(());
+    }
+    let directory = os(&ws.join("/directory"));
+    std::fs::create_dir(&directory)?;
+    std::fs::write(directory.join("cache"), "cache")?;
+
+    let output = std::process::Command::new("sh")
+        .args(["-c", "umask 0777; exec \"$0\" --exact \"$1\""])
+        .arg(std::env::current_exe()?)
+        .arg("filesystem_test::testRemoveWithRestrictiveUmask")
+        .env(VARIABLE, &directory)
+        .output()?;
+
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(std::fs::read_dir(&ws.path)?.count(), 0);
+    Ok(())
+}
+
+// Windows path limits depend on long-path support.
+#[cfg(target_os = "linux")]
+#[rstest]
+fn testRemoveTreeWithPathsNearLengthLimit(ws: Workspace) -> TestResult {
+    use php2rs_rustfony_filesystem::filesystem::PHP_MAXPATHLEN;
+    let directory = ws.join("/d");
+    let mut path = directory.clone();
+    std::fs::create_dir(os(&path))?;
+    let max_length = PHP_MAXPATHLEN - 8;
+    while path.len() < max_length - 1 {
+        let length = 200.min(max_length - path.len() - 1);
+        path.push(b'/');
+        path.extend(std::iter::repeat_n(b'x', length));
+        std::fs::create_dir(os(&path))?;
+    }
+    path.extend_from_slice(b"/f");
+    std::fs::write(os(&path), "contents")?;
+    assert!(path.len() >= PHP_MAXPATHLEN - 7);
+
+    Filesystem::new().remove(&[&directory])?;
+
+    assert!(!os(&directory).exists());
+    assert_eq!(std::fs::read_dir(&ws.path)?.count(), 0);
     Ok(())
 }
 
@@ -2047,11 +2163,10 @@ fn scandir(dir: &[u8]) -> Vec<std::ffi::OsString> {
 
 #[rstest]
 fn testDumpRemovesTmpFilesOnFailure(ws: Workspace) -> TestResult {
-    // upstream dumps onto its Tests/Fixtures directory
-    std::fs::create_dir(os(&ws.join("/Fixtures")))?;
+    std::fs::create_dir(os(&ws.join("/dir")))?;
     let expected = scandir(&ws.real);
     let e = Filesystem::new()
-        .dump_file(&ws.join("/Fixtures"), b"bar")
+        .dump_file(&ws.join("/dir"), b"bar")
         .unwrap_err();
     assert!(e.is_io(), "{e}");
     assert_eq!(scandir(&ws.real), expected);

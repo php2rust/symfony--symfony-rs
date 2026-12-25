@@ -117,12 +117,7 @@ impl Path {
         if path.is_empty() {
             return Vec::new();
         }
-        let (scheme, rest) = match find(path, b"://") {
-            Some(at) => (&path[..at + 3], &path[at + 3..]),
-            None => (&path[..0], path),
-        };
-        // upstream reads $path[0]; on an empty rest PHP warns and reads
-        // "", which is not "/"
+        let (scheme, rest) = split_scheme(path);
         if rest.first().is_some_and(|&c| is_separator(c)) {
             return [scheme, b"/"].concat();
         }
@@ -133,17 +128,12 @@ impl Path {
     }
 
     /// `isAbsolute($path)`: starts with `/` (or `\`, `C:/` or `C:\` on
-    /// Windows, or is `C:` there), or contains `://` and `parse_url()`
-    /// gives a scheme or false (anything but null).
+    /// Windows, or is `C:` there) or with a scheme.
     pub fn is_absolute(path: &[u8]) -> bool {
         if path.is_empty() {
             return false;
         }
-        if find(path, b"://").is_some() && php::parse_url_scheme_value(path) != php::UrlScheme::Null
-        {
-            return true;
-        }
-        is_separator(path[0]) || starts_with_drive_root(path)
+        !split_scheme(path).0.is_empty() || is_separator(path[0]) || starts_with_drive_root(path)
     }
 
     /// `isRelative($path)`.
@@ -174,10 +164,7 @@ impl Path {
         if Self::is_absolute(path) {
             return Self::canonicalize_in(path, env);
         }
-        let (scheme, base) = match find(base_path, b"://") {
-            Some(at) => (&base_path[..at + 3], &base_path[at + 3..]),
-            None => (&base_path[..0], base_path),
-        };
+        let (scheme, base) = split_scheme(base_path);
         // rtrim($basePath, '/'.DIRECTORY_SEPARATOR)
         let end = base
             .iter()
@@ -235,7 +222,7 @@ impl Path {
             return Err(Error::new(Class::InvalidArgument, message));
         }
 
-        if !base_root.is_empty() && root != base_root {
+        if !base_root.is_empty() && !root.eq_ignore_ascii_case(&base_root) {
             let mut message = b"The path \"".to_vec();
             message.extend_from_slice(&path);
             message.extend_from_slice(b"\" cannot be made relative to \"");
@@ -360,9 +347,14 @@ impl Path {
         }
         let name = php_value::path::basename(path);
         if let Some(extension) = extension {
-            // rtrim(basename($path, $extension), '.')
+            // an extension without its dot follows a dot
             let name = match name.strip_suffix(extension) {
-                Some(stem) if !stem.is_empty() => stem,
+                Some(stem)
+                    if !stem.is_empty()
+                        && (extension.starts_with(b".") || stem.ends_with(b".")) =>
+                {
+                    stem
+                }
                 _ => name,
             };
             let end = name.iter().rposition(|&c| c != b'.').map_or(0, |i| i + 1);
@@ -429,8 +421,7 @@ impl Path {
         if path.ends_with(b"/") {
             return path.to_vec();
         }
-        // `!$actualExtension`: "" and "0" are false
-        if actual.is_empty() || actual == b"0" {
+        if actual.is_empty() {
             let mut out = path.to_vec();
             if !path.ends_with(b".") {
                 out.push(b'.');
@@ -443,9 +434,9 @@ impl Path {
         out
     }
 
-    /// `isLocal($path)`: not empty and without `://`.
+    /// `isLocal($path)`: not empty and without a scheme.
     pub fn is_local(path: &[u8]) -> bool {
-        !path.is_empty() && find(path, b"://").is_none()
+        !path.is_empty() && split_scheme(path).0.is_empty()
     }
 
     /// `getLongestCommonBasePath(...$paths)` with the process
@@ -475,16 +466,13 @@ impl Path {
         };
         let (bp_root, mut base_path) = split(&Self::canonicalize_in(first, env)?);
         for &path in rest {
-            if base_path.is_empty() {
-                break;
-            }
             let (root, path) = split(&Self::canonicalize_in(path, env)?);
             if root != bp_root {
                 return Ok(None);
             }
             let mut with_slash = path;
             with_slash.push(b'/');
-            loop {
+            while !base_path.is_empty() {
                 if base_path == b"." {
                     base_path.clear();
                     break;
@@ -540,6 +528,20 @@ fn to_lower(string: &[u8]) -> Vec<u8> {
     }
 }
 
+/// The path's scheme with its `://` (`{^[a-zA-Z0-9+.-]{2,}://}`, else
+/// `""`) and what follows it.
+fn split_scheme(path: &[u8]) -> (&[u8], &[u8]) {
+    let name = path
+        .iter()
+        .take_while(|c| c.is_ascii_alphanumeric() || b"+.-".contains(c))
+        .count();
+    if name >= 2 && path[name..].starts_with(b"://") {
+        path.split_at(name + 3)
+    } else {
+        (&[], path)
+    }
+}
+
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
@@ -559,10 +561,8 @@ fn split(path: &[u8]) -> (Vec<u8>, Vec<u8>) {
     if path.is_empty() {
         return (Vec::new(), Vec::new());
     }
-    let (mut root, rest) = match find(path, b"://") {
-        Some(at) => (path[..at + 3].to_vec(), &path[at + 3..]),
-        None => (Vec::new(), path),
-    };
+    let (scheme, rest) = split_scheme(path);
+    let mut root = scheme.to_vec();
     if rest.first() == Some(&b'/') {
         root.push(b'/');
         return (root, rest[1..].to_vec());

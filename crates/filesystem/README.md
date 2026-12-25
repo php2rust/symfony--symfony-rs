@@ -1,7 +1,7 @@
 # Symfony Filesystem
 
-A port of `symfony/filesystem` v8.1.9
-(`43d109c8`), as installed by symfony/demo: `Filesystem` and `Path` on
+A port of `symfony/filesystem` v8.1.15
+(`b7c52462`), as installed by symfony/demo: `Filesystem` and `Path` on
 local paths and `file://` URLs. MIT; Symfony source and tests copyright Fabien Potencier. No PHP
 source code is used: the PHP built-ins (`src/php.rs`) are written from
 documentation and PHP's recorded answers. Unofficial, not affiliated with
@@ -19,9 +19,9 @@ let _ = Filesystem::new();
 |---|---|---|
 | `dumpFile()`: the atomic write (temporary file from `tempnam()` in the target's directory, content, the target's mode or `0666 & ~umask()`, `rename()` over the target, the temporary file removed on failure), missing directories created, symbolic links followed (absolute, relative, chains, dangling; a link whose target is `"0"` replaced), `file://` URLs; upstream's IOException and InvalidArgumentException messages with PHP's warnings | `Filesystem.php` | FilesystemTest's dumpFile tests (5); recorded `filesystem` (22 dumpFile calls) |
 | `readFile()` (including "No such file or directory" for missing files on Windows), `chmod()` (mode and umask, several files), `mkdir()`, `rename()`, `readlink()`, `tempnam()` (local and `file://` directories, the 63-character prefix, the system's temporary directory as fallback) | `Filesystem.php` | FilesystemTest (10 more); recorded `filesystem` (17 calls) |
-| `Path::canonicalize()`, `normalize()`, `getRoot()`, `isAbsolute()` / `isRelative()` (`parse_url()` giving anything but null), `makeAbsolute()`, `getHomeDirectory()` | `Path.php` | PathTest (12 of its tests; the rows for `\` as `DIRECTORY_SEPARATOR` run on Windows) |
+| `Path::canonicalize()`, `normalize()`, `getRoot()`, `isAbsolute()` / `isRelative()` (only a valid URI scheme makes a root), `makeAbsolute()`, `getHomeDirectory()` | `Path.php` | PathTest (12 of its tests; the rows for `\` as `DIRECTORY_SEPARATOR` run on Windows) |
 | `Path::join()` (empty parts skipped, a part after `scheme://` keeps its slashes) and `makeRelative()` (a relative path against the root loses its leading `./` and `../` segments only; upstream's messages for an absolute path against a relative base and for different roots) | `Path.php` | PathTest's testJoin, testJoinVarArgs, testMakeRelative and its three failure tests |
-| `copy()` of local files: FileNotFoundException for a missing origin, the target directory created, no copy over a target as new (whole seconds) unless forced, the source's mode masked by the umask and its modification time kept, upstream's IOException messages with PHP's warnings; `remove()` of files, links and directories (recursively, through a hidden temporary name beside a directory), missing paths ignored, "Failed to remove file" with PHP's warning | `Filesystem.php`, `Exception/FileNotFoundException.php` | FilesystemTest's testCopy* (9 of 10: a URL origin is refused, not copied) and testRemove* (5 of 8: those needing `symlink()`/`link()` wait for them) |
+| `copy()` of local files: FileNotFoundException for a missing origin, the target directory created, no copy over a target as new (whole seconds) unless forced, the source's mode masked by the umask and its modification time kept, upstream's IOException messages with PHP's warnings; `remove()` of files, links and directories (recursively, through a hidden temporary name beside a directory, reserved atomically and put back when the removal fails), missing paths ignored, "Failed to remove file" with PHP's warning | `Filesystem.php`, `Exception/FileNotFoundException.php` | FilesystemTest's testCopy* (9 of 10: a URL origin is refused, not copied) and testRemove* (5 of 8: those needing `symlink()`/`link()` wait for them) |
 | `exists()`, `symlink()` (an existing link to the same target kept, another replaced, parent directories made), `hardlink()` (one or more targets; a target with the origin's inode kept), `makePathRelative()` (`.` and `..` resolved, a file without trailing slash, drive letters), `mirror()` (default walk in the system's listing order with directories listed when entered, a custom path iterator, `delete`, `override`, `follow_symlinks`, the deprecated `copy_on_windows`, links copied as links, the target inside the origin skipped) | `Filesystem.php` | FilesystemTest's testSymlink* (4), testLink* (5), testMakePathRelative* (4, 31 provider rows) and testMirror* (13) |
 | `mkdir()` and `touch()` of several paths (`mkdir_all`, `touch` with a list or an iterator; a missing file created, `time` and `atime`), `chmod()` recursively, `chown()` and `chgrp()` by name or id (`lchown()`/`lchgrp()` on links, recursive; names from `/etc/passwd` and `/etc/group`), `rename()` (a directory that cannot be renamed is mirrored and removed), `readlink($path, true)`, `appendToFile()` (links followed, `LOCK_EX`), stream content as any `Read` (`dump_file_from`, `append_to_file_from`), `tempnam()` with a suffix or on another wrapper (`fopen($name, 'x+')`: `php://temp`, `http://` and `compress.zlib://` as PHP answers) | `Filesystem.php` | FilesystemTest's remaining tests (66 more); PHP's warnings checked with `php -r` |
 | `Path::getDirectory()`, `getFilenameWithoutExtension()`, `getExtension()` (`mb_strtolower()` for UTF-8), `hasExtension()`, `changeExtension()`, `isLocal()`, `getLongestCommonBasePath()`, `isBasePath()` | `Path.php` | PathTest's tests of them (the `\` rows on Windows) |
@@ -61,10 +61,11 @@ let _ = Filesystem::new();
 
 ## Not ported
 
-Five FilesystemTest tests are `n/a` in `parity/symfony/filesystem.tsv`:
+Six FilesystemTest tests are `n/a` in `parity/symfony/filesystem.tsv`:
 copying from an `http://` URL (no HTTP stream wrapper), `tempnam()` on a
 PHP userland stream wrapper (`stream_wrapper_register()`) and on
-`phar://`, and two Windows-only tests.
+`phar://`, `remove()` with `rename()` in PHP's `disable_functions`, and
+two Windows-only tests.
 
 Vectors: `scripts/record.sh config-cache` records the Filesystem calls
 with Config's caches (`crates/config/tests/data/cache.json`, replayed by

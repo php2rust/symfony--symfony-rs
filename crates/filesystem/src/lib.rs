@@ -15,6 +15,7 @@ pub mod filesystem;
 pub mod links;
 pub mod path;
 pub mod php;
+mod remove;
 
 pub use exception::{Class, Error};
 pub use filesystem::Filesystem;

@@ -1,4 +1,4 @@
-# symfony/filesystem at 43d109c803d22c00bb820ed45df250b6a8792ca2: upstream test	method	status	rust test
+# symfony/filesystem at b7c5246204a78326afd94d85e0b71eb0c28cb01e: upstream test	method	status	rust test
 Tests/ExceptionTest.php	ExceptionTest::testCustomMessage	ported	crates/filesystem/tests/exception_test.rs::testCustomMessage
 Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessage	ported	crates/filesystem/tests/exception_test.rs::testGeneratedMessage
 Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessageWithoutPath	ported	crates/filesystem/tests/exception_test.rs::testGeneratedMessageWithoutPath
@@ -100,11 +100,21 @@ Tests/FilesystemTest.php	FilesystemTest::testReadUnreadableFile	ported	crates/fi
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansArrayOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansArrayOfFilesAndDirectories
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansFilesAndDirectoriesIteratively	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansFilesAndDirectoriesIteratively
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansInvalidLinks	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansInvalidLinks
+Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansReservationWhenRenameIsDisabled	n/a: runs PHP with rename() in disable_functions; std::fs::rename cannot be disabled	
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansTraversableObjectOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansTraversableObjectOfFilesAndDirectories
+Tests/FilesystemTest.php	FilesystemTest::testRemoveDoesNotDeleteExistingTemporaryDirectories	ported	crates/filesystem/src/remove/tests.rs::testRemoveDoesNotDeleteExistingTemporaryDirectories
+Tests/FilesystemTest.php	FilesystemTest::testRemoveDoesNotInterfereWithConcurrentRemoval	ported	crates/filesystem/src/remove/tests.rs::testRemoveDoesNotInterfereWithConcurrentRemoval
+Tests/FilesystemTest.php	FilesystemTest::testRemoveIgnoresDirectoryRemovedConcurrently	ported	crates/filesystem/src/remove/tests.rs::testRemoveIgnoresDirectoryRemovedConcurrently
 Tests/FilesystemTest.php	FilesystemTest::testRemoveIgnoresNonExistingFiles	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveIgnoresNonExistingFiles
 Tests/FilesystemTest.php	FilesystemTest::testRemoveLink	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveLink
+Tests/FilesystemTest.php	FilesystemTest::testRemoveRestoresDirectoryWhenConcurrentWritePreventsRemoval	ported	crates/filesystem/src/remove/tests.rs::testRemoveRestoresDirectoryWhenConcurrentWritePreventsRemoval
+Tests/FilesystemTest.php	FilesystemTest::testRemoveRestoresDirectoryWhenNestedRemovalFails	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveRestoresDirectoryWhenNestedRemovalFails
+Tests/FilesystemTest.php	FilesystemTest::testRemoveRetriesTemporaryDirectoryCollisions	ported	crates/filesystem/src/remove/tests.rs::testRemoveRetriesTemporaryDirectoryCollisions
 Tests/FilesystemTest.php	FilesystemTest::testRemoveSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveSymlink
 Tests/FilesystemTest.php	FilesystemTest::testRemoveThrowsExceptionOnPermissionDenied	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveThrowsExceptionOnPermissionDenied
+Tests/FilesystemTest.php	FilesystemTest::testRemoveThrowsExceptionOnUnreadableDirectory	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveThrowsExceptionOnUnreadableDirectory
+Tests/FilesystemTest.php	FilesystemTest::testRemoveTreeWithPathsNearLengthLimit	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveTreeWithPathsNearLengthLimit
+Tests/FilesystemTest.php	FilesystemTest::testRemoveWithRestrictiveUmask	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveWithRestrictiveUmask
 Tests/FilesystemTest.php	FilesystemTest::testRename	ported	crates/filesystem/tests/filesystem_test.rs::testRename
 Tests/FilesystemTest.php	FilesystemTest::testRenameOverwritesTheTargetIfItAlreadyExists	ported	crates/filesystem/tests/filesystem_test.rs::testRenameOverwritesTheTargetIfItAlreadyExists
 Tests/FilesystemTest.php	FilesystemTest::testRenameThrowsExceptionIfTargetAlreadyExists	ported	crates/filesystem/tests/filesystem_test.rs::testRenameThrowsExceptionIfTargetAlreadyExists
@@ -141,9 +151,12 @@ Tests/PathTest.php	PathTest::testGetHomeDirectoryForWindows	ported	crates/filesy
 Tests/PathTest.php	PathTest::testGetLongestCommonBasePath	ported	crates/filesystem/tests/path_test.rs::testGetLongestCommonBasePath
 Tests/PathTest.php	PathTest::testGetRoot	ported	crates/filesystem/tests/path_test.rs::testGetRoot
 Tests/PathTest.php	PathTest::testHasExtension	ported	crates/filesystem/tests/path_test.rs::testHasExtension
+Tests/PathTest.php	PathTest::testInvalidSchemeIsNotARoot	ported	crates/filesystem/tests/path_test.rs::testInvalidSchemeIsNotARoot
 Tests/PathTest.php	PathTest::testIsAbsolute	ported	crates/filesystem/tests/path_test.rs::testIsAbsolute
+Tests/PathTest.php	PathTest::testIsAbsoluteAndGetRootIgnoreInvalidScheme	ported	crates/filesystem/tests/path_test.rs::testIsAbsoluteAndGetRootIgnoreInvalidScheme
 Tests/PathTest.php	PathTest::testIsBasePath	ported	crates/filesystem/tests/path_test.rs::testIsBasePath
 Tests/PathTest.php	PathTest::testIsLocal	ported	crates/filesystem/tests/path_test.rs::testIsLocal
+Tests/PathTest.php	PathTest::testIsLocalIgnoresInvalidScheme	ported	crates/filesystem/tests/path_test.rs::testIsLocalIgnoresInvalidScheme
 Tests/PathTest.php	PathTest::testIsRelative	ported	crates/filesystem/tests/path_test.rs::testIsRelative
 Tests/PathTest.php	PathTest::testJoin	ported	crates/filesystem/tests/path_test.rs::testJoin
 Tests/PathTest.php	PathTest::testJoinVarArgs	ported	crates/filesystem/tests/path_test.rs::testJoinVarArgs
@@ -156,3 +169,5 @@ Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathEmpty
 Tests/PathTest.php	PathTest::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute	ported	crates/filesystem/tests/path_test.rs::testMakeRelativeFailsIfAbsolutePathAndBasePathNotAbsolute
 Tests/PathTest.php	PathTest::testMakeRelativeFailsIfDifferentRoot	ported	crates/filesystem/tests/path_test.rs::testMakeRelativeFailsIfDifferentRoot
 Tests/PathTest.php	PathTest::testNormalize	ported	crates/filesystem/tests/path_test.rs::testNormalize
+Tests/PathTest.php	PathTest::testSingleLetterBeforeDoubleSlashIsNotAScheme	ported	crates/filesystem/tests/path_test.rs::testSingleLetterBeforeDoubleSlashIsNotAScheme
+Tests/PathTest.php	PathTest::testValidSchemeIsARoot	ported	crates/filesystem/tests/path_test.rs::testValidSchemeIsARoot

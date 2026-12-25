@@ -1,4 +1,4 @@
-//! PathTest.php at symfony/filesystem v8.1.9: the tests of the ported
+//! PathTest.php at symfony/filesystem v8.1.15: the tests of the ported
 //! methods; the rows upstream gives when `DIRECTORY_SEPARATOR` is `\` are
 //! in `mod windows`. `setUp()`'s `putenv('HOME=/home/webmozart')` is an [`Env`] passed to
 //! the `_in` variants (Rust cannot change its environment safely).
@@ -117,6 +117,9 @@ fn testGetRoot() {
         ("", ""),
         ("phar:///css/style.css", "phar:///"),
         ("phar:///", "phar:///"),
+        ("phar://", ""),
+        ("file://", ""),
+        ("https://", ""),
     ] {
         assert_eq!(Path::get_root(path.as_bytes()), root.as_bytes(), "{path}");
     }
@@ -278,6 +281,16 @@ fn testNormalize() {
 /// `provideMakeRelativeTests()` adds, as (absolute, base, relative).
 const MAKE_RELATIVE: &[(&str, &str, &str)] = &[
     (
+        "c:/webmozart/css/style.css",
+        "C:/webmozart/symfony",
+        "../css/style.css",
+    ),
+    (
+        "C:\\webmozart\\css\\style.css",
+        "c:\\webmozart\\symfony",
+        "../css/style.css",
+    ),
+    (
         "/webmozart/symfony/css/style.css",
         "/webmozart/symfony",
         "css/style.css",
@@ -377,6 +390,11 @@ const MAKE_RELATIVE: &[(&str, &str, &str)] = &[
         "phar:///css/style.css",
         "phar:///webmozart/symfony",
         "../../css/style.css",
+    ),
+    (
+        "PHAR:///webmozart/css/style.css",
+        "phar:///webmozart/symfony",
+        "../css/style.css",
     ),
     ("../style.css", "/", "style.css"),
     ("./style.css", "/", "style.css"),
@@ -573,6 +591,9 @@ fn testGetDirectory(#[case] path: &[u8], #[case] directory: &[u8]) -> TestResult
 #[case::row_15(b"/webmozart/symfony/style.css.", Some(b".css".as_slice()), b"style.css")]
 #[case::row_16(b"/webmozart/symfony/.style.css", Some(b"css".as_slice()), b".style")]
 #[case::row_17(b"/webmozart/symfony/.style.css", Some(b".css".as_slice()), b".style")]
+#[case::row_18(b"/webmozart/symfony/theme.scss", Some(b"css".as_slice()), b"theme.scss")]
+#[case::row_19(b"/webmozart/symfony/postcss", Some(b"css".as_slice()), b"postcss")]
+#[case::row_20(b"/webmozart/symfony/archive.tar.gz", Some(b"tar.gz".as_slice()), b"archive")]
 fn testGetFilenameWithoutExtension(
     #[case] path: &[u8],
     #[case] extension: Option<&[u8]>,
@@ -674,6 +695,9 @@ fn testHasExtension(
 #[case::row_9(b"/webmozart/symfony", b"css", b"/webmozart/symfony.css")]
 #[case::row_10(b"/", b"css", b"/")]
 #[case::row_11(b"", b"css", b"")]
+#[case::row_12(b"archive.0", b"zip", b"archive.zip")]
+#[case::row_13(b"archive.0", b"0", b"archive.0")]
+#[case::row_14(b"archive.0", b"", b"archive.")]
 fn testChangeExtension(
     #[case] path: &[u8],
     #[case] extension: &[u8],
@@ -715,6 +739,9 @@ fn testIsLocal(#[case] path: &[u8], #[case] is_local: bool) {
 #[case::row_19(&[b"phar:///base/path/foo".as_slice(), b"phar:///".as_slice(), b"phar:///base/path/bar".as_slice()], Some(b"phar:///".as_slice()))]
 #[case::row_20(&[b"/base/path".as_slice()], Some(b"/base/path".as_slice()))]
 #[case::row_21(&[b"phar:///base/path".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_22(&[b"/".as_slice(), b"phar:///base/path".as_slice()], None)]
+#[case::row_23(&[b"phar:///base/path".as_slice(), b"/".as_slice()], None)]
+#[case::row_24(&[b"/first".as_slice(), b"/second".as_slice(), b"phar:///base/path".as_slice()], None)]
 fn testGetLongestCommonBasePath(
     #[case] paths: &[&[u8]],
     #[case] base_path: Option<&[u8]>,
@@ -746,6 +773,102 @@ fn testGetLongestCommonBasePath(
 #[case::row_16(b"/base/path", b"phar:///base/path", false)]
 fn testIsBasePath(#[case] path: &[u8], #[case] of_path: &[u8], #[case] result: bool) -> TestResult {
     assert_eq!(Path::is_base_path_in(path, of_path, &env())?, result);
+    Ok(())
+}
+
+#[test]
+fn testInvalidSchemeIsNotARoot() -> TestResult {
+    let is_base_path =
+        |base: &str, of: &str| Path::is_base_path_in(base.as_bytes(), of.as_bytes(), &env());
+    assert!(!is_base_path("/base", "/base/../../etc/x://../passwd")?);
+    assert!(!is_base_path("/base", "/base/x://../../etc/passwd")?);
+    assert_eq!(join(&["/base", "../../etc/x://../passwd"])?, b"/etc/passwd");
+    assert_eq!(
+        Path::make_absolute_in(b"../../etc/x://../passwd", b"/base", &env())?,
+        b"/etc/passwd"
+    );
+    assert_eq!(
+        Path::make_relative_in(b"/base/../../etc/x://../passwd", b"/base", &env())?,
+        b"../etc/passwd"
+    );
+
+    for (path, expected) in [
+        ("/base/../../etc/x://../passwd", "/etc/passwd"),
+        ("a/../b://c", "b:/c"),
+        (".://../x", "x"),
+        ("a_b://../x", "x"),
+        ("://../x", "x"),
+        ("a/b://../c", "a/c"),
+        ("../a://../b", "../b"),
+    ] {
+        assert_canonical(path, expected)?;
+    }
+    Ok(())
+}
+
+#[track_caller]
+fn assert_canonical(path: &str, expected: &str) -> TestResult {
+    let canonical = Path::canonicalize_in(path.as_bytes(), &env())?;
+    assert_eq!(String::from_utf8(canonical)?, expected, "{path}");
+    Ok(())
+}
+
+#[test]
+fn testIsAbsoluteAndGetRootIgnoreInvalidScheme() -> TestResult {
+    assert!(Path::is_absolute(b"/etc/x://y"));
+    assert!(!Path::is_absolute(b"a/b:///c"));
+    assert!(!Path::is_absolute(b"a_b:///c"));
+    assert!(!Path::is_absolute(b":///c"));
+
+    assert_eq!(Path::get_root(b"/etc/x://y"), b"/");
+    assert_eq!(Path::get_root(b"a/b:///c"), b"");
+
+    assert_eq!(
+        Path::make_absolute_in(b"c", b"/a/b://x", &env())?,
+        b"/a/b:/x/c"
+    );
+    Ok(())
+}
+
+#[test]
+fn testIsLocalIgnoresInvalidScheme() {
+    assert!(Path::is_local(b"/etc/x://y"));
+    assert!(Path::is_local(b"a/b://c"));
+}
+
+#[test]
+fn testSingleLetterBeforeDoubleSlashIsNotAScheme() -> TestResult {
+    assert_eq!(
+        Path::canonicalize_in(b"x://../y", &env())?,
+        Path::canonicalize_in(b"x:/../y", &env())?
+    );
+    assert_eq!(Path::get_root(b"x://y"), Path::get_root(b"x:/y"));
+    assert!(Path::is_local(b"x://y"));
+    Ok(())
+}
+
+#[test]
+fn testValidSchemeIsARoot() -> TestResult {
+    for (path, expected) in [
+        ("phar:///../style.css", "phar:///style.css"),
+        ("PHAR:///../style.css", "PHAR:///style.css"),
+        ("file:///../etc/passwd", "file:///etc/passwd"),
+        ("vfs://root/dir/../file", "vfs://root/file"),
+        ("s3://../file", "s3://file"),
+        ("compress.zlib:///../file.gz", "compress.zlib:///file.gz"),
+        ("1a://../x", "1a://x"),
+        ("+a://../x", "+a://x"),
+    ] {
+        assert_canonical(path, expected)?;
+    }
+
+    assert!(Path::is_absolute(b"PHAR:///c"));
+    assert!(Path::is_absolute(b"compress.zlib:///c"));
+    assert!(Path::is_absolute(b"1a:///c"));
+    assert_eq!(Path::get_root(b"compress.zlib:///c"), b"compress.zlib:///");
+    assert!(!Path::is_local(b"compress.zlib:///c"));
+    assert!(!Path::is_local(b"s3://bucket/c"));
+    assert!(!Path::is_local(b"1a://x"));
     Ok(())
 }
 
