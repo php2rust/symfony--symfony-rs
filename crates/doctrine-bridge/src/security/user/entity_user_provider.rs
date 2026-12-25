@@ -1,6 +1,7 @@
 //! Port of `EntityUserProvider`: provides the users of a Doctrine entity.
 //!
-//! The users are PHP objects ([`EntityUser`]). `instanceof` on the
+//! The users are PHP objects ([`EntityUser`]); a provider registers them,
+//! so that the token of a session gets its user back. `instanceof` on the
 //! repository is the ORM repository's class
 //! ([`EntityRepository::instance_of`]), and its `loadUserByIdentifier()`,
 //! `refreshUser()` and `upgradePassword()` are the methods registered for
@@ -136,6 +137,7 @@ impl EntityUserProvider {
         property: Option<&str>,
         manager_name: Option<&str>,
     ) -> Self {
+        EntityUser::register();
         Self {
             registry,
             class_or_alias: class_or_alias.to_owned(),

@@ -590,7 +590,7 @@ impl UsageIndex {
 /// `hasUserChanged($token, $originalUser, $refreshedUser)`.
 fn has_user_changed(token: &TokenRef, original_user: &UserRef, refreshed_user: &UserRef) -> bool {
     if let Some(equatable) = original_user.as_equatable() {
-        return !equatable.is_equal_to(&**refreshed_user);
+        return !equatable.is_equal_to_ref(refreshed_user);
     }
 
     let original = original_user.as_password_authenticated();
