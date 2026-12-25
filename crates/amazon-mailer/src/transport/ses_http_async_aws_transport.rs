@@ -252,7 +252,7 @@ impl SesHttpAsyncAwsTransport {
 
         // the metadata is sent as email tags, it must not leak into the delivered email
         let original_message = original_message.clone_message();
-        let message_id = message.get_message_id().unwrap_or_default().to_owned();
+        let message_id = message.get_message_id().to_owned();
         original_message
             .with_headers_mut(|headers| -> Result<()> {
                 for name in &metadata_names {

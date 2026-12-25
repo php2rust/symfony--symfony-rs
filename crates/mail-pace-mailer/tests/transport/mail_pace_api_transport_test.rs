@@ -121,7 +121,7 @@ fn testSend() {
         .expect("sent")
         .expect("a message");
 
-    assert_eq!(Some("foobar"), message.get_message_id());
+    assert_eq!("foobar", message.get_message_id());
 }
 
 #[test]
@@ -159,7 +159,7 @@ fn testSendWithInlineAttachments() {
         .expect("sent")
         .expect("a message");
 
-    assert_eq!(Some("foobar"), message.get_message_id());
+    assert_eq!("foobar", message.get_message_id());
 }
 
 fn send_error(response: Returned) -> String {

@@ -613,7 +613,7 @@ fn testSentMessageShouldCaptureInfobipMessageId(setup: Setup) {
 
     let sent_message = setup.send(basic_valid_email()).expect("sent");
 
-    assert_eq!(Some("somexternalMessageId0"), sent_message.get_message_id());
+    assert_eq!("somexternalMessageId0", sent_message.get_message_id());
 }
 
 fn http_transport_error(setup: &Setup) -> symfony_mailer::Error {

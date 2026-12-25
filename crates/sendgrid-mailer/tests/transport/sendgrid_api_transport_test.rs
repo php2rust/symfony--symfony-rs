@@ -86,7 +86,7 @@ fn send_expecting(email: Email, expected_json: &'static str) {
         .expect("a message");
 
     assert_eq!(1, requests.load(Ordering::SeqCst));
-    assert_eq!(Some("1"), sent.get_message_id());
+    assert_eq!("1", sent.get_message_id());
 }
 
 #[rstest]

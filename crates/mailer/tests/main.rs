@@ -15,6 +15,8 @@
 mod abstract_api_transport_test;
 mod abstract_transport_test;
 mod command;
+#[cfg(feature = "data-collector")]
+mod data_collector;
 mod dsn_test;
 mod envelope_test;
 mod event_listener;

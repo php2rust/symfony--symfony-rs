@@ -200,7 +200,7 @@ fn testSend() {
         .unwrap()
         .unwrap();
 
-    assert_eq!(Some("foobar"), message.get_message_id());
+    assert_eq!("foobar", message.get_message_id());
 }
 
 #[test]
@@ -290,7 +290,7 @@ fn testSendWithAttachment() {
         .unwrap()
         .unwrap();
 
-    assert_eq!(Some("foobar"), message.get_message_id());
+    assert_eq!("foobar", message.get_message_id());
 }
 
 #[test]
@@ -344,7 +344,7 @@ fn testSendWithEnvelopeKeepsCcAndBccOutOfToAddresses() {
         .unwrap()
         .unwrap();
 
-    assert_eq!(Some("foobar"), message.get_message_id());
+    assert_eq!("foobar", message.get_message_id());
 }
 
 #[test]
@@ -397,5 +397,5 @@ fn testSendRawMessage() {
         .unwrap()
         .unwrap();
 
-    assert_eq!(Some("foobar"), message.get_message_id());
+    assert_eq!("foobar", message.get_message_id());
 }

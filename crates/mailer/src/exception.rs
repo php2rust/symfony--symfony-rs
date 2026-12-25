@@ -316,7 +316,7 @@ fn bridge_package(provider: &str) -> Option<&'static str> {
         "brevo" => "symfony/brevo-mailer",
         "gmail" => "symfony/google-mailer",
         "infobip" => "symfony/infobip-mailer",
-        "mailersend" => "symfony/mailersend-mailer",
+        "mailersend" => "symfony/mailer-send-mailer",
         "mailgun" => "symfony/mailgun-mailer",
         "mailjet" => "symfony/mailjet-mailer",
         "mailomat" => "symfony/mailomat-mailer",

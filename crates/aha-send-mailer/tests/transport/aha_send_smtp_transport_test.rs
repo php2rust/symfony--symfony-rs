@@ -90,7 +90,7 @@ fn testTheMessageIdIsTheMessageIdHeaderWithoutAngleBrackets() {
 
     let matches = message_id_lines(&sent_message.to_string().expect("the message"));
     assert_eq!(1, matches.len());
-    assert_eq!(Some(matches[0].as_str()), sent_message.get_message_id());
+    assert_eq!(matches[0].as_str(), sent_message.get_message_id());
 }
 
 #[test]
