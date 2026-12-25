@@ -55,3 +55,13 @@ pub fn upstream_fixture(name: &str) -> Option<String> {
         None
     }
 }
+
+/// `$h = fopen('php://temp', 'r+'); fwrite($h, $data); fseek($h, $offset);`
+pub fn php_temp(data: impl AsRef<[u8]>, offset: i64) -> php_value::stream::Resource {
+    let h = php_value::stream::fopen(b"php://temp", b"r+")
+        .unwrap()
+        .unwrap();
+    php_value::stream::fwrite(&h, data.as_ref()).unwrap();
+    php_value::stream::fseek(&h, offset, 0).unwrap();
+    h
+}

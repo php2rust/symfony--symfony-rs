@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 
 use php_value::{Key, PhpArray, Value};
 use symfony_http_client::callback::Callback;
-use symfony_http_client::http_client_trait::{BodyCallback, set_server_var};
+use symfony_http_client::http_client_trait::{BodyCallback, set_env_var, set_server_var};
 use symfony_http_client::{Chunk, Exception, HttpClientInterface, Response};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
@@ -78,6 +78,7 @@ pub fn set_up() -> MutexGuard<'static, ()> {
             "NO_PROXY",
         ] {
             set_server_var(name, None);
+            set_env_var(name, None);
         }
         TestHttpServer::start(8057).expect("the test server starts");
     });

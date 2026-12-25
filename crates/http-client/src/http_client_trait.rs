@@ -15,31 +15,29 @@
 //!   exist in php-value: a body that streams is a [`BodyCallback`].
 //! - The `buffer` closure is kept as given; the client checks what it
 //!   returns.
-//! - The multipart boundary and the keys that stand for streams are fresh
-//!   random bytes, where PHP chains xxh128 hashes from a random seed: both
-//!   are only unique tokens. Their lengths follow PHP's `static $cookie`:
-//!   8 bytes (a 10-character boundary) until a body has held a stream, and
-//!   16 bytes (the xxh128 hash, a 22-character boundary) from then on.
 //! - `idn_to_ascii()` is the `idna` crate's UTS #46 processing
 //!   (nontransitional, STD3 rules, bidi and joiner checks, DNS lengths);
 //!   PHP's intl extension is assumed loaded.
 //!
 //! Upstream: symfony/http-client HttpClientTrait.php
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, PoisonError};
 use std::{fmt, mem};
 
-use php_value::json::{self, JsonFlags};
 use php_value::stream::{self, Resource};
 use php_value::url::{self as php_url, QueryEncoding};
 use php_value::value::debug_class_name;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, base64, numeric, ops};
+use php_value::{
+    Key, PhpArray, PhpObject, PhpString, Thrown, Value, base64, json, numeric, ops, php_array,
+};
 use symfony_http_client_contracts as contracts;
 use symfony_mime::MimeTypeGuesser;
 
+use crate::callback;
 use crate::contracts::Response;
 use crate::exception::{Exception, Result};
+use crate::internal::array_body_caster;
 use crate::internal::dechunker::Dechunker;
 use crate::response::stream_wrapper::StreamWrapperObject;
 
@@ -49,6 +47,9 @@ const CHUNK_SIZE_I64: i64 = 16372;
 
 /// `ini_get('default_socket_timeout')` with PHP's default ini.
 const DEFAULT_SOCKET_TIMEOUT: f64 = 60.0;
+
+/// `HttpClientInterface::OPTIONS_DEFAULTS['max_redirects']`.
+const DEFAULT_MAX_REDIRECTS: i64 = 20;
 
 /// What PHP's trait takes from the class that uses it.
 #[derive(Debug, Clone)]
@@ -267,11 +268,9 @@ impl HttpClientTrait {
                 )));
             };
             if bearer.as_bytes().iter().any(|b| !(0x21..=0x7e).contains(b)) {
-                let encoded = json::encode_string(bearer.as_bytes(), JsonFlags::default())
-                    .unwrap_or_default();
-                return Err(Exception::invalid_argument(format!(
-                    "Invalid character found in option \"auth_bearer\": {encoded}."
-                )));
+                return Err(Exception::invalid_argument(
+                    "Invalid character found in option \"auth_bearer\".",
+                ));
             }
         }
 
@@ -323,16 +322,17 @@ impl HttpClientTrait {
                 };
 
                 // Validate and resolve URL
-                let query = match get(&options, "query") {
-                    Some(Value::Array(query)) => query.clone(),
-                    _ => PhpArray::new(),
-                };
-                let url = parse_url(url, &query, None)?;
-                let query_defaults = match get(default_options, "query") {
-                    Some(Value::Array(query)) => query.clone(),
-                    _ => PhpArray::new(),
-                };
-                Some(resolve_url(url, base_uri.as_ref(), &query_defaults)?)
+                let url = parse_url(url, &query_of(&options), None)?;
+                let query_defaults = query_of(default_options);
+                let mut url = resolve_url(url, base_uri.as_ref(), &query_defaults)?;
+                let has_credentials =
+                    isset(&headers, "authorization") || isset(&options, "auth_ntlm");
+                if let Some(authorization) = take_userinfo(&mut url)
+                    && !has_credentials
+                {
+                    headers.insert("authorization", header_list(&authorization));
+                }
+                Some(url)
             }
         };
 
@@ -378,6 +378,29 @@ impl HttpClientTrait {
         allow_extra_options: bool,
     ) -> Result<PhpArray> {
         let mut normalized = normalize_headers(get(&options, "headers").unwrap_or(&Value::Null))?;
+        // Headers removed before a decorator forwarded the options must not get their default value back
+        if let Some(Value::Array(headers)) = get(&options, "normalized_headers") {
+            for (name, lines) in headers.iter() {
+                if matches!(lines, Value::Array(lines) if lines.is_empty())
+                    && !normalized.contains_key(name)
+                {
+                    normalized.insert(name.clone(), lines.clone());
+                }
+            }
+        }
+
+        if extra_option(&options, "skip_default_credentials").is_some_and(Value::is_truthy) {
+            // Set by NoPrivateNetworkHttpClient on redirects to other origins, for the decorated client and the ones it decorates
+            normalized.union(&php_array![
+                "authorization" => Value::Array(PhpArray::new()),
+                "cookie" => Value::Array(PhpArray::new()),
+            ]);
+            options.union(&php_array![
+                "auth_basic" => Value::Null,
+                "auth_bearer" => Value::Null,
+                "auth_ntlm" => Value::Null,
+            ]);
+        }
 
         if let Some(headers) = get(default_options, "headers").filter(|v| v.is_truthy()) {
             normalized.union(&normalize_headers(headers)?);
@@ -399,6 +422,8 @@ impl HttpClientTrait {
         if !isset(&options, "query") {
             options.insert("query", Value::Array(PhpArray::new()));
         }
+
+        report_defaults(&options, default_options)?;
 
         options.union(default_options);
 
@@ -448,6 +473,25 @@ impl HttpClientTrait {
         Ok(options)
     }
 
+    /// `withOptions($options)`: the default options of a copy of a client
+    /// whose default options are `default_options`.
+    ///
+    /// # Errors
+    ///
+    /// What [`Self::merge_default_options`] raises.
+    pub fn with_options(
+        &self,
+        options: PhpArray,
+        default_options: &PhpArray,
+        allow_extra_options: bool,
+    ) -> Result<PhpArray> {
+        let mut merged =
+            self.merge_default_options(options, default_options, allow_extra_options)?;
+        let query = merge_default_query(&query_of(&merged), &query_of(default_options));
+        merged.insert("query", Value::Array(query));
+        Ok(merged)
+    }
+
     /// The end of `mergeDefaultOptions()`: an error for the first option
     /// that is not one of the defaults.
     fn check_supported(&self, options: &PhpArray, default_options: &PhpArray) -> Result<()> {
@@ -460,6 +504,14 @@ impl HttpClientTrait {
             let name = name.bytes();
 
             if name.as_ref() == b"auth_ntlm" {
+                if options
+                    .get(&Key::from("auth_ntlm"))
+                    .is_none_or(Value::is_null)
+                {
+                    // Decorators can unset NTLM credentials without knowing if the decorated client supports NTLM
+                    continue;
+                }
+
                 // The curl extension is not loaded: there is no CurlHttpClient.
                 return Err(Exception::invalid_argument(format!(
                     "Option \"auth_ntlm\" is not supported by \"{}\", try installing the \"curl\" extension to use \"{}\" instead.",
@@ -507,6 +559,75 @@ impl HttpClientTrait {
 
         Ok(())
     }
+}
+
+/// `$options['extra'][$name] ?? null`.
+fn extra_option<'a>(options: &'a PhpArray, name: &str) -> Option<&'a Value> {
+    match get(options, "extra") {
+        Some(Value::Array(extra)) => get(extra, name).filter(|v| !v.is_null()),
+        _ => None,
+    }
+}
+
+/// Calls what a decorator set to learn the defaults of the client it
+/// decorates.
+fn report_defaults(options: &PhpArray, default_options: &PhpArray) -> Result<()> {
+    if let Some(callback) = extra_option(options, "on_default_max_redirects")
+        && let Some(max_redirects) = get(default_options, "max_redirects").filter(|v| !v.is_null())
+        && !max_redirects.identical(&Value::Int(DEFAULT_MAX_REDIRECTS))
+    {
+        // Set by NoPrivateNetworkHttpClient, which follows redirects itself, to apply the limit that the client it decorates sets by default
+        callback::call(callback, &[Value::Int(numeric::int_cast(max_redirects))])?;
+    }
+
+    if let Some(callback) = extra_option(options, "on_default_trace_content")
+        && let Some(trace_content) = extra_option(default_options, "trace_content")
+        && extra_option(options, "trace_content").is_none()
+    {
+        // Set by TraceableHttpClient, to apply the "trace_content" option that the client it decorates sets by default
+        callback::call(callback, &[Value::Bool(trace_content.is_truthy())])?;
+    }
+
+    Ok(())
+}
+
+/// Removes the user info of a URL, so that it never ends up in reported
+/// URLs, and gives it as an `Authorization` header.
+fn take_userinfo(url: &mut UrlParts) -> Option<Vec<u8>> {
+    let authority = url.authority.as_mut()?;
+    let i = authority.iter().rposition(|&b| b == b'@')?;
+    let userinfo = authority.get(2..i).unwrap_or_default();
+    let (user, pass) = userinfo
+        .iter()
+        .position(|&b| b == b':')
+        .map_or((userinfo, &b""[..]), |at| {
+            (&userinfo[..at], &userinfo[at + 1..])
+        });
+    let credentials = concat(&[
+        &php_url::rawurldecode(user),
+        b":",
+        &php_url::rawurldecode(pass),
+    ]);
+    let line = format!("Authorization: Basic {}", base64::encode(&credentials));
+    *authority = concat(&[b"//", &authority[i + 1..]]);
+    Some(line.into_bytes())
+}
+
+/// The `query` option, when it is an array.
+pub(crate) fn query_of(options: &PhpArray) -> PhpArray {
+    match get(options, "query") {
+        Some(Value::Array(query)) => query.clone(),
+        _ => PhpArray::new(),
+    }
+}
+
+/// `mergeDefaultQuery($query, $defaultQuery)`: the `query` option merged
+/// with the one of the default options, the former taking precedence.
+#[must_use]
+pub fn merge_default_query(query: &PhpArray, default_query: &PhpArray) -> PhpArray {
+    let mut merged = query.clone();
+    merged.union(default_query);
+    merged
 }
 
 /// A URL as `parseUrl()` and `resolveUrl()` return it: each part with its
@@ -586,8 +707,11 @@ impl fmt::Display for UrlParts {
 /// An `InvalidArgumentException` when a header is not valid.
 pub fn normalize_headers(headers: &Value) -> Result<PhpArray> {
     let mut normalized = PhpArray::new();
+    // `$lines`: whether the last value of a header was given as a line
+    let mut last_is_line: HashMap<Vec<u8>, bool> = HashMap::new();
 
     for (name, values) in iterate(headers) {
+        let is_line = matches!(name, Key::Int(_));
         let values = match &values {
             Value::Object(object) => object
                 .to_php_string()
@@ -631,7 +755,13 @@ pub fn normalize_headers(headers: &Value) -> Result<PhpArray> {
         };
 
         let lc_name = name.to_ascii_lowercase();
-        let mut lines = PhpArray::new();
+        let key = Key::from_bytes(&lc_name);
+        let follows_line = last_is_line.insert(lc_name, is_line).unwrap_or(false);
+        // A line adds a value to the previous lines of the same header, anything else replaces the previous values
+        let mut lines = match normalized.get(&key) {
+            Some(Value::Array(lines)) if is_line && follows_line => lines.clone(),
+            _ => PhpArray::new(),
+        };
 
         for value in values {
             let value = match &value {
@@ -645,16 +775,21 @@ pub fn normalize_headers(headers: &Value) -> Result<PhpArray> {
             };
             let line = concat(&[&name, b": ", value.as_bytes()]);
 
-            if line.iter().any(|b| matches!(b, b'\r' | b'\n' | b'\0')) {
-                return Err(Exception::invalid_argument(concat(&[
-                    b"Invalid header: CR/LF/NUL found in \"",
-                    &line,
-                    b"\".",
-                ])));
+            let is_broken = |text: &[u8]| text.iter().any(|b| matches!(b, b'\r' | b'\n' | b'\0'));
+            if is_broken(&line) {
+                return Err(Exception::invalid_argument(if is_broken(&name) {
+                    b"Invalid header name: CR/LF/NUL found.".to_vec()
+                } else {
+                    concat(&[
+                        b"Invalid value for header \"",
+                        &name,
+                        b"\": CR/LF/NUL found.",
+                    ])
+                }));
             }
             push(&mut lines, Value::String(line.into()));
         }
-        normalized.insert(Key::from_bytes(&lc_name), Value::Array(lines));
+        normalized.insert(key, Value::Array(lines));
     }
 
     Ok(normalized)
@@ -663,15 +798,52 @@ pub fn normalize_headers(headers: &Value) -> Result<PhpArray> {
 /// A request body that the client pulls in pieces: what
 /// `normalizeBody()` makes of a multipart form, and the way to give a
 /// streamed body (PHP's `\Closure` or generator). Its class is `Closure`.
-pub struct BodyCallback(Mutex<Box<BodyFn>>);
+pub struct BodyCallback {
+    read: Mutex<Box<BodyFn>>,
+    /// Makes the function again for each request.
+    build: Option<Box<BuildFn>>,
+}
 
 /// The function of a [`BodyCallback`]: given the most bytes the client
 /// wants, the next piece, empty at the end.
 pub type BodyFn = dyn FnMut(usize) -> Result<Vec<u8>> + Send;
 
+/// Makes the function of a [`BodyCallback`].
+type BuildFn = dyn Fn() -> Box<BodyFn> + Send + Sync;
+
 impl BodyCallback {
     pub fn new(f: impl FnMut(usize) -> Result<Vec<u8>> + Send + 'static) -> Self {
-        Self(Mutex::new(Box::new(f)))
+        Self {
+            read: Mutex::new(Box::new(f)),
+            build: None,
+        }
+    }
+
+    /// A PHP closure that is a generator function, or an iterator that can
+    /// be rewound: `build` makes the function for each request, so the
+    /// body can be sent again.
+    pub fn generator<F>(build: impl Fn() -> F + Send + Sync + 'static) -> Value
+    where
+        F: FnMut(usize) -> Result<Vec<u8>> + Send + 'static,
+    {
+        Value::new_object(Self {
+            read: Mutex::new(Box::new(build())),
+            build: Some(Box::new(move || Box::new(build()))),
+        })
+    }
+
+    /// Whether each request makes the function of this body again.
+    pub(crate) fn is_generator(&self) -> bool {
+        self.build.is_some()
+    }
+
+    /// The body of one request, for a [`generator`](Self::generator).
+    fn started(&self) -> Option<Value> {
+        let build = self.build.as_ref()?;
+        Some(Value::new_object(Self {
+            read: Mutex::new(build()),
+            build: None,
+        }))
     }
 
     /// The callback as a PHP value.
@@ -685,7 +857,7 @@ impl BodyCallback {
     ///
     /// What the callback raises.
     pub fn read(&self, size: usize) -> Result<Vec<u8>> {
-        let mut f = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut f = self.read.lock().unwrap_or_else(PoisonError::into_inner);
         f(size)
     }
 }
@@ -718,13 +890,18 @@ impl PhpObject for BodyCallback {
 /// `TransportException` for a stream that cannot be read.
 pub fn normalize_body(body: Value, normalized_headers: &mut PhpArray) -> Result<Value> {
     let body = match body {
-        Value::Array(form) => return normalize_form(form, normalized_headers),
+        Value::Array(form) => return normalize_form(&form, normalized_headers),
         other => other,
     };
 
     match &body {
         Value::String(_) => Ok(body),
-        Value::Object(object) if is_closure(object.as_ref()) => Ok(body),
+        Value::Object(object) if is_closure(object.as_ref()) => {
+            let started = object
+                .downcast_ref::<BodyCallback>()
+                .and_then(BodyCallback::started);
+            Ok(started.unwrap_or(body))
+        }
         Value::Resource(resource) => {
             if stream::stream_get_meta_data(resource).is_err() {
                 return Err(Exception::invalid_argument(format!(
@@ -744,16 +921,22 @@ pub fn normalize_body(body: Value, normalized_headers: &mut PhpArray) -> Result<
 }
 
 /// One part of a multipart body: its name, its header (with the boundary
-/// before it), and the stream holding its content.
+/// before it), the stream holding its content, and the length announced
+/// for that stream.
 struct Part {
     name: Vec<u8>,
     head: Vec<u8>,
     stream: Option<Resource>,
+    length: Option<i64>,
 }
 
-fn normalize_form(mut form: PhpArray, normalized_headers: &mut PhpArray) -> Result<Value> {
+fn normalize_form(form: &PhpArray, normalized_headers: &mut PhpArray) -> Result<Value> {
     let mut streams: Vec<(Vec<u8>, Resource)> = Vec::new();
-    cast_form(&mut form, &mut streams)?;
+    let form = array_body_caster::cast(form, &mut |stream| {
+        let k = random_token();
+        streams.push((k.clone(), stream));
+        Ok(Value::String(k.into()))
+    })?;
 
     let body = php_url::http_build_query(&form, b"&").unwrap_or_default();
     if body.is_empty() {
@@ -775,20 +958,15 @@ fn normalize_form(mut form: PhpArray, normalized_headers: &mut PhpArray) -> Resu
     let boundary = if let Some(boundary) = multipart_boundary(&content_type) {
         boundary
     } else {
-        // `$cookie ??= random_bytes(8)`: the cookie is an xxh128 hash
-        // (16 bytes) once any body held a stream (`static $cookie`).
-        let boundary = if COOKIE_HASHED.load(Ordering::Relaxed) {
-            token(&random_bytes::<16>())
-        } else {
-            token(&random_bytes::<8>())
-        };
+        let boundary = random_token();
         let line = concat(&[b"Content-Type: multipart/form-data; boundary=", &boundary]);
         normalized_headers.insert("content-type", header_list(&line));
         boundary
     };
 
     let mut parts: Vec<Part> = Vec::new();
-    let mut content_length: i64 = 0;
+    // `None` once it is unknown (`-1`)
+    let mut content_length: Option<i64> = Some(0);
 
     for (i, pair) in body.split(|&b| b == b'&').enumerate() {
         let (k, v) = pair
@@ -810,54 +988,103 @@ fn normalize_form(mut form: PhpArray, normalized_headers: &mut PhpArray) -> Resu
                 b"\"\r\n\r\n",
                 &php_url::urldecode(v),
             ]));
-            add_length(&mut content_length, head.len());
+            content_length = add_length(content_length, head.len());
             parts.push(Part {
                 name: k,
                 head,
                 stream: None,
+                length: None,
             });
             continue;
         };
 
-        stream_part_head(&mut head, &k, &stream, &mut content_length)?;
-        add_length(&mut content_length, head.len());
+        let length = stream_part_head(&mut head, &k, &stream)?;
+        content_length = length
+            .and_then(|length| content_length?.checked_add(length))
+            .and_then(|total| add_length(Some(total), head.len()));
         parts.push(Part {
             name: k,
             head,
             stream: Some(stream),
+            length,
         });
     }
 
     let tail = concat(&[b"\r\n--", &boundary, b"--\r\n"]);
-    if 0 < content_length {
-        content_length += i64::try_from(tail.len()).unwrap_or(i64::MAX);
+    if let Some(content_length) = add_length(content_length, tail.len()) {
         let line = format!("Content-Length: {content_length}");
         normalized_headers.insert("content-length", header_list(line.as_bytes()));
+    } else {
+        for part in &mut parts {
+            part.length = None;
+        }
     }
     parts.push(Part {
         name: Vec::new(),
         head: tail,
         stream: None,
+        length: None,
     });
 
     Ok(multipart_callback(parts))
 }
 
-/// Adds `n` to a multipart body's length, unless it is unknown (`-1`).
-fn add_length(content_length: &mut i64, n: usize) {
-    if 0 <= *content_length {
-        *content_length += i64::try_from(n).unwrap_or(i64::MAX);
+/// Adds `n` to a multipart body's length, unless it is unknown. A length
+/// that is no PHP int is unknown too.
+fn add_length(content_length: Option<i64>, n: usize) -> Option<i64> {
+    content_length?.checked_add(i64::try_from(n).ok()?)
+}
+
+/// The content type and the length that the headers of a stream give, when
+/// they are not known yet, and whether its content is encoded.
+fn read_stream_headers(
+    headers: &Value,
+    content_type: &mut Option<Vec<u8>>,
+    length: &mut Option<i64>,
+) -> bool {
+    let mut is_encoded = false;
+
+    #[expect(
+        clippy::needless_collect,
+        reason = "the array's iterator has one direction"
+    )]
+    if let Value::Array(headers) = headers {
+        let headers: Vec<&Value> = headers.values().collect();
+        // Only the headers of the last response describe the stream when redirects were followed
+        for h in headers.into_iter().rev() {
+            let Value::String(h) = h else {
+                continue;
+            };
+            let h = h.as_bytes();
+            if h.starts_with(b"HTTP/") {
+                break;
+            }
+            if starts_with_ignore_case(h, b"Content-Type: ") {
+                content_type.get_or_insert_with(|| h[14..].to_vec());
+            } else if starts_with_ignore_case(h, b"Content-Length: ") {
+                length.get_or_insert_with(|| {
+                    let digits = &h[16..];
+                    if !digits.is_empty() && digits.iter().all(u8::is_ascii_digit) {
+                        numeric::int_cast(&Value::String(digits.into()))
+                    } else {
+                        -1
+                    }
+                });
+            } else if starts_with_ignore_case(h, b"Content-Encoding: ")
+                || starts_with_ignore_case(h, b"Transfer-Encoding: ")
+            {
+                is_encoded = true;
+            }
+        }
     }
+
+    is_encoded
 }
 
 /// The header of a file part: its name, file name and content type, from
-/// the stream's metadata.
-fn stream_part_head(
-    head: &mut Vec<u8>,
-    k: &[u8],
-    stream: &Resource,
-    content_length: &mut i64,
-) -> Result<()> {
+/// the stream's metadata. Gives the length of the stream, when it is
+/// known.
+fn stream_part_head(head: &mut Vec<u8>, k: &[u8], stream: &Resource) -> Result<Option<i64>> {
     let Ok(mut meta) = stream::stream_get_meta_data(stream) else {
         return Err(Exception::transport(concat(&[
             b"Invalid \"",
@@ -905,42 +1132,16 @@ fn stream_part_head(
             .map(|w| Response::clone(w.get_response())),
         _ => None,
     };
-    let (mut has_content_length, headers) = if let Some(response) = stream_wrapper {
-        (false, response.get_info(Some("response_headers")))
+    let mut length: Option<i64> = None;
+    let headers = if let Some(response) = stream_wrapper {
+        response.get_info(Some("response_headers"))
     } else {
-        let size = stream_size(stream, &meta)?;
-        if 0 < size {
-            add_length(content_length, size);
-        }
-        (0 < size, wrapper_data.unwrap_or(Value::Null))
+        length = Some(stream_size(stream, &meta)?)
+            .filter(|&size| 0 < size)
+            .and_then(|size| i64::try_from(size).ok());
+        wrapper_data.unwrap_or(Value::Null)
     };
-
-    if let Value::Array(headers) = &headers {
-        for h in headers.values() {
-            let Value::String(h) = h else {
-                continue;
-            };
-            let h = h.as_bytes();
-            if starts_with_ignore_case(h, b"Content-Type: ") {
-                if content_type.is_none() {
-                    content_type = Some(h[14..].to_vec());
-                }
-            } else if !has_content_length && starts_with_ignore_case(h, b"Content-Length: ") {
-                has_content_length = true;
-                if 0 <= *content_length {
-                    *content_length = content_length.saturating_add(php_value::numeric::int_cast(
-                        &Value::String(h[16..].to_vec().into()),
-                    ));
-                }
-            } else if starts_with_ignore_case(h, b"Content-Encoding: ") {
-                *content_length = -1;
-            }
-        }
-    }
-
-    if !has_content_length {
-        *content_length = -1;
-    }
+    let is_encoded = read_stream_headers(&headers, &mut content_type, &mut length);
 
     if content_type.is_none()
         && meta_string("wrapper_type").as_deref() == Some(b"plainfile")
@@ -963,7 +1164,7 @@ fn stream_part_head(
         &content_type,
         b"\r\n\r\n",
     ]));
-    Ok(())
+    Ok(length.filter(|&length| !is_encoded && 0 <= length))
 }
 
 /// The multipart body as the client reads it.
@@ -988,10 +1189,20 @@ fn multipart_callback(parts: Vec<Part>) -> Value {
                         message.extend_from_slice(b"\".");
                         return Err(Exception::transport(message));
                     };
-                    if !piece.as_bytes().is_empty() {
-                        return Ok(piece.as_bytes().to_vec());
+                    let piece = piece.as_bytes();
+                    if let Some(length) = &mut part.length {
+                        *length -= i64::try_from(piece.len()).unwrap_or(i64::MAX);
+                        if 0 > *length {
+                            return Err(broken_part("longer", &part.name));
+                        }
+                    }
+                    if !piece.is_empty() {
+                        return Ok(piece.to_vec());
                     }
                     continue;
+                }
+                if part.length.is_some_and(|length| 0 != length) {
+                    return Err(broken_part("shorter", &part.name));
                 }
             }
             current = parts.next();
@@ -1002,43 +1213,24 @@ fn multipart_callback(parts: Vec<Part>) -> Value {
     })
 }
 
-/// The caster `normalizeBody()` passes to `array_walk_recursive()`:
-/// streams become keys, objects their public properties (cast again), a
-/// string or an empty array.
-fn cast_form(form: &mut PhpArray, streams: &mut Vec<(Vec<u8>, Resource)>) -> Result<()> {
-    let keys: Vec<Key> = form.keys().cloned().collect();
-    for key in keys {
-        let Some(value) = form.get_mut(&key) else {
-            continue;
-        };
-        match value {
-            Value::Array(children) => cast_form(children, streams)?,
-            Value::Resource(resource) => {
-                COOKIE_HASHED.store(true, Ordering::Relaxed);
-                let k = token(&random_bytes::<16>());
-                streams.push((k.clone(), resource.clone()));
-                *value = Value::String(k.into());
-            }
-            Value::Object(object) => {
-                let mut vars = object.properties();
-                if !vars.is_empty() {
-                    cast_form(&mut vars, streams)?;
-                    *value = Value::Array(vars);
-                } else if let Some(text) = object.to_php_string() {
-                    *value = Value::String(text);
-                } else {
-                    *value = Value::Array(PhpArray::new());
-                }
-            }
-            _ => {}
-        }
-    }
-    Ok(())
+/// The error for a stream that does not have the announced length.
+fn broken_part(comparison: &str, name: &[u8]) -> Exception {
+    Exception::transport(concat(&[
+        b"Uploaded stream is ",
+        comparison.as_bytes(),
+        b" than expected for body part \"",
+        name,
+        b"\".",
+    ]))
 }
 
-/// `substr(strtr(base64_encode($bytes), '+/', '-_'), 0, -2)`.
-fn token(bytes: &[u8]) -> Vec<u8> {
-    let mut encoded: Vec<u8> = base64::encode(bytes)
+/// `substr(strtr(base64_encode(random_bytes(16)), '+/', '-_'), 0, -2)`.
+fn random_token() -> Vec<u8> {
+    let mut bytes = [0; 16];
+    // Without an OS random source PHP's random_bytes() throws; the bytes
+    // here are only unique tokens, which the zeroes keep for one part.
+    let _ = getrandom::fill(&mut bytes);
+    let mut encoded: Vec<u8> = base64::encode(&bytes)
         .bytes()
         .map(|b| match b {
             b'+' => b'-',
@@ -1048,19 +1240,6 @@ fn token(bytes: &[u8]) -> Vec<u8> {
         .collect();
     encoded.truncate(encoded.len().saturating_sub(2));
     encoded
-}
-
-/// Whether PHP's `static $cookie` in `normalizeBody()` is an xxh128 hash
-/// yet: it becomes one the first time a body part is a stream, and stays
-/// one for the rest of the process.
-static COOKIE_HASHED: AtomicBool = AtomicBool::new(false);
-
-fn random_bytes<const N: usize>() -> [u8; N] {
-    let mut bytes = [0; N];
-    // Without an OS random source PHP's random_bytes() throws; the bytes
-    // here are only unique tokens, which the zeroes keep for one part.
-    let _ = getrandom::fill(&mut bytes);
-    bytes
 }
 
 /// `str_replace(['"', "\r", "\n"], ['%22', '%0D', '%0A'], $name)`.
@@ -1252,17 +1431,17 @@ pub fn resolve_url(
         && base.scheme.as_deref().is_none_or(<[u8]>::is_empty)
     {
         return Err(Exception::invalid_argument(concat(&[
-            b"Invalid \"base_uri\" option: host or scheme is missing in \"",
-            &base.implode(),
-            b"\".",
+            b"Invalid \"base_uri\" option: host or scheme is missing",
+            &quote_url_for_message(&base.implode(), b" in "),
+            b".",
         ])));
     }
 
     if url.scheme.is_none() && base.is_none_or(|base| base.scheme.is_none()) {
         return Err(Exception::invalid_argument(concat(&[
-            b"Invalid URL: scheme is missing in \"",
-            &base.unwrap_or(&url).implode(),
-            b"\". Did you forget to add \"http(s)://\"?",
+            b"Invalid URL: scheme is missing",
+            &quote_url_for_message(&base.unwrap_or(&url).implode(), b" in "),
+            b". Did you forget to add \"http(s)://\"?",
         ])));
     }
 
@@ -1339,13 +1518,33 @@ fn finish_url(mut url: UrlParts, given_url: &UrlParts) -> Result<UrlParts> {
 
     if url.scheme.is_some() && url.authority.is_none() {
         return Err(Exception::invalid_argument(concat(&[
-            b"Invalid URL: host is missing in \"",
-            &given_url.implode(),
-            b"\".",
+            b"Invalid URL: host is missing",
+            &quote_url_for_message(&given_url.implode(), b" in "),
+            b".",
         ])));
     }
 
     Ok(url)
+}
+
+/// The host of `url` in ASCII, with its port when it is not the default
+/// one (0).
+fn normalize_host(url: &[u8], host: &[u8], port: i64) -> Result<Vec<u8>> {
+    let mut host = idn_to_ascii(host).unwrap_or_else(|| host.to_ascii_lowercase());
+    // Transports percent-decode or IDN-convert such hosts on their own, to another name than the one that decorators check and pin
+    if !(host.starts_with(b"[") && host.ends_with(b"]"))
+        && host.iter().any(|&b| b == b'%' || !b.is_ascii())
+    {
+        return Err(malformed(
+            url,
+            b": percent-encoded and invalid IDN hosts are not allowed.",
+        ));
+    }
+    if port != 0 {
+        host.push(b':');
+        host.extend_from_slice(port.to_string().as_bytes());
+    }
+    Ok(host)
 }
 
 /// `parseUrl($url, $query, $allowedSchemes)`: a URL's parts, with its
@@ -1426,9 +1625,9 @@ pub fn parse_url(
             else {
                 let expected: Vec<&str> = allowed_schemes.iter().map(|(name, _)| *name).collect();
                 return Err(Exception::invalid_argument(concat(&[
-                    b"Unsupported scheme in \"",
-                    url,
-                    b"\": \"",
+                    b"Unsupported scheme",
+                    &quote_url_for_message(url, b" in "),
+                    b": \"",
                     expected.join("\" or \"").as_bytes(),
                     b"\" expected.",
                 ])));
@@ -1441,14 +1640,9 @@ pub fn parse_url(
         }
     };
 
-    let host = host.map(|host| {
-        let mut host = idn_to_ascii(&host).unwrap_or_else(|| host.to_ascii_lowercase());
-        if port != 0 {
-            host.push(b':');
-            host.extend_from_slice(port.to_string().as_bytes());
-        }
-        host
-    });
+    let host = host
+        .map(|host| normalize_host(url, &host, port))
+        .transpose()?;
 
     for part in [
         &mut parts.user,
@@ -1493,7 +1687,20 @@ fn authority(user: Option<&[u8]>, pass: Option<&[u8]>, host: &[u8]) -> Vec<u8> {
 }
 
 fn malformed(url: &[u8], reason: &[u8]) -> Exception {
-    Exception::invalid_argument(concat(&[b"Malformed URL \"", url, b"\"", reason]))
+    Exception::invalid_argument(concat(&[
+        b"Malformed URL",
+        &quote_url_for_message(url, b" "),
+        reason,
+    ]))
+}
+
+/// `quoteUrlForMessage($url, $prefix)`: a URL quoted for an exception
+/// message, or nothing when the URL might contain credentials.
+fn quote_url_for_message(url: &[u8], prefix: &[u8]) -> Vec<u8> {
+    if url.contains(&b'@') {
+        return Vec::new();
+    }
+    concat(&[prefix, b"\"", url, b"\""])
 }
 
 /// PHP's `idn_to_ascii($host, IDNA_DEFAULT | IDNA_USE_STD3_RULES |
@@ -1512,14 +1719,22 @@ fn idn_to_ascii(host: &[u8]) -> Option<Vec<u8>> {
         .map(|ascii| ascii.into_owned().into_bytes())
 }
 
-/// `preg_replace_callback('/%(?:2[DE]|3[0-9]|[46][1-9A-F]|5F|[57][0-9A]|7E)++/i',
+/// `preg_replace_callback('/(?<!%)(?<!%[0-9A-F])%(?:2[DE]|3[0-9]|[46][1-9A-F]|5F|[57][0-9A]|7E)++/i',
 /// fn ($m) => rawurldecode($m[0]), $part)`: percent-encoded unreserved
-/// characters (RFC 3986, section 2.3) decoded.
+/// characters (RFC 3986, section 2.3) decoded. A triplet that follows a `%`
+/// or a `%` and one hex digit is kept: decoded, it would complete a new
+/// triplet.
 fn decode_unreserved(part: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(part.len());
     let mut i = 0;
     while i < part.len() {
+        let completes_triplet = match part[..i] {
+            [.., b'%'] => true,
+            [.., b'%', digit] => digit.is_ascii_hexdigit(),
+            _ => false,
+        };
         if part[i] == b'%'
+            && !completes_triplet
             && let Some(byte) = part
                 .get(i + 1..i + 3)
                 .and_then(|hex| u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok())
@@ -1552,31 +1767,39 @@ fn encode_part(part: &[u8]) -> Vec<u8> {
 
 /// `removeDotSegments($path)` (RFC 3986, section 5.2.4).
 pub fn remove_dot_segments(path: &[u8]) -> Vec<u8> {
-    let mut result: Vec<u8> = Vec::new();
     let mut path = path.to_vec();
+    if path.ends_with(b"/.") || path.ends_with(b"/..") {
+        path.push(b'/');
+    }
 
-    while !matches!(path.as_slice(), b"" | b"." | b"..") {
-        if path.starts_with(b"../") {
-            path.drain(..3);
-        } else if path.starts_with(b"./") {
-            path.drain(..2);
-        } else if path == b"/." || path.starts_with(b"/./") {
-            path.splice(..path.len().min(3), *b"/");
-        } else if path == b"/.." || path.starts_with(b"/../") {
-            let i = result.iter().rposition(|&b| b == b'/').unwrap_or(0);
-            result.truncate(i);
-            path.splice(..path.len().min(4), *b"/");
+    // The result is a list of segments, to keep the cost linear
+    let mut segments: Vec<&[u8]> = Vec::new();
+    let mut rest = path.as_slice();
+
+    while !matches!(rest, b"" | b"." | b"..") {
+        if let Some(after) = rest
+            .strip_prefix(b"../")
+            .or_else(|| rest.strip_prefix(b"./"))
+        {
+            rest = after;
+        } else if rest.starts_with(b"/./") {
+            rest = &rest[2..];
+        } else if rest.starts_with(b"/../") {
+            segments.pop();
+            rest = &rest[3..];
         } else {
-            let i = path
+            let end = rest
                 .iter()
                 .skip(1)
                 .position(|&b| b == b'/')
-                .map_or(path.len(), |i| i + 1);
-            result.extend(path.drain(..i));
+                .map_or(rest.len(), |i| i + 1);
+            let (segment, after) = rest.split_at(end);
+            segments.push(segment);
+            rest = after;
         }
     }
 
-    result
+    segments.concat()
 }
 
 /// `mergeQueryString($queryString, $queryArray, $replace)`: `query_array`
@@ -1707,48 +1930,63 @@ pub struct Proxy {
     pub no_proxy: Vec<String>,
 }
 
-/// Changes to `$_SERVER` made by the process: a value, or `None` once
-/// unset.
-fn server_changes() -> &'static Mutex<std::collections::HashMap<String, Option<String>>> {
-    static CHANGES: std::sync::OnceLock<Mutex<std::collections::HashMap<String, Option<String>>>> =
-        std::sync::OnceLock::new();
-    CHANGES.get_or_init(Mutex::default)
+/// Changes the process made to variables: a value, or `None` once unset.
+type Changes = LazyLock<Mutex<HashMap<String, Option<String>>>>;
+
+/// Changes to `$_SERVER`.
+static SERVER_CHANGES: Changes = LazyLock::new(Mutex::default);
+/// Changes to `$_ENV`, or made with `putenv()`.
+static ENV_CHANGES: Changes = LazyLock::new(Mutex::default);
+
+fn change(changes: &Changes, name: &str, value: Option<&str>) {
+    changes
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(name.to_owned(), value.map(str::to_owned));
+}
+
+/// The variable `name` of the environment, with `changes`.
+fn changed_var(changes: &Changes, name: &str) -> Option<String> {
+    changes
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(name)
+        .cloned()
+        .unwrap_or_else(|| std::env::var(name).ok())
 }
 
 /// `$_SERVER[$name] = $value`, or `unset($_SERVER[$name])` for `None`:
 /// PHP's CLI fills `$_SERVER` from the environment, and a script may
 /// change it without changing the environment.
 pub fn set_server_var(name: &str, value: Option<&str>) {
-    server_changes()
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .insert(name.to_owned(), value.map(str::to_owned));
+    change(&SERVER_CHANGES, name, value);
+}
+
+/// `putenv("$name=$value")`, or `putenv($name)` for `None`, for what this
+/// component reads from the environment (`HTTP_PROXY`). The environment of
+/// the process does not change: Rust cannot do that safely.
+pub fn set_env_var(name: &str, value: Option<&str>) {
+    change(&ENV_CHANGES, name, value);
 }
 
 /// `$_SERVER[$name]` of a CLI process: its environment, with the changes
 /// of [`set_server_var`].
 pub(crate) fn server_var(name: &str) -> Option<String> {
-    if let Some(changed) = server_changes()
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .get(name)
-    {
-        return changed.clone();
-    }
-    std::env::var(name).ok()
+    changed_var(&SERVER_CHANGES, name)
 }
 
 /// `getProxyUrl($proxy, $url)`: the `proxy` option, else the
 /// `http_proxy`, `HTTP_PROXY`, `all_proxy` or `ALL_PROXY` variables (for
 /// `https:`, `https_proxy` or `HTTPS_PROXY` first), as PHP's CLI reads
-/// them from `$_SERVER`.
+/// them: `HTTP_PROXY` from the environment, the others from `$_SERVER`.
 pub fn get_proxy_url(proxy: Option<&[u8]>, url: &UrlParts) -> Option<Vec<u8>> {
     if let Some(p) = proxy {
         return Some(p.to_vec());
     }
-    // Ignore HTTP_PROXY except on the CLI to work around httpoxy set of vulnerabilities
+    // Ignore HTTP_PROXY except on the CLI to work around httpoxy set of vulnerabilities, and read it from
+    // the environment there, since HTTP workers that run on the CLI put request headers in $_SERVER
     let mut found = server_var("http_proxy")
-        .or_else(|| server_var("HTTP_PROXY"))
+        .or_else(|| changed_var(&ENV_CHANGES, "HTTP_PROXY"))
         .or_else(|| server_var("all_proxy"))
         .or_else(|| server_var("ALL_PROXY"));
     if url.scheme.as_deref() == Some(b"https:") {
@@ -1928,7 +2166,7 @@ fn push(array: &mut PhpArray, value: Value) {
 }
 
 /// `array_merge(...array_values($normalizedHeaders))`.
-fn flatten(headers: &PhpArray) -> PhpArray {
+pub(crate) fn flatten(headers: &PhpArray) -> PhpArray {
     let mut flat = PhpArray::new();
     for lines in headers.values() {
         if let Value::Array(lines) = lines {

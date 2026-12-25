@@ -240,11 +240,9 @@ impl HttpClientInterface for MockHttpClient {
         Ok(Self {
             response_factory: Arc::clone(&self.response_factory),
             requests_count: AtomicI64::new(self.get_requests_count()),
-            default_options: self.trait_.merge_default_options(
-                options,
-                &self.default_options,
-                true,
-            )?,
+            default_options: self
+                .trait_
+                .with_options(options, &self.default_options, true)?,
             trait_: self.trait_.clone(),
         })
     }

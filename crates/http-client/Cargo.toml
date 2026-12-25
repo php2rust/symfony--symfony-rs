@@ -83,6 +83,7 @@ symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
 
 [dev-dependencies]
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
 php-value = { workspace = true, features = ["vectors"] }
 # CachingHttpClientTest's TagAwareAdapter over an ArrayAdapter.
 symfony-cache = { path = "../cache" }

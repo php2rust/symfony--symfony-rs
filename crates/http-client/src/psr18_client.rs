@@ -19,6 +19,7 @@
 use std::{error, fmt, sync};
 
 use nyholm_psr7::Psr17Factory;
+use php_value::numeric::int_cast;
 use php_value::ops::compare;
 use php_value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_client::{
@@ -28,12 +29,13 @@ use psr_http_factory::{
     RequestFactoryInterface, ResponseFactoryInterface, StreamFactoryInterface, UriArg,
     UriFactoryInterface,
 };
-use psr_http_message::{RequestInterface, Stream, Uri, Whence};
+use psr_http_message::{RequestInterface, Stream, Stream as PsrStream, Uri, Whence};
 
 use crate::contracts::HttpClientInterface;
 use crate::exception::{Exception, Result};
 use crate::http_client::HttpClient;
 use crate::http_client_trait::{BodyCallback, CHUNK_SIZE};
+use crate::internal::follow_redirects_trait::escape_braces;
 use crate::internal::httplug_wait_loop::create_psr7_response;
 use crate::native_http_client::NativeHttpClient;
 
@@ -203,11 +205,17 @@ pub(crate) fn request_body(
         return Ok(Value::String(body.get_contents().map_err(Exception::from)?));
     }
 
-    // The generator, created with `$CHUNK_SIZE` by `normalizeBody()`, which
-    // wraps it in a closure that gives its next non-empty piece.
+    let length = less(&zero, &size).then(|| int_cast(&size));
+    Ok(stream_body(body, length))
+}
+
+/// The generator that reads a body stream, created with `$CHUNK_SIZE` by
+/// `normalizeBody()`, which wraps it in a closure that gives its next
+/// non-empty piece. `length` is the announced length of the body.
+pub(crate) fn stream_body(body: PsrStream, mut length: Option<i64>) -> Value {
     let mut started = false;
-    let length = i64::try_from(CHUNK_SIZE).unwrap_or(i64::MAX);
-    Ok(BodyCallback::object(move |_| {
+    let size = i64::try_from(CHUNK_SIZE).unwrap_or(i64::MAX);
+    BodyCallback::object(move |_| {
         if !started {
             started = true;
             if body.is_seekable() {
@@ -215,16 +223,32 @@ pub(crate) fn request_body(
                 let _ = body.seek(0, Whence::Set);
             }
         }
-        loop {
-            if body.eof() {
-                return Ok(Vec::new());
+        while !body.eof() {
+            let data = body.read(size).map_err(Exception::from)?;
+            let data = data.as_bytes();
+
+            if let Some(length) = &mut length {
+                *length -= i64::try_from(data.len()).unwrap_or(i64::MAX);
+                if 0 > *length {
+                    return Err(Exception::transport(
+                        "Uploaded stream is longer than expected.",
+                    ));
+                }
             }
-            let piece = body.read(length).map_err(Exception::from)?;
-            if !piece.as_bytes().is_empty() {
-                return Ok(piece.as_bytes().to_vec());
+
+            if !data.is_empty() {
+                return Ok(data.to_vec());
             }
         }
-    }))
+
+        if length.is_some_and(|length| 0 != length) {
+            return Err(Exception::transport(
+                "Uploaded stream is shorter than expected.",
+            ));
+        }
+
+        Ok(Vec::new())
+    })
 }
 
 impl<C, R, S, Q> ClientInterface<Q> for Psr18Client<C, R, S>
@@ -275,7 +299,8 @@ where
         let method = request.get_method();
         let response = self.client.request(
             &String::from_utf8_lossy(method.as_bytes()),
-            uri.as_bytes(),
+            // PSR-7 URIs are not URI templates
+            &escape_braces(uri.as_bytes()),
             options,
         )?;
 

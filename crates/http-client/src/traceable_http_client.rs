@@ -27,7 +27,7 @@ pub type Disabled = Arc<dyn Fn() -> bool + Send + Sync>;
 struct TracedRequest {
     method: String,
     url: Vec<u8>,
-    options: PhpArray,
+    options: Arc<Mutex<PhpArray>>,
     info: Arc<Mutex<PhpArray>>,
     content: ContentCell,
 }
@@ -62,7 +62,12 @@ impl<C: HttpClientInterface + 'static> TraceableHttpClient<C> {
             let mut array = PhpArray::new();
             array.insert("method", Value::from(request.method.as_str()));
             array.insert("url", Value::String(request.url.as_slice().into()));
-            array.insert("options", Value::Array(request.options.clone()));
+            let options = request
+                .options
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clone();
+            array.insert("options", Value::Array(options));
             let info = request
                 .info
                 .lock()
@@ -88,6 +93,12 @@ fn get(array: &PhpArray, name: &str) -> Value {
     array.get(&Key::from(name)).cloned().unwrap_or(Value::Null)
 }
 
+/// `unset($options['body'], $options['json'])`.
+fn remove_body(options: &mut PhpArray) {
+    options.remove(&Key::from("body"));
+    options.remove(&Key::from("json"));
+}
+
 impl<C: HttpClientInterface + 'static> HttpClientInterface for TraceableHttpClient<C> {
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
         if self.disabled.as_ref().is_some_and(|disabled| disabled()) {
@@ -100,19 +111,43 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for TraceableHttpClie
         let mut traced_options = options.clone();
         let on_progress = get(&options, "on_progress");
 
-        let trace_content = match get(&options, "extra") {
-            Value::Array(extra) => !get(&extra, "trace_content").identical(&Value::Bool(false)),
-            _ => true,
+        let mut extra = match get(&options, "extra") {
+            Value::Array(extra) => extra,
+            _ => PhpArray::new(),
         };
+        let given_trace_content = get(&extra, "trace_content");
+        let trace_content = !given_trace_content.identical(&Value::Bool(false));
         // PHP unsets the reference: the trace keeps null, the response
         // keeps no content.
         let response_content = if trace_content {
             Some(Arc::clone(&content))
         } else {
-            traced_options.remove(&Key::from("body"));
-            traced_options.remove(&Key::from("json"));
+            remove_body(&mut traced_options);
             None
         };
+        let traced_options = Arc::new(Mutex::new(traced_options));
+        if given_trace_content.is_null() {
+            // Called by the decorated clients when their default options set "trace_content"
+            let content = Arc::clone(&content);
+            let traced_options = Arc::clone(&traced_options);
+            extra.insert(
+                "on_default_trace_content",
+                Callback::object(move |arguments: &[Value]| {
+                    if !arguments.first().is_some_and(Value::is_truthy) {
+                        *content.lock().unwrap_or_else(PoisonError::into_inner) =
+                            Value::Bool(false);
+                        remove_body(
+                            &mut traced_options
+                                .lock()
+                                .unwrap_or_else(PoisonError::into_inner),
+                        );
+                    }
+
+                    Ok(Value::Null)
+                }),
+            );
+            options.insert("extra", Value::Array(extra));
+        }
         self.traced_requests
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

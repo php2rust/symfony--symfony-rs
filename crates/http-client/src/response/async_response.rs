@@ -69,6 +69,8 @@ pub struct State {
     offset: i64,
     initializer: bool,
     json_data: Option<PhpArray>,
+    /// `$maxDurationExpiry`: `0.0` until a request was replaced.
+    pub(crate) max_duration_expiry: f64,
 }
 
 impl State {
@@ -93,6 +95,7 @@ impl State {
             offset: 0,
             initializer: false,
             json_data: None,
+            max_duration_expiry: 0.0,
         }
     }
 }
@@ -200,6 +203,7 @@ impl AsyncResponse {
             offset: 0,
             initializer: true,
             json_data: None,
+            max_duration_expiry: 0.0,
         }));
 
         let on_progress = get(&options, "on_progress");
@@ -697,6 +701,13 @@ impl AsyncResponse {
             }
 
             let Some((r, response, chunk)) = last else {
+                if map_lock(&async_map)
+                    .iter()
+                    .all(|(_, r)| r.client().is_none())
+                {
+                    // No chunk is yielded for responses canceled while streaming, e.g. from the "on_progress" callback
+                    return Ok(());
+                }
                 return Err(logic(
                     "The client is not compliant with HttpClientInterface: its \"stream()\" method didn't yield any chunks when it should have.",
                 ));

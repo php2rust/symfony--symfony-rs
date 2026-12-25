@@ -1,5 +1,7 @@
 //! Port of Symfony\Component\HttpClient\NoPrivateNetworkHttpClient.php: a
-//! decorator that blocks requests to private networks by default.
+//! decorator that blocks requests to private networks by default. Behind an
+//! HTTP proxy, the proxy resolves the hosts of the requests itself, so it
+//! must block private destinations on its own.
 //!
 //! PHP's `$dnsCache` is an `\ArrayObject` that a clone shares; here it is
 //! an `Arc`. `gethostbynamel()` and `dns_get_record($host, DNS_AAAA)` are
@@ -12,7 +14,7 @@
 
 use std::collections::HashMap;
 use std::net::IpAddr;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use php_value::filter::{
     FILTER_FLAG_IPV4, FILTER_FLAG_IPV6, FILTER_FLAG_NO_PRIV_RANGE, FILTER_FLAG_NO_RES_RANGE,
@@ -25,7 +27,7 @@ use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
 use crate::http_client_trait::HttpClientTrait;
 use crate::internal::filter_ip;
-use crate::internal::follow_redirects_trait::{OnRedirect, follow_redirects};
+use crate::internal::follow_redirects_trait::{OnRedirect, follow_redirects, prepare};
 use crate::{async_decorator_trait, native_http_client};
 
 const CLASS: &str = "Symfony\\Component\\HttpClient\\NoPrivateNetworkHttpClient";
@@ -33,6 +35,8 @@ const CLASS: &str = "Symfony\\Component\\HttpClient\\NoPrivateNetworkHttpClient"
 /// `NoPrivateNetworkHttpClient`.
 pub struct NoPrivateNetworkHttpClient<C> {
     default_options: PhpArray,
+    configured_options: PhpArray,
+    no_auth_options: OnceLock<PhpArray>,
     client: Arc<C>,
     subnets: Option<Vec<String>>,
     allow_list: Vec<String>,
@@ -55,21 +59,29 @@ impl<C: HttpClientInterface + 'static> NoPrivateNetworkHttpClient<C> {
     /// private subnets when `None`); `allow_list` are IPs or subnets
     /// allowed even when they would otherwise match.
     pub fn new(client: C, subnets: Option<&[&str]>, allow_list: &[&str]) -> Self {
-        let mut ip_flags = match subnets {
+        let ip_flags = match subnets {
             None => FILTER_FLAG_IPV4 | FILTER_FLAG_IPV6,
             Some(subnets) => subnets
                 .iter()
                 .fold(0, |flags, subnet| flags | family(subnet)),
         };
 
-        for allowed in allow_list {
-            ip_flags |= family(allowed);
+        let mut subnets: Option<Vec<String>> =
+            subnets.map(|s| s.iter().map(|&s| s.to_owned()).collect());
+
+        if FILTER_FLAG_IPV6 == ip_flags {
+            // Block IPv4-mapped addresses too, since they reach IPv4 hosts
+            subnets
+                .get_or_insert_default()
+                .push("::ffff:0:0/96".to_owned());
         }
 
         Self {
             default_options: symfony_http_client_contracts::options_defaults(),
+            configured_options: PhpArray::new(),
+            no_auth_options: OnceLock::new(),
             client: Arc::new(client),
-            subnets: subnets.map(|s| s.iter().map(|&s| s.to_owned()).collect()),
+            subnets,
             allow_list: allow_list.iter().map(|&s| s.to_owned()).collect(),
             ip_flags,
             dns_cache: Arc::default(),
@@ -136,9 +148,9 @@ fn dns_resolve(
     ip_flags: i64,
     options: &mut PhpArray,
 ) -> Vec<u8> {
-    let trimmed = trim_brackets(host);
-    if is_valid_ip(trimmed, 0) {
-        return trimmed.to_vec();
+    let ip = without_zone(host);
+    if is_valid_ip(ip, 0) {
+        return ip.to_vec();
     }
     if let Some(ip) = resolved(options, host).filter(|ip| !ip.is_empty() && b"0" != ip.as_slice()) {
         return ip;
@@ -146,6 +158,7 @@ fn dns_resolve(
 
     let mut cache = dns_cache.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(ip) = cache.get(host) {
+        set_resolved(options, host, ip);
         return ip.clone();
     }
 
@@ -181,17 +194,18 @@ fn dns_resolve(
     ip
 }
 
-/// `trim($host, '[]')`.
-fn trim_brackets(host: &[u8]) -> &[u8] {
-    let start = host
+/// The address of an IPv6 literal, or `host` itself. The zone identifier
+/// isn't part of the address that transports connect to.
+fn without_zone(host: &[u8]) -> &[u8] {
+    if host.first() != Some(&b'[') {
+        return host;
+    }
+    let literal = host.get(1..host.len() - 1).unwrap_or_default();
+    let end = literal
         .iter()
-        .position(|b| !b"[]".contains(b))
-        .unwrap_or(host.len());
-    let end = host
-        .iter()
-        .rposition(|b| !b"[]".contains(b))
-        .map_or(start, |i| i + 1);
-    &host[start..end]
+        .position(|&b| b == b'%')
+        .unwrap_or(literal.len());
+    &literal[..end]
 }
 
 /// `ipCheck($ip, $subnets, $allowList, $ipFlags, $host, $url)`.
@@ -237,20 +251,14 @@ fn ip_check(ip: &[u8], rules: &Rules, host: Option<&[u8]>, url: &[u8]) -> Result
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkHttpClient<C> {
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
-        let (url, mut options) = self.trait_.prepare_request(
-            Some(method.as_bytes()),
-            Some(url),
-            options,
+        let mut prepared = prepare(
+            &self.trait_,
+            method,
+            url,
+            &options,
             &self.default_options,
-            true,
+            &self.configured_options,
         )?;
-        let url = url.unwrap_or_default();
-
-        let authority = url.authority.clone().unwrap_or_default();
-        let host = php_value::url::parse_url(&authority)
-            .and_then(|parts| parts.host)
-            .unwrap_or_default();
-        let url = url.implode();
 
         let dns_cache = Arc::clone(&self.dns_cache);
         let rules = Rules {
@@ -267,11 +275,11 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkH
             })
         };
 
-        check_host(&host, &url, &mut options)?;
+        check_host(&prepared.host, &prepared.url, &mut prepared.options)?;
 
-        let on_progress = get(&options, "on_progress");
+        let on_progress = get(&prepared.options, "on_progress");
         let last_primary_ip = Mutex::new(Vec::<u8>::new());
-        options.insert(
+        prepared.options.insert(
             "on_progress",
             Callback::object(move |arguments: &[Value]| {
                 let info = match arguments.get(2) {
@@ -298,9 +306,12 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkH
             }),
         );
 
-        let client = Arc::clone(&self.client) as Arc<dyn HttpClientInterface>;
         Ok(follow_redirects(
-            client, method, &url, &host, options, check_host,
+            Arc::clone(&self.client),
+            method,
+            prepared,
+            check_host,
+            &self.no_auth_options,
         )?)
     }
 
@@ -311,11 +322,15 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkH
     fn with_options(&self, options: PhpArray) -> Result<Self> {
         Ok(Self {
             client: Arc::new(self.client.with_options(options.clone())?),
-            default_options: self.trait_.merge_default_options(
-                options,
-                &self.default_options,
-                false,
-            )?,
+            configured_options: {
+                let mut configured = options.clone();
+                configured.union(&self.configured_options);
+                configured
+            },
+            no_auth_options: OnceLock::new(),
+            default_options: self
+                .trait_
+                .with_options(options, &self.default_options, false)?,
             subnets: self.subnets.clone(),
             allow_list: self.allow_list.clone(),
             ip_flags: self.ip_flags,

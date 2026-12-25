@@ -1,5 +1,5 @@
 //! DechunkerTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a. Names and assertions are
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365. Names and assertions are
 //! PHPUnit's; each data provider is a table, run case by case.
 //!
 //! Upstream: symfony/http-client Tests/Internal/DechunkerTest.php

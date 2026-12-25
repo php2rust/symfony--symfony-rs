@@ -2,6 +2,8 @@
 //!
 //! Upstream: symfony/http-client Tests/Chunk/ServerSentEventTest.php
 
+use std::time::{Duration, Instant};
+
 use symfony_http_client::chunk::ServerSentEvent;
 
 use crate::http_client_test_case::expect_exception;
@@ -48,6 +50,32 @@ fn testParseNewLine() {
     let raw_data = "\n\ndata: <tag>\ndata\ndata:   <foo />\ndata:\ndata: \ndata: </tag>";
     let sse = ServerSentEvent::new(raw_data);
     assert_eq!(b"<tag>\n\n  <foo />\n\n\n</tag>", sse.get_data());
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testParseEmptyEventType() {
+    let sse = ServerSentEvent::new("event:\ndata: test\n");
+    assert_eq!(b"message", sse.get_type());
+    assert_eq!(b"test", sse.get_data());
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testParseEmptyFirstDataLine() {
+    let sse = ServerSentEvent::new("data:\ndata: test\n");
+    assert_eq!(b"\ntest", sse.get_data());
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testParseManyDataLines() {
+    let start = Instant::now();
+    let sse = ServerSentEvent::new("data: 123456789\n".repeat(200_000));
+
+    let data = "123456789\n".repeat(200_000);
+    assert!(data.trim_end().as_bytes() == sse.get_data());
+    assert!(start.elapsed() < Duration::from_secs(4));
 }
 
 #[test]

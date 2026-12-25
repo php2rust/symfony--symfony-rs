@@ -1,5 +1,5 @@
 //! The tests of CurlHttpClientTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a: the reference tests of
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: the reference tests of
 //! symfony/http-client-contracts' `HttpClientTestCase` and of
 //! symfony/http-client's own `HttpClientTestCase` run for `CurlHttpClient`
 //! (see [`crate::http_client_test_case`] and
@@ -19,24 +19,30 @@
 //! Upstream: symfony/http-client Tests/CurlHttpClientTest.php
 
 use std::collections::HashSet;
-use std::net::TcpStream;
+use std::net::{TcpListener, TcpStream};
 use std::process::Command;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, Weak};
+use std::thread;
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, Value};
+use php_value::url::http_build_query;
+use php_value::{Key, PhpArray, Value, php_array, stream};
 use symfony_http_client::http_client_trait::set_server_var;
 use symfony_http_client::internal::curl_client_state::{
     CURL_VERSION_HTTP3, CURL_VERSION_HTTPS_PROXY, curl_version, set_curl_version,
 };
+use symfony_http_client::response::curl_response::HandlerState;
 use symfony_http_client::response::transport;
 use symfony_http_client::{CurlHttpClient, CurlResponse, Exception, HttpClientInterface, Response};
+use symfony_http_client_contracts::test::TestHttpServer;
 
-use crate::component_http_client_test_case as own;
 use crate::http_client_test_case::{
     self as case, Harness, expect_exception, options, request, set_up, text,
 };
+use crate::php::{at, php_temp};
+use crate::respond_and_close::respond_and_close;
 use crate::test_logger::TestLogger;
+use crate::{component_http_client_test_case as own, native_http_client_test as native};
 
 struct Curl;
 
@@ -861,9 +867,12 @@ fn extra_curl(option: i64, value: Value) -> PhpArray {
     options([("extra", Value::Array(extra))])
 }
 
-/// `\CURLOPT_REFERER`, `\CURLOPT_HTTPGET`, `\CURLOPT_PRIVATE` and
+/// `\CURLOPT_REFERER`, `\CURLOPT_COOKIE`,
+/// `\CURLOPT_UNRESTRICTED_AUTH`, `\CURLOPT_HTTPGET`, `\CURLOPT_PRIVATE` and
 /// `\CURLOPT_CONNECTTIMEOUT_MS` (values of PHP 8.4).
 const CURLOPT_REFERER: i64 = 10016;
+const CURLOPT_COOKIE: i64 = 10022;
+const CURLOPT_UNRESTRICTED_AUTH: i64 = 105;
 const CURLOPT_HTTPGET: i64 = 80;
 const CURLOPT_PRIVATE: i64 = 10103;
 const CURLOPT_CONNECTTIMEOUT_MS: i64 = 156;
@@ -1389,4 +1398,527 @@ fn testMaxConnections() {
             );
         }
     }
+}
+
+#[test]
+fn testPauseBeforeTheRequestIsSent() {
+    let _guard = set_up();
+    own::testPauseBeforeTheRequestIsSent::<Curl>();
+}
+
+#[test]
+fn testPauseLongerThanTimeout() {
+    let _guard = set_up();
+    own::testPauseLongerThanTimeout::<Curl>();
+}
+
+#[test]
+fn testPauseDuringBodyLongerThanTimeout() {
+    let _guard = set_up();
+    own::testPauseDuringBodyLongerThanTimeout::<Curl>();
+}
+
+#[test]
+fn testPauseCountsTowardMaxDuration() {
+    let _guard = set_up();
+    own::testPauseCountsTowardMaxDuration::<Curl>();
+}
+
+#[test]
+fn testTransferAfterPauseCountsTowardMaxDuration() {
+    let _guard = set_up();
+    own::testTransferAfterPauseCountsTowardMaxDuration::<Curl>();
+}
+
+#[test]
+fn testPauseDoesNotDelayTheTimeoutOfOtherResponses() {
+    let _guard = set_up();
+    own::testPauseDoesNotDelayTheTimeoutOfOtherResponses::<Curl>();
+}
+
+#[test]
+fn testGetContentThrowsWhenCanceledBeforeTheHeaders() {
+    let _guard = set_up();
+    own::testGetContentThrowsWhenCanceledBeforeTheHeaders::<Curl>();
+}
+
+#[test]
+fn testGetContentThrowsWhenCanceledDuringTheBody() {
+    let _guard = set_up();
+    own::testGetContentThrowsWhenCanceledDuringTheBody::<Curl>();
+}
+
+#[test]
+fn testCancelingAResponseWhileStreamingKeepsStreamingTheOthers() {
+    let _guard = set_up();
+    own::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers::<Curl>();
+}
+
+#[test]
+fn testPipeBody() {
+    let _guard = set_up();
+    own::testPipeBody::<Curl>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithUserinfoAndRedirect() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithUserinfoAndRedirect::<Curl>();
+}
+
+#[test]
+fn testUserinfoFollowsRedirectsToTheSameOriginOnly() {
+    let _guard = set_up();
+    own::testUserinfoFollowsRedirectsToTheSameOriginOnly::<Curl>();
+}
+
+#[test]
+fn testProxyDoesNotReceiveTheFragment() {
+    let _guard = set_up();
+    own::testProxyDoesNotReceiveTheFragment::<Curl>();
+}
+
+#[test]
+fn testRedirectToTheFirstLocation() {
+    let _guard = set_up();
+    own::testRedirectToTheFirstLocation::<Curl>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryOfPreviousCalls::<Curl>();
+}
+
+#[test]
+fn testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests() {
+    let _guard = set_up();
+    own::testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests::<Curl>();
+}
+
+#[test]
+fn testUserinfoIsNotReported() {
+    let _guard = set_up();
+    let mut client = get_http_client("testUserinfoIsNotReported");
+    let logger = Arc::new(TestLogger::default());
+    client.set_logger(Arc::clone(&logger) as _);
+    own::testUserinfoIsNotReported::<Curl>(&client, &logger);
+}
+
+#[test]
+fn testPostRewoundResourceAgain() {
+    let _guard = set_up();
+    let client = get_http_client("testPostRewoundResourceAgain");
+    let h = php_temp("foo=0123456789", 0);
+
+    for _attempt in [1, 2] {
+        stream::rewind(&h).unwrap();
+        let body = options([("body", Value::Resource(h.clone()))]);
+        let response = request(&client, "POST", "http://localhost:8057/post", body);
+
+        own::assert_posted(&response);
+    }
+}
+
+#[test]
+fn testRedirect307SendsTheResourceBodyAgain() {
+    let _guard = set_up();
+    for (skipped, offset) in [("", 0), ("skipped ", 8)] {
+        let client = get_http_client("testRedirect307SendsTheResourceBodyAgain");
+        let h = php_temp(format!("{skipped}foo=0123456789"), offset);
+
+        let body = options([("body", Value::Resource(h))]);
+        let response = request(&client, "POST", "http://localhost:8057/307", body);
+
+        own::assert_posted(&response);
+    }
+}
+
+#[test]
+fn testRedirect307DoesNotWaitFor100Continue() {
+    let _guard = set_up();
+    let client = get_http_client("testRedirect307DoesNotWaitFor100Continue");
+    let body = php_array!["foo" => "a".repeat(2 << 20)];
+
+    let response = request(
+        &client,
+        "POST",
+        "http://localhost:8057/307",
+        php_array!["body" => body],
+    );
+
+    let posted = response.to_array(true).unwrap();
+    assert_eq!(2 << 20, text(at(&posted, "foo")).len());
+    assert!(!debug(&response).contains("expect: 100-continue"));
+}
+
+/// `$response->getInfo('debug')`, in lower case.
+fn debug(response: &Response) -> String {
+    text(&response.get_info(Some("debug"))).to_ascii_lowercase()
+}
+
+#[test]
+fn testRedirect307DoesNotSendAChunkedBodyWithAContentLength() {
+    let _guard = set_up();
+    let client = get_http_client("testRedirect307DoesNotSendAChunkedBodyWithAContentLength");
+
+    let response = request(
+        &client,
+        "POST",
+        "http://localhost:8057/307",
+        php_array![
+            "body" => Value::Resource(php_temp("foo=0123456789", 0)),
+            "headers" => php_array!["Content-Length" => 14],
+        ],
+    );
+
+    own::assert_posted(&response);
+    assert!(!debug(&response).contains("transfer-encoding: chunked"));
+}
+
+/// Upstream runs `Fixtures/cancel_from_on_progress_in_stream.php`: PHP
+/// may write warnings to the standard output.
+#[test]
+fn testCancelFromOnProgressInStreamWritesNothingToStdout() {
+    let _guard = set_up();
+    let client = CurlHttpClient::default_client();
+    let (response, cancel) = own::CancelFromOnProgress::request(&client);
+
+    // Let body data arrive, so that the cancel happens in the curl_multi_exec() call of CurlHttpClient::stream()
+    thread::sleep(Duration::from_millis(100));
+    cancel.arm();
+
+    // A TransportException may end the stream.
+    client
+        .stream(vec![Arc::clone(&response)], None)
+        .for_each(drop);
+
+    assert_eq!(
+        "Response has been canceled.",
+        text(&response.get_info(Some("error")))
+    );
+}
+
+/// Upstream runs `Fixtures/cancel_from_on_progress.php`: PHP may write
+/// warnings to the standard error output.
+#[test]
+fn testCancelFromOnProgressWritesNothingToStderr() {
+    let _guard = set_up();
+    let client = CurlHttpClient::default_client();
+    let (response, cancel) = own::CancelFromOnProgress::request(&client);
+    cancel.arm();
+
+    // getContent() throws only when the response is canceled before its headers are processed, which depends on timing
+    let _ = response.get_content(true);
+
+    assert_eq!(
+        "Response has been canceled.",
+        text(&response.get_info(Some("error")))
+    );
+}
+
+#[test]
+fn testOverridingCookieUsingCurlOptions() {
+    let _guard = set_up();
+    let http_client = get_http_client("testOverridingCookieUsingCurlOptions");
+
+    assert_invalid_argument(
+        http_client.request(
+            "GET",
+            b"http://localhost:8057/",
+            extra_curl(CURLOPT_COOKIE, Value::from("foo=bar")),
+        ),
+        "Cannot set \"CURLOPT_COOKIE\" with \"extra.curl\", use option \"headers\" instead.",
+    );
+}
+
+#[test]
+fn testSendingCredentialsToOtherHostsUsingCurlOptions() {
+    let _guard = set_up();
+    let http_client = get_http_client("testSendingCredentialsToOtherHostsUsingCurlOptions");
+
+    assert_invalid_argument(
+        http_client.request(
+            "GET",
+            b"http://localhost:8057/",
+            extra_curl(CURLOPT_UNRESTRICTED_AUTH, Value::Bool(true)),
+        ),
+        "Cannot set \"CURLOPT_UNRESTRICTED_AUTH\" with \"extra.curl\".",
+    );
+}
+
+#[test]
+fn testAuthNtlmWinsOverUserinfo() {
+    let _guard = set_up();
+    let client = get_http_client("testAuthNtlmWinsOverUserinfo");
+    let response = request(
+        &client,
+        "GET",
+        "http://foo:bar@127.0.0.1:8057/",
+        options([("auth_ntlm", Value::from("user:pass"))]),
+    );
+
+    let body = response.to_array(true).unwrap();
+    let authorization = text(at(&body, "HTTP_AUTHORIZATION"));
+    let token = authorization.strip_prefix("NTLM ").unwrap();
+    assert!(!token.is_empty() && !token.contains([' ', ',']));
+    assert_eq!(
+        "http://127.0.0.1:8057/",
+        text(&response.get_info(Some("url")))
+    );
+}
+
+/// `new \ReflectionProperty($response, 'handle')`, as a weak reference.
+fn handle(response: &Response) -> Weak<Mutex<HandlerState>> {
+    let response = Arc::clone(response).into_any();
+    response.downcast::<CurlResponse>().unwrap().handle()
+}
+
+/// `self::assertNull($handle->get())`: the worker thread of the client may
+/// need a moment to release the handle.
+#[track_caller]
+fn assert_released(handle: &Weak<Mutex<HandlerState>>) {
+    let released = (0..200).any(|_| {
+        thread::sleep(Duration::from_millis(10));
+        0 == handle.strong_count()
+    });
+    assert!(released, "the handle is still used");
+}
+
+#[test]
+fn testHandleIsReleasedAfterGettingTheContentOfAHeadResponse() {
+    let _guard = set_up();
+    let client = get_http_client("testHandleIsReleasedAfterGettingTheContentOfAHeadResponse");
+    let response = request(
+        &client,
+        "HEAD",
+        "http://127.0.0.1:8057/head",
+        PhpArray::new(),
+    );
+    let handle = handle(&response);
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_eq!("", response.get_content(true).unwrap().to_string());
+    drop(response);
+
+    assert_released(&handle);
+}
+
+#[test]
+fn testHandleIsReleasedWhenTheResponseIsDestructedByACallback() {
+    let _guard = set_up();
+    let client = get_http_client("testHandleIsReleasedWhenTheResponseIsDestructedByACallback");
+    let response = request(&client, "GET", "http://127.0.0.1:8057/", PhpArray::new());
+    let handle = handle(&response);
+
+    assert_eq!(200, response.get_status_code().unwrap());
+
+    let response = Arc::new(Mutex::new(Some(response)));
+    let destructed = Arc::clone(&response);
+    let on_progress = case::closure(move |_| {
+        let response = destructed.lock().unwrap().take();
+        drop(response);
+        Ok(Value::Null)
+    });
+    request(
+        &client,
+        "GET",
+        "http://127.0.0.1:8057/",
+        options([("on_progress", on_progress)]),
+    )
+    .get_content(true)
+    .unwrap();
+
+    assert!(response.lock().unwrap().is_none());
+    assert_released(&handle);
+}
+
+/// The debug buffer is a part of the handle's state here.
+#[test]
+fn testResponseDebugBufferClosesOnDestruct() {
+    let _guard = set_up();
+    let client = get_http_client("testResponseDebugBufferClosesOnDestruct");
+    let response = request(
+        &client,
+        "HEAD",
+        "http://127.0.0.1:8057/head",
+        PhpArray::new(),
+    );
+    let debug_buffer = handle(&response);
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    response.get_content(true).unwrap();
+    drop(response);
+
+    assert_released(&debug_buffer);
+}
+
+#[test]
+fn testDebugInfoOnDestructWhileTheBodyIsInFlight() {
+    let _guard = set_up();
+    let client = get_http_client("testDebugInfoOnDestructWhileTheBodyIsInFlight");
+
+    let trace_info = Arc::new(Mutex::new(PhpArray::new()));
+    let captured = Arc::clone(&trace_info);
+    let on_progress = case::closure(move |arguments| {
+        if let Some(Value::Array(info)) = arguments.get(2) {
+            *captured.lock().unwrap() = info.clone();
+        }
+        Ok(Value::Null)
+    });
+    drop(request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-body",
+        options([("on_progress", on_progress)]),
+    ));
+
+    assert_ne!("", text(at(&trace_info.lock().unwrap(), "debug")));
+}
+
+#[test]
+fn testDebugInfoAfterDestructThrew() {
+    let _guard = set_up();
+    let client = get_http_client("testDebugInfoAfterDestructThrew");
+
+    let response = request(&client, "GET", "http://localhost:8057/404", PhpArray::new());
+    let e = expect_exception(Curl::destruct(response), case::CLIENT);
+    assert_ne!("", text(&e.response().unwrap().get_info(Some("debug"))));
+}
+
+#[track_caller]
+fn assert_not_a_removal(host: &str) {
+    let client = get_http_client("testResolveIsNotReadAsARemoval");
+    let resolve = php_array![host => "127.0.0.1"];
+
+    assert_invalid_argument(
+        client.request(
+            "GET",
+            format!("http://{host}:8057/").as_bytes(),
+            php_array!["resolve" => resolve],
+        ),
+        &format!("Cannot resolve host \"{host}\": curl would read it as the removal of an entry."),
+    );
+}
+
+#[test]
+fn testResolveIsNotReadAsARemoval() {
+    let _guard = set_up();
+    assert_not_a_removal("-symfony.com");
+}
+
+#[test]
+fn testNumericResolveIsNotReadAsARemoval() {
+    let _guard = set_up();
+    assert_not_a_removal("-5");
+}
+
+/// `'custom?'.http_build_query(['status' => $status, 'headers' =>
+/// ['Location: '.$location]])`.
+fn redirect(status: i64, location: &str) -> String {
+    let headers = php_array![format!("Location: {location}")];
+    let query = http_build_query(&php_array!["status" => status, "headers" => headers], b"&");
+    format!("custom?{}", String::from_utf8(query.unwrap()).unwrap())
+}
+
+#[test]
+fn testRelativeRedirectToGetDropsCredentialsOnOtherOrigins() {
+    let _guard = set_up();
+    // provideRelativeRedirectsToGet()
+    let see_other = redirect(303, "/");
+    let other_origin = redirect(302, &format!("http://localhost:8067/{see_other}"));
+    let cases = [
+        (
+            format!("http://localhost:8057/{see_other}"),
+            "http://localhost:8057/",
+            true,
+        ),
+        (
+            format!("http://foo:bar@localhost:8057/{see_other}"),
+            "http://localhost:8057/",
+            true,
+        ),
+        (
+            format!("http://localhost:8057/{other_origin}"),
+            "http://localhost:8067/",
+            false,
+        ),
+    ];
+
+    for (url, expected_url, expect_credentials) in cases {
+        let p = TestHttpServer::start(8067).unwrap();
+        let client = get_http_client("testRelativeRedirectToGetDropsCredentialsOnOtherOrigins");
+        let response = request(
+            &client,
+            "GET",
+            &url,
+            php_array![
+                "auth_bearer" => "foo",
+                "headers" => php_array!["Cookie" => "foo=bar"],
+            ],
+        );
+        let body = response.to_array(true);
+        p.stop();
+        let body = body.unwrap();
+
+        assert_eq!(expected_url, text(&response.get_info(Some("url"))));
+        let header = |name: &str| body.get(&Key::from(name)).map(text);
+        let credentials = [header("HTTP_AUTHORIZATION"), header("HTTP_COOKIE")];
+        let expected =
+            ["Bearer foo", "foo=bar"].map(|value| expect_credentials.then(|| value.to_owned()));
+        assert_eq!(expected, credentials);
+    }
+}
+
+#[test]
+fn testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError() {
+    let _guard = set_up();
+    native::connection_closed_before_the_end_of_the_headers::<Curl>();
+}
+
+#[test]
+fn testConnectionClosedAfterTheEndOfTheHeadersIsNotAnError() {
+    let _guard = set_up();
+    native::connection_closed_after_the_end_of_the_headers::<Curl>(&[
+        ("POST", "HTTP/1.1 204 No Content\r\n\r\n", 204, ""),
+        (
+            "GET",
+            "HTTP/1.1 302 Found\r\nLocation: \r\nContent-Length: 0\r\n\r\n",
+            302,
+            "",
+        ),
+    ]);
+}
+
+#[test]
+fn testNtlmChallengeThatCompletesWhileAnotherResponseIsAwaitedIsNotATransportError() {
+    let _guard = set_up();
+    let client = get_http_client(
+        "testNtlmChallengeThatCompletesWhileAnotherResponseIsAwaitedIsNotATransportError",
+    );
+    let address = respond_and_close(
+        "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: NTLM TlRMTVNTUAACAAAAAwADADgAAAAGgokCB7m5ksVjjAsAAAAAAAAAAHYAdgA7AAAACgB8TwAAAA9QUkQ=\r\nConnection: close\r\nContent-Length: 0\r\n\r\n",
+        Duration::ZERO,
+    );
+    let response = request(
+        &client,
+        "GET",
+        &format!("http://{address}/"),
+        options([("auth_ntlm", Value::from("user:pass"))]),
+    );
+
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let awaited = request(
+        &client,
+        "GET",
+        &format!("http://{}/", server.local_addr().unwrap()),
+        PhpArray::new(),
+    );
+
+    for item in client.stream(vec![Arc::clone(&awaited)], Some(0.1)) {
+        assert!(item.unwrap().1.is_timeout().unwrap());
+    }
+    awaited.cancel();
+
+    assert_eq!(401, response.get_status_code().unwrap());
 }

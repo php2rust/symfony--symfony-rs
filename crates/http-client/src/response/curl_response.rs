@@ -28,11 +28,12 @@
 
 use std::any::Any;
 use std::fmt;
+use std::io::SeekFrom;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::Duration;
 
-use curl::easy::{Easy2, Handler, InfoType, ReadError, WriteError};
+use curl::easy::{Easy2, Handler, InfoType, ReadError, SeekResult, WriteError};
 use curl::multi::Easy2Handle;
 use php_value::stream::{self, Resource};
 use php_value::{Key, PhpArray, PhpString, Value, clock};
@@ -97,8 +98,9 @@ pub struct HandlerState {
 pub enum Body {
     /// A string body, given to curl, or none.
     None,
-    /// `CURLOPT_READDATA`: a stream.
-    Resource(Resource),
+    /// `CURLOPT_READFUNCTION` over a stream, with where a seekable one
+    /// starts.
+    Resource(Resource, Option<i64>),
     /// `CURLOPT_READFUNCTION` over a callable: its `static $buffer` and
     /// `static $eof`.
     Callback {
@@ -265,10 +267,13 @@ impl CurlHandler {
             }
 
             if !data.starts_with(b"HTTP/")
+                && self.location.is_none()
                 && data.len() >= 9
                 && data[..9].eq_ignore_ascii_case(b"Location:")
             {
-                self.location = Some(trim(&data[9..data.len() - 2]).to_vec());
+                // curl ignores empty Location headers
+                self.location = Some(trim(&data[9..data.len() - 2]).to_vec())
+                    .filter(|location| !location.is_empty());
             }
             return true;
         }
@@ -375,11 +380,11 @@ impl CurlHandler {
         true
     }
 
-    /// `readRequestBody()` and `CURLOPT_READDATA`.
+    /// `readRequestBody()`, or `fread()` of a stream.
     fn read_body(&mut self, length: usize) -> Result<Vec<u8>> {
         match &mut self.body {
             Body::None => Ok(Vec::new()),
-            Body::Resource(resource) => Ok(stream::fread(
+            Body::Resource(resource, _) => Ok(stream::fread(
                 resource,
                 i64::try_from(length).unwrap_or(i64::MAX),
             )?
@@ -464,6 +469,20 @@ impl Handler for CurlHandler {
                 self.fail(e);
                 Err(ReadError::Abort)
             }
+        }
+    }
+
+    /// `CURLOPT_SEEKFUNCTION`: curl sends the body again.
+    fn seek(&mut self, whence: SeekFrom) -> SeekResult {
+        if let (Body::Resource(body, Some(start)), SeekFrom::Start(offset)) = (&self.body, whence)
+            && let Some(offset) = i64::try_from(offset)
+                .ok()
+                .and_then(|offset| start.checked_add(offset))
+            && stream::fseek(body, offset, 0).is_ok_and(|result| 0 == result)
+        {
+            SeekResult::Ok
+        } else {
+            SeekResult::CantSeek
         }
     }
 
@@ -915,6 +934,16 @@ fn transfer_done(worker: &mut CurlWorker, id: i64, result: std::result::Result<(
     if curl_sys::CURLE_RECV_ERROR == curl_code && b'H' == wait_for[0] && 400 <= http_code {
         multi.push(id, Activity::Chunk(Arc::new(DataChunk::first(0))));
         lock(&state).wait_for = [b'C', wait_for[1]];
+    } else if curl_sys::CURLE_OK == curl_code
+        && b'H' == wait_for[0]
+        && (401 != InfoGetters::response_code(handle) || !handle.get_ref().auth_ntlm)
+    {
+        // libcurl reports success when the connection closes before the end of the headers; a 401 ends in this state when curl gives up an NTLM handshake
+        let url =
+            InfoGetters::effective_url_bytes(handle).unwrap_or_else(|| lock(&state).url.clone());
+        let error = transport::connection_closed(&Value::String(url.into()));
+        multi.push(id, Activity::End(Some(error)));
+        return;
     }
     let wait_for = lock(&state).wait_for;
 
@@ -1164,6 +1193,7 @@ impl CurlResponse {
         let exec_counter = multi.lock().exec_counter;
         let weak = Arc::downgrade(&multi);
         let paused_state = Arc::clone(&state);
+        let pause_expiry = Arc::clone(&lock(&core).pause_expiry);
         let pause_handler = Callback::object(move |arguments| {
             let duration = arguments
                 .first()
@@ -1174,6 +1204,7 @@ impl CurlResponse {
             if 0.0 < duration {
                 let detach = exec_counter == multi.lock().exec_counter;
                 let expiry = duration + now();
+                *lock(&pause_expiry) = expiry;
                 {
                     let mut fields = multi.lock();
                     if let Some(entry) = fields.pause_expiries.iter_mut().find(|(j, _)| *j == id) {
@@ -1188,6 +1219,10 @@ impl CurlResponse {
                     multi.submit(Pending::Detach(id));
                 }
             } else {
+                {
+                    let mut pause_expiry = lock(&pause_expiry);
+                    *pause_expiry = pause_expiry.min(now());
+                }
                 multi.lock().pause_expiries.retain(|(j, _)| *j != id);
                 lock(&paused_state).paused = false;
                 multi.submit(Pending::Resume(id));
@@ -1247,6 +1282,12 @@ impl CurlResponse {
         lock(&self.fields)
     }
 
+    /// `\WeakReference::create($this->handle)`: what the response shares
+    /// with its curl handle, to see when the handle is released.
+    pub fn handle(&self) -> Weak<Mutex<HandlerState>> {
+        Arc::downgrade(&self.state)
+    }
+
     /// `CurlResponse::stream($responses, $timeout)`.
     pub fn stream(responses: Vec<Arc<Self>>, timeout: Option<f64>) -> TransportStream<Self> {
         TransportStream::new(responses, timeout)
@@ -1288,24 +1329,16 @@ impl CurlResponse {
             state.closed = true;
         }
 
-        if self.multi.lock().performing || self.multi.is_worker_thread() {
-            self.multi.lock().pending.push(Pending::Remove(self.id));
-            return;
-        }
-
-        let id = self.id;
-        self.multi.run(move |worker| worker.remove(id));
-
-        if self.multi.multi().lock().open_handles.is_empty() {
-            // Schedule DNS cache eviction for the next request
+        let performing = {
             let mut fields = self.multi.lock();
-            let dns = &mut fields.dns_cache;
-            if dns.evictions.is_empty() {
-                dns.evictions = std::mem::take(&mut dns.removals);
-            } else {
-                dns.removals.clear();
-            }
-            dns.hostnames = PhpArray::new();
+            fields.has_closed = true;
+            fields.pending.push(Pending::Remove(self.id));
+            fields.performing
+        };
+
+        if !performing {
+            // Removing an unfinished handle calls the progress function one last time
+            self.multi.remove_handles();
         }
     }
 
@@ -1364,6 +1397,9 @@ impl CurlResponse {
         };
         let result = f();
         self.multi.lock().performing = performing;
+        if !performing {
+            self.multi.remove_handles();
+        }
         result
     }
 }
@@ -1392,6 +1428,13 @@ impl TransportResponse for CurlResponse {
 
     fn url(&self) -> Value {
         Value::String(self.current_url().into())
+    }
+
+    fn total_time(&self) -> f64 {
+        lock(&self.state)
+            .curl_info
+            .get(&Key::from("total_time"))
+            .map_or(0.0, php_value::numeric::float_cast)
     }
 
     fn schedule(response: &Arc<Self>, running: &mut Vec<Group<Self>>) -> Result<()> {
@@ -1451,6 +1494,7 @@ impl TransportResponse for CurlResponse {
 
         let result = state.run(perform_job);
         state.lock().performing = false;
+        state.remove_handles();
         if let Some(Some(error)) = result {
             multi.push(first.id, Activity::End(Some(error)));
         }

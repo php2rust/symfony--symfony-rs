@@ -1,9 +1,9 @@
 //! MockResponseTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a.
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
 //!
 //! Upstream: symfony/http-client Tests/Response/MockResponseTest.php
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, php_array};
 use symfony_http_client::{
     HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory, ResponseInterface,
 };
@@ -103,6 +103,59 @@ fn testUrlHttpMethodMockResponse() {
     assert_eq!(
         Some(url.to_owned()),
         response_mock.get_request_url().map(|u| u.to_string())
+    );
+}
+
+#[test]
+fn testRedirectUrlIsResolvedFromTheLocationHeader() {
+    let check = |url, info: PhpArray, status, redirect_url: Option<&str>| {
+        let response = from_request(url, &MockResponse::new("", info));
+
+        assert_eq!(status, response.get_status_code().unwrap());
+        assert_eq!(
+            redirect_url.map_or(Value::Null, s),
+            response.get_info(Some("redirect_url"))
+        );
+    };
+    let location = |url: &str| php_array!["Location" => url];
+
+    check(
+        "https://example.com/foo/bar?a=b",
+        php_array!["http_code" => 302, "response_headers" => location("../baz?c=d")],
+        302,
+        Some("https://example.com/baz?c=d"),
+    );
+    check(
+        "https://example.com/",
+        php_array![
+            "http_code" => 307,
+            "response_headers" => location("https://example.org/"),
+            "redirect_url" => "https://example.net/",
+        ],
+        307,
+        Some("https://example.net/"),
+    );
+    check(
+        "https://example.com/",
+        php_array![
+            "http_code" => 301,
+            "response_headers" => location("https://example.org/"),
+            "redirect_url" => Value::Null,
+        ],
+        301,
+        None,
+    );
+    check(
+        "https://example.com/",
+        php_array!["http_code" => 201, "response_headers" => location("https://example.org/")],
+        201,
+        None,
+    );
+    check(
+        "https://example.com/",
+        php_array!["http_code" => 302],
+        302,
+        None,
     );
 }
 

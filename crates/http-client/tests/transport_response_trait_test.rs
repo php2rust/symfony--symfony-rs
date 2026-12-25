@@ -8,6 +8,7 @@
 
 use std::io::{self, Write};
 use std::sync::{Mutex, OnceLock, PoisonError};
+use std::time::{Duration, Instant};
 
 use flate2::Compression;
 use flate2::write::GzEncoder;
@@ -30,6 +31,11 @@ fn inflate(request: &Request, output: &mut Output<'_>) -> io::Result<()> {
     let target = request.target();
     let path = target.split(|&b| b == b'?').next().unwrap_or_default();
     match path {
+        b"/tiny-chunks" => {
+            output.header(b"Transfer-Encoding: chunked", true, 0);
+            let body = format!("{}0\r\n\r\n", "1\r\nx\r\n".repeat(100_000));
+            return output.echo(body.as_bytes());
+        }
         b"/matrix-error" => output.http_response_code(500),
         b"/matrix" => {}
         _ => return Ok(()),
@@ -129,4 +135,21 @@ fn testHighlyCompressedErrorBodyStaysReadableWhenTheResponseIsDiscarded() {
             "{name}"
         );
     }
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testManyTinyChunksAreReadInLinearTime() {
+    let _guard = set_up();
+    let client = CurlHttpClient::default_client();
+    let response = client.get(&url("/tiny-chunks")).unwrap();
+    response.get_headers(true).unwrap();
+
+    // The server handles one request at a time, so the body of the first response is queued meanwhile
+    client.get(&url("/")).unwrap().get_content(true).unwrap();
+
+    let start = Instant::now();
+    assert!("x".repeat(100_000).as_bytes() == response.get_content(true).unwrap().as_bytes());
+    // Upstream allows 4 seconds; this is a debug build.
+    assert!(start.elapsed() < Duration::from_secs(10));
 }

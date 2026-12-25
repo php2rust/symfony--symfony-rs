@@ -87,9 +87,9 @@ impl UserWrapper for Scripted {
         ok
     }
 
-    fn stream_stat(&mut self) -> Result<PhpArray> {
+    fn stream_stat(&mut self) -> Result<Option<PhpArray>> {
         self.log(json!(["stream_stat"]));
-        Ok(PhpArray::new())
+        Ok(Some(PhpArray::new()))
     }
 }
 

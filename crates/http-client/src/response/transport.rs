@@ -59,6 +59,12 @@ pub struct Core {
     pub json_data: Option<PhpArray>,
     /// `$inflate`.
     pub inflate: Inflate,
+    /// `$pauseExpiry`: when the response resumes, or was resumed; `0.0`
+    /// when it was never paused.
+    pub pause_expiry: Arc<Mutex<f64>>,
+    /// `$maxDurationExpiry`: `0.0` until a pause made the client count the
+    /// `max_duration` itself.
+    pub max_duration_expiry: f64,
 }
 
 /// `$inflate`: whether a gzip body may be decoded, then the decoder.
@@ -117,6 +123,8 @@ impl Default for Core {
             offset: 0,
             json_data: None,
             inflate: Inflate::Off,
+            pause_expiry: Arc::default(),
+            max_duration_expiry: 0.0,
         }
     }
 }
@@ -133,6 +141,14 @@ impl Core {
             Value::Null => None,
             other => Some(other.to_php_string().unwrap_or_default()),
         }
+    }
+
+    /// `$pauseExpiry`.
+    pub fn pause_expiry(&self) -> f64 {
+        *self
+            .pause_expiry
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// `$this->info['http_code']`.
@@ -223,7 +239,7 @@ pub(crate) fn status_code(h: &[u8]) -> Option<i64> {
 }
 
 /// `ltrim($s)`.
-fn trim_start(s: &[u8]) -> &[u8] {
+pub(crate) fn trim_start(s: &[u8]) -> &[u8] {
     let n = s
         .iter()
         .take_while(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'\0' | b'\x0B'))
@@ -268,6 +284,11 @@ pub trait TransportResponse: Send + Sync + Sized + 'static {
     /// `getInfo('url')`.
     fn url(&self) -> Value {
         self.lock().info("url")
+    }
+
+    /// `getInfo('total_time')`.
+    fn total_time(&self) -> f64 {
+        php_value::numeric::float_cast(&self.lock().info("total_time"))
     }
 
     /// The state, locked: never held while calling back into the loop.
@@ -391,6 +412,8 @@ pub struct TransportStream<R: TransportResponse> {
     has_activity: bool,
     timeout_max: f64,
     timeout_min: f64,
+    idle_time_max: f64,
+    max_duration_expiry: f64,
     group: usize,
     keys: Vec<i64>,
     key: usize,
@@ -438,6 +461,8 @@ impl<R: TransportResponse> TransportStream<R> {
             has_activity: false,
             timeout_max: 0.0,
             timeout_min: f64::INFINITY,
+            idle_time_max: 0.0,
+            max_duration_expiry: f64::INFINITY,
             group: 0,
             keys: Vec::new(),
             key: 0,
@@ -479,7 +504,8 @@ impl<R: TransportResponse> TransportStream<R> {
         if let Some(group) = self.running.last() {
             let wait = self
                 .timeout_min
-                .min((self.timeout_max - self.elapsed_timeout).max(0.0));
+                .min((self.timeout_max - self.idle_time_max).max(0.0))
+                .min((self.max_duration_expiry - now()).max(0.0));
             if -1 == R::select(&group.multi, &group.responses, wait) {
                 // usleep(min(500, 1E6 * $timeoutMin))
                 let seconds = self.timeout_min.clamp(0.0, 0.0005);
@@ -490,6 +516,30 @@ impl<R: TransportResponse> TransportStream<R> {
         self.elapsed_timeout = now() - self.last_activity.unwrap_or_else(now);
         self.step = Step::Round;
         true
+    }
+
+    /// The time spent paused counts toward `max_duration`: when it ends
+    /// for a response that was paused, after its error is pushed when that
+    /// time is over.
+    fn check_max_duration(multi: &Multi, j: i64, response: &Arc<R>) -> f64 {
+        let max_duration = php_value::numeric::float_cast(&response.lock().info("max_duration"));
+        if 0.0 >= max_duration {
+            return f64::INFINITY;
+        }
+        let total_time = response.total_time();
+        let expiry = {
+            let mut core = response.lock();
+            if 0.0 == core.max_duration_expiry {
+                core.max_duration_expiry = now() + max_duration - total_time;
+            }
+            core.max_duration_expiry
+        };
+        if now() < expiry {
+            return expiry;
+        }
+        let message = url_message("Max duration was reached for \"", &response.url());
+        multi.push(j, Activity::End(Some(Exception::transport(message))));
+        f64::INFINITY
     }
 
     /// Chooses the next response of the current group with activity.
@@ -506,12 +556,28 @@ impl<R: TransportResponse> TransportStream<R> {
             else {
                 continue;
             };
-            let response_timeout = response.lock().timeout;
+            let (response_timeout, pause_expiry) = {
+                let core = response.lock();
+                (core.timeout, core.pause_expiry())
+            };
             self.timeout_max = self
                 .timeout
                 .unwrap_or_else(|| self.timeout_max.max(response_timeout));
             self.timeout_min = self.timeout_min.min(response_timeout).min(1.0);
             self.last_chunk = None;
+
+            if 0.0 != pause_expiry && group.multi.lock().open_handles.contains(&j) {
+                self.max_duration_expiry = self.max_duration_expiry.min(Self::check_max_duration(
+                    &group.multi,
+                    j,
+                    &response,
+                ));
+            }
+            let idle_time = if self.timeout.is_none() && 0.0 != pause_expiry {
+                self.elapsed_timeout.min(now() - pause_expiry)
+            } else {
+                self.elapsed_timeout
+            };
 
             let mut multi = group.multi.lock();
             if multi.handles_activity.contains_key(&j) {
@@ -522,7 +588,7 @@ impl<R: TransportResponse> TransportStream<R> {
                 self.has_activity = true;
                 group.responses.retain(|(id, _)| *id != j);
                 continue;
-            } else if self.elapsed_timeout >= self.timeout_max {
+            } else if idle_time >= self.timeout_max {
                 let url = response.url();
                 let offset = {
                     let mut core = response.lock();
@@ -542,6 +608,7 @@ impl<R: TransportResponse> TransportStream<R> {
                 }
                 self.elapsed_timeout = self.timeout_max;
             } else {
+                self.idle_time_max = self.idle_time_max.max(idle_time);
                 continue;
             }
             drop(multi);
@@ -719,10 +786,22 @@ impl<R: TransportResponse> TransportStream<R> {
 
 /// `sprintf('Idle timeout reached for "%s".', $url)`.
 pub fn idle_timeout_message(url: &Value) -> PhpString {
+    url_message("Idle timeout reached for \"", url)
+}
+
+/// `sprintf('Connection closed before the end of the response headers for
+/// "%s".', $url)`.
+pub fn connection_closed(url: &Value) -> Exception {
+    Exception::transport(url_message(
+        "Connection closed before the end of the response headers for \"",
+        url,
+    ))
+}
+
+/// A message that ends with a quoted URL.
+fn url_message(start: &str, url: &Value) -> PhpString {
     let url = url.to_php_string().unwrap_or_default();
-    [b"Idle timeout reached for \"", url.as_bytes(), b"\"."]
-        .concat()
-        .into()
+    [start.as_bytes(), url.as_bytes(), b"\"."].concat().into()
 }
 
 impl<R: TransportResponse> Iterator for TransportStream<R> {
@@ -761,6 +840,8 @@ impl<R: TransportResponse> Iterator for TransportStream<R> {
                     self.has_activity = false;
                     self.timeout_max = 0.0;
                     self.timeout_min = self.timeout.unwrap_or(f64::INFINITY);
+                    self.idle_time_max = 0.0;
+                    self.max_duration_expiry = f64::INFINITY;
                     self.group = 0;
                     self.start_group();
                 }
@@ -923,31 +1004,36 @@ pub fn get_content<R: CommonResponse>(response: &Arc<R>, throw: bool) -> Result<
         check_status_code(response)?;
     }
 
+    let was_canceled = response.info_value("canceled").is_truthy();
+    let is_buffered = response.content().is_some();
+    let mut content: Option<Vec<u8>> = None;
+    let mut is_last = false;
+
+    for item in R::stream_one(response, None) {
+        let (_, chunk) = item?;
+        is_last = chunk.is_last()?;
+        // Otherwise, chunks are buffered in $this->content already
+        if !is_buffered && !is_last {
+            content
+                .get_or_insert_default()
+                .extend_from_slice(chunk.get_content()?.as_bytes());
+        }
+    }
+
+    // The stream drops responses that are canceled while it runs, e.g. from the "on_progress" callback
+    if !is_last && !was_canceled && response.info_value("canceled").is_truthy() {
+        let error = error_of(&response.info_value("error")).unwrap_or_default();
+        return Err(Exception::transport(error));
+    }
+
+    if let Some(content) = content {
+        return Ok(content.into());
+    }
+
     if response.content().is_none() {
-        let mut content: Option<Vec<u8>> = None;
-        for item in R::stream_one(response, None) {
-            let (_, chunk) = item?;
-            if !chunk.is_last()? {
-                content
-                    .get_or_insert_with(Vec::new)
-                    .extend_from_slice(chunk.get_content()?.as_bytes());
-            }
-        }
-
-        if let Some(content) = content {
-            return Ok(content.into());
-        }
-
-        if response.content().is_none() {
-            return Err(Exception::transport(
-                "Cannot get the content of the response twice: buffering is disabled.",
-            ));
-        }
-    } else {
-        for item in R::stream_one(response, None) {
-            // Chunks are buffered in $this->content already
-            item?;
-        }
+        return Err(Exception::transport(
+            "Cannot get the content of the response twice: buffering is disabled.",
+        ));
     }
 
     let Some(content) = response.content() else {

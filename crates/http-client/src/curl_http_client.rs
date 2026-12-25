@@ -24,7 +24,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use curl::easy::{Auth, Easy2, HttpVersion, IpResolve, List, SslVersion};
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, stream};
 use psr_log::LoggerInterface;
 
 use crate::callback::Callback;
@@ -215,6 +215,7 @@ const CURLOPTS_TO_CONFIG: &[(&str, &str)] = &[
     ("CURLOPT_CERTINFO", "capture_peer_cert_chain"),
     ("CURLOPT_USERAGENT", "normalized_headers"),
     ("CURLOPT_REFERER", "headers"),
+    ("CURLOPT_COOKIE", "headers"),
     // options used in CurlResponse
     ("CURLOPT_NOPROGRESS", "on_progress"),
     ("CURLOPT_PROGRESSFUNCTION", "on_progress"),
@@ -239,6 +240,7 @@ const CURLOPTS_TO_CHECK: &[&str] = &[
     "CURLOPT_PROTOCOLS",
     "CURLOPT_REDIR_PROTOCOLS",
     "CURLOPT_COOKIEFILE",
+    "CURLOPT_UNRESTRICTED_AUTH",
     "CURLINFO_REDIRECT_COUNT",
     "CURLOPT_HTTP09_ALLOWED",
     "CURLOPT_HEADEROPT",
@@ -465,6 +467,12 @@ impl CurlHttpClient {
                 let mut list = std::mem::take(&mut fields.dns_cache.evictions);
                 for (resolve_host, ip) in resolve.iter() {
                     let resolve_host = key_string(resolve_host);
+                    if !ip.is_null() && resolve_host.starts_with('-') {
+                        return Err(Exception::invalid_argument(format!(
+                            "Cannot resolve host \"{resolve_host}\": curl would read it as the removal of an entry."
+                        )));
+                    }
+
                     list.push(if ip.is_null() {
                         format!("-{resolve_host}:{port}")
                     } else {
@@ -547,7 +555,18 @@ impl CurlHttpClient {
             }
 
             let request_body = match &body {
-                Value::Resource(resource) => Body::Resource(resource.clone()),
+                Value::Resource(resource) => {
+                    let is_seekable = stream::stream_get_meta_data(resource)
+                        .ok()
+                        .and_then(|meta| meta.get(&Key::from("seekable")).map(Value::is_truthy))
+                        .unwrap_or(false);
+                    let start = if is_seekable {
+                        stream::ftell(resource)?
+                    } else {
+                        None
+                    };
+                    Body::Resource(resource.clone(), start)
+                }
                 other => Body::Callback {
                     body: other.clone(),
                     buffer: Vec::new(),
@@ -620,7 +639,8 @@ impl CurlHttpClient {
         }
 
         let max_redirects = int_option(&options, "max_redirects").max(0);
-        let redirect = RedirectResolver::new(&options, scheme, authority, no_proxy.clone());
+        let redirect =
+            RedirectResolver::new(&options, &http_header, scheme, authority, no_proxy.clone());
         let on_progress = options
             .get(&Key::from("on_progress"))
             .filter(|v| v.is_truthy())
@@ -822,11 +842,12 @@ impl CurlHttpClient {
         timeout: Option<f64>,
     ) -> ResponseStream {
         if self.multi.has_handle() && !self.multi.lock().performing {
-            let shared = Arc::clone(self.multi.shared());
-            self.multi.run(move |worker| {
-                drop(shared);
+            // curl forbids removing handles from its callbacks, which closing a response would do otherwise
+            self.multi.lock().performing = true;
+            self.multi.run(|worker| {
                 let _ = worker.multi.perform();
             });
+            self.multi.lock().performing = false;
         }
         Box::new(CurlResponse::stream(responses, timeout))
     }
@@ -860,11 +881,9 @@ impl HttpClientInterface for CurlHttpClient {
 
     fn with_options(&self, options: PhpArray) -> Result<Self> {
         Ok(Self {
-            default_options: self.trait_.merge_default_options(
-                options,
-                &self.default_options,
-                false,
-            )?,
+            default_options: self
+                .trait_
+                .with_options(options, &self.default_options, false)?,
             multi: Arc::clone(&self.multi),
             trait_: self.trait_.clone(),
             logger: self.logger.clone(),
@@ -935,7 +954,6 @@ fn apply_extra_option(easy: &mut Easy2<CurlHandler>, opt: i64, value: &Value) ->
         o if o == constant("CURLOPT_FRESH_CONNECT") => easy.fresh_connect(flag),
         o if o == constant("CURLOPT_FORBID_REUSE") => easy.forbid_reuse(flag),
         o if o == constant("CURLOPT_AUTOREFERER") => easy.autoreferer(flag),
-        o if o == constant("CURLOPT_UNRESTRICTED_AUTH") => easy.unrestricted_auth(flag),
         o if o == constant("CURLOPT_PATH_AS_IS") => easy.path_as_is(flag),
         o if o == constant("CURLOPT_EXPECT_100_TIMEOUT_MS") => {
             easy.expect_100_timeout(Duration::from_millis(uint))
@@ -943,7 +961,6 @@ fn apply_extra_option(easy: &mut Easy2<CurlHandler>, opt: i64, value: &Value) ->
         o if o == constant("CURLOPT_MAXCONNECTS") => {
             easy.max_connects(u32::try_from(uint).unwrap_or(u32::MAX))
         }
-        o if o == constant("CURLOPT_COOKIE") => easy.cookie(&text),
         o if o == constant("CURLOPT_ENCODING") => easy.accept_encoding(&text),
         _ => {
             return Err(Exception::transport(format!(
@@ -1085,6 +1102,8 @@ struct RedirectHeaders {
     authority: Vec<u8>,
     with_auth: Vec<Vec<u8>>,
     no_auth: Vec<Vec<u8>>,
+    /// Whether `no_auth` is the current one of both.
+    is_no_auth: bool,
 }
 
 /// What the response changes on its easy handle to follow a redirect.
@@ -1117,12 +1136,20 @@ fn starts_with_ci(h: &[u8], prefix: &str) -> bool {
 }
 
 impl RedirectResolver {
-    /// `createRedirectResolver($options, $scheme, $authority, $noProxy)`.
-    fn new(options: &PhpArray, scheme: Vec<u8>, authority: Vec<u8>, no_proxy: String) -> Self {
+    /// `createRedirectResolver($options, $headers, $scheme, $authority,
+    /// $noProxy)`.
+    fn new(
+        options: &PhpArray,
+        headers: &[Vec<u8>],
+        scheme: Vec<u8>,
+        authority: Vec<u8>,
+        no_proxy: String,
+    ) -> Self {
         let redirect_headers = (0 < int_option(options, "max_redirects")).then(|| {
-            let with_auth: Vec<Vec<u8>> = header_lines(options)
-                .into_iter()
+            let with_auth: Vec<Vec<u8>> = headers
+                .iter()
                 .filter(|h| !starts_with_ci(h, "Host:"))
+                .cloned()
                 .collect();
             let mut no_auth = with_auth.clone();
             let normalized = array_option(options, "normalized_headers");
@@ -1138,6 +1165,7 @@ impl RedirectResolver {
                 authority,
                 with_auth,
                 no_auth,
+                is_no_auth: false,
             }
         });
         Self {
@@ -1188,20 +1216,21 @@ impl RedirectResolver {
             rh.with_auth.retain(filter);
         }
 
-        let headers = match &self.redirect_headers {
-            Some(rh) if location.authority.is_some() => {
+        let headers = self.redirect_headers.as_mut().and_then(|rh| {
+            if location.authority.is_some() {
                 // Authorization and Cookie headers MUST NOT follow except for the initial scheme and authority
-                if url.scheme.as_deref() == Some(rh.scheme.as_slice())
-                    && location.authority.as_deref() == Some(rh.authority.as_slice())
-                {
-                    Some(rh.with_auth.clone())
-                } else {
-                    Some(rh.no_auth.clone())
-                }
+                rh.is_no_auth = url.scheme.as_deref() != Some(rh.scheme.as_slice())
+                    || location.authority.as_deref() != Some(rh.authority.as_slice());
+            } else if !no_content {
+                return None;
             }
-            Some(rh) if no_content => Some(rh.with_auth.clone()),
-            _ => None,
-        };
+            // A relative redirect stays on the origin of the previous request
+            Some(if rh.is_no_auth {
+                rh.no_auth.clone()
+            } else {
+                rh.with_auth.clone()
+            })
+        });
 
         let proxy = get_proxy_url(self.proxy.as_deref(), &url);
         check_https_proxy_support(proxy.as_deref(), &url, &self.no_proxy)?;

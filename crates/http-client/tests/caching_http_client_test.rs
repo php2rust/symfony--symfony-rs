@@ -9,18 +9,25 @@
 //! Upstream: symfony/http-client Tests/CachingHttpClientTest.php
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use php_value::clock::{MockClock, mock, sleep, time};
-use php_value::{Key, PhpArray, Value};
+use php_value::datetime::{self, gmdate};
+use php_value::{Key, PhpArray, Value, php_array};
+use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
+use rstest::rstest;
+use symfony_cache::array_adapter::StoredValue;
 use symfony_cache::{ArrayAdapter, TagAwareAdapter};
-use symfony_http_client::response::AsyncResponse;
+use symfony_http_client::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
+use symfony_http_client::retry::GenericRetryStrategy;
 use symfony_http_client::{
-    CachingHttpClient, FactoryItem, HttpClientInterface, MockBody, MockHttpClient, MockResponse,
-    NativeHttpClient, Response, ResponseFactory, ResponseStream, Result, Returned,
-    TraceableHttpClient,
+    CachingHttpClient, Chunk, FactoryItem, HttpClientInterface, MockBody, MockHttpClient,
+    MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream, Result,
+    RetryableHttpClient, Returned, TraceableHttpClient,
 };
 
 use crate::php::{assoc, s};
+use crate::recorder::{Log, recorder, sent_header};
 
 type Client = CachingHttpClient<MockHttpClient, TagAwareAdapter>;
 
@@ -1792,24 +1799,6 @@ fn testExplicitFreshnessInformationalStatusCodeIsNotStored() {
 }
 
 #[test]
-fn testInvalidExpiresDoesNotProvideExplicitFreshness() {
-    let t = set_up();
-    let mock_client = mock_client(vec![
-        response(
-            "invalid expires",
-            info(302, headers([("Expires", "not-a-date")])),
-        ),
-        response("fresh redirect", code(302)),
-    ]);
-
-    let client = t.client(mock_client);
-
-    let [first, second] = statuses_and_bodies(&client, "http://example.com/invalid-expires");
-    assert_eq!((302, "invalid expires".to_owned()), first);
-    assert_eq!((302, "fresh redirect".to_owned()), second);
-}
-
-#[test]
 fn testPublicNonDefaultStatusCodeUsesHeuristicFreshness() {
     let t = set_up();
     let last_modified = http_date(time() - 1000);
@@ -2906,4 +2895,1500 @@ fn testNullMaxTtlTriggersDeprecation() {
             .map(|d| String::from_utf8_lossy(&d.message).into_owned())
             .collect::<Vec<_>>()
     );
+}
+
+/// `['response_headers' => $headers]`.
+fn with_response_headers(headers: PhpArray) -> PhpArray {
+    php_array!["response_headers" => headers]
+}
+
+/// `new MockResponse($pieces, $info)`.
+fn pieces<const N: usize>(pieces: [&'static str; N], info: PhpArray) -> FactoryItem {
+    FactoryItem::from(MockResponse::new(MockBody::pieces(pieces), info))
+}
+
+/// `new ArrayAdapter(0, false)`, and the cache over it.
+fn items() -> (ArrayAdapter, Arc<TagAwareAdapter>) {
+    let items = ArrayAdapter::with_options(0, false, 0.0, 0, None).unwrap();
+    let cache = Arc::new(TagAwareAdapter::new(Arc::new(items.clone()), None, None));
+    (items, cache)
+}
+
+/// `new CachingHttpClient($client, $cache, $defaultOptions, true, $maxTtl)`.
+fn caching<C: HttpClientInterface + 'static>(
+    client: C,
+    cache: &Arc<TagAwareAdapter>,
+    max_ttl: i64,
+) -> CachingHttpClient<C, TagAwareAdapter> {
+    CachingHttpClient::new(
+        client,
+        Arc::clone(cache),
+        PhpArray::new(),
+        true,
+        Some(max_ttl),
+    )
+    .unwrap()
+}
+
+/// The values of `$items->getValues()` as `$value['value'] ?? $value`.
+fn cached_values(items: &ArrayAdapter) -> Vec<(Vec<u8>, PhpArray)> {
+    items
+        .get_values(false)
+        .into_iter()
+        .filter_map(|(key, value)| match value {
+            StoredValue::Plain(Value::Array(value)) => match value.get(&Key::from("value")) {
+                Some(Value::Array(inner)) => Some((key, inner.clone())),
+                _ => Some((key, value)),
+            },
+            _ => None,
+        })
+        .collect()
+}
+
+/// `self::getCachedChunkKeys($items, $content)`.
+fn cached_chunk_keys(items: &ArrayAdapter, content: &str) -> Vec<Vec<u8>> {
+    cached_values(items)
+        .into_iter()
+        .filter(|(_, value)| value.get(&Key::from("content")) == Some(&s(content)))
+        .map(|(key, _)| key)
+        .collect()
+}
+
+/// `self::deleteCachedChunk($items, $content)`.
+fn delete_cached_chunk(items: &ArrayAdapter, content: &str) {
+    let keys = cached_chunk_keys(items, content);
+    assert_eq!(1, keys.len());
+    assert!(items.delete_item(&keys[0]).unwrap());
+}
+
+/// `date_default_timezone_set($name)`. The default belongs to the thread,
+/// and each test has its own.
+fn set_default_timezone(name: &str) {
+    assert!(datetime::date_default_timezone_set(name));
+}
+
+const RESOURCE: &str = "https://example.com/resource";
+
+#[rstest]
+#[case::origin_fallback(PhpArray::new(), 200)]
+#[case::cache_only(with_headers(headers([("Cache-Control", "only-if-cached")])), 504)]
+fn testItTreatsMissingCachedChunkAsCacheMiss(#[case] options: PhpArray, #[case] expected: i64) {
+    let _t = set_up();
+    let (items, cache) = items();
+    let max_age = || with_response_headers(headers([("Cache-Control", "max-age=300")]));
+    let (mock_client, decorated) = shared(mock_client(vec![
+        pieces(["first ", "second"], max_age()),
+        response("replacement", max_age()),
+    ]));
+    let client = caching(decorated, &cache, 86400);
+
+    assert_eq!("first second", content(&get(&client, RESOURCE)));
+
+    delete_cached_chunk(&items, "first second");
+
+    let response = request(&client, "GET", RESOURCE, options);
+    assert_eq!(expected, status(&response));
+
+    if expected == 200 {
+        assert_eq!("replacement", content(&response));
+        assert_eq!("replacement", content(&get(&client, RESOURCE)));
+        assert_eq!(2, mock_client.get_requests_count());
+    } else {
+        assert_eq!("", content_unchecked(&response));
+        assert_eq!(1, mock_client.get_requests_count());
+    }
+}
+
+#[test]
+fn testItRefetchesWithoutValidatorsWhenRevalidatedCachedChunkIsMissing() {
+    let _t = set_up();
+    let (items, cache) = items();
+    let replacement = MockResponse::new(
+        "replacement",
+        with_response_headers(headers([("Cache-Control", "max-age=300")])),
+    );
+    let (mock_client, decorated) = shared(mock_client(vec![
+        pieces(
+            ["first ", "second"],
+            with_response_headers(headers([
+                ("Cache-Control", "max-age=0"),
+                ("ETag", "\"abc\""),
+            ])),
+        ),
+        response("", info(304, headers([("ETag", "\"abc\"")]))),
+        FactoryItem::from(Arc::clone(&replacement)),
+    ]));
+    let client = caching(decorated, &cache, 86400);
+
+    assert_eq!("first second", content(&get(&client, RESOURCE)));
+    delete_cached_chunk(&items, "first second");
+
+    let response = get(&client, RESOURCE);
+    assert_eq!(200, status(&response));
+    assert_eq!("replacement", content(&response));
+    assert_eq!(
+        None,
+        sent_header(&replacement.get_request_options(), "if-none-match")
+    );
+    assert_eq!(1, cached_chunk_keys(&items, "replacement").len());
+
+    assert_eq!("replacement", content(&get(&client, RESOURCE)));
+    assert_eq!(3, mock_client.get_requests_count());
+}
+
+#[test]
+fn testItDoesNotRevalidateTheRefetchOfAMissingCachedChunk() {
+    let _t = set_up();
+    let (items, cache) = items();
+    let not_modified = || response("", info(304, headers([("ETag", "\"abc\"")])));
+    let (mock_client, decorated) = shared(mock_client(vec![
+        pieces(
+            ["first ", "second"],
+            with_response_headers(headers([
+                ("Cache-Control", "max-age=0"),
+                ("ETag", "\"abc\""),
+            ])),
+        ),
+        not_modified(),
+        not_modified(),
+    ]));
+    let client = caching(decorated, &cache, 86400);
+
+    assert_eq!("first second", content(&get(&client, RESOURCE)));
+    delete_cached_chunk(&items, "first second");
+
+    assert_eq!(304, status(&get(&client, RESOURCE)));
+    assert_eq!(3, mock_client.get_requests_count());
+}
+
+/// The client of the two tests below: a stale response whose body is
+/// missing from the cache, then `$second`.
+fn stale_without_body(second: FactoryItem) -> CachingHttpClient<MockHttpClient, TagAwareAdapter> {
+    let (items, cache) = items();
+    let mock_client = mock_client(vec![
+        pieces(
+            ["first ", "second"],
+            with_response_headers(headers([("Cache-Control", "max-age=0, stale-if-error=60")])),
+        ),
+        second,
+    ]);
+    let client = caching(mock_client, &cache, 86400);
+
+    assert_eq!("first second", content(&get(&client, RESOURCE)));
+    delete_cached_chunk(&items, "first second");
+
+    client
+}
+
+#[test]
+fn testItForwardsServerErrorWhenStaleCachedChunkIsMissing() {
+    let _t = set_up();
+    let client = stale_without_body(response("error", code(500)));
+
+    let response = get(&client, RESOURCE);
+    assert_eq!(500, status(&response));
+    assert_eq!("error", content_unchecked(&response));
+}
+
+#[test]
+fn testItForwardsTransportErrorWhenStaleCachedChunkIsMissing() {
+    let _t = set_up();
+    let client = stale_without_body(response("", php_array!["error" => "Connection refused"]));
+
+    let e = get(&client, RESOURCE).get_status_code().unwrap_err();
+    assert!(e.is_a("Symfony\\Component\\HttpClient\\Exception\\TransportException"));
+    assert!(e.message().to_string().contains("Connection refused"));
+}
+
+#[test]
+fn testVariantsOfTheSameUrlAreCachedSideBySide() {
+    let t = set_up();
+    let (requests, mock_client) = recorder(
+        |_, _| (),
+        |_, _, options| {
+            MockResponse::new(
+                sent_header(options, "accept").unwrap(),
+                with_response_headers(headers([
+                    ("Cache-Control", "max-age=300"),
+                    ("Vary", "Accept"),
+                ])),
+            )
+        },
+    );
+    let client = t.client(mock_client);
+
+    for round in ["first", "second"] {
+        for accept in ["application/json", "application/xml"] {
+            let options = with_headers(headers([("Accept", accept)]));
+            let response = request(&client, "GET", "http://example.com/", options);
+            assert_eq!(format!("Accept: {accept}"), content(&response), "{round}");
+        }
+    }
+
+    assert_eq!(2, requests.lock().unwrap().len());
+}
+
+#[test]
+fn testResponseStoredBeforeTheVaryHeaderChangedIsEvicted() {
+    let t = set_up();
+    let vary =
+        || with_response_headers(headers([("Cache-Control", "max-age=300"), ("Vary", "Foo")]));
+    let client = t.build_client(vec![
+        response("for foo", vary()),
+        response(
+            "without vary",
+            with_response_headers(headers([("Cache-Control", "max-age=1")])),
+        ),
+        response("for bar", vary()),
+        response("for foo again", vary()),
+    ]);
+    let with_foo = |value: &str| {
+        let options = with_headers(headers([("Foo", value)]));
+        content(&request(&client, "GET", "http://example.com/", options))
+    };
+
+    assert_eq!("for foo", with_foo("foo"));
+    assert_eq!("for foo", with_foo("foo"));
+    assert_eq!("without vary", with_foo("bar"));
+    sleep(2);
+    assert_eq!("for bar", with_foo("bar"));
+    assert_eq!("for foo again", with_foo("foo"));
+}
+
+#[test]
+fn testItCanStreamNoStoreResponseWithOtherResponses() {
+    let t = set_up();
+    let client = t.build_client(vec![response("foo", code(200)), response("bar", code(200))]);
+
+    let no_store = with_headers(headers([("Cache-Control", "no-store")]));
+    let no_store_response = request(&client, "GET", "http://example.com/foo", no_store);
+    let async_response = get(&client, "http://example.com/bar");
+
+    assert_eq!(
+        "foobar",
+        collect(&client, vec![no_store_response, async_response])
+    );
+}
+
+#[test]
+fn testNumberOfCacheItemsDoesNotDependOnHowTheBodyIsChunked() {
+    let _t = set_up();
+    let (items, cache) = items();
+    let body = "-".repeat(20000);
+    let max_age = || with_response_headers(headers([("Cache-Control", "max-age=300")]));
+    let (mock_client, decorated) = shared(mock_client(vec![
+        response(&body, max_age()),
+        FactoryItem::from(MockResponse::new(
+            MockBody::pieces(vec!["-"; 20000]),
+            max_age(),
+        )),
+    ]));
+    let client = caching(decorated, &cache, 86400);
+
+    assert_eq!(body, content(&get(&client, "http://example.com/one-chunk")));
+    let items_count = items.get_values(false).len();
+
+    let url = "http://example.com/one-byte-chunks";
+    assert_eq!(body, content(&get(&client, url)));
+    assert_eq!(2 * items_count, items.get_values(false).len());
+
+    assert_eq!(body, content(&get(&client, url)));
+    assert_eq!(2, mock_client.get_requests_count());
+}
+
+#[test]
+fn testCachedBodyStoredInManySmallItemsIsReadInLargerPieces() {
+    let _t = set_up();
+    let (items, cache) = items();
+    let (mock_client, decorated) = shared(mock_client(vec![response(
+        "-",
+        with_response_headers(headers([("Cache-Control", "max-age=300")])),
+    )]));
+    let client = caching(decorated, &cache, 86400);
+
+    assert_eq!("-", content(&get(&client, "http://example.com/")));
+
+    // store the body with one item per byte, like before chunks were merged
+    let (metadata_key, mut metadata) = cached_values(&items)
+        .into_iter()
+        .find(|(_, value)| value.contains_key(&Key::from("status_code")))
+        .unwrap();
+    metadata.insert("next_chunk", s("chunk0"));
+    let store = |key: &[u8], value: PhpArray| {
+        let mut item = cache.get_item(key).unwrap();
+        item.set(Value::Array(value));
+        assert!(cache.save_deferred(&item));
+    };
+    store(&metadata_key, metadata);
+    for i in 0..20000 {
+        let next_chunk = if i < 19999 {
+            s(format!("chunk{}", i + 1))
+        } else {
+            Value::Null
+        };
+        store(
+            format!("chunk{i}").as_bytes(),
+            php_array!["content" => "-", "next_chunk" => next_chunk],
+        );
+    }
+    assert!(cache.commit());
+
+    let response = get(&client, "http://example.com/");
+    let pieces = client
+        .stream(vec![Arc::clone(&response)], None)
+        .filter(|item| {
+            let (_, chunk) = item.as_ref().unwrap();
+            !chunk.get_content().unwrap().as_bytes().is_empty()
+        })
+        .count();
+
+    assert_eq!("-".repeat(20000), content(&response));
+    assert_eq!(2, pieces);
+    assert_eq!(1, mock_client.get_requests_count());
+}
+
+#[test]
+fn testRedirectsThatAreNotFollowedAreCachedSeparately() {
+    let t = set_up();
+    let (_, mock_client) = recorder(
+        |_, _| (),
+        |_, _, options| {
+            if options
+                .get(&Key::from("max_redirects"))
+                .is_none_or(Value::is_truthy)
+            {
+                MockResponse::new(
+                    "final",
+                    with_response_headers(headers([("Cache-Control", "max-age=300")])),
+                )
+            } else {
+                MockResponse::new(
+                    "moved",
+                    info(
+                        301,
+                        headers([("Location", "/final"), ("Cache-Control", "max-age=300")]),
+                    ),
+                )
+            }
+        },
+    );
+    let client = t.client(mock_client);
+
+    for state in ["stored", "cached"] {
+        let options = php_array!["max_redirects" => 0];
+        let response = request(&client, "GET", "http://example.com/moved", options);
+        assert_eq!(301, status(&response), "{state}");
+        assert_eq!("moved", content_unchecked(&response), "{state}");
+        assert_eq!("cached" == state, has_header(&response, "age"), "{state}");
+
+        let response = get(&client, "http://example.com/moved");
+        assert_eq!(200, status(&response), "{state}");
+        assert_eq!("final", content(&response), "{state}");
+        assert_eq!("cached" == state, has_header(&response, "age"), "{state}");
+    }
+}
+
+#[rstest]
+#[case(s("0"))]
+#[case(s("-1"))]
+#[case(s("3600"))]
+#[case(s("not-a-date"))]
+#[case(Value::Array(php_array!["0", "Thu, 01 Jan 2099 00:00:00 GMT"]))]
+#[case(s("Thu, 01 Jan 2099 00:00:00 +0100"))]
+#[case(s("Fri, 01 Jan 2099 00:00:00 GMT"))]
+fn testInvalidExpiresDoesNotProvideExplicitFreshness(#[case] expires: Value) {
+    let t = set_up();
+    let second_response = MockResponse::new("fresh redirect", code(302));
+    let client = t.build_client(vec![
+        response(
+            "invalid expires",
+            info(302, php_array!["Expires" => expires, "ETag" => "\"v1\""]),
+        ),
+        FactoryItem::from(Arc::clone(&second_response)),
+    ]);
+
+    let [first, second] = statuses_and_bodies(&client, "http://example.com/invalid-expires");
+    assert_eq!((302, "invalid expires".to_owned()), first);
+    assert_eq!((302, "fresh redirect".to_owned()), second);
+    assert_eq!(
+        None,
+        sent_header(&second_response.get_request_options(), "if-none-match")
+    );
+}
+
+#[rstest]
+#[case(s("0"))]
+#[case(s("-1"))]
+#[case(s("3600"))]
+#[case(s("not-a-date"))]
+#[case(Value::Array(php_array!["0", "Thu, 01 Jan 2099 00:00:00 GMT"]))]
+#[case(s("Thu, 01 Jan 2099 00:00:00 +0100"))]
+#[case(s("Fri, 01 Jan 2099 00:00:00 GMT"))]
+fn testInvalidExpiresMeansAlreadyExpired(#[case] expires: Value) {
+    let t = set_up();
+    set_default_timezone("Europe/Paris");
+    let last_modified = http_date(time() - 30 * 86400);
+    let client = t.build_client(vec![
+        response(
+            "first",
+            with_response_headers(
+                php_array!["Expires" => expires, "Last-Modified" => last_modified],
+            ),
+        ),
+        response("second", PhpArray::new()),
+    ]);
+
+    assert_eq!(
+        ("first".to_owned(), "second".to_owned()),
+        twice(&client, "http://example.com/invalid-expires")
+    );
+}
+
+#[rstest]
+#[case::imf_fixdate(|time| gmdate("D, d M Y H:i:s \\G\\M\\T", time))]
+#[case::rfc_850(|time| gmdate("l, d-M-y H:i:s \\G\\M\\T", time))]
+#[case::asctime(|time| format!("{} {:>2} {}", gmdate("D M", time), gmdate("j", time), gmdate("H:i:s Y", time)))]
+#[case::imf_fixdate_with_0000(|time| gmdate("D, d M Y H:i:s +0000", time))]
+#[case::imf_fixdate_with_utc(|time| gmdate("D, d M Y H:i:s \\U\\T\\C", time))]
+#[case::imf_fixdate_in_lowercase(|time| gmdate("D, d M Y H:i:s \\G\\M\\T", time).to_lowercase())]
+fn testExpiresIsReadAsUtcInEachHttpDateFormat(#[case] format: fn(i64) -> String) {
+    let t = set_up();
+    set_default_timezone("America/New_York");
+    let expires = format(time() + 60);
+    let client = t.build_client(vec![
+        response(
+            "first",
+            with_response_headers(headers([("Expires", &expires)])),
+        ),
+        response("second", PhpArray::new()),
+    ]);
+
+    let url = "http://example.com/expires";
+    assert_eq!(
+        ("first".to_owned(), "first".to_owned()),
+        twice(&client, url)
+    );
+
+    sleep(61);
+
+    assert_eq!("second", content(&get(&client, url)));
+}
+
+#[test]
+fn testExpiresAfter2038() {
+    let t = set_up();
+    let client = t.build_client(vec![
+        response(
+            "first",
+            with_response_headers(headers([("Expires", "Thu, 01 Jan 2099 00:00:00 GMT")])),
+        ),
+        response("second", PhpArray::new()),
+    ]);
+
+    assert_eq!(
+        ("first".to_owned(), "first".to_owned()),
+        twice(&client, "http://example.com/expires")
+    );
+}
+
+#[test]
+fn testRfc850TwoDigitYearMoreThan50YearsAheadIsInThePastCentury() {
+    let t = set_up();
+    let year: i32 = gmdate("Y", time()).parse().unwrap();
+    let new_year = |year: i32| {
+        let time = php_value::dateparse::strtotime(
+            format!("{year}-01-01 00:00:00 UTC").as_bytes(),
+            time(),
+        );
+        gmdate("l, d-M-y H:i:s \\G\\M\\T", time.unwrap().unwrap())
+    };
+    let expiring = |body: &str, expires: &str| {
+        response(body, with_response_headers(headers([("Expires", expires)])))
+    };
+    let client = t.build_client(vec![
+        expiring("next fifty years", &new_year(year + 50)),
+        expiring("past century", &new_year(year + 51 - 100)),
+        response("fresh", PhpArray::new()),
+    ]);
+
+    assert_eq!(
+        ("next fifty years".to_owned(), "next fifty years".to_owned()),
+        twice(&client, "http://example.com/next-fifty-years")
+    );
+    assert_eq!(
+        ("past century".to_owned(), "fresh".to_owned()),
+        twice(&client, "http://example.com/past-century")
+    );
+}
+
+#[test]
+fn testInvalidLastModifiedGivesNoHeuristicFreshness() {
+    let t = set_up();
+    set_default_timezone("America/New_York");
+    let client = t.build_client(vec![
+        response(
+            "first",
+            with_response_headers(headers([("Last-Modified", "-1")])),
+        ),
+        response("second", PhpArray::new()),
+    ]);
+
+    assert_eq!(
+        ("first".to_owned(), "second".to_owned()),
+        twice(&client, "http://example.com/invalid-last-modified")
+    );
+}
+
+#[test]
+fn testInvalidLastModifiedIsNotSentAsValidator() {
+    let t = set_up();
+    let second_response = MockResponse::new("second", PhpArray::new());
+    let client = t.build_client(vec![
+        response(
+            "first",
+            with_response_headers(headers([
+                ("Last-Modified", "-1"),
+                ("Cache-Control", "max-age=0"),
+            ])),
+        ),
+        FactoryItem::from(Arc::clone(&second_response)),
+    ]);
+
+    assert_eq!(
+        ("first".to_owned(), "second".to_owned()),
+        twice(&client, "http://example.com/invalid-last-modified")
+    );
+    assert_eq!(
+        None,
+        sent_header(&second_response.get_request_options(), "if-modified-since")
+    );
+}
+
+#[test]
+fn testInvalidLastModifiedDoesNotMatchClientIfModifiedSince() {
+    let t = set_up();
+    set_default_timezone("America/New_York");
+    let client = t.build_client(vec![response(
+        "cached",
+        with_response_headers(headers([
+            ("Last-Modified", "-1"),
+            ("Cache-Control", "max-age=300"),
+        ])),
+    )]);
+
+    let url = "http://example.com/invalid-last-modified";
+    assert_eq!("cached", content(&get(&client, url)));
+
+    let now = http_date(time());
+    let options = with_headers(headers([("If-Modified-Since", &now)]));
+    let response = request(&client, "GET", url, options);
+
+    assert_eq!(200, status(&response));
+    assert_eq!("cached", content(&response));
+}
+
+#[rstest]
+#[case("-1")]
+#[case("3600")]
+fn testInvalidIfModifiedSinceIsIgnored(#[case] if_modified_since: &str) {
+    let t = set_up();
+    let client = t.build_client(vec![response(
+        "cached",
+        with_response_headers(headers([
+            ("Last-Modified", "Wed, 21 Oct 2015 07:28:00 GMT"),
+            ("Cache-Control", "max-age=300"),
+        ])),
+    )]);
+
+    let url = "http://example.com/invalid-if-modified-since";
+    assert_eq!("cached", content(&get(&client, url)));
+
+    let options = with_headers(headers([("If-Modified-Since", if_modified_since)]));
+    let response = request(&client, "GET", url, options);
+
+    assert_eq!(200, status(&response));
+    assert_eq!("cached", content(&response));
+}
+
+#[rstest]
+#[case(headers([("Date", "-1"), ("Cache-Control", "max-age=600")]))]
+#[case(headers([("Date", "3600"), ("Expires", "Thu, 01 Jan 2099 00:00:00 GMT")]))]
+fn testInvalidDateFallsBackToTheResponseTime(#[case] headers: PhpArray) {
+    let t = set_up();
+    set_default_timezone("America/New_York");
+    let client = t.build_client(vec![
+        response("first", with_response_headers(headers)),
+        response("second", PhpArray::new()),
+    ]);
+
+    assert_eq!(
+        ("first".to_owned(), "first".to_owned()),
+        twice(&client, "http://example.com/invalid-date")
+    );
+}
+
+#[rstest]
+#[case::zero("0")]
+#[case::shorter("1")]
+#[case::longer("1000")]
+fn testRevalidationKeepsTheContentLengthOfTheStoredResponse(#[case] content_length: &str) {
+    let t = set_up();
+    let client = t.build_client(vec![
+        response(
+            "foo",
+            with_response_headers(headers([
+                ("ETag", "\"abc\""),
+                ("Cache-Control", "max-age=1"),
+                ("Content-Length", "3"),
+            ])),
+        ),
+        response(
+            "",
+            info(
+                304,
+                headers([
+                    ("ETag", "\"abc\""),
+                    ("Cache-Control", "max-age=60"),
+                    ("Content-Length", content_length),
+                ]),
+            ),
+        ),
+    ]);
+
+    assert_eq!("foo", content(&get(&client, "http://example.com/")));
+
+    sleep(2);
+
+    for state in ["revalidated", "cached"] {
+        let response = get(&client, "http://example.com/");
+        assert_eq!("foo", content(&response), "{state}");
+        assert_eq!(
+            Some(&Value::Array(php_array!["3"])),
+            response_headers(&response).get(&Key::from("content-length")),
+            "{state}"
+        );
+    }
+}
+
+const PERMANENT: &str = "HTTP/1.1 301 Moved Permanently";
+const FOUND: &str = "HTTP/1.1 302 Found";
+
+#[rstest]
+#[case::no_redirect(&[], ["v1", "v1", "v1"])]
+#[case::informational_response(&["HTTP/1.1 103 Early Hints", "Link: </style.css>"], ["v1", "v1", "v1"])]
+#[case::permanent(&[PERMANENT, "Location: /v1"], ["v1", "v1", "v1"])]
+#[case::permanent_308(&["HTTP/2 308", "location: /v1"], ["v1", "v1", "v1"])]
+#[case::modified_recently(&[PERMANENT, "Location: /v1", "Last-Modified: {RECENTLY}"], ["v1", "v1", "v1"])]
+#[case::can_be_reused_for_longer(&[PERMANENT, "Location: /v1", "Cache-Control: max-age=86400"], ["v1", "v1", "v1"])]
+#[case::can_be_reused_for_10_seconds(&[PERMANENT, "Location: /v1", "Cache-Control: max-age=10"], ["v1", "v1", "v2"])]
+#[case::already_expired(&[PERMANENT, "Location: /v1", "Expires: 0"], ["v1", "v2", "v3"])]
+#[case::must_be_revalidated(&[PERMANENT, "Location: /v1", "Cache-Control: no-cache"], ["v1", "v2", "v3"])]
+#[case::must_not_be_stored(&[PERMANENT, "Location: /v1", "Cache-Control: no-store"], ["v1", "v2", "v3"])]
+#[case::found(&[FOUND, "Location: /v1"], ["v1", "v2", "v3"])]
+#[case::see_other(&["HTTP/1.1 303 See Other", "Location: /v1"], ["v1", "v2", "v3"])]
+#[case::temporary_307(&["HTTP/2 307", "location: /v1"], ["v1", "v2", "v3"])]
+#[case::permanent_to_found(&[PERMANENT, "Location: /last", FOUND, "Location: /v1"], ["v1", "v2", "v3"])]
+#[case::found_to_permanent(&[FOUND, "Location: /last", PERMANENT, "Location: /v1"], ["v1", "v2", "v3"])]
+fn testRedirectedResponseIsNotReusedLongerThanItsRedirects(
+    #[case] redirect_headers: &[&str],
+    #[case] expected_contents: [&str; 3],
+) {
+    let t = set_up();
+    let recently = http_date(time() - 5);
+    let lines: Vec<Value> = redirect_headers
+        .iter()
+        .map(|line| s(line.replace("{RECENTLY}", &recently)))
+        .chain([s("HTTP/1.1 200 OK"), s("Cache-Control: max-age=3600")])
+        .collect();
+    let (_, mock_client) = recorder(
+        |_, _| (),
+        move |version, _, _| {
+            MockResponse::new(
+                format!("v{version}"),
+                with_response_headers(PhpArray::list(lines.clone())),
+            )
+        },
+    );
+    let client = t.client(mock_client);
+
+    let url = "http://example.com/latest";
+    let (first, second) = twice(&client, url);
+    sleep(11);
+    let third = content(&get(&client, url));
+
+    assert_eq!(
+        expected_contents,
+        [first, second, third].each_ref().map(String::as_str)
+    );
+}
+
+#[test]
+fn testRevalidationDoesNotExtendTheLifetimeBeyondTheOneOfTheRedirects() {
+    let t = set_up();
+    let lines = |last: &str| {
+        header_lines([
+            PERMANENT,
+            "Location: /v1",
+            "Cache-Control: max-age=10",
+            last,
+            "Cache-Control: max-age=3600",
+            "ETag: \"v1\"",
+        ])
+    };
+    let client = t.build_client(vec![
+        response("v1", with_response_headers(lines("HTTP/1.1 200 OK"))),
+        response("", info(304, lines("HTTP/1.1 304 Not Modified"))),
+        response("v2", PhpArray::new()),
+    ]);
+
+    let url = "http://example.com/latest";
+    assert_eq!("v1", content(&get(&client, url)));
+    sleep(11);
+    assert_eq!("v1", content(&get(&client, url)));
+    sleep(11);
+    assert_eq!("v2", content(&get(&client, url)));
+}
+
+#[test]
+fn testValidatorsOfAResponseReachedThroughATemporaryRedirectAreNotSent() {
+    let t = set_up();
+    let (sent_validators, mock_client) = recorder(
+        |_, options| sent_header(options, "if-none-match"),
+        |_, _, _| {
+            MockResponse::new(
+                "v1",
+                with_response_headers(header_lines([
+                    FOUND,
+                    "Location: /v1",
+                    "HTTP/1.1 200 OK",
+                    "ETag: \"v1\"",
+                ])),
+            )
+        },
+    );
+    let client = t.client(mock_client);
+
+    twice(&client, "http://example.com/latest");
+
+    assert_eq!(vec![None, None], *sent_validators.lock().unwrap());
+}
+
+#[test]
+fn testRevalidationThroughATemporaryRedirectRemovesTheStoredResponse() {
+    let t = set_up();
+    let (sent_validators, mock_client) = recorder(
+        |_, options| sent_header(options, "if-none-match"),
+        |number, _, _| match number {
+            1 => MockResponse::new(
+                "v1",
+                with_response_headers(header_lines([
+                    PERMANENT,
+                    "Location: /v1",
+                    "Cache-Control: max-age=10",
+                    "HTTP/1.1 200 OK",
+                    "Cache-Control: max-age=3600",
+                    "ETag: \"v1\"",
+                ])),
+            ),
+            2 => MockResponse::new(
+                "",
+                info(
+                    304,
+                    header_lines([
+                        FOUND,
+                        "Location: /v1",
+                        "HTTP/1.1 304 Not Modified",
+                        "Cache-Control: max-age=3600",
+                        "ETag: \"v1\"",
+                    ]),
+                ),
+            ),
+            _ => MockResponse::new("v2", PhpArray::new()),
+        },
+    );
+    let client = t.client(mock_client);
+
+    let url = "http://example.com/latest";
+    assert_eq!("v1", content(&get(&client, url)));
+    sleep(11);
+    assert_eq!("v1", content(&get(&client, url)));
+    assert_eq!("v2", content(&get(&client, url)));
+    assert_eq!(
+        vec![None, Some("If-None-Match: \"v1\"".to_owned()), None],
+        *sent_validators.lock().unwrap()
+    );
+}
+
+#[test]
+fn testUnfollowedRedirectIsStoredWithItsOwnLifetime() {
+    let t = set_up();
+    let client = t.build_client(vec![
+        response(
+            "v1",
+            with_response_headers(header_lines([
+                FOUND,
+                "Location: /v1",
+                "Cache-Control: max-age=60",
+            ])),
+        ),
+        response("v2", PhpArray::new()),
+    ]);
+
+    for _ in 0..2 {
+        let options = php_array!["max_redirects" => 0];
+        let response = request(&client, "GET", "http://example.com/latest", options);
+        assert_eq!("v1", content_unchecked(&response));
+    }
+}
+
+#[rstest]
+#[case::canceled(|response: &Response| response.cancel())]
+#[case::destructed(|_: &Response| ())]
+fn testDiscardedResponseIsNotCached(#[case] discard: fn(&Response)) {
+    let t = set_up();
+    let max_age = || info(200, headers([("Cache-Control", "max-age=300")]));
+    let (mock_client, decorated) = shared(mock_client(vec![
+        pieces(["foo", "bar"], max_age()),
+        pieces(["foo", "bar"], max_age()),
+    ]));
+    let client = t.client(decorated);
+
+    let url = "http://example.com/discarded";
+    let response = get(&client, url);
+    assert_eq!(200, status(&response));
+    discard(&response);
+    drop(response);
+
+    for _ in 0..2 {
+        assert_eq!("foobar", content(&get(&client, url)));
+        assert_eq!(2, mock_client.get_requests_count());
+    }
+}
+
+#[rstest]
+#[case::head("HEAD", 200, Some("3"))]
+#[case::no_content("GET", 204, None)]
+#[case::content_length_0("GET", 200, Some("0"))]
+fn testDiscardedResponseWithoutContentIsCached(
+    #[case] method: &str,
+    #[case] status_code: i64,
+    #[case] content_length: Option<&str>,
+) {
+    let t = set_up();
+    let answer = || {
+        let mut headers = headers([("Cache-Control", "max-age=300")]);
+        if let Some(content_length) = content_length {
+            headers.insert("Content-Length", s(content_length));
+        }
+        response("", info(status_code, headers))
+    };
+    let (mock_client, decorated) = shared(mock_client(vec![answer(), answer()]));
+    let client = t.client(decorated);
+
+    let url = "http://example.com/discarded";
+    let response = request(&client, method, url, PhpArray::new());
+    assert_eq!(status_code, status(&response));
+    drop(response);
+
+    let response = request(&client, method, url, PhpArray::new());
+    assert_eq!(status_code, status(&response));
+    assert_eq!("", content(&response));
+    assert_eq!(1, mock_client.get_requests_count());
+}
+
+/// The decorated client of the test below: it cancels a response at its
+/// chunk "bar".
+struct Canceling(Arc<MockHttpClient>);
+
+impl HttpClientInterface for Canceling {
+    fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
+        let client = Arc::new(Shared(Arc::clone(&self.0)));
+        let passthru: Passthru = Arc::new(|chunk: Chunk, context: AsyncContext| {
+            let chunk = if chunk.get_content()?.as_bytes() == b"bar" {
+                context.cancel()
+            } else {
+                chunk
+            };
+            let chunks: ChunkIter = Box::new(std::iter::once(Ok(chunk)));
+            Ok(Some(chunks))
+        });
+
+        Ok(AsyncResponse::new(
+            client,
+            method,
+            url,
+            options,
+            Some(passthru),
+        )?)
+    }
+
+    fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
+        symfony_http_client::async_decorator_trait::stream(responses, timeout, "Canceling")
+    }
+
+    fn with_options(&self, options: PhpArray) -> Result<Self> {
+        Ok(Self(Arc::new(self.0.with_options(options)?)))
+    }
+
+    fn reset(&self) {
+        self.0.reset();
+    }
+}
+
+#[test]
+fn testResponseCanceledByDecoratedClientIsNotCached() {
+    let t = set_up();
+    let max_age = || info(200, headers([("Cache-Control", "max-age=300")]));
+    let mock_client = Arc::new(mock_client(vec![
+        pieces(["foo", "bar"], max_age()),
+        pieces(["foo", "bar"], max_age()),
+    ]));
+    let client = t.client(Canceling(Arc::clone(&mock_client)));
+
+    assert_eq!(
+        ("foo".to_owned(), "foo".to_owned()),
+        twice(&client, "http://example.com/canceled")
+    );
+    assert_eq!(2, mock_client.get_requests_count());
+}
+
+#[rstest]
+#[case::auth_bearer(php_array!["auth_bearer" => "alice"], php_array!["auth_bearer" => "bob"])]
+#[case::auth_basic(php_array!["auth_basic" => "alice:secret"], php_array!["auth_basic" => php_array!["bob", "secret"]])]
+#[case::authorization_header(with_headers(headers([("Authorization", "Bearer alice")])), with_headers(headers([("Authorization", "Bearer bob")])))]
+#[case::cookie_header(with_headers(headers([("Cookie", "session=alice")])), with_headers(headers([("Cookie", "session=bob")])))]
+#[case::accept_language_header(with_headers(headers([("Accept-Language", "fr")])), with_headers(headers([("Accept-Language", "de")])))]
+#[case::auth_ntlm(php_array!["auth_ntlm" => "alice:secret"], php_array!["auth_ntlm" => php_array!["bob", "secret"]])]
+#[case::local_cert(php_array!["local_cert" => "/path/to/alice.pem"], php_array!["local_cert" => "/path/to/bob.pem"])]
+#[case::local_pk(php_array!["local_cert" => "/path/to/cert.pem", "local_pk" => "/path/to/alice.key"], php_array!["local_cert" => "/path/to/cert.pem", "local_pk" => "/path/to/bob.key"])]
+#[case::proxy(php_array!["proxy" => "http://alice:secret@proxy.example.com:3128"], php_array!["proxy" => "http://bob:secret@proxy.example.com:3128"])]
+fn testWithOptionsAffectsCacheKey(#[case] alice_options: PhpArray, #[case] bob_options: PhpArray) {
+    let t = set_up();
+    let max_age = || with_response_headers(headers([("Cache-Control", "max-age=300")]));
+    let client = t.build_private_client(vec![
+        response("response for alice", max_age()),
+        response("response for bob", max_age()),
+        response("response for anonymous", max_age()),
+    ]);
+    let alice = client.with_options(alice_options).unwrap();
+    let bob = client.with_options(bob_options).unwrap();
+
+    let url = "http://example.com/foo-bar";
+    assert_eq!("response for alice", content(&get(&alice, url)));
+    assert_eq!("response for bob", content(&get(&bob, url)));
+    assert_eq!("response for anonymous", content(&get(&client, url)));
+    assert_eq!("response for alice", content(&get(&alice, url)));
+}
+
+#[rstest]
+#[case::auth_bearer(php_array!["auth_bearer" => "foo"])]
+#[case::auth_basic(php_array!["auth_basic" => "foo:bar"])]
+#[case::authorization_header(with_headers(headers([("Authorization", "Bearer foo")])))]
+#[case::auth_ntlm(php_array!["auth_ntlm" => "foo:bar"])]
+fn testASharedCacheDoesntStoreAResponseFromRequestWithAuthorizationFromWithOptions(
+    #[case] options: PhpArray,
+) {
+    let t = set_up();
+    let client = t
+        .build_client(vec![
+            response(
+                "foo",
+                with_response_headers(headers([("Cache-Control", "max-age=300")])),
+            ),
+            response("bar", PhpArray::new()),
+        ])
+        .with_options(options)
+        .unwrap();
+
+    assert_eq!(
+        ("foo".to_owned(), "bar".to_owned()),
+        twice(&client, "http://example.com/foo-bar")
+    );
+}
+
+/// A mock client that logs the options of each request.
+fn options_recorder() -> (Log<PhpArray>, MockHttpClient) {
+    recorder(
+        |_, options| options.clone(),
+        |_, _, _| MockResponse::new("", PhpArray::new()),
+    )
+}
+
+/// The options of the last request have these values.
+#[track_caller]
+fn assert_last_options(requests: &Log<PhpArray>, expected: &PhpArray) {
+    let requests = requests.lock().unwrap();
+    let options = requests.last().unwrap();
+    for (name, value) in expected.iter() {
+        assert_eq!(Some(value), options.get(name), "{name:?}");
+    }
+}
+
+fn fingerprint() -> PhpArray {
+    php_array!["pin-sha256" => php_array!["AAAA"]]
+}
+
+const PROXY: &str = "http://proxy.example.com:3128";
+
+#[test]
+fn testOptionsFromWithOptionsReachTheDecoratedClient() {
+    let t = set_up();
+    let (requests, mock_client) = options_recorder();
+    let options = php_array![
+        "max_redirects" => 0,
+        "timeout" => 1.5,
+        "proxy" => PROXY,
+        "peer_fingerprint" => fingerprint(),
+        "json" => php_array!["foo" => "bar"],
+    ];
+    let client = t.client(mock_client).with_options(options).unwrap();
+    content(&request(
+        &client,
+        "POST",
+        "http://example.com/foo-bar",
+        PhpArray::new(),
+    ));
+
+    assert_last_options(
+        &requests,
+        &php_array![
+            "max_redirects" => 0,
+            "timeout" => 1.5,
+            "proxy" => PROXY,
+            "peer_fingerprint" => fingerprint(),
+            "body" => "{\"foo\":\"bar\"}",
+        ],
+    );
+}
+
+#[test]
+fn testDefaultOptionsOfTheDecoratedClientApply() {
+    let t = set_up();
+    let (requests, mock_client) = options_recorder();
+    let mock_client = mock_client
+        .with_options(php_array![
+            "max_redirects" => 0,
+            "max_duration" => 2.5,
+            "proxy" => PROXY,
+            "peer_fingerprint" => fingerprint(),
+            "headers" => headers([("Accept", "application/json")]),
+        ])
+        .unwrap();
+    let client = t.client(mock_client);
+    let url = "http://example.com/foo-bar";
+    let accept = || Some("Accept: application/json".to_owned());
+    let last_accept = || sent_header(requests.lock().unwrap().last().unwrap(), "accept");
+
+    content(&get(&client, url));
+
+    assert_last_options(
+        &requests,
+        &php_array![
+            "max_redirects" => 0,
+            "max_duration" => 2.5,
+            "proxy" => PROXY,
+            "peer_fingerprint" => fingerprint(),
+        ],
+    );
+    assert_eq!(accept(), last_accept());
+
+    let options = php_array!["max_redirects" => 3, "body" => "foo"];
+    content(&request(&client, "POST", url, options));
+
+    assert_last_options(
+        &requests,
+        &php_array!["max_redirects" => 3, "proxy" => PROXY],
+    );
+
+    let options = with_headers(headers([("Cache-Control", "no-store")]));
+    content(&request(&client, "GET", url, options));
+
+    assert_last_options(
+        &requests,
+        &php_array!["max_redirects" => 0, "proxy" => PROXY],
+    );
+    assert_eq!(accept(), last_accept());
+}
+
+#[test]
+fn testOptionsGivenToTheConstructorOverrideTheOnesOfTheDecoratedClient() {
+    let t = set_up();
+    let (requests, mock_client) = options_recorder();
+    let mock_client = mock_client
+        .with_options(php_array![
+            "max_redirects" => 0,
+            "proxy" => PROXY,
+            "headers" => headers([("Accept", "application/json")]),
+        ])
+        .unwrap();
+    let client = t.build_with(
+        mock_client,
+        php_array!["max_redirects" => 5, "headers" => headers([("Accept", "text/plain")])],
+        true,
+    );
+    let last = |name| sent_header(requests.lock().unwrap().last().unwrap(), name);
+
+    content(&get(&client, "http://example.com/foo-bar"));
+
+    assert_last_options(
+        &requests,
+        &php_array!["max_redirects" => 5, "proxy" => PROXY],
+    );
+    assert_eq!(Some("Accept: text/plain".to_owned()), last("accept"));
+
+    let client = client
+        .with_options(with_headers(headers([("X-Foo", "bar")])))
+        .unwrap();
+    content(&get(&client, "http://example.com/foo"));
+
+    assert_last_options(&requests, &php_array!["max_redirects" => 5]);
+    assert_eq!(Some("Accept: text/plain".to_owned()), last("accept"));
+    assert_eq!(Some("X-Foo: bar".to_owned()), last("x-foo"));
+}
+
+#[test]
+fn testBypassCacheWhenBodyComesFromWithOptions() {
+    let t = set_up();
+    let client = t
+        .build_client(vec![
+            response(
+                "first response",
+                with_response_headers(headers([("Cache-Control", "max-age=300")])),
+            ),
+            response("second response", PhpArray::new()),
+        ])
+        .with_options(php_array!["json" => php_array!["foo" => "bar"]])
+        .unwrap();
+
+    assert_eq!(
+        ("first response".to_owned(), "second response".to_owned()),
+        twice(&client, "http://example.com/foo-bar")
+    );
+}
+
+#[test]
+fn testWithOptionsForwardsTheOptionsOfDecoratedClients() {
+    let t = set_up();
+    let (requests, mock_client) = recorder(
+        |_, _| (),
+        |number, _, _| MockResponse::new("", code(if 3 > number { 500 } else { 200 })),
+    );
+    let strategy = GenericRetryStrategy::new(php_array![500], 0, 2.0, 0, 0.1).unwrap();
+    let retryable = RetryableHttpClient::new(mock_client, Some(Arc::new(strategy)), 2, None);
+    let client = t
+        .client(retryable)
+        .with_options(php_array![
+            "max_retries" => 1,
+            "base_uri" => php_array!["http://example.com/", "http://example.org/"],
+        ])
+        .unwrap();
+
+    assert_eq!(500, status(&get(&client, "http://example.com/foo-bar")));
+    assert_eq!(2, requests.lock().unwrap().len());
+}
+
+/// `fn ($method, $url) => new MockResponse('fetched from '.$url, $info)`.
+fn fetched_from(info: PhpArray) -> ResponseFactory {
+    ResponseFactory::callback(move |_, url, _| {
+        let body = format!("fetched from {}", String::from_utf8_lossy(url));
+        Ok(Returned::from(MockResponse::new(body, info.clone())))
+    })
+}
+
+#[test]
+fn testRelativeUrlsAreForwardedResolvedAgainstTheBaseUri() {
+    let t = set_up();
+    let mock_client = MockHttpClient::new(
+        fetched_from(with_response_headers(headers([(
+            "Cache-Control",
+            "max-age=300",
+        )]))),
+        Some("https://a.example.com/"),
+    );
+    let client = t.build_with(
+        mock_client,
+        php_array!["base_uri" => "https://b.example.com/api/"],
+        true,
+    );
+
+    assert_eq!(
+        "fetched from https://b.example.com/api/foo",
+        content(&get(&client, "foo"))
+    );
+    let options = php_array!["base_uri" => "https://c.example.com/"];
+    assert_eq!(
+        "fetched from https://c.example.com/bar",
+        content(&request(&client, "GET", "bar", options))
+    );
+    assert_eq!(
+        "fetched from https://a.example.com/foo",
+        content(&get(&client, "https://a.example.com/foo"))
+    );
+
+    let response = get(&client, "https://b.example.com/api/foo");
+    assert_eq!(
+        "fetched from https://b.example.com/api/foo",
+        content(&response)
+    );
+    assert_eq!(
+        s("https://b.example.com/api/foo"),
+        response.get_info(Some("url"))
+    );
+}
+
+#[test]
+fn testRelativeUrlsArentResolvedAgainstABaseUriReplacedByBaseUrisForRetries() {
+    let t = set_up();
+    let mock_client = MockHttpClient::with_factory(fetched_from(PhpArray::new()));
+    let client = CachingHttpClient::new(
+        RetryableHttpClient::new(mock_client, None, 3, None),
+        Arc::clone(&t.cache_adapter),
+        php_array!["base_uri" => "https://a.example.com/"],
+        true,
+        Some(86400),
+    )
+    .unwrap()
+    .with_options(php_array![
+        "base_uri" => php_array!["https://b.example.com/", "https://c.example.com/"],
+    ])
+    .unwrap();
+
+    assert_eq!(
+        "fetched from https://b.example.com/foo",
+        content(&get(&client, "https://b.example.com/foo"))
+    );
+
+    let e = client
+        .request("GET", b"foo", PhpArray::new())
+        .err()
+        .unwrap();
+    assert!(e.is_a("Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException"));
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
+    let t = set_up();
+    let client = t
+        .build_client(vec![response("", PhpArray::new())])
+        .with_options(php_array![
+            "base_uri" => "http://example.com/",
+            "query" => php_array!["a" => "a", "b" => "b"],
+        ])
+        .unwrap()
+        .with_options(php_array!["query" => php_array!["b" => "c"]])
+        .unwrap()
+        .with_options(php_array!["timeout" => 5])
+        .unwrap();
+
+    assert_eq!(
+        s("http://example.com/foo?b=c&a=a"),
+        get(&client, "foo").get_info(Some("url"))
+    );
+}
+
+#[rstest]
+#[case::auth_basic(php_array!["auth_basic" => "foo:bar"], php_array!["auth_basic" => Value::Null])]
+#[case::auth_bearer(php_array!["auth_bearer" => "foo"], php_array!["auth_bearer" => Value::Null])]
+#[case::authorization_header(with_headers(headers([("Authorization", "Bearer foo")])), with_headers(header_values("Authorization", &[])))]
+#[case::cookie_header(with_headers(headers([("Cookie", "a=b")])), with_headers(header_values("Cookie", &[])))]
+fn testClearedCredentialsAreNotAddedBackByTheDecoratedClient(
+    #[case] default_options: PhpArray,
+    #[case] mut options: PhpArray,
+) {
+    let t = set_up();
+    let (requests, mock_client) = recorder(
+        |_, options| {
+            [
+                sent_header(options, "authorization"),
+                sent_header(options, "cookie"),
+            ]
+        },
+        |_, _, _| MockResponse::new("", PhpArray::new()),
+    );
+    let client = t.client(mock_client.with_options(default_options).unwrap());
+
+    let url = "http://example.com/foo-bar";
+    content(&request(&client, "GET", url, options.clone()));
+    options.insert("extra", Value::Array(php_array!["no_cache" => true]));
+    content(&request(&client, "GET", url, options));
+
+    assert_eq!(vec![[None, None], [None, None]], *requests.lock().unwrap());
+}
+
+/// The validators of `provideRevalidationValidators()`'s "request
+/// validators".
+fn request_validators() -> PhpArray {
+    with_headers(headers([("If-None-Match", "\"abc\"")]))
+}
+
+#[rstest]
+#[case::cache_validators(PhpArray::new(), 200)]
+#[case::request_validators(request_validators(), 304)]
+fn testConditional304ExtendsTheLifetimeOfCachedChunks(
+    #[case] options: PhpArray,
+    #[case] expected: i64,
+) {
+    let t = set_up();
+    let mock_client = mock_client(vec![
+        pieces(
+            ["first ", "second"],
+            with_response_headers(headers([
+                ("ETag", "\"abc\""),
+                ("Cache-Control", "max-age=1"),
+            ])),
+        ),
+        response(
+            "",
+            info(
+                304,
+                headers([("ETag", "\"abc\""), ("Cache-Control", "max-age=60")]),
+            ),
+        ),
+    ]);
+    let client = caching(mock_client, &t.cache_adapter, 3);
+
+    assert_eq!("first second", content(&get(&client, RESOURCE)));
+
+    sleep(2);
+    assert_eq!(
+        expected,
+        status(&request(&client, "GET", RESOURCE, options))
+    );
+
+    sleep(2);
+    assert_eq!("first second", content(&get(&client, RESOURCE)));
+}
+
+#[rstest]
+#[case::cache_validators(PhpArray::new(), 200)]
+#[case::request_validators(request_validators(), 304)]
+fn testConditional304ExtendsTheLifetimeOfVaryFields(
+    #[case] options: PhpArray,
+    #[case] expected: i64,
+) {
+    let t = set_up();
+    let mock_client = mock_client(vec![
+        response(
+            "body",
+            with_response_headers(headers([
+                ("ETag", "\"abc\""),
+                ("Cache-Control", "max-age=1"),
+                ("Vary", "Foo"),
+            ])),
+        ),
+        response(
+            "",
+            info(
+                304,
+                headers([("ETag", "\"abc\""), ("Cache-Control", "max-age=60")]),
+            ),
+        ),
+        response("should not be requested", PhpArray::new()),
+    ]);
+    let client = caching(mock_client, &t.cache_adapter, 3);
+
+    assert_eq!("body", content(&get(&client, RESOURCE)));
+
+    sleep(2);
+    assert_eq!(
+        expected,
+        status(&request(&client, "GET", RESOURCE, options))
+    );
+
+    sleep(2);
+    assert_eq!("body", content(&get(&client, RESOURCE)));
+}
+
+#[test]
+fn testConditional304DoesNotExtendTheLifetimeOfCachedChunksOfAnUncacheableResponse() {
+    let _t = set_up();
+    let (items, cache) = items();
+    let mock_client = mock_client(vec![
+        response(
+            "body",
+            with_response_headers(headers([
+                ("ETag", "\"abc\""),
+                ("Cache-Control", "max-age=1"),
+            ])),
+        ),
+        response(
+            "",
+            info(
+                304,
+                headers([("ETag", "\"abc\""), ("Cache-Control", "no-store")]),
+            ),
+        ),
+    ]);
+    let client = caching(mock_client, &cache, 3);
+
+    assert_eq!("body", content(&get(&client, RESOURCE)));
+    let chunk_key = cached_chunk_keys(&items, "body").remove(0);
+
+    sleep(2);
+    assert_eq!(
+        304,
+        status(&request(&client, "GET", RESOURCE, request_validators()))
+    );
+
+    sleep(2);
+    assert!(!items.has_item(&chunk_key).unwrap());
+}
+
+#[rstest]
+#[case::cache_validators(PhpArray::new(), 200)]
+#[case::request_validators(request_validators(), 304)]
+fn testConditional304KeepsTheTagsOfCachedChunks(#[case] options: PhpArray, #[case] expected: i64) {
+    let _t = set_up();
+    let (items, cache) = items();
+    let mock_client = mock_client(vec![
+        response(
+            "body",
+            with_response_headers(headers([
+                ("ETag", "\"abc\""),
+                ("Cache-Control", "max-age=0"),
+            ])),
+        ),
+        response(
+            "",
+            info(
+                304,
+                headers([("ETag", "\"abc\""), ("Cache-Control", "max-age=60")]),
+            ),
+        ),
+        response("created", code(201)),
+    ]);
+    let client = caching(mock_client, &cache, 86400);
+
+    assert_eq!("body", content(&get(&client, RESOURCE)));
+    let chunk_key = cached_chunk_keys(&items, "body").remove(0);
+    assert_eq!(
+        expected,
+        status(&request(&client, "GET", RESOURCE, options))
+    );
+    let options = php_array!["body" => "data"];
+    assert_eq!(201, status(&request(&client, "POST", RESOURCE, options)));
+
+    assert!(!cache.has_item(&chunk_key).unwrap());
+}
+
+#[test]
+fn testResponseWithManyHeadersAndChunks() {
+    let cache = Arc::new(TagAwareAdapter::new(
+        Arc::new(ArrayAdapter::new()),
+        None,
+        None,
+    ));
+    let mock_client = mock_client(vec![FactoryItem::from(MockResponse::new(
+        MockBody::pieces(vec!["x"; 1000]),
+        with_response_headers(PhpArray::list(vec![s("X-Foo: bar"); 10000])),
+    ))]);
+    let client = caching(mock_client, &cache, 86400);
+
+    let start = Instant::now();
+    assert_eq!(
+        "x".repeat(1000),
+        content(&get(&client, "http://example.com/"))
+    );
+    // Upstream allows 1 second; this is a debug build.
+    assert!(start.elapsed() < Duration::from_secs(10));
 }

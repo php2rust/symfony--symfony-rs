@@ -15,6 +15,7 @@ use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 /// seekable or not, over a Nyholm stream.
 pub struct UnknownSizeStream {
     inner: PsrStream,
+    size: Option<i64>,
     seekable: bool,
 }
 
@@ -22,7 +23,18 @@ impl UnknownSizeStream {
     pub fn new(content: &str, seekable: bool) -> Arc<Self> {
         Arc::new(Self {
             inner: Stream::create(content),
+            size: None,
             seekable,
+        })
+    }
+
+    /// A stream of `size` bytes whose file `ftruncate()` changed to
+    /// `length` bytes after its size was read.
+    pub fn truncated(size: i64, length: usize) -> Arc<Self> {
+        Arc::new(Self {
+            inner: Stream::create("-".repeat(length).as_str()),
+            size: Some(size),
+            seekable: true,
         })
     }
 }
@@ -41,7 +53,7 @@ impl StreamInterface for UnknownSizeStream {
     }
 
     fn get_size(&self) -> Option<i64> {
-        None
+        self.size
     }
 
     fn tell(&self) -> Result<i64, Thrown> {

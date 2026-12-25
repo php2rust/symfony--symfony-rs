@@ -14,7 +14,7 @@
 //!
 //! Upstream: symfony/http-client GuzzleHttpHandler.php
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::{fmt, fs, thread, time};
 
 use guzzle::TransferStats;
@@ -23,19 +23,24 @@ use guzzle_promises::exception::{Exception as PromiseException, from_thrown};
 use guzzle_promises::promise_interface::{PromiseInterface, PromiseRef, State, thunk};
 use guzzle_promises::{Promise, Throws, task_queue, utils as promise_utils};
 use guzzle_psr7::utils::{self as psr7_utils, StreamSource};
-use guzzle_psr7::{Request, Response as GuzzleResponse};
+use guzzle_psr7::{Request, Response as GuzzleResponse, Uri, uri_comparator, uri_resolver};
 use php_value::numeric::{float_cast, float_to_int, int_cast};
 use php_value::ops::compare;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use psr_http_message::{
-    MessageInterface, RequestInterface, ResponseInterface as _, Stream as PsrStream, Whence,
+    MessageInterface, RequestInterface, ResponseInterface as _, Stream as PsrStream, Uri as PsrUri,
+    Whence,
 };
 
 use crate::callback::{self, Callback};
 use crate::contracts::{Chunk, HttpClientInterface, Response};
 use crate::exception::{Exception, Result};
 use crate::http_client::HttpClient;
-use crate::http_client_trait::BodyCallback;
+use crate::internal::follow_redirects_trait::escape_braces;
+use crate::psr18_client::stream_body;
+
+/// `GuzzleHttpHandler::class`.
+const CLASS: &str = "Symfony\\Component\\HttpClient\\GuzzleHttpHandler";
 
 /// `TransportExceptionInterface`.
 const TRANSPORT_EXCEPTION_INTERFACE: &str =
@@ -106,7 +111,7 @@ mod curlopt {
     pub const CONNECTTIMEOUT_MS: i64 = 156;
 
     /// The options `applyCurlOptions()` drops.
-    pub const BLOCKED: [i64; 36] = [
+    pub const BLOCKED: [i64; 35] = [
         HTTPAUTH,
         USERPWD,
         READDATA,
@@ -142,7 +147,6 @@ mod curlopt {
         CURLINFO_REDIRECT_COUNT,
         HTTP09_ALLOWED,
         HEADEROPT,
-        PINNEDPUBLICKEY,
     ];
 }
 
@@ -236,14 +240,24 @@ impl TransferStatsObject {
     }
 }
 
-/// `$this->pending[$response]`: the Guzzle request, its options and its
-/// promise.
+/// `$this->pending[$response]`: the Guzzle request, its options, its
+/// promise, and the URI of the first request of its redirects.
 #[derive(Clone)]
 struct Pending {
     response: Response,
     request: Request,
     options: PhpArray,
     promise: Arc<Promise>,
+    origin: Option<PsrUri>,
+}
+
+/// `$this->redirects[$psrResponse]`: a redirect response, the URL it
+/// redirects to, and the URI of the first request of its redirects.
+struct Redirect {
+    /// The key of the `\WeakMap`.
+    response: Weak<dyn PhpObject>,
+    location: Vec<u8>,
+    origin: Option<PsrUri>,
 }
 
 /// The handler's mutable state.
@@ -254,6 +268,7 @@ struct HandlerState {
     /// `$psr7Responses`: each Symfony response with its PSR-7 response
     /// object.
     psr7_responses: Vec<(Response, Value)>,
+    redirects: Vec<Redirect>,
     /// `$streaming`.
     streaming: bool,
 }
@@ -452,12 +467,37 @@ impl Inner {
     }
 
     fn invoke(self: &Arc<Self>, request: &Request, options: &PhpArray) -> Throws<PromiseRef> {
-        let symfony_options = self.build_symfony_options(request, options)?;
+        // Guzzle's RedirectMiddleware follows redirects with new requests: credentials must go only to the origin of the first one
+        let origin = if isset(options, "__redirect_count").is_some() {
+            self.redirect_origin(request)
+        } else {
+            Some(request.get_uri())
+        };
+        let is_cross_origin = origin
+            .as_ref()
+            .is_none_or(|origin| uri_comparator::is_cross_origin(&**origin, &*request.get_uri()));
+        let mut options = options.clone();
+        if is_cross_origin {
+            options.remove(&Key::from("auth"));
+        }
+
+        let mut symfony_options = self.build_symfony_options(request, &options)?;
+
+        if is_cross_origin {
+            let mut extra = match symfony_options.get(&Key::from("extra")) {
+                Some(Value::Array(extra)) => extra.clone(),
+                _ => PhpArray::new(),
+            };
+            extra.insert("skip_default_credentials", Value::Bool(true));
+            symfony_options.insert("extra", Value::Array(extra));
+        }
+
         let method = request.get_method();
         let url = request.get_uri().to_php_string();
         let symfony_response = match self.client.request(
             &String::from_utf8_lossy(method.as_bytes()),
-            url.as_bytes(),
+            // PSR-7 URIs are not URI templates
+            &escape_braces(url.as_bytes()),
             symfony_options,
         ) {
             Ok(response) => response,
@@ -505,9 +545,10 @@ impl Inner {
             request: request.clone(),
             options: options.clone(),
             promise: Arc::clone(&promise),
+            origin,
         });
 
-        if let Some(delay) = isset(options, "delay") {
+        if let Some(delay) = isset(&options, "delay") {
             let pause = symfony_response.get_info(Some("pause_handler"));
             if callback::is_callable(&pause) {
                 callback::call(&pause, &[Value::Float(float_cast(delay) / 1000.0)])
@@ -736,6 +777,20 @@ impl Inner {
             return Ok(());
         };
 
+        if (300..400).contains(&psr_response.get_status_code())
+            && psr_response.has_header(b"Location")
+            && let Value::Object(object) = &psr_value
+            // Guzzle won't follow an invalid location
+            && let Ok(location) = Uri::new(psr_response.get_header_line(b"Location").as_bytes())
+            && let Ok(location) = uri_resolver::resolve(&pending.request.get_uri(), &location)
+        {
+            self.lock().redirects.push(Redirect {
+                response: Arc::downgrade(object),
+                location: location.to_php_string().as_bytes().to_vec(),
+                origin: pending.origin.clone(),
+            });
+        }
+
         let body = psr_response.get_body();
         if body.is_seekable() {
             // A RuntimeException is ignored.
@@ -750,6 +805,32 @@ impl Inner {
             response,
         )?;
         settle(&pending.promise, Ok(psr_value.clone()))
+    }
+
+    /// `getRedirectOrigin($request)`: the URI of the first request of the
+    /// redirects that led to this request, or `None` when it is unknown.
+    fn redirect_origin(&self, request: &Request) -> Option<PsrUri> {
+        let url = request.get_uri().to_php_string();
+        let mut origin: Option<PsrUri> = None;
+
+        let mut state = self.lock();
+        state.redirects.retain(|r| 0 < r.response.strong_count());
+        for redirect in &state.redirects {
+            if url.as_bytes() != redirect.location {
+                continue;
+            }
+
+            let redirect_origin = redirect.origin.as_ref()?;
+            if origin.as_ref().is_some_and(|origin| {
+                uri_comparator::is_cross_origin(&**origin, &**redirect_origin)
+            }) {
+                return None;
+            }
+
+            origin = Some(Arc::clone(redirect_origin));
+        }
+
+        origin
     }
 
     /// `rejectResponse($response, $e)`.
@@ -824,7 +905,7 @@ impl Inner {
         apply_decode_content(guzzle_options, &mut options);
         // The curl extension is always there: CurlHttpClient is ported.
         if let Some(Value::Array(curl)) = isset(guzzle_options, "curl") {
-            apply_curl_options(curl, &mut options);
+            apply_curl_options(curl, &mut options)?;
         }
 
         Ok(options)
@@ -998,34 +1079,21 @@ fn apply_body(request: &Request, options: &mut PhpArray) -> Throws<()> {
         return Ok(());
     }
 
+    // Guzzle asks for a chunked body with this header, it doesn't encode the body
+    for name in ["Transfer-Encoding", "transfer-encoding"] {
+        if first_header_value(options, name)
+            .and_then(Value::to_php_string)
+            .is_some_and(|value| value.as_bytes().eq_ignore_ascii_case(b"chunked"))
+        {
+            with_headers(options, |headers| {
+                headers.remove(&Key::from(name));
+            });
+        }
+    }
+
     if less(&size, &Value::Int(0)) || less(&Value::Int(1 << 21), &size) {
-        let body = Arc::clone(&body);
-        let mut started = false;
-        options.insert(
-            "body",
-            BodyCallback::object(move |size| {
-                if !started {
-                    started = true;
-                    if body.is_seekable() {
-                        // A RuntimeException is ignored.
-                        let _ = body.seek(0, Whence::Set);
-                    }
-                }
-                // The generator's empty pieces are skipped, as
-                // normalizeBody() skips them.
-                loop {
-                    if body.eof() {
-                        return Ok(Vec::new());
-                    }
-                    let piece = body
-                        .read(i64::try_from(size).unwrap_or(i64::MAX))
-                        .map_err(Exception::from)?;
-                    if !piece.as_bytes().is_empty() {
-                        return Ok(piece.as_bytes().to_vec());
-                    }
-                }
-            }),
-        );
+        let length = less(&Value::Int(0), &size).then(|| int_cast(&size));
+        options.insert("body", stream_body(body, length));
     } else {
         if body.is_seekable() {
             // A RuntimeException is ignored.
@@ -1034,11 +1102,13 @@ fn apply_body(request: &Request, options: &mut PhpArray) -> Throws<()> {
         options.insert("body", Value::String(body.get_contents().map_err(thrown)?));
     }
 
-    if less(&Value::Int(0), &size) {
-        with_headers(options, |headers| {
+    with_headers(options, |headers| {
+        if less(&Value::Int(0), &size) {
             headers.insert(key, Value::Array(PhpArray::list([size])));
-        });
-    }
+        } else {
+            headers.remove(&Key::from(key));
+        }
+    });
     Ok(())
 }
 
@@ -1047,30 +1117,21 @@ fn apply_body(request: &Request, options: &mut PhpArray) -> Throws<()> {
 /// Supported forms: `['user', 'pass']` and `['user', 'pass', 'basic']`
 /// give `auth_basic`; `['token', '', 'bearer']` and `['token', '',
 /// 'token']` give `auth_bearer`; `['user', 'pass', 'ntlm']` gives
-/// `auth_ntlm`.
+/// `auth_ntlm`. Other types, like digest, are ignored.
 fn apply_auth(guzzle_options: &PhpArray, options: &mut PhpArray) {
-    let Some(auth) = isset(guzzle_options, "auth") else {
+    let Some(Value::Array(auth)) = isset(guzzle_options, "auth") else {
         return;
     };
-    let auth = match auth {
-        Value::Array(auth) => auth.clone(),
-        _ => PhpArray::new(),
-    };
+    if auth.is_empty() {
+        return;
+    }
     let at = |i: i64| auth.get(&Key::Int(i)).cloned();
     let auth_type = at(2)
         .filter(|v| !v.is_null())
         .and_then(|v| v.to_php_string())
         .map_or_else(|| b"basic".to_vec(), |t| t.as_bytes().to_ascii_lowercase());
 
-    if auth_type == b"bearer" || auth_type == b"token" {
-        options.insert("auth_bearer", at(0).unwrap_or_default());
-    } else if auth_type == b"ntlm" {
-        let mut auth = auth.clone();
-        if let Some(last) = auth.last().map(|(k, _)| k.clone()) {
-            auth.remove(&last);
-        }
-        options.insert("auth_ntlm", Value::Array(auth));
-    } else {
+    if auth_type == b"basic" {
         let password = at(1)
             .filter(|v| !v.is_null())
             .unwrap_or_else(|| Value::from(""));
@@ -1078,6 +1139,14 @@ fn apply_auth(guzzle_options: &PhpArray, options: &mut PhpArray) {
             "auth_basic",
             Value::Array(PhpArray::list([at(0).unwrap_or_default(), password])),
         );
+    } else if auth_type == b"bearer" || auth_type == b"token" {
+        options.insert("auth_bearer", at(0).unwrap_or_default());
+    } else if auth_type == b"ntlm" {
+        let mut auth = auth.clone();
+        if let Some(last) = auth.last().map(|(k, _)| k.clone()) {
+            auth.remove(&last);
+        }
+        options.insert("auth_ntlm", Value::Array(auth));
     }
 }
 
@@ -1229,13 +1298,25 @@ fn apply_decode_content(guzzle_options: &PhpArray, options: &mut PhpArray) {
 /// Symfony options where one is named, dropped where `CurlHttpClient`
 /// rejects them or another mapping applies, and passed on in
 /// `extra.curl` otherwise.
-fn apply_curl_options(curl_options: &PhpArray, options: &mut PhpArray) {
+fn apply_curl_options(curl_options: &PhpArray, options: &mut PhpArray) -> Throws<()> {
     for (opt, value) in curl_options.iter() {
         let opt = match opt {
             Key::Int(opt) => *opt,
             Key::Str(_) => -1,
         };
         if curlopt::BLOCKED.contains(&opt) {
+            continue;
+        }
+
+        if curlopt::PINNEDPUBLICKEY == opt {
+            if let Some(value) = value.to_php_string().filter(|_| !value.is_null()) {
+                options.insert("peer_fingerprint", peer_fingerprint(value.as_bytes())?);
+            }
+            continue;
+        }
+
+        // curl reads -1 as "no limit" and Symfony as "no redirects", so 'allow_redirects' decides instead
+        if curlopt::MAXREDIRS == opt && less(value, &Value::Int(0)) {
             continue;
         }
 
@@ -1292,4 +1373,26 @@ fn apply_curl_options(curl_options: &PhpArray, options: &mut PhpArray) {
             }
         }
     }
+    Ok(())
+}
+
+/// The `peer_fingerprint` option for `CURLOPT_PINNEDPUBLICKEY`.
+fn peer_fingerprint(pinned: &[u8]) -> Throws<Value> {
+    // curl also accepts the path to a public key file, which peer_fingerprint cannot express
+    let Some(mut rest) = pinned.strip_prefix(b"sha256//") else {
+        return Err(Exception::invalid_argument(format!(
+            "{CLASS} supports only \"sha256//\" hashes for CURLOPT_PINNEDPUBLICKEY."
+        ))
+        .into_value());
+    };
+    // explode(';sha256//', substr($value, 8))
+    let delimiter = b";sha256//";
+    let mut pins = PhpArray::new();
+    while let Some(at) = rest.windows(delimiter.len()).position(|w| w == delimiter) {
+        let _ = pins.push(Value::String(rest[..at].into()));
+        rest = &rest[at + delimiter.len()..];
+    }
+    let _ = pins.push(Value::String(rest.into()));
+
+    Ok(Value::Array(php_array!["pin-sha256" => Value::Array(pins)]))
 }

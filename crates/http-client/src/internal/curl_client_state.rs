@@ -116,6 +116,19 @@ pub struct DnsCache {
     pub evictions: Vec<String>,
 }
 
+impl DnsCache {
+    /// Forgets the resolved hosts, and what undoes them in libcurl's cache
+    /// goes with the next request.
+    pub fn evict(&mut self) {
+        if self.evictions.is_empty() {
+            self.evictions = std::mem::take(&mut self.removals);
+        } else {
+            self.removals.clear();
+        }
+        self.hostnames = PhpArray::new();
+    }
+}
+
 /// What a curl callback asked for while the worker was busy.
 pub enum Pending {
     /// A new request: its easy handle waits to be added.
@@ -140,6 +153,10 @@ impl fmt::Debug for Pending {
 }
 
 /// The fields of `CurlClientState`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's $performing, and whether $handlesToRemove holds some"
+)]
 #[derive(Default)]
 pub struct Fields {
     /// `$performing`.
@@ -159,8 +176,11 @@ pub struct Fields {
     share: Option<u64>,
     /// The identity of `$persistentShare`, once made.
     persistent_share: Option<u64>,
-    /// The work curl callbacks asked for.
+    /// The work curl callbacks asked for, and the handles to remove
+    /// (`$handlesToRemove`).
     pub pending: Vec<Pending>,
+    /// Whether a response was closed since the last `removeHandles()`.
+    pub has_closed: bool,
 }
 
 impl fmt::Debug for Fields {
@@ -300,16 +320,26 @@ impl CurlClientState {
         share
     }
 
+    /// `CurlResponse::removeHandles($multi)`: removes the handles of
+    /// closed responses from the multi handle. Closing a response while
+    /// performing defers this until performing ends.
+    pub fn remove_handles(&self) {
+        if self.is_worker_thread() || !std::mem::take(&mut self.lock().has_closed) {
+            return;
+        }
+
+        self.run(CurlWorker::apply_pending);
+
+        if self.multi().lock().open_handles.is_empty() {
+            // Schedule DNS cache eviction for the next request
+            self.lock().dns_cache.evict();
+        }
+    }
+
     /// `reset()`.
     pub fn reset(&self) {
         let mut fields = self.lock();
-        let dns = &mut fields.dns_cache;
-        if dns.evictions.is_empty() {
-            dns.evictions = std::mem::take(&mut dns.removals);
-        } else {
-            dns.removals.clear();
-        }
-        dns.hostnames = PhpArray::new();
+        fields.dns_cache.evict();
         fields.ntlm_requires_fresh_connection.clear();
         fields.share = None;
     }
@@ -459,6 +489,7 @@ impl CurlWorker {
     /// Removes a closed response's easy handle and drops it.
     pub fn remove(&mut self, id: i64) {
         drop(self.detach(id));
+        self.shared.multi.lock().handles_activity.remove(&id);
     }
 
     /// Does the work curl callbacks asked for.

@@ -70,15 +70,6 @@ fn get_content(content: &Value) -> Result<Vec<u8>> {
     }
 }
 
-/// `strtotime($startedDateTime)`: the time, or `false` when it does not
-/// parse (as `new DateTimeImmutable()` throws).
-fn strtotime(text: &Value) -> Value {
-    let text = text.to_php_string().unwrap_or_default();
-    let text = String::from_utf8_lossy(text.as_bytes());
-    php_date::DateTimeImmutable::new(&text, None)
-        .map_or(Value::Bool(false), |date| Value::Int(date.get_timestamp()))
-}
-
 impl HarFileResponseFactory {
     /// `new HarFileResponseFactory($archiveFile)`.
     pub fn new(archive_file: impl Into<Vec<u8>>) -> Self {
@@ -146,7 +137,6 @@ impl HarFileResponseFactory {
         for entry in entries.values() {
             let response = get(entry, "response");
             let request = get(entry, "request");
-            let started_date_time = get(entry, "startedDateTime");
 
             let body = get_content(&get(&response, "content"))?;
             let entry_method = get(&request, "method");
@@ -185,7 +175,6 @@ impl HarFileResponseFactory {
             info.insert("http_code", get(&response, "status"));
             info.insert("http_method", entry_method);
             info.insert("response_headers", Value::Array(response_headers));
-            info.insert("start_time", strtotime(&started_date_time));
             info.insert("url", entry_url);
 
             let response: Response = MockResponse::new(MockBody::from(body), info);

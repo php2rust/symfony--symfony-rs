@@ -24,6 +24,7 @@ use php_value::{Key, PhpArray, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
+use crate::internal::http_date_trait::parse_http_date;
 use crate::internal::user_stream::{
     STREAM_OPTION_BLOCKING, STREAM_OPTION_READ_TIMEOUT, UserStream, UserWrapper,
 };
@@ -332,7 +333,7 @@ impl UserWrapper for StreamWrapper {
         true
     }
 
-    fn stream_stat(&mut self) -> Result<PhpArray> {
+    fn stream_stat(&mut self) -> Result<Option<PhpArray>> {
         let headers = match self.response.get_headers(false) {
             Ok(headers) => headers,
             Err(e) => self.warn(e, PhpArray::new())?,
@@ -343,15 +344,18 @@ impl UserWrapper for StreamWrapper {
                 .and_then(Value::as_array)
                 .and_then(|values| values.values().next().cloned())
         };
-        let size = first("content-length").map_or(-1, |v| php_value::numeric::int_cast(&v));
+        let isset = |name: &str| headers.get(&Key::from(name)).is_some_and(|v| !v.is_null());
+        if isset("content-encoding") || isset("transfer-encoding") {
+            return Ok(None);
+        }
+        let Some(size) = first("content-length") else {
+            return Ok(None);
+        };
+        let size = php_value::numeric::int_cast(&size);
         let modified = first("last-modified")
             .and_then(|v| v.to_php_string())
             .unwrap_or_default();
-        let now = php_value::clock::time();
-        let mtime = php_value::dateparse::strtotime(modified.as_bytes(), now)
-            .ok()
-            .flatten()
-            .unwrap_or(0);
+        let mtime = parse_http_date(modified.as_bytes()).unwrap_or(0);
 
         let mut stat = PhpArray::new();
         for (name, value) in [
@@ -371,7 +375,7 @@ impl UserWrapper for StreamWrapper {
         ] {
             stat.insert(name, Value::Int(value));
         }
-        Ok(stat)
+        Ok(Some(stat))
     }
 }
 
@@ -531,7 +535,9 @@ impl stream::CustomStream for ResourceStream {
 
     fn stat(&mut self) -> std::result::Result<Option<PhpArray>, php_value::Thrown> {
         let result = self.stream.wrapper_mut().stream_stat();
-        let named = self.warned(result)?;
+        let Some(named) = self.warned(result)? else {
+            return Ok(None);
+        };
         // `fstat()` gives each value by position, then by name.
         let mut stat = PhpArray::new();
         for (i, value) in (0_i64..).zip(named.values()) {

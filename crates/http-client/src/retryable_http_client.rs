@@ -8,17 +8,23 @@
 //!
 //! Upstream: symfony/http-client RetryableHttpClient.php
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use php_value::numeric::{float_cast, int_cast, is_numeric};
+use php_value::stream::{self, Resource};
 use php_value::{Key, PhpArray, Value};
 use psr_log::LoggerInterface;
 
 use crate::async_decorator_trait;
+use crate::callback::{self, Callback};
 use crate::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
+use crate::http_client_trait::BodyCallback;
+use crate::internal::array_body_caster;
 use crate::internal::generator::{Co, Generator};
+use crate::internal::http_date_trait::parse_http_date;
 use crate::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
 use crate::retry::{GenericRetryStrategy, RetryStrategyInterface};
 
@@ -69,6 +75,7 @@ struct Retry {
     url: Vec<u8>,
     options: PhpArray,
     max_retries: i64,
+    body: BodyRewinder,
     base_uris: Mutex<PhpArray>,
     strategy: Arc<dyn RetryStrategyInterface>,
     logger: Option<Arc<dyn LoggerInterface>>,
@@ -155,29 +162,106 @@ fn time() -> i64 {
 /// milliseconds.
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "PHP's (int) cast of the delay"
+    reason = "PHP's (int) cast of the delay, PHP_INT_MAX when it is greater"
 )]
-fn get_delay_from_header(headers: &PhpArray) -> Result<Option<i64>> {
-    let after = match get(headers, "retry-after") {
-        Value::Array(values) => values.values().next().cloned().unwrap_or(Value::Null),
-        _ => Value::Null,
+fn get_delay_from_header(headers: &PhpArray) -> Option<i64> {
+    let Value::Array(values) = get(headers, "retry-after") else {
+        return None;
     };
-    if after.is_null() {
-        return Ok(None);
-    }
+    let after = values.values().next().filter(|after| !after.is_null())?;
     let text = after.to_php_string().unwrap_or_default();
     if is_numeric(text.as_bytes()) {
-        return Ok(Some((float_cast(&after) * 1000.0) as i64));
+        let delay = float_cast(after) * 1000.0;
+
+        return (0.0 <= delay).then_some(delay as i64);
     }
 
-    let now = time();
-    match php_value::dateparse::strtotime(text.as_bytes(), now) {
-        Ok(Some(time)) => Ok(Some(0.max(time - now) * 1000)),
-        Ok(None) => Ok(None),
-        Err(e) => Err(Exception::other(
-            "LogicException",
-            format!("strtotime() cannot parse this Retry-After value yet: {e:?}"),
-        )),
+    let time_to_retry = parse_http_date(text.as_bytes())?;
+
+    Some(0.max(time_to_retry - time()).saturating_mul(1000))
+}
+
+/// `createBodyRewinder($options)`: rewinds the streams of the body, or
+/// tells that the body was already read and cannot be sent again.
+struct BodyRewinder {
+    /// `$read`: whether a callable body was called.
+    read: Arc<AtomicBool>,
+    /// `$streams`: each stream with its position and whether it is
+    /// seekable.
+    streams: Vec<(Resource, Option<i64>, bool)>,
+}
+
+impl BodyRewinder {
+    fn new(options: &mut PhpArray) -> Result<Self> {
+        let read = Arc::new(AtomicBool::new(false));
+        let mut streams = Vec::new();
+        let mut collect = |stream: Resource| {
+            let is_seekable = stream::stream_get_meta_data(&stream)
+                .is_ok_and(|meta| get(&meta, "seekable").is_truthy());
+            let offset = stream::ftell(&stream)?;
+            streams.push((stream, offset, is_seekable));
+            Ok(Value::Null)
+        };
+
+        match get(options, "body") {
+            Value::Array(body) => {
+                array_body_caster::cast(&body, &mut collect)?;
+            }
+            Value::Resource(body) => {
+                collect(body)?;
+            }
+            Value::Object(body)
+                if body
+                    .downcast_ref::<BodyCallback>()
+                    .is_some_and(BodyCallback::is_generator) => {}
+            body if callback::is_callable(&body) => {
+                let is_read = Arc::clone(&read);
+                let body = if let Value::Object(object) = &body
+                    && object.downcast_ref::<BodyCallback>().is_some()
+                {
+                    let object = Arc::clone(object);
+                    BodyCallback::object(move |size| {
+                        is_read.store(true, Ordering::Relaxed);
+                        object
+                            .downcast_ref::<BodyCallback>()
+                            .map_or_else(|| Ok(Vec::new()), |body| body.read(size))
+                    })
+                } else {
+                    Callback::object(move |arguments: &[Value]| {
+                        is_read.store(true, Ordering::Relaxed);
+                        callback::call(&body, arguments)
+                    })
+                };
+                options.insert("body", body);
+            }
+            _ => {}
+        }
+
+        Ok(Self { read, streams })
+    }
+
+    /// Whether the body can be sent again, from where it started.
+    fn rewind(&self) -> Result<bool> {
+        if self.read.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+
+        for (stream, offset, is_seekable) in &self.streams {
+            if offset.is_none() || !is_seekable && stream::ftell(stream)? != *offset {
+                return Ok(false);
+            }
+        }
+
+        for (stream, offset, is_seekable) in &self.streams {
+            if let Some(offset) = offset
+                && *is_seekable
+                && 0 != stream::fseek(stream, *offset, 0)?
+            {
+                return Ok(false);
+            }
+        }
+
+        Ok(true)
     }
 }
 
@@ -291,6 +375,12 @@ async fn on_chunk(
         }
     }
 
+    if !retry.body.rewind()? {
+        passthru(&co, &context, &retry, chunk).await;
+
+        return Ok(());
+    }
+
     retry_request(&chunk, &context, &retry, exception.as_ref())
 }
 
@@ -305,7 +395,7 @@ fn retry_request(
 ) -> Result<()> {
     context.get_response().cancel();
 
-    let delay = if let Some(delay) = get_delay_from_header(&context.get_headers())? {
+    let delay = if let Some(delay) = get_delay_from_header(&context.get_headers()) {
         delay
     } else {
         let body = if exception.is_none() && chunk.is_last()? {
@@ -380,11 +470,13 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for RetryableHttpClie
             return Ok(AsyncResponse::new(client, method, url, options, None)?);
         }
 
+        let body = BodyRewinder::new(&mut options)?;
         let retry = Arc::new(Retry {
             method: method.to_owned(),
             url: url.to_vec(),
             options: options.clone(),
             max_retries,
+            body,
             base_uris: Mutex::new(base_uris),
             strategy: Arc::clone(&self.strategy),
             logger: self.logger.clone(),

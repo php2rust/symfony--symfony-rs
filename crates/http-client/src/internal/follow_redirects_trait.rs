@@ -10,12 +10,14 @@
 //!
 //! Upstream: symfony/http-client Internal/FollowRedirectsTrait.php
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_value::{Key, PhpArray, Value, numeric};
+use php_value::{Key, PhpArray, Value, numeric, php_array, stream};
 
+use crate::callback::Callback;
 use crate::contracts::{Chunk, HttpClientInterface};
 use crate::exception::Result;
+use crate::http_client_trait::{HttpClientTrait, flatten, normalize_headers};
 use crate::internal::generator::Generator;
 use crate::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
 
@@ -30,6 +32,149 @@ struct RedirectHeaders {
     port: Option<i64>,
     with_auth: Value,
     no_auth: Value,
+}
+
+/// A request of a decorator that follows redirects itself, prepared by
+/// [`prepare`].
+pub struct Prepared {
+    /// `$host`: the host name found in the URL.
+    pub host: Vec<u8>,
+    /// `$url`: the prepared, absolute URL.
+    pub url: Vec<u8>,
+    /// `$options`, as the decorated client gets them.
+    pub options: PhpArray,
+    /// `$useDecoratedMaxRedirects`: whether the default `max_redirects`
+    /// option of the decorated client sets the limit.
+    pub use_decorated_max_redirects: bool,
+}
+
+/// The start of `request()` of `NoPrivateNetworkHttpClient` and
+/// `DnsResolvingHttpClient`: the request checked with the decorator's
+/// default options, and the options to pass to the decorated client.
+///
+/// # Errors
+///
+/// What `prepareRequest()` throws.
+pub fn prepare(
+    trait_: &HttpClientTrait,
+    method: &str,
+    url: &[u8],
+    given_options: &PhpArray,
+    default_options: &PhpArray,
+    configured_options: &PhpArray,
+) -> Result<Prepared> {
+    let (url, mut options) = trait_.prepare_request(
+        Some(method.as_bytes()),
+        Some(url),
+        given_options.clone(),
+        default_options,
+        true,
+    )?;
+    let url = url.unwrap_or_default();
+
+    // Pass only the options given to this decorator and the ones it needs, so that the decorated client applies its default options to the others
+    let needed = [
+        "headers",
+        "normalized_headers",
+        "body",
+        "resolve",
+        "max_redirects",
+    ]
+    .map(Key::from);
+    options = options
+        .iter()
+        .filter(|(name, _)| {
+            given_options.contains_key(name)
+                || configured_options.contains_key(name)
+                || needed.contains(name)
+        })
+        .map(|(name, value)| (name.clone(), value.clone()))
+        .collect();
+
+    // Credentials removed by the request must not be added back by the decorated client
+    for name in ["auth_basic", "auth_bearer"] {
+        if given_options
+            .get(&Key::from(name))
+            .is_some_and(|value| !value.is_truthy())
+        {
+            options.insert(name, Value::Null);
+        }
+    }
+
+    let given_headers = normalize_headers(&get(given_options, "headers"))?;
+    if !given_headers.contains_key(&Key::from("accept"))
+        && let Value::Array(mut headers) = get(&options, "normalized_headers")
+    {
+        headers.remove(&Key::from("accept"));
+        options.insert("headers", Value::Array(flatten(&headers)));
+        options.insert("normalized_headers", Value::Array(headers));
+    }
+
+    let authority = url.authority.clone().unwrap_or_default();
+    let is_given = |options: &PhpArray| !get(options, "max_redirects").is_null();
+    Ok(Prepared {
+        host: parse(&authority).host.unwrap_or_default(),
+        url: url.implode(),
+        options,
+        use_decorated_max_redirects: !is_given(given_options) && !is_given(configured_options),
+    })
+}
+
+/// `$this->noAuthOptions`: the options that remove the default credentials
+/// of `client`, cached in `cache`.
+fn no_auth_options<C: HttpClientInterface>(client: &C, cache: &OnceLock<PhpArray>) -> PhpArray {
+    cache
+        .get_or_init(|| {
+            let mut options = php_array!["auth_basic" => Value::Null, "auth_bearer" => Value::Null];
+            // A client that throws an InvalidArgumentException doesn't support NTLM. A shared client
+            // cannot tell (`withOptions()` is a LogicException): the clients of this crate accept null.
+            let supports_ntlm = client
+                .with_options(php_array!["auth_ntlm" => Value::Null])
+                .err()
+                .is_none_or(|e| !e.is_a("InvalidArgumentException"));
+            if supports_ntlm {
+                options.insert("auth_ntlm", Value::Null);
+            }
+            options
+        })
+        .clone()
+}
+
+/// The seekable stream of the `body` option, with its position.
+fn body_offset(options: &PhpArray) -> Result<Option<i64>> {
+    let Value::Resource(body) = get(options, "body") else {
+        return Ok(None);
+    };
+    let is_seekable =
+        stream::stream_get_meta_data(&body).is_ok_and(|meta| get(&meta, "seekable").is_truthy());
+    if is_seekable {
+        Ok(stream::ftell(&body)?)
+    } else {
+        Ok(None)
+    }
+}
+
+/// The options of a redirect to another origin: the decorated client must
+/// not add its default credentials either.
+fn without_credentials(options: &PhpArray, no_auth_options: &PhpArray) -> PhpArray {
+    let array = |name: &str| match get(options, name) {
+        Value::Array(array) => array,
+        _ => PhpArray::new(),
+    };
+    let mut headers = array("headers");
+    headers.union(&php_array![
+        "Authorization" => Value::Array(PhpArray::new()),
+        "Cookie" => Value::Array(PhpArray::new()),
+    ]);
+    let mut extra = php_array!["skip_default_credentials" => true];
+    extra.union(&array("extra"));
+    let mut without = php_array![
+        "headers" => Value::Array(headers),
+        "extra" => Value::Array(extra),
+    ];
+    without.union(no_auth_options);
+    without.union(options);
+    without
 }
 
 /// What PHP's passthru keeps by reference or in `static` variables.
@@ -81,38 +226,62 @@ fn filter_headers(headers: &Value, prefixes: &[&str]) -> Value {
 const AUTH_HEADERS: [&str; 3] = ["Host:", "Authorization:", "Cookie:"];
 const CONTENT_HEADERS: [&str; 3] = ["Content-Length:", "Content-Type:", "Transfer-Encoding:"];
 
+/// `strtr($url, ['{' => '%7B', '}' => '%7D'])`.
+pub(crate) fn escape_braces(url: &[u8]) -> Vec<u8> {
+    let mut escaped = Vec::with_capacity(url.len());
+    for &b in url {
+        match b {
+            b'{' => escaped.extend_from_slice(b"%7B"),
+            b'}' => escaped.extend_from_slice(b"%7D"),
+            other => escaped.push(other),
+        }
+    }
+    escaped
+}
+
 /// `parse_url($url)`, or an empty URL when PHP's gives `false`.
 fn parse(url: &[u8]) -> php_value::url::Url {
     php_value::url::parse_url(url).unwrap_or_default()
 }
 
-/// `followRedirects($method, $url, $host, $options, $onRedirect)`: the
-/// response of `client`, with the redirects followed by the decorator.
-/// `url` is an already prepared, absolute URL and `host` the host name in
-/// it.
+/// `followRedirects($method, $url, $host, $options, $onRedirect,
+/// $useDecoratedMaxRedirects)`: the response of `client`, with the
+/// redirects followed by the decorator. `no_auth_cache` is its
+/// `$noAuthOptions`.
 ///
 /// # Errors
 ///
 /// What the client's `request()` throws.
-pub fn follow_redirects(
-    client: Arc<dyn HttpClientInterface>,
+#[expect(clippy::too_many_lines, reason = "one PHP method")]
+pub fn follow_redirects<C: HttpClientInterface + 'static>(
+    client: Arc<C>,
     method: &str,
-    url: &[u8],
-    host: &[u8],
-    mut options: PhpArray,
+    prepared: Prepared,
     on_redirect: OnRedirect,
+    no_auth_cache: &OnceLock<PhpArray>,
 ) -> Result<Arc<AsyncResponse>> {
+    let Prepared {
+        host,
+        url,
+        mut options,
+        use_decorated_max_redirects,
+    } = prepared;
+    let no_auth_options = no_auth_options(client.as_ref(), no_auth_cache);
+    let client = client as Arc<dyn HttpClientInterface>;
     let max_redirects = numeric::int_cast(&get(&options, "max_redirects"));
     if 0 >= max_redirects {
-        return AsyncResponse::new(client, method, url, options, None);
+        return AsyncResponse::new(client, method, &url, options, None);
     }
 
+    // the URL already contains the query: it must not be added again to redirect targets
+    options.remove(&Key::from("query"));
     options.insert("max_redirects", Value::Int(0));
-    let parsed = parse(url);
+    let body_offset = body_offset(&options)?;
+    let parsed = parse(&url);
     let headers = get(&options, "headers");
     let mut redirect_headers = RedirectHeaders {
         scheme: parsed.scheme,
-        host: host.to_vec(),
+        host,
         port: parsed.port,
         with_auth: headers.clone(),
         no_auth: headers,
@@ -120,6 +289,25 @@ pub fn follow_redirects(
 
     if has_normalized_header(&options, &["host", "authorization", "cookie"]) {
         redirect_headers.no_auth = filter_headers(&redirect_headers.no_auth, &AUTH_HEADERS);
+    }
+
+    let default_max_redirects: Arc<OnceLock<i64>> = Arc::default();
+    if use_decorated_max_redirects {
+        // The decorated client tells which limit it sets by default, since it must not follow redirects itself
+        let limit = Arc::clone(&default_max_redirects);
+        let mut extra = match get(&options, "extra") {
+            Value::Array(extra) => extra,
+            _ => PhpArray::new(),
+        };
+        extra.insert(
+            "on_default_max_redirects",
+            Callback::object(move |arguments: &[Value]| {
+                let max_redirects = arguments.first().map_or(0, numeric::int_cast);
+                limit.get_or_init(|| max_redirects);
+                Ok(Value::Null)
+            }),
+        );
+        options.insert("extra", Value::Array(extra));
     }
 
     let state = Arc::new(Mutex::new(State {
@@ -132,6 +320,11 @@ pub fn follow_redirects(
     let passthru: Passthru = Arc::new(move |chunk: Chunk, context: AsyncContext| {
         let state = Arc::clone(&state);
         let on_redirect = Arc::clone(&on_redirect);
+        let no_auth_options = no_auth_options.clone();
+        let max_redirects = default_max_redirects
+            .get()
+            .copied()
+            .unwrap_or(max_redirects);
         let body: ChunkIter = Box::new(Generator::new(move |co| async move {
             if chunk.get_error().is_some() || chunk.is_timeout()? || !chunk.is_first()? {
                 co.yield_(chunk).await;
@@ -145,7 +338,9 @@ pub fn follow_redirects(
                 url => Some(url.to_php_string().unwrap_or_default().as_bytes().to_vec()),
             };
 
-            let Some(url) = redirect_url.filter(|_| (300..400).contains(&status_code)) else {
+            let Some(url) =
+                redirect_url.filter(|_| (300..400).contains(&status_code) && 0 < max_redirects)
+            else {
                 context.passthru(None);
 
                 co.yield_(chunk).await;
@@ -153,6 +348,8 @@ pub fn follow_redirects(
                 return Ok(());
             };
 
+            // Redirect targets are not URI templates
+            let url = escape_braces(&url);
             let parsed = parse(&url);
             let host = parsed.host.clone().unwrap_or_default();
             let mut options = state
@@ -183,6 +380,10 @@ pub fn follow_redirects(
                     headers.no_auth = filter_headers(&headers.no_auth, &CONTENT_HEADERS);
                     headers.with_auth = filter_headers(&headers.with_auth, &CONTENT_HEADERS);
                 }
+            } else if let Some(offset) = body_offset
+                && let Value::Resource(body) = get(&st.options, "body")
+            {
+                stream::fseek(&body, offset, 0)?;
             }
 
             // Authorization and Cookie headers MUST NOT follow except for the initial scheme, host and port
@@ -200,7 +401,11 @@ pub fn follow_redirects(
             st.redirect_count += 1;
             let redirect_count = st.redirect_count;
             let method = st.method.clone();
-            let options = st.options.clone();
+            let options = if same_origin {
+                st.options.clone()
+            } else {
+                without_credentials(&st.options, &no_auth_options)
+            };
             drop(guard);
 
             context.set_info("redirect_count", Value::Int(redirect_count))?;
@@ -216,5 +421,5 @@ pub fn follow_redirects(
         Ok(Some(body))
     });
 
-    AsyncResponse::new(client, method, url, options, Some(passthru))
+    AsyncResponse::new(client, method, &url, options, Some(passthru))
 }

@@ -7,9 +7,11 @@
 //!
 //! Upstream: symfony/http-client Tests/EventSourceHttpClientTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_http_client::chunk::{DataChunk, ErrorChunk, ServerSentEvent};
 use symfony_http_client::{
     Chunk, EventSourceHttpClient, Exception, FactoryItem, HttpClientInterface, MockBody,
@@ -17,6 +19,7 @@ use symfony_http_client::{
 };
 
 use crate::php::{assoc, list, s};
+use crate::recorder::recorder;
 
 /// The checks of the stub's `request()` callback.
 type RequestCheck = dyn Fn(&str, &[u8], &PhpArray) + Send + Sync;
@@ -383,4 +386,150 @@ fn testFirstChunkIsNotYieldedAgainAfterReconnect() {
         ],
         events
     );
+}
+
+/// `['response_headers' => ['content-type: text/event-stream']]`.
+fn event_stream() -> PhpArray {
+    php_array!["response_headers" => php_array!["content-type: text/event-stream"]]
+}
+
+/// The two tests of a POST whose connection stops: the client, and the
+/// number of requests it sent.
+fn post_events(first: MockBody) -> (EventSourceHttpClient<MockHttpClient>, Arc<AtomicUsize>) {
+    let requests = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&requests);
+    let first = Mutex::new(Some(first));
+    let client = MockHttpClient::with_factory(ResponseFactory::callback(move |_, _, _| {
+        count.fetch_add(1, Ordering::SeqCst);
+        let first = first.lock().unwrap().take();
+        Ok(Returned::from(match first {
+            Some(body) => MockResponse::new(body, event_stream()),
+            None => MockResponse::new("data: hello again\n\n", event_stream()),
+        }))
+    }));
+    (EventSourceHttpClient::new(client, 0.0), requests)
+}
+
+/// The data of a chunk that is an event.
+fn event_data(chunk: &Chunk) -> Option<String> {
+    let event = chunk.as_any().downcast_ref::<ServerSentEvent>()?;
+    Some(String::from_utf8_lossy(event.get_data()).into_owned())
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testPostIsNotSentAgainWhenTheConnectionDrops() {
+    let (es, requests) = post_events(MockBody::iter(
+        [
+            Ok(b"data: hello\n\n".to_vec()),
+            Err(Exception::transport("Connection dropped")),
+        ]
+        .into_iter(),
+    ));
+
+    let options = php_array!["body" => "mybody"];
+    let res = es
+        .connect(b"http://localhost:8080/events", options, "POST")
+        .unwrap();
+
+    let mut events = Vec::new();
+    let error = es
+        .stream(vec![res], None)
+        .try_for_each(|item| {
+            let (_, chunk) = item?;
+            if !chunk.is_timeout()? {
+                events.extend(event_data(&chunk));
+            }
+            Ok::<_, Exception>(())
+        })
+        .expect_err("a TransportException");
+
+    assert_eq!("Connection dropped", error.message().to_string());
+    assert_eq!(vec!["hello"], events);
+    assert_eq!(1, requests.load(Ordering::SeqCst));
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testPostIsNotSentAgainAfterAnIdleTimeout() {
+    let (es, requests) = post_events(MockBody::iter(
+        ["data: hello\n\n", "", "data: world\n\n"]
+            .into_iter()
+            .map(|piece| Ok(piece.as_bytes().to_vec())),
+    ));
+
+    let options = php_array!["body" => "mybody"];
+    let res = es
+        .connect(b"http://localhost:8080/events", options, "POST")
+        .unwrap();
+
+    let mut events = Vec::new();
+    // the idle timeout ends the first iteration
+    for _ in 0..2 {
+        for item in es.stream(vec![Arc::clone(&res)], None) {
+            let (_, chunk) = item.unwrap();
+            if !chunk.is_timeout().unwrap() {
+                events.extend(event_data(&chunk));
+            }
+        }
+    }
+
+    assert_eq!(vec!["hello", "world"], events);
+    assert_eq!(1, requests.load(Ordering::SeqCst));
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testConnectDoesNotLetTheDecoratedClientAddBackRemovedHeaders() {
+    let (requests, http_client) = recorder(
+        |_, options| get(options, "headers"),
+        |_, _, _| {
+            let headers = php_array!["content-type" => "text/event-stream"];
+            MockResponse::new("", php_array!["response_headers" => headers])
+        },
+    );
+
+    let http_client = http_client
+        .with_options(php_array![
+            "headers" => php_array!["Authorization" => "Bearer foo", "Cookie" => "a=b"],
+        ])
+        .unwrap();
+    let es = EventSourceHttpClient::new(http_client, 10.0);
+    let options = php_array![
+        "headers" => php_array!["Authorization" => PhpArray::new(), "Cookie" => PhpArray::new()],
+    ];
+    es.connect(b"http://localhost:8080/events", options, "GET")
+        .unwrap()
+        .get_headers(true)
+        .unwrap();
+
+    assert_eq!(vec![event_stream_headers()], *requests.lock().unwrap());
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testEventReceivedInManyChunks() {
+    let comment = format!(": {}\n", "x".repeat(1997));
+    let mut pieces = vec![comment; 4000];
+    pieces.push("data: foo\n\n".to_owned());
+    let es = EventSourceHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::response(MockResponse::new(
+            MockBody::pieces(pieces),
+            event_stream(),
+        ))),
+        10.0,
+    );
+
+    let start = Instant::now();
+    let res = es
+        .connect(b"http://localhost:8080/events", PhpArray::new(), "GET")
+        .unwrap();
+    let events: Vec<String> = es
+        .stream(vec![res], None)
+        .filter_map(|item| event_data(&item.unwrap().1))
+        .collect();
+
+    assert_eq!(vec!["foo"], events);
+    // Upstream allows 4 seconds; this is a debug build.
+    assert!(start.elapsed() < Duration::from_secs(10));
 }

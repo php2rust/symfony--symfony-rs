@@ -40,6 +40,7 @@ use psr_http_message::{RequestInterface, Stream, Uri};
 use crate::contracts::{HttpClientInterface, Response};
 use crate::exception::{Exception, Result};
 use crate::http_client::HttpClient;
+use crate::internal::follow_redirects_trait::escape_braces;
 use crate::internal::httplug_wait_loop::{
     HttplugWaitLoop, Psr7ResponseObject, create_psr7_response,
 };
@@ -217,7 +218,8 @@ where
             let method = request.get_method();
             self.client.request(
                 &String::from_utf8_lossy(method.as_bytes()),
-                uri.as_bytes(),
+                // PSR-7 URIs are not URI templates
+                &escape_braces(uri.as_bytes()),
                 options,
             )
         };

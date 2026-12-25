@@ -127,7 +127,7 @@ impl NativeResponse {
         info.insert("max_connect_duration", option("max_connect_duration"));
         multi.lock().response_count += 1;
 
-        let pause_expiry = Arc::new(Mutex::new(0.0_f64));
+        let pause_expiry = Arc::clone(&core.pause_expiry);
         let handler_expiry = Arc::clone(&pause_expiry);
         info.insert(
             "pause_handler",
@@ -135,10 +135,11 @@ impl NativeResponse {
                 let duration = arguments
                     .first()
                     .map_or(0.0, php_value::numeric::float_cast);
-                *lock(&handler_expiry) = if 0.0 < duration {
+                let mut expiry = lock(&handler_expiry);
+                *expiry = if 0.0 < duration {
                     now() + duration
                 } else {
-                    0.0
+                    expiry.min(now())
                 };
                 Ok(Value::Null)
             }),
@@ -240,6 +241,11 @@ impl NativeResponse {
             let (mut redirect, mut url): (RedirectResolver, String) =
                 resolver.resolve(&self.multi, &mut context, &self.core)?;
 
+            let max_duration_expiry = lock(&self.core).max_duration_expiry;
+            if 0.0 != max_duration_expiry {
+                context.timeout = context.timeout.min(max_duration_expiry - now()).max(0.001);
+            }
+
             loop {
                 {
                     let mut core = lock(&self.core);
@@ -317,6 +323,16 @@ impl NativeResponse {
                         _ => None,
                     }
                 };
+
+                // The connection can close or time out before the end of the headers
+                if handle.eof() {
+                    return Err(transport::connection_closed(&TransportResponse::url(self)));
+                }
+                if handle.timed_out() {
+                    return Err(Exception::transport(transport::idle_timeout_message(
+                        &TransportResponse::url(self),
+                    )));
+                }
 
                 match redirect.resolve(
                     &self.multi,
@@ -418,12 +434,9 @@ impl NativeResponse {
                 continue;
             };
             {
-                let mut pause_expiry = lock(&response.pause_expiry);
-                if 0.0 != *pause_expiry {
-                    if now() < *pause_expiry {
-                        continue;
-                    }
-                    *pause_expiry = 0.0;
+                let pause_expiry = *lock(&response.pause_expiry);
+                if 0.0 != pause_expiry && now() < pause_expiry {
+                    continue;
                 }
             }
 
@@ -685,20 +698,21 @@ impl TransportResponse for NativeResponse {
         let mut timeout = timeout.max(0.0);
         let mut handles = Vec::new();
         let open = native.lock().open_handles.clone();
-        for (_, weak) in open {
-            let Some(response) = weak.upgrade() else {
-                continue;
-            };
-            if response.fields().handle.is_none() {
-                continue;
-            }
+        // The empty open handles of perform(): the requests that wait to be opened
+        let waiting = responses
+            .iter()
+            .filter(|(id, _)| open.iter().all(|(j, _)| j != id))
+            .map(|(_, response)| Arc::clone(response))
+            .filter(|response| response.fields().remaining.is_none());
+        let open = open.iter().filter_map(|(_, weak)| weak.upgrade());
+        for response in open.chain(waiting) {
             let pause_expiry = *lock(&response.pause_expiry);
             let now = now();
             if 0.0 != pause_expiry && now < pause_expiry {
                 timeout = timeout.min(pause_expiry - now);
-                continue;
+            } else if response.fields().handle.is_some() {
+                handles.push(response);
             }
-            handles.push(response);
         }
 
         if handles.is_empty() {

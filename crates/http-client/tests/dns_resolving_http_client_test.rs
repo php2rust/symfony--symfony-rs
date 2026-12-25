@@ -8,14 +8,21 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
+use rstest::rstest;
+use symfony_http_client::uri_template_http_client::Expander;
 use symfony_http_client::{
     DnsResolver, DnsResolvingHttpClient, FactoryItem, HttpClientInterface, MockHttpClient,
-    MockResponse, ResponseFactory, Returned,
+    MockResponse, ResponseFactory, Returned, ScopingHttpClient, UriTemplateHttpClient,
 };
 
 use crate::http_client_test_case::{options, request, text};
-use crate::php::{assoc, s, strings};
+use crate::php::{assoc, at, s, strings};
+use crate::recorder::{
+    self, caching, cleared_credentials_are_not_added_back, credentials,
+    decorated_client_applies_its_default_max_redirects,
+    decorated_client_applies_its_default_options, header, recorder, redirect_to, sent,
+};
 
 /// `$options['resolve'][$host] ?? null`.
 fn resolved(options: &PhpArray, host: &str) -> Option<String> {
@@ -272,4 +279,179 @@ fn testResetIsForwardedToResolver() {
     client.reset();
 
     assert_eq!(1, reset_count.load(Ordering::SeqCst));
+}
+
+/// `new DnsResolvingHttpClient($client, static fn (string $host): ?string
+/// => null)`.
+fn unresolved<C: HttpClientInterface + 'static>(client: C) -> DnsResolvingHttpClient<C> {
+    DnsResolvingHttpClient::new(client, |_: &[u8]| None)
+}
+
+/// `$client->request('GET', $url, $options)->getContent()`.
+fn get_content<C: HttpClientInterface>(client: &C, url: &str, options: PhpArray) {
+    request(client, "GET", url, options)
+        .get_content(true)
+        .unwrap();
+}
+
+#[test]
+fn testRedirectToAnotherOriginDropsDefaultCredentials() {
+    let mock = || {
+        recorder(credentials, |number, _, _| match number {
+            1 => redirect_to("https://other.example.com/"),
+            2 => redirect_to("https://example.com/back"),
+            _ => recorder::ok(),
+        })
+    };
+    let expected = |sent_credentials| {
+        vec![
+            sent("https://example.com/", sent_credentials),
+            sent("https://other.example.com/", [None; 3]),
+            sent("https://example.com/back", sent_credentials),
+        ]
+    };
+
+    let (requests, mock_client) = mock();
+    let mut default_options = header("Cookie", "a=b");
+    default_options.insert("auth_basic", s("foo:bar"));
+    default_options.insert("auth_ntlm", s("foo:bar"));
+    let client = unresolved(mock_client.with_options(default_options).unwrap());
+    get_content(&client, "https://example.com/", PhpArray::new());
+    assert_eq!(
+        expected([
+            Some("Authorization: Basic Zm9vOmJhcg=="),
+            Some("Cookie: a=b"),
+            Some("foo:bar")
+        ]),
+        *requests.lock().unwrap()
+    );
+
+    let (requests, mock_client) = mock();
+    let mut default_options = header("Cookie", "a=b");
+    default_options.insert("auth_bearer", s("foo"));
+    let client = unresolved(mock_client)
+        .with_options(default_options)
+        .unwrap();
+    get_content(&client, "https://example.com/", PhpArray::new());
+    assert_eq!(
+        expected([Some("Authorization: Bearer foo"), Some("Cookie: a=b"), None]),
+        *requests.lock().unwrap()
+    );
+}
+
+#[test]
+fn testDecoratedClientAppliesItsDefaultOptions() {
+    decorated_client_applies_its_default_options!(unresolved);
+}
+
+#[test]
+fn testDecoratedClientAppliesItsDefaultMaxRedirects() {
+    decorated_client_applies_its_default_max_redirects!(unresolved);
+}
+
+#[test]
+fn testRedirectToAnotherOriginDropsDefaultCredentialsBehindOtherDecorators() {
+    fn check<C: HttpClientInterface + 'static>(decorate: impl Fn(MockHttpClient) -> C) {
+        let (requests, mock_client) = recorder(credentials, |number, _, _| match number {
+            1 => redirect_to("https://other.example.com/"),
+            _ => recorder::ok(),
+        });
+        let mut default_options = header("Cookie", "a=b");
+        default_options.insert("auth_bearer", s("foo"));
+        let client = unresolved(decorate(mock_client.with_options(default_options).unwrap()));
+        let options = php_array!["extra" => php_array!["no_cache" => true]];
+        get_content(&client, "https://example.com/", options);
+
+        assert_eq!(
+            vec![
+                sent(
+                    "https://example.com/",
+                    [Some("Authorization: Bearer foo"), Some("Cookie: a=b"), None]
+                ),
+                sent("https://other.example.com/", [None; 3]),
+            ],
+            *requests.lock().unwrap()
+        );
+    }
+
+    check(|client| {
+        let scope = r"https://other\.example\.com/".to_owned();
+        ScopingHttpClient::new(client, vec![(scope, PhpArray::new())], None).unwrap()
+    });
+    check(caching);
+}
+
+#[test]
+fn testRedirectTargetsAreNotExpandedAsUriTemplates() {
+    let (requests, mock_client) = recorder(
+        |url, _| url.to_owned(),
+        |number, _, _| match number {
+            1 => redirect_to("https://other.example.com/{secret}"),
+            _ => recorder::ok(),
+        },
+    );
+    let expander: Expander = Arc::new(|url: &[u8], vars: &PhpArray| {
+        let secret = text(at(vars, "secret"));
+        Ok(String::from_utf8_lossy(url)
+            .replace("{secret}", &secret)
+            .into_bytes())
+    });
+    let vars = php_array!["secret" => "secret-token"];
+    let client = unresolved(UriTemplateHttpClient::new(
+        mock_client,
+        Some(expander),
+        vars,
+    ));
+
+    get_content(&client, "https://example.com/{secret}", PhpArray::new());
+
+    assert_eq!(
+        vec![
+            "https://example.com/secret-token",
+            "https://other.example.com/%7Bsecret%7D"
+        ],
+        *requests.lock().unwrap()
+    );
+}
+
+#[rstest]
+#[case::auth_basic(php_array!["auth_basic" => "foo:bar"], php_array!["auth_basic" => Value::Null])]
+#[case::auth_bearer(php_array!["auth_bearer" => "foo"], php_array!["auth_bearer" => Value::Null])]
+#[case::authorization_header(
+    header("Authorization", "Bearer foo"),
+    header("Authorization", PhpArray::new())
+)]
+#[case::cookie_header(header("Cookie", "a=b"), header("Cookie", Value::Null))]
+fn testClearedCredentialsAreNotAddedBackByTheDecoratedClient(
+    #[case] default_options: PhpArray,
+    #[case] options: PhpArray,
+) {
+    cleared_credentials_are_not_added_back!(
+        unresolved,
+        "https://example.com/",
+        default_options,
+        options
+    );
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
+    let client = DnsResolvingHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::None),
+        |_: &[u8]| Some(b"1.2.3.4".to_vec()),
+    )
+    .with_options(php_array![
+        "base_uri" => "http://example.com/",
+        "query" => php_array!["a" => "a", "b" => "b"],
+    ])
+    .unwrap()
+    .with_options(php_array!["query" => php_array!["b" => "c"]])
+    .unwrap()
+    .with_options(php_array!["timeout" => 5])
+    .unwrap();
+
+    assert_eq!(
+        "http://example.com/foo?b=c&a=a",
+        text(&request(&client, "GET", "foo", PhpArray::new()).get_info(Some("url")))
+    );
 }
