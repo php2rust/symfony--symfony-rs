@@ -72,6 +72,7 @@ struct Case {
     expression_transitions: [Arc<Transition>; 2],
     checker: Option<Arc<Checker>>,
     validator: Option<Arc<Validator>>,
+    role_hierarchy: Option<Arc<RoleHierarchy>>,
 }
 
 impl Case {
@@ -102,6 +103,7 @@ impl Case {
             expression_transitions,
             checker: None,
             validator: None,
+            role_hierarchy: Some(Arc::new(RoleHierarchy::new(vec![]))),
         }
     }
 
@@ -157,7 +159,7 @@ impl Case {
             // `$this->createStub(AuthenticationTrustResolverInterface::class)`:
             // no expression here uses it.
             Value::Null,
-            Some(Arc::new(RoleHierarchy::new(vec![]))),
+            self.role_hierarchy.clone().map(|hierarchy| hierarchy as _),
             GuardValidatorObject::value(validator),
         )
     }
@@ -286,4 +288,21 @@ fn testGuardExpressionBlocks() {
         .unwrap();
 
     assert_eq!((event.is_blocked(), case.calls()), (true, (0, 1)));
+}
+
+#[test]
+fn testRoleNamesWithoutRoleHierarchy() {
+    let mut event = create_event(None);
+    let mut case = Case::new();
+    case.configuration = vec![(
+        "test_role_names".to_owned(),
+        vec![Guard::from("\"ROLE_USER\" in role_names")],
+    )];
+    case.role_hierarchy = None;
+
+    case.create_guard_listener()
+        .on_transition(&mut event, "test_role_names")
+        .unwrap();
+
+    assert!(!event.is_blocked());
 }

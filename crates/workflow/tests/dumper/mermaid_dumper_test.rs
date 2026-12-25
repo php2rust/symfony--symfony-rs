@@ -2,9 +2,12 @@
 //!
 //! Upstream: symfony/workflow Tests/Dumper/MermaidDumperTest.php
 
-use php_value::PhpArray;
+use std::sync::Arc;
+
+use php_value::{PhpArray, php_array};
 use rstest::rstest;
 use symfony_workflow::dumper::{DumperInterface, MermaidDumper};
+use symfony_workflow::metadata::InMemoryMetadataStore;
 use symfony_workflow::{Definition, DefinitionBuilder, InitialPlaces, Marking};
 
 use super::check;
@@ -17,11 +20,27 @@ fn dumper(transition_type: &str) -> MermaidDumper {
     MermaidDumper::new(transition_type, MermaidDumper::DIRECTION_LEFT_TO_RIGHT).unwrap()
 }
 
+/// The last definition of `provideWorkflowDefinitionWithoutMarking()`.
+fn create_workflow_with_a_colored_transition() -> Definition {
+    let colored = transition("t1", ["a"], ["b", "c"]);
+    let store = InMemoryMetadataStore::new(
+        PhpArray::new(),
+        PhpArray::new(),
+        vec![(colored.clone(), php_array!["color" => "Red"])],
+    );
+    let mut builder = DefinitionBuilder::default();
+    builder.add_places(["a", "b", "c"]);
+    builder.add_transitions([colored, transition("t2", ["b"], ["c"])]);
+    builder.set_metadata_store(Arc::new(store));
+    builder.build().unwrap()
+}
+
 /// `provideWorkflowDefinitionWithoutMarking()`.
 #[rstest]
 #[case(0, create_complex_workflow_definition())]
 #[case(1, create_workflow_with_same_name_transition())]
 #[case(2, create_simple_workflow_definition())]
+#[case(3, create_workflow_with_a_colored_transition())]
 fn testDumpWithoutMarking(#[case] set: usize, #[case] definition: Definition) {
     let dump =
         dumper(MermaidDumper::TRANSITION_TYPE_WORKFLOW).dump(&definition, None, &PhpArray::new());

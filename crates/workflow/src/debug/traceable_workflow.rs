@@ -129,7 +129,11 @@ impl TraceableWorkflow {
         let previous_marking = if method == "apply" {
             match args.first() {
                 Some(Value::Object(subject)) => {
-                    self.workflow.get_marking(subject, &PhpArray::new()).ok()
+                    let context = match args.get(2) {
+                        Some(Value::Array(context)) => context.clone(),
+                        _ => PhpArray::new(),
+                    };
+                    self.workflow.get_marking(subject, &context).ok()
                 }
                 _ => None,
             }
