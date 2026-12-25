@@ -186,6 +186,19 @@ fn testDeduplicateMiddlewareIfMessageHasKey() {
 }
 
 #[test]
+fn testDeduplicateMiddlewareIfTheSameEnvelopeIsDispatchedTwice() {
+    let _serialized = serialized();
+    let decorator =
+        symfony_messenger::middleware::DeduplicateMiddleware::new(LockFactory::new(store()));
+    let envelope = dedup_envelope();
+
+    let sent = handle(&decorator, envelope.clone(), true);
+    handle(&decorator, envelope, false);
+
+    handle(&decorator, sent.with([received()]), true);
+}
+
+#[test]
 fn testLockIsNotReleasedWhenHandlerThrows() {
     let _serialized = serialized();
     let decorator =

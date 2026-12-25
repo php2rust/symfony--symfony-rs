@@ -228,7 +228,11 @@ impl Serializer {
         }
 
         let mut context = self.context.clone();
-        if let Some(stamp) = stamps.iter().find_map(|s| stamp_as::<SerializerStamp>(s)) {
+        if let Some(stamp) = stamps
+            .iter()
+            .rev()
+            .find_map(|s| stamp_as::<SerializerStamp>(s))
+        {
             context = union(stamp.get_context(), &context);
         }
 

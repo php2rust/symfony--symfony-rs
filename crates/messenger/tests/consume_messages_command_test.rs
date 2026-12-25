@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{Object, PhpArray, Value};
 use psr_log::{LoggerInterface, context};
+use rstest::rstest;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -486,8 +487,8 @@ fn testRunWithInvalidFetchSizeOption() {
     }
 }
 
-#[test]
-fn testRunWithoutReceiverInNonInteractiveMode() {
+/// A dispatcher whose listener stops the running worker.
+fn stopping_dispatcher() -> Arc<EventDispatcher> {
     let event_dispatcher = Arc::new(EventDispatcher::new());
     event_dispatcher
         .add_listener(
@@ -501,6 +502,12 @@ fn testRunWithoutReceiverInNonInteractiveMode() {
             0,
         )
         .unwrap();
+    event_dispatcher
+}
+
+#[test]
+fn testRunWithoutReceiverInNonInteractiveMode() {
+    let event_dispatcher = stopping_dispatcher();
 
     let command = in_application(
         routable(&[]),
@@ -946,4 +953,77 @@ fn testCaseInsensitiveReceiverMatching() {
         let display = tester.get_display(false).unwrap();
         assert!(display.contains(&expected), "{display}");
     }
+}
+
+#[rstest]
+#[case(&["typo"], "typo")]
+#[case(&["one", "typo"], "typo")]
+#[case(&["typo", "one"], "typo")]
+#[case(&["o.*", "typo"], "typo")]
+#[case(&["one", "three.*"], "three.*")]
+fn testRunWithReceiversThatDoNotExist(
+    #[case] receiver_arguments: &[&str],
+    #[case] unknown_receiver: &str,
+) {
+    let receiver = StubReceiver::new(vec![]) as Receiver;
+    let command = in_application(
+        routable(&[]),
+        receivers(&[("one", Arc::clone(&receiver)), ("two", receiver)]),
+        stopping_dispatcher(),
+        receiver_names(&["one", "two"]),
+    );
+
+    let e = CommandTester::new(command)
+        .execute(
+            input(&[("receivers", names(receiver_arguments))]),
+            ExecuteOptions::default(),
+        )
+        .unwrap_err();
+
+    assert_eq!(
+        "Symfony\\Component\\Console\\Exception\\RuntimeException",
+        e.class()
+    );
+    assert!(
+        e.message().contains(&format!(
+            "The receiver \"{unknown_receiver}\" does not exist. Valid receivers are: one, two."
+        )),
+        "{}",
+        e.message()
+    );
+}
+
+#[test]
+fn testRunWithReceiversThatAreNotInTheReceiverNames() {
+    let receiver = StubReceiver::new(vec![dummy_bus_envelope()]) as Receiver;
+    let command = in_application(
+        routable(&[(
+            "dummy-bus",
+            Arc::new(MockBus::default()) as Arc<dyn MessageBusInterface>,
+        )]),
+        receivers(&[
+            ("one", Arc::clone(&receiver)),
+            ("two", Arc::clone(&receiver)),
+            ("other", receiver),
+        ]),
+        dispatcher(),
+        receiver_names(&["one", "two"]),
+    );
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(
+            input(&[
+                ("receivers", names(&["other", "t.*", "one"])),
+                ("--limit", Value::Int(1)),
+            ]),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    assert_eq!(0, tester.get_status_code().unwrap());
+    let display = tester.get_display(false).unwrap();
+    assert!(
+        display.contains("[OK] Consuming messages from transports \"other, two, one\""),
+        "{display}"
+    );
 }

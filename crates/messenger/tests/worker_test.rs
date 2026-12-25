@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{Key, Object, PhpArray, Value, clock};
 use psr_log::{LogLevel, LoggerInterface, context};
+use rstest::rstest;
 use symfony_clock::{ClockInterface, MockClock, PsrClockInterface};
 use symfony_dependency_injection::ServicesResetter;
 use symfony_dependency_injection::argument::RewindableGenerator;
@@ -90,6 +91,11 @@ fn as_clock(clock: &Arc<MockClock>) -> Option<Arc<dyn ClockInterface>> {
 }
 
 /// `$clock->now()` in UTC, as text.
+/// `$now->getTimestamp() + $now->getMicrosecond() / 1e6`.
+fn seconds(clock: &MockClock) -> f64 {
+    PsrClockInterface::now(clock).format("U.u").parse().unwrap()
+}
+
 fn now_text(clock: &MockClock) -> String {
     PsrClockInterface::now(clock).format("Y-m-d H:i:s.uP")
 }
@@ -3654,4 +3660,53 @@ fn testSettlingOneDeliveryKeepsAnotherDeliveryOfTheSameMessageAlive() {
         assert_eq!(1, receiver2.get_acknowledge_count(), "{name}");
         assert_eq!(usize::from(retry), sender.sent().len(), "{name}");
     }
+}
+
+#[rstest]
+#[case::the_listener_skips_the_sleep_the_receivers_are_polled_right_away(true, 0.2)]
+#[case::the_listener_does_not_skip_the_sleep_the_worker_sleeps_the_rest_of_its_idle_timeout(
+    false, 1.0
+)]
+fn testIdleWorkerPollsAgainInsteadOfSleepingWhenAListenerSkipsTheSleep(
+    #[case] skip_sleep: bool,
+    #[case] expected_elapsed: f64,
+) {
+    let clock = mock_clock();
+    let idle_events = Arc::new(AtomicUsize::new(0));
+    let dispatcher = dispatcher();
+    let (sleeper, idle) = (Arc::clone(&clock), Arc::clone(&idle_events));
+    listen(
+        &dispatcher,
+        WorkerRunningEvent::CLASS,
+        move |event: &mut WorkerRunningEvent| {
+            if !event.is_worker_idle() {
+                return;
+            }
+            if 1 <= idle.fetch_add(1, Ordering::SeqCst) {
+                event.get_worker().stop();
+                return;
+            }
+
+            // a listener that blocks until a message is available, like the
+            // PostgreSQL LISTEN/NOTIFY one, and returns early
+            sleeper.sleep(0.2).unwrap();
+
+            if skip_sleep {
+                event.skip_sleep();
+            }
+        },
+    );
+
+    let receiver = DummyReceiver::of(vec![]).shared();
+    let worker = worker_with(
+        named(&[("transport", &receiver)]),
+        message_bus(),
+        &dispatcher,
+        &clock,
+    );
+    let start = seconds(&clock);
+    worker.run(&options(|o| o.sleep = 1_000_000)).unwrap();
+
+    assert_eq!(2, idle_events.load(Ordering::SeqCst));
+    assert!((seconds(&clock) - start - expected_elapsed).abs() < 0.001);
 }

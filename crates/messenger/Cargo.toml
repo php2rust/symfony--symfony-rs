@@ -86,6 +86,7 @@ console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", 
 workspace = true
 
 [dev-dependencies]
+rstest = "0.26.1"
 # phpunit_equals (assertEquals) in the MessengerPass tests.
 php-value = { workspace = true, features = ["vectors"] }
 # Reads the recorded vectors of tests/data/signing.json.
