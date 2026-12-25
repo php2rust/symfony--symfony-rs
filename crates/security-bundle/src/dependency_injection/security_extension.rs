@@ -55,6 +55,19 @@ const USER_CHECKER_INTERFACE: &str =
 const CHAIN_USER_PROVIDER: &str = "Symfony\\Component\\Security\\Core\\User\\ChainUserProvider";
 const CHAIN_USER_CHECKER: &str = "Symfony\\Component\\Security\\Core\\User\\ChainUserChecker";
 const EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\EventDispatcher";
+const LOGOUT_EVENT: &str = "Symfony\\Component\\Security\\Http\\Event\\LogoutEvent";
+const TOKEN_DEAUTHENTICATED_EVENT: &str =
+    "Symfony\\Component\\Security\\Http\\Event\\TokenDeauthenticatedEvent";
+/// The authenticators that never create a remember-me cookie.
+const AUTHENTICATORS_WITHOUT_REMEMBER_ME: &[&str] = &[
+    "access_token",
+    "http_basic",
+    "http_basic_ldap",
+    "login_throttling",
+    "remember_me",
+    "remote_user",
+    "x509",
+];
 const CHECK_PASSPORT_EVENT: &str = "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent";
 const TRACEABLE_AUTHENTICATOR_MANAGER_LISTENER: &str = "Symfony\\Component\\Security\\Http\\Authenticator\\Debug\\TraceableAuthenticatorManagerListener";
 const TRACEABLE_AUTHENTICATOR: &str =
@@ -425,9 +438,9 @@ impl SecurityExtension {
             };
 
             let mut roles = array(&access, "roles");
-            if get(&access, "allow_if").is_truthy() {
-                let expression =
-                    self.create_expression(container, &string(get(&access, "allow_if")))?;
+            let allow_if = string(get(&access, "allow_if"));
+            if !allow_if.is_empty() {
+                let expression = self.create_expression(container, &allow_if)?;
                 // A list from the configuration always has a next index.
                 let _ = roles.push(Value::from(expression));
             }
@@ -527,6 +540,7 @@ impl SecurityExtension {
         let mut context_refs = PhpArray::new();
         let mut authenticators = PhpArray::new();
         let mut firewall_config_refs = PhpArray::new();
+        let mut firewalls_by_context: Vec<(String, Vec<String>)> = Vec::new();
         for (name, firewall) in firewalls.iter() {
             let name = string(&name.to_value());
             let firewall = firewall.as_array().cloned().unwrap_or_default();
@@ -534,6 +548,20 @@ impl SecurityExtension {
                 && string(get(&firewall, "user_checker")) != "security.user_checker"
             {
                 custom_user_checker = true;
+            }
+
+            if get(&firewall, "security").is_truthy() && !get(&firewall, "stateless").is_truthy() {
+                let context = match get(&firewall, "context") {
+                    Value::Null => name.clone(),
+                    context => string(context),
+                };
+                if let Some((_, names)) =
+                    firewalls_by_context.iter_mut().find(|(c, _)| *c == context)
+                {
+                    names.push(name.clone());
+                } else {
+                    firewalls_by_context.push((context, vec![name.clone()]));
+                }
             }
 
             let config_id = format!("security.firewall.map.config.{name}");
@@ -580,6 +608,8 @@ impl SecurityExtension {
         container
             .get_definition("security.helper")?
             .replace_argument(1, Value::Array(authenticators))?;
+
+        clear_remember_me_cookies_of_contexts(container, &firewalls_by_context)?;
 
         let context_locator = ServiceLocatorTagPass::register(container, &context_refs, None)?;
         container.set_alias("security.firewall.context_locator", context_locator.id())?;
@@ -630,7 +660,10 @@ impl SecurityExtension {
         let mut matcher = None;
         if isset(firewall, "request_matcher") {
             matcher = Some(Reference::new(string(get(firewall, "request_matcher"))));
-        } else if isset(firewall, "pattern") || isset(firewall, "host") {
+        } else if isset(firewall, "pattern")
+            || isset(firewall, "host")
+            || get(firewall, "methods").is_truthy()
+        {
             let methods = array(firewall, "methods");
             matcher = Some(self.create_request_matcher(
                 container,
@@ -894,6 +927,13 @@ impl SecurityExtension {
             &configured_entry_point,
         )?;
 
+        let login_throttling_listener_id = format!("security.listener.login_throttling.{id}");
+        if container.has_definition(&login_throttling_listener_id) {
+            container
+                .get_definition(&login_throttling_listener_id)?
+                .replace_argument(2, get(firewall, "stateless").clone())?;
+        }
+
         // $configuredEntryPoint is resolved into a service ID and stored in $defaultEntryPoint
         let configured_entry_point = default_entry_point.clone();
 
@@ -1123,7 +1163,7 @@ impl SecurityExtension {
             let key = underscore(factory.get_key());
 
             if isset(firewall, &key) {
-                let mut user_provider = get_user_provider(
+                let mut user_provider = self.get_user_provider(
                     container,
                     id,
                     firewall,
@@ -1183,6 +1223,108 @@ impl SecurityExtension {
             listeners,
             (!default_entry_point.is_null()).then(|| string(default_entry_point)),
         ))
+    }
+
+    /// `getUserProvider()`.
+    fn get_user_provider(
+        &self,
+        container: &mut ContainerBuilder,
+        id: &str,
+        firewall: &PhpArray,
+        factory_key: &str,
+        default_provider: Option<&str>,
+        provider_ids: &[(String, String)],
+    ) -> Result<Option<String>> {
+        let factory_config = array(firewall, factory_key);
+        if isset(&factory_config, "provider") {
+            let provider = string(get(&factory_config, "provider"));
+            let normalized_name = underscore(&provider);
+            let Some((_, found)) = provider_ids.iter().find(|(n, _)| *n == normalized_name) else {
+                return Err(invalid_configuration(format!(
+                    "Invalid firewall \"{id}\": user provider \"{provider}\" not found."
+                )));
+            };
+
+            return Ok(Some(found.clone()));
+        }
+
+        if factory_key == "remember_me"
+            && !provider_ids.is_empty()
+            && !isset(&factory_config, "service")
+            && let Some(user_provider) =
+                self.get_remember_me_user_provider(id, firewall, default_provider, provider_ids)?
+        {
+            return Ok(Some(user_provider));
+        }
+
+        if let Some(provider) = default_provider {
+            return Ok(Some(provider.to_owned()));
+        }
+
+        if provider_ids.is_empty() {
+            if get(firewall, "stateless").is_truthy() {
+                return Ok(None);
+            }
+
+            return create_missing_user_provider(container, id, factory_key).map(Some);
+        }
+
+        if factory_key == "remember_me" {
+            return Ok(Some("security.user_providers".to_owned()));
+        }
+
+        Err(invalid_configuration(format!(
+            "Not configuring explicitly the provider for the \"{factory_key}\" authenticator on \"{id}\" firewall is ambiguous as there is more than one registered provider. Set the \"provider\" key to one of the configured providers, even if your custom authenticators don't use it."
+        )))
+    }
+
+    /// `getRememberMeUserProvider()`: the user provider of the authenticators
+    /// that can create a remember-me cookie.
+    fn get_remember_me_user_provider(
+        &self,
+        id: &str,
+        firewall: &PhpArray,
+        default_provider: Option<&str>,
+        provider_ids: &[(String, String)],
+    ) -> Result<Option<String>> {
+        let mut providers: Vec<(String, String)> = Vec::new();
+        for factory in self.get_sorted_factories() {
+            let key = underscore(factory.get_key());
+            if !isset(firewall, &key) || AUTHENTICATORS_WITHOUT_REMEMBER_ME.contains(&key.as_str())
+            {
+                continue;
+            }
+
+            let factory_config = array(firewall, &key);
+            let provider = if isset(&factory_config, "provider") {
+                let name = underscore(&string(get(&factory_config, "provider")));
+                provider_ids
+                    .iter()
+                    .find(|(n, _)| *n == name)
+                    .map(|(_, id)| id.as_str())
+            } else {
+                // custom authenticators load their users from all the providers when the firewall has none
+                default_provider.or_else(|| {
+                    (key == "custom_authenticators").then_some("security.user_providers")
+                })
+            };
+            if let Some(provider) = provider {
+                providers.push((key, provider.to_owned()));
+            }
+        }
+
+        let Some((_, first)) = providers.first() else {
+            return Ok(None);
+        };
+        if providers.iter().any(|(_, provider)| provider != first) {
+            let keys: Vec<&str> = providers.iter().map(|(key, _)| key.as_str()).collect();
+            return Err(invalid_configuration(format!(
+                "Remember-me on firewall \"{id}\" needs the \"{}\" authenticators to use the same user provider.",
+                keys.join("\", \"")
+            )));
+        }
+
+        Ok(Some(first.clone()))
     }
 
     /// `createUserProviders()`: `[normalized name, service id]` of each
@@ -1442,47 +1584,34 @@ fn create_role_hierarchy(config: &PhpArray, container: &mut ContainerBuilder) ->
     Ok(())
 }
 
-/// `getUserProvider()`.
-fn get_user_provider(
-    container: &mut ContainerBuilder,
-    id: &str,
-    firewall: &PhpArray,
-    factory_key: &str,
-    default_provider: Option<&str>,
-    provider_ids: &[(String, String)],
-) -> Result<Option<String>> {
-    let factory_config = array(firewall, factory_key);
-    if isset(&factory_config, "provider") {
-        let provider = string(get(&factory_config, "provider"));
-        let normalized_name = underscore(&provider);
-        let Some((_, found)) = provider_ids.iter().find(|(n, _)| *n == normalized_name) else {
-            return Err(invalid_configuration(format!(
-                "Invalid firewall \"{id}\": user provider \"{provider}\" not found."
-            )));
-        };
-
-        return Ok(Some(found.clone()));
-    }
-
-    if let Some(provider) = default_provider {
-        return Ok(Some(provider.to_owned()));
-    }
-
-    if provider_ids.is_empty() {
-        if get(firewall, "stateless").is_truthy() {
-            return Ok(None);
+/// The firewalls of a context use the same token, so ending it on any of
+/// them clears all the remember-me cookies of the context.
+fn clear_remember_me_cookies_of_contexts(
+    container: &ContainerBuilder,
+    firewalls_by_context: &[(String, Vec<String>)],
+) -> Result<()> {
+    for (_, names) in firewalls_by_context {
+        for name in names {
+            let listener_id = format!("security.listener.remember_me.{name}");
+            if !container.has_definition(&listener_id) {
+                continue;
+            }
+            let listener = container.get_definition(&listener_id)?;
+            for other_name in names.iter().filter(|other| *other != name) {
+                for event in [LOGOUT_EVENT, TOKEN_DEAUTHENTICATED_EVENT] {
+                    listener.add_tag(
+                        "kernel.event_listener",
+                        php_array![
+                            "dispatcher" => format!("security.event_dispatcher.{other_name}"),
+                            "event" => event,
+                            "method" => "clearCookie",
+                        ],
+                    );
+                }
+            }
         }
-
-        return create_missing_user_provider(container, id, factory_key).map(Some);
     }
-
-    if factory_key == "remember_me" {
-        return Ok(Some("security.user_providers".to_owned()));
-    }
-
-    Err(invalid_configuration(format!(
-        "Not configuring explicitly the provider for the \"{factory_key}\" authenticator on \"{id}\" firewall is ambiguous as there is more than one registered provider. Set the \"provider\" key to one of the configured providers, even if your custom authenticators don't use it."
-    )))
+    Ok(())
 }
 
 /// `createMissingUserProvider()`.

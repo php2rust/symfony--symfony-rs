@@ -237,3 +237,22 @@ fn testPublicHomepage() {
     assert_eq!(Outcome::Bool(true), outcomes[1]);
     assert_eq!(&Outcome::Int(0), last);
 }
+
+#[test]
+fn testChannelRedirectDoesNotUseThePortOfAPreviousRequest() {
+    let outcomes = scenario(
+        CLASS,
+        "testChannelRedirectDoesNotUseThePortOfAPreviousRequest",
+        "base_config.yml",
+        vec![
+            Step::DisableReboot,
+            get("https://localhost:8443/en/"),
+            get("http://localhost/secured-by-https"),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(301, last.status());
+    assert_eq!(Some("https://localhost/secured-by-https"), last.location());
+}

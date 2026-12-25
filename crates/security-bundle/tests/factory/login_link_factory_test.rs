@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Security/Factory/LoginLinkFactoryTest.php
 
-use php_value::{Value, php_array};
+use php_value::{Key, Value, php_array};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_security_bundle::dependency_injection::security::factory::{
     AuthenticatorFactoryInterface, LoginLinkFactory,
@@ -35,4 +35,12 @@ fn testBasicServiceConfiguration() {
 
     assert!(container.has_definition("security.authenticator.login_link"));
     assert!(container.has_definition("security.authenticator.login_link_handler.firewall1"));
+    assert_eq!(
+        container
+            .get_definition("security.authenticator.abstract_login_link_signature_hasher")
+            .unwrap()
+            .arguments()
+            .get(&Key::from("$purpose")),
+        Some(&Value::from("login_link"))
+    );
 }

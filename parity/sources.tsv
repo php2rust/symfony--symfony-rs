@@ -5261,6 +5261,7 @@ crates/security-bundle/tests/functional/access_token_bundle.rs	symfony/security-
 crates/security-bundle/tests/functional/access_token_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/AccessTokenBundle/Security/Handler/AccessTokenHandler.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/access_token_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/AccessTokenBundle/Security/Http/JsonAuthenticationSuccessHandler.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/access_token_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/AccessTokenBundle/Security/Http/JsonAuthenticationFailureHandler.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
+crates/security-bundle/tests/functional/access_token_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/AccessTokenBundle/Security/Http/OidcDiscoveryResponseFactory.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/access_token_test.rs	symfony/security-bundle	Tests/Functional/AccessTokenTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/app.rs	symfony/security-bundle	Tests/Functional/app/AppKernel.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/app.rs	symfony/security-bundle	Tests/Functional/AbstractWebTestCase.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
@@ -5311,8 +5312,10 @@ crates/security-bundle/tests/functional/login_link_authentication_test.rs	symfon
 crates/security-bundle/tests/functional/login_link_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/LoginLink/TestCustomLoginLinkSuccessHandler.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/logout_test.rs	symfony/security-bundle	Tests/Functional/LogoutTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/missing_user_provider_test.rs	symfony/security-bundle	Tests/Functional/MissingUserProviderTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
+crates/security-bundle/tests/functional/pre_authenticated_test.rs	symfony/security-bundle	Tests/Functional/PreAuthenticatedTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/remember_me_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RememberMeBundle/RememberMeBundle.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/remember_me_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RememberMeBundle/Controller/ProfileController.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
+crates/security-bundle/tests/functional/remember_me_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RememberMeBundle/Controller/StatelessController.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/remember_me_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RememberMeBundle/Security/StaticTokenProvider.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/remember_me_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RememberMeBundle/Security/UserChangingUserProvider.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/remember_me_cookie_test.rs	symfony/security-bundle	Tests/Functional/RememberMeCookieTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
@@ -5324,6 +5327,7 @@ crates/security-bundle/tests/functional/security_test_bundle.rs	symfony/security
 crates/security-bundle/tests/functional/security_test_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/SecuredPageBundle/Controller/AdminController.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/security_test_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/SecuredPageBundle/Security/Core/User/ArrayUserProvider.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/functional/switch_user_test.rs	symfony/security-bundle	Tests/Functional/SwitchUserTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
+crates/security-bundle/tests/impersonate_url_generator_test.rs	symfony/security-bundle	Tests/Impersonate/ImpersonateUrlGeneratorTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/login_link/firewall_aware_login_link_handler_test.rs	symfony/security-bundle	Tests/LoginLink/FirewallAwareLoginLinkHandlerTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/main_configuration_test.rs	symfony/security-bundle	Tests/DependencyInjection/MainConfigurationTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be
 crates/security-bundle/tests/routing/logout_route_loader_test.rs	symfony/security-bundle	Tests/Routing/LogoutRouteLoaderTest.php	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be

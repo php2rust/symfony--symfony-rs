@@ -12,10 +12,12 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, PhpArray, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
+use rstest::rstest;
 use symfony_error_handler::FlattenException;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
 };
+use symfony_http_foundation::exception::{Class, Error as FoundationError};
 use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -606,6 +608,25 @@ fn testHandleHttpAttribute() {
             event.get_response(),
         );
     }
+}
+
+/// The `#[WithHttpStatus]` attributes of the signed URI exceptions.
+#[rstest]
+#[case::expired(Class::ExpiredSignedUri, 403)]
+#[case::unsigned(Class::UnsignedUri, 404)]
+#[case::unverified(Class::UnverifiedSignedUri, 404)]
+#[case::no_attribute(Class::Logic, 200)]
+fn the_signed_uri_exceptions_have_a_status(#[case] class: Class, #[case] status: i64) {
+    let exception = Arc::new(FoundationError::new(class, "foo"));
+    let mut event = event(Arc::new(TestKernel), exception);
+    let l = listener(None, Vec::new(), Vec::new());
+    l.log_kernel_exception(&mut event);
+    l.on_kernel_exception(&mut event).unwrap();
+
+    assert_response_equals(
+        &response("foo", status, &PhpArray::new()),
+        event.get_response(),
+    );
 }
 
 #[test]

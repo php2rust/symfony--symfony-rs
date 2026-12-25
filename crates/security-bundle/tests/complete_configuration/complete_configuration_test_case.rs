@@ -771,7 +771,9 @@ pub fn testFirewallListenerUndefinedProvider(loader: Loader) {
 }
 
 pub fn testFirewallWithUserProvider(loader: Loader) {
-    loader.get_container("firewall_provider");
+    let container = loader.get_container("firewall_provider");
+
+    assert!(container.has("security.user.provider.concrete.with-dash"));
 }
 
 pub fn testFirewallListenerWithProvider(loader: Loader) {

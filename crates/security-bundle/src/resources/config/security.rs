@@ -38,16 +38,19 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(Some("security.token_storage"), Some("Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\UsageTrackingTokenStorage"))?
         .args(php_array![service("security.untracked_token_storage"), service_locator(php_array!["request_stack" => service("request_stack")])?])?
-        .tag("kernel.reset", php_array!["method" => "disableUsageTracking"])?
-        .tag("kernel.reset", php_array!["method" => "setToken"])?;
+        .tag("kernel.reset", php_array!["method" => "?disableUsageTracking"])?;
     services.alias(
         "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
         "security.token_storage",
     )?;
-    services.set(
-        Some("security.untracked_token_storage"),
-        Some("Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorage"),
-    )?;
+    services
+        .set(
+            Some("security.untracked_token_storage"),
+            Some(
+                "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorage",
+            ),
+        )?
+        .tag("kernel.reset", php_array!["method" => "reset"])?;
     services
         .set(Some("security.helper"), Some("Symfony\\Bundle\\SecurityBundle\\Security"))?
         .args(php_array![service_locator(php_array!["security.token_storage" => service("security.token_storage"), "security.authorization_checker" => service("security.authorization_checker"), "security.user_authorization_checker" => service("security.authorization_checker"), "security.authenticator.managers_locator" => service("security.authenticator.managers_locator").ignore_on_invalid(), "request_stack" => service("request_stack"), "security.firewall.map" => service("security.firewall.map"), "security.user_checker_locator" => service("security.user_checker_locator"), "security.firewall.event_dispatcher_locator" => service("security.firewall.event_dispatcher_locator"), "security.csrf.token_manager" => service("security.csrf.token_manager").ignore_on_invalid(), "security.firewall_config_locator" => service("security.firewall_config_locator").ignore_on_invalid()])?, abstract_arg("authenticators")])?;
@@ -165,7 +168,9 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             service("security.expression_language"),
             service("security.authentication.trust_resolver"),
             service("security.authorization_checker"),
-            service("security.role_hierarchy").null_on_invalid()
+            service("security.role_hierarchy").null_on_invalid(),
+            service("security.access.decision_manager"),
+            service("security.token_storage")
         ])?
         .tag("security.voter", php_array!["priority" => Value::Int(245)])?;
     services
@@ -173,7 +178,11 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             Some("security.access.closure_voter"),
             Some("Symfony\\Component\\Security\\Core\\Authorization\\Voter\\ClosureVoter"),
         )?
-        .args(php_array![service("security.authorization_checker")])?
+        .args(php_array![
+            service("security.authorization_checker"),
+            service("security.access.decision_manager"),
+            service("security.token_storage")
+        ])?
         .tag("security.voter", php_array!["priority" => Value::Int(245)])?;
     services
         .set(
@@ -195,7 +204,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             service("event_dispatcher"),
             service("security.logout_url_generator")
         ])?
-        .tag("kernel.event_subscriber", PhpArray::new())?;
+        .tag("kernel.event_subscriber", PhpArray::new())?
+        .tag("kernel.reset", php_array!["method" => "reset"])?;
     services.alias(
         "Symfony\\Component\\Security\\Http\\Firewall",
         "security.firewall",

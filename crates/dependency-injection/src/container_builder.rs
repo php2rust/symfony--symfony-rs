@@ -352,7 +352,7 @@ pub struct ContainerBuilder {
     run_time_envs: bool,
     /// Whether `initialized()` follows the aliases, as the dumped
     /// container's `$aliases` do.
-    dumped_aliases: bool,
+    dumped: bool,
     env_counters: IdMap<i64>,
     autoconfigured_instanceof: IdMap<Definition>,
     autoconfigured_attributes: IdMap<Vec<AttributeConfigurator>>,
@@ -455,7 +455,7 @@ impl ContainerBuilder {
             used_tags: Vec::new(),
             env_placeholders: EnvPlaceholderMap::new(),
             run_time_envs: false,
-            dumped_aliases: false,
+            dumped: false,
             env_counters: IdMap::new(),
             autoconfigured_instanceof: IdMap::new(),
             autoconfigured_attributes: IdMap::new(),
@@ -559,10 +559,11 @@ impl ContainerBuilder {
     /// from it, which a kernel boots on: its env placeholders read when a
     /// service is created ([`Self::resolve_envs_at_run_time`]), and
     /// `initialized()` of an alias that of the service it names (the
-    /// dumped container's `$aliases`, every alias left once compiled).
+    /// dumped container's `$aliases`, every alias left once compiled), and
+    /// a service that is not shared made each time an iterator gives it.
     pub fn run_as_dumped_container(&mut self) {
         self.resolve_envs_at_run_time();
-        self.dumped_aliases = true;
+        self.dumped = true;
     }
 
     /// `value` with its env placeholders read, when
@@ -705,7 +706,7 @@ impl ContainerBuilder {
     /// alias of the dumped container ([`Self::run_as_dumped_container`]).
     pub fn initialized(&self, id: &str) -> bool {
         let mut id = id.to_owned();
-        if self.dumped_aliases {
+        if self.dumped {
             // `$aliases` names the service an alias resolves to
             for _ in 0..=self.alias_definitions.len() {
                 match self.alias_definitions.get(&id) {

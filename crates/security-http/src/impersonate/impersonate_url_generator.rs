@@ -61,7 +61,7 @@ fn boxed(e: symfony_http_foundation::exception::Error) -> Throwable {
 /// The request URI with the second character of a leading `//` or `/\`
 /// encoded: even with tabs or newlines in between, it would make the path
 /// point to another host.
-fn same_host_uri(uri: &[u8]) -> Vec<u8> {
+pub fn same_host_uri(uri: &[u8]) -> Vec<u8> {
     let mut uri = uri.to_vec();
     if uri.first() == Some(&b'/')
         && let Some(at) = uri[1..]

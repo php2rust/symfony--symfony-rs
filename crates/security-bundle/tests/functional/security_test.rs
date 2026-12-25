@@ -12,7 +12,8 @@ use rstest::rstest;
 use symfony_http_kernel::program;
 
 use super::app::with_test_case;
-use super::scenario::{Outcome, Step, assert_recorded, run_with};
+use super::form_login_bundle;
+use super::scenario::{Outcome, Step, assert_recorded_masked, run_with};
 use super::security_test_bundle::{self, FORCE_LOGIN_CONTROLLER, LOGOUT_CONTROLLER};
 
 const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\SecurityTest";
@@ -43,10 +44,19 @@ fn scenario(
     debug: bool,
     steps: Vec<Step>,
 ) -> Vec<Outcome> {
-    program::declare(security_test_bundle::program());
+    program::declare(if test_case == "StandardFormLogin" {
+        form_login_bundle::program()
+    } else {
+        security_test_bundle::program()
+    });
     with_test_case(CLASS, name, |case| {
         let outcomes = run_with(case, test_case, &[root_config], debug, steps);
-        assert_recorded(CLASS, name, &outcomes);
+        // The error page of a debug kernel shows PHP's trace.
+        assert_recorded_masked(CLASS, name, &outcomes, |text| {
+            let error_page = text.starts_with("<!-- ") && text.contains("Forbidden) -->");
+            let end = if error_page { text.find('\n') } else { None };
+            text[..end.unwrap_or(text.len())].to_owned()
+        });
         outcomes
     })
     .unwrap_or_default()
@@ -236,4 +246,118 @@ fn testLogoutBypassCsrf() {
         Vec::new(),
         PhpArray::new(),
     );
+}
+
+#[test]
+fn testTokenStorageCanBeReplacedByOneWithoutUsageTracking() {
+    let outcomes = scenario(
+        "testTokenStorageCanBeReplacedByOneWithoutUsageTracking",
+        "SecurityHelper",
+        "config.yml",
+        false,
+        vec![Step::ReplacedTokenStorage],
+    );
+    let Some(outcome) = outcomes.first() else {
+        return;
+    };
+    assert_eq!(&Outcome::Bool(true), outcome);
+}
+
+#[test]
+fn testLoginFromStatelessFirewallChangesTheSessionId() {
+    let outcomes = scenario(
+        "testLoginFromStatelessFirewallChangesTheSessionId",
+        "SecurityHelper",
+        "config.yml",
+        false,
+        vec![
+            Step::SessionCookie("foo", "bar"),
+            Step::SetProperty(FORCE_LOGIN_CONTROLLER, "firewallName", Value::from("main")),
+            Step::Request(
+                "GET",
+                "/stateless/force-login",
+                PhpArray::new(),
+                php_array!["PHP_AUTH_USER" => "chalasr", "PHP_AUTH_PW" => "the-password"],
+            ),
+            Step::SameCookie("MOCKSESSID"),
+            get("/main/logged-in"),
+        ],
+    );
+    let [_, _, login, same_session, logged_in] = outcomes.as_slice() else {
+        return;
+    };
+    assert_eq!(message("Welcome @chalasr!"), decoded(login));
+    assert_eq!(&Outcome::Bool(false), same_session);
+    assert_eq!(message("Welcome back @chalasr"), decoded(logged_in));
+}
+
+#[test]
+fn testExpressionsDecideForTheTokenPassedToTheAccessDecisionManager() {
+    let outcomes = scenario(
+        "testExpressionsDecideForTheTokenPassedToTheAccessDecisionManager",
+        "SecurityHelper",
+        "config.yml",
+        false,
+        vec![Step::ExpressionDecisions, Step::ExpressionChecks],
+    );
+    let [decisions, checks] = outcomes.as_slice() else {
+        return;
+    };
+    // The admin's token, then the user's.
+    assert_eq!(&Outcome::Bools(vec![true, false]), decisions);
+    assert_eq!(&Outcome::Texts(vec!["ROLE_ADMIN".to_owned()]), checks);
+}
+
+#[test]
+fn testProfileListsOnlyTheAccessDecisionsOfItsRequest() {
+    let outcomes = scenario(
+        "testProfileListsOnlyTheAccessDecisionsOfItsRequest",
+        "StandardFormLogin",
+        "base_config.yml",
+        true,
+        vec![
+            Step::DisableReboot,
+            get("/profile"),
+            Step::AccessDecisions,
+            get("/profile"),
+            Step::AccessDecisions,
+        ],
+    );
+    let [_, _, first, _, second] = outcomes.as_slice() else {
+        return;
+    };
+    assert_eq!(&Outcome::Int(1), first);
+    assert_eq!(&Outcome::Int(1), second);
+}
+
+#[rstest]
+#[case::no_debug("#0", false)]
+#[case::debug("#1", true)]
+fn testFirewallOfAnUnfinishedRequestDoesNotHandleTheExceptionsOfLaterRequests(
+    #[case] data_set: &str,
+    #[case] debug: bool,
+) {
+    let outcomes = scenario(
+        &format!(
+            "testFirewallOfAnUnfinishedRequestDoesNotHandleTheExceptionsOfLaterRequests {data_set}"
+        ),
+        "StandardFormLogin",
+        "base_config.yml",
+        debug,
+        vec![
+            Step::DisableReboot,
+            // the error page fails too, so the exception leaves the kernel
+            // before kernel.finish_request
+            Step::FailingRequest("/secure-but-not-covered-by-access-control"),
+            // /login is behind no firewall
+            Step::DenyMainRequests,
+            get("/login"),
+        ],
+    );
+    let [_, Outcome::Thrown(chain), _, last] = outcomes.as_slice() else {
+        assert_eq!(outcomes, []);
+        return;
+    };
+    assert_eq!("Failing request.", chain[0].1);
+    assert_eq!(403, last.status());
 }

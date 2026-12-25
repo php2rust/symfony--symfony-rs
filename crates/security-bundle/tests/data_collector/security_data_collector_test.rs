@@ -368,6 +368,126 @@ fn testCollectSwitchUserToken() {
     assert_eq!("hhamon", collector.get_user());
 }
 
+#[rstest]
+#[case::lazy_firewall_not_triggered(true, FirewallConfigOptions::default(), None, false)]
+#[case::firewall_already_run(true, FirewallConfigOptions::default(), Some("_security_main"), true)]
+#[case::stateless_firewall(
+    true,
+    FirewallConfigOptions { stateless: true, ..FirewallConfigOptions::default() },
+    None,
+    true
+)]
+#[case::security_disabled(
+    true,
+    FirewallConfigOptions { security_enabled: false, ..FirewallConfigOptions::default() },
+    None,
+    true
+)]
+#[case::stateful_request(false, FirewallConfigOptions::default(), None, true)]
+fn testCollectDoesNotTriggerLazyFirewallOnStatelessRequest(
+    #[case] stateless: bool,
+    #[case] options: FirewallConfigOptions,
+    #[case] firewall_run: Option<&str>,
+    #[case] expected_initialized: bool,
+) {
+    let initialized = Arc::new(AtomicUsize::new(0));
+    let storage = TokenStorage::new();
+    let initializer = Arc::clone(&initialized);
+    storage.set_initializer(Some(Box::new(move || {
+        initializer.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    })));
+
+    let mut attributes = php_value::php_array!["_stateless" => stateless];
+    if let Some(run) = firewall_run {
+        attributes.insert("_security_firewall_run", Value::from(run));
+    }
+    let request = Request::new(Parameters {
+        attributes,
+        ..Parameters::default()
+    })
+    .unwrap();
+    let config = FirewallConfig::new("main", "security.user_checker.main", options);
+    let (_, map) = firewall_map(Vec::new(), Some(config));
+
+    let mut collector = collector(
+        Some(Arc::new(storage)),
+        None,
+        None,
+        Some(Map::Bundle(map)),
+        None,
+    );
+    collector.collect(&request, &Response::default(), None);
+
+    assert!(collector.is_enabled());
+    assert!(!collector.is_authenticated());
+    assert_eq!(
+        expected_initialized,
+        initialized.load(Ordering::SeqCst) == 1
+    );
+}
+
+#[rstest]
+#[case::path("/profile", "/profile?_switch_user=_exit")]
+#[case::double_slash("//example.com/profile", "/%2Fexample.com/profile?_switch_user=_exit")]
+#[case::backslash("/\\example.com/profile", "/%5Cexample.com/profile?_switch_user=_exit")]
+#[case::tab(
+    "/\t/example.com/profile",
+    "/\t%2Fexample.com/profile?_switch_user=_exit"
+)]
+#[case::line_break(
+    "/\r\n\\example.com/profile",
+    "/\r\n%5Cexample.com/profile?_switch_user=_exit"
+)]
+fn testCollectImpersonationExitPath(#[case] request_uri: &str, #[case] exit_path: &str) {
+    let admin_token = UsernamePasswordToken::new(
+        user("yceruto", &["ROLE_ADMIN"]),
+        "provider",
+        strings(&["ROLE_ADMIN"]),
+    )
+    .unwrap()
+    .into_ref();
+    let roles = ["ROLE_USER", "ROLE_PREVIOUS_ADMIN"];
+    let token = SwitchUserToken::new(
+        user("hhamon", &roles),
+        "provider",
+        strings(&roles),
+        admin_token,
+        None,
+    )
+    .unwrap()
+    .into_ref();
+    let config = FirewallConfig::new(
+        "dummy",
+        "security.user_checker.dummy",
+        FirewallConfigOptions {
+            switch_user: Some(php_value::php_array!["parameter" => "_switch_user"]),
+            ..FirewallConfigOptions::default()
+        },
+    );
+    let (_, map) = firewall_map(Vec::new(), Some(config));
+
+    let mut collector = collector(
+        Some(token_storage(Some(token))),
+        Some(role_hierarchy()),
+        None,
+        Some(Map::Bundle(map)),
+        None,
+    );
+    let request = Request::new(Parameters {
+        server: php_value::php_array!["REQUEST_URI" => request_uri],
+        ..Parameters::default()
+    })
+    .unwrap();
+    collector.collect(&request, &Response::default(), None);
+    LateDataCollectorInterface::late_collect(&mut collector);
+
+    assert_eq!(
+        Some(exit_path.to_owned()),
+        collector.get_impersonation_exit_path()
+    );
+}
+
 #[test]
 fn testGetFirewall() {
     let firewall_config = FirewallConfig::new(

@@ -1,5 +1,5 @@
 {
-    "version": "8.1.9.0",
+    "version": "8.1.15.0",
     "fixtures": {
         "access_decision_manager_customized_config": [
             "array",
@@ -10606,6 +10606,1038 @@
             "constants": []
         },
         {
+            "name": "Psr\\Log\\AbstractLogger",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/psr/log/src/AbstractLogger.php",
+            "abstract": true,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Psr\\Log\\LoggerInterface"
+            ],
+            "traits": [
+                "Psr\\Log\\LoggerTrait"
+            ],
+            "doc": "/**\n * This is a simple Logger implementation that other Loggers can inherit from.\n *\n * It simply delegates all log-level-specific methods to the `log` method to\n * reduce boilerplate code that a simple Logger that does the same thing with\n * messages regardless of the error level has to implement.\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "emergency",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * System is unusable.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "alert",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Action must be taken immediately.\n     *\n     * Example: Entire website down, database unavailable, etc. This should\n     * trigger the SMS alerts and wake you up.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "critical",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Critical conditions.\n     *\n     * Example: Application component unavailable, unexpected exception.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "error",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Runtime errors that do not require immediate action but should typically\n     * be logged and monitored.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "warning",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Exceptional occurrences that are not errors.\n     *\n     * Example: Use of deprecated APIs, poor use of an API, undesirable things\n     * that are not necessarily wrong.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "notice",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Normal but significant events.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "info",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Interesting events.\n     *\n     * Example: User logs in, SQL logs.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "debug",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Detailed debug information.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "log",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "level",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Logs with an arbitrary level.\n     *\n     * @param mixed $level\n     *\n     * @throws \\Psr\\Log\\InvalidArgumentException\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Psr\\Log\\LoggerInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/psr/log/src/LoggerInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Describes a logger instance.\n *\n * The message MUST be a string or object implementing __toString().\n *\n * The message MAY contain placeholders in the form: {foo} where foo\n * will be replaced by the context data in key \"foo\".\n *\n * The context array can contain arbitrary data. The only assumption that\n * can be made by implementors is that if an Exception instance is given\n * to produce a stack trace, it MUST be in a key named \"exception\".\n *\n * See https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-3-logger-interface.md\n * for the full interface specification.\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "emergency",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * System is unusable.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "alert",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Action must be taken immediately.\n     *\n     * Example: Entire website down, database unavailable, etc. This should\n     * trigger the SMS alerts and wake you up.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "critical",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Critical conditions.\n     *\n     * Example: Application component unavailable, unexpected exception.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "error",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Runtime errors that do not require immediate action but should typically\n     * be logged and monitored.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "warning",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Exceptional occurrences that are not errors.\n     *\n     * Example: Use of deprecated APIs, poor use of an API, undesirable things\n     * that are not necessarily wrong.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "notice",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Normal but significant events.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "info",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Interesting events.\n     *\n     * Example: User logs in, SQL logs.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "debug",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Detailed debug information.\n     *\n     * @param mixed[] $context\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "log",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "level",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Logs with an arbitrary level.\n     *\n     * @param mixed $level\n     * @param mixed[] $context\n     *\n     * @throws \\Psr\\Log\\InvalidArgumentException\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Psr\\Log\\LoggerTrait",
+            "kind": "trait",
+            "internal": false,
+            "file": "ROOT/vendor/psr/log/src/LoggerTrait.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * This is a simple Logger trait that classes unable to extend AbstractLogger\n * (because they extend another class, etc) can include.\n *\n * It simply delegates all log-level-specific methods to the `log` method to\n * reduce boilerplate code that a simple Logger that does the same thing with\n * messages regardless of the error level has to implement.\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "emergency",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * System is unusable.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "alert",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Action must be taken immediately.\n     *\n     * Example: Entire website down, database unavailable, etc. This should\n     * trigger the SMS alerts and wake you up.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "critical",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Critical conditions.\n     *\n     * Example: Application component unavailable, unexpected exception.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "error",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Runtime errors that do not require immediate action but should typically\n     * be logged and monitored.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "warning",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Exceptional occurrences that are not errors.\n     *\n     * Example: Use of deprecated APIs, poor use of an API, undesirable things\n     * that are not necessarily wrong.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "notice",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Normal but significant events.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "info",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Interesting events.\n     *\n     * Example: User logs in, SQL logs.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "debug",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Detailed debug information.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "log",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "level",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Logs with an arbitrary level.\n     *\n     * @param mixed $level\n     *\n     * @throws \\Psr\\Log\\InvalidArgumentException\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Psr\\Log\\NullLogger",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/psr/log/src/NullLogger.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Psr\\Log\\AbstractLogger",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * This Logger can be used to avoid conditional log calls.\n *\n * Logging should always be optional, and if no logger is provided to your\n * library creating a NullLogger instance to have something to throw logs at\n * is a good way to avoid littering your code with `if ($this->logger) { }`\n * blocks.\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "log",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "level",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Logs with an arbitrary level.\n     *\n     * @param mixed[] $context\n     *\n     * @throws \\Psr\\Log\\InvalidArgumentException\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Random\\BrokenRandomEngineError",
             "kind": "class",
             "internal": true,
@@ -13369,6 +14401,45 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "addFirewallOptions",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "definition",
+                            "type": "Symfony\\Component\\DependencyInjection\\Definition",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallOptions",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Passes the options of the firewall to handlers that extend AbstractRememberMeHandler.\n     *\n     * The options set on the service definition, or as the default value of the parameter, win.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -14148,6 +15219,54 @@
                     "attributes": []
                 },
                 {
+                    "name": "getRememberMeUserProvider",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewall",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "defaultProvider",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "providerIds",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "createMissingUserProvider",
                     "returns": null,
                     "visibility": "private",
@@ -14790,7 +15909,86 @@
                     ]
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "AUTHENTICATORS_WITHOUT_REMEMBER_ME",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "YWNjZXNzX3Rva2Vu"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "aHR0cF9iYXNpYw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "aHR0cF9iYXNpY19sZGFw"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "bG9naW5fdGhyb3R0bGluZw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "cmVtZW1iZXJfbWU="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "cmVtb3RlX3VzZXI="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "eDUwOQ=="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\AccessToken\\CasTokenHandlerFactory",
@@ -20650,7 +21848,7 @@
             "name": "Symfony\\Bundle\\SecurityBundle\\Tests\\DependencyInjection\\TestAuthenticator",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/oracle/recorders/security_bundle_passes.php(139) : eval()'d code",
+            "file": "ROOT/oracle/recorders/security_bundle_passes.php(144) : eval()'d code",
             "abstract": false,
             "final": false,
             "parent": null,
@@ -20807,10 +22005,170 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Tests\\DependencyInjection\\TestRememberMeHandler",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/oracle/recorders/security_bundle_passes.php(144) : eval()'d code",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Security\\Http\\RememberMe\\AbstractRememberMeHandler",
+            "interfaces": [],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "createRememberMeCookie",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "user",
+                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "processRememberMe",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "rememberMeDetails",
+                            "type": "Symfony\\Component\\Security\\Http\\RememberMe\\RememberMeDetails",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "user",
+                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getOptions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Tests\\DependencyInjection\\TestRememberMeHandlerWithDefaultOptions",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/oracle/recorders/security_bundle_passes.php(144) : eval()'d code",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Bundle\\SecurityBundle\\Tests\\DependencyInjection\\TestRememberMeHandler",
+            "interfaces": [],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "userProvider",
+                            "type": "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "requestStack",
+                            "type": "Symfony\\Component\\HttpFoundation\\RequestStack",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "string",
+                                            "bGlmZXRpbWU="
+                                        ],
+                                        [
+                                            "int",
+                                            60
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "logger",
+                            "type": "?Psr\\Log\\LoggerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\SecurityBundle\\Tests\\DependencyInjection\\TestUserChecker",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/oracle/recorders/security_bundle_passes.php(139) : eval()'d code",
+            "file": "ROOT/oracle/recorders/security_bundle_passes.php(144) : eval()'d code",
             "abstract": false,
             "final": false,
             "parent": null,
@@ -38952,6 +40310,18 @@
                         "array",
                         []
                     ]
+                },
+                {
+                    "name": "pendingIds",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
                 }
             ],
             "constants": [
@@ -45575,6 +46945,27 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isLoadedByDotenv",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 }
@@ -58495,6 +59886,147 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\HttpFoundation\\RequestStack",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/http-foundation/RequestStack.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Request stack that controls the lifecycle of requests.\n *\n * @author Benjamin Eberlei <kontakt@beberlei.de>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "requests",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param Request[] $requests\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "push",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Pushes a Request on the stack.\n     *\n     * This method should generally not be called directly as the stack\n     * management should be taken care of by the application itself.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "pop",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\HttpFoundation\\Request",
+                    "doc": "/**\n     * Pops the current request from the stack.\n     *\n     * This operation lets the current request go out of scope.\n     *\n     * This method should generally not be called directly as the stack\n     * management should be taken care of by the application itself.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getCurrentRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\HttpFoundation\\Request",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getMainRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\HttpFoundation\\Request",
+                    "doc": "/**\n     * Gets the main request.\n     *\n     * Be warned that making your code aware of the main request\n     * might make it un-compatible with other features of your framework\n     * like ESI support.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getParentRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\HttpFoundation\\Request",
+                    "doc": "/**\n     * Returns the parent request of the current.\n     *\n     * Be warned that making your code aware of the parent request\n     * might make it un-compatible with other features of your framework\n     * like ESI support.\n     *\n     * If current Request is the main request, it returns null.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getSession",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface",
+                    "doc": "/**\n     * Gets the current session.\n     *\n     * @throws SessionNotFoundException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resetRequestFormats",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "requests",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\HttpKernel\\Attribute\\ValueResolver",
             "kind": "class",
             "internal": false,
@@ -65848,6 +67380,206 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Security\\Core\\Authorization\\TokenAuthorizationChecker",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-core/Authorization/TokenAuthorizationChecker.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+                "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Decides for the given token, whatever the token storage holds.\n *\n * The checks of the token the authorization checker decides for still go through it, so that its decorators apply.\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessDecisionManager",
+                            "type": "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "authorizationChecker",
+                            "type": "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenStorage",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isGranted",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "attribute",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "subject",
+                            "type": "mixed",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessDecision",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecision",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isGrantedForUser",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "user",
+                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attribute",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "subject",
+                            "type": "mixed",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessDecision",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecision",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "token",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "accessDecisionManager",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "authorizationChecker",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "tokenStorage",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Security\\Core\\Authorization\\TraceableAccessDecisionManager",
             "kind": "class",
             "internal": false,
@@ -65856,7 +67588,8 @@
             "final": false,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface"
+                "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                "Symfony\\Contracts\\Service\\ResetInterface"
             ],
             "traits": [],
             "doc": "/**\n * Decorates the original AccessDecisionManager class to log information\n * about the security voters and the decisions made by them.\n *\n * @author Javier Eguiluz <javier.eguiluz@gmail.com>\n *\n * @internal\n */",
@@ -66462,6 +68195,28 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "accessDecisionManager",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenStorage",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -66570,6 +68325,24 @@
                     "type": "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "accessDecisionManager",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "tokenStorage",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+                    "attributes": [],
+                    "default": null
                 }
             ],
             "constants": []
@@ -66627,6 +68400,28 @@
                         {
                             "name": "roleHierarchy",
                             "type": "?Symfony\\Component\\Security\\Core\\Role\\RoleHierarchyInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessDecisionManager",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenStorage",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
                             "default": [
                                 "null"
                             ],
@@ -66797,6 +68592,24 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Component\\Security\\Core\\Role\\RoleHierarchyInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "accessDecisionManager",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "tokenStorage",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -70426,10 +72239,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "lifetime",
+                            "type": "?int",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "int",
-                    "doc": "/**\n     * @return int The number of usages once this one is accounted for\n     */",
+                    "doc": "/**\n     * @param int|null $lifetime The number of seconds to keep the counter for, when longer than the configured lifetime\n     *\n     * @return int The number of usages once this one is accounted for\n     */",
                     "attributes": []
                 }
             ],
@@ -70531,10 +72355,22 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "purpose",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param array                        $signatureProperties      Properties of the User; the hash is invalidated if these properties change\n     * @param ExpiredSignatureStorage|null $expiredSignaturesStorage If provided, secures a sequence of hashes that are expired\n     * @param int|null                     $maxUses                  Used together with $expiredSignatureStorage to allow a maximum usage of a hash\n     */",
+                    "doc": "/**\n     * @param array                        $signatureProperties      Properties of the User; the hash is invalidated if these properties change\n     * @param ExpiredSignatureStorage|null $expiredSignaturesStorage If provided, secures a sequence of hashes that are expired\n     * @param int|null                     $maxUses                  Used together with $expiredSignatureStorage to allow a maximum usage of a hash\n     * @param string                       $purpose                  What the hashes are used for, e.g. \"login_link\"; hashes made for another purpose are rejected\n     */",
                     "attributes": []
                 },
                 {

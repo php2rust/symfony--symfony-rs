@@ -40,7 +40,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     )?;
     services
         .set(Some("form.listener.password_hasher"), Some("Symfony\\Component\\Form\\Extension\\PasswordHasher\\EventListener\\PasswordHasherListener"))?
-        .args(php_array![service("security.password_hasher"), service("property_accessor").null_on_invalid()])?;
+        .args(php_array![service("security.password_hasher"), service("property_accessor").null_on_invalid()])?
+        .tag("kernel.reset", php_array!["method" => "reset", "on_invalid" => "ignore"])?;
     services
         .set(Some("form.type_extension.form.password_hasher"), Some("Symfony\\Component\\Form\\Extension\\PasswordHasher\\Type\\FormTypePasswordHasherExtension"))?
         .args(php_array![service("form.listener.password_hasher")])?

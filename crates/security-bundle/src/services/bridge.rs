@@ -178,13 +178,17 @@ fn register_password_hashers(registry: &mut ClassRegistry) {
             "Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
             PropertyAccessorObject::of,
         )?;
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             PasswordHasherListener::CLASS,
             &[],
             Arc::new(PasswordHasherListener::new(
                 hasher,
                 accessor.map(|accessor| accessor as _),
             )),
+            &[("reset", |listener, _| {
+                listener.reset();
+                Ok(Value::Null)
+            })],
         ))
     });
     for (class, extended) in [

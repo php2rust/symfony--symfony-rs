@@ -112,7 +112,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .r#abstract(true)?
         .args(php_array![
             service("request_stack"),
-            abstract_arg("request rate limiter")
+            abstract_arg("request rate limiter"),
+            true
         ])?;
     services
         .set(

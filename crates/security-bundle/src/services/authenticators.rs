@@ -1,5 +1,5 @@
 //! The constructors of the authenticator services (`form_login`,
-//! `http_basic`, their success and failure handlers, the debug
+//! `http_basic`, `x509`, `remote_user`, their success and failure handlers, the debug
 //! `TraceableAuthenticator`) and of the firewall entry point argument.
 //!
 //! `setHttpKernel()` (`use_forward`) cannot be called on a form login
@@ -28,12 +28,15 @@ use symfony_security_http::authenticator::debug::TraceableAuthenticator;
 use symfony_security_http::authenticator::json_login_authenticator::{
     self, JsonLoginAuthenticator,
 };
-use symfony_security_http::authenticator::{FormLoginAuthenticator, HttpBasicAuthenticator};
+use symfony_security_http::authenticator::x509_authenticator::X509Keys;
+use symfony_security_http::authenticator::{
+    FormLoginAuthenticator, HttpBasicAuthenticator, RemoteUserAuthenticator, X509Authenticator,
+};
 use symfony_security_http::entry_point::{AuthenticationEntryPointInterface, EntryPointObject};
 use symfony_security_http::http_utils::HttpUtils;
 
 use super::object::{self, ServiceObject};
-use super::{add, logger, optional, required, string, user_provider_of};
+use super::{add, logger, optional, required, string, token_storage_argument, user_provider_of};
 
 const SUCCESS_HANDLER: &str =
     "Symfony\\Component\\Security\\Http\\Authentication\\DefaultAuthenticationSuccessHandler";
@@ -47,6 +50,10 @@ const FORM_LOGIN_AUTHENTICATOR: &str =
     "Symfony\\Component\\Security\\Http\\Authenticator\\FormLoginAuthenticator";
 const HTTP_BASIC_AUTHENTICATOR: &str =
     "Symfony\\Component\\Security\\Http\\Authenticator\\HttpBasicAuthenticator";
+const X509_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\X509Authenticator";
+const REMOTE_USER_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\RemoteUserAuthenticator";
 const TRACEABLE_AUTHENTICATOR: &str =
     "Symfony\\Component\\Security\\Http\\Authenticator\\Debug\\TraceableAuthenticator";
 const AUTHENTICATOR_INTERFACE: &str =
@@ -373,6 +380,7 @@ fn register_authenticators(registry: &mut ClassRegistry) {
             logger(&argument(arguments, 2, "logger")),
         ))))
     });
+    register_pre_authenticated_authenticators(registry);
     add(registry, TRACEABLE_AUTHENTICATOR, |arguments| {
         let inner = required(
             arguments,
@@ -383,5 +391,52 @@ fn register_authenticators(registry: &mut ClassRegistry) {
             AuthenticatorObject::of,
         )?;
         Ok(authenticator(&arc(TraceableAuthenticator::new(inner))))
+    });
+}
+
+/// The authenticators of a user that the web server authenticated.
+fn register_pre_authenticated_authenticators(registry: &mut ClassRegistry) {
+    add(registry, X509_AUTHENTICATOR, |arguments| {
+        let class = X509_AUTHENTICATOR;
+        let provider = required(
+            arguments,
+            class,
+            0,
+            "userProvider",
+            USER_PROVIDER_INTERFACE,
+            user_provider_of,
+        )?;
+        let defaults = X509Keys::default();
+        Ok(authenticator(&arc(X509Authenticator::new(
+            provider,
+            token_storage_argument(arguments, class, 1)?,
+            &string(arguments, 2, "firewallName").unwrap_or_default(),
+            X509Keys {
+                user_key: string(arguments, 3, "userKey").unwrap_or(defaults.user_key),
+                credentials_key: string(arguments, 4, "credentialsKey")
+                    .unwrap_or(defaults.credentials_key),
+                credential_user_identifier: string(arguments, 6, "credentialUserIdentifier")
+                    .unwrap_or(defaults.credential_user_identifier),
+            },
+            logger(&argument(arguments, 5, "logger")),
+        ))))
+    });
+    add(registry, REMOTE_USER_AUTHENTICATOR, |arguments| {
+        let class = REMOTE_USER_AUTHENTICATOR;
+        let provider = required(
+            arguments,
+            class,
+            0,
+            "userProvider",
+            USER_PROVIDER_INTERFACE,
+            user_provider_of,
+        )?;
+        Ok(authenticator(&arc(RemoteUserAuthenticator::new(
+            provider,
+            token_storage_argument(arguments, class, 1)?,
+            &string(arguments, 2, "firewallName").unwrap_or_default(),
+            string(arguments, 3, "userKey").as_deref(),
+            logger(&argument(arguments, 4, "logger")),
+        ))))
     });
 }

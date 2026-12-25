@@ -120,6 +120,15 @@ impl FirewallListener {
         self.parent.on_kernel_finish_request(event)
     }
 
+    /// `reset()`: the parent's.
+    ///
+    /// # Errors
+    ///
+    /// What an exception listener throws.
+    pub fn reset(&self) -> Result<(), Throwable> {
+        self.parent.reset()
+    }
+
     /// `getSubscribedEvents()`.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
         vec![

@@ -600,10 +600,10 @@ fn assert_oidc_failure(outcome: Option<(Outcome, Outcome)>) {
     assert_eq!(Outcome::Text(INVALID_TOKEN.to_owned()), header);
 }
 
-#[test]
-fn testOidcFailureWithJweEnforced() {
+/// The JWS of the tests of enforced encryption.
+fn past_jws() -> String {
     let time = time();
-    let token = create_jws(php_array![
+    create_jws(php_array![
         "iat" => time - 1,
         "nbf" => time - 1,
         "exp" => time + 3600,
@@ -611,11 +611,36 @@ fn testOidcFailureWithJweEnforced() {
         "aud" => "Symfony OIDC",
         "sub" => "e21bf182-1538-406e-8ccb-e25a17aba39f",
         "username" => "dunglas",
-    ]);
+    ])
+}
+
+#[test]
+fn testOidcFailureWithJweEnforced() {
+    let token = past_jws();
     let outcome = oidc_scenario(
         "testOidcFailureWithJweEnforced",
         "config_oidc_jwe.yml",
         &token,
     );
     assert_oidc_failure(outcome);
+}
+
+#[test]
+fn testOidcDiscoveryFailureWithJweEnforced() {
+    let outcome = oidc_scenario(
+        "testOidcDiscoveryFailureWithJweEnforced",
+        "config_oidc_jwe_discovery.yml",
+        &past_jws(),
+    );
+    assert_oidc_failure(outcome);
+}
+
+#[test]
+fn testOidcDiscoverySuccessWithJwe() {
+    let outcome = oidc_scenario(
+        "testOidcDiscoverySuccessWithJwe",
+        "config_oidc_jwe_discovery.yml",
+        &create_jwe(&past_jws(), &PhpArray::new()),
+    );
+    assert_success(outcome, "Welcome @dunglas!");
 }

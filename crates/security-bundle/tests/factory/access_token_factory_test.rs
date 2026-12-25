@@ -208,12 +208,9 @@ fn testCasTokenHandlerConfiguration() {
         ]],
     ]);
 
-    assert!(container.has_definition("security.access_token_handler.cas"));
+    assert!(container.has_definition("security.access_token_handler.firewall1"));
 
-    let arguments = container
-        .get_definition("security.access_token_handler.cas")
-        .unwrap()
-        .arguments();
+    let arguments = handler(&container).arguments();
     let argument = |i: i64| arguments.get(&Key::Int(i)).unwrap().clone();
     assert_eq!(norm(&argument(0)), Value::from("@request_stack"));
     assert_eq!(
@@ -222,6 +219,56 @@ fn testCasTokenHandlerConfiguration() {
     );
     assert_eq!(argument(2), Value::from("cas"));
     assert!(argument(3).is_null());
+}
+
+#[test]
+fn testCasTokenHandlerConfigurationIsNotSharedBetweenFirewalls() {
+    let mut container = container();
+    let factory = factory();
+    for (firewall, cas) in [
+        (
+            "firewall1",
+            php_array![
+                "validation_url" => "https://www.example.com/cas/validate",
+                "prefix" => "prefix1",
+                "http_client" => "http_client1",
+            ],
+        ),
+        (
+            "firewall2",
+            php_array!["validation_url" => "https://www.example.org/cas/validate"],
+        ),
+    ] {
+        let config = php_array!["token_handler" => php_array!["cas" => cas]];
+        let config = process_config(config, &factory).unwrap();
+        factory
+            .create_authenticator(&mut container, firewall, &config, Some("userprovider"))
+            .unwrap();
+    }
+
+    let arguments = |id: &str| {
+        norm(&Value::Array(
+            container.get_definition(id).unwrap().arguments(),
+        ))
+    };
+    assert_eq!(
+        arguments("security.access_token_handler.firewall1"),
+        Value::Array(php_array![
+            "@request_stack",
+            "https://www.example.com/cas/validate",
+            "prefix1",
+            "@http_client1",
+        ])
+    );
+    assert_eq!(
+        arguments("security.access_token_handler.firewall2"),
+        Value::Array(php_array![
+            "@request_stack",
+            "https://www.example.org/cas/validate",
+            "cas",
+            Value::Null,
+        ])
+    );
 }
 
 /// `expectException(InvalidConfigurationException::class)` and
@@ -440,6 +487,52 @@ fn testOidcTokenHandlerConfigurationWithMultipleDiscoveryBaseUri() {
             "https://www.example.com/realms/demo/",
             "https://www.api.com/realms/api/",
         ],
+    );
+}
+
+#[test]
+fn testOidcTokenHandlerConfigurationWithDiscoveryAndEncryption() {
+    let jwkset = r#"{"keys":[{"kty":"EC","crv":"P-256","x":"FtgMtrsKDboRO-Zo0XC7tDJTATHVmwuf9GK409kkars","y":"rWDE0ERU2SfwGYCo1DWWdgFEbZ0MiAXLRBBOzBgs_jY","d":"4G7bRIiKih0qrFxc0dtvkHUll19tTyctoCR3eIbOrO0"}]}"#;
+    let container = create(php_array![
+        "token_handler" => php_array!["oidc" => php_array![
+            "discovery" => php_array![
+                "base_uri" => "https://www.example.com/realms/demo/",
+                "cache" => php_array!["id" => "oidc_cache"],
+            ],
+            "algorithms" => php_array!["RS256", "ES256"],
+            "issuers" => php_array!["https://www.example.com"],
+            "audience" => "audience",
+            "encryption" => php_array![
+                "enabled" => true,
+                "enforce" => true,
+                "keyset" => jwkset,
+                "algorithms" => php_array!["ECDH-ES", "A128GCM"],
+            ],
+        ]],
+    ]);
+
+    let calls = handler(&container).method_calls();
+    let call = |name: &str| {
+        calls
+            .values()
+            .filter_map(Value::as_array)
+            .find(|call| call.get(&Key::Int(0)) == Some(&Value::from(name)))
+            .and_then(|call| call.get(&Key::Int(1)).cloned())
+    };
+    assert!(call("enableDiscovery").is_some());
+    assert_eq!(
+        norm(&call("enableJweSupport").unwrap()),
+        norm(&Value::Array(php_array![
+            child(
+                "security.access_token_handler.oidc.jwkset",
+                &[(0, Value::from(jwkset))]
+            ),
+            child(
+                "security.access_token_handler.oidc.encryption",
+                &[(0, Value::Array(php_array!["ECDH-ES", "A128GCM"]))]
+            ),
+            true,
+        ]))
     );
 }
 

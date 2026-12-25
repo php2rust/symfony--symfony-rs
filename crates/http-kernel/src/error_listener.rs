@@ -29,10 +29,11 @@ use symfony_event_dispatcher::{
 use symfony_http_foundation::request::Duplicate;
 use symfony_http_foundation::request_stack::RequestHandle;
 
+use crate::attribute::WithHttpStatus;
 use crate::event::{ControllerArgumentsEvent, ExceptionEvent, ResponseEvent};
 use crate::exception::{
     HTTP_EXCEPTION_INTERFACE, HttpArgs, HttpException, PhpClass, PhpException, Throwable,
-    instance_of,
+    attribute_status, instance_of,
 };
 use crate::http_kernel::{HttpKernelInterface, KernelEvents};
 use crate::throwable_object::{
@@ -429,12 +430,18 @@ impl AttributeKind {
 /// `getInheritedAttribute($throwable::class, $attribute)`: the class's own
 /// attribute or its nearest parent's, else one on an interface that the
 /// class with the attribute does not already implement (the last found
-/// wins). Only declared classes ([`UserException`]) carry attributes.
+/// wins). Declared classes ([`UserException`]) carry attributes, and the
+/// classes [`attribute_status`] knows.
 fn inherited_attribute(
     throwable: &(dyn std::error::Error + 'static),
     kind: AttributeKind,
 ) -> Option<ExceptionAttribute> {
-    let e = throwable.downcast_ref::<UserException>()?;
+    let Some(e) = throwable.downcast_ref::<UserException>() else {
+        let status = attribute_status(throwable).filter(|_| kind == AttributeKind::WithHttpStatus);
+        return status.map(|status| {
+            ExceptionAttribute::WithHttpStatus(WithHttpStatus::new(status, PhpArray::new()))
+        });
+    };
     let mut interfaces: Vec<Vec<&'static str>> = Vec::new();
     let mut attribute: Option<ExceptionAttribute> = None;
     let mut parent_interfaces: Vec<&'static str> = Vec::new();
