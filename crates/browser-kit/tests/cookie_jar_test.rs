@@ -570,3 +570,180 @@ fn testCookiePathMatchesAtSegmentBoundaries() {
     );
     assert_eq!(cookie_jar.get("foo", "/foobar", None), None);
 }
+
+/// `new Cookie('sid', $value, null, '/', $domain)`.
+fn sid(value: &str, domain: &str) -> Cookie {
+    cookie("sid", value, None, "/", domain, false)
+}
+
+fn sid_value(jar: &mut CookieJar, domain: &str) -> String {
+    let cookie = jar.get("sid", "/", Some(domain)).unwrap();
+    String::from_utf8_lossy(cookie.get_value().as_bytes()).into_owned()
+}
+
+#[test]
+fn testCookiesMatchEquivalentIpv6Hosts() {
+    for (first_host, second_host) in [
+        ("[0:0:0:0:0:0:0:1]", "[::1]"),
+        ("[2001:0DB8:0:0:0:0:0:1]", "[2001:db8::1]"),
+        ("[0:0:0:0:0:ffff:c000:280]", "[::ffff:192.0.2.128]"),
+    ] {
+        let first = format!("https://{first_host}/");
+        let second = format!("https://{second_host}/");
+        let mut cookie_jar = updated(&["sid=old"], Some(&first));
+
+        assert_same(&php_array!["sid" => "old"], &cookie_jar.all_values(&second));
+        assert_eq!(sid_value(&mut cookie_jar, second_host), "old");
+
+        cookie_jar.update_from_set_cookie(&["sid=new".to_owned()], Some(&second));
+        assert_eq!(cookie_jar.all().len(), 1);
+        assert_same(&php_array!["sid" => "new"], &cookie_jar.all_values(&first));
+
+        cookie_jar.expire("sid", Some("/"), Some(first_host));
+        assert_eq!(cookie_jar.all(), []);
+    }
+}
+
+#[test]
+fn testCookiesWithLeadingDotIpv6Domains() {
+    for prefix in [".", ".."] {
+        let long = format!("{prefix}[0:0:0:0:0:0:0:1]");
+        let mut cookie_jar = CookieJar::new();
+        let cookie = sid("old", &long);
+        cookie_jar.set(cookie.clone());
+
+        assert_eq!(
+            cookie_jar.get("sid", "/", Some("[0:0:0:0:0:0:0:1]")),
+            Some(cookie.clone())
+        );
+        for uri in ["https://[0:0:0:0:0:0:0:1]/", "https://[::1]/"] {
+            assert_same(&php_array!["sid" => "old"], &cookie_jar.all_values(uri));
+        }
+        assert_eq!(cookie.get_domain(), long);
+
+        cookie_jar.set(sid("new", &format!("{prefix}[::1]")));
+        assert_eq!(cookie_jar.all().len(), 1);
+        assert_eq!(sid_value(&mut cookie_jar, "[::1]"), "new");
+
+        cookie_jar.expire("sid", Some("/"), Some(&long));
+        assert_eq!(cookie_jar.all(), []);
+    }
+}
+
+#[test]
+fn testCookieIpv6DomainPrefixesStaySeparate() {
+    let mut cookie_jar = CookieJar::new();
+    for prefix in ["", ".", ".."] {
+        cookie_jar.set(sid("value", &format!("{prefix}[0:0:0:0:0:0:0:1]")));
+    }
+
+    assert_eq!(cookie_jar.all().len(), 3);
+
+    cookie_jar.expire("sid", Some("/"), Some("[::1]"));
+    assert_eq!(cookie_jar.all().len(), 2);
+
+    cookie_jar.expire("sid", Some("/"), Some(".[::1]"));
+    assert_eq!(cookie_jar.all().len(), 1);
+    assert_eq!(cookie_jar.all()[0].get_domain(), "..[0:0:0:0:0:0:0:1]");
+}
+
+#[test]
+fn testManuallySetCookiesMatchEquivalentIpv6Domains() {
+    let mut cookie_jar = CookieJar::new();
+    let cookie = sid("old", "0:0:0:0:0:0:0:1");
+    cookie_jar.set(cookie.clone());
+
+    assert_eq!(
+        cookie_jar.get("sid", "/", Some("::1")),
+        Some(cookie.clone())
+    );
+    assert_eq!(cookie.get_domain(), "0:0:0:0:0:0:0:1");
+
+    cookie_jar.set(sid("new", "::1"));
+    assert_eq!(cookie_jar.all().len(), 1);
+    assert_eq!(sid_value(&mut cookie_jar, "0:0:0:0:0:0:0:1"), "new");
+
+    cookie_jar.expire("sid", Some("/"), Some("0:0:0:0:0:0:0:1"));
+    assert_eq!(cookie_jar.all(), []);
+}
+
+#[test]
+fn testCookieIpv6DomainsStaySeparate() {
+    let mut cookie_jar = CookieJar::new();
+    for (value, domain) in [
+        ("bare", "::1"),
+        ("bracketed", "[::1]"),
+        ("other", "[::2]"),
+        ("invalid", "[invalid:address]"),
+    ] {
+        cookie_jar.set(sid(value, domain));
+    }
+
+    assert_eq!(cookie_jar.all().len(), 4);
+    assert_eq!(sid_value(&mut cookie_jar, "::1"), "bare");
+    assert_same(
+        &php_array!["sid" => "bracketed"],
+        &cookie_jar.all_values("https://[::1]/"),
+    );
+    assert_same(
+        &php_array!["sid" => "other"],
+        &cookie_jar.all_values("https://[::2]/"),
+    );
+    assert_eq!(sid_value(&mut cookie_jar, "[invalid:address]"), "invalid");
+}
+
+#[test]
+fn testUpdateFromSetCookieDeletesCookiesAtTheUnixEpoch() {
+    let mut cookie_jar = updated(&["foo=bar"], Some("https://example.com/"));
+    cookie_jar.update_from_set_cookie(
+        &["foo=bar; Expires=Thu, 01 Jan 1970 00:00:00 GMT".to_owned()],
+        Some("https://example.com/"),
+    );
+
+    assert_eq!(cookie_jar.get("foo", "/", None), None);
+    assert_same(
+        &PhpArray::new(),
+        &cookie_jar.all_values("https://example.com/"),
+    );
+}
+
+#[test]
+fn testDomainAttributeIsCaseInsensitive() {
+    let mut cookie_jar = updated(
+        &["foo=bar; Domain=Example.COM"],
+        Some("http://example.com/"),
+    );
+
+    for uri in ["http://example.com/", "http://WWW.Example.com/"] {
+        assert_same(&php_array!["foo" => "bar"], &cookie_jar.all_values(uri));
+    }
+    let cookie = cookie_jar.get("foo", "/", Some("EXAMPLE.com")).unwrap();
+    assert_eq!(*cookie.get_value(), "bar");
+
+    cookie_jar.expire("foo", Some("/"), Some("example.COM"));
+    assert_eq!(cookie_jar.all(), []);
+}
+
+#[test]
+fn testDomainFromTheUriIsCaseInsensitive() {
+    let mut cookie_jar = updated(&["foo=bar"], Some("http://EXAMPLE.com/"));
+
+    for uri in ["http://example.com/", "http://Example.Com/"] {
+        assert_same(&php_array!["foo" => "bar"], &cookie_jar.all_values(uri));
+    }
+    let cookie = cookie_jar.get("foo", "/", Some("example.com")).unwrap();
+    assert_eq!(*cookie.get_value(), "bar");
+}
+
+#[test]
+fn testCookiesWithDifferentlyCasedDomainsOverwriteEachOther() {
+    let mut cookie_jar = CookieJar::new();
+    cookie_jar.set(cookie("foo", "first", None, "/", "Example.com", false));
+    cookie_jar.set(cookie("foo", "second", None, "/", "example.COM", false));
+
+    assert_eq!(cookie_jar.all().len(), 1);
+    assert_same(
+        &php_array!["foo" => "second"],
+        &cookie_jar.all_values("http://example.com/"),
+    );
+}

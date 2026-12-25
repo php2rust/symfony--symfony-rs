@@ -6263,6 +6263,7 @@ dependencies = [
  "rstest",
  "symfony-browser-kit",
  "symfony-http-client",
+ "symfony-http-foundation",
  "symfony-mime",
 ]
 

@@ -23,6 +23,7 @@ use symfony_http_client::http_client_trait::BodyCallback;
 use symfony_http_client::{
     HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory, Result as HttpResult,
 };
+use symfony_http_foundation::uploaded_file::UploadedFile;
 
 use crate::{assert_equals, at};
 
@@ -534,4 +535,279 @@ fn testEmptyUpload() {
     );
     assert!(!boundary.is_empty(), "a boundary in {body:?}");
     assert_eq!(body, expected);
+}
+
+/// The options of each request a `MockHttpClient` got, by URL.
+type Sent = Arc<Mutex<Vec<(String, PhpArray)>>>;
+
+/// `new HttpBrowser(new MockHttpClient(...))`: the nth request gets the
+/// nth list of response headers (a 302 when it has a `Location`).
+fn mock_browser(
+    responses: &[&[&str]],
+    default_options: PhpArray,
+) -> (AbstractBrowser<HttpBrowser<MockHttpClient>>, Sent) {
+    let sent = Sent::default();
+    let record = Arc::clone(&sent);
+    let responses: Vec<Vec<String>> = responses
+        .iter()
+        .map(|headers| headers.iter().map(|&header| header.to_owned()).collect())
+        .collect();
+    let client = MockHttpClient::new(
+        ResponseFactory::callback(move |_, url, options| {
+            let mut sent = record.lock().unwrap_or_else(PoisonError::into_inner);
+            let headers = responses.get(sent.len()).cloned().unwrap_or_default();
+            sent.push((String::from_utf8_lossy(url).into_owned(), options.clone()));
+            let mut info = PhpArray::new();
+            if headers.iter().any(|header| header.starts_with("Location:")) {
+                info.insert("http_code", Value::Int(302));
+            }
+            let headers: PhpArray = (0_i64..)
+                .zip(headers)
+                .map(|(i, header)| (Key::Int(i), Value::from(header)))
+                .collect();
+            info.insert("response_headers", Value::Array(headers));
+            Ok(MockResponse::new("", info).into())
+        }),
+        None,
+    )
+    .with_options(default_options)
+    .unwrap();
+    (HttpBrowser::browser(client, None, None), sent)
+}
+
+/// `$options['normalized_headers'][$name] ?? []`, joined.
+fn normalized_header(options: &PhpArray, name: &str) -> Option<String> {
+    let Value::Array(headers) = at(options, "normalized_headers") else {
+        panic!("normalized_headers is an array");
+    };
+    match headers.get(&Key::from(name)) {
+        Some(Value::Array(lines)) if !lines.is_empty() => Some(
+            lines
+                .iter()
+                .filter_map(|(_, line)| line.to_php_string())
+                .map(|line| String::from_utf8_lossy(line.as_bytes()).into_owned())
+                .collect::<Vec<_>>()
+                .join(", "),
+        ),
+        _ => None,
+    }
+}
+
+fn sent_header(sent: &Sent, at: usize, name: &str) -> Option<String> {
+    let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
+    normalized_header(&sent[at].1, name)
+}
+
+fn get(browser: &mut AbstractBrowser<HttpBrowser<MockHttpClient>>, uri: &str) {
+    browser
+        .request("GET", uri, RequestOptions::default())
+        .unwrap();
+}
+
+#[test]
+fn testDoesNotReplayCookiesExpiredAtTheUnixEpochAfterRedirect() {
+    let (mut browser, sent) = mock_browser(
+        &[&[
+            "Location: https://example.com/next",
+            "Set-Cookie: sid=value; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/",
+        ]],
+        PhpArray::new(),
+    );
+    browser
+        .get_cookie_jar()
+        .update_from_set_cookie(&["sid=old".to_owned()], Some("https://example.com/"));
+    get(&mut browser, "https://example.com/");
+
+    assert_eq!(
+        sent_header(&sent, 0, "cookie").as_deref(),
+        Some("cookie: sid=old")
+    );
+    assert_eq!(sent_header(&sent, 1, "cookie"), None);
+}
+
+#[test]
+fn testCookieDomainsWithNullBytesDoNotThrow() {
+    let (mut browser, sent) = mock_browser(
+        &[&["Set-Cookie: sid=value; Domain=[x:\0y]"]],
+        PhpArray::new(),
+    );
+    get(&mut browser, "https://[::1]/");
+    get(&mut browser, "https://[::1]/");
+
+    assert_eq!(sent_header(&sent, 1, "cookie"), None);
+}
+
+#[test]
+fn testReplaysCookiesAfterRedirectToEquivalentIpv6Host() {
+    let (mut browser, sent) = mock_browser(
+        &[&[
+            "Location: https://[::1]/next",
+            "Set-Cookie: sid=value; Path=/",
+        ]],
+        PhpArray::new(),
+    );
+    get(&mut browser, "https://[0:0:0:0:0:0:0:1]/");
+
+    assert_eq!(
+        sent_header(&sent, 1, "cookie").as_deref(),
+        Some("cookie: sid=value")
+    );
+}
+
+#[test]
+fn testUrlsAreNotUriTemplates() {
+    let (mut browser, sent) = mock_browser(
+        &[&["Location: https://example.org/{secret}"]],
+        PhpArray::new(),
+    );
+    get(&mut browser, "https://example.com/?token={secret}");
+
+    let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
+    let urls: Vec<&str> = sent.iter().map(|(url, _)| url.as_str()).collect();
+    assert_eq!(
+        urls,
+        [
+            "https://example.com/?token=%7Bsecret%7D",
+            "https://example.org/%7Bsecret%7D"
+        ]
+    );
+}
+
+#[test]
+fn testMultiPartRequestWithInvalidItemFirst() {
+    let mut browser = browser();
+    let files = php_array!["file1" => "INVALID", "file2" => get_uploaded_file("file2")];
+    request(
+        &mut browser,
+        "POST",
+        "http://example.com/",
+        with_files(PhpArray::new(), files),
+    );
+    assert_sent_with_files(&browser, &["file2_content"]);
+}
+
+fn uploaded_object(path: &str, name: &str, mime_type: Option<&str>, error: i64) -> Value {
+    let file = UploadedFile::new(path, name, mime_type.map(Into::into), Some(error), false);
+    Value::Object(Arc::new(file.unwrap()))
+}
+
+#[test]
+fn testMultiPartRequestWithUploadedFileObject() {
+    let mut browser = browser();
+    let file = uploaded_object(
+        &upload_file("file1_content"),
+        "file1_name",
+        Some("text/csv"),
+        0,
+    );
+    request(
+        &mut browser,
+        "POST",
+        "http://example.com/",
+        with_files(
+            PhpArray::new(),
+            php_array!["foo" => php_array!["file" => file]],
+        ),
+    );
+    assert_sent_with_files(
+        &browser,
+        &[
+            "Content-Type: text/csv",
+            "name=\"foo[file]\"; filename=\"file1_name\"",
+            "file1_content",
+        ],
+    );
+}
+
+#[test]
+fn testEmptyUploadWithUploadedFileObject() {
+    let mut browser = browser();
+    // UPLOAD_ERR_NO_FILE
+    let file = uploaded_object("", "file", None, 4);
+    request(
+        &mut browser,
+        "POST",
+        "http://example.com/",
+        with_files(PhpArray::new(), php_array!["file" => file]),
+    );
+    assert_sent_with_files(&browser, &["name=\"file\"; filename=\"\""]);
+}
+
+#[test]
+fn testMultiPartRequestSendsContentLength() {
+    let (mut browser, sent) = mock_browser(&[], PhpArray::new());
+    browser
+        .request(
+            "POST",
+            "/",
+            with_files(
+                php_array!["foo" => "bar"],
+                php_array!["file1" => get_uploaded_file("file1")],
+            ),
+        )
+        .unwrap();
+
+    let length = sent_header(&sent, 0, "content-length");
+    let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
+    let body = generated_body(&sent[0].1);
+    assert_eq!(length, Some(format!("Content-Length: {}", body.len())));
+    assert!(body.contains("file1_content"), "{body:?}");
+}
+
+/// `provideDefaultCredentials()`.
+#[rstest]
+#[case::auth_bearer(php_array!["auth_bearer" => "foo"], "authorization")]
+#[case::auth_basic(php_array!["auth_basic" => php_array![0 => "foo", 1 => "bar"]], "authorization")]
+#[case::authorization_header(php_array!["headers" => php_array!["Authorization" => "Bearer foo"]], "authorization")]
+#[case::cookie_header(php_array!["headers" => php_array!["Cookie" => "foo=bar"]], "cookie")]
+fn testRedirectToAnotherOriginDropsTheDefaultCredentialsOfTheClient(
+    #[case] default_options: PhpArray,
+    #[case] header: &str,
+) {
+    let (mut browser, sent) = mock_browser(
+        &[
+            &["Location: http://example.org/a"],
+            &["Location: /b"],
+            &["Location: http://example.com/c"],
+        ],
+        default_options,
+    );
+    get(&mut browser, "http://example.com/");
+    get(&mut browser, "http://example.org/");
+
+    let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
+    let credentials: Vec<(&str, bool)> = sent
+        .iter()
+        .map(|(url, options)| (url.as_str(), normalized_header(options, header).is_some()))
+        .collect();
+    assert_eq!(
+        credentials,
+        [
+            ("http://example.com/", true),
+            ("http://example.org/a", false),
+            ("http://example.org/b", false),
+            ("http://example.com/c", true),
+            ("http://example.org/", true),
+        ]
+    );
+}
+
+#[test]
+fn testRequestAfterAFailedRedirectGetsTheDefaultCredentialsOfTheClient() {
+    let (mut browser, sent) = mock_browser(
+        &[&["Location: /redirected"], &["Location: /redirected"]],
+        php_array!["auth_bearer" => "foo"],
+    );
+    browser.set_max_redirects(1);
+
+    browser
+        .request("GET", "http://example.com/", RequestOptions::default())
+        .expect_err("The maximum number of redirections should be reached.");
+
+    get(&mut browser, "http://example.org/");
+
+    let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
+    let (url, options) = sent.last().unwrap();
+    assert_eq!(url, "http://example.org/");
+    assert!(normalized_header(options, "authorization").is_some());
 }
