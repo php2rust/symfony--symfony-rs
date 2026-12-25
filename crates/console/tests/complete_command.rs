@@ -10,7 +10,6 @@
 )]
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::application::{Application, SharedCommand};
 use php2rs_rustfony_console::command::command::{Command, CommandHandler};
 use php2rs_rustfony_console::command::default_commands::{
@@ -27,6 +26,7 @@ use php2rs_rustfony_console::output::output::VERBOSITY_DEBUG;
 use php2rs_rustfony_console::tester::command_completion_tester::CommandCompletionTester;
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use php2rs_rustfony_console::tester::constraint::{CommandIsSuccessful, Constraint};
+use php2rs_rustfony_console::{ConsoleError, env};
 use rstest::rstest;
 
 type R = Result<(), ConsoleError>;
@@ -283,6 +283,69 @@ fn testComplete(#[case] input: &[&str], #[case] expected_suggestions: &[&str]) -
 
     assert_eq!(expected_suggestions, suggestions.as_slice());
     Ok(())
+}
+
+/// Runs `completion` for the program `/app/bin/my-app`: the exit code, the
+/// output and the error output.
+fn dump_completion(shell: Option<&str>, guessed: Option<&str>) -> (i64, String, String) {
+    env::set_server_argv(Some(vec!["/app/bin/my-app".to_owned()]));
+    env::set_server("SHELL", guessed);
+    let mut tester = CommandTester::new(SharedCommand::new(
+        Command::with_handler(DumpCompletionCommand, None).unwrap(),
+    ));
+    let mut input = PhpArray::new();
+    if let Some(shell) = shell {
+        input.insert("shell", Value::from(shell));
+    }
+    tester.set_capture_stderr_separately(true);
+    let exit_code = tester.execute(input, ExecuteOptions::default()).unwrap();
+    env::set_server("SHELL", None);
+    env::set_server_argv(None);
+    (
+        exit_code,
+        tester.get_display(false).unwrap(),
+        tester.get_error_output(false).unwrap(),
+    )
+}
+
+/// Not upstream's.
+#[rstest]
+#[case::bash("bash", "complete -F _sf_my-app my-app\n")]
+#[case::fish("fish", "complete -c 'my-app' -a '(_sf_my-app)' -f\n")]
+#[case::zsh("zsh", "compdef _sf_my-app my-app\n")]
+fn the_completion_script_names_the_program(#[case] shell: &str, #[case] end: &str) {
+    let given = dump_completion(Some(shell), None);
+    let guessed = dump_completion(None, Some(&format!("/usr/bin/{shell}")));
+    assert_eq!(given, guessed);
+
+    let (exit_code, script, error) = given;
+    assert_eq!((0, ""), (exit_code, error.as_str()));
+    assert!(script.contains(&format!("-a{COMPLETION_API_VERSION}")));
+    assert!(!script.contains("{{"), "{script}");
+    assert!(script.ends_with(end), "{script}");
+}
+
+/// Not upstream's.
+#[test]
+fn an_unsupported_shell_has_no_completion_script() {
+    assert_eq!(
+        (
+            2,
+            String::new(),
+            "Detected shell \"tcsh\", which is not supported by Symfony shell completion (supported shells: \"bash\", \"fish\", \"zsh\").\n"
+                .to_owned()
+        ),
+        dump_completion(None, Some("/bin/tcsh"))
+    );
+    assert_eq!(
+        (
+            2,
+            String::new(),
+            "Shell not detected, Symfony shell completion only supports \"bash\", \"fish\", \"zsh\").\n"
+                .to_owned()
+        ),
+        dump_completion(None, None)
+    );
 }
 
 /// `setUp()`'s command alone, on the application with `--global-option`.

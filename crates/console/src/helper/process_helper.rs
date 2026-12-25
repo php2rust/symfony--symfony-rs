@@ -83,7 +83,7 @@ impl std::fmt::Debug for ProcessHelper {
 }
 
 /// A symfony/process error as the exception PHP throws.
-fn process_error(error: &symfony_process::Error) -> ConsoleError {
+pub(crate) fn process_error(error: &symfony_process::Error) -> ConsoleError {
     ConsoleError::Other {
         class: error.class_name().to_owned(),
         message: error.message().to_owned(),
@@ -282,7 +282,11 @@ fn debug_formatter(helper: &Arc<dyn HelperInterface>) -> Result<&DebugFormatterH
 /// `$process->run($callback, $env)`: the process is waited for on a
 /// scoped thread; its output chunks come back through a channel and go
 /// to `callback` on this thread.
-fn run_with(process: &Process, env: PhpArray, callback: Option<ChunkHandler<'_>>) -> Result<i64> {
+pub(crate) fn run_with(
+    process: &Process,
+    env: PhpArray,
+    callback: Option<ChunkHandler<'_>>,
+) -> Result<i64> {
     let Some(callback) = callback else {
         return process.run_with(None, env).map_err(|e| process_error(&e));
     };

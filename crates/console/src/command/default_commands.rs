@@ -8,9 +8,8 @@
 //! itself or its application is running, so it hands itself to the
 //! descriptor (`descriptor::descriptor::with_command`). `_complete`
 //! runs; its debug log (`SYMFONY_COMPLETION_DEBUG`) writes an error as
-//! its class and message (no trace). Running `completion` is refused:
-//! not ported (it prints upstream's shell scripts; no upstream test runs
-//! it).
+//! its class and message (no trace). The scripts `completion` writes are
+//! compiled in (`resources/`).
 //! `help`'s and `list`'s closures read the application that
 //! `setApplication()` gave (`CommandHandler::set_application`).
 //!
@@ -20,9 +19,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_compatibility_tools::{date as php_date, value as php_value};
 use symfony_filesystem::php::sys_get_temp_dir;
+use symfony_process::Process;
 
 use super::command::{Command, CommandHandler};
 use crate::application::{Application, ApplicationHandle, SharedCommand};
@@ -38,6 +38,7 @@ use crate::descriptor::descriptor::{Describable, DescribeOptions, with_command};
 use crate::env::server;
 use crate::exception::{ConsoleError, Result};
 use crate::helper::descriptor_helper::DescriptorHelper;
+use crate::helper::process_helper::{process_error, run_with};
 use crate::input::SuggestedValues;
 use crate::input::input::Input;
 use crate::input::input_argument::{self, InputArgument};
@@ -53,13 +54,6 @@ pub fn all() -> Result<Vec<Command>> {
         Command::with_handler(CompleteCommand::default(), None)?,
         Command::with_handler(DumpCompletionCommand, None)?,
     ])
-}
-
-fn not_ported(command: &Command) -> ConsoleError {
-    ConsoleError::Logic(format!(
-        "The \"{}\" command is not available in this port of symfony/console yet.",
-        command.get_name().unwrap_or_default()
-    ))
 }
 
 fn option(name: &str, mode: i64, description: &str, default: Value) -> Result<InputOption> {
@@ -571,14 +565,7 @@ impl CompleteCommand {
             return;
         }
 
-        let argv0 = crate::env::server_argv()
-            .unwrap_or_default()
-            .into_iter()
-            .next()
-            .unwrap_or_default();
-        let command_name = basename(&argv0).to_owned();
-        let mut file = sys_get_temp_dir();
-        file.extend_from_slice(format!("/sf_{command_name}.log").as_bytes());
+        let file = debug_file(&program_name());
         let Some(path) = php_value::path::to_path(&file) else {
             return;
         };
@@ -593,6 +580,23 @@ impl CompleteCommand {
             let _ = std::io::Write::write_all(&mut log, text.as_bytes());
         }
     }
+}
+
+/// `basename($_SERVER['argv'][0])`.
+fn program_name() -> String {
+    let argv0 = crate::env::server_argv()
+        .unwrap_or_default()
+        .into_iter()
+        .next()
+        .unwrap_or_default();
+    basename(&argv0).to_owned()
+}
+
+/// `sys_get_temp_dir().'/sf_'.$commandName.'.log'`.
+fn debug_file(command_name: &str) -> Vec<u8> {
+    let mut file = sys_get_temp_dir();
+    file.extend_from_slice(format!("/sf_{command_name}.log").as_bytes());
+    file
 }
 
 /// `new \RuntimeException($message)`.
@@ -769,6 +773,39 @@ pub struct DumpCompletionCommand;
 
 const SUPPORTED_SHELLS: [&str; 3] = ["bash", "fish", "zsh"];
 
+/// `Resources/completion.$shell`.
+fn completion_script(shell: &str) -> Option<&'static str> {
+    match shell {
+        "bash" => Some(include_str!("resources/completion.bash")),
+        "fish" => Some(include_str!("resources/completion.fish")),
+        "zsh" => Some(include_str!("resources/completion.zsh")),
+        _ => None,
+    }
+}
+
+/// `guessShell()`.
+fn guess_shell() -> String {
+    basename(&server("SHELL").unwrap_or_default()).to_owned()
+}
+
+/// `tailDebugLog($commandName, $output)`.
+fn tail_debug_log(command_name: &str, output: &mut dyn OutputInterface) -> Result<()> {
+    let file = debug_file(command_name);
+    if let Some(path) = php_value::path::to_path(&file) {
+        // touch() only warns when it cannot write.
+        let _ = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path);
+    }
+    let file = String::from_utf8_lossy(&file).into_owned();
+    let process = Process::with(["tail", "-f", file.as_str()], None, None, None, Some(0.0))
+        .map_err(|e| process_error(&e))?;
+    let mut write = |_: &str, line: &[u8]| output.write(&String::from_utf8_lossy(line));
+    run_with(&process, PhpArray::new(), Some(&mut write))?;
+    Ok(())
+}
+
 use php2rs_compatibility_tools::value::path::basename_str as basename;
 
 impl CommandHandler for DumpCompletionCommand {
@@ -795,7 +832,7 @@ impl CommandHandler for DumpCompletionCommand {
             .filter(|p| !p.is_empty())
             .unwrap_or(full_command);
 
-        let shell = basename(&server("SHELL").unwrap_or_default()).to_owned();
+        let shell = guess_shell();
         let (rc_file, completion_file) = match shell.as_str() {
             "fish" => (
                 "~/.config/fish/config.fish".to_owned(),
@@ -857,10 +894,48 @@ impl CommandHandler for DumpCompletionCommand {
 
     fn execute(
         &mut self,
-        command: &mut Command,
-        _: &mut Input,
-        _: &mut dyn OutputInterface,
+        _command: &mut Command,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        Err(not_ported(command))
+        let command_name = program_name();
+
+        if input.get_option("debug")?.is_truthy() {
+            tail_debug_log(&command_name, output)?;
+
+            return Ok(0);
+        }
+
+        let shell = match input.get_argument("shell")? {
+            Value::Null => guess_shell(),
+            shell => string_of(&shell),
+        };
+        let Some(script) = completion_script(&shell) else {
+            let supported_shells = SUPPORTED_SHELLS.join("\", \"");
+            let message = if shell.is_empty() || shell == "0" {
+                format!(
+                    "<error>Shell not detected, Symfony shell completion only supports \"{supported_shells}\").</>"
+                )
+            } else {
+                format!(
+                    "<error>Detected shell \"{shell}\", which is not supported by Symfony shell completion (supported shells: \"{supported_shells}\").</>"
+                )
+            };
+            if let Some(error_output) = output.get_error_output() {
+                error_output.writeln(&message)?;
+            } else {
+                output.writeln(&message)?;
+            }
+
+            return Ok(2);
+        };
+
+        output.write(
+            &script
+                .replace("{{ COMMAND_NAME }}", &command_name)
+                .replace("{{ VERSION }}", COMPLETION_API_VERSION),
+        )?;
+
+        Ok(0)
     }
 }

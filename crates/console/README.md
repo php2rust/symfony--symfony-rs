@@ -3,8 +3,7 @@
 A port of parts of `symfony/console` v8.1.15 (`2fc7394e`): first the parts
 that the symfony-rs Yaml and Dotenv commands use, then what the Doctrine ORM
 console commands need. MIT; Symfony source and tests copyright Fabien
-Potencier. Unofficial, not affiliated with or endorsed by Symfony. The rest
-of Console is not ported yet. "PLAN.md" and milestone names (M1-B, M7) below
+Potencier. Unofficial, not affiliated with or endorsed by Symfony. "PLAN.md" and milestone names (M1-B, M7) below
 refer to the symfony-rs plan, where this crate came from.
 
 | Contract | Source | Evidence |
@@ -15,6 +14,7 @@ refer to the symfony-rs plan, where this crate came from.
 | ConsoleLogger: PSR-3 levels to verbosities and formats, the error output of a `ConsoleOutput` for error levels, `hasErrored()`, context interpolation | `Logger/ConsoleLogger.php` | ConsoleLoggerTest (9 of 10, 1 `n/a`: psr-log's levels are a closed enum) |
 | Completion outputs for bash, fish and zsh | `Completion/Output/*.php` | BashCompletionOutputTest, FishCompletionOutputTest, ZshCompletionOutputTest (2 of 2 each) |
 | The `_complete` command: the API version check, the shell's completion output (bash, fish, zsh and added ones), the completion input bound to the application's and then the command's definition, command names (shortcut names expanded), option names, the command's own suggestions or the application's | `Command/CompleteCommand.php` | CompleteCommandTest (10 of 10), DumpCompletionCommandTest (1 of 1) |
+| The `completion` command: upstream's bash, fish and zsh scripts with the program's name and the API version, the shell guessed from `SHELL`, the message for another shell, `--debug` (tails the completion log) | `Command/DumpCompletionCommand.php`, `Resources/completion.*` | DumpCompletionCommandTest (1 of 1); the scripts, the guessed shell and the messages: `tests/complete_command.rs` |
 | Style stack: push, pop, pop to a matching style, nesting errors | `Formatter/OutputFormatterStyleStack.php` | OutputFormatterStyleStackTest (5 of 5) |
 | Output: verbosity levels and per-message verbosity, `OUTPUT_NORMAL` / `RAW` / `PLAIN` (PHP's `strip_tags()` written from the manual), decoration, buffered and stream outputs, color support detection (`NO_COLOR`, `FORCE_COLOR`, TTY, `TERM`) | `Output/Output.php`, `Output/StreamOutput.php`, `Output/BufferedOutput.php` | OutputTest (11 of 11), StreamOutputTest (7 of 9, 2 `n/a`); `strip_tags()` on 6,137 calls recorded from PHP |
 | `CombinedOutput`: one message to several outputs, each with its verbosity and formatter | `Output/CombinedOutput.php` | CombinedOutputTest (13 of 13) |
@@ -135,11 +135,7 @@ refer to the symfony-rs plan, where this crate came from.
   autoloader are `n/a`.
 - Not ported yet (M7): `TraceableValueResolverTest::testTimingsInResolve`
   (its resolver yields from a generator; `resolve()` returns a list
-  here), and the `completion` command's work: it is registered with its
-  name, definition, help and suggested shells, but running it is refused
-  (not ported: it prints upstream's `Resources/completion.*` shell
-  scripts, and `--debug` tails the log with Process; no upstream test
-  runs it). The Uid value resolver is symfony-uid's, behind its
+  here). The Uid value resolver is symfony-uid's, behind its
   `console` feature; `UidValueResolver::register()` adds it to the
   default resolvers.
 - `TraceableCommand` has no `$invokableCommandInfo` (the class, file and
@@ -171,10 +167,8 @@ refer to the symfony-rs plan, where this crate came from.
   anonymous classes (Rust has none; two ApplicationTest tests are `n/a`).
   ConsoleOutput's error output has a copy of the formatter where PHP's
   ApplicationTester shares one object.
-- Questions: `FileQuestion` (and `askFile()`), constraints and the
-  `QUESTION_ANSWERED` event (symfony/validator is not ported), and the
-  `pcntl` signal handlers that restore the terminal on SIGINT are not
-  ported. The Windows paths (`hiddeninput.exe`, code pages, Ctrl+Z) are
+- Questions: the `pcntl` signal handlers that restore the terminal on
+  SIGINT are not ported. The Windows paths (`hiddeninput.exe`, code pages, Ctrl+Z) are
   not taken. `STDIN` is read by one thread that owns it, so a question
   can wait with a timeout (`stream_select()`); php-value's streams do
   not open `php://stdin`. A question helper records whether its helper
