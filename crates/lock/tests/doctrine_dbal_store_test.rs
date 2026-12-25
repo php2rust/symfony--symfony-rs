@@ -102,6 +102,41 @@ fn get_store() -> DoctrineDbalStore {
     sqlite_store(db_file())
 }
 
+/// Not upstream: a connection with the parameter `async` has to wait, which
+/// the store cannot do. It says so, and does not connect to the server.
+#[test]
+fn an_async_connection_is_refused() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let _runtime = runtime.enter();
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    server.set_nonblocking(true).unwrap();
+    let port = server.local_addr().unwrap().port();
+    let mut params = PhpArray::new();
+    params.insert("driver", Value::from("pdo_pgsql"));
+    params.insert("host", Value::from("127.0.0.1"));
+    params.insert("port", Value::Int(port.into()));
+    params.insert("async", Value::Bool(true));
+    let conn = DriverManager::get_connection(params, Some(dbal_config())).unwrap();
+    let store =
+        DoctrineDbalStore::with_connection(DbalConnOrUrl::Connection(Arc::new(conn))).unwrap();
+
+    let error = store.create_table().unwrap_err();
+
+    assert!(
+        error
+            .to_string()
+            .contains("a synchronous call cannot wait for the database"),
+        "{error}"
+    );
+    assert_eq!(
+        server.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+}
+
 #[test]
 fn testSave() {
     let _guard = setup();

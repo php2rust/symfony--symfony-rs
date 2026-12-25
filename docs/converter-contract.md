@@ -1,4 +1,4 @@
-# Converter contract (provisional, version 0.5)
+# Converter contract (provisional, version 0.6)
 
 What code generated from a Symfony application may assume about this
 runtime, and what the runtime may assume about that code. It is the
@@ -8,7 +8,8 @@ the crates in this workspace.
 **Status: provisional.** Version 0.1 was written before any converter
 output existed (PLAN.md, M1-D); 0.2 adds what the first fixture showed;
 0.3 moves the fixture onto the ported Symfony kernel; 0.4 compiles its
-listeners (the listener seam); 0.5 gives each request a thread of its own. The converter fixture pins the version it was built
+listeners (the listener seam); 0.5 gives each request a thread of its own; 0.6 adds the database
+calls. The converter fixture pins the version it was built
 against. Each change to this document bumps the version and adds a row to
 the change log at the end. Nothing here is stable before M8.
 
@@ -179,6 +180,42 @@ identity maps).
 | Kernel listeners and subscribers | `Send + Sync`, added when the request's kernel is built |
 | `php_value::Value`, `PhpArray`, `Object` | `Send + Sync` (already true) |
 
+## 8. Database calls
+
+The DBAL and the ORM have `async` methods. A connection has one of two
+modes, chosen by its parameter `async` (`?async=1` in the URL).
+
+- **Blocking**, the default: each call blocks its thread and finishes when
+  it is first polled. Controller bodies are synchronous (section 6), so
+  generated code for this kernel uses this mode. A property read can load
+  its entity, as in PHP.
+- **Async**: a call gives its thread back while it waits. It is for code
+  whose handlers are `async` (such as the axum handlers of
+  symfony--demo-rs). `pdo_pgsql`, `pdo_mysql`, `sqlsrv` and `pdo_sqlsrv`
+  have this mode.
+
+Code generated for an async connection follows these rules:
+
+- `em.connect().await?` comes before the first use of metadata or of a
+  query builder, because both need the platform.
+- A property read never queries. `em.initialize_object(&x).await?` comes
+  before the first read of an association or a collection that can be
+  unloaded, or the query fetches it with a join. A read of an unloaded
+  one is a `LogicException` that names the class and the property.
+- An entity method that reads such an association becomes an `async fn`,
+  and so do its callers.
+- What a Twig template reads is loaded before it renders.
+- `em.persist_async(&x).await?` replaces `persist()` for an entity whose ID
+  comes from a sequence.
+- Lifecycle callbacks and listeners stay synchronous and cannot query.
+- Messenger's Doctrine transport, the lock stores, the cache adapters, the
+  PDO session handler and the Doctrine bridge's forms, validators and
+  resolvers are synchronous. They refuse an async connection with an
+  exception, and need a blocking one of their own.
+- A future of the database that is dropped before its end can close its
+  connection (doctrine--dbal-rs README, Async connections), so generated
+  code does not put a timeout around a single call in a transaction.
+
 ## Change log
 
 | Version | Change |
@@ -188,3 +225,4 @@ identity maps).
 | 0.3 | The fixture on the ported kernel: the container is a PSR-11 container and request-scoped services are `Send + Sync` (section 4); exceptions are shared `Throwable`s (section 5); the boundary is `symfony-runtime`'s front controller, routes a routing `RouteCollection`, controllers declared classes resolved by the `ContainerControllerResolver` with `$this` through `Method::with_this`, and bodies synchronous (sections 6 and 7) |
 | 0.4 | The listener seam: the kernel's dispatcher is a `CompiledEventDispatcher` built from a `ListenerMap`; generated pipelines implement `ListenerPipeline` (section 6) |
 | 0.5 | Each request runs on a thread of its own that ends with it, so the thread-local state of PHP statics starts empty (section 6) |
+| 0.6 | Database calls: the blocking and the async mode of a connection, and the explicit loads that async code needs (new section 8) |
