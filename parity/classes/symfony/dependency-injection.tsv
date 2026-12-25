@@ -1,4 +1,4 @@
-# symfony/dependency-injection at 9b34cad844bcbc878a05056e3ffac5377e0e140a: upstream file	classes	code lines	status	rust files
+# symfony/dependency-injection at 351e4d1b5688aa08b4dad69b237240306f0ce6f6: upstream file	classes	code lines	status	rust files
 Alias.php	Alias	70	ported	crates/dependency-injection/src/alias.rs
 Argument/AbstractArgument.php	AbstractArgument	23	ported	crates/dependency-injection/src/argument/abstract_argument.rs
 Argument/ArgumentInterface.php	ArgumentInterface	6	ported	crates/dependency-injection/src/argument/mod.rs
@@ -38,10 +38,10 @@ Compiler/AbstractRecursivePass.php	AbstractRecursivePass	197	ported	crates/depen
 Compiler/AddBehaviorDescribingTagsPass.php	AddBehaviorDescribingTagsPass	24	ported	crates/dependency-injection/src/compiler/add_behavior_describing_tags_pass.rs
 Compiler/AliasDeprecatedPublicServicesPass.php	AliasDeprecatedPublicServicesPass	38	ported	crates/dependency-injection/src/compiler/alias_deprecated_public_services_pass.rs
 Compiler/AnalyzeServiceReferencesPass.php	AnalyzeServiceReferencesPass	159	ported	crates/dependency-injection/src/compiler/analyze_service_references_pass.rs
-Compiler/AttributeAutoconfigurationPass.php	AttributeAutoconfigurationPass	122	ported	crates/dependency-injection/src/compiler/attribute_autoconfiguration_pass.rs
+Compiler/AttributeAutoconfigurationPass.php	AttributeAutoconfigurationPass	126	ported	crates/dependency-injection/src/compiler/attribute_autoconfiguration_pass.rs
 Compiler/AutoAliasServicePass.php	AutoAliasServicePass	22	ported	crates/dependency-injection/src/compiler/auto_alias_service_pass.rs
 Compiler/AutowireAsDecoratorPass.php	AutowireAsDecoratorPass	54	ported	crates/dependency-injection/src/compiler/autowire_as_decorator_pass.rs
-Compiler/AutowirePass.php	AutowirePass	616	ported	crates/dependency-injection/src/compiler/autowire_pass.rs
+Compiler/AutowirePass.php	AutowirePass	619	ported	crates/dependency-injection/src/compiler/autowire_pass.rs
 Compiler/AutowireRequiredMethodsPass.php	AutowireRequiredMethodsPass	62	ported	crates/dependency-injection/src/compiler/autowire_required_methods_pass.rs
 Compiler/AutowireRequiredPropertiesPass.php	AutowireRequiredPropertiesPass	49	ported	crates/dependency-injection/src/compiler/autowire_required_properties_pass.rs
 Compiler/CheckAliasValidityPass.php	CheckAliasValidityPass	30	ported	crates/dependency-injection/src/compiler/check_alias_validity_pass.rs
@@ -51,7 +51,7 @@ Compiler/CheckDefinitionValidityPass.php	CheckDefinitionValidityPass	60	ported	c
 Compiler/CheckExceptionOnInvalidReferenceBehaviorPass.php	CheckExceptionOnInvalidReferenceBehaviorPass	91	ported	crates/dependency-injection/src/compiler/check_exception_on_invalid_reference_behavior_pass.rs
 Compiler/CheckFactoryBuilderCircularReferencePass.php	CheckFactoryBuilderCircularReferencePass	96	ported	crates/dependency-injection/src/compiler/check_factory_builder_circular_reference_pass.rs
 Compiler/CheckReferenceValidityPass.php	CheckReferenceValidityPass	21	ported	crates/dependency-injection/src/compiler/check_reference_validity_pass.rs
-Compiler/CheckTypeDeclarationsPass.php	CheckTypeDeclarationsPass	245	ported	crates/dependency-injection/src/compiler/check_type_declarations_pass.rs
+Compiler/CheckTypeDeclarationsPass.php	CheckTypeDeclarationsPass	255	ported	crates/dependency-injection/src/compiler/check_type_declarations_pass.rs
 Compiler/Compiler.php	Compiler	61	ported	crates/dependency-injection/src/compiler/compiler.rs
 Compiler/CompilerPassInterface.php	CompilerPassInterface	6	ported	crates/dependency-injection/src/compiler/compiler_pass_interface.rs
 Compiler/DecoratorServicePass.php	DecoratorServicePass	116	ported	crates/dependency-injection/src/compiler/decorator_service_pass.rs
@@ -82,7 +82,7 @@ Compiler/ResolveHotPathPass.php	ResolveHotPathPass	46	ported	crates/dependency-i
 Compiler/ResolveInstanceofConditionalsPass.php	ResolveInstanceofConditionalsPass	131	ported	crates/dependency-injection/src/compiler/resolve_instanceof_conditionals_pass.rs
 Compiler/ResolveInvalidReferencesPass.php	ResolveInvalidReferencesPass	90	ported	crates/dependency-injection/src/compiler/resolve_invalid_references_pass.rs
 Compiler/ResolveNamedArgumentsPass.php	ResolveNamedArgumentsPass	98	ported	crates/dependency-injection/src/compiler/resolve_named_arguments_pass.rs
-Compiler/ResolveNoPreloadPass.php	ResolveNoPreloadPass	59	ported	crates/dependency-injection/src/compiler/resolve_no_preload_pass.rs
+Compiler/ResolveNoPreloadPass.php	ResolveNoPreloadPass	64	ported	crates/dependency-injection/src/compiler/resolve_no_preload_pass.rs
 Compiler/ResolveParameterPlaceHoldersPass.php	ResolveParameterPlaceHoldersPass	68	ported	crates/dependency-injection/src/compiler/resolve_parameter_place_holders_pass.rs
 Compiler/ResolveReferencesToAliasesPass.php	ResolveReferencesToAliasesPass	53	ported	crates/dependency-injection/src/compiler/resolve_references_to_aliases_pass.rs
 Compiler/ResolveServiceSubscribersPass.php	ResolveServiceSubscribersPass	30	ported	crates/dependency-injection/src/compiler/resolve_service_subscribers_pass.rs
@@ -102,12 +102,12 @@ Definition.php	Definition	410	ported	crates/dependency-injection/src/definition.
 Dumper/Dumper.php	Dumper	9	ported	crates/dependency-injection/src/dumper/dumper.rs
 Dumper/DumperInterface.php	DumperInterface	5	ported	crates/dependency-injection/src/dumper/dumper_interface.rs
 Dumper/GraphvizDumper.php	GraphvizDumper	174	ported	crates/dependency-injection/src/dumper/graphviz_dumper.rs
-Dumper/PhpDumper.php	PhpDumper	2046	n/a: dumps the container as PHP and makes the opcache preload file; crates/di-emitter emits Rust instead (dumper/mod.rs says so)	
+Dumper/PhpDumper.php	PhpDumper	2044	n/a: dumps the container as PHP and makes the opcache preload file; crates/di-emitter emits Rust instead (dumper/mod.rs says so)	
 Dumper/Preloader.php	Preloader	91	n/a: dumps the container as PHP and makes the opcache preload file; crates/di-emitter emits Rust instead (dumper/mod.rs says so)	
 Dumper/XmlDumper.php	XmlDumper	385	ported	crates/dependency-injection/src/dumper/xml_dumper.rs
 Dumper/YamlDumper.php	YamlDumper	303	ported	crates/dependency-injection/src/dumper/yaml_dumper.rs
 EnvVarLoaderInterface.php	EnvVarLoaderInterface	5	ported	crates/dependency-injection/src/env_var_loader_interface.rs
-EnvVarProcessor.php	EnvVarProcessor	298	ported	crates/dependency-injection/src/env_var_processor.rs
+EnvVarProcessor.php	EnvVarProcessor	318	ported	crates/dependency-injection/src/env_var_processor.rs
 EnvVarProcessorInterface.php	EnvVarProcessorInterface	7	ported	crates/dependency-injection/src/env_var_processor_interface.rs
 Exception/AutoconfigureFailedException.php	AutoconfigureFailedException	4	ported	crates/dependency-injection/src/exception.rs
 Exception/AutowiringFailedException.php	AutowiringFailedException	48	ported	crates/dependency-injection/src/exception.rs
@@ -138,9 +138,9 @@ Kernel/AbstractBundle.php	AbstractBundle	53	ported	crates/dependency-injection/s
 Kernel/AbstractKernel.php	AbstractKernel	151	ported	crates/dependency-injection/src/kernel/abstract_kernel.rs
 Kernel/BundleExtension.php	BundleExtension	41	ported	crates/dependency-injection/src/kernel/bundle_extension.rs
 Kernel/BundleInterface.php	BundleInterface	14	ported	crates/dependency-injection/src/kernel/bundle_interface.rs
-Kernel/FileLocator.php	FileLocator	18	ported	crates/dependency-injection/src/kernel/file_locator.rs
+Kernel/FileLocator.php	FileLocator	21	ported	crates/dependency-injection/src/kernel/file_locator.rs
 Kernel/KernelInterface.php	KernelInterface	19	ported	crates/dependency-injection/src/kernel/kernel_interface.rs
-Kernel/KernelTrait.php	KernelTrait	526	ported	crates/dependency-injection/src/kernel/kernel_trait.rs
+Kernel/KernelTrait.php	KernelTrait	527	ported	crates/dependency-injection/src/kernel/kernel_trait.rs
 Kernel/RequiredBundle.php	RequiredBundle	10	ported	crates/dependency-injection/src/kernel/required_bundle.rs
 Kernel/Resources/config/services.php	-	81	ported	crates/dependency-injection/src/kernel/services_config.rs
 Kernel/ServicesBundle.php	ServicesBundle	107	ported	crates/dependency-injection/src/kernel/services_bundle.rs
@@ -192,7 +192,7 @@ Loader/Configurator/Traits/SyntheticTrait.php	SyntheticTrait	9	ported	crates/dep
 Loader/Configurator/Traits/TagTrait.php	TagTrait	34	ported	crates/dependency-injection/src/loader/configurator/traits.rs
 Loader/ContentLoaderTrait.php	ContentLoaderTrait	770	ported	crates/dependency-injection/src/loader/content_loader_trait.rs
 Loader/DirectoryLoader.php	DirectoryLoader	27	ported	crates/dependency-injection/src/loader/directory_loader.rs
-Loader/FileLoader.php	FileLoader	339	ported	crates/dependency-injection/src/loader/file_loader.rs
+Loader/FileLoader.php	FileLoader	347	ported	crates/dependency-injection/src/loader/file_loader.rs
 Loader/GlobFileLoader.php	GlobFileLoader	16	ported	crates/dependency-injection/src/loader/glob_file_loader.rs
 Loader/IniFileLoader.php	IniFileLoader	61	ported	crates/dependency-injection/src/loader/ini_file_loader.rs
 Loader/PhpFileLoader.php	PhpFileLoader	158	ported	crates/dependency-injection/src/loader/php_file_loader.rs
@@ -203,13 +203,13 @@ ParameterBag/ContainerBag.php	ContainerBag	21	ported	crates/dependency-injection
 ParameterBag/ContainerBagInterface.php	ContainerBagInterface	10	ported	crates/dependency-injection/src/parameter_bag/container_bag.rs
 ParameterBag/EnvPlaceholderParameterBag.php	EnvPlaceholderParameterBag	94	ported	crates/dependency-injection/src/parameter_bag/env_placeholder_parameter_bag.rs
 ParameterBag/FrozenParameterBag.php	FrozenParameterBag	37	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs
-ParameterBag/ParameterBag.php	ParameterBag	202	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs
+ParameterBag/ParameterBag.php	ParameterBag	203	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs
 ParameterBag/ParameterBagInterface.php	ParameterBagInterface	17	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs
 Reference.php	Reference	31	ported	crates/dependency-injection/src/reference.rs
 ReverseContainer.php	ReverseContainer	37	ported	crates/dependency-injection/src/reverse_container.rs
 ServiceLocator.php	ServiceLocator	112	ported	crates/dependency-injection/src/service_locator.rs
-ServicesResetter.php	ServicesResetter	53	ported	crates/dependency-injection/src/services_resetter.rs
-ServicesResetterInterface.php	ServicesResetterInterface	5	ported	crates/dependency-injection/src/services_resetter.rs
+ServicesResetter.php	ServicesResetter	56	ported	crates/dependency-injection/src/services_resetter.rs
+ServicesResetterInterface.php	ServicesResetterInterface	8	ported	crates/dependency-injection/src/services_resetter.rs
 StaticEnvVarLoader.php	StaticEnvVarLoader	12	ported	crates/dependency-injection/src/static_env_var_loader.rs
 TaggedContainerInterface.php	TaggedContainerInterface	5	ported	crates/dependency-injection/src/tagged_container_interface.rs
 TypedReference.php	TypedReference	27	ported	crates/dependency-injection/src/reference.rs
