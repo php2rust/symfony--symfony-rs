@@ -19,9 +19,10 @@ php-value = { workspace = true }
 # CacheStorage stores the limiter states in a PSR-6 pool.
 psr-cache = { workspace = true }
 sha1 = "0.11.0"
-# The limiters' and the factory's locks.
-symfony-lock = { path = "../lock" }
 symfony-options-resolver = { path = "../options-resolver" }
+
+[dev-dependencies]
+symfony-lock = { path = "../lock", features = ["rate-limiter"] }
 
 [lints]
 workspace = true

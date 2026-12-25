@@ -6,10 +6,9 @@
 
 use std::sync::Arc;
 
-use symfony_lock::LockInterface;
-
 use crate::exception::Error;
 use crate::limiter_interface::{LimiterInterface, State, state_as};
+use crate::lock::LimiterLock;
 use crate::php;
 use crate::policy::rate::Rate;
 use crate::policy::reset_limiter_trait::{self, locked};
@@ -24,7 +23,7 @@ pub struct TokenBucketLimiter {
     max_burst: i64,
     rate: Rate,
     storage: Arc<dyn StorageInterface>,
-    lock: Option<Arc<dyn LockInterface>>,
+    lock: Option<Arc<dyn LimiterLock>>,
 }
 
 impl std::fmt::Debug for TokenBucketLimiter {
@@ -42,7 +41,7 @@ impl TokenBucketLimiter {
 
     /// The constructor's `$lock`: each call on the limiter holds it.
     #[must_use]
-    pub fn with_lock(mut self, lock: Option<Arc<dyn LockInterface>>) -> Self {
+    pub fn with_lock(mut self, lock: Option<Arc<dyn LimiterLock>>) -> Self {
         self.lock = lock;
         self
     }
@@ -72,89 +71,89 @@ impl LimiterInterface for TokenBucketLimiter {
         }
 
         locked(self.lock.as_deref(), || {
-        let fetched = self.storage.fetch(&self.id)?;
-        let mut bucket = match fetched.as_ref().and_then(state_as::<TokenBucket>) {
-            Some(bucket) => bucket,
-            None => TokenBucket::new(&self.id, self.max_burst, self.rate.clone(), None)?,
-        };
-
-        bucket.configure(self.max_burst, self.rate.clone());
-
-        let now = php::microtime();
-        let available_tokens = bucket.get_available_tokens(now)?.min(self.max_burst);
-
-        let reservation = if available_tokens >= tokens {
-            // tokens are now available, update bucket
-            bucket.set_tokens(available_tokens - tokens);
-
-            let retry_after = if available_tokens == tokens {
-                // the bucket refills at whole intervals from its timer, not from now
-                bucket.get_timer() + php::float(self.rate.calculate_time_for_tokens(1)?)
-            } else {
-                now
+            let fetched = self.storage.fetch(&self.id)?;
+            let mut bucket = match fetched.as_ref().and_then(state_as::<TokenBucket>) {
+                Some(bucket) => bucket,
+                None => TokenBucket::new(&self.id, self.max_burst, self.rate.clone(), None)?,
             };
 
-            Reservation::new(
-                now,
-                RateLimit::new(
-                    bucket.get_available_tokens(now)?,
-                    Self::date(if available_tokens == tokens {
-                        retry_after.ceil()
-                    } else {
-                        retry_after.floor()
-                    }),
-                    true,
-                    self.max_burst,
-                ),
-            )
-        } else {
-            // peeking with 0 tokens tells when the next token is available
-            let remaining_tokens = tokens.max(1) - available_tokens;
-            let wait_duration = bucket.get_timer()
-                + php::float(self.rate.calculate_time_for_tokens(remaining_tokens)?)
-                - now;
+            bucket.configure(self.max_burst, self.rate.clone());
 
-            if let Some(max_time) = max_time
-                && wait_duration > max_time
-            {
-                // process needs to wait longer than set interval
-                let rate_limit = RateLimit::new(
-                    available_tokens,
-                    Self::date((now + wait_duration).ceil()),
-                    false,
-                    self.max_burst,
-                );
+            let now = php::microtime();
+            let available_tokens = bucket.get_available_tokens(now)?.min(self.max_burst);
 
-                return Err(Error::MaxWaitDurationExceeded {
-                    message: format!(
-                        "The rate limiter wait time (\"{}\" seconds) is longer than the provided maximum time (\"{}\" seconds).",
-                        php::int(wait_duration),
-                        php::int(max_time)
+            let reservation = if available_tokens >= tokens {
+                // tokens are now available, update bucket
+                bucket.set_tokens(available_tokens - tokens);
+
+                let retry_after = if available_tokens == tokens {
+                    // the bucket refills at whole intervals from its timer, not from now
+                    bucket.get_timer() + php::float(self.rate.calculate_time_for_tokens(1)?)
+                } else {
+                    now
+                };
+
+                Reservation::new(
+                    now,
+                    RateLimit::new(
+                        bucket.get_available_tokens(now)?,
+                        Self::date(if available_tokens == tokens {
+                            retry_after.ceil()
+                        } else {
+                            retry_after.floor()
+                        }),
+                        true,
+                        self.max_burst,
                     ),
-                    rate_limit: Box::new(rate_limit),
-                });
+                )
+            } else {
+                // peeking with 0 tokens tells when the next token is available
+                let remaining_tokens = tokens.max(1) - available_tokens;
+                let wait_duration = bucket.get_timer()
+                    + php::float(self.rate.calculate_time_for_tokens(remaining_tokens)?)
+                    - now;
+
+                if let Some(max_time) = max_time
+                    && wait_duration > max_time
+                {
+                    // process needs to wait longer than set interval
+                    let rate_limit = RateLimit::new(
+                        available_tokens,
+                        Self::date((now + wait_duration).ceil()),
+                        false,
+                        self.max_burst,
+                    );
+
+                    return Err(Error::MaxWaitDurationExceeded {
+                        message: format!(
+                            "The rate limiter wait time (\"{}\" seconds) is longer than the provided maximum time (\"{}\" seconds).",
+                            php::int(wait_duration),
+                            php::int(max_time)
+                        ),
+                        rate_limit: Box::new(rate_limit),
+                    });
+                }
+
+                // at $now + $waitDuration all tokens will be reserved for this process,
+                // so no tokens are left for other processes.
+                bucket.set_tokens(available_tokens - tokens);
+
+                Reservation::new(
+                    now + wait_duration,
+                    RateLimit::new(
+                        0,
+                        Self::date((now + wait_duration).ceil()),
+                        false,
+                        self.max_burst,
+                    ),
+                )
+            };
+
+            if 0 != tokens {
+                self.storage.save(&(Arc::new(bucket) as State))?;
             }
 
-            // at $now + $waitDuration all tokens will be reserved for this process,
-            // so no tokens are left for other processes.
-            bucket.set_tokens(available_tokens - tokens);
-
-            Reservation::new(
-                now + wait_duration,
-                RateLimit::new(
-                    0,
-                    Self::date((now + wait_duration).ceil()),
-                    false,
-                    self.max_burst,
-                ),
-            )
-        };
-
-        if 0 != tokens {
-            self.storage.save(&(Arc::new(bucket) as State))?;
-        }
-
-        Ok(reservation)
+            Ok(reservation)
         })
     }
 

@@ -13,13 +13,13 @@ use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_lock::dependency_injection::lock_factory_of;
-use symfony_rate_limiter::RateLimiterFactory;
 use symfony_rate_limiter::service_object::{
     CACHE_STORAGE, IN_MEMORY_STORAGE, RATE_LIMITER_FACTORY, RateLimiterFactoryObject, StorageObject,
 };
 use symfony_rate_limiter::state_classes::StateClasses;
 use symfony_rate_limiter::storage::cache_storage::CacheStorage;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use symfony_rate_limiter::{LimiterLockFactory, RateLimiterFactory};
 
 fn add(
     registry: &mut ClassRegistry,
@@ -123,7 +123,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }
         let factory = RateLimiterFactory::new(&config, storage)
             .map_err(|e| Error::new(ErrorKind::Other(e.class().to_owned()), e.message()))?
-            .with_lock_factory(lock_factory);
+            .with_lock_factory(lock_factory.map(|f| Arc::new(f) as Arc<dyn LimiterLockFactory>));
         Ok(RateLimiterFactoryObject::value(
             RATE_LIMITER_FACTORY,
             Arc::new(factory),

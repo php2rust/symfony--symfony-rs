@@ -7268,6 +7268,7 @@ dependencies = [
  "symfony-lock",
  "symfony-php-mongodb",
  "symfony-php-pdo",
+ "symfony-rate-limiter",
  "symfony-serializer",
  "tokio",
 ]
@@ -8008,6 +8009,7 @@ dependencies = [
  "php2rust-value",
  "psr-cache",
  "sha1 0.11.0",
+ "symfony-lock",
  "symfony-options-resolver",
 ]
 

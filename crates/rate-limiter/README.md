@@ -42,7 +42,9 @@ php-value's mocked clock, as phpunit-bridge's `ClockMock` does).
 
 - **Lock arguments.** The optional `$lock` and `$lockFactory` constructor
   arguments are `with_lock()` and `with_lock_factory()`. Without them, as in
-  PHP, calls on one limiter are not serialized against each other.
+  PHP, calls on one limiter are not serialized against each other. They take
+  the `LimiterLock` and `LimiterLockFactory` traits; symfony-lock implements
+  them for its locks and its `LockFactory` with its feature `rate-limiter`.
 - **State classes.** `unserialize()` reads back only the classes of a
   `StateClasses` registry (the four states of this package, and any a
   caller registers). Data that `__unserialize()` refuses, where PHP throws

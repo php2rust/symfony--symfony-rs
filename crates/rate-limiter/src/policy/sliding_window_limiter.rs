@@ -8,10 +8,9 @@ use std::sync::Arc;
 
 use php_value::date_interval::DateInterval;
 
-use symfony_lock::LockInterface;
-
 use crate::exception::Error;
 use crate::limiter_interface::{LimiterInterface, State, state_as};
+use crate::lock::LimiterLock;
 use crate::php;
 use crate::policy::reset_limiter_trait::{self, locked};
 use crate::policy::sliding_window::SlidingWindow;
@@ -27,7 +26,7 @@ pub struct SlidingWindowLimiter {
     limit: i64,
     interval: i64,
     storage: Arc<dyn StorageInterface>,
-    lock: Option<Arc<dyn LockInterface>>,
+    lock: Option<Arc<dyn LimiterLock>>,
 }
 
 impl std::fmt::Debug for SlidingWindowLimiter {
@@ -45,7 +44,7 @@ impl SlidingWindowLimiter {
 
     /// The constructor's `$lock`: each call on the limiter holds it.
     #[must_use]
-    pub fn with_lock(mut self, lock: Option<Arc<dyn LockInterface>>) -> Self {
+    pub fn with_lock(mut self, lock: Option<Arc<dyn LimiterLock>>) -> Self {
         self.lock = lock;
         self
     }
@@ -103,92 +102,92 @@ impl LimiterInterface for SlidingWindowLimiter {
         }
 
         locked(self.lock.as_deref(), || {
-        let fetched = self.storage.fetch(&self.id)?;
-        let mut window = match fetched.as_ref().and_then(state_as::<SlidingWindow>) {
-            Some(window) => window,
-            None => SlidingWindow::new(&self.id, self.interval)?,
-        };
-
-        // before the expiry check, so that the next window gets the size too
-        window.configure(self.limit);
-
-        if window.is_expired() {
-            window = SlidingWindow::create_from_previous_window(&window, self.interval)?;
-        }
-
-        let now = php::microtime();
-        let hit_count = window.get_hit_count();
-        let available_tokens = self.get_available_tokens(hit_count);
-        if 0 == tokens {
-            let reset_duration = window.calculate_time_for_tokens(self.limit, 1);
-            let reset_time = if available_tokens > 0 {
-                now.floor()
-            } else {
-                (now + reset_duration).ceil()
+            let fetched = self.storage.fetch(&self.id)?;
+            let mut window = match fetched.as_ref().and_then(state_as::<SlidingWindow>) {
+                Some(window) => window,
+                None => SlidingWindow::new(&self.id, self.interval)?,
             };
 
-            return Ok(Reservation::new(
-                now,
-                self.rate_limit(available_tokens, reset_time, true),
-            ));
-        }
-        let reservation = if available_tokens >= tokens {
-            window.add(tokens);
+            // before the expiry check, so that the next window gets the size too
+            window.configure(self.limit);
 
-            let mut retry_after = now;
-            if available_tokens == tokens {
-                retry_after += window.calculate_time_for_tokens(self.limit, 1);
+            if window.is_expired() {
+                window = SlidingWindow::create_from_previous_window(&window, self.interval)?;
             }
 
-            Reservation::new(
-                now,
-                self.rate_limit(
-                    self.get_available_tokens(window.get_hit_count()),
-                    if available_tokens == tokens {
-                        retry_after.ceil()
-                    } else {
-                        retry_after.floor()
-                    },
-                    true,
-                ),
-            )
-        } else {
-            let wait_duration = window.calculate_time_for_tokens(self.limit, tokens);
+            let now = php::microtime();
+            let hit_count = window.get_hit_count();
+            let available_tokens = self.get_available_tokens(hit_count);
+            if 0 == tokens {
+                let reset_duration = window.calculate_time_for_tokens(self.limit, 1);
+                let reset_time = if available_tokens > 0 {
+                    now.floor()
+                } else {
+                    (now + reset_duration).ceil()
+                };
 
-            // the tokens are not available yet, even when the computed wait is 0 at the end of a window
-            if let Some(max_time) = max_time
-                && (0.0 == max_time || wait_duration > max_time)
-            {
-                // process needs to wait longer than set interval
-                return Err(Error::MaxWaitDurationExceeded {
-                    message: format!(
-                        "The rate limiter wait time (\"{}\" seconds) is longer than the provided maximum time (\"{}\" seconds).",
-                        php::int(wait_duration),
-                        php::int(max_time)
+                return Ok(Reservation::new(
+                    now,
+                    self.rate_limit(available_tokens, reset_time, true),
+                ));
+            }
+            let reservation = if available_tokens >= tokens {
+                window.add(tokens);
+
+                let mut retry_after = now;
+                if available_tokens == tokens {
+                    retry_after += window.calculate_time_for_tokens(self.limit, 1);
+                }
+
+                Reservation::new(
+                    now,
+                    self.rate_limit(
+                        self.get_available_tokens(window.get_hit_count()),
+                        if available_tokens == tokens {
+                            retry_after.ceil()
+                        } else {
+                            retry_after.floor()
+                        },
+                        true,
                     ),
-                    rate_limit: Box::new(self.rate_limit(
+                )
+            } else {
+                let wait_duration = window.calculate_time_for_tokens(self.limit, tokens);
+
+                // the tokens are not available yet, even when the computed wait is 0 at the end of a window
+                if let Some(max_time) = max_time
+                    && (0.0 == max_time || wait_duration > max_time)
+                {
+                    // process needs to wait longer than set interval
+                    return Err(Error::MaxWaitDurationExceeded {
+                        message: format!(
+                            "The rate limiter wait time (\"{}\" seconds) is longer than the provided maximum time (\"{}\" seconds).",
+                            php::int(wait_duration),
+                            php::int(max_time)
+                        ),
+                        rate_limit: Box::new(self.rate_limit(
+                            self.get_available_tokens(window.get_hit_count()),
+                            (now + wait_duration).ceil(),
+                            false,
+                        )),
+                    });
+                }
+
+                window.add(tokens);
+
+                Reservation::new(
+                    now + wait_duration,
+                    self.rate_limit(
                         self.get_available_tokens(window.get_hit_count()),
                         (now + wait_duration).ceil(),
                         false,
-                    )),
-                });
-            }
+                    ),
+                )
+            };
 
-            window.add(tokens);
+            self.storage.save(&(Arc::new(window) as State))?;
 
-            Reservation::new(
-                now + wait_duration,
-                self.rate_limit(
-                    self.get_available_tokens(window.get_hit_count()),
-                    (now + wait_duration).ceil(),
-                    false,
-                ),
-            )
-        };
-
-        self.storage.save(&(Arc::new(window) as State))?;
-
-        Ok(reservation)
+            Ok(reservation)
         })
     }
 

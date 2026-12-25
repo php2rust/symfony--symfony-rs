@@ -14,14 +14,13 @@ use php_date::object::date_of;
 use php_date::{DateError, DateTimeImmutable, DateTimeZone};
 use php_value::date_interval::DateInterval;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
-use symfony_lock::lock_factory::DEFAULT_TTL;
-use symfony_lock::{LockFactory, LockInterface};
 use symfony_options_resolver::{
     Class, DefaultValue, Error as OptionsError, NestedClosure, OptionClosure, OptionsResolver,
 };
 
 use crate::exception::Error;
 use crate::limiter_interface::LimiterInterface;
+use crate::lock::LimiterLockFactory;
 use crate::php;
 use crate::policy::fixed_window_limiter::FixedWindowLimiter;
 use crate::policy::no_limiter::NoLimiter;
@@ -35,7 +34,7 @@ use crate::storage::storage_interface::StorageInterface;
 pub struct RateLimiterFactory {
     config: PhpArray,
     storage: Arc<dyn StorageInterface>,
-    lock_factory: Option<LockFactory>,
+    lock_factory: Option<Arc<dyn LimiterLockFactory>>,
 }
 
 impl std::fmt::Debug for RateLimiterFactory {
@@ -67,7 +66,7 @@ impl RateLimiterFactory {
     /// The constructor's `$lockFactory`: each limiter gets a lock for its
     /// id.
     #[must_use]
-    pub fn with_lock_factory(mut self, lock_factory: Option<LockFactory>) -> Self {
+    pub fn with_lock_factory(mut self, lock_factory: Option<Arc<dyn LimiterLockFactory>>) -> Self {
         self.lock_factory = lock_factory;
         self
     }
@@ -155,7 +154,7 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
         let lock = self
             .lock_factory
             .as_ref()
-            .map(|f| Arc::new(f.create_lock(&id, DEFAULT_TTL, true)) as Arc<dyn LockInterface>);
+            .map(|factory| factory.create_lock(&id));
 
         let policy = self.option("policy");
         let policy = policy.to_php_string().map_or_else(String::new, |p| {
@@ -181,22 +180,28 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
             }
             "fixed_window" => {
                 let class = FixedWindowLimiter::CLASS;
-                Arc::new(FixedWindowLimiter::new(
-                    &id,
-                    self.limit(class, "limit")?,
-                    self.interval(class)?,
-                    Arc::clone(&self.storage),
-                    date_of(&self.option("anchor_at")),
-                )?.with_lock(lock))
+                Arc::new(
+                    FixedWindowLimiter::new(
+                        &id,
+                        self.limit(class, "limit")?,
+                        self.interval(class)?,
+                        Arc::clone(&self.storage),
+                        date_of(&self.option("anchor_at")),
+                    )?
+                    .with_lock(lock),
+                )
             }
             "sliding_window" => {
                 let class = SlidingWindowLimiter::CLASS;
-                Arc::new(SlidingWindowLimiter::new(
-                    &id,
-                    self.limit(class, "limit")?,
-                    &self.interval(class)?,
-                    Arc::clone(&self.storage),
-                )?.with_lock(lock))
+                Arc::new(
+                    SlidingWindowLimiter::new(
+                        &id,
+                        self.limit(class, "limit")?,
+                        &self.interval(class)?,
+                        Arc::clone(&self.storage),
+                    )?
+                    .with_lock(lock),
+                )
             }
             "no_limit" => Arc::new(NoLimiter),
             other => {

@@ -6,8 +6,8 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::php_array;
+use symfony_lock::LockFactory;
 use symfony_lock::store::InMemoryStore;
-use symfony_lock::{Exception, LockFactory, LockInterface};
 use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
 use symfony_rate_limiter::policy::rate::Rate;
 use symfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
@@ -15,7 +15,8 @@ use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::storage::storage_interface::StorageInterface;
 use symfony_rate_limiter::{
-    Error, LimiterInterface, RateLimiterFactory, RateLimiterFactoryInterface, State,
+    Error, LimiterInterface, LimiterLock, LockError, RateLimiterFactory,
+    RateLimiterFactoryInterface, State,
 };
 
 use crate::support::interval;
@@ -28,35 +29,22 @@ struct LoggedLock {
     conflict: bool,
 }
 
-impl LockInterface for LoggedLock {
-    fn acquire(&self, blocking: bool) -> symfony_lock::exception::Result<bool> {
-        assert!(blocking);
+impl LimiterLock for LoggedLock {
+    fn acquire(&self) -> Result<(), LockError> {
         self.log.lock().unwrap().push("acquire");
         if self.conflict {
-            return Err(Exception::conflicted());
+            return Err(LockError {
+                class: "Symfony\\Component\\Lock\\Exception\\LockConflictedException".to_owned(),
+                message: String::new(),
+                parents: vec!["RuntimeException".to_owned()],
+            });
         }
-        Ok(true)
-    }
-
-    fn refresh(&self, _ttl: Option<f64>) -> symfony_lock::exception::Result<()> {
         Ok(())
     }
 
-    fn is_acquired(&self) -> symfony_lock::exception::Result<bool> {
-        Ok(true)
-    }
-
-    fn release(&self) -> symfony_lock::exception::Result<()> {
+    fn release(&self) -> Result<(), LockError> {
         self.log.lock().unwrap().push("release");
         Ok(())
-    }
-
-    fn is_expired(&self) -> bool {
-        false
-    }
-
-    fn get_remaining_lifetime(&self) -> Option<f64> {
-        None
     }
 }
 
@@ -86,7 +74,7 @@ fn limiters(conflict: bool) -> Vec<(Box<dyn LimiterInterface>, Log)> {
         .map(|policy| {
             let log = Log::default();
             let storage = Arc::new(LoggedStorage(InMemoryStorage::new(), Arc::clone(&log)));
-            let lock: Option<Arc<dyn LockInterface>> = Some(Arc::new(LoggedLock {
+            let lock: Option<Arc<dyn LimiterLock>> = Some(Arc::new(LoggedLock {
                 log: Arc::clone(&log),
                 conflict,
             }));
@@ -128,7 +116,7 @@ fn the_lock_is_held_around_the_state() {
 
         // more tokens than the limit: refused before the lock
         assert!(limiter.reserve(2, None).is_err());
-        assert!(take(&log).is_empty());
+        assert_eq!(take(&log), [] as [&str; 0]);
 
         limiter.reset().unwrap();
         assert_eq!(take(&log), ["acquire", "delete", "release"]);
@@ -157,7 +145,9 @@ fn the_factory_gives_each_limiter_a_lock() {
     let config = php_array!["id" => "login", "policy" => "fixed_window", "limit" => 100, "interval" => "1 hour"];
     let factory = RateLimiterFactory::new(&config, Arc::new(InMemoryStorage::new()))
         .unwrap()
-        .with_lock_factory(Some(LockFactory::new(Arc::new(InMemoryStore::new()))));
+        .with_lock_factory(Some(Arc::new(LockFactory::new(Arc::new(
+            InMemoryStore::new(),
+        )))));
 
     std::thread::scope(|scope| {
         for _ in 0..4 {

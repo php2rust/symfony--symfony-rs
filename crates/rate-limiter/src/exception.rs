@@ -17,6 +17,7 @@ use php_date::{DateError, DateTimeImmutable};
 use psr_cache::Throwable;
 use symfony_options_resolver::Error as OptionsError;
 
+use crate::lock::LockError;
 use crate::rate_limit::RateLimit;
 
 /// An exception the component throws or lets through.
@@ -51,7 +52,7 @@ pub enum Error {
     /// An error of the PSR-6 pool behind `CacheStorage`.
     Cache(Throwable),
     /// An exception of symfony/lock, from the limiter's lock.
-    Lock(symfony_lock::Exception),
+    Lock(LockError),
     /// `\TypeError`: an option of the wrong type reached a limiter's
     /// constructor.
     Type(String),
@@ -79,7 +80,7 @@ impl Error {
             Self::Date(e) => e.class(),
             Self::DateMalformedInterval(_) => "DateMalformedIntervalStringException",
             Self::Cache(_) => psr_cache::CACHE_EXCEPTION,
-            Self::Lock(e) => e.class_name(),
+            Self::Lock(e) => &e.class,
             Self::Type(_) => "TypeError",
         }
     }
@@ -100,7 +101,7 @@ impl Error {
             Self::Options(e) => String::from_utf8_lossy(e.message().as_bytes()).into_owned(),
             Self::Date(e) => e.message().to_owned(),
             Self::Cache(e) => e.to_string(),
-            Self::Lock(e) => e.message().to_owned(),
+            Self::Lock(e) => e.message.clone(),
         }
     }
 
@@ -183,8 +184,8 @@ impl From<OptionsError> for Error {
     }
 }
 
-impl From<symfony_lock::Exception> for Error {
-    fn from(error: symfony_lock::Exception) -> Self {
+impl From<LockError> for Error {
+    fn from(error: LockError) -> Self {
         Self::Lock(error)
     }
 }
