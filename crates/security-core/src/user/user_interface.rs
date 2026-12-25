@@ -5,7 +5,8 @@
 //!
 //! A user is a PHP object ([`PhpObject`]): templates and controllers call
 //! its methods. [`user_of`] gives back the user of an object that a
-//! registered class ([`register_user_class`]) made.
+//! registered class ([`register_user_class`]) made, or that a registered
+//! wrapper ([`register_user_wrapper`]) takes.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -74,6 +75,13 @@ pub trait LegacyPasswordAuthenticatedUserInterface: PasswordAuthenticatedUserInt
 pub trait EquatableInterface {
     /// `isEqualTo($user)`.
     fn is_equal_to(&self, user: &dyn UserInterface) -> bool;
+
+    /// `isEqualTo($user)` with the shared user: for a user that gives
+    /// `$user` as an object to a PHP method. The security listeners call
+    /// this one.
+    fn is_equal_to_ref(&self, user: &UserRef) -> bool {
+        self.is_equal_to(&**user)
+    }
 }
 
 /// The user as a PHP value.
@@ -100,14 +108,33 @@ pub fn register_user_class<T: UserInterface>() {
     }
 }
 
-/// The user a PHP value holds: an object of a registered user class.
+static USER_WRAPPERS: LazyLock<RwLock<Vec<UserCast>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+
+/// Lets [`user_of`] make a user of an object that no registered class made,
+/// such as an entity from the session: `wrap` gives `None` for an object
+/// that is not its own.
+pub fn register_user_wrapper(wrap: fn(Object) -> Option<UserRef>) {
+    let mut wrappers = USER_WRAPPERS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !wrappers.iter().any(|w| std::ptr::fn_addr_eq(*w, wrap)) {
+        wrappers.push(wrap);
+    }
+}
+
+/// The user a PHP value holds: an object of a registered user class, or
+/// one that a registered wrapper takes.
 pub fn user_of(value: &Value) -> Option<UserRef> {
     let Value::Object(object) = value else {
         return None;
     };
-    USER_CLASSES
-        .read()
-        .unwrap_or_else(PoisonError::into_inner)
-        .iter()
-        .find_map(|cast| cast(Arc::clone(object)))
+    [&USER_CLASSES, &USER_WRAPPERS]
+        .into_iter()
+        .find_map(|casts| {
+            casts
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .iter()
+                .find_map(|cast| cast(Arc::clone(object)))
+        })
 }

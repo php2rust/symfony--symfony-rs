@@ -1,7 +1,7 @@
 //! A user that is a PHP object (an entity, or the object a repository
 //! returns) as a security user ([`UserInterface`]): `getRoles()`,
-//! `getUserIdentifier()`, `getPassword()` and `getSalt()` are the object's
-//! methods.
+//! `getUserIdentifier()`, `getPassword()`, `getSalt()` and `isEqualTo()` are
+//! the object's methods.
 //!
 //! Upstream: none
 
@@ -11,9 +11,10 @@ use std::sync::Arc;
 use php_value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::{
-    LEGACY_PASSWORD_AUTHENTICATED_USER_INTERFACE, LegacyPasswordAuthenticatedUserInterface,
-    PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordAuthenticatedUserInterface, UserInterface,
-    UserRef,
+    EQUATABLE_INTERFACE, EquatableInterface, LEGACY_PASSWORD_AUTHENTICATED_USER_INTERFACE,
+    LegacyPasswordAuthenticatedUserInterface, PASSWORD_AUTHENTICATED_USER_INTERFACE,
+    PasswordAuthenticatedUserInterface, USER_INTERFACE, UserInterface, UserRef,
+    register_user_wrapper,
 };
 
 /// A user object.
@@ -46,11 +47,32 @@ impl EntityUser {
         Arc::clone(user) as Object
     }
 
+    /// Lets the token of a session have its user again: `user_of()` gives
+    /// an `EntityUser` for an object of a class that implements
+    /// `UserInterface`. The class itself must be allowed for
+    /// `unserialize()` (`allow_unserialize()` of the ORM).
+    pub fn register() {
+        register_user_wrapper(|object| {
+            object
+                .instance_of(USER_INTERFACE)
+                .then(|| Self::user(object))
+        });
+    }
+
     fn call(&self, method: &str) -> Value {
         self.0
             .call_method(method, &[])
             .and_then(Result::ok)
             .unwrap_or(Value::Null)
+    }
+
+    /// `(bool) $this->isEqualTo($user)`: an error is not equal, so that the
+    /// user must log in again.
+    fn equals(&self, user: Object) -> bool {
+        self.0
+            .call_method("isEqualTo", &[Value::Object(user)])
+            .and_then(Result::ok)
+            .is_some_and(|equal| equal.is_truthy())
     }
 }
 
@@ -67,6 +89,10 @@ impl php_value::PhpObject for EntityUser {
 
     fn properties(&self) -> PhpArray {
         self.0.properties()
+    }
+
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        self.0.magic_serialize()
     }
 
     fn to_php_string(&self) -> Option<PhpString> {
@@ -106,10 +132,30 @@ impl UserInterface for EntityUser {
         string(&self.call("getUserIdentifier")).unwrap_or_default()
     }
 
+    fn as_equatable(&self) -> Option<&dyn EquatableInterface> {
+        self.0
+            .instance_of(EQUATABLE_INTERFACE)
+            .then_some(self as &dyn EquatableInterface)
+    }
+
     fn as_password_authenticated(&self) -> Option<&dyn PasswordAuthenticatedUserInterface> {
         self.0
             .instance_of(PASSWORD_AUTHENTICATED_USER_INTERFACE)
             .then_some(self as &dyn PasswordAuthenticatedUserInterface)
+    }
+}
+
+impl EquatableInterface for EntityUser {
+    /// Only another `EntityUser` gives its object from a reference: any
+    /// other user is not equal here. [`Self::is_equal_to_ref`] takes all.
+    fn is_equal_to(&self, user: &dyn UserInterface) -> bool {
+        (user as &dyn std::any::Any)
+            .downcast_ref::<Self>()
+            .is_some_and(|user| self.equals(Object::clone(&user.0)))
+    }
+
+    fn is_equal_to_ref(&self, user: &UserRef) -> bool {
+        self.equals(Self::object(user))
     }
 }
 
