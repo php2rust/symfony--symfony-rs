@@ -7,11 +7,10 @@
 //! adds back to a [`RouteCollection`].
 //!
 //! `getCommonPrefix()` keeps a sub-pattern in a common prefix only when it
-//! is `([...]++)` or when `(?<!sub-pattern)` compiles. PHP 8.4's PCRE2
-//! (10.44) refuses a lookbehind whose length is not limited, or a branch
-//! longer than 255 characters when its length varies; `lookbehind_compiles()`
-//! applies those rules to the sub-pattern, since the translated regex
-//! engine has other lookbehind limits.
+//! is `([...]++)` or when it always matches the same number of characters.
+//! Upstream asks PCRE with a lookbehind; `is_fixed_length()` reads the
+//! sub-pattern, since the translated regex engine has other lookbehind
+//! limits.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -177,7 +176,7 @@ impl<T> StaticPrefixCollection<T> {
                 let sub_pattern = &prefix[i..j];
                 if prefix != another_prefix
                     && !is_possessive_class(sub_pattern)
-                    && !lookbehind_compiles(sub_pattern)
+                    && !is_fixed_length(sub_pattern)
                 {
                     // sub-patterns of variable length are not considered as common prefixes because their greediness would break in-order matching
                     break;
@@ -240,21 +239,15 @@ fn is_possessive_class(sub_pattern: &[u8]) -> bool {
     !inner.is_empty() && !inner.contains(&b']')
 }
 
-/// The longest lookbehind branch whose length may vary (PCRE2's
-/// `MAX_VARLOOKBEHIND` default).
-const MAX_VARIABLE_LOOKBEHIND: usize = 255;
-
-/// `preg_match('{(?<!'.$subPattern.')}', '')` compiles: the sub-pattern's
-/// length is limited, and is at most 255 characters if it varies.
-fn lookbehind_compiles(sub_pattern: &[u8]) -> bool {
+/// `isFixedLength()`: whether a sub-pattern always matches the same number
+/// of characters.
+fn is_fixed_length(sub_pattern: &[u8]) -> bool {
     let mut parser = Lengths {
         p: sub_pattern,
         pos: 0,
     };
     match parser.alternation() {
-        Some((min, max)) => {
-            parser.pos == sub_pattern.len() && (min == max || max <= MAX_VARIABLE_LOOKBEHIND)
-        }
+        Some((min, max)) => parser.pos == sub_pattern.len() && min == max,
         None => false,
     }
 }

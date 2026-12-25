@@ -168,6 +168,20 @@ fn testInvokableMethodControllerLoader() {
 }
 
 #[test]
+fn testInvokableMethodControllerExcludedByEnv() {
+    let routes = load("InvokableMethodWithEnvController");
+    let class = format!("{FIXTURES}InvokableMethodWithEnvController");
+    assert_eq!(1, routes.count());
+    assert_eq!("/show", path(&routes, "show"));
+    assert_eq!(
+        Some(Alias::new("show")),
+        alias(&routes, &format!("{class}::show"))
+    );
+    assert_eq!(None, alias(&routes, &class));
+    assert_eq!(None, alias(&routes, &format!("{class}::__invoke")));
+}
+
+#[test]
 fn testInvokableLocalizedControllerLoading() {
     let routes = load("InvokableLocalizedController");
     assert_eq!(2, routes.count());

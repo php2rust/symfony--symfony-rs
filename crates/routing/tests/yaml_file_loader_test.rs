@@ -20,7 +20,7 @@ use symfony_routing::loader::YamlFileLoader;
 use symfony_routing::route_collection::RouteCollection;
 use symfony_yaml::{Flags, TaggedValue};
 
-use crate::common::{assert_collection_eq, list, loaded, routing_fixtures};
+use crate::common::{assert_collection_eq, has_glob_resource, list, loaded, routing_fixtures};
 use crate::loader_fixtures;
 use crate::php_file_loader_test::{
     imported_with_defaults_expected, utf8_expected, utf8_imported_expected,
@@ -331,6 +331,11 @@ fn testImportRouteWithGlobMatchingMultipleFiles() {
         Some("AppBundle:Baz:view".to_owned()),
         default(&route_collection, "baz_route", "_controller")
     );
+    assert!(has_glob_resource(
+        &route_collection,
+        &format!("{f}/glob"),
+        "/ba?.yml"
+    ));
 }
 
 #[test]

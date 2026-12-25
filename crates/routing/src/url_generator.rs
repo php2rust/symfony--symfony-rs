@@ -8,7 +8,7 @@
 //! by PHP's rules, and objects among the query parameters are turned into
 //! arrays of their public properties or their `__toString()`. The
 //! requirement check anchors the whole requirement
-//! (`#^(?:requirement)$#i`), the fix for GHSA-72xp-p242-47p9, after
+//! (`#^(?:requirement)$#sD`), the fix for GHSA-72xp-p242-47p9, after
 //! removing look-around groups.
 //!
 //! A route is compiled for each call unless it was compiled in the
@@ -22,6 +22,7 @@
 //! Upstream: symfony/routing Generator/UrlGenerator.php Generator/UrlGeneratorInterface.php Generator/ConfigurableRequirementsInterface.php
 
 use std::collections::HashMap;
+use std::net::Ipv6Addr;
 use std::sync::{Arc, Mutex};
 
 use php_pcre::{Pcre, PcreError};
@@ -128,6 +129,8 @@ const DECODED_CHARS: [(&[u8], &[u8]); 11] = [
     (b"%7C", b"|"),
 ];
 
+const DOT_SEGMENTS_MESSAGE: &[u8] = b"Parameter \"{parameter}\" for route \"{route}\" must not add \".\" or \"..\" segments to the path (\"{given}\" given) to generate a corresponding URL.";
+const HOST_MESSAGE: &[u8] = b"Parameter \"{parameter}\" for route \"{route}\" must not contain characters that are forbidden in a host (\"{given}\" given) to generate a corresponding URL.";
 const MESSAGE: &[u8] = b"Parameter \"{parameter}\" for route \"{route}\" must match \"{expected}\" (\"{given}\" given) to generate a corresponding URL.";
 
 type Compiled = Result<Arc<Pcre>, PcreError>;
@@ -327,16 +330,23 @@ impl UrlGenerator {
             .clone()
     }
 
-    /// `preg_match('#^(?:'.$stripped.')$#i'.($utf8 ? 'u' : ''), $subject)`
+    /// `preg_match('#^(?:'.$stripped.')$#'.$modifiers.($utf8 ? 'u' : ''),
+    /// $subject)`
     /// is 1. A pattern PHP cannot compile, or a failed match (`false`),
     /// is not a match, as `!preg_match(...)` reads it.
-    fn requirement_matches(&self, token: &Value, subject: &[u8]) -> Result<bool, Error> {
+    fn requirement_matches(
+        &self,
+        token: &Value,
+        subject: &[u8],
+        modifiers: &[u8],
+    ) -> Result<bool, Error> {
         let requirement = item_bytes(token, 2)?;
         let utf8 = item(token, 4).is_some_and(truthy);
         let pattern = concat(&[
             b"#^(?:",
             &remove_look_arounds(requirement.as_bytes()),
-            b")$#i",
+            b")$#",
+            modifiers,
             if utf8 { b"u" } else { b"" },
         ]);
         match self.pattern(&pattern) {
@@ -346,15 +356,21 @@ impl UrlGenerator {
         }
     }
 
-    /// What a parameter failing its requirement does: throws when strict,
-    /// else logs and makes `generate()` return `''`.
-    fn invalid(&self, name: &[u8], token: &Value, given: &Value) -> Result<(), Error> {
+    /// What a parameter failing its requirement, or another check, does:
+    /// throws when strict, else logs and makes `generate()` return `''`.
+    fn invalid(
+        &self,
+        message: &[u8],
+        name: &[u8],
+        token: &Value,
+        given: &Value,
+    ) -> Result<(), Error> {
         let parameter = item_bytes(token, 3)?;
         let expected = item_bytes(token, 2)?;
         let given = cast(given)?;
         if self.strict_requirements == Some(true) {
             let message = strtr(
-                MESSAGE,
+                message,
                 &[
                     (b"{parameter}", parameter.as_bytes()),
                     (b"{route}", name),
@@ -366,15 +382,15 @@ impl UrlGenerator {
         }
         if let Some(logger) = &self.logger {
             let text = |b: &[u8]| ContextValue::String(String::from_utf8_lossy(b).into_owned());
-            logger.error(
-                &String::from_utf8_lossy(MESSAGE),
-                vec![
-                    ("parameter".to_owned(), text(parameter.as_bytes())),
-                    ("route".to_owned(), text(name)),
-                    ("expected".to_owned(), text(expected.as_bytes())),
-                    ("given".to_owned(), text(given.as_bytes())),
-                ],
-            );
+            let mut context = vec![
+                ("parameter".to_owned(), text(parameter.as_bytes())),
+                ("route".to_owned(), text(name)),
+            ];
+            if message == MESSAGE {
+                context.push(("expected".to_owned(), text(expected.as_bytes())));
+            }
+            context.push(("given".to_owned(), text(given.as_bytes())));
+            logger.error(&String::from_utf8_lossy(message), context);
         }
         Ok(())
     }
@@ -453,18 +469,24 @@ impl UrlGenerator {
                     Ok(!value.is_null() && cast(&value)? != cast(default)?)
                 };
                 if !optional || important || differs()? {
+                    // "%2F" is kept as is in the generated path (see DECODED_CHARS) and the matcher decodes it to "/"
+                    let decoded = decoded_value(&value, self.strict_requirements.is_some())?;
+
                     // check requirement (while ignoring look-around patterns)
-                    if self.strict_requirements.is_some() {
-                        let subject = argument(&value, "preg_match", 2, "subject")?;
-                        if !self.requirement_matches(token, subject.as_bytes())? {
-                            self.invalid(name, token, &value)?;
-                            return Ok(PhpString::default());
-                        }
+                    if self.strict_requirements.is_some()
+                        && !self.requirement_matches(token, &decoded, b"sD")?
+                    {
+                        self.invalid(MESSAGE, name, token, &value)?;
+                        return Ok(PhpString::default());
                     }
-                    prepend(
-                        &mut url,
-                        &[item_bytes(token, 1)?.as_bytes(), cast(&value)?.as_bytes()],
-                    );
+
+                    // browsers resolve "." and ".." path segments even when they are percent-encoded
+                    let separator = item_bytes(token, 1)?;
+                    if makes_dot_segment(separator.as_bytes(), &decoded, &url) {
+                        self.invalid(DOT_SEGMENTS_MESSAGE, name, token, &value)?;
+                        return Ok(PhpString::default());
+                    }
+                    prepend(&mut url, &[separator.as_bytes(), cast(&value)?.as_bytes()]);
                     optional = false;
                 }
             } else {
@@ -516,12 +538,19 @@ impl UrlGenerator {
                 {
                     let (_, value) = parameter(token)?;
                     // check requirement (while ignoring look-around patterns)
-                    if self.strict_requirements.is_some() {
-                        let subject = argument(&value, "preg_match", 2, "subject")?;
-                        if !self.requirement_matches(token, subject.as_bytes())? {
-                            self.invalid(name, token, &value)?;
-                            return Ok(PhpString::default());
-                        }
+                    let subject = argument(&value, "preg_match", 2, "subject")?;
+                    if self.strict_requirements.is_some()
+                        && !self.requirement_matches(token, subject.as_bytes(), b"i")?
+                    {
+                        self.invalid(MESSAGE, name, token, &value)?;
+                        return Ok(PhpString::default());
+                    }
+
+                    // characters that are forbidden in a host, or that IDNA maps to ".", can change which host the URL points to
+                    // only IPv6 literals like "[::1]" can contain some of them
+                    if changes_host(subject.as_bytes()) && !is_ipv6_literal(subject.as_bytes()) {
+                        self.invalid(HOST_MESSAGE, name, token, &value)?;
+                        return Ok(PhpString::default());
                     }
                     prepend(
                         &mut route_host,
@@ -565,7 +594,12 @@ impl UrlGenerator {
         let mut url = if reference_type == ReferenceType::RelativePath {
             Self::get_relative_path(self.context.path_info().as_bytes(), &url)
         } else {
-            concat(&[&scheme_authority, self.context.base_url().as_bytes(), &url])
+            let url = concat(&[&scheme_authority, self.context.base_url().as_bytes(), &url]);
+            // without scheme and host, a URL that starts with "//" would point to another host
+            match url.strip_prefix(b"//") {
+                Some(rest) if scheme_authority.is_empty() => concat(&[b"/%2F", rest]),
+                _ => url,
+            }
         };
 
         // add a query string if needed
@@ -661,6 +695,8 @@ impl UrlGenerator {
         // This also applies to a segment with a colon character (e.g., "file:colon") that cannot be used
         // as the first segment of a relative-path reference, as it would be mistaken for a scheme name
         // (see http://tools.ietf.org/html/rfc3986#section-4.2).
+        // A leading backslash, space or control character needs the prefix too,
+        // since browsers read a backslash as a slash and ignore leading spaces and control characters.
         let colon = path.iter().position(|&c| c == b':');
         let slash = path.iter().position(|&c| c == b'/');
         let colon_first = match (colon, slash) {
@@ -668,32 +704,44 @@ impl UrlGenerator {
             (Some(_), None) => true,
             (None, _) => false,
         };
-        if path.is_empty() || path[0] == b'/' || colon_first {
+        let needs_prefix = path
+            .first()
+            .is_none_or(|&c| c == b'/' || c == b'\\' || c <= b' ');
+        if needs_prefix || colon_first {
             concat(&[b"./", &path])
         } else {
             path
         }
     }
 
-    /// The route `generate()` uses for `$name` and `$locale`.
-    fn find(&self, name: &[u8], parameters: &PhpArray) -> Result<Option<&Route>, Error> {
+    /// The route `generate()` uses for `$name` and `$locale`, with the name
+    /// it has in the collection.
+    fn find(&self, name: &[u8], parameters: &PhpArray) -> Result<Option<(&Route, Vec<u8>)>, Error> {
         let locale = requested_locale(&self.context, parameters, self.default_locale.as_ref());
         let mut route = None;
         if let Some(locale) = locale {
             for_each_locale(&locale, |text| {
                 let localized = concat(&[name, b".", text]);
-                route = self.routes.get(&localized)?;
-                Ok(route.is_some_and(|found| {
-                    let canonical = found.default_value(b"_canonical_route");
-                    canonical.is_some_and(|c| c.identical(&Value::string(name)))
-                        || self.routes.alias(&localized).is_some()
-                }))
+                let Some(found) = self.routes.get(&localized)? else {
+                    return Ok(false);
+                };
+                let is = |default: &[u8], value: &[u8]| {
+                    found
+                        .default_value(default)
+                        .is_some_and(|d| d.identical(&Value::string(value)))
+                };
+                if is(b"_canonical_route", name)
+                    || self.routes.alias(&localized).is_some() && is(b"_locale", text)
+                {
+                    route = Some((found, localized));
+                }
+                Ok(route.is_some())
             })?;
         }
 
         match route {
             Some(route) => Ok(Some(route)),
-            None => self.routes.get(name),
+            None => Ok(self.routes.get(name)?.map(|route| (route, name.to_vec()))),
         }
     }
 }
@@ -738,26 +786,91 @@ pub(crate) fn for_each_locale(
 }
 
 /// A localized route's `_locale`: dropped from the parameters when the
-/// path has no `{_locale}`, else the route's own unless one is given.
+/// path has no `{_locale}`, else the route's own.
 pub(crate) fn localize_parameters(
     defaults: &PhpArray,
     variables: &PhpArray,
     parameters: &mut PhpArray,
 ) {
-    if isset(defaults, b"_canonical_route") && isset(defaults, b"_locale") {
-        let locale = Value::string("_locale");
-        if !variables.values().any(|v| v.identical(&locale)) {
-            parameters.remove(&Key::from("_locale"));
-        } else if !isset(parameters, b"_locale") {
-            parameters.insert(
-                "_locale",
-                defaults
-                    .get(&Key::from("_locale"))
-                    .cloned()
-                    .unwrap_or_default(),
-            );
+    let locale = Value::string("_locale");
+    if variables.values().any(|v| v.identical(&locale)) {
+        parameters.insert(
+            "_locale",
+            get(defaults, b"_locale").cloned().unwrap_or_default(),
+        );
+    } else {
+        parameters.remove(&Key::from("_locale"));
+    }
+}
+
+/// `str_replace('%2F', '/', $mergedParams[$token[3]] ?? '')`, which leaves
+/// an array to the function that reads the result: `preg_match()` when
+/// requirements are checked, else `strpbrk()`.
+fn decoded_value(value: &Value, checked: bool) -> Result<Vec<u8>, Error> {
+    if let Value::Object(object) = value
+        && object.to_php_string().is_none()
+    {
+        return Err(Error::new(
+            Class::PhpTypeError,
+            format!(
+                "str_replace(): Argument #3 ($subject) must be of type array|string, {} given",
+                object.class()
+            ),
+        ));
+    }
+    if let Value::Array(array) = value {
+        // each element of an array subject is read as a string
+        for element in array.values() {
+            if !matches!(element, Value::Array(_)) {
+                cast(element)?;
+            }
         }
     }
+    let value = if checked {
+        argument(value, "preg_match", 2, "subject")?
+    } else {
+        argument(value, "strpbrk", 1, "string")?
+    };
+    Ok(decode_slashes(value.as_bytes()))
+}
+
+/// `str_replace('%2F', '/', $value)`.
+fn decode_slashes(value: &[u8]) -> Vec<u8> {
+    strtr(value, &[(b"%2F", b"/")])
+}
+
+/// Whether the parameter makes a `.` or `..` segment, with the separator
+/// before it and what follows it up to the next slash:
+/// `preg_match('#(?:^|/)\.\.?(?:/|$)#D', ...)`.
+fn makes_dot_segment(separator: &[u8], value: &[u8], following: &[u8]) -> bool {
+    if !value.iter().any(|b| b"./".contains(b)) {
+        return false;
+    }
+    let following = decode_slashes(following);
+    let following = following.split(|&b| b == b'/').next().unwrap_or_default();
+    concat(&[separator, value, following])
+        .split(|&b| b == b'/')
+        .any(|segment| matches!(segment, b"." | b".."))
+}
+
+/// `preg_match('/[\x00-\x20#%\/:<>?@\[\\\\\]^|\x7F]|\xE3\x80\x82|\xEF\xBC\x8E|\xEF\xBD\xA1/',
+/// $value)`.
+fn changes_host(value: &[u8]) -> bool {
+    value
+        .iter()
+        .any(|&b| b <= b' ' || b == 0x7f || b"#%/:<>?@[\\]^|".contains(&b))
+        || ["\u{3002}", "\u{ff0e}", "\u{ff61}"]
+            .iter()
+            .any(|dot| value.array_windows().any(|w: &[u8; 3]| w == dot.as_bytes()))
+}
+
+/// An IPv6 address between brackets.
+fn is_ipv6_literal(value: &[u8]) -> bool {
+    value
+        .strip_prefix(b"[")
+        .and_then(|v| v.strip_suffix(b"]"))
+        .and_then(|v| std::str::from_utf8(v).ok())
+        .is_some_and(|v| v.parse::<Ipv6Addr>().is_ok())
 }
 
 /// `array_walk_recursive()` with upstream's caster: an object becomes the
@@ -814,7 +927,7 @@ impl UrlGeneratorInterface for UrlGenerator {
         mut parameters: PhpArray,
         reference_type: ReferenceType,
     ) -> Result<PhpString, Error> {
-        let Some(route) = self.find(name, &parameters)? else {
+        let Some((route, route_name)) = self.find(name, &parameters)? else {
             return Err(Error::new(
                 Class::RouteNotFound,
                 concat(&[
@@ -841,7 +954,14 @@ impl UrlGeneratorInterface for UrlGenerator {
         let defaults = route.defaults();
         let variables = compiled.variables();
 
-        localize_parameters(defaults, variables, &mut parameters);
+        // an alias that ends with the locale of its route is a localized route, as in the compiled generator
+        if let Some(locale) = get(defaults, b"_locale")
+            && (isset(defaults, b"_canonical_route")
+                || self.routes.alias(&route_name).is_some()
+                    && route_name.ends_with(&concat(&[b".", cast(locale)?.as_bytes()])))
+        {
+            localize_parameters(defaults, variables, &mut parameters);
+        }
 
         self.do_generate(
             variables,

@@ -133,7 +133,8 @@ impl RequestContext {
         }
 
         let parsed = parse_url(uri).unwrap_or_default();
-        let scheme = parsed.scheme.unwrap_or_else(|| scheme.to_vec());
+        let mut scheme = parsed.scheme.unwrap_or_else(|| scheme.to_vec());
+        scheme.make_ascii_lowercase();
         let host = parsed.host.unwrap_or_else(|| host.to_vec());
         let (mut http_port, mut https_port) = (http_port, https_port);
         if let Some(port) = parsed.port {

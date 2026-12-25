@@ -94,3 +94,24 @@ pub fn assert_collection_eq(
     };
     assert_eq!(resources(expected), resources(actual), "resources");
 }
+
+/// Whether the collection has `new GlobResource($prefix, $pattern, false)`.
+pub fn has_glob_resource(
+    collection: &symfony_routing::route_collection::RouteCollection,
+    prefix: &str,
+    pattern: &str,
+) -> bool {
+    let glob = symfony_config::resource::GlobResource::new(
+        prefix.as_bytes(),
+        pattern.as_bytes(),
+        false,
+        false,
+        PhpArray::new(),
+    )
+    .unwrap();
+    let expected = symfony_config::resource::ResourceInterface::to_string(&glob);
+    collection
+        .resources()
+        .iter()
+        .any(|r| r.to_string() == expected)
+}

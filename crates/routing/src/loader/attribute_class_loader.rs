@@ -331,8 +331,9 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeClassLoader<S> {
                 .map(|(n, _)| n.clone())
                 .collect();
             for attr in self.get_attributes(&method.attributes)? {
-                self.add_route(&mut collection, &attr, &globals, &reflected, &method)?;
-                if method.name == "__invoke" {
+                let is_added =
+                    self.add_route(&mut collection, &attr, &globals, &reflected, &method)?;
+                if method.name == "__invoke" && is_added {
                     fqcn_alias = true;
                 }
             }
@@ -403,7 +404,8 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeClassLoader<S> {
         methods
     }
 
-    /// `addRoute($collection, $attr, $globals, $class, $method)`.
+    /// `addRoute($collection, $attr, $globals, $class, $method)`: whether it added a
+    /// route (an attribute for another environment adds none).
     fn add_route(
         &self,
         collection: &mut RouteCollection,
@@ -411,9 +413,9 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeClassLoader<S> {
         globals: &Globals,
         class: &ClassMetadata,
         method: &MethodMetadata,
-    ) -> Result<(), Error> {
+    ) -> Result<bool, Error> {
         if !attr.envs.is_empty() && !attr.envs.iter().any(|e| self.is_env(e)) {
-            return Ok(());
+            return Ok(false);
         }
 
         let name = match &attr.name {
@@ -504,7 +506,7 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeClassLoader<S> {
                 }
             }
         }
-        Ok(())
+        Ok(true)
     }
 
     /// The paths of a route, by locale (`0` for one without).

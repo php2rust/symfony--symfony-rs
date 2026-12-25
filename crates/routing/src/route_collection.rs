@@ -23,7 +23,6 @@ use std::collections::HashSet;
 #[cfg(feature = "config")]
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
 use php_value::{PhpArray, PhpString, Value};
 #[cfg(feature = "config")]
 use symfony_config::resource::ResourceInterface;
@@ -106,11 +105,7 @@ impl RouteCollection {
         let mut name = name.to_vec();
         let mut visited: Vec<Vec<u8>> = Vec::new();
         while let Some(alias) = self.aliases.get(&name) {
-            // array_search() compares loosely: "010" is found as "10"
-            let current = Value::string(name.as_slice());
-            let search_key = visited
-                .iter()
-                .position(|v| loose_equals(&Value::string(v.as_slice()), &current));
+            let search_key = visited.iter().position(|v| *v == name);
             if let Some(search_key) = search_key {
                 visited.push(name.clone());
                 let path: Vec<&[u8]> = visited[search_key..].iter().map(Vec::as_slice).collect();

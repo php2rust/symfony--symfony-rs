@@ -18,7 +18,6 @@
 //!
 //! [`CompiledUrlGenerator`]: crate::compiled_url_generator::CompiledUrlGenerator
 
-use php_value::compare::loose_equals;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -95,11 +94,7 @@ impl CompiledUrlGeneratorDumper {
             let mut current_id = alias.id().clone();
             let mut visited: Vec<PhpString> = Vec::new();
             while let Some(alias) = routes.alias(current_id.as_bytes()) {
-                // array_search() compares loosely
-                let current = Value::String(current_id.clone());
-                let search_key = visited
-                    .iter()
-                    .position(|v| loose_equals(&Value::String(v.clone()), &current));
+                let search_key = visited.iter().position(|v| *v == current_id);
                 if let Some(search_key) = search_key {
                     visited.push(current_id.clone());
                     let path: Vec<&[u8]> = visited[search_key..]

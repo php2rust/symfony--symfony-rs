@@ -183,6 +183,11 @@ fn testRouteWithOnlyOptionalVariables() -> TestResult {
 }
 
 #[test]
+fn testRouteWithOnlyOptionalVariablesCannotSkipTheFirstOne() -> TestResult {
+    url_matcher::testRouteWithOnlyOptionalVariablesCannotSkipTheFirstOne(get_url_matcher)
+}
+
+#[test]
 fn testMatchWithPrefixes() -> TestResult {
     url_matcher::testMatchWithPrefixes(get_url_matcher)
 }
@@ -205,6 +210,11 @@ fn testMatchImportantVariable() -> TestResult {
 #[test]
 fn testShortPathDoesNotMatchImportantVariable() -> TestResult {
     url_matcher::testShortPathDoesNotMatchImportantVariable(get_url_matcher)
+}
+
+#[test]
+fn testLocalizedRouteWithImportantLocaleOnlyMatchesItsLocale() -> TestResult {
+    url_matcher::testLocalizedRouteWithImportantLocaleOnlyMatchesItsLocale(get_url_matcher)
 }
 
 #[test]
@@ -278,6 +288,16 @@ fn testDefaultRequirementOfVariableDisallowsNextSeparator() -> TestResult {
 }
 
 #[test]
+fn testDotSegmentsDoNotMatch() -> TestResult {
+    url_matcher::testDotSegmentsDoNotMatch(get_url_matcher)
+}
+
+#[test]
+fn testDotsThatAreNotDotSegmentsMatch() -> TestResult {
+    url_matcher::testDotsThatAreNotDotSegmentsMatch(get_url_matcher)
+}
+
+#[test]
 fn testMissingTrailingSlash() -> TestResult {
     url_matcher::testMissingTrailingSlash(get_url_matcher)
 }
@@ -295,6 +315,21 @@ fn testMissingTrailingSlashForNonSafeMethod() -> TestResult {
 #[test]
 fn testExtraTrailingSlashForNonSafeMethod() -> TestResult {
     url_matcher::testExtraTrailingSlashForNonSafeMethod(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlash() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlash(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithCatchAllRoute() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithCatchAllRoute(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithRootRouteAfterCatchAllRoute() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithRootRouteAfterCatchAllRoute(get_url_matcher)
 }
 
 #[test]
@@ -478,6 +513,28 @@ fn testHostWithDot() -> TestResult {
 }
 
 #[test]
+fn testHostVariableMatchingDotsKeepsTheOrderOfRoutes() -> TestResult {
+    url_matcher::testHostVariableMatchingDotsKeepsTheOrderOfRoutes(get_url_matcher)
+}
+
+#[test]
+fn testHostVariableSharingItsLabelKeepsTheOrderOfRoutes() -> TestResult {
+    url_matcher::testHostVariableSharingItsLabelKeepsTheOrderOfRoutes(get_url_matcher)
+}
+
+#[test]
+fn testVariableWithVariableLengthRequirementKeepsTheOrderOfRoutes() -> TestResult {
+    url_matcher::testVariableWithVariableLengthRequirementKeepsTheOrderOfRoutes(get_url_matcher)
+}
+
+#[test]
+fn testVariableWithVariableLengthRequirementKeepsTheCompiledRegexpValid() -> TestResult {
+    url_matcher::testVariableWithVariableLengthRequirementKeepsTheCompiledRegexpValid(
+        get_url_matcher,
+    )
+}
+
+#[test]
 fn testHostVariableDoesNotMatchThePath() -> TestResult {
     url_matcher::testHostVariableDoesNotMatchThePath(get_url_matcher)
 }
@@ -503,6 +560,26 @@ fn testStaticRouteWithHostVariableDoesNotMatchThePath() -> TestResult {
 }
 
 #[test]
+fn testHostVariableNamedRouteDoesNotMatchThePath() -> TestResult {
+    url_matcher::testHostVariableNamedRouteDoesNotMatchThePath(get_url_matcher)
+}
+
+#[test]
+fn testRouteVariableDoesNotReplaceTheRouteName() -> TestResult {
+    url_matcher::testRouteVariableDoesNotReplaceTheRouteName(get_url_matcher)
+}
+
+#[test]
+fn testNamedGroupsInRequirements() -> TestResult {
+    url_matcher::testNamedGroupsInRequirements(get_url_matcher)
+}
+
+#[test]
+fn testVariableInHostAndPathTakesTheValueOfTheHost() -> TestResult {
+    url_matcher::testVariableInHostAndPathTakesTheValueOfTheHost(get_url_matcher)
+}
+
+#[test]
 fn testSlashVariant() -> TestResult {
     url_matcher::testSlashVariant(get_url_matcher)
 }
@@ -525,6 +602,11 @@ fn testSlashAndVerbPrecedence() -> TestResult {
 #[test]
 fn testGreedyTrailingRequirement() -> TestResult {
     url_matcher::testGreedyTrailingRequirement(get_url_matcher)
+}
+
+#[test]
+fn testGreedyTrailingRequirementAfterNamedGroup() -> TestResult {
+    url_matcher::testGreedyTrailingRequirementAfterNamedGroup(get_url_matcher)
 }
 
 #[test]
@@ -565,4 +647,24 @@ fn testMapping() -> TestResult {
 #[test]
 fn testMappingwithAlias() -> TestResult {
     url_matcher::testMappingwithAlias(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithTrailingVar() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithTrailingVar(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithSeveralTrailingVars() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithSeveralTrailingVars(get_url_matcher)
+}
+
+#[test]
+fn testMoreThanOneTrailingSlashWithEmptiableTrailingVar() -> TestResult {
+    url_matcher::testMoreThanOneTrailingSlashWithEmptiableTrailingVar(get_url_matcher)
+}
+
+#[test]
+fn testTrailingSlashRouteWithEmptiableTrailingVarAfterAStaticPart() -> TestResult {
+    url_matcher::testTrailingSlashRouteWithEmptiableTrailingVarAfterAStaticPart(get_url_matcher)
 }

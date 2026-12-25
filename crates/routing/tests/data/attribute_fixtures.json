@@ -4941,6 +4941,113 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Routing\\Tests\\Fixtures\\AttributeFixtures\\InvokableMethodWithEnvController",
+        "kind": "class",
+        "internal": false,
+        "file": "ROOT/Tests/Fixtures/AttributeFixtures/InvokableMethodWithEnvController.php",
+        "abstract": false,
+        "final": false,
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "methods": [
+            {
+                "name": "show",
+                "returns": null,
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "parameters": [],
+                "return": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Routing\\Attribute\\Route",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "cGF0aA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "L3Nob3c="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "c2hvdw=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "__invoke",
+                "returns": null,
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "parameters": [],
+                "return": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Routing\\Attribute\\Route",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "cGF0aA=="
+                                    ],
+                                    [
+                                        "string",
+                                        "L2ludm9rZQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "aW52b2tl"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZW52"
+                                    ],
+                                    [
+                                        "string",
+                                        "c29tZS1lbnY="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Routing\\Tests\\Fixtures\\AttributeFixtures\\LocalizedActionPathController",
         "kind": "class",
         "internal": false,

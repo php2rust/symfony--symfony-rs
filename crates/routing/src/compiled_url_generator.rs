@@ -23,6 +23,7 @@ use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::alias::Deprecation;
 use crate::exception::{Class, Error, concat};
+use crate::php::isset;
 use crate::request_context::RequestContext;
 use crate::route_collection::RouteCollection;
 use crate::url_generator::{
@@ -193,7 +194,9 @@ impl UrlGeneratorInterface for CompiledUrlGenerator {
             );
         }
 
-        localize_parameters(&route.defaults, &route.variables, &mut parameters);
+        if isset(&route.defaults, b"_canonical_route") && isset(&route.defaults, b"_locale") {
+            localize_parameters(&route.defaults, &route.variables, &mut parameters);
+        }
 
         self.generator.do_generate(
             &route.variables,

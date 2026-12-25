@@ -1,5 +1,5 @@
 //! RequestContextTest.php at symfony/routing
-//! f3fefc6cad3748d538be970ca81b71f06d7aa8b3. Names and assertions are
+//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
 //! PHPUnit's; `#[TestWith]` cases run in a loop. `assertSame($context,
 //! $context->setX())` (the fluent interface) compares the returned
 //! reference with the context. `testPort` passes PHP's `'123'` and `'456'`
@@ -91,6 +91,27 @@ fn testFromUriBeingEmpty() {
     assert_eq!(s("localhost"), *request_context.host());
     assert_eq!(s(""), *request_context.base_url());
     assert_eq!(s("/"), *request_context.path_info());
+}
+
+#[test]
+fn testFromUriWithCaseInsensitiveScheme() {
+    for (uri, fallback_scheme, expected_scheme, http_port, https_port) in [
+        ("HTTP://test.com:8080/", "http", "http", 8080, 443),
+        ("HtTpS://test.com:8443/", "http", "https", 80, 8443),
+        ("//test.com:8443/", "HTTPS", "https", 80, 8443),
+    ] {
+        let context = RequestContext::from_uri(
+            uri.as_bytes(),
+            b"localhost",
+            fallback_scheme.as_bytes(),
+            80,
+            443,
+        );
+
+        assert_eq!(s(expected_scheme), *context.scheme());
+        assert_eq!(http_port, context.http_port());
+        assert_eq!(https_port, context.https_port());
+    }
 }
 
 #[test]

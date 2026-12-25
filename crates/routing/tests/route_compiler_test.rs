@@ -1,5 +1,5 @@
 //! RouteCompilerTest.php at symfony/routing
-//! f3fefc6cad3748d538be970ca81b71f06d7aa8b3. Names and assertions are
+//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
 //! PHPUnit's; a data provider's cases run in a loop inside one test.
 //! `new \ReflectionClass(Route::class)->newInstanceArgs($arguments)` is
 //! `Route::with()` with the same positional arguments, and the
@@ -178,7 +178,7 @@ fn provide_compile_data() -> Vec<Case> {
         case(
             "Route with only optional variables",
             route(b"/{foo}/{bar}", strings(&[("foo", "foo"), ("bar", "bar")]), none(), none()),
-            b"", b"{^/(?P<foo>[^/]++)?(?:/(?P<bar>[^/]++))?$}sD", list(&["foo", "bar"]), tokens(vec![
+            b"", b"{^/(?:(?P<foo>[^/]++)(?:/(?P<bar>[^/]++))?)?$}sD", list(&["foo", "bar"]), tokens(vec![
                 var("/", "[^/]++", "bar"),
                 var("/", "[^/]++", "foo"),
             ]),
@@ -322,6 +322,29 @@ fn testCompileImplicitUtf8Data() -> TestResult {
 }
 
 #[test]
+fn testLocaleOfLocalizedRouteIsInlined() -> TestResult {
+    // provideLocalePlaceholders()
+    for path in [
+        "/{_locale}/admin",
+        "/{!_locale}/admin",
+        "/{!_locale<en|fr>}/admin",
+    ] {
+        let mut route = route(
+            path.as_bytes(),
+            strings(&[("_locale", "en"), ("_canonical_route", "admin")]),
+            strings(&[("_locale", "en")]),
+            none(),
+        )?;
+        let compiled = route.compile()?;
+
+        assert_eq!(s("{^/en/admin$}sD"), *compiled.regex());
+        assert_eq!(none(), *compiled.variables());
+        assert_eq!(s("/en/admin"), *route.path());
+    }
+    Ok(())
+}
+
+#[test]
 fn testRouteWithSameVariableTwice() -> TestResult {
     let mut route = Route::new("/{name}/{name}")?;
 
@@ -363,6 +386,224 @@ fn testRouteWithFragmentAsPathParameter() -> TestResult {
         route
             .compile()
             .is_err_and(|e| e.is_a("InvalidArgumentException"))
+    );
+    Ok(())
+}
+
+/// `$route->compile()` throws an `InvalidArgumentException` whose message
+/// contains `$message`.
+fn assert_invalid(mut route: Route, message: &str) {
+    let e = route.compile().unwrap_err();
+    assert!(e.is_a("InvalidArgumentException"), "{e}");
+    let got = e.message().to_string_lossy();
+    assert!(got.contains(message), "{got}\n{message}");
+}
+
+#[test]
+fn testRouteWithControllerOrFirewallAsParameter() -> TestResult {
+    // provideControllerAndFirewallAsParameter()
+    for (path, host, message) in [
+        (
+            "/page/{_controller}",
+            "",
+            r#"Route pattern "/page/{_controller}" cannot contain "_controller" as a path parameter."#,
+        ),
+        (
+            "/page.{a<.*>}{_controller<passthru>}",
+            "",
+            r#"cannot contain "_controller" as a path parameter"#,
+        ),
+        (
+            "/page/{_firewall_context}",
+            "",
+            r#"Route pattern "/page/{_firewall_context}" cannot contain "_firewall_context" as a path parameter."#,
+        ),
+        (
+            "/page",
+            "{_controller}.example.com",
+            r#"Route host "{_controller}.example.com" cannot contain "_controller" as a host parameter."#,
+        ),
+        (
+            "/page",
+            "{_firewall_context}.example.com",
+            r#"Route host "{_firewall_context}.example.com" cannot contain "_firewall_context" as a host parameter."#,
+        ),
+        (
+            "/page/{name:_controller}",
+            "",
+            r#"Route pattern "/page/{name}" cannot map the "name" path parameter to "_controller"."#,
+        ),
+        (
+            "/page/{name:_controller.0}",
+            "",
+            r#"Route pattern "/page/{name}" cannot map the "name" path parameter to "_controller"."#,
+        ),
+        (
+            "/page",
+            "{name:_firewall_context}.example.com",
+            r#"Route host "{name}.example.com" cannot map the "name" host parameter to "_firewall_context"."#,
+        ),
+    ] {
+        let route = Route::with(
+            path,
+            Arguments {
+                defaults: strings(&[("_controller", r"App\Controller\PageController::show")]),
+                host: s(host),
+                ..Arguments::default()
+            },
+        )?;
+        assert_invalid(route, message);
+    }
+    Ok(())
+}
+
+#[test]
+fn testRouteWithTargetOfItsRedirectionAsParameter() -> TestResult {
+    // getRedirectionsWithTargetAsParameter()
+    for class in [
+        r"Symfony\Bundle\FrameworkBundle\Controller\RedirectController",
+        r"Symfony\Component\Routing\Controller\RedirectController",
+    ] {
+        let to = |controller: Value, target: &'static str| {
+            let value = if target == "path" { "/home" } else { "home" };
+            values(vec![
+                ("_controller", controller),
+                (target, Value::string(value)),
+            ])
+        };
+        let method = |name: &str| Value::string(format!("{class}::{name}"));
+        let to_url = || to(method("urlRedirectAction"), "path");
+        let to_route = || to(method("redirectAction"), "route");
+        for (path, host, defaults, message) in [
+            (
+                "/go/{path}",
+                "",
+                to_url(),
+                r#"Route pattern "/go/{path}" cannot contain "path" as a path parameter: it would override the target of the redirection."#,
+            ),
+            ("/go/{path<.+>}", "", to_url(), PATH_AS_PATH),
+            ("/go/{!path}", "", to_url(), PATH_AS_PATH),
+            (
+                "/go",
+                "{path}.example.com",
+                to_url(),
+                r#"Route host "{path}.example.com" cannot contain "path" as a host parameter: it would override the target of the redirection."#,
+            ),
+            ("/doc/{route}", "", to_route(), ROUTE_AS_PATH),
+            (
+                "/doc",
+                "{route}.example.com",
+                to_route(),
+                r#"cannot contain "route" as a host parameter"#,
+            ),
+            (
+                "/go/{path}",
+                "",
+                to(Value::string(class), "path"),
+                PATH_AS_PATH,
+            ),
+            (
+                "/doc/{route}",
+                "",
+                to(Value::string(class), "route"),
+                ROUTE_AS_PATH,
+            ),
+            (
+                "/go/{path}",
+                "",
+                to(method("__invoke"), "path"),
+                PATH_AS_PATH,
+            ),
+            (
+                "/go/{path}",
+                "",
+                to(
+                    Value::string(format!(r"\{class}::urlRedirectAction")),
+                    "path",
+                ),
+                PATH_AS_PATH,
+            ),
+            (
+                "/go/{path}",
+                "",
+                to(Value::Array(list(&[class, "urlRedirectAction"])), "path"),
+                PATH_AS_PATH,
+            ),
+        ] {
+            let route = Route::with(
+                path,
+                Arguments {
+                    defaults,
+                    requirements: strings(&[("path", ".+")]),
+                    host: s(host),
+                    ..Arguments::default()
+                },
+            )?;
+            assert_invalid(route, message);
+        }
+    }
+    Ok(())
+}
+
+const PATH_AS_PATH: &str = r#"cannot contain "path" as a path parameter"#;
+const ROUTE_AS_PATH: &str = r#"cannot contain "route" as a path parameter"#;
+
+#[test]
+fn testRouteWithParameterNextToTargetOfItsRedirection() -> TestResult {
+    let url_redirect =
+        r"Symfony\Bundle\FrameworkBundle\Controller\RedirectController::urlRedirectAction";
+    let redirect = r"Symfony\Bundle\FrameworkBundle\Controller\RedirectController::redirectAction";
+    let variables = |path: &str, defaults: &[(&str, &str)], requirements: &[(&str, &str)]| {
+        let mut route = route(
+            path.as_bytes(),
+            strings(defaults),
+            strings(requirements),
+            none(),
+        )?;
+        route.compile().map(|c| c.variables().clone())
+    };
+
+    // a parameter that is not the one holding the target
+    assert_eq!(
+        list(&["version"]),
+        variables(
+            "/doc/{version}",
+            &[("_controller", url_redirect), ("path", "/doc/current")],
+            &[]
+        )?
+    );
+
+    // the default holding the target is absent or null, so the route is
+    // written for the URL to give it
+    for path in ["/go/{path}", "/go/{path?}"] {
+        assert_eq!(
+            list(&["path"]),
+            variables(path, &[("_controller", url_redirect)], &[])?
+        );
+    }
+
+    // another controller reads its "path" argument the way it wants
+    assert_eq!(
+        list(&["path"]),
+        variables(
+            "/go/{path}",
+            &[
+                ("_controller", r"App\Controller\GoController::go"),
+                ("path", "/home")
+            ],
+            &[]
+        )?
+    );
+
+    // the target of a redirection to a route is held by "route", not by
+    // "path"
+    assert_eq!(
+        list(&["path"]),
+        variables(
+            "/doc/{path}",
+            &[("_controller", redirect), ("route", "doc_page")],
+            &[("path", ".+")]
+        )?
     );
     Ok(())
 }
@@ -541,6 +782,12 @@ fn testRemoveCapturingGroup() -> TestResult {
         ("{^/(?P<foo>(?(b)b))$}sD", "(?(b)b)"),
         ("{^/(?P<foo>(*F))$}sD", "(*F)"),
         ("{^/(?P<foo>(?:(?:foo)))$}sD", "((foo))"),
+        (
+            "{^/(?P<foo>a(?:b)(?:c)(?:d))$}sD",
+            "a(?P<x>b)(?<y>c)(?'z'd)",
+        ),
+        ("{^/(?P<foo>(?:(?:b)))$}sD", "(?<x>(b))"),
+        ("{^/(?P<foo>(?<=a)b(?<!c))$}sD", "(?<=a)b(?<!c)"),
     ];
     for (regex, requirement) in cases {
         let mut route = route(b"/{foo}", none(), strings(&[("foo", requirement)]), none())?;

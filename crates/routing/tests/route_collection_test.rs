@@ -1,5 +1,5 @@
 //! RouteCollectionTest.php at symfony/routing
-//! f3fefc6cad3748d538be970ca81b71f06d7aa8b3. Names and assertions are
+//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
 //! PHPUnit's. A collection owns its routes, so a route PHP keeps a handle
 //! to (`$routea`) is read back through `get()`, and `assertSame()` on
 //! routes compares values (a copy taken before the route was added).
@@ -76,6 +76,34 @@ fn testRoute() -> TestResult {
         None,
         collection.get(b"bar")?,
         "->get() returns null if a route does not exist"
+    );
+    Ok(())
+}
+
+#[test]
+fn testNumericAliasNamesAreDistinct() -> TestResult {
+    let mut collection = RouteCollection::new();
+    let foo = route("/foo")?;
+    collection.add("foo", foo.clone(), 0);
+    collection.add_alias(b"01", b"1")?;
+    collection.add_alias(b"1", b"foo")?;
+
+    assert_eq!(Some(&foo), collection.get(b"01")?);
+    assert_eq!(Some(&foo), collection.get(b"1")?);
+    Ok(())
+}
+
+#[test]
+fn testNumericAliasCircularReference() -> TestResult {
+    let mut collection = RouteCollection::new();
+    collection.add_alias(b"01", b"1")?;
+    collection.add_alias(b"1", b"01")?;
+
+    let e = collection.get(b"01").unwrap_err();
+    assert!(e.is_a("Symfony\\Component\\Routing\\Exception\\RouteCircularReferenceException"));
+    assert_eq!(
+        "Circular reference detected for route \"01\", path: \"01 -> 1 -> 01\".",
+        e.message().to_string_lossy()
     );
     Ok(())
 }

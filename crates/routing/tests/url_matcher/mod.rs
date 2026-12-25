@@ -131,6 +131,14 @@ pub fn strings(pairs: &[(&str, &str)]) -> PhpArray {
     pairs.iter().map(|(k, v)| (*k, Value::string(*v))).collect()
 }
 
+/// One route `$name` for `/{path}` with the requirement `$requirement`.
+fn catch_all(name: &str, requirement: &str) -> Result<RouteCollection, Error> {
+    coll(vec![(
+        name,
+        route("/{path}").requirements(&[("path", requirement)]),
+    )])
+}
+
 /// `new RequestContext($baseUrl, $method, $host)`.
 pub fn ctx(base_url: &str, method: &str, host: &str) -> RequestContext {
     RequestContext::new(base_url, method, host, "http", 80, 443, "/", "", None)
@@ -375,6 +383,51 @@ pub fn testRouteWithOnlyOptionalVariables(get: GetUrlMatcher) -> TestResult {
         &[("_route", "bar"), ("foo", "a"), ("bar", "b")],
         &matcher.match_path(b"/a/b")?,
     );
+
+    let collection = coll(vec![(
+        "bar",
+        route("/{foo}/{bar}/{baz}").defaults(&[("foo", "foo"), ("bar", "bar"), ("baz", "baz")]),
+    )])?;
+    let matcher = get(collection, None);
+    for (pathinfo, first, second, third) in [
+        ("/", "foo", "bar", "baz"),
+        ("/a", "a", "bar", "baz"),
+        ("/a/b", "a", "b", "baz"),
+        ("/a/b/c", "a", "b", "c"),
+    ] {
+        assert_equals(
+            &[
+                ("_route", "bar"),
+                ("foo", first),
+                ("bar", second),
+                ("baz", third),
+            ],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
+    Ok(())
+}
+
+pub fn testRouteWithOnlyOptionalVariablesCannotSkipTheFirstOne(get: GetUrlMatcher) -> TestResult {
+    // providePathsSkippingTheFirstOptionalVariable()
+    let two: &[(&str, &str)] = &[("foo", "foo"), ("bar", "bar")];
+    let three: &[(&str, &str)] = &[("foo", "foo"), ("bar", "bar"), ("baz", "baz")];
+    let format: &[(&str, &str)] = &[("foo", "foo"), ("_format", "html")];
+    for (path, defaults, pathinfo) in [
+        ("/{foo}/{bar}", two, "//b"),
+        ("/{foo}/{bar}/{baz}", three, "//b"),
+        ("/{foo}/{bar}/{baz}", three, "//b/c"),
+        ("/{foo}.{_format}", format, "/.json"),
+    ] {
+        let collection = coll(vec![(
+            "bar",
+            route(path)
+                .defaults(defaults)
+                .requirements(&[("foo", "a|foo")]),
+        )])?;
+        let matcher = get(collection, None);
+        expect_exception(matcher.match_path(pathinfo.as_bytes()), RESOURCE_NOT_FOUND);
+    }
     Ok(())
 }
 
@@ -431,6 +484,34 @@ pub fn testShortPathDoesNotMatchImportantVariable(get: GetUrlMatcher) -> TestRes
     )])?;
     let matcher = get(collection, None);
     expect_exception(matcher.match_path(b"/index"), RESOURCE_NOT_FOUND);
+    Ok(())
+}
+
+pub fn testLocalizedRouteWithImportantLocaleOnlyMatchesItsLocale(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![
+        (
+            "admin.en",
+            route("/{!_locale}/admin")
+                .defaults(&[("_locale", "en"), ("_canonical_route", "admin")])
+                .requirements(&[("_locale", "en")]),
+        ),
+        (
+            "admin.fr",
+            route("/{!_locale}/administration")
+                .defaults(&[("_locale", "fr"), ("_canonical_route", "admin")])
+                .requirements(&[("_locale", "fr")]),
+        ),
+    ])?;
+    let matcher = get(collection, None);
+    assert_equals(
+        &[("_route", "admin"), ("_locale", "en")],
+        &matcher.match_path(b"/en/admin")?,
+    );
+    assert_equals(
+        &[("_route", "admin"), ("_locale", "fr")],
+        &matcher.match_path(b"/fr/administration")?,
+    );
+    expect_exception(matcher.match_path(b"/zz/admin"), RESOURCE_NOT_FOUND);
     Ok(())
 }
 
@@ -664,6 +745,45 @@ pub fn testDefaultRequirementOfVariableDisallowsNextSeparator(get: GetUrlMatcher
     Ok(())
 }
 
+pub fn testDotSegmentsDoNotMatch(get: GetUrlMatcher) -> TestResult {
+    // provideDotSegments()
+    let matcher = get(catch_all("foo", ".+")?, None);
+    for pathinfo in [
+        "/foo/../bar",
+        "/foo/./bar",
+        "/foo/..",
+        "/foo/.",
+        "/foo/../",
+        "/../foo",
+        "/..",
+        "/.",
+        "/foo/%2E%2E/bar",
+        "/foo/%2e/bar",
+        "/foo%2F..%2Fbar",
+    ] {
+        expect_exception(matcher.match_path(pathinfo.as_bytes()), RESOURCE_NOT_FOUND);
+    }
+    Ok(())
+}
+
+pub fn testDotsThatAreNotDotSegmentsMatch(get: GetUrlMatcher) -> TestResult {
+    // provideDotsThatAreNotDotSegments()
+    let matcher = get(catch_all("foo", ".+")?, None);
+    for (pathinfo, path) in [
+        ("/.well-known/foo", ".well-known/foo"),
+        ("/foo/...", "foo/..."),
+        ("/foo/..bar", "foo/..bar"),
+        ("/foo/bar.", "foo/bar."),
+        ("/foo/%252E%252E/bar", "foo/%2E%2E/bar"),
+    ] {
+        assert_equals(
+            &[("_route", "foo"), ("path", path)],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
+    Ok(())
+}
+
 pub fn testMissingTrailingSlash(get: GetUrlMatcher) -> TestResult {
     let coll = coll(vec![("foo", route("/foo/"))])?;
     let matcher = get(coll, None);
@@ -693,6 +813,54 @@ pub fn testExtraTrailingSlashForNonSafeMethod(get: GetUrlMatcher) -> TestResult 
     context.set_method("POST");
     let matcher = get(coll, Some(context));
     expect_exception(matcher.match_path(b"/foo/"), RESOURCE_NOT_FOUND);
+    Ok(())
+}
+
+pub fn testMoreThanOneTrailingSlash(get: GetUrlMatcher) -> TestResult {
+    let matcher = get(coll(vec![("foo", route("/foo/"))])?, None);
+    expect_exception(matcher.match_path(b"/foo//"), RESOURCE_NOT_FOUND);
+    Ok(())
+}
+
+pub fn testMoreThanOneTrailingSlashWithCatchAllRoute(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![
+        ("a", route("/")),
+        ("b", route("/login")),
+        ("c", route("/admin/")),
+        ("d", route("/blog/{slug}/")),
+        ("e", route("/{path}").requirements(&[("path", ".*")])),
+    ])?;
+    let matcher = get(collection, None);
+    for (pathinfo, path) in [
+        ("//", "/"),
+        ("/login//", "login//"),
+        ("/admin//", "admin//"),
+        ("/admin///", "admin///"),
+        ("/blog/foo//", "blog/foo//"),
+    ] {
+        assert_equals(
+            &[("_route", "e"), ("path", path)],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
+    Ok(())
+}
+
+pub fn testMoreThanOneTrailingSlashWithRootRouteAfterCatchAllRoute(
+    get: GetUrlMatcher,
+) -> TestResult {
+    let collection = coll(vec![
+        (
+            "a",
+            route("/{path}")
+                .requirements(&[("path", ".*")])
+                .methods(&["POST"]),
+        ),
+        ("b", route("/")),
+    ])?;
+    let matcher = get(collection, None);
+    let e = expect_exception(matcher.match_path(b"//"), METHOD_NOT_ALLOWED);
+    assert_eq!(allowed_methods(&e), ["POST"]);
     Ok(())
 }
 
@@ -1296,6 +1464,128 @@ pub fn testHostWithDot(get: GetUrlMatcher) -> TestResult {
     Ok(())
 }
 
+pub fn testHostVariableMatchingDotsKeepsTheOrderOfRoutes(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![
+        (
+            "a",
+            route("/{slug}")
+                .requirements(&[("slug", "\\d+")])
+                .host("app.{sub}.{domain}"),
+        ),
+        (
+            "b",
+            route("/admin/report/{id}")
+                .requirements(&[("domain", ".+")])
+                .host("{domain}"),
+        ),
+        (
+            "c",
+            route("/admin/{slug}/{id}")
+                .requirements(&[("domain", ".+")])
+                .host("{tld}.{domain}"),
+        ),
+    ])?;
+    let matcher = get(collection, Some(ctx("", "GET", "app.example.com")));
+    let result = matcher.match_path(b"/admin/report/1")?;
+    assert_eq!(at(&result, "_route"), Some(&Value::string("b")));
+    Ok(())
+}
+
+pub fn testHostVariableSharingItsLabelKeepsTheOrderOfRoutes(get: GetUrlMatcher) -> TestResult {
+    // provideHostsWithVariablesSharingTheirLabel()
+    for (first_host, second_host, third_host, host) in [
+        (
+            "xyz-{sub}.example.com",
+            "{sub}.example.com",
+            "app-{sub}.example.com",
+            "app-x.example.com",
+        ),
+        (
+            "{c}-{b}.example.com",
+            "{b}.example.com",
+            "{a}-{b}.example.com",
+            "x-y.example.com",
+        ),
+        ("{c}x{b}", "{b}", "{a}x{b}", "axb"),
+        (
+            "bpi{n}.example.com",
+            "{n}.example.com",
+            "api{n}.example.com",
+            "api1.example.com",
+        ),
+    ] {
+        let collection = coll(vec![
+            ("a", route("/foo").host(first_host)),
+            ("b", route("/report/{id}").host(second_host)),
+            ("c", route("/report/{id}").host(third_host)),
+        ])?;
+        let matcher = get(collection, Some(ctx("", "GET", host)));
+        let result = matcher.match_path(b"/report/1")?;
+        assert_eq!(at(&result, "_route"), Some(&Value::string("b")), "{host}");
+    }
+    Ok(())
+}
+
+pub fn testVariableWithVariableLengthRequirementKeepsTheOrderOfRoutes(
+    get: GetUrlMatcher,
+) -> TestResult {
+    // provideVariableLengthRequirements()
+    for (case, requirement) in [
+        ("unbounded", "[a-z0-9-]+"),
+        ("bounded", "[a-z0-9-]{1,64}"),
+        ("bounded at the lookbehind limit", "[a-z0-9-]{1,255}"),
+        ("bounded past the lookbehind limit", "[a-z0-9-]{1,300}"),
+        ("alternation", "photo-original|photo"),
+        ("optional group", "[a-z]{5}(?:-[a-z]{8})?"),
+    ] {
+        let collection = coll(vec![
+            (
+                "a",
+                route("/media/{name}-original.jpg").requirements(&[("name", requirement)]),
+            ),
+            (
+                "b",
+                route("/media/{name}.jpg").requirements(&[("name", requirement)]),
+            ),
+        ])?;
+        let matcher = get(collection, None);
+        for (pathinfo, name) in [
+            ("/media/photo-original.jpg", "a"),
+            ("/media/photo.jpg", "b"),
+        ] {
+            let result = matcher
+                .match_path(pathinfo.as_bytes())
+                .map_err(|e| format!("{case}, {pathinfo}: {e}"))?;
+            assert_equals(&[("_route", name), ("name", "photo")], &result);
+        }
+    }
+    Ok(())
+}
+
+pub fn testVariableWithVariableLengthRequirementKeepsTheCompiledRegexpValid(
+    get: GetUrlMatcher,
+) -> TestResult {
+    let short: &[(&str, &str)] = &[("v", "[ab-]{1,4}")];
+    let collection = coll(vec![
+        ("a", route("/m/{v}b").requirements(short)),
+        ("b", route("/m/{v}a").requirements(short)),
+        ("c", route("/m/{v}").requirements(short)),
+        ("d", route("/m/{v}/a").requirements(&[("v", "[ab-]+")])),
+    ])?;
+    let matcher = get(collection, None);
+    for (pathinfo, name, v) in [
+        ("/m/aa", "b", "a"),
+        ("/m/ab", "a", "a"),
+        ("/m/aa-", "c", "aa-"),
+    ] {
+        assert_equals(
+            &[("_route", name), ("v", v)],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
+    Ok(())
+}
+
 pub fn testHostVariableDoesNotMatchThePath(get: GetUrlMatcher) -> TestResult {
     let routes = || {
         coll(vec![(
@@ -1410,6 +1700,89 @@ pub fn testStaticRouteWithHostVariableDoesNotMatchThePath(get: GetUrlMatcher) ->
     Ok(())
 }
 
+pub fn testHostVariableNamedRouteDoesNotMatchThePath(get: GetUrlMatcher) -> TestResult {
+    let collection = || {
+        coll(vec![(
+            "a",
+            route("/admin/report/{id}").host("app.{_route}"),
+        )])
+    };
+    let matcher = get(collection()?, Some(ctx("", "GET", "app.localhost")));
+    assert_equals(
+        &[("_route", "a"), ("id", "1")],
+        &matcher.match_path(b"/admin/report/1")?,
+    );
+
+    let matcher = get(collection()?, Some(ctx("", "GET", "app")));
+    expect_exception(
+        matcher.match_path(b"/x./admin/report/1"),
+        RESOURCE_NOT_FOUND,
+    );
+    Ok(())
+}
+
+pub fn testRouteVariableDoesNotReplaceTheRouteName(get: GetUrlMatcher) -> TestResult {
+    let matcher = get(coll(vec![("a", route("/foo/{_route}/{bar}"))])?, None);
+    assert_equals(
+        &[("_route", "a"), ("bar", "baz")],
+        &matcher.match_path(b"/foo/abc/baz")?,
+    );
+    Ok(())
+}
+
+pub fn testNamedGroupsInRequirements(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![
+        (
+            "a",
+            route("/admin/{section}/{id}")
+                .requirements(&[("section", "(?<s>[a-z]+)(?<!x)"), ("id", "(?'i'\\d+)")]),
+        ),
+        (
+            "b",
+            route("/report/{id}")
+                .requirements(&[("id", "(?P<i>\\d+)"), ("tenant", "(?<t>[a-z]+)")])
+                .host("{tenant}.example.com"),
+        ),
+    ])?;
+    let matcher = get(collection, Some(ctx("", "GET", "acme.example.com")));
+    assert_equals(
+        &[("_route", "a"), ("section", "report"), ("id", "42")],
+        &matcher.match_path(b"/admin/report/42")?,
+    );
+    assert_equals(
+        &[("_route", "b"), ("tenant", "acme"), ("id", "42")],
+        &matcher.match_path(b"/report/42")?,
+    );
+    Ok(())
+}
+
+pub fn testVariableInHostAndPathTakesTheValueOfTheHost(get: GetUrlMatcher) -> TestResult {
+    let collection = || {
+        coll(vec![
+            (
+                "a",
+                route("/{tenant}/dashboard").host("{tenant}.example.com"),
+            ),
+            (
+                "b",
+                route("/{tenant}/report/{id}").host("{id}.{tenant}.example.org"),
+            ),
+        ])
+    };
+    let matcher = get(collection()?, Some(ctx("", "GET", "acme.example.com")));
+    assert_equals(
+        &[("_route", "a"), ("tenant", "acme")],
+        &matcher.match_path(b"/other/dashboard")?,
+    );
+
+    let matcher = get(collection()?, Some(ctx("", "GET", "1.acme.example.org")));
+    assert_equals(
+        &[("_route", "b"), ("tenant", "acme"), ("id", "1")],
+        &matcher.match_path(b"/other/report/2")?,
+    );
+    Ok(())
+}
+
 pub fn testSlashVariant(get: GetUrlMatcher) -> TestResult {
     let coll = coll(vec![(
         "a",
@@ -1504,6 +1877,19 @@ pub fn testGreedyTrailingRequirement(get: GetUrlMatcher) -> TestResult {
     assert_equals(
         &[("_route", "a"), ("a", "foo/")],
         &matcher.match_path(b"/foo/")?,
+    );
+    Ok(())
+}
+
+pub fn testGreedyTrailingRequirementAfterNamedGroup(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![(
+        "a",
+        route("/{a}/{b}").requirements(&[("a", "(?P<c>[a-z]+)"), ("b", ".+")]),
+    )])?;
+    let matcher = get(collection, None);
+    assert_equals(
+        &[("_route", "a"), ("a", "foo"), ("b", "bar/")],
+        &matcher.match_path(b"/foo/bar/")?,
     );
     Ok(())
 }
@@ -1649,5 +2035,73 @@ pub fn testMappingwithAlias(get: GetUrlMatcher) -> TestResult {
         Value::Array(std::iter::once(("conferenceSlug", Value::Array(alias))).collect()),
     );
     assert_equals_array(&expected, &matcher.match_path(b"/conference/vienna-2024")?);
+    Ok(())
+}
+
+pub fn testMoreThanOneTrailingSlashWithTrailingVar(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![(
+        "a",
+        route("/{slug}/").requirements(&[("slug", ".+")]),
+    )])?;
+    let matcher = get(collection, None);
+    for (pathinfo, slug) in [
+        ("/members/", "members"),
+        ("/members//", "members//"),
+        ("/members///", "members///"),
+        ("/members/join/", "members/join"),
+        ("/members/join//", "members/join//"),
+    ] {
+        assert_equals(
+            &[("_route", "a"), ("slug", slug)],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
+    Ok(())
+}
+
+pub fn testMoreThanOneTrailingSlashWithSeveralTrailingVars(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![("a", route("/{a}/{b}/").requirements(&[("b", ".+")]))])?;
+    let matcher = get(collection, None);
+    for (pathinfo, b) in [("/x/y/", "y"), ("/x/y//", "y//")] {
+        assert_equals(
+            &[("_route", "a"), ("a", "x"), ("b", b)],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
+    Ok(())
+}
+
+pub fn testMoreThanOneTrailingSlashWithEmptiableTrailingVar(get: GetUrlMatcher) -> TestResult {
+    let collection = coll(vec![("a", route("/{v}/").requirements(&[("v", ".*")]))])?;
+    let matcher = get(collection, None);
+    for (pathinfo, v) in [
+        ("/", ""),
+        ("//", "/"),
+        ("///", "//"),
+        ("/a/", "a"),
+        ("/a//", "a//"),
+    ] {
+        assert_equals(
+            &[("_route", "a"), ("v", v)],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
+    Ok(())
+}
+
+pub fn testTrailingSlashRouteWithEmptiableTrailingVarAfterAStaticPart(
+    get: GetUrlMatcher,
+) -> TestResult {
+    let collection = coll(vec![(
+        "a",
+        route("/docs/{path}/").requirements(&[("path", ".*")]),
+    )])?;
+    let matcher = get(collection, None);
+    for (pathinfo, path) in [("/docs/", ""), ("/docs//", "/"), ("/docs///", "//")] {
+        assert_equals(
+            &[("_route", "a"), ("path", path)],
+            &matcher.match_path(pathinfo.as_bytes())?,
+        );
+    }
     Ok(())
 }

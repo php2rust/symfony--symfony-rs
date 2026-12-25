@@ -14,7 +14,9 @@ use symfony_config::Error as ConfigError;
 use symfony_config::loader::FileLoader;
 
 use super::configurator::traits::localized_route_trait::new_route;
-use super::configurator::traits::{add_host, add_prefix, bytes_of, create_localized_route, key_of};
+use super::configurator::traits::{
+    add_host, add_prefix, bytes_of, create_localized_route, key_of, track_glob_resource,
+};
 use super::{cfg, collection_argument, invalid_argument, type_error};
 use crate::route_collection::RouteCollection;
 
@@ -270,6 +272,7 @@ impl ContentLoader<'_> {
             .get(&Key::from("resource"))
             .cloned()
             .unwrap_or_default();
+        track_glob_resource(self.file_loader, &resource, collection)?;
         let source = match file {
             Value::Null => None,
             other => Some(bytes_of(other)),

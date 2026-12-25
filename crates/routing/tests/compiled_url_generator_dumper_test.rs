@@ -1,5 +1,5 @@
 //! CompiledUrlGeneratorDumperTest.php at symfony/routing
-//! f3fefc6cad3748d538be970ca81b71f06d7aa8b3. Names and assertions are
+//! dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643. Names and assertions are
 //! PHPUnit's. Upstream writes `dump()` to a temporary PHP file and
 //! `require`s it; here `compiled()` gives the same array (owner, November
 //! 24: the dump is data until it becomes a build-time emitter), and
@@ -19,7 +19,9 @@ use symfony_routing::exception::Error;
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::route::{Arguments, Route};
 use symfony_routing::route_collection::RouteCollection;
-use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
+use symfony_routing::url_generator::{
+    ConfigurableRequirementsInterface, ReferenceType, UrlGeneratorInterface,
+};
 
 use crate::common;
 
@@ -429,6 +431,116 @@ fn testLocalizedAliasRouteGeneratesCorrectUrlPerLocale() -> TestResult {
     Ok(())
 }
 
+/// `new Route($path, $defaults, $requirements, [], '{_locale}.example.com')`.
+fn on_locale_host(
+    path: &str,
+    defaults: &[(&str, &str)],
+    requirements: &[(&str, &str)],
+) -> Result<Route, Error> {
+    Route::with(
+        path,
+        Arguments {
+            defaults: strings(defaults),
+            requirements: strings(requirements),
+            host: PhpString::from("{_locale}.example.com"),
+            ..Arguments::default()
+        },
+    )
+}
+
+#[test]
+fn testDumpWithLocalizedRoutesUsesTheLocaleOfTheSelectedRoute() -> TestResult {
+    let mut routes = RouteCollection::new();
+    for (route_locale, path) in [("en", "/{_locale}/about"), ("fr", "/{_locale}/a-propos")] {
+        routes.add(
+            format!("about.{route_locale}").as_str(),
+            on_locale_host(
+                path,
+                &[("_locale", route_locale), ("_canonical_route", "about")],
+                &[("_locale", route_locale)],
+            )?,
+            0,
+        );
+    }
+    routes.add(
+        "plain",
+        on_locale_host("/{_locale}/plain", &[("_locale", "en")], &[])?,
+        0,
+    );
+    let mut generator = generator(dumped(routes)?, RequestContext::default(), Some("en"));
+
+    // provideLocalesOfLocalizedRoutes()
+    for strict_requirements in [Some(true), Some(false), None] {
+        generator.set_strict_requirements(strict_requirements);
+        for (name, locale, expected_url) in [
+            ("about", "fr", "http://fr.example.com/fr/a-propos"),
+            ("about", "fr_FR", "http://fr.example.com/fr/a-propos"),
+            ("about", "0", "http://en.example.com/en/about"),
+            ("about.fr", "en", "http://fr.example.com/fr/a-propos"),
+            ("plain", "fr_FR", "http://fr_FR.example.com/fr_FR/plain"),
+        ] {
+            let url = generate(
+                &generator,
+                name,
+                strings(&[("_locale", locale)]),
+                AbsoluteUrl,
+            )?;
+            assert_eq!(
+                url, expected_url,
+                "{name}, {locale}, {strict_requirements:?}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testDumpWithLocalizedAliasUsesTheLocaleOfItsRoute() -> TestResult {
+    let mut routes = RouteCollection::new();
+    routes.add(
+        "rapport",
+        on_locale_host("/{_locale}/rapport", &[("_locale", "de")], &[])?,
+        0,
+    );
+    let mut bericht = Route::new("/bericht")?;
+    bericht.set_default(b"_locale", "de".into())?;
+    routes.add("bericht", bericht, 0);
+    routes.add_alias(b"report.de", b"rapport")?;
+    routes.add_alias(b"summary.de", b"bericht")?;
+    let generator = generator(dumped(routes)?, RequestContext::default(), Some("en"));
+
+    for (name, locale, reference_type, expected_url) in [
+        (
+            "report",
+            "de",
+            AbsoluteUrl,
+            "http://de.example.com/de/rapport",
+        ),
+        (
+            "report",
+            "de_AT",
+            AbsoluteUrl,
+            "http://de.example.com/de/rapport",
+        ),
+        (
+            "report.de",
+            "en",
+            AbsoluteUrl,
+            "http://de.example.com/de/rapport",
+        ),
+        ("summary", "de_AT", AbsolutePath, "/bericht"),
+    ] {
+        let url = generate(
+            &generator,
+            name,
+            strings(&[("_locale", locale)]),
+            reference_type,
+        )?;
+        assert_eq!(url, expected_url, "{name}, {locale}");
+    }
+    Ok(())
+}
+
 #[test]
 fn testAliases() -> TestResult {
     let mut sub_collection = RouteCollection::new();
@@ -450,6 +562,22 @@ fn testAliases() -> TestResult {
     assert_eq!(path(&compiled_url_generator, "c")?, "/foo");
     assert_eq!(path(&compiled_url_generator, "sub_b")?, "/sub");
     assert_eq!(path(&compiled_url_generator, "sub_c")?, "/sub");
+    Ok(())
+}
+
+#[test]
+fn testNumericAliasNamesAreDistinct() -> TestResult {
+    let mut route_collection = RouteCollection::new();
+    route_collection.add("foo", Route::new("/foo")?, 0);
+    route_collection.add_alias(b"a", b"1")?;
+    route_collection.add_alias(b"1", b"01")?;
+    route_collection.add_alias(b"01", b"foo")?;
+
+    let compiled_url_generator =
+        generator(dumped(route_collection)?, RequestContext::default(), None);
+
+    assert_eq!(path(&compiled_url_generator, "a")?, "/foo");
+    assert_eq!(path(&compiled_url_generator, "1")?, "/foo");
     Ok(())
 }
 
