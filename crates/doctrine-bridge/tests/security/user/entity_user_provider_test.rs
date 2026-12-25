@@ -25,7 +25,7 @@ use php2rust_doctrine_orm::object::{EntityObject, method, register_method};
 use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
 use php2rust_doctrine_persistence::ObjectManager;
-use php2rust_doctrine_persistence::php_reflection::{ClassInfo, register_class};
+use php2rust_doctrine_persistence::php_reflection::{ClassInfo, PropertyInfo, register_class};
 use rstest::rstest;
 use symfony_doctrine_bridge::security::user::entity_user::EntityUser;
 use symfony_doctrine_bridge::security::user::entity_user_provider::EntityUserProvider;
@@ -33,7 +33,9 @@ use symfony_doctrine_bridge::security::user::user_loader_interface::USER_LOADER_
 use symfony_security_core::exception::Error;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
-use symfony_security_core::user::user_interface::UserRef;
+use symfony_security_core::user::user_interface::{
+    EQUATABLE_INTERFACE, USER_INTERFACE, UserRef, user_of,
+};
 use symfony_security_core::user::user_provider_interface::{
     AttributesBasedUserProviderInterface, UserProviderInterface,
 };
@@ -379,4 +381,73 @@ fn testRefreshedUserProxyIsLoaded() {
         (em.is_uninitialized_object(&Value::Object(refreshed)), name),
         (false, Some(Value::from("user1")))
     );
+}
+
+/// `new EquatableUser($id, $name)`, whose `isEqualTo()` compares the names
+/// without case.
+fn equatable_user(name: &str) -> Object {
+    static ONCE: Once = Once::new();
+    let class = format!("{NAMESPACE}EquatableUser");
+    ONCE.call_once(|| {
+        register_class(
+            ClassInfo::class(class.clone())
+                .implements(USER_INTERFACE)
+                .implements(EQUATABLE_INTERFACE)
+                .property(PropertyInfo::new("name")),
+        );
+        register_method(
+            &class,
+            "isEqualTo",
+            method(|this, call| {
+                let name = |user: &Object| {
+                    downcast::<EntityObject>(user)
+                        .and_then(|user| user.get("name"))
+                        .and_then(|name| name.to_php_string())
+                        .map(|name| name.as_bytes().to_ascii_lowercase())
+                };
+                Ok(Value::Bool(matches!(
+                    call.arguments.first(),
+                    Some(Value::Object(other)) if name(other) == name(this)
+                )))
+            }),
+        );
+    });
+    let user = EntityObject::object(&class).unwrap();
+    downcast::<EntityObject>(&user)
+        .unwrap()
+        .set("name", Value::from(name));
+    user
+}
+
+/// The port's own: the user is equatable when its class is, and its
+/// `isEqualTo()` answers.
+#[rstest]
+#[case::equal("ALICE", true)]
+#[case::other("bob", false)]
+fn an_equatable_entity_compares_itself(#[case] other: &str, #[case] expected: bool) {
+    let user = EntityUser::user(equatable_user("alice"));
+    let other = EntityUser::user(equatable_user(other));
+    let equatable = user.as_equatable().unwrap();
+    assert_eq!(expected, equatable.is_equal_to_ref(&other));
+    assert_eq!(expected, equatable.is_equal_to(&*other));
+
+    let in_memory = InMemoryUser::new(Some("alice"), None, Vec::new(), true).unwrap();
+    assert!(!equatable.is_equal_to_ref(&in_memory.into_ref()));
+}
+
+#[rstest]
+fn an_entity_without_the_interface_is_not_equatable() {
+    let user = EntityUser::user(user(Some(1), Some(1), "user1"));
+    assert!(user.as_equatable().is_none());
+}
+
+/// The token of a session holds the entity: a provider makes it a user
+/// again.
+#[rstest]
+fn an_entity_from_the_session_is_a_user() {
+    provider(entity_manager(), None);
+    let entity = equatable_user("alice");
+    let user = user_of(&Value::Object(Object::clone(&entity))).unwrap();
+    assert!(same(&entity, &user));
+    assert!(user.as_equatable().is_some());
 }
