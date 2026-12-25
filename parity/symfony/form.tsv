@@ -1520,7 +1520,7 @@ Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewSubmittedNotSub
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewSubmittedSubmitted	ported	crates/form/tests/extension/core/types/form_type_test.rs::testViewSubmittedSubmitted
 Tests/Extension/Core/Type/FormTypeTest.php	FormTypeTest::testViewValidNotSubmitted	ported	crates/form/tests/extension/core/types/form_type_test.rs::testViewValidNotSubmitted
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testArabicLocale	ported	crates/form/tests/extension/core/types/integer_type_test.rs::testArabicLocale
-Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testArabicLocaleNonHtml5	n/a: fails in PHP with ICU 78.3: ar writes Latin digits (123,456) since CLDR 42	
+Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testArabicLocaleNonHtml5	ported	crates/form/tests/extension/core/types/integer_type_test.rs::testArabicLocaleNonHtml5
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/integer_type_test.rs::testDefaultAttrTranslationParameters
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/integer_type_test.rs::testDefaultLabelTranslationParameters
 Tests/Extension/Core/Type/IntegerTypeTest.php	IntegerTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/integer_type_test.rs::testDefaultTranslationDomain

@@ -1,5 +1,7 @@
 //! PHP's `\WeakMap`: values by the identity of an object, for as long as
 //! the object lives.
+//!
+//! Upstream: none
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
