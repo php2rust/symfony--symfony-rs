@@ -14,19 +14,26 @@
 //!   which bound the wait: [`LockRegistry::set_time_limit`] gives them
 //!   ([`TimeLimit`]; the default is the command line's: no limit).
 //!
-//! A lock is `flock()`: [`File::try_lock`] and its shared form. The files
-//! opened stay open for the life of the process, as upstream keeps its
-//! handles, and an evicted slot's handle is kept open too.
+//! A lock is `flock()`: [`File::try_lock`] and its shared form. A PHP
+//! process serves one request at a time, so upstream's static properties
+//! belong to one request. Here many requests share the process, each on
+//! its own thread: a thread has its own handles, held locks, evicted slots
+//! and time limit, and only the list of files is shared. `flock()` locks
+//! belong to the handle, so two threads exclude each other as two PHP
+//! processes do. A thread's handles stay open until it ends, also an
+//! evicted slot's.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/cache LockRegistry.php
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::path::Path;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::rc::Rc;
+use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
 use php_value::{PhpString, Value};
@@ -48,27 +55,29 @@ pub struct TimeLimit {
 
 /// A lock file opened by [`LockRegistry::compute`]: `None` when it could
 /// not be opened.
-type Handle = Option<Arc<File>>;
+type Handle = Option<Rc<File>>;
 
+/// The registry's state in one request.
 #[derive(Default)]
 struct State {
-    /// `self::$files`.
-    files: Vec<PhpString>,
     /// `self::$openedFiles`.
     opened_files: HashMap<PhpString, Handle>,
-    /// `self::$lockedFiles` (`None` before the first use).
-    locked_files: Option<HashSet<PhpString>>,
+    /// `self::$lockedFiles`.
+    locked_files: HashSet<PhpString>,
+    /// The slots that `compute()` took out of `self::$files`.
+    evicted_files: HashSet<PhpString>,
     time_limit: TimeLimit,
 }
 
-static STATE: Mutex<Option<State>> = Mutex::new(None);
+/// `self::$files`, as [`LockRegistry::set_files`] configured it.
+static FILES: RwLock<Vec<PhpString>> = RwLock::new(Vec::new());
 
-fn state() -> MutexGuard<'static, Option<State>> {
-    STATE.lock().unwrap_or_else(PoisonError::into_inner)
+thread_local! {
+    static STATE: RefCell<State> = RefCell::default();
 }
 
 fn with_state<T>(f: impl FnOnce(&mut State) -> T) -> T {
-    f(state().get_or_insert_with(State::default))
+    STATE.with_borrow_mut(f)
 }
 
 /// `self::$signalingException`: what the callback given to the pool's
@@ -98,23 +107,25 @@ pub struct LockRegistry;
 
 impl LockRegistry {
     /// `LockRegistry::setFiles($files)`: the existing files used as keys
-    /// to acquire locks; their number is the number of processes that may
-    /// compute items at the same time. Releases and closes the files
-    /// opened so far. Returns the previous list.
+    /// to acquire locks; their number is the number of requests that may
+    /// compute items at the same time, on every thread. Releases and
+    /// closes the files this thread opened so far. Returns the previous
+    /// list.
     pub fn set_files(files: Vec<PhpString>) -> Vec<PhpString> {
         with_state(|state| {
-            let previous = std::mem::replace(&mut state.files, files);
             for file in state.opened_files.values().flatten() {
                 let _ = file.unlock();
             }
             state.opened_files.clear();
-            state.locked_files = Some(HashSet::new());
-            previous
-        })
+            state.locked_files.clear();
+            state.evicted_files.clear();
+        });
+        let mut configured = FILES.write().unwrap_or_else(PoisonError::into_inner);
+        std::mem::replace(&mut *configured, files)
     }
 
-    /// Sets `max_execution_time` and the request's start time; returns the
-    /// previous ones.
+    /// Sets `max_execution_time` and the request's start time, for this
+    /// thread; returns the previous ones.
     pub fn set_time_limit(limit: TimeLimit) -> TimeLimit {
         with_state(|state| std::mem::replace(&mut state.time_limit, limit))
     }
@@ -162,12 +173,7 @@ impl LockRegistry {
                             key_context(),
                         );
                     }
-                    with_state(|state| {
-                        state
-                            .locked_files
-                            .get_or_insert_with(HashSet::new)
-                            .insert(file.clone());
-                    });
+                    with_state(|state| state.locked_files.insert(file.clone()));
                     let value = callback(item, save)?;
                     if *save {
                         if let Some(set_metadata) = set_metadata.as_deref_mut() {
@@ -193,11 +199,7 @@ impl LockRegistry {
             })();
             // finally
             let _ = handle.unlock();
-            with_state(|state| {
-                if let Some(locked) = &mut state.locked_files {
-                    locked.remove(&file);
-                }
-            });
+            with_state(|state| state.locked_files.remove(&file));
             match outcome? {
                 Outcome::Computed(value) => return Ok(value),
                 Outcome::Released => {}
@@ -209,7 +211,7 @@ impl LockRegistry {
                         );
                     }
                     // don't close the handle: a parent call to compute() might still use it
-                    with_state(|state| state.files.retain(|f| *f != file));
+                    with_state(|state| state.evicted_files.insert(file));
                     return Self::compute(callback, item, save, pool, set_metadata, logger, beta);
                 }
             }
@@ -277,19 +279,20 @@ enum Outcome {
 }
 
 /// The slot of the key: its lock file and the handle, `None` when locking
-/// is off, a lock is already held by this process, or the file cannot be
-/// opened.
-fn slot_of(state: &mut State, key: &[u8]) -> Option<(PhpString, Arc<File>)> {
-    if cfg!(windows) && state.locked_files.is_none() {
-        // disable locking on Windows by default
-        state.files.clear();
-        state.locked_files = Some(HashSet::new());
-    }
-    if state.files.is_empty() || state.locked_files.as_ref().is_some_and(|l| !l.is_empty()) {
+/// is off, this request already holds a lock, or the file cannot be opened.
+fn slot_of(state: &mut State, key: &[u8]) -> Option<(PhpString, Rc<File>)> {
+    if !state.locked_files.is_empty() {
         return None;
     }
-    let index = crc32fast::hash(key) as usize % state.files.len();
-    let file = state.files[index].clone();
+    let file = {
+        let configured = FILES.read().unwrap_or_else(PoisonError::into_inner);
+        let files: Vec<&PhpString> = configured
+            .iter()
+            .filter(|file| !state.evicted_files.contains(*file))
+            .collect();
+        let index = (crc32fast::hash(key) as usize).checked_rem(files.len())?;
+        files[index].clone()
+    };
     let handle = open(state, &file)?;
     Some((file, handle))
 }
@@ -323,14 +326,14 @@ fn wait_for_shared_lock(handle: &File) -> bool {
 }
 
 /// `self::open($file)`: the file opened for reading and writing, else for
-/// reading, once per process; `None` when it cannot be opened.
-fn open(state: &mut State, file: &PhpString) -> Option<Arc<File>> {
+/// reading, once per thread; `None` when it cannot be opened.
+fn open(state: &mut State, file: &PhpString) -> Option<Rc<File>> {
     if let Some(handle) = state.opened_files.get(file) {
         return handle.clone();
     }
     let opened = php_value::path::to_path(file.as_bytes())
         .and_then(|path| open_file(&path))
-        .map(Arc::new);
+        .map(Rc::new);
     state.opened_files.insert(file.clone(), opened.clone());
     opened
 }
