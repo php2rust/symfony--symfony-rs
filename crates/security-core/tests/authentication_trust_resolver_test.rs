@@ -6,14 +6,16 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, PhpObject, Value};
 use symfony_security_core::authentication::token::remember_me_token::REMEMBER_ME_TOKEN;
-use symfony_security_core::authentication::token::{RememberMeToken, TokenInterface, TokenRef};
+use symfony_security_core::authentication::token::{
+    RememberMeToken, SwitchUserToken, TokenInterface, TokenRef,
+};
 use symfony_security_core::authentication::{
     AuthenticationTrustResolver, AuthenticationTrustResolverInterface,
 };
 use symfony_security_core::exception::Error;
 use symfony_security_core::user::UserRef;
 
-use crate::common::{ConcreteToken, user};
+use crate::common::{ConcreteToken, roles, user, user_token};
 
 /// `class FakeCustomToken implements TokenInterface`: its user is a new
 /// `InMemoryUser`, its other methods return nothing.
@@ -114,6 +116,32 @@ fn testisFullFledged() {
     assert!(!resolver.is_full_fledged(Some(&*get_remember_me_token())));
     assert!(!resolver.is_full_fledged(Some(&*real_custom_remember_me_token())));
     assert!(resolver.is_full_fledged(Some(&*fake())));
+}
+
+#[test]
+fn testImpersonationKeepsTheTrustOfTheImpersonator() {
+    let resolver = AuthenticationTrustResolver;
+    let switched = |impersonator: TokenRef| {
+        SwitchUserToken::new(
+            user("bob", Some(""), &["ROLE_USER"]),
+            "main",
+            roles(&["ROLE_USER"]),
+            impersonator,
+            None,
+        )
+        .unwrap()
+        .into_ref()
+    };
+
+    let token = switched(get_remember_me_token());
+    assert!(resolver.is_authenticated(Some(&*token)));
+    assert!(resolver.is_remember_me(Some(&*token)));
+    assert!(!resolver.is_full_fledged(Some(&*token)));
+
+    let token = switched(user_token("wouter", &["ROLE_USER"]));
+    assert!(resolver.is_authenticated(Some(&*token)));
+    assert!(!resolver.is_remember_me(Some(&*token)));
+    assert!(resolver.is_full_fledged(Some(&*token)));
 }
 
 #[test]

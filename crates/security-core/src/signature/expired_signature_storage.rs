@@ -85,26 +85,27 @@ impl ExpiredSignatureStorage {
         int_value(self.cache.count(&key(hash))?)
     }
 
-    /// `incrementUsages($hash)`: the number of usages once this one is
-    /// accounted for.
+    /// `incrementUsages($hash, $lifetime)`: the number of usages once this
+    /// one is accounted for. `lifetime` is the number of seconds to keep
+    /// the counter for, when longer than the configured lifetime.
     ///
     /// # Errors
     ///
     /// What the pool throws.
-    pub fn increment_usages(&self, hash: &str) -> Result<i64, Error> {
+    pub fn increment_usages(&self, hash: &str, lifetime: Option<i64>) -> Result<i64, Error> {
         let mut usages = 0;
-        self.cache
-            .update(&key(hash), self.lifetime, &mut |stored| {
-                // `($item->get() ?? 0) + 1`
-                let stored = if stored.is_null() {
-                    Value::Int(0)
-                } else {
-                    stored
-                };
-                let sum = php_value::ops::add(&stored, &Value::Int(1)).map_err(Error::thrown)?;
-                usages = int_value(sum.clone())?;
-                Ok(sum)
-            })?;
+        let lifetime = self.lifetime.max(lifetime.unwrap_or(0));
+        self.cache.update(&key(hash), lifetime, &mut |stored| {
+            // `($item->get() ?? 0) + 1`
+            let stored = if stored.is_null() {
+                Value::Int(0)
+            } else {
+                stored
+            };
+            let sum = php_value::ops::add(&stored, &Value::Int(1)).map_err(Error::thrown)?;
+            usages = int_value(sum.clone())?;
+            Ok(sum)
+        })?;
         Ok(usages)
     }
 }

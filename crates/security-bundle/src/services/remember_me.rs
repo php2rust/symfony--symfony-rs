@@ -196,6 +196,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         )?;
         let max_uses = argument(arguments, 4, "maxUses");
         let max_uses = (!max_uses.is_null()).then(|| php_value::ops::to_int(&max_uses));
+        let purpose = string(arguments, 5, "purpose").unwrap_or_default();
         let hasher = SignatureHasher::new(
             accessor,
             properties,
@@ -203,7 +204,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             storage.map(|storage| storage.storage()),
             max_uses,
         )
-        .map_err(|e| super::container_error(&(Arc::new(e) as Throwable)))?;
+        .map_err(|e| super::container_error(&(Arc::new(e) as Throwable)))?
+        .for_purpose(&purpose);
         Ok(ServiceObject::value(
             SIGNATURE_HASHER,
             &[],

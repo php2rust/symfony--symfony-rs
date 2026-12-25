@@ -98,6 +98,26 @@ pub struct AccessDecisionManager {
     voters_cache_object: Mutex<HashMap<(String, usize), bool>>,
 }
 
+/// Attributes that the voters are asked about together.
+struct Request<'a> {
+    attributes: &'a [Value],
+    /// The names of the attributes: `None` for one that is not a string.
+    keys: Vec<Option<String>>,
+}
+
+impl<'a> Request<'a> {
+    fn new(attributes: &'a [Value]) -> Self {
+        let keys = attributes
+            .iter()
+            .map(|attribute| match attribute {
+                Value::String(s) => Some(s.to_string_lossy().into_owned()),
+                _ => None,
+            })
+            .collect();
+        Self { attributes, keys }
+    }
+}
+
 impl AccessDecisionManager {
     /// `new AccessDecisionManager($voters, $strategy)`.
     pub fn new(
@@ -165,13 +185,13 @@ impl AccessDecisionManager {
     ) -> Result<bool, Error> {
         access_decision.strategy = Some(self.strategy.name());
 
-        let key_attributes: Vec<Option<String>> = attributes
-            .iter()
-            .map(|attribute| match attribute {
-                Value::String(s) => Some(s.to_string_lossy().into_owned()),
-                _ => None,
-            })
-            .collect();
+        // Voters are asked about each attribute separately so that the
+        // unanimous strategy denies access if any of them is denied
+        let requests = if attributes.len() > 1 && self.strategy.is_unanimous() {
+            attributes.chunks(1).map(Request::new).collect()
+        } else {
+            vec![Request::new(attributes)]
+        };
         // use `get_class` to handle anonymous classes
         let key_object = match object {
             Value::Object(object) => object.class().to_owned(),
@@ -187,13 +207,13 @@ impl AccessDecisionManager {
         };
         let decision_address = address(access_decision);
         let votes = &mut access_decision.votes;
-        let mut results = all_voters
+        let mut results = requests
             .iter()
-            .enumerate()
-            .filter(|(key, voter)| self.supports(*key, &***voter, &key_attributes, &key_object))
-            .map(|(_, voter)| {
+            .flat_map(|request| all_voters.iter().enumerate().map(move |(key, voter)| (request, key, voter)))
+            .filter(|(request, key, voter)| self.supports(*key, &***voter, &request.keys, &key_object))
+            .map(|(request, _, voter)| {
             let mut vote = Vote::default();
-            let result = voter.vote(token, object, attributes, Some(&mut vote))?;
+            let result = voter.vote(token, object, request.attributes, Some(&mut vote))?;
 
             if ![ACCESS_GRANTED, ACCESS_DENIED, ACCESS_ABSTAIN].contains(&result) {
                 return Err(Error::php(

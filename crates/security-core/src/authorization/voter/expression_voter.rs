@@ -18,8 +18,14 @@ use super::voter_interface::{
     add_reason,
 };
 use crate::authentication::token::TokenRef;
+use crate::authentication::token::storage::TokenStorageInterface;
 use crate::authentication::token::token_interface::token_value;
+use crate::authorization::AccessDecisionManagerInterface;
+use crate::authorization::authorization_checker::{
+    AuthorizationCheckerObject, authorization_checker_of,
+};
 use crate::authorization::expression_language::Evaluate;
+use crate::authorization::token_authorization_checker::{TOKEN_AUTHORIZATION_CHECKER, TokenChecks};
 use crate::exception::Error;
 use crate::role::RoleHierarchyInterface;
 
@@ -36,6 +42,7 @@ pub struct ExpressionVoter {
     trust_resolver: Option<Value>,
     auth_checker: Value,
     role_hierarchy: Option<Arc<dyn RoleHierarchyInterface>>,
+    token_checks: Option<TokenChecks>,
 }
 
 impl std::fmt::Debug for ExpressionVoter {
@@ -58,7 +65,38 @@ impl ExpressionVoter {
             trust_resolver,
             auth_checker,
             role_hierarchy,
+            token_checks: None,
         }
+    }
+
+    /// `new ExpressionVoter(..., $accessDecisionManager, $tokenStorage)`: the
+    /// checks an expression makes decide for the token that is voted on.
+    /// Without a token storage every check asks the manager.
+    #[must_use]
+    pub fn deciding_for_the_token(
+        mut self,
+        access_decision_manager: Arc<dyn AccessDecisionManagerInterface>,
+        token_storage: Option<Arc<dyn TokenStorageInterface>>,
+    ) -> Self {
+        self.token_checks = Some(TokenChecks {
+            manager: access_decision_manager,
+            storage: token_storage,
+        });
+        self
+    }
+
+    /// `auth_checker` of the expressions that are evaluated for `token`.
+    fn auth_checker(&self, token: &TokenRef) -> Value {
+        let Some(token_checks) = &self.token_checks else {
+            return self.auth_checker.clone();
+        };
+        let Some(checker) = authorization_checker_of(&self.auth_checker) else {
+            return self.auth_checker.clone();
+        };
+        AuthorizationCheckerObject::value(
+            TOKEN_AUTHORIZATION_CHECKER,
+            token_checks.checker(token, checker),
+        )
     }
 
     /// `getVariables($token, $subject)`.
@@ -82,7 +120,7 @@ impl ExpressionVoter {
             "role_names",
             Value::Array(PhpArray::list(role_names.into_iter().map(Value::from))),
         );
-        variables.insert("auth_checker", self.auth_checker.clone());
+        variables.insert("auth_checker", self.auth_checker(token));
 
         if let Some(trust_resolver) = &self.trust_resolver {
             variables.insert("trust_resolver", trust_resolver.clone());

@@ -308,6 +308,18 @@ fn get_token(authenticated: &str) -> TokenRef {
         )
         .unwrap()
         .into_ref(),
+        "impersonated_by_remembered" | "impersonated_by_fully" => {
+            let impersonator = authenticated.trim_start_matches("impersonated_by_");
+            SwitchUserToken::new(
+                user,
+                "main",
+                roles(&["ROLE_USER"]),
+                get_token(impersonator),
+                None,
+            )
+            .unwrap()
+            .into_ref()
+        }
         "offline" => OfflineToken::new_ref(user.get_roles(), None),
         _ => NullToken::new_ref(),
     }
@@ -325,6 +337,12 @@ fn get_token(authenticated: &str) -> TokenRef {
 #[case::fully_impersonator("fully", &["IS_IMPERSONATOR"], ACCESS_DENIED)]
 #[case::remembered_impersonator("remembered", &["IS_IMPERSONATOR"], ACCESS_DENIED)]
 #[case::impersonated_impersonator("impersonated", &["IS_IMPERSONATOR"], ACCESS_GRANTED)]
+#[case::by_remembered_fully("impersonated_by_remembered", &["IS_AUTHENTICATED_FULLY"], ACCESS_DENIED)]
+#[case::by_remembered_remembered("impersonated_by_remembered", &["IS_AUTHENTICATED_REMEMBERED"], ACCESS_GRANTED)]
+#[case::by_remembered_is_remembered("impersonated_by_remembered", &["IS_REMEMBERED"], ACCESS_GRANTED)]
+#[case::by_remembered_impersonator("impersonated_by_remembered", &["IS_IMPERSONATOR"], ACCESS_GRANTED)]
+#[case::by_fully_fully("impersonated_by_fully", &["IS_AUTHENTICATED_FULLY"], ACCESS_GRANTED)]
+#[case::by_fully_is_remembered("impersonated_by_fully", &["IS_REMEMBERED"], ACCESS_DENIED)]
 fn authenticated_testVote(
     #[case] authenticated: &str,
     #[case] attributes: &[&str],
@@ -577,6 +595,90 @@ fn testVoteWithTypeError() {
     .unwrap_err();
     assert!(e.is_a("\\TypeError"));
     assert_eq!("Should error", e.message);
+}
+
+/// The voters of the `Voter` tests that override `supports()` of
+/// `VoterTest_Voter`.
+struct SupportsVoter(fn(&Value, &Value) -> Result<bool, Error>);
+
+impl Voter for SupportsVoter {
+    fn vote_on_attribute(
+        &self,
+        attribute: &Value,
+        subject: &Value,
+        token: &TokenRef,
+        vote: Option<&mut Vote>,
+    ) -> Result<bool, Error> {
+        VoterTestVoter.vote_on_attribute(attribute, subject, token, vote)
+    }
+
+    fn supports(&self, attribute: &Value, subject: &Value) -> Result<bool, Error> {
+        (self.0)(attribute, subject)
+    }
+}
+
+#[test]
+fn testVoteWithNonStringAttributeOnAnonymousVoter() {
+    let voter = SupportsVoter(|attribute, _| {
+        string_attribute(attribute, "VoterTest_Voter@anonymous", "supports")?;
+        Ok(true)
+    });
+
+    let result = vote(
+        &voter,
+        &NullToken::new_ref(),
+        &std_class(),
+        &[std_class()],
+        None,
+    );
+    assert_eq!(ACCESS_ABSTAIN, result.unwrap());
+}
+
+/// `NestedTypeErrorVoterTest_Voter::supports()`:
+/// `parent::supports($object, $attribute)`.
+fn nested_supports(attribute: &Value, subject: &Value) -> Result<bool, Error> {
+    let attribute = string_attribute(attribute, "NestedTypeErrorVoterTest_Voter", "supports")?;
+    VoterTestVoter.supports(subject, &Value::from(attribute))
+}
+
+/// `NestedVoteVoterTest_Voter::supports()`: the vote of a
+/// `WidenedSupportsVoterTest_Voter`.
+fn nested_vote(attribute: &Value, subject: &Value) -> Result<bool, Error> {
+    string_attribute(attribute, "NestedVoteVoterTest_Voter", "supports")?;
+    let widened = SupportsVoter(|_, _| Ok(true));
+    let result = vote(
+        &widened,
+        &NullToken::new_ref(),
+        subject,
+        &[std_class()],
+        None,
+    )?;
+    Ok(result == ACCESS_GRANTED)
+}
+
+#[rstest]
+#[case::testVoteWithTypeErrorFromNestedSupportsCall(nested_supports, "supports")]
+#[case::testVoteWithTypeErrorFromNestedVote(nested_vote, "voteOnAttribute")]
+fn nested_type_errors(
+    #[case] supports: fn(&Value, &Value) -> Result<bool, Error>,
+    #[case] method: &str,
+) {
+    let e = vote(
+        &SupportsVoter(supports),
+        &NullToken::new_ref(),
+        &std_class(),
+        &[Value::from("EDIT")],
+        None,
+    )
+    .unwrap_err();
+
+    assert!(e.is_a("\\TypeError"));
+    assert_eq!(
+        format!(
+            "VoterTest_Voter::{method}(): Argument #1 ($attribute) must be of type string, stdClass given"
+        ),
+        e.message
+    );
 }
 
 // RoleHierarchyTest

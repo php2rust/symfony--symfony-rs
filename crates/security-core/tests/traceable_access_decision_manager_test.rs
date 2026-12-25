@@ -9,9 +9,13 @@ use php_value::{PhpArray, Value};
 use rstest::rstest;
 use symfony_security_core::authentication::token::{NullToken, TokenRef};
 use symfony_security_core::authorization::access_decision_manager::MultipleAttributes;
+use symfony_security_core::authorization::strategy::{
+    AccessDecisionStrategyInterface, UnanimousStrategy,
+};
 use symfony_security_core::authorization::traceable_access_decision_manager::{
     DecisionLog, TraceableAccessDecisionManager,
 };
+use symfony_security_core::authorization::voter::RoleVoter;
 use symfony_security_core::authorization::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
 };
@@ -20,7 +24,8 @@ use symfony_security_core::authorization::{
 };
 use symfony_security_core::exception::{Class, Error};
 
-use crate::common::same;
+use crate::common::{ConcreteToken, same, user_token};
+use crate::mocks::MockVoter;
 
 /// `Tests\Fixtures\DummyVoter`: a voter that abstains.
 struct DummyVoter;
@@ -349,6 +354,124 @@ fn testAccessDecisionManagerCalledByVoter() {
         ],
         true,
     );
+}
+
+#[test]
+fn testAFinishedAccessDecisionIsNotReused() {
+    let adm = TraceableAccessDecisionManager::new(Arc::new(AccessDecisionManager::new(
+        vec![Box::new(RoleVoter::default())],
+        None,
+    )));
+    let token = user_token("john", &["ROLE_USER"]);
+
+    let mut access_decision = AccessDecision::default();
+    let role = strings(&["ROLE_USER"]);
+    assert!(
+        adm.decide(&token, &role, &Value::Null, Some(&mut access_decision))
+            .unwrap()
+    );
+    let role = strings(&["ROLE_ADMIN"]);
+    assert!(!adm.decide(&token, &role, &Value::Null, None).unwrap());
+
+    assert!(access_decision.is_granted);
+    assert_eq!(1, access_decision.votes.len());
+}
+
+/// A voter that votes as `voter` does and adds each vote to the traceable
+/// manager.
+struct LoggingVoter<V> {
+    sut: Sut,
+    /// The voter of the log entries.
+    logged: Arc<dyn VoterInterface>,
+    voter: V,
+}
+
+impl<V: VoterInterface> VoterInterface for LoggingVoter<V> {
+    fn vote(
+        &self,
+        token: &TokenRef,
+        subject: &Value,
+        attributes: &[Value],
+        vote: Option<&mut Vote>,
+    ) -> Result<i32, Error> {
+        let result = self.voter.vote(token, subject, attributes, vote)?;
+        let logged = Arc::clone(&self.logged);
+        sut(&self.sut).add_voter_vote(logged, attributes, result, Vec::new());
+        Ok(result)
+    }
+
+    fn name(&self) -> String {
+        "MockObject_VoterInterface".to_owned()
+    }
+}
+
+/// The traceable manager over one [`LoggingVoter`], and the voter of its
+/// log entries.
+fn logging_manager<V: VoterInterface + 'static>(
+    voter: V,
+    strategy: Option<Box<dyn AccessDecisionStrategyInterface>>,
+) -> (Arc<TraceableAccessDecisionManager>, Arc<dyn VoterInterface>) {
+    let handle = Sut::default();
+    let logged: Arc<dyn VoterInterface> = Arc::new(DummyVoter);
+    let voter = LoggingVoter {
+        sut: Arc::clone(&handle),
+        logged: Arc::clone(&logged),
+        voter,
+    };
+    let adm = Arc::new(TraceableAccessDecisionManager::new(Arc::new(
+        AccessDecisionManager::new(vec![Box::new(voter)], strategy),
+    )));
+    handle.set(Arc::downgrade(&adm)).unwrap();
+    (adm, logged)
+}
+
+#[test]
+fn testResetClearsTheDecisionLog() {
+    let (adm, voter) = logging_manager(MockVoter::voting(ACCESS_GRANTED), None);
+    let token = NullToken::new_ref();
+
+    adm.decide(&token, &strings(&["attr1"]), &Value::Null, None)
+        .unwrap();
+    adm.reset();
+    adm.decide(&token, &strings(&["attr2"]), &Value::Null, None)
+        .unwrap();
+
+    let log = adm.get_decision_log();
+    assert_eq!(1, log.len());
+    let attributes = strings(&["attr2"]);
+    let details = [(Arc::clone(&voter), attributes.clone(), ACCESS_GRANTED)];
+    assert_log(&log[0], &attributes, &Value::Null, &details, true);
+    assert_eq!("affirmative", adm.get_strategy());
+    assert!(adm.get_voters().iter().any(|v| same(v, &voter)));
+}
+
+#[test]
+fn testUnanimousStrategyLogsVotesForEachAttribute() {
+    let (adm, voter) = logging_manager(
+        RoleVoter::default(),
+        Some(Box::new(UnanimousStrategy::default())),
+    );
+    let token = ConcreteToken::new(crate::common::roles(&["ROLE_ADMIN"])).into_ref();
+    let attributes = strings(&["ROLE_ADMIN", "ROLE_AUDITOR"]);
+
+    let is_granted = adm
+        .decide_with(
+            &token,
+            &attributes,
+            &Value::Null,
+            None,
+            MultipleAttributes::Allow,
+        )
+        .unwrap();
+
+    assert!(!is_granted);
+    let log = adm.get_decision_log();
+    assert_eq!(1, log.len());
+    let details = [
+        (Arc::clone(&voter), strings(&["ROLE_ADMIN"]), ACCESS_GRANTED),
+        (voter, strings(&["ROLE_AUDITOR"]), ACCESS_DENIED),
+    ];
+    assert_log(&log[0], &attributes, &Value::Null, &details, false);
 }
 
 /// `createStub(AccessDecisionManagerInterface::class)`.

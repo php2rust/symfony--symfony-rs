@@ -22,7 +22,9 @@ use super::voter_interface::{
     add_reason,
 };
 use crate::authentication::token::TokenRef;
-use crate::authorization::AuthorizationCheckerInterface;
+use crate::authentication::token::storage::TokenStorageInterface;
+use crate::authorization::token_authorization_checker::TokenChecks;
+use crate::authorization::{AccessDecisionManagerInterface, AuthorizationCheckerInterface};
 use crate::exception::Error;
 use crate::user::UserRef;
 
@@ -77,6 +79,7 @@ pub type ContextFactory =
 pub struct ClosureVoter {
     authorization_checker: Arc<dyn AuthorizationCheckerInterface>,
     context: ContextFactory,
+    token_checks: Option<TokenChecks>,
 }
 
 impl ClosureVoter {
@@ -89,7 +92,24 @@ impl ClosureVoter {
         Self {
             authorization_checker,
             context,
+            token_checks: None,
         }
+    }
+
+    /// `new ClosureVoter(..., $accessDecisionManager, $tokenStorage)`: the
+    /// checks a closure makes decide for the token that is voted on.
+    /// Without a token storage every check asks the manager.
+    #[must_use]
+    pub fn deciding_for_the_token(
+        mut self,
+        access_decision_manager: Arc<dyn AccessDecisionManagerInterface>,
+        token_storage: Option<Arc<dyn TokenStorageInterface>>,
+    ) -> Self {
+        self.token_checks = Some(TokenChecks {
+            manager: access_decision_manager,
+            storage: token_storage,
+        });
+        self
     }
 }
 
@@ -101,11 +121,11 @@ impl VoterInterface for ClosureVoter {
         attributes: &[Value],
         mut vote: Option<&mut Vote>,
     ) -> Result<i32, Error> {
-        let context = (self.context)(
-            token,
-            token.get_user(),
-            Arc::clone(&self.authorization_checker),
-        );
+        let mut authorization_checker = Arc::clone(&self.authorization_checker);
+        if let Some(token_checks) = &self.token_checks {
+            authorization_checker = token_checks.checker(token, authorization_checker);
+        }
+        let context = (self.context)(token, token.get_user(), authorization_checker);
         let mut failing_closures: Vec<String> = Vec::new();
         let mut result = ACCESS_ABSTAIN;
         for attribute in attributes {
