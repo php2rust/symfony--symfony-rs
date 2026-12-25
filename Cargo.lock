@@ -4236,7 +4236,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-deprecations",
  "php2rs-php-fig-log",
- "php2rs-rustfony-service-contracts 0.1.0+3.7.3 (git+https://github.com/php2rust/symfony--symfony-rs?branch=main)",
+ "php2rs-rustfony-service-contracts",
  "postgres-protocol",
  "rusqlite",
  "rustls",
@@ -4425,15 +4425,6 @@ dependencies = [
  "php2rs-php-fig-container",
  "rstest",
  "serde_json",
-]
-
-[[package]]
-name = "php2rs-rustfony-service-contracts"
-version = "0.1.0+3.7.3"
-source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#f0119a53343253db35ae244fcaa2c58cbc1c2728"
-dependencies = [
- "php2rs-compatibility-tools",
- "php2rs-php-fig-container",
 ]
 
 [[package]]
@@ -6509,7 +6500,7 @@ dependencies = [
  "php2rs-php-fig-log",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-finder",
- "php2rs-rustfony-service-contracts 0.1.0+3.7.3",
+ "php2rs-rustfony-service-contracts",
  "php2rust-date",
  "php2rust-value",
  "rstest",
@@ -8388,7 +8379,7 @@ dependencies = [
 name = "symfony-service-contracts"
 version = "0.1.0"
 dependencies = [
- "php2rs-rustfony-service-contracts 0.1.0+3.7.3",
+ "php2rs-rustfony-service-contracts",
 ]
 
 [[package]]
