@@ -55,10 +55,17 @@ impl SlidingWindowLimiter {
             )));
         }
 
+        let interval = time_util::date_interval_to_seconds(interval)?;
+        if interval < 1 {
+            return Err(Error::InvalidInterval(format!(
+                "The interval must be positive integer, \"{interval}\" given."
+            )));
+        }
+
         Ok(Self {
             id: id.to_owned(),
             limit,
-            interval: time_util::date_interval_to_seconds(interval)?,
+            interval,
             storage,
         })
     }

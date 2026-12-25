@@ -235,6 +235,11 @@ fn run_code(code: &str, args: &[String]) -> ExitCode {
             echo(&fread_stdin(4));
             echo(&fread_stdin(4));
         }
+        "echo fread(STDIN, 4); fread(STDIN, 1);" => {
+            echo(&fread_stdin(4));
+            fread_stdin(1);
+        }
+        "echo str_repeat(\"*\", 8 << 20);" => echo(&vec![b'*'; 8 << 20]),
         "echo fread(STDIN, 3);" | "fwrite(STDOUT, fread(STDIN, 3));" => echo(&fread_stdin(3)),
         "echo 123; echo fread(STDIN, 1); echo 456;" => {
             echo(b"123");

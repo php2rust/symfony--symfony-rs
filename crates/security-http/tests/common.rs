@@ -122,6 +122,15 @@ pub fn mock_session()
     Arc::new(Session::new(storage, None, None, None).unwrap())
 }
 
+/// `new Session(new NativeSessionStorage())`.
+pub fn native_session()
+-> Arc<dyn symfony_http_foundation::session::session_interface::SessionInterface> {
+    use symfony_http_foundation::session::Session;
+    use symfony_http_foundation::session::storage::native_session_storage::NativeSessionStorage;
+    let storage = NativeSessionStorage::new(&php_value::PhpArray::new(), None, None).unwrap();
+    Arc::new(Session::new(Arc::new(storage), None, None, None).unwrap())
+}
+
 /// `Request::create($uri, 'POST', $parameters)` with a mock session.
 pub fn post_request(uri: &str, parameters: php_value::PhpArray) -> RequestHandle {
     let mut request = Request::create_with(

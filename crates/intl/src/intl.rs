@@ -58,7 +58,7 @@ impl Intl {
     /// `getIcuStubVersion()`.
     #[must_use]
     pub const fn get_icu_stub_version() -> &'static str {
-        "78.3"
+        "79.1"
     }
 
     /// `getDataDirectory()`: `Resources/data` of this crate.

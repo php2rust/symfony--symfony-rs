@@ -18,7 +18,10 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use symfony_security_core::authentication_events::AUTHENTICATION_SUCCESS;
+use symfony_security_core::event::AuthenticationSuccessEvent;
 use symfony_security_core::exception::Class;
+use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
 use symfony_security_http::authentication::{
     AuthenticatorInterface, AuthenticatorManager, AuthenticatorManagerInterface,
@@ -29,6 +32,7 @@ use symfony_security_http::authenticator::passport::Passport;
 use symfony_security_http::authenticator::passport::badge::{BadgeRef, CsrfTokenBadge, UserBadge};
 use symfony_security_http::authenticator::passport::credentials::PasswordCredentials;
 use symfony_security_http::event::{AuthenticationTokenCreatedEvent, CheckPassportEvent};
+use symfony_security_http::event_listener::UserCheckerListener;
 
 use crate::common::request;
 
@@ -654,6 +658,77 @@ fn testAuthenticateUserCanModifyTokenFromEvent(setup: Setup) {
         "The AuthenticationTokenCreatedEvent listener is not called"
     );
     setup.assert_token(&modified_token);
+}
+
+/// `$this->createMock(UserCheckerInterface::class)`: `checkPostAuth()`
+/// records the user and throws an `AccountExpiredException`.
+#[derive(Default)]
+struct ExpiredUserChecker {
+    post_auth: Mutex<Vec<UserRef>>,
+}
+
+impl UserCheckerInterface for ExpiredUserChecker {
+    fn check_pre_auth(&self, _user: &UserRef) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn check_post_auth(&self, user: &UserRef, _token: Option<&TokenRef>) -> Result<(), Error> {
+        self.post_auth.lock().unwrap().push(user.clone());
+        Err(Error::new(Class::AccountExpired, ""))
+    }
+}
+
+#[rstest]
+fn testAuthenticateUserRunsThePostAuthCheckOfTheUserChecker(setup: Setup) {
+    let authenticator = shared(TestInteractiveAuthenticator {
+        create_token: token_of(&setup.token),
+        ..TestInteractiveAuthenticator::default()
+    });
+
+    let user_checker = Arc::new(ExpiredUserChecker::default());
+    setup
+        .event_dispatcher
+        .add_listener(
+            AUTHENTICATION_SUCCESS,
+            Listener::closure({
+                let listener = UserCheckerListener::new(user_checker.clone());
+                move |event, _, _| {
+                    let event = event.downcast_mut::<AuthenticationSuccessEvent>().unwrap();
+                    Ok(listener.post_check_credentials(event)?)
+                }
+            }),
+            0,
+        )
+        .unwrap();
+
+    let manager = setup.create_manager(
+        vec![AuthenticatorObject::value(&dyn_authenticator(
+            &authenticator,
+        ))],
+        &[],
+        None,
+        ExposeSecurityLevel::None,
+    );
+
+    let Err(e) = manager.authenticate_user(
+        setup.user.clone(),
+        &dyn_authenticator(&authenticator),
+        &setup.request,
+        Vec::new(),
+        PhpArray::new(),
+    ) else {
+        panic!("The user checker should have rejected the user.");
+    };
+    assert!(
+        matches!(e.downcast_ref::<Error>(), Some(e) if matches!(e.class, Class::AccountExpired)),
+        "{e}"
+    );
+
+    let checked = user_checker.post_auth.lock().unwrap();
+    assert_eq!(1, checked.len());
+    assert!(Arc::ptr_eq(&checked[0], &setup.user));
+    assert_eq!(0, authenticator.successes.lock().unwrap().len());
+    assert!(setup.token_storage.get_token().unwrap().is_none());
 }
 
 /// An interactive authenticator that gives `$this->user`'s passport and

@@ -328,6 +328,52 @@ fn testInvalidValuesMinNamed() -> TestResult {
     )
 }
 
+/// `'a'` with a limit of 0.
+fn assert_too_long_for_zero(options: LengthOptions, limit_keys: &[&str], code: &str) -> TestResult {
+    let mut test = test_case();
+    test.validate(&Value::from("a"), &length(options))?;
+    let mut assertion = test
+        .build_violation("myMessage")
+        .set_parameter("{{ value }}", "\"a\"")
+        .set_parameter("{{ limit }}", 0);
+    for key in limit_keys {
+        assertion = assertion.set_parameter(key, 0);
+    }
+    assertion
+        .set_parameter("{{ value_length }}", 1)
+        .set_invalid_value("a")
+        .set_plural(0)
+        .set_code(code)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testInvalidValueWithZeroMaximumLength() -> TestResult {
+    assert_too_long_for_zero(
+        LengthOptions {
+            max: Some(0),
+            max_message: Some("myMessage".to_owned()),
+            ..LengthOptions::default()
+        },
+        &["{{ max }}"],
+        Length::TOO_LONG_ERROR,
+    )
+}
+
+#[test]
+fn testInvalidValueWithExactZeroLength() -> TestResult {
+    assert_too_long_for_zero(
+        LengthOptions {
+            exactly: Some(0),
+            exact_message: Some("myMessage".to_owned()),
+            ..LengthOptions::default()
+        },
+        &["{{ min }}", "{{ max }}"],
+        Length::NOT_EQUAL_LENGTH_ERROR,
+    )
+}
+
 #[test]
 fn testInvalidValuesMax() -> TestResult {
     assert_invalid(

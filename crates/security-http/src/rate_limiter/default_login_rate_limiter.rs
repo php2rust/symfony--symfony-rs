@@ -4,14 +4,25 @@
 //! This limiter prevents breadth-first attacks by enforcing a limit on
 //! username+IP and a (higher) limit on IP.
 //!
+//! Usernames are trimmed and case-folded, and their accents, invisible and
+//! control characters are removed, so that their variants share the same
+//! limit. PHP needs the intl and mbstring extensions for this; here, it is
+//! always done.
+//!
+//! IPv6 clients are limited by their /64 network, since a client commonly
+//! gets a whole /64 network.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/security-http RateLimiter/DefaultLoginRateLimiter.php
 
 use std::fmt;
-use std::sync::Arc;
+use std::net::Ipv6Addr;
+use std::sync::{Arc, LazyLock};
 
 use hmac::{Hmac, KeyInit, Mac};
+use php_pcre::Pcre;
+use php_value::string::trim;
 use php_value::{PhpString, Value, base64};
 use sha2::Sha256;
 use symfony_http_foundation::rate_limiter::{AbstractRequestRateLimiter, Error};
@@ -19,6 +30,8 @@ use symfony_http_foundation::request::Request;
 use symfony_rate_limiter::{LimiterInterface, RateLimiterFactoryInterface};
 use symfony_security_core::Error as SecurityError;
 use symfony_security_core::exception::Class;
+use symfony_string::intl::{self, Form};
+use symfony_string::mb;
 
 use crate::security_request_attributes::SecurityRequestAttributes;
 
@@ -65,6 +78,16 @@ impl DefaultLoginRateLimiter {
         })
     }
 
+    /// `createGlobalLimiter($request)`.
+    fn create_global_limiter(
+        &self,
+        request: &mut Request,
+    ) -> Result<Arc<dyn LimiterInterface>, Error> {
+        Ok(self
+            .global_factory
+            .create(Some(&self.hash(&client_network(request)?)))?)
+    }
+
     /// `createLocalLimiter($request)`.
     fn create_local_limiter(
         &self,
@@ -76,14 +99,9 @@ impl DefaultLoginRateLimiter {
         let username = username
             .to_php_string()
             .unwrap_or_else(|| PhpString::new(Vec::new()));
-        // `preg_match('//u', $username) ? mb_strtolower($username, 'UTF-8')
-        // : strtolower($username)`.
-        let mut data = match username.to_str() {
-            Some(text) => text.to_lowercase().into_bytes(),
-            None => username.as_bytes().to_ascii_lowercase(),
-        };
+        let mut data = canonical_username(&username);
         data.push(b'-');
-        data.extend_from_slice(client_ip(request)?.as_bytes());
+        data.extend(client_network(request)?);
 
         Ok(self.local_factory.create(Some(&self.hash(&data)))?)
     }
@@ -111,29 +129,58 @@ impl DefaultLoginRateLimiter {
     }
 }
 
-/// `$request->getClientIp()`, `''` for none.
-fn client_ip(request: &mut Request) -> Result<PhpString, Error> {
-    Ok(request
+/// `/[\p{Mn}\p{Me}\p{Cf}\p{Cc}]++/u`: accents, invisible and control
+/// characters.
+static INVISIBLE: LazyLock<Option<Pcre>> =
+    LazyLock::new(|| Pcre::new(b"/[\\p{Mn}\\p{Me}\\p{Cf}\\p{Cc}]++/u").ok());
+
+/// The username as the limiter counts it.
+fn canonical_username(username: &PhpString) -> Vec<u8> {
+    let Some(text) = username.to_str() else {
+        return trim(username.as_bytes()).to_ascii_lowercase();
+    };
+    let folded = mb::fold(&intl::normalize(text, Form::Nfkd)).into_bytes();
+    let visible = INVISIBLE
+        .as_ref()
+        .and_then(|invisible| invisible.replace(&folded, b"").ok())
+        .unwrap_or_default();
+    trim(&visible).to_vec()
+}
+
+/// `getClientNetwork($request)`: the client's address, or the /64 network of
+/// an IPv6 one.
+fn client_network(request: &mut Request) -> Result<Vec<u8>, Error> {
+    let ip = request
         .get_client_ip()?
-        .unwrap_or_else(|| PhpString::new(Vec::new())))
+        .unwrap_or_else(|| PhpString::new(Vec::new()));
+
+    Ok(
+        match ip.to_str().and_then(|ip| ip.parse::<Ipv6Addr>().ok()) {
+            Some(address) if address.to_ipv4_mapped().is_none() => {
+                let network = Ipv6Addr::from_bits(address.to_bits() >> 64 << 64);
+                format!("{network}/64").into_bytes()
+            }
+            _ => ip.as_bytes().to_vec(),
+        },
+    )
 }
 
 impl AbstractRequestRateLimiter for DefaultLoginRateLimiter {
     fn get_limiters(&self, request: &mut Request) -> Result<Vec<Arc<dyn LimiterInterface>>, Error> {
-        let ip = client_ip(request)?;
         Ok(vec![
-            self.global_factory
-                .create(Some(&self.hash(ip.as_bytes())))?,
+            self.create_global_limiter(request)?,
             self.create_local_limiter(request)?,
         ])
     }
 
-    /// `reset($request)`: clears the username+IP limit only.
+    /// `reset($request)`: clears the username+IP limit, and gives back the
+    /// token that the successful login took from the IP limit.
     ///
     /// The IP limit bounds how many usernames a single client may try, so
     /// it must survive the successful login of any one of them.
     fn reset_limiters(&self, request: &mut Request) -> Result<(), Error> {
         self.create_local_limiter(request)?.reset()?;
+        self.create_global_limiter(request)?.consume(-1)?;
         Ok(())
     }
 }

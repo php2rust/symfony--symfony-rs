@@ -1,4 +1,4 @@
-# symfony/notifier at 056e5c8e0f485d993a24e557ba6a09a957c0b489: upstream test	method	status	rust test
+# symfony/notifier at 494c9fbc129be6288f9136ddfbc44eb20427d90b: upstream test	method	status	rust test
 Tests/Channel/AbstractChannelTest.php	AbstractChannelTest::testChannelCannotBeConstructedWithoutTransportAndBus	ported	crates/notifier/tests/abstract_channel_test.rs::testChannelCannotBeConstructedWithoutTransportAndBus
 Tests/Channel/BrowserChannelTest.php	BrowserChannelTest::testImportanceLevelIsReflectedInFlashMessageType	ported	crates/notifier/tests/browser_channel_test.rs::testImportanceLevelIsReflectedInFlashMessageType
 Tests/Channel/BrowserChannelTest.php	BrowserChannelTest::testUnknownImportanceMappingIsReported	ported	crates/notifier/tests/browser_channel_test.rs::testUnknownImportanceMappingIsReported
@@ -75,4 +75,5 @@ Tests/Transport/TransportsTest.php	TransportsTest::testThrowExceptionIfTransport
 Tests/Transport/TransportsTest.php	TransportsTest::testThrowExceptionIfTransportDefinedByMessageIsNotSupported	ported	crates/notifier/tests/transports_test.rs::testThrowExceptionIfTransportDefinedByMessageIsNotSupported
 Tests/TransportTest.php	TransportTest::testAllFactoriesAreListed	n/a: upstream skips it: the Notifier bridges are not in symfony/notifier (each bridge is its own package)	
 Tests/TransportTest.php	TransportTest::testDefaultFactories	ported	crates/notifier/tests/transport_test.rs::testDefaultFactories
+Tests/TransportTest.php	TransportTest::testFromDsnWithSeveralDsns	ported	crates/notifier/tests/transport_test.rs::testFromDsnWithSeveralDsns
 Tests/TransportTest.php	TransportTest::testFromDsnWithUnsupportedScheme	ported	crates/notifier/tests/transport_test.rs::testFromDsnWithUnsupportedScheme

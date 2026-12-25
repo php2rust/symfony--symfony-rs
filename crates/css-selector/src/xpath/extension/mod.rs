@@ -104,3 +104,15 @@ pub(crate) fn with_condition(mut xpath: XPathExpr, condition: &[u8]) -> XPathExp
     xpath.and(condition);
     xpath
 }
+
+/// `positionsToSiblings()` of the combination and the relation extension:
+/// `position()` and `last()` as tests on the siblings, since they don't
+/// count the preceding siblings on the following-sibling axis.
+fn positions_to_siblings(xpath: XPathExpr) -> XPathExpr {
+    if !xpath.to_php_string().starts_with(b"*/") {
+        return xpath;
+    }
+    let element = xpath.get_element();
+    let condition = XPathExpr::positions_to_siblings(&xpath.get_condition(), element);
+    XPathExpr::new(b"", element, &condition, false)
+}

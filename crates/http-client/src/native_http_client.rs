@@ -397,11 +397,9 @@ impl HttpClientInterface for NativeHttpClient {
 
     fn with_options(&self, options: PhpArray) -> Result<Self> {
         Ok(Self {
-            default_options: self.trait_.merge_default_options(
-                options,
-                &self.default_options,
-                false,
-            )?,
+            default_options: self
+                .trait_
+                .with_options(options, &self.default_options, false)?,
             multi: Arc::clone(&self.multi),
             trait_: self.trait_.clone(),
         })
@@ -653,6 +651,9 @@ impl Resolver {
             ));
         }
 
+        // the fragment is for the client only, but the full URL is sent to proxies
+        url.fragment = None;
+
         let scheme = url.scheme.clone().unwrap_or_default();
         let redirect = RedirectResolver::new(&options, scheme, authority, proxy, on_progress);
         Ok((
@@ -852,6 +853,8 @@ impl RedirectResolver {
             ));
         }
 
+        url.fragment = None;
+
         Ok(Some(String::from_utf8_lossy(&url.implode()).into_owned()))
     }
 }
@@ -1013,8 +1016,16 @@ fn configure_headers_and_proxy(
         }
     }
 
-    if let Some(auth) = &proxy.auth {
-        request_headers.push([b"Proxy-Authorization: ".as_slice(), auth].concat());
+    // PHP removes Proxy-Authorization from requests sent through a tunnel only when no other header contains this name before it
+    let given = request_headers
+        .extract_if(.., |h| starts_with_ci(h, "Proxy-Authorization:"))
+        .collect::<Vec<_>>();
+    let configured = || {
+        let auth = proxy.auth.as_ref()?;
+        Some([b"Proxy-Authorization: ".as_slice(), auth].concat())
+    };
+    if let Some(proxy_auth) = given.into_iter().next().or_else(configured) {
+        request_headers.insert(0, proxy_auth);
     }
 
     context.proxy = Some(proxy.url.clone());

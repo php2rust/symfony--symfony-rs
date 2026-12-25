@@ -166,14 +166,10 @@ impl GuardListener {
             return Ok(variables);
         };
 
-        let Some(role_hierarchy) = &self.role_hierarchy else {
-            return Err(Error::thrown(Thrown::new(
-                "Error",
-                "Call to a member function getReachableRoleNames() on null",
-                0,
-            )));
-        };
-        let role_names = role_hierarchy.get_reachable_role_names(&token.get_role_names());
+        let mut role_names = token.get_role_names();
+        if let Some(role_hierarchy) = &self.role_hierarchy {
+            role_names = role_hierarchy.get_reachable_role_names(&role_names);
+        }
         variables.insert("token", token_value(&token));
         variables.insert(
             "user",

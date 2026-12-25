@@ -694,26 +694,30 @@ pub(crate) fn from_code_points<S: AbstractString>(codes: &[i64]) -> Result<S> {
 pub(crate) fn camel<S: AbstractString>(s: &S) -> Result<S> {
     let words =
         Regex::new(b"/[^\\pL0-9]++/u", "preg_replace")?.replace(s.as_bytes(), b" ", None)?;
-    let mut first = true;
-    let out = Regex::new(b"/\\b.(?!\\p{Lu})/u", "preg_replace_callback")?.replace_callback(
-        &words,
-        None,
-        |m| {
-            let c = std::str::from_utf8(m[0].unwrap_or_default()).unwrap_or_default();
-            let out = if first {
-                if c == "\u{130}" {
-                    "i\u{307}".to_owned()
-                } else {
-                    mb::strtolower(c)
-                }
-            } else {
-                c.chars().map(mb::title_char).collect()
-            };
-            first = false;
-            Ok(out.into_bytes())
-        },
-    )?;
-    Ok(s.with_string(out.into_iter().filter(|&b| b != b' ').collect()))
+    let words = String::from_utf8(words).unwrap_or_default();
+    let mut parts = words.trim_matches(' ').split(' ');
+    let first = parts.next().unwrap_or_default();
+
+    // the first word starts lowercased unless an uppercase letter follows (XMLHttpRequest, iPhone), the other ones start uppercased
+    let mut chars = first.chars();
+    let mut out = if Regex::new(b"/^.\\p{Lu}/u", "preg_match")?
+        .first(first.as_bytes(), 0)?
+        .is_some()
+    {
+        first.to_owned()
+    } else {
+        match chars.next() {
+            None => String::new(),
+            Some('\u{130}') => format!("i\u{307}{}", chars.as_str()),
+            Some(c) => mb::strtolower(c.encode_utf8(&mut [0; 4])) + chars.as_str(),
+        }
+    };
+    for part in parts {
+        let mut chars = part.chars();
+        out.extend(chars.next().map(mb::title_char));
+        out.push_str(chars.as_str());
+    }
+    Ok(s.with_string(out.into_bytes()))
 }
 
 /// `codePointsAt($offset)` (`AbstractUnicodeString`'s).
@@ -829,9 +833,9 @@ pub(crate) fn reverse<S: AbstractString>(s: &S) -> S {
 /// `snake()`.
 pub(crate) fn snake<S: AbstractString>(s: &S) -> Result<S> {
     let camel = s.camel()?;
-    let first = Regex::new(b"/(\\p{Lu}+)(\\p{Lu}\\p{Ll})/u", "preg_replace")?.replace(
+    let first = Regex::new(b"/(\\p{Lu})(?=\\p{Lu}\\p{Ll})/u", "preg_replace")?.replace(
         camel.as_bytes(),
-        b"\\1_\\2",
+        b"\\1_",
         None,
     )?;
     let second = Regex::new(b"/([\\p{Ll}0-9])(\\p{Lu})/u", "preg_replace")?

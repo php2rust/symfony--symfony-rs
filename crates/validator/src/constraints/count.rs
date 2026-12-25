@@ -8,7 +8,6 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
 use php_value::{PhpArray, Thrown, Value, ops};
 
 use crate::constraint::{Constraint, ConstraintBase};
@@ -171,10 +170,7 @@ impl ConstraintValidatorInterface for CountValidator {
             return Err(Error::unexpected_value(value, "array|\\Countable"));
         };
 
-        // `$constraint->min == $constraint->max`: PHP's `==`, so null
-        // equals 0 too.
-        let int = |value: Option<i64>| value.map_or(Value::Null, Value::Int);
-        let exactly_option_enabled = loose_equals(&int(constraint.min), &int(constraint.max));
+        let exactly_option_enabled = constraint.min == constraint.max;
 
         if let Some(max) = constraint.max
             && count > max
@@ -224,6 +220,10 @@ impl ConstraintValidatorInterface for CountValidator {
             let divisible_by = DivisibleBy::new(ComparisonOptions {
                 value: Value::Int(divisible_by),
                 message: Some(constraint.divisible_by_message.clone()),
+                common: Common {
+                    groups: Some(constraint.base.groups()),
+                    payload: constraint.base.payload.clone(),
+                },
                 ..ComparisonOptions::default()
             })?;
             let group = context.get_group().map(Groups::from);

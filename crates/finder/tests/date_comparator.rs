@@ -7,7 +7,7 @@
 
 use common::{TestResult, bytes, provider};
 use php2rs_compatibility_tools::value::Value;
-use php2rs_rustfony_finder::DateComparator;
+use php2rs_rustfony_finder::{DateComparator, Error};
 
 use crate::common;
 
@@ -38,7 +38,7 @@ fn ints(v: &Value) -> Vec<i64> {
 #[test]
 fn testTest() -> TestResult {
     let rows = provider("DateComparatorTest", "testTest");
-    assert_eq!(rows.len(), 8);
+    assert_eq!(rows.len(), 14);
     for (_, args) in rows {
         let c = DateComparator::new(&bytes(&args[0]))?;
         for m in ints(&args[1]) {
@@ -49,4 +49,18 @@ fn testTest() -> TestResult {
         }
     }
     Ok(())
+}
+
+/// `provideEmptyDateExpressions()`.
+#[test]
+fn testRejectEmptyDateExpressions() {
+    for expression in [" ", "\t\n", "after ", "since  ", "> ", "<= "] {
+        assert!(
+            matches!(
+                DateComparator::new(expression.as_bytes()),
+                Err(Error::InvalidArgument(_))
+            ),
+            "{expression:?}"
+        );
+    }
 }

@@ -211,11 +211,30 @@ impl DoctrineDbalStore {
             // NOW() is in the session time zone, so UNIX_TIMESTAMP(NOW(6)) jumps by an hour when DST ends
             Platform::MySql => "UNIX_TIMESTAMP() + MICROSECOND(NOW(6)) / 1e6".to_owned(),
             Platform::Sqlite => "(julianday('now') - 2440587.5) * 86400.0".to_owned(),
-            Platform::PostgreSql => "CAST(EXTRACT(epoch FROM NOW()) AS DOUBLE PRECISION)".to_owned(),
+            // NOW() is the time the transaction started, not the time of the statement
+            Platform::PostgreSql => "CAST(EXTRACT(epoch FROM statement_timestamp()) AS DOUBLE PRECISION)".to_owned(),
             Platform::Oracle => "(TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp)".to_owned(),
             Platform::SqlServer => "CAST(DATEDIFF_BIG(ms, '1970-01-01', SYSUTCDATETIME()) AS FLOAT) / 1000.0".to_owned(),
             // (new \DateTimeImmutable())->format('U.u')
             Platform::Other => format!("{:.6}", crate::php::microtime()),
+        })
+    }
+
+    /// `getExpirationStatement($ttl)`: the SQL expression of the expiration
+    /// time of a lock. The value is rounded up where the database stores it
+    /// as an integer, so that the lock doesn't expire before its key.
+    fn expiration_statement(&self, ttl: f64) -> Result<String> {
+        let expiration = format!(
+            "{} + {}",
+            self.current_timestamp()?,
+            crate::php::float_to_string(ttl)
+        );
+        Ok(match self.platform()? {
+            Platform::MySql | Platform::PostgreSql | Platform::Oracle => {
+                format!("CEIL({expiration})")
+            }
+            Platform::SqlServer => format!("CEILING({expiration})"),
+            Platform::Sqlite | Platform::Other => expiration,
         })
     }
 
@@ -273,9 +292,8 @@ impl DoctrineDbalStore {
             expiration_col,
         } = &self.table.options;
         let sql = format!(
-            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (?, ?, {} + {})",
-            self.current_timestamp()?,
-            self.table.initial_ttl
+            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (?, ?, {})",
+            self.expiration_statement(self.initial_ttl_f64())?
         );
         let (params, param_types) = self.insert_params(key);
         match self.execute_statement(&sql, &params, &param_types) {
@@ -313,9 +331,9 @@ impl DoctrineDbalStore {
             expiration_col,
         } = &self.table.options;
         let now = self.current_timestamp()?;
-        let ttl = self.table.initial_ttl;
+        let expiration = self.expiration_statement(self.initial_ttl_f64())?;
         let sql = format!(
-            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (?, ?, {now} + {ttl}) ON CONFLICT ({id_col}) DO UPDATE SET {token_col} = EXCLUDED.{token_col}, {expiration_col} = EXCLUDED.{expiration_col} WHERE {table}.{token_col} = EXCLUDED.{token_col} OR {table}.{expiration_col} <= {now}"
+            "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (?, ?, {expiration}) ON CONFLICT ({id_col}) DO UPDATE SET {token_col} = EXCLUDED.{token_col}, {expiration_col} = EXCLUDED.{expiration_col} WHERE {table}.{token_col} = EXCLUDED.{token_col} OR {table}.{expiration_col} <= {now}"
         );
         let (params, param_types) = self.insert_params(key);
         let rows = match self.execute_statement(&sql, &params, &param_types) {
@@ -354,18 +372,17 @@ impl DoctrineDbalStore {
             expiration_col,
         } = &self.table.options;
         let now = self.current_timestamp()?;
+        let expiration = self.expiration_statement(ttl)?;
         let sql = format!(
-            "UPDATE {table} SET {expiration_col} = {now} + ?, {token_col} = ? WHERE {id_col} = ? AND ({token_col} = ? OR {expiration_col} <= {now})"
+            "UPDATE {table} SET {expiration_col} = {expiration}, {token_col} = ? WHERE {id_col} = ? AND ({token_col} = ? OR {expiration_col} <= {now})"
         );
         let token = Value::from(self.table.unique_token(key));
         let params = list([
-            Value::Float(ttl),
             token.clone(),
             Value::from(DatabaseTable::key_name(key)),
             token,
         ]);
         let param_types = types(&[
-            ParameterType::Integer,
             ParameterType::String,
             ParameterType::String,
             ParameterType::String,

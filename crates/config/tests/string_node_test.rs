@@ -1,12 +1,12 @@
-//! StringNodeTest.php at symfony/config v8.1.10. Names and assertions are
+//! StringNodeTest.php at symfony/config v8.1.15. Names and assertions are
 //! PHPUnit's; the `#[TestWith]` rows are upstream's.
 //!
 //! Upstream: symfony/config Tests/Definition/StringNodeTest.php
 
-use common::{TestResult, expect_class};
+use common::{TestResult, expect_class, expect_exception};
 use php_value::{PhpArray, Value, php_array};
-use symfony_config::Class;
 use symfony_config::definition::StringNode;
+use symfony_config::{Class, Error, Node};
 
 use crate::common;
 
@@ -35,5 +35,40 @@ fn testNormalizeThrowsExceptionOnInvalidValues() -> TestResult {
         let node = StringNode::new("test", None)?;
         expect_class(node.normalize(value), Class::InvalidType);
     }
+    Ok(())
+}
+
+fn node_with_default(default: Value) -> Result<Node, Error> {
+    let node = StringNode::new("test", None)?;
+    node.set_default_value(default)?;
+    Ok(node)
+}
+
+#[test]
+fn testNullIsAcceptedWhenTheDefaultIsNull() -> TestResult {
+    let node = node_with_default(Value::Null)?;
+
+    assert!(node.normalize(Value::Null)?.is_null());
+    assert!(node.finalize(Value::Null)?.is_null());
+    Ok(())
+}
+
+#[test]
+fn testInvalidValueWhenTheDefaultIsNull() -> TestResult {
+    expect_exception(
+        node_with_default(Value::Null)?.normalize(1.into()),
+        Class::InvalidType,
+        "Invalid type for path \"test\". Expected \"string\" or \"null\", but got \"int\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testNullIsRejectedWhenTheDefaultIsNotNull() -> TestResult {
+    expect_exception(
+        node_with_default("foo".into())?.normalize(Value::Null),
+        Class::InvalidType,
+        "Invalid type for path \"test\". Expected \"string\", but got \"null\".",
+    );
     Ok(())
 }

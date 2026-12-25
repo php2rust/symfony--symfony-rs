@@ -1,4 +1,4 @@
-# symfony/intl at 9a8ba3a0af4db32bf228ca841c319d5dc97f7d02: upstream test	method	status	rust test
+# symfony/intl at 36bda08732b400e68e5aa156c7b1e8b95feba39d: upstream test	method	status	rust test
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarNotSet	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarNotSet
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarSetFalse	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarSetFalse
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarSetTrue	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarSetTrue
@@ -14,6 +14,7 @@ Tests/CountriesTest.php	CountriesTest::testGetAlpha3NameWithInvalidCountryCode	p
 Tests/CountriesTest.php	CountriesTest::testGetAlpha3Names	ported	crates/intl/tests/countries_test.rs::testGetAlpha3Names
 Tests/CountriesTest.php	CountriesTest::testGetCountryCodes	ported	crates/intl/tests/countries_test.rs::testGetCountryCodes
 Tests/CountriesTest.php	CountriesTest::testGetName	ported	crates/intl/tests/countries_test.rs::testGetName
+Tests/CountriesTest.php	CountriesTest::testGetNameInAThreeLetterLocale	ported	crates/intl/tests/countries_test.rs::testGetNameInAThreeLetterLocale
 Tests/CountriesTest.php	CountriesTest::testGetNameUsesTheParentLocale	ported	crates/intl/tests/countries_test.rs::testGetNameUsesTheParentLocale
 Tests/CountriesTest.php	CountriesTest::testGetNameWithInvalidCountryCode	ported	crates/intl/tests/countries_test.rs::testGetNameWithInvalidCountryCode
 Tests/CountriesTest.php	CountriesTest::testGetNames	ported	crates/intl/tests/countries_test.rs::testGetNames
@@ -72,7 +73,7 @@ Tests/CurrenciesTest.php	CurrenciesTest::testGetNumericCode	ported	crates/intl/t
 Tests/CurrenciesTest.php	CurrenciesTest::testGetNumericCodeFailsIfNoNumericEquivalent	ported	crates/intl/tests/currencies_test.rs::testGetNumericCodeFailsIfNoNumericEquivalent
 Tests/CurrenciesTest.php	CurrenciesTest::testGetRoundingIncrement	ported	crates/intl/tests/currencies_test.rs::testGetRoundingIncrement
 Tests/CurrenciesTest.php	CurrenciesTest::testGetSymbol	ported	crates/intl/tests/currencies_test.rs::testGetSymbol
-Tests/CurrenciesTest.php	CurrenciesTest::testInactiveCurrenciesOfChinaIn2025	ported	crates/intl/tests/currencies_test.rs::testInactiveCurrenciesOfChinaIn2025
+Tests/CurrenciesTest.php	CurrenciesTest::testInactiveCurrenciesOfFranceIn2025	ported	crates/intl/tests/currencies_test.rs::testInactiveCurrenciesOfFranceIn2025
 Tests/CurrenciesTest.php	CurrenciesTest::testIsValidInAnyCountryWithUnknownCurrencyThrowsException	ported	crates/intl/tests/currencies_test.rs::testIsValidInAnyCountryWithUnknownCurrencyThrowsException
 Tests/CurrenciesTest.php	CurrenciesTest::testIsValidInCountryWithUnknownCurrencyThrowsException	ported	crates/intl/tests/currencies_test.rs::testIsValidInCountryWithUnknownCurrencyThrowsException
 Tests/CurrenciesTest.php	CurrenciesTest::testUsdCurrencyDoesNotExistInFranceIn2025	ported	crates/intl/tests/currencies_test.rs::testUsdCurrencyDoesNotExistInFranceIn2025
@@ -181,6 +182,7 @@ Tests/ScriptsTest.php	ScriptsTest::testGetNamesDefaultLocale	ported	crates/intl/
 Tests/ScriptsTest.php	ScriptsTest::testGetNamesSupportsAliases	ported	crates/intl/tests/scripts_test.rs::testGetNamesSupportsAliases
 Tests/ScriptsTest.php	ScriptsTest::testGetScriptCodes	ported	crates/intl/tests/scripts_test.rs::testGetScriptCodes
 Tests/TimezonesTest.php	TimezonesTest::testExists	ported	crates/intl/tests/timezones_test.rs::testExists
+Tests/TimezonesTest.php	TimezonesTest::testExistsWithNullByte	ported	crates/intl/tests/timezones_test.rs::testExistsWithNullByte
 Tests/TimezonesTest.php	TimezonesTest::testForCountryCode	ported	crates/intl/tests/timezones_test.rs::testForCountryCode
 Tests/TimezonesTest.php	TimezonesTest::testForCountryCodeAvailability	ported	crates/intl/tests/timezones_test.rs::testForCountryCodeAvailability
 Tests/TimezonesTest.php	TimezonesTest::testForCountryCodeWithUnknownCountry	ported	crates/intl/tests/timezones_test.rs::testForCountryCodeWithUnknownCountry
@@ -190,6 +192,7 @@ Tests/TimezonesTest.php	TimezonesTest::testGetCountryCodeAvailability	ported	cra
 Tests/TimezonesTest.php	TimezonesTest::testGetCountryCodeWithUnknownTimezone	ported	crates/intl/tests/timezones_test.rs::testGetCountryCodeWithUnknownTimezone
 Tests/TimezonesTest.php	TimezonesTest::testGetGmtOffset	ported	crates/intl/tests/timezones_test.rs::testGetGmtOffset
 Tests/TimezonesTest.php	TimezonesTest::testGetGmtOffsetAvailability	ported	crates/intl/tests/timezones_test.rs::testGetGmtOffsetAvailability
+Tests/TimezonesTest.php	TimezonesTest::testGetGmtOffsetWithSecondsInTheOffset	ported	crates/intl/tests/timezones_test.rs::testGetGmtOffsetWithSecondsInTheOffset
 Tests/TimezonesTest.php	TimezonesTest::testGetIds	ported	crates/intl/tests/timezones_test.rs::testGetIds
 Tests/TimezonesTest.php	TimezonesTest::testGetName	ported	crates/intl/tests/timezones_test.rs::testGetName
 Tests/TimezonesTest.php	TimezonesTest::testGetNameDefaultLocale	ported	crates/intl/tests/timezones_test.rs::testGetNameDefaultLocale
@@ -199,6 +202,7 @@ Tests/TimezonesTest.php	TimezonesTest::testGetNames	ported	crates/intl/tests/tim
 Tests/TimezonesTest.php	TimezonesTest::testGetNamesDefaultLocale	ported	crates/intl/tests/timezones_test.rs::testGetNamesDefaultLocale
 Tests/TimezonesTest.php	TimezonesTest::testGetNamesSupportsAliases	ported	crates/intl/tests/timezones_test.rs::testGetNamesSupportsAliases
 Tests/TimezonesTest.php	TimezonesTest::testGetRawOffset	ported	crates/intl/tests/timezones_test.rs::testGetRawOffset
+Tests/TimezonesTest.php	TimezonesTest::testGetRawOffsetAroundTransitionsDoesNotDependOnDefaultTimezone	ported	crates/intl/tests/timezones_test.rs::testGetRawOffsetAroundTransitionsDoesNotDependOnDefaultTimezone
 Tests/TimezonesTest.php	TimezonesTest::testGetRawOffsetChangeTimeCountry	ported	crates/intl/tests/timezones_test.rs::testGetRawOffsetChangeTimeCountry
 Tests/TimezonesTest.php	TimezonesTest::testGetRawOffsetWithUnknownTimezone	ported	crates/intl/tests/timezones_test.rs::testGetRawOffsetWithUnknownTimezone
 Tests/Util/GitRepositoryTest.php	GitRepositoryTest::testItCheckoutsToTheLastTag	n/a: GitRepository is for the data update only; not ported	

@@ -1,4 +1,4 @@
-# symfony/process at 08aa69fa0998bb65a089f9e148a2c0f8b391398e: upstream test	method	status	rust test
+# symfony/process at 40b982efba3bbccf83995c31cd27d0dfa52b7335: upstream test	method	status	rust test
 Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testItReturnsFastAfterStart	ported	crates/process/tests/create_new_console_test.rs::testItReturnsFastAfterStart
 Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testOptionCreateNewConsole	ported	crates/process/tests/create_new_console_test.rs::testOptionCreateNewConsole
 Tests/ExecutableFinderTest.php	ExecutableFinderTest::testEmptyDirInPath	ported	crates/process/tests/executable_finder_test.rs::testEmptyDirInPath
@@ -26,6 +26,7 @@ Tests/PhpProcessTest.php	PhpProcessTest::testPassingPhpExplicitly	n/a: PhpProces
 Tests/PhpProcessTest.php	PhpProcessTest::testProcessCannotBeCreatedUsingFromShellCommandLine	n/a: PhpProcess runs PHP source code in a PHP interpreter (none in a Rust port)	
 Tests/PhpSubprocessTest.php	PhpSubprocessTest::testForkDoesNotRemoveTemporaryIni	n/a: PhpSubprocess starts the running PHP binary with its php.ini (none in a Rust port)	
 Tests/PhpSubprocessTest.php	PhpSubprocessTest::testSubprocess	n/a: PhpSubprocess starts the running PHP binary with its php.ini (none in a Rust port)	
+Tests/Pipes/UnixPipesTest.php	UnixPipesTest::testReadIsBoundedWhenMoreDataKeepsArriving	ported	crates/process/src/pipes.rs::testReadIsBoundedWhenMoreDataKeepsArriving
 Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testDisabledOutputInFailedExceptionDoesNotPopulateOutput	ported	crates/process/tests/process_failed_exception_test.rs::testDisabledOutputInFailedExceptionDoesNotPopulateOutput
 Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testProcessFailedExceptionPopulatesInformationFromProcessOutput	ported	crates/process/tests/process_failed_exception_test.rs::testProcessFailedExceptionPopulatesInformationFromProcessOutput
 Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testProcessFailedExceptionThrowsException	ported	crates/process/tests/process_failed_exception_test.rs::testProcessFailedExceptionThrowsException
@@ -41,6 +42,7 @@ Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnTerminatedProcess	ported	cr
 Tests/ProcessTest.php	ProcessTest::testDisableOutputDisablesTheOutput	ported	crates/process/tests/process_test.rs::testDisableOutputDisablesTheOutput
 Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileIdleTimeoutIsSet	ported	crates/process/tests/process_test.rs::testDisableOutputWhileIdleTimeoutIsSet
 Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileRunningThrowsException	ported	crates/process/tests/process_test.rs::testDisableOutputWhileRunningThrowsException
+Tests/ProcessTest.php	ProcessTest::testDisableOutputWithOpenBasedir	n/a: PHP's open_basedir ini setting (no such setting in a Rust program)	
 Tests/ProcessTest.php	ProcessTest::testEnableOrDisableOutputAfterRunDoesNotThrowException	ported	crates/process/tests/process_test.rs::testEnableOrDisableOutputAfterRunDoesNotThrowException
 Tests/ProcessTest.php	ProcessTest::testEnableOutputWhileRunningThrowsException	ported	crates/process/tests/process_test.rs::testEnableOutputWhileRunningThrowsException
 Tests/ProcessTest.php	ProcessTest::testEnvArgument	ported	crates/process/tests/process_test.rs::testEnvArgument
@@ -52,6 +54,7 @@ Tests/ProcessTest.php	ProcessTest::testEnvVarNamesCastToString	ported	crates/pro
 Tests/ProcessTest.php	ProcessTest::testEnvVarNamesEmpty	ported	crates/process/tests/process_test.rs::testEnvVarNamesEmpty
 Tests/ProcessTest.php	ProcessTest::testEnvVarNamesWithEqualsSigns	ported	crates/process/tests/process_test.rs::testEnvVarNamesWithEqualsSigns
 Tests/ProcessTest.php	ProcessTest::testEnvVarNamesWithNullBytes	ported	crates/process/tests/process_test.rs::testEnvVarNamesWithNullBytes
+Tests/ProcessTest.php	ProcessTest::testErrorHandlerIsRestoredWhenWaitIsInterruptedByException	n/a: checks PHP's set_error_handler() stack (no PHP warnings in Rust)	
 Tests/ProcessTest.php	ProcessTest::testEscapeArgument	ported	crates/process/tests/process_test.rs::testEscapeArgument
 Tests/ProcessTest.php	ProcessTest::testExitCodeCommandFailed	ported	crates/process/tests/process_test.rs::testExitCodeCommandFailed
 Tests/ProcessTest.php	ProcessTest::testExitCodeIsAvailableAfterSignal	ported	crates/process/tests/process_test.rs::testExitCodeIsAvailableAfterSignal
@@ -90,6 +93,7 @@ Tests/ProcessTest.php	ProcessTest::testIteratorEndsAfterWaitUntilTimedOut	ported
 Tests/ProcessTest.php	ProcessTest::testIteratorInput	ported	crates/process/tests/process_test.rs::testIteratorInput
 Tests/ProcessTest.php	ProcessTest::testIteratorInputDoesNotWaitForOutput	ported	crates/process/tests/process_test.rs::testIteratorInputDoesNotWaitForOutput
 Tests/ProcessTest.php	ProcessTest::testIteratorOutput	ported	crates/process/tests/process_test.rs::testIteratorOutput
+Tests/ProcessTest.php	ProcessTest::testIteratorOutputComesInBoundedPiecesWhenWrittenFasterThanRead	ported	crates/process/tests/process_test.rs::testIteratorOutputComesInBoundedPiecesWhenWrittenFasterThanRead
 Tests/ProcessTest.php	ProcessTest::testKillSignalTerminatesProcessCleanly	ported	crates/process/tests/process_test.rs::testKillSignalTerminatesProcessCleanly
 Tests/ProcessTest.php	ProcessTest::testLiveStreamAsInput	ported	crates/process/tests/process_test.rs::testLiveStreamAsInput
 Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProcGetStatus	ported	crates/process/tests/process_test.rs::testLongRunningProcessWithMultipleCallsToProcGetStatus
@@ -145,6 +149,7 @@ Tests/ProcessTest.php	ProcessTest::testTTYCommandExitCode	ported	crates/process/
 Tests/ProcessTest.php	ProcessTest::testTTYInWindowsEnvironment	ported	crates/process/tests/process_test.rs::testTTYInWindowsEnvironment
 Tests/ProcessTest.php	ProcessTest::testTermSignalTerminatesProcessCleanly	ported	crates/process/tests/process_test.rs::testTermSignalTerminatesProcessCleanly
 Tests/ProcessTest.php	ProcessTest::testThatProcessDoesNotThrowWarningDuringRun	n/a: checks PHP's error_get_last() (no PHP warnings in Rust)	
+Tests/ProcessTest.php	ProcessTest::testTimeoutWhenInputStreamOnEmptyProvidesNoInput	ported	crates/process/tests/process_test.rs::testTimeoutWhenInputStreamOnEmptyProvidesNoInput
 Tests/ProcessTest.php	ProcessTest::testUpdateStatus	ported	crates/process/tests/process_test.rs::testUpdateStatus
 Tests/ProcessTest.php	ProcessTest::testValidInput	ported	crates/process/tests/process_test.rs::testValidInput
 Tests/ProcessTest.php	ProcessTest::testWaitStoppedDeadProcess	ported	crates/process/tests/process_test.rs::testWaitStoppedDeadProcess

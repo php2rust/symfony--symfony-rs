@@ -1,6 +1,6 @@
 # Symfony Finder
 
-A port of `symfony/finder` v8.1.10 (`2f4c0f26`),
+A port of `symfony/finder` v8.1.15 (`7879d2c6`),
 as installed by symfony/demo. MIT; Symfony source and tests copyright
 Fabien Potencier. No PHP or PCRE source code is used: the PHP built-ins
 (`src/php.rs`, `src/date.rs`, `src/fs.rs`) and the PCRE pattern
@@ -23,20 +23,22 @@ assert!(finder.has_results().unwrap());
 
 | Contract | Source | Evidence |
 |---|---|---|
-| Comparators: operators, targets as PHP strings, PHP 8 comparison of ints and numeric strings, magnitudes, upstream's messages | `Comparator/*.php` | ComparatorTest (3), NumberComparatorTest (2), DateComparatorTest (2); 63 NumberComparator and 1,156 comparison vectors |
-| `Glob::toRegex()` text for every flag and delimiter combination | `Glob.php` | GlobTest (13); 402 recorded globs |
-| `Gitignore::toRegex()` / `toRegexMatchingNegatedPatterns()` text and matching | `Gitignore.php` | GitignoreTest (3, 535 provider rows); 37 recorded lines |
-| Finder: `in()` (directories and `glob()` with braces), `append()`, depth, name, contains, path, size, date, exclude, dot and VCS files, `.gitignore` and `.git/info/exclude`, prune filters, sorting, `count()`, `hasResults()`, upstream's messages | `Finder.php`, `Iterator/*.php`, `SplFileInfo.php`, `Exception/*.php` | FinderTest (81), the other Iterator tests (21), VcsIgnoredFilterIteratorTest (15), GlobTest's 4 directory tests |
+| Comparators: operators, targets as PHP strings, PHP 8 comparison of ints and numeric strings, magnitudes, upstream's messages | `Comparator/*.php` | ComparatorTest (3), NumberComparatorTest (2), DateComparatorTest (3); 63 NumberComparator and 1,156 comparison vectors |
+| `Glob::toRegex()` text for every flag and delimiter combination | `Glob.php` | GlobTest (16); 402 recorded globs |
+| `Gitignore::toRegex()` / `toRegexMatchingNegatedPatterns()` text and matching | `Gitignore.php` | GitignoreTest (4, 535 provider rows); 37 recorded lines |
+| Finder: `in()` (directories and `glob()` with braces), `append()`, depth, name, contains, path, size, date, exclude, dot and VCS files, `.gitignore` and `.git/info/exclude`, prune filters, sorting, `count()`, `hasResults()`, upstream's messages | `Finder.php`, `Iterator/*.php`, `SplFileInfo.php`, `Exception/*.php` | FinderTest (82), the other Iterator tests (21), VcsIgnoredFilterIteratorTest (15 of 16), GlobTest's 4 directory tests |
 | Order of filters, callbacks and stat calls on stream wrappers (`fs::stream_wrapper_register()`) | `Finder.php`, `Iterator/ExcludeDirectoryFilterIterator.php`, `Iterator/RecursiveDirectoryIterator.php` | testFilterPrune's call log |
 | `embedded`: files compiled into the binary, served under `vendor://<path>` by a stream wrapper (as a phar is): read, `is_file()`/`is_dir()` on each parent directory, directory listing; mtime 0 | (Rust only) | embeddedFilesAreFilesAndTheirParentsDirectories |
 | `preg_match` on delimited patterns: delimiters, modifiers `imsxuADUSXn`, PCRE's `$`, `\Z`, `{` and byte semantics; unsupported features refused | (PHP behaviour) | 137 patterns x 62 subjects recorded from PHP |
 | `strnatcmp()`, `strnatcasecmp()`, `strcasecmp()` | (PHP behaviour) | 2,500 recorded pairs |
 | `spl_file`: PHP's `\SplFileInfo` and `\SplFileObject` as PHP objects (`getPathname()`, `getFilename()`, `getPath()`, `getBasename()`, `getExtension()`, `getRealPath()`, the stat getters (`getATime()` ... `getGroup()`, `getType()`) with their "stat failed" `RuntimeException` for a URL, `isWritable()` ... `isLink()`, `getLinkTarget()`, `openFile()`; `SplFileObject`'s `rewind()`, `eof()`, `fgets()`, `key()` (the lines `fgets()` read), `getFlags()`/`setFlags()`, `getMaxLineLen()` (0), `getCsvControl()` (the defaults), `fstat()` (13 numbered and 13 named entries; `fs::Stat` has dev, ino, nlink, uid, gid, rdev, blksize, blocks)), trailing `/` as PHP drops them, `RuntimeException` texts of a stream that cannot be opened | (PHP behaviour) | spl_file unit tests (probed with PHP 8.4.27); serializer DataUriNormalizerTest (20); var-dumper SplCasterTest (9) |
 
-The manifest (`parity/symfony/finder.tsv`) has 139 tests ported and 4
+The manifest (`parity/symfony/finder.tsv`) has 145 tests ported and 5
 `n/a`: FinderOpenBasedirTest (incomplete upstream; `open_basedir`), two
-FTP integration tests, and CustomFilterIteratorTest::testWithInvalidFilter
-(a filter is a closure by type).
+FTP integration tests, CustomFilterIteratorTest::testWithInvalidFilter
+(a filter is a closure by type), and
+VcsIgnoredFilterIteratorTest::testRepositoryAtTheRootOfADrive (Windows
+only).
 
 Vectors: `scripts/record.sh finder` runs `oracle/recorders/finder_providers.php`
 (upstream's provider rows, which the ports of the provider tests replay)

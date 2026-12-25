@@ -131,7 +131,7 @@ impl Scanner {
             message: format!("file_get_contents({file_path}): Failed to open stream: {e}"),
         })?;
         Dotenv::new()
-            .parse(globals, &data, ".env")
+            .parse(&mut globals.snapshot(), &data, ".env")
             .map_err(console_error)
     }
 

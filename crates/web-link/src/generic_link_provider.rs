@@ -34,6 +34,12 @@ pub struct GenericLinkProvider {
 }
 
 impl GenericLinkProvider {
+    /// A provider of new links, made at once (upstream's closure bound to
+    /// `GenericLinkProvider`).
+    pub(crate) const fn from_new_links(links: Vec<Arc<Link>>) -> Self {
+        Self { links }
+    }
+
     /// `new GenericLinkProvider($links)`.
     #[must_use]
     pub fn new(links: impl IntoIterator<Item = Arc<Link>>) -> Self {

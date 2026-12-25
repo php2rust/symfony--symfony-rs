@@ -292,3 +292,35 @@ fn testGetName() {
     let event = self::event(&clock, Some("cat"), Some("name"));
     assert_eq!("name", event.get_name());
 }
+
+/// A clock whose time (in milliseconds) the test sets.
+struct FixedClock(Mutex<f64>);
+
+impl Host for FixedClock {
+    fn microtime(&self) -> f64 {
+        *self.0.lock().unwrap() / 1000.0
+    }
+}
+
+#[test]
+fn testStartTimeWithNestedPeriods() -> Result<(), Box<dyn std::error::Error>> {
+    let clock = Arc::new(FixedClock(Mutex::new(0.0)));
+    let event = StopwatchEvent::new(clock.clone(), 0.0, None, true, None);
+    let set = |time: f64| *clock.0.lock().unwrap() = time;
+    let start_time = || event.get_start_time().as_f64();
+
+    set(10.0);
+    event.start();
+    set(20.0);
+    event.start();
+    assert_eq!(10.0, start_time());
+
+    set(30.0);
+    event.stop()?;
+    assert_eq!(10.0, start_time());
+
+    set(40.0);
+    event.stop()?;
+    assert_eq!(10.0, start_time());
+    Ok(())
+}

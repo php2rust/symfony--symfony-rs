@@ -1,9 +1,10 @@
-# symfony/string at 6c6110979c0150393bbb336170e286d51ab4d76c: upstream test	method	status	rust test
+# symfony/string at 03e3f45a4dfcd08cd6ea0577933961eb81cbc20b: upstream test	method	status	rust test
 Tests/ByteStringTest.php	ByteStringTest::testAppend	ported	crates/string/tests/byte_string_test.rs::testAppend
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfter	ported	crates/string/tests/byte_string_test.rs::testBeforeAfter
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfterIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testBeforeAfterIgnoreCase
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfterLast	ported	crates/string/tests/byte_string_test.rs::testBeforeAfterLast
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfterLastIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testBeforeAfterLastIgnoreCase
+Tests/ByteStringTest.php	ByteStringTest::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset	ported	crates/string/tests/byte_string_test.rs::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset
 Tests/ByteStringTest.php	ByteStringTest::testBytesAt	ported	crates/string/tests/byte_string_test.rs::testBytesAt
 Tests/ByteStringTest.php	ByteStringTest::testCamel	ported	crates/string/tests/byte_string_test.rs::testCamel
 Tests/ByteStringTest.php	ByteStringTest::testChunk	ported	crates/string/tests/byte_string_test.rs::testChunk
@@ -17,6 +18,7 @@ Tests/ByteStringTest.php	ByteStringTest::testEndsWithIgnoreCase	ported	crates/st
 Tests/ByteStringTest.php	ByteStringTest::testEnsureEnd	ported	crates/string/tests/byte_string_test.rs::testEnsureEnd
 Tests/ByteStringTest.php	ByteStringTest::testEnsureEndIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testEnsureEndIgnoreCase
 Tests/ByteStringTest.php	ByteStringTest::testEnsureStart	ported	crates/string/tests/byte_string_test.rs::testEnsureStart
+Tests/ByteStringTest.php	ByteStringTest::testEnsureStartAndEndWithManyRepetitions	ported	crates/string/tests/byte_string_test.rs::testEnsureStartAndEndWithManyRepetitions
 Tests/ByteStringTest.php	ByteStringTest::testEnsureStartIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testEnsureStartIgnoreCase
 Tests/ByteStringTest.php	ByteStringTest::testEqualsTo	ported	crates/string/tests/byte_string_test.rs::testEqualsTo
 Tests/ByteStringTest.php	ByteStringTest::testEqualsToIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testEqualsToIgnoreCase
@@ -49,12 +51,14 @@ Tests/ByteStringTest.php	ByteStringTest::testReplaceMatches	ported	crates/string
 Tests/ByteStringTest.php	ByteStringTest::testReverse	ported	crates/string/tests/byte_string_test.rs::testReverse
 Tests/ByteStringTest.php	ByteStringTest::testSlice	ported	crates/string/tests/byte_string_test.rs::testSlice
 Tests/ByteStringTest.php	ByteStringTest::testSnake	ported	crates/string/tests/byte_string_test.rs::testSnake
+Tests/ByteStringTest.php	ByteStringTest::testSnakeWithLongUppercaseRun	ported	crates/string/tests/byte_string_test.rs::testSnakeWithLongUppercaseRun
 Tests/ByteStringTest.php	ByteStringTest::testSplice	ported	crates/string/tests/byte_string_test.rs::testSplice
 Tests/ByteStringTest.php	ByteStringTest::testSplit	ported	crates/string/tests/byte_string_test.rs::testSplit
 Tests/ByteStringTest.php	ByteStringTest::testStartsWith	ported	crates/string/tests/byte_string_test.rs::testStartsWith
 Tests/ByteStringTest.php	ByteStringTest::testStartsWithIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testStartsWithIgnoreCase
 Tests/ByteStringTest.php	ByteStringTest::testTitle	ported	crates/string/tests/byte_string_test.rs::testTitle
 Tests/ByteStringTest.php	ByteStringTest::testToByteString	ported	crates/string/tests/byte_string_test.rs::testToByteString
+Tests/ByteStringTest.php	ByteStringTest::testToByteStringFromWindows1252	ported	crates/string/tests/byte_string_test.rs::testToByteStringFromWindows1252
 Tests/ByteStringTest.php	ByteStringTest::testToString	ported	crates/string/tests/byte_string_test.rs::testToString
 Tests/ByteStringTest.php	ByteStringTest::testTrim	ported	crates/string/tests/byte_string_test.rs::testTrim
 Tests/ByteStringTest.php	ByteStringTest::testTrimEnd	ported	crates/string/tests/byte_string_test.rs::testTrimEnd
@@ -75,6 +79,7 @@ Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfter	ported	crates
 Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfterIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testBeforeAfterIgnoreCase
 Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfterLast	ported	crates/string/tests/code_point_string_test.rs::testBeforeAfterLast
 Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfterLastIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testBeforeAfterLastIgnoreCase
+Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset	ported	crates/string/tests/code_point_string_test.rs::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset
 Tests/CodePointStringTest.php	CodePointStringTest::testBytesAt	ported	crates/string/tests/code_point_string_test.rs::testBytesAt
 Tests/CodePointStringTest.php	CodePointStringTest::testCamel	ported	crates/string/tests/code_point_string_test.rs::testCamel
 Tests/CodePointStringTest.php	CodePointStringTest::testChunk	ported	crates/string/tests/code_point_string_test.rs::testChunk
@@ -90,6 +95,7 @@ Tests/CodePointStringTest.php	CodePointStringTest::testEndsWithIgnoreCase	ported
 Tests/CodePointStringTest.php	CodePointStringTest::testEnsureEnd	ported	crates/string/tests/code_point_string_test.rs::testEnsureEnd
 Tests/CodePointStringTest.php	CodePointStringTest::testEnsureEndIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testEnsureEndIgnoreCase
 Tests/CodePointStringTest.php	CodePointStringTest::testEnsureStart	ported	crates/string/tests/code_point_string_test.rs::testEnsureStart
+Tests/CodePointStringTest.php	CodePointStringTest::testEnsureStartAndEndWithManyRepetitions	ported	crates/string/tests/code_point_string_test.rs::testEnsureStartAndEndWithManyRepetitions
 Tests/CodePointStringTest.php	CodePointStringTest::testEnsureStartIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testEnsureStartIgnoreCase
 Tests/CodePointStringTest.php	CodePointStringTest::testEqualsTo	ported	crates/string/tests/code_point_string_test.rs::testEqualsTo
 Tests/CodePointStringTest.php	CodePointStringTest::testEqualsToIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testEqualsToIgnoreCase
@@ -123,6 +129,7 @@ Tests/CodePointStringTest.php	CodePointStringTest::testReplaceWithInvalidUtf8Pat
 Tests/CodePointStringTest.php	CodePointStringTest::testReverse	ported	crates/string/tests/code_point_string_test.rs::testReverse
 Tests/CodePointStringTest.php	CodePointStringTest::testSlice	ported	crates/string/tests/code_point_string_test.rs::testSlice
 Tests/CodePointStringTest.php	CodePointStringTest::testSnake	ported	crates/string/tests/code_point_string_test.rs::testSnake
+Tests/CodePointStringTest.php	CodePointStringTest::testSnakeWithLongUppercaseRun	ported	crates/string/tests/code_point_string_test.rs::testSnakeWithLongUppercaseRun
 Tests/CodePointStringTest.php	CodePointStringTest::testSplice	ported	crates/string/tests/code_point_string_test.rs::testSplice
 Tests/CodePointStringTest.php	CodePointStringTest::testSpliceMultibyte	ported	crates/string/tests/code_point_string_test.rs::testSpliceMultibyte
 Tests/CodePointStringTest.php	CodePointStringTest::testSplit	ported	crates/string/tests/code_point_string_test.rs::testSplit
@@ -192,6 +199,7 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfter	ported	crates/str
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfterIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testBeforeAfterIgnoreCase
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfterLast	ported	crates/string/tests/unicode_string_test.rs::testBeforeAfterLast
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfterLastIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testBeforeAfterLastIgnoreCase
+Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset	ported	crates/string/tests/unicode_string_test.rs::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBytesAt	ported	crates/string/tests/unicode_string_test.rs::testBytesAt
 Tests/UnicodeStringTest.php	UnicodeStringTest::testCamel	ported	crates/string/tests/unicode_string_test.rs::testCamel
 Tests/UnicodeStringTest.php	UnicodeStringTest::testChunk	ported	crates/string/tests/unicode_string_test.rs::testChunk
@@ -207,7 +215,9 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testEndsWithIgnoreCase	ported	cra
 Tests/UnicodeStringTest.php	UnicodeStringTest::testEnsureEnd	ported	crates/string/tests/unicode_string_test.rs::testEnsureEnd
 Tests/UnicodeStringTest.php	UnicodeStringTest::testEnsureEndIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testEnsureEndIgnoreCase
 Tests/UnicodeStringTest.php	UnicodeStringTest::testEnsureStart	ported	crates/string/tests/unicode_string_test.rs::testEnsureStart
+Tests/UnicodeStringTest.php	UnicodeStringTest::testEnsureStartAndEndWithManyRepetitions	ported	crates/string/tests/unicode_string_test.rs::testEnsureStartAndEndWithManyRepetitions
 Tests/UnicodeStringTest.php	UnicodeStringTest::testEnsureStartIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testEnsureStartIgnoreCase
+Tests/UnicodeStringTest.php	UnicodeStringTest::testEnsureStartOnNfdString	ported	crates/string/tests/unicode_string_test.rs::testEnsureStartOnNfdString
 Tests/UnicodeStringTest.php	UnicodeStringTest::testEqualsTo	ported	crates/string/tests/unicode_string_test.rs::testEqualsTo
 Tests/UnicodeStringTest.php	UnicodeStringTest::testEqualsToIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testEqualsToIgnoreCase
 Tests/UnicodeStringTest.php	UnicodeStringTest::testFolded	ported	crates/string/tests/unicode_string_test.rs::testFolded
@@ -233,6 +243,9 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testPrepend	ported	crates/string/
 Tests/UnicodeStringTest.php	UnicodeStringTest::testPrependInvalidUtf8String	ported	crates/string/tests/unicode_string_test.rs::testPrependInvalidUtf8String
 Tests/UnicodeStringTest.php	UnicodeStringTest::testRepeat	ported	crates/string/tests/unicode_string_test.rs::testRepeat
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplace	ported	crates/string/tests/unicode_string_test.rs::testReplace
+Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceAndSplitDoNotDependOnTheDistanceToNonAsciiChars	ported	crates/string/tests/unicode_string_test.rs::testReplaceAndSplitDoNotDependOnTheDistanceToNonAsciiChars
+Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceAndSplitWithManyMatches	ported	crates/string/tests/unicode_string_test.rs::testReplaceAndSplitWithManyMatches
+Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceDoesNotSplitGraphemeClustersAfterManyBytes	ported	crates/string/tests/unicode_string_test.rs::testReplaceDoesNotSplitGraphemeClustersAfterManyBytes
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testReplaceIgnoreCase
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceMatches	ported	crates/string/tests/unicode_string_test.rs::testReplaceMatches
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceWithInvalidUtf8Pattern	ported	crates/string/tests/unicode_string_test.rs::testReplaceWithInvalidUtf8Pattern
@@ -240,6 +253,7 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceWithInvalidUtf8Pattern
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReverse	ported	crates/string/tests/unicode_string_test.rs::testReverse
 Tests/UnicodeStringTest.php	UnicodeStringTest::testSlice	ported	crates/string/tests/unicode_string_test.rs::testSlice
 Tests/UnicodeStringTest.php	UnicodeStringTest::testSnake	ported	crates/string/tests/unicode_string_test.rs::testSnake
+Tests/UnicodeStringTest.php	UnicodeStringTest::testSnakeWithLongUppercaseRun	ported	crates/string/tests/unicode_string_test.rs::testSnakeWithLongUppercaseRun
 Tests/UnicodeStringTest.php	UnicodeStringTest::testSplice	ported	crates/string/tests/unicode_string_test.rs::testSplice
 Tests/UnicodeStringTest.php	UnicodeStringTest::testSpliceMultibyte	ported	crates/string/tests/unicode_string_test.rs::testSpliceMultibyte
 Tests/UnicodeStringTest.php	UnicodeStringTest::testSplit	ported	crates/string/tests/unicode_string_test.rs::testSplit

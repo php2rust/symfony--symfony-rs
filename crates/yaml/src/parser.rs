@@ -16,15 +16,17 @@
 //! see Unicode `\s` as PHP's PCRE does (`php_value::pcre`), and fail with
 //! PCRE's message on bytes that are not UTF-8.
 //!
-//! Where PHP throws a `TypeError` (merging a scalar under `<<: &anchor`,
-//! or a merge item that is an object), the port returns a
-//! `ParseException` with the `TypeError`'s message, without its
-//! "called in" suffix.
+//! Upstream reads a nested block in place when it is long or has a long
+//! run of empty or comment lines, and copies the others. Here every nested
+//! block is read in place ([`BlockLines`]): a level of nesting copies no
+//! line, and the result is the same.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/yaml Parser.php
 
+use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
 use php_value::numeric::{string_to_float, string_to_int};
@@ -46,6 +48,10 @@ pub const BLOCK_SCALAR_HEADER_PATTERN: &str =
     r"(?P<separator>\||>)(?P<modifiers>\+|\-|\d+|\+\d+|\-\d+|\d+\+|\d+\-)?(?P<comments>[ \t]+#.*)?";
 /// `Parser::REFERENCE_PATTERN`, as upstream writes it.
 pub const REFERENCE_PATTERN: &str = r"#^&(?P<ref>[^ ]++) *+(?P<value>.*)#u";
+
+/// `Parser::MAX_COPIED_EMPTY_LINES`: a longer run of empty or comment lines
+/// is skipped at once.
+const MAX_READ_EMPTY_LINES: i64 = 8;
 
 /// PCRE's message when a `/u` pattern meets bytes that are not UTF-8.
 const MALFORMED_UTF8: &str = "Malformed UTF-8 characters, possibly incorrectly encoded";
@@ -69,7 +75,8 @@ static SEQUENCE_ITEM: LazyLock<Regex> = LazyLock::new(|| {
         r"^-(?:(?P<leadspaces>[{SPACE_U}]+)(?P<value>.+))?\z"
     ))
 });
-/// `#^(?P<key>REGEX_QUOTED_STRING|[^ '"\{\[].*?) *\:(\s+(?P<value>.+?))?\s*$#u`
+/// `#^(?P<key>REGEX_QUOTED_STRING|[^ '"\{\[](?:[^ :]++| ++(?!:(?:\s|$))|:(?!\s|$))*+) *+\:(\s++(?P<value>(?:\s*+\S)++))?\s*+$#u`:
+/// the possessive quantifiers only limit backtracking.
 static SEQUENCE_MAPPING: LazyLock<Regex> = LazyLock::new(|| {
     regex(&format!(
         r#"^(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^']*(?:''[^']*)*'|[^ '"\{{\[].*?) *:(?:[{SPACE_U}]+.+?)?[{SPACE_U}]*\z"#
@@ -84,7 +91,7 @@ static BLOCK_SCALAR: LazyLock<Regex> =
 /// `/:[ \t]+(?:TAG_PATTERN[ \t]+)?BLOCK_SCALAR_HEADER_PATTERN$/`
 static ENDS_WITH_BLOCK_SCALAR: LazyLock<Regex> =
     LazyLock::new(|| regex(&format!(r"(?-u):[ \t]+(?:{TAG}[ \t]+)?{HEADER}\n?\z")));
-/// `/^TAG_PATTERN *( +#.*)?$/`
+/// `/^TAG_PATTERN(?: ++(?:#.*+)?+)?+$/`
 static LINE_TAG: LazyLock<Regex> =
     LazyLock::new(|| regex(&format!(r"(?-u)^{TAG} *(?: +#.*)?\n?\z")));
 /// `#^TAG_PATTERN ++(&[^ ]++)#u`: the spaces and the anchor are maximal
@@ -95,7 +102,7 @@ static TAG_THEN_ANCHOR: LazyLock<Regex> =
 static REFERENCE: LazyLock<Regex> = LazyLock::new(|| regex(r"^&(?P<ref>[^ ]+) *(?P<value>.*)"));
 /// `#^&(?P<ref>[^ ]+)#u`
 static MERGE_REFERENCE: LazyLock<Regex> = LazyLock::new(|| regex(r"^&(?P<ref>[^ ]+)"));
-/// `/[ \t]+#/`
+/// `/(?<![ \t])[ \t]++#/`
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)[ \t]+#"));
 /// `REGEX_QUOTED_STRING`, anchored, with `/u`.
 static QUOTED: LazyLock<Regex> =
@@ -193,20 +200,6 @@ fn unless_object(value: Value, flags: Flags) -> Value {
     }
 }
 
-/// `$data += $value`: PHP's `TypeError` unless `$value` is an array.
-fn union(data: &mut PhpArray, value: &Value) -> Result<(), ParseException> {
-    match value {
-        Value::Array(array) => {
-            data.union(array);
-            Ok(())
-        }
-        other => Err(ParseException::message_only(format!(
-            "Unsupported operand types: array + {}",
-            other.debug_type()
-        ))),
-    }
-}
-
 /// `isset($data[$key])`.
 fn isset(data: &PhpArray, key: &Key) -> bool {
     data.get(key).is_some_and(|v| !v.is_null())
@@ -254,6 +247,15 @@ fn leading_lines_and_directive(s: &[u8]) -> usize {
         }
     }
     i
+}
+
+/// `#^%YAML[: ][\d.]++#`
+fn is_yaml_directive(line: &[u8]) -> bool {
+    line.starts_with(b"%YAML")
+        && matches!(line.get(5), Some(b':' | b' '))
+        && line
+            .get(6)
+            .is_some_and(|b| b.is_ascii_digit() || *b == b'.')
 }
 
 /// `(?=(?:\#[^\n]*+)?+(?:\n|\z))` at `i`.
@@ -388,7 +390,7 @@ fn other_document(s: &[u8]) -> Option<(usize, usize)> {
     })
 }
 
-/// `#^(?P<key>(?:![^\s]++\s++)?(?:REGEX_QUOTED_STRING|[^ '"\[\{!].*?)|![^\s]++(?= +\:)) *\:(( |\t)++(?P<value>.+))?$#u`
+/// `#^(?P<key>(?:![^\s]++\s++)?(?:REGEX_QUOTED_STRING|[^ '"\[\{!](?:[^ :]++| ++(?!:(?:[ \t]|$))|:(?![ \t]|$))*+)|![^\s]++(?= +\:)) *+\:(( |\t)++(?P<value>.+))?$#u`
 /// on a right-trimmed line: the key and the value, as PCRE splits them.
 fn mapping_line(s: &str) -> Option<(&str, Option<&str>)> {
     let space = php_value::pcre::is_space_u;
@@ -442,12 +444,8 @@ fn mapping_line(s: &str) -> Option<(&str, Option<&str>)> {
         if matches!(first, ' ' | '\'' | '"' | '[' | '{' | '!') {
             continue;
         }
-        // `.*?`: the shortest key that the rest of the line fits.
-        let mut ends = rest[first.len_utf8()..]
-            .char_indices()
-            .map(|(i, _)| k + first.len_utf8() + i)
-            .chain(std::iter::once(s.len()));
-        if let Some((e, value)) = ends.find_map(|e| tail(e).map(|v| (e, v))) {
+        let e = plain_key_end(s.as_bytes(), k + first.len_utf8());
+        if let Some(value) = tail(e) {
             return Some(split(e, value));
         }
     }
@@ -458,6 +456,22 @@ fn mapping_line(s: &str) -> Option<(&str, Option<&str>)> {
         return None;
     }
     tail(t).map(|value| split(t, value))
+}
+
+/// `(?:[^ :]++| ++(?!:(?:[ \t]|$))|:(?![ \t]|$))*+` from `e`: the end of a
+/// plain key, before the spaces and the colon that end it.
+fn plain_key_end(s: &[u8], mut e: usize) -> usize {
+    let ends_key = |colon: usize| {
+        s.get(colon) == Some(&b':') && matches!(s.get(colon + 1), None | Some(b' ' | b'\t'))
+    };
+    while let Some(&c) = s.get(e) {
+        let spaces = strspn(s, b" ", e);
+        if ends_key(e + spaces) {
+            break;
+        }
+        e += if c == b' ' { spaces } else { 1 };
+    }
+    e
 }
 
 /// The context of the block being parsed.
@@ -565,31 +579,216 @@ impl Parser {
         let mut refs = References::new();
         self.state.reset();
         self.state.aliases_enabled = !flags.contains(Flags::PARSE_EXCEPTION_ON_ALIAS);
+        self.state.max_aliased_node_count = self
+            .state
+            .max_aliases_for_collections
+            .saturating_mul(i64::try_from(value.len()).unwrap_or(i64::MAX));
         let mut shared = Shared {
             inline: &mut self.inline,
             state: &mut self.state,
             refs: &mut refs,
         };
-        let mut block = Block::new(self.filename.clone(), 0);
-        let result = block.do_parse(&mut shared, value, flags);
+        let result = cleanup(value, self.filename.as_deref()).and_then(|document| {
+            let text = Text::new(&document.value);
+            Block::root(&text, self.filename.clone(), document.offset).do_parse(
+                &mut shared,
+                flags,
+                document.has_content_on_start_marker_line,
+            )
+        });
         self.state.reset();
         result
     }
 }
 
+/// The document without its header and markers, as `cleanup()` leaves it.
+struct CleanDocument {
+    value: Vec<u8>,
+    /// The lines removed from its start.
+    offset: i64,
+    has_content_on_start_marker_line: bool,
+}
+
+/// The lines of the document, which every nested block reads in place.
+#[derive(Debug)]
+struct Text<'a> {
+    lines: Vec<&'a [u8]>,
+    /// `indexLines()`: a comment line points to the next line that is not
+    /// a comment, any other line to the next content line.
+    next_line_numbers: Vec<usize>,
+}
+
+impl<'a> Text<'a> {
+    fn new(value: &'a [u8]) -> Self {
+        let lines: Vec<&[u8]> = value.split(|&b| b == b'\n').collect();
+        let mut next_line_numbers = vec![lines.len(); lines.len() + 1];
+        let mut next_content = lines.len();
+        let mut next_non_comment = lines.len();
+        for (number, line) in lines.iter().enumerate().rev() {
+            match ltrim_chars(line, b" ").first() {
+                None => {
+                    next_line_numbers[number] = next_content;
+                    next_non_comment = number;
+                }
+                Some(b'#') => next_line_numbers[number] = next_non_comment,
+                Some(_) => {
+                    next_content = number;
+                    next_non_comment = number;
+                    next_line_numbers[number] = number;
+                }
+            }
+        }
+        Self {
+            lines,
+            next_line_numbers,
+        }
+    }
+}
+
+/// The lines of a nested block (what upstream's `createBlock()` returns):
+/// a range of the document's lines without their indentation, some of them
+/// replaced.
+#[derive(Debug, Clone, Default)]
+struct BlockLines {
+    /// The line of the document that line 0 is.
+    offset: usize,
+    count: usize,
+    /// The indentation to remove, `None` for the document itself.
+    indentation: Option<usize>,
+    replaced: BTreeMap<usize, Vec<u8>>,
+}
+
+impl BlockLines {
+    /// A block of one line that is not a line of the document.
+    fn one(line: Vec<u8>) -> Self {
+        Self {
+            offset: 0,
+            count: 1,
+            indentation: Some(0),
+            replaced: BTreeMap::from([(0, line)]),
+        }
+    }
+
+    /// `prependLine()`: `line` is the rest of the document's line `offset`,
+    /// the one before the block.
+    fn prepend(mut self, line: Vec<u8>, offset: usize) -> Self {
+        // set, not decremented: the empty block has no line in the document
+        self.offset = offset;
+        self.count += 1;
+        self.replaced = std::iter::once((0, line))
+            .chain(self.replaced.into_iter().map(|(n, line)| (n + 1, line)))
+            .collect();
+        self
+    }
+
+    /// `getLine()`.
+    fn line<'a>(&self, text: &Text<'a>, number: usize) -> Cow<'a, [u8]> {
+        if let Some(line) = self.replaced.get(&number) {
+            return Cow::Owned(line.clone());
+        }
+        let line = text.lines[self.offset + number];
+        Cow::Borrowed(match self.indentation {
+            None => line,
+            Some(indentation) => unindent(line, indentation),
+        })
+    }
+
+    /// The lines, joined.
+    fn text(&self, text: &Text<'_>) -> Vec<u8> {
+        (0..self.count)
+            .map(|number| self.line(text, number))
+            .collect::<Vec<_>>()
+            .join(&b'\n')
+    }
+
+    /// `getNextContentLineNumber()`: the first line from the given one
+    /// that is neither empty nor a comment.
+    fn next_content_line_number(&self, text: &Text<'_>, mut number: usize) -> usize {
+        let is_content = |line: &[u8]| {
+            ltrim_chars(line, b" ")
+                .first()
+                .is_some_and(|&first| first != b'#')
+        };
+        while number < self.count {
+            if !self.replaced.contains_key(&number) {
+                let next = text.next_line_numbers[text.next_line_numbers[self.offset + number]];
+                number = next - self.offset;
+                if number >= self.count {
+                    break;
+                }
+            }
+            if is_content(&self.line(text, number)) {
+                return number;
+            }
+            number += 1;
+        }
+        self.count
+    }
+
+    /// Whether the first line that is neither blank nor a comment starts a
+    /// sequence: `/^(?:[ \t]*+(?:#.*+)?\n)*+[ \t]*+(?:\[|-(?:\s|$))/`.
+    fn is_sequence(&self, text: &Text<'_>) -> bool {
+        let last = self.count - 1;
+        let mut number = 0;
+        while number < last {
+            number = self.next_content_line_number(text, number).min(last);
+            if number == last || !is_blank_or_comment(&self.line(text, number)) {
+                break;
+            }
+            number += 1;
+        }
+        let line = self.line(text, number);
+        match ltrim_chars(&line, b" \t") {
+            [b'[', ..] | [b'-'] => true,
+            [b'-', c, ..] => is_space(*c),
+            _ => false,
+        }
+    }
+}
+
+/// `getBlockLine()`: a line of a nested block, without its indentation.
+fn unindent(line: &[u8], indentation: usize) -> &[u8] {
+    let spaces = strspn(line, b" ", 0);
+    if spaces >= indentation || spaces == line.len() {
+        return substr(line, indentation);
+    }
+    // a comment line that is less indented than the block cannot be part of a block scalar
+    &line[spaces..]
+}
+
+/// `/^[ \t]*+(?:#.*+)?+$/`
+fn is_blank_or_comment(line: &[u8]) -> bool {
+    ltrim_chars(line, b" \t")
+        .first()
+        .is_none_or(|&first| first == b'#')
+}
+
+/// PCRE's `\s` without `/u`.
+fn is_space(b: u8) -> bool {
+    matches!(b, b'\t'..=b'\r' | b' ')
+}
+
 /// One `Parser` instance of PHP's: the root, or one per nested block.
-#[derive(Debug, Default)]
-struct Block {
+#[derive(Debug)]
+struct Block<'a> {
+    text: &'a Text<'a>,
+    lines: BlockLines,
     filename: Option<String>,
     offset: i64,
-    number_of_parsed_lines: i64,
-    total_number_of_lines: Option<i64>,
-    lines: Vec<Vec<u8>>,
+    total_number_of_lines: i64,
     current_line_nb: i64,
-    current_line: Vec<u8>,
+    current_line: Cow<'a, [u8]>,
     skipped_line_numbers: Vec<i64>,
     locally_skipped_line_numbers: Vec<i64>,
     refs_being_parsed: Vec<Vec<u8>>,
+}
+
+/// doParse's `$value`: the text of the block or of another one, then the
+/// last value assigned.
+enum DocumentValue {
+    Text,
+    Block(BlockLines),
+    Value(Value),
 }
 
 /// What `doParse()` keeps across lines.
@@ -601,19 +800,111 @@ struct Document {
     data: PhpArray,
     context: Option<Context>,
     allow_overwrite: bool,
-    /// doParse's `$value`: the document, then the last value assigned.
-    value: Value,
+    value: DocumentValue,
     has_content_on_start_marker_line: bool,
+    tag: Option<String>,
 }
 
-impl Block {
-    fn new(filename: Option<String>, offset: i64) -> Self {
+impl Document {
+    /// `null !== $tag ? new TaggedValue($tag, $value) : $value`.
+    fn tagged(&self, value: Value) -> Value {
+        match &self.tag {
+            Some(tag) => tagged(tag, value),
+            None => value,
+        }
+    }
+}
+
+impl<'a> Block<'a> {
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    fn root(text: &'a Text<'a>, filename: Option<String>, offset: i64) -> Self {
+        let count = text.lines.len();
         Self {
+            text,
+            lines: BlockLines {
+                offset: 0,
+                count,
+                indentation: None,
+                replaced: BTreeMap::new(),
+            },
             filename,
             offset,
+            total_number_of_lines: offset + count as i64,
             current_line_nb: -1,
-            ..Self::default()
+            current_line: Cow::Borrowed(b""),
+            skipped_line_numbers: Vec::new(),
+            locally_skipped_line_numbers: Vec::new(),
+            refs_being_parsed: Vec::new(),
         }
+    }
+
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    fn number_of_parsed_lines(&self) -> i64 {
+        self.lines.count as i64
+    }
+
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    fn get_line(&self, number: i64) -> Cow<'a, [u8]> {
+        self.lines.line(self.text, number as usize)
+    }
+
+    /// The document's line that the current line is.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    fn text_line_number(&self) -> usize {
+        self.lines.offset + self.current_line_nb as usize
+    }
+
+    /// `readBlock()`: removes the YAML header, and the comments and empty
+    /// lines before the content, as `cleanup()` does.
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    fn read_block(&mut self) {
+        let last = self.lines.count - 1;
+        let mut has_yaml_header = false;
+        let mut number = 0;
+        while number < last {
+            let next = self
+                .lines
+                .next_content_line_number(self.text, number)
+                .min(last);
+            if number < next {
+                number = next;
+                continue;
+            }
+            let line = self.lines.line(self.text, number);
+            if !is_blank_or_comment(&line) {
+                if has_yaml_header || !is_yaml_directive(&line) {
+                    break;
+                }
+                has_yaml_header = true;
+            }
+            number += 1;
+        }
+
+        // `skipLines()`
+        self.offset += number as i64;
+        self.lines.offset += number;
+        self.lines.count -= number;
+        self.lines.replaced = std::mem::take(&mut self.lines.replaced)
+            .into_iter()
+            .filter_map(|(n, line)| Some((n.checked_sub(number)?, line)))
+            .collect();
     }
 
     fn error(
@@ -648,41 +939,19 @@ impl Block {
     /// `$e->setParsedLine(...); $e->setSnippet($this->currentLine)`.
     fn relocate(&self, mut e: ParseException) -> ParseException {
         e.set_parsed_line(self.get_real_current_line_nb() + 1);
-        e.set_snippet(PhpString::from(self.current_line.as_slice()));
+        e.set_snippet(PhpString::from(&*self.current_line));
         e
     }
 
-    #[expect(
-        clippy::cast_possible_wrap,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
     fn do_parse(
         &mut self,
         sh: &mut Shared<'_>,
-        value: &[u8],
         flags: Flags,
+        has_content_on_start_marker_line: bool,
     ) -> Result<Value, ParseException> {
-        self.current_line_nb = -1;
-        self.current_line.clear();
-        let (value, has_content_on_start_marker_line) = self.cleanup(value)?;
-        self.lines = value.split(|&b| b == b'\n').map(<[u8]>::to_vec).collect();
-        self.number_of_parsed_lines = self.lines.len() as i64;
-        self.locally_skipped_line_numbers.clear();
-        if self.total_number_of_lines.is_none() {
-            self.total_number_of_lines = Some(self.number_of_parsed_lines);
-        }
-
         if !self.move_to_next_line() {
             return Ok(Value::Null);
         }
-
-        let mut doc = Document {
-            data: PhpArray::new(),
-            context: None,
-            allow_overwrite: false,
-            value: Value::String(PhpString::from(value.as_slice())),
-            has_content_on_start_marker_line,
-        };
 
         while self.is_current_line_empty() {
             if !self.move_to_next_line() {
@@ -692,8 +961,15 @@ impl Block {
 
         // Resolves the tag and returns if end of the document
         let line = self.current_line.clone();
-        let tag = self.get_line_tag(&line, flags, false)?;
-        if let Some(tag) = &tag {
+        let mut doc = Document {
+            data: PhpArray::new(),
+            context: None,
+            allow_overwrite: false,
+            value: DocumentValue::Text,
+            has_content_on_start_marker_line,
+            tag: self.get_line_tag(&line, flags, false)?,
+        };
+        if let Some(tag) = &doc.tag {
             loop {
                 if !self.move_to_next_line() {
                     return Ok(tagged(tag, string(b"")));
@@ -713,10 +989,10 @@ impl Block {
             }
         }
 
-        let mut data = Value::Array(doc.data);
-        if let Some(tag) = &tag {
-            data = tagged(tag, data);
-        }
+        sh.state.count_nodes(doc.data.len());
+
+        let data = std::mem::take(&mut doc.data);
+        let mut data = doc.tagged(Value::Array(data));
         if flags.contains(Flags::PARSE_OBJECT_FOR_MAP)
             && doc.context == Some(Context::Mapping)
             && let Value::Array(array) = &data
@@ -736,7 +1012,9 @@ impl Block {
         doc: &mut Document,
         flags: Flags,
     ) -> Result<Option<Value>, ParseException> {
-        if self.is_current_line_empty() {
+        if self.is_current_line_empty()
+            || (self.current_line[0] == b' ' && trim_chars(&self.current_line, b" \t").is_empty())
+        {
             return Ok(None);
         }
         let line = self.current_line.clone();
@@ -783,7 +1061,9 @@ impl Block {
                     sh.inline
                         .parse(&lexed, flags, sh.refs, Some(&mut *sh.state))
                 })();
-                result.map(Some).map_err(|e| self.relocate(e))
+                result
+                    .map(|value| Some(doc.tagged(value)))
+                    .map_err(|e| self.relocate(e))
             }
             b'{' | b'[' => {
                 if doc.context.is_some() {
@@ -802,7 +1082,9 @@ impl Block {
                     }
                     Ok(parsed)
                 })();
-                result.map(Some).map_err(|e| self.relocate(e))
+                result
+                    .map(|value| Some(doc.tagged(value)))
+                    .map_err(|e| self.relocate(e))
             }
             _ => self.other_line(sh, doc, flags).map(Some),
         }
@@ -825,6 +1107,7 @@ impl Block {
             return Err(self.here("You cannot define a sequence item when in a mapping."));
         }
         doc.context = Some(Context::Sequence);
+        let node_count = sh.state.node_count;
 
         if doc.has_content_on_start_marker_line && self.current_line_nb == 0 {
             return Err(self.here(
@@ -864,15 +1147,17 @@ impl Block {
                 // Inline first child
                 let current_line_number = self.get_real_current_line_nb();
                 let sequence_indentation = leadspaces.as_ref().map_or(0, Vec::len) + 1;
-                let mut sequence_yaml = substr(&self.current_line, sequence_indentation).to_vec();
+                let sequence_yaml = substr(&self.current_line, sequence_indentation).to_vec();
+                let text_line = self.text_line_number();
                 let embed_block =
                     self.get_next_embed_block(Some(sequence_indentation as i64), true)?;
                 // keep trailing empty lines, they can be part of a block scalar
-                if current_line_number != self.get_real_current_line_nb() {
-                    sequence_yaml.push(b'\n');
-                    sequence_yaml.extend_from_slice(&embed_block);
-                }
-                self.parse_block(sh, current_line_number, &sequence_yaml, flags)?
+                let block = if current_line_number == self.get_real_current_line_nb() {
+                    BlockLines::one(sequence_yaml)
+                } else {
+                    embed_block.prepend(sequence_yaml, text_line)
+                };
+                self.parse_block(sh, current_line_number, block, flags)?
             }
             None => self.nested_item(sh, flags)?,
             Some(v) if trim_chars(v, b" ").is_empty() || ltrim_chars(v, b" ").starts_with(b"#") => {
@@ -882,24 +1167,25 @@ impl Block {
                 if let Some(sub_tag) = self.get_line_tag(ltrim_chars(v, b" "), flags, true)? {
                     let offset = self.get_real_current_line_nb() + 1;
                     let block = self.get_next_embed_block(None, true)?;
-                    tagged(&sub_tag, self.parse_block(sh, offset, &block, flags)?)
+                    tagged(&sub_tag, self.parse_block(sh, offset, block, flags)?)
                 } else if TAGGED_BLOCK_SCALAR.is_match(v) {
                     self.parse_value(sh, v, flags, Context::Sequence)?
                 } else if leadspaces.is_some()
                     && (v[0] == b'!' || SEQUENCE_MAPPING.is_match(utf8(trim_tag(v))?.as_bytes()))
                 {
                     let current_line_number = self.get_real_current_line_nb();
-                    let mut block = v.to_vec();
-                    if self.is_next_line_indented() || self.is_next_line_in_block_scalar(&block) {
-                        let indentation = self.get_current_line_indentation()
-                            + leadspaces.as_ref().map_or(0, Vec::len) as i64
-                            + 1;
-                        block.push(b'\n');
-                        block.extend_from_slice(
-                            &self.get_next_embed_block(Some(indentation), false)?,
-                        );
-                    }
-                    self.parse_block(sh, current_line_number, &block, flags)?
+                    let block =
+                        if self.is_next_line_indented() || self.is_next_line_in_block_scalar(v) {
+                            let indentation = self.get_current_line_indentation()
+                                + leadspaces.as_ref().map_or(0, Vec::len) as i64
+                                + 1;
+                            let text_line = self.text_line_number();
+                            self.get_next_embed_block(Some(indentation), false)?
+                                .prepend(v.to_vec(), text_line)
+                        } else {
+                            BlockLines::one(v.to_vec())
+                        };
+                    self.parse_block(sh, current_line_number, block, flags)?
                 } else {
                     self.parse_value(sh, v, flags, Context::Sequence)?
                 }
@@ -907,14 +1193,14 @@ impl Block {
         };
         push(&mut doc.data, item)?;
 
-        if let Some(name) = is_ref
-            && truthy(&name)
-        {
+        if let Some(name) = is_ref {
             let last = doc
                 .data
                 .last()
                 .map_or(Value::Bool(false), |(_, v)| v.clone());
-            sh.refs.insert(Key::from_bytes(&name), last);
+            let name = Key::from_bytes(&name);
+            sh.refs.insert(name.clone(), last);
+            sh.state.set_anchor_node_count(name, node_count);
             self.refs_being_parsed.pop();
         }
         Ok(())
@@ -924,11 +1210,11 @@ impl Block {
     fn nested_item(&mut self, sh: &mut Shared<'_>, flags: Flags) -> Result<Value, ParseException> {
         let offset = self.get_real_current_line_nb() + 1;
         let block = self.get_next_embed_block(None, true)?;
-        self.parse_block(sh, offset, &block, flags)
+        self.parse_block(sh, offset, block, flags)
     }
 
     /// A reference that does not exist, or one being parsed (circular).
-    fn missing_reference(&self, name: &[u8], line: i64) -> ParseException {
+    fn missing_reference(&self, name: &[u8]) -> ParseException {
         let name_text = lossy(name);
         if let Some(pos) = self.refs_being_parsed.iter().position(|r| r == name) {
             let chain: Vec<String> = self.refs_being_parsed[pos..]
@@ -936,22 +1222,12 @@ impl Block {
                 .map(|r| lossy(r).into_owned())
                 .chain(std::iter::once(name_text.clone().into_owned()))
                 .collect();
-            return self.error(
-                format!(
-                    "Circular reference [{}] detected for reference \"{name_text}\".",
-                    chain.join(", ")
-                ),
-                self.current_line_nb + 1,
-                &self.current_line,
-                true,
-            );
+            return self.here(format!(
+                "Circular reference [{}] detected for reference \"{name_text}\".",
+                chain.join(", ")
+            ));
         }
-        self.error(
-            format!("Reference \"{name_text}\" does not exist."),
-            line,
-            &self.current_line,
-            true,
-        )
+        self.here(format!("Reference \"{name_text}\" does not exist."))
     }
 
     #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
@@ -964,14 +1240,10 @@ impl Block {
         mut value: Option<Vec<u8>>,
     ) -> Result<(), ParseException> {
         if doc.context == Some(Context::Sequence) {
-            return Err(self.error(
-                "You cannot define a mapping item when in a sequence.",
-                self.current_line_nb + 1,
-                &self.current_line,
-                true,
-            ));
+            return Err(self.here("You cannot define a mapping item when in a sequence."));
         }
         doc.context = Some(Context::Mapping);
+        let node_count = sh.state.node_count;
 
         if doc.has_content_on_start_marker_line && self.current_line_nb == 0 {
             return Err(self.here(
@@ -985,10 +1257,12 @@ impl Block {
             value = Some(move_anchor_before_tag(v));
         }
 
-        let key = sh
-            .inline
-            .parse_scalar_value(raw_key)
-            .map_err(|e| self.relocate(e))?;
+        let key = if raw_key.starts_with(b"*") {
+            self.parse_value(sh, raw_key, flags, Context::Mapping)
+        } else {
+            sh.inline.parse_scalar_value(raw_key)
+        }
+        .map_err(|e| self.relocate(e))?;
 
         if !matches!(key, Value::String(_) | Value::Int(_)) {
             let kind = if matches!(key, Value::Float(_)) {
@@ -1048,10 +1322,12 @@ impl Block {
                         ref_name.truncate(m.start());
                     }
                     let line = self.get_real_current_line_nb() + 1;
-                    let Some(ref_value) = sh.refs.get(&Key::from_bytes(&ref_name)).cloned() else {
-                        return Err(self.missing_reference(&ref_name, line));
+                    let ref_key = Key::from_bytes(&ref_name);
+                    let Some(ref_value) = sh.refs.get(&ref_key).cloned() else {
+                        return Err(self.missing_reference(&ref_name));
                     };
                     sh.state.count_alias(
+                        &ref_key,
                         &ref_value,
                         line,
                         Some(&self.current_line),
@@ -1068,18 +1344,25 @@ impl Block {
                 _ => {
                     let current_line_number = self.get_real_current_line_nb();
                     let block = match &value {
-                        Some(v) if !v.is_empty() => v.clone(),
+                        Some(v) if !v.is_empty() => BlockLines::one(v.clone()),
                         _ => self.get_next_embed_block(None, false)?,
                     };
-                    doc.value = Value::String(PhpString::from(block.as_slice()));
-                    let parsed = self.parse_block(sh, current_line_number + 1, &block, flags)?;
+                    let is_sequence = block.is_sequence(self.text);
+                    doc.value = DocumentValue::Block(block.clone());
+                    // a flow collection can span several lines
+                    let parsed = match value.as_deref() {
+                        Some(v @ [b'{' | b'[', ..]) => {
+                            self.parse_value(sh, v, flags, Context::Mapping)?
+                        }
+                        _ => self.parse_block(sh, current_line_number + 1, block, flags)?,
+                    };
                     let parsed = unless_object(parsed, flags);
                     let Value::Array(parsed) = parsed else {
                         return Err(self.here(
                             "YAML merge keys used with a scalar value instead of an array.",
                         ));
                     };
-                    if isset(&parsed, &Key::Int(0)) {
+                    if is_sequence {
                         // If the value associated with the merge key is a sequence, then this sequence is expected to contain mapping nodes
                         // and each of these nodes is merged in turn according to its order in the sequence. Keys in mapping nodes earlier
                         // in the sequence override keys specified in later mapping nodes.
@@ -1138,12 +1421,21 @@ impl Block {
                 let real_current_line_nb_key = self.get_real_current_line_nb();
                 let offset = self.get_real_current_line_nb() + 1;
                 let block = self.get_next_embed_block(None, false)?;
-                let parsed = self.parse_block(sh, offset, &block, flags)?;
-                doc.value = parsed.clone();
+                let parsed = self.parse_block(sh, offset, block, flags)?;
+                doc.value = DocumentValue::Value(parsed.clone());
                 if is_merge_key {
-                    let name = merge_ref.unwrap_or_default();
-                    sh.refs.insert(Key::from_bytes(&name), parsed.clone());
-                    union(&mut doc.data, &unless_object(parsed, flags))?;
+                    let name = Key::from_bytes(&merge_ref.unwrap_or_default());
+                    sh.refs.insert(name.clone(), parsed.clone());
+                    sh.state.set_anchor_node_count(name, node_count);
+                    let Value::Array(parsed) = unless_object(parsed, flags) else {
+                        return Err(self.error(
+                            "YAML merge keys used with a scalar value instead of an array.",
+                            real_current_line_nb_key + 1,
+                            &self.current_line,
+                            true,
+                        ));
+                    };
+                    doc.data.union(&parsed);
                 } else if doc.allow_overwrite || !isset(&doc.data, &key) {
                     if !doc.allow_overwrite && doc.data.contains_key(&key) {
                         return Err(duplicate(self, self.get_real_current_line_nb() + 1));
@@ -1162,7 +1454,7 @@ impl Block {
         } else {
             let v = value.as_deref().unwrap_or(b"");
             let parsed = self.parse_value(sh, rtrim(v), flags, Context::Mapping)?;
-            doc.value = parsed.clone();
+            doc.value = DocumentValue::Value(parsed.clone());
             // Spec: Keys MUST be unique; first one wins.
             // But overwriting is allowed when a merge node is used in current block.
             if doc.allow_overwrite || !isset(&doc.data, &key) {
@@ -1174,38 +1466,27 @@ impl Block {
                 return Err(duplicate(self, self.get_real_current_line_nb() + 1));
             }
         }
-        if let Some(name) = is_ref
-            && truthy(&name)
-        {
+        if let Some(name) = is_ref {
             let item = doc.data.get(&key).cloned().unwrap_or(Value::Null);
-            sh.refs.insert(Key::from_bytes(&name), item);
+            let name = Key::from_bytes(&name);
+            sh.refs.insert(name.clone(), item);
+            sh.state.set_anchor_node_count(name, node_count);
             self.refs_being_parsed.pop();
         }
         Ok(())
     }
 
-    /// "Merge items must be arrays.", with the item as the snippet:
-    /// PHP's `TypeError` when the item is not a scalar or null.
+    /// "Merge items must be arrays.", with a scalar item as the snippet.
     fn merge_item_error(&self, item: &Value) -> ParseException {
-        let line = self.get_real_current_line_nb() + 1;
-        match item {
-            Value::Object(_) | Value::Array(_) => ParseException::message_only(format!(
-                "Symfony\\Component\\Yaml\\Exception\\ParseException::__construct(): Argument #3 ($snippet) must be of type ?string, {} given",
-                item.debug_type()
-            )),
-            Value::Null => ParseException::new(
-                "Merge items must be arrays.",
-                line,
-                None,
-                self.filename.clone(),
-            ),
-            scalar => ParseException::new(
-                "Merge items must be arrays.",
-                line,
-                scalar.to_php_string(),
-                self.filename.clone(),
-            ),
-        }
+        ParseException::new(
+            "Merge items must be arrays.",
+            self.get_real_current_line_nb() + 1,
+            match item {
+                Value::Null | Value::Object(_) | Value::Array(_) => None,
+                scalar => scalar.to_php_string(),
+            },
+            self.filename.clone(),
+        )
     }
 
     /// doParse's last branch: a line that is no collection item.
@@ -1226,10 +1507,13 @@ impl Block {
         }
 
         // 1-liner optionally followed by newline(s)
-        if let Value::String(value) = &doc.value
-            && self.lines[0].as_slice() == trim(value)
-        {
-            let first = self.lines[0].clone();
+        let value = match &doc.value {
+            DocumentValue::Text => Some(self.lines.text(self.text)),
+            DocumentValue::Block(block) => Some(block.text(self.text)),
+            DocumentValue::Value(value) => value.as_string().map(|s| s.as_bytes().to_vec()),
+        };
+        let first = self.get_line(0);
+        if value.is_some_and(|value| *first == *trim(&value)) {
             return sh
                 .inline
                 .parse(&first, flags, sh.refs, Some(&mut *sh.state))
@@ -1242,8 +1526,9 @@ impl Block {
             let mut previous_line_was_terminated_with_backslash = false;
             let mut value = Vec::new();
 
-            for line in &self.lines {
-                let trimmed_line = trim(line);
+            for number in 0..self.lines.count {
+                let line = self.lines.line(self.text, number);
+                let trimmed_line = trim(&line);
                 if trimmed_line.first() == Some(&b'#') {
                     continue;
                 }
@@ -1252,7 +1537,7 @@ impl Block {
                     return Err(self.here("Unable to parse."));
                 }
 
-                if contains(line, b": ") {
+                if contains(&line, b": ") {
                     return Err(self.here("Mapping values are not allowed in multi-line blocks."));
                 }
 
@@ -1281,11 +1566,10 @@ impl Block {
                 }
             }
 
-            doc.value = Value::String(PhpString::from(value.as_slice()));
             // fall-through to the ParseException thrown below
-            if let Ok(parsed) =
-                sh.inline
-                    .parse(trim(&value), Flags::NONE, sh.refs, Some(&mut *sh.state))
+            if let Ok(parsed) = sh
+                .inline
+                .parse(trim(&value), flags, sh.refs, Some(&mut *sh.state))
             {
                 return Ok(parsed);
             }
@@ -1298,7 +1582,7 @@ impl Block {
         &mut self,
         sh: &mut Shared<'_>,
         offset: i64,
-        yaml: &[u8],
+        yaml: BlockLines,
         flags: Flags,
     ) -> Result<Value, ParseException> {
         let mut skipped_line_numbers = self.skipped_line_numbers.clone();
@@ -1308,17 +1592,26 @@ impl Block {
                 .filter(|&&n| n >= offset),
         );
 
-        let mut parser = Self::new(None, offset);
-        parser.total_number_of_lines = self.total_number_of_lines;
-        parser.skipped_line_numbers = skipped_line_numbers;
-        parser.refs_being_parsed.clone_from(&self.refs_being_parsed);
+        let mut parser = Block {
+            text: self.text,
+            lines: yaml,
+            filename: None,
+            offset,
+            total_number_of_lines: self.total_number_of_lines,
+            current_line_nb: -1,
+            current_line: Cow::Borrowed(b""),
+            skipped_line_numbers,
+            locally_skipped_line_numbers: Vec::new(),
+            refs_being_parsed: self.refs_being_parsed.clone(),
+        };
 
         sh.state.enter_nesting_level(
             offset + 1,
             Some(&self.current_line),
             self.filename.as_deref(),
         )?;
-        let result = parser.do_parse(sh, yaml, flags);
+        parser.read_block();
+        let result = parser.do_parse(sh, flags, false);
         sh.state.leave_nesting_level();
         result
     }
@@ -1346,10 +1639,46 @@ impl Block {
         (self.current_line.len() - ltrim_chars(&self.current_line, b" ").len()) as i64
     }
 
+    /// The start of `getNextEmbedBlock()`: the indentation of the next line
+    /// with content, and that line without it. The current line stays.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "an indentation is a length"
+    )]
+    fn next_content_indentation(
+        &mut self,
+    ) -> Result<(Option<i64>, Option<Vec<u8>>), ParseException> {
+        let mut found = (None, None);
+        let mut movements = 0;
+        loop {
+            // empty and comment-like lines do not influence the indentation depth
+            if self.is_current_line_empty() || self.is_current_line_comment() {
+                if !self.move_to_next_line() {
+                    break;
+                }
+                movements += 1;
+                continue;
+            }
+            let indent = self.get_current_line_indentation();
+            if indent == 0 && !self.is_string_unindented_collection_item() {
+                return Err(self.here("Indentation problem."));
+            }
+            let content = substr(&self.current_line, indent as usize).to_vec();
+            found = (Some(indent), Some(content));
+            break;
+        }
+        for _ in 0..movements {
+            self.move_to_previous_line();
+        }
+        Ok(found)
+    }
+
     /// `getNextEmbedBlock()`. A `None` indentation compares as PHP's
     /// `null`: every indentation is `>=` it and none is `===` it.
     #[expect(
         clippy::cast_possible_truncation,
+        clippy::cast_possible_wrap,
         clippy::cast_sign_loss,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
@@ -1357,75 +1686,65 @@ impl Block {
         &mut self,
         indentation: Option<i64>,
         in_sequence: bool,
-    ) -> Result<Vec<u8>, ParseException> {
+    ) -> Result<BlockLines, ParseException> {
         let old_line_indentation = self.get_current_line_indentation();
 
         if !self.move_to_next_line() {
-            return Ok(Vec::new());
+            return Ok(BlockLines::one(Vec::new()));
         }
 
-        let new_indent = match indentation {
-            None => {
-                let mut new_indent = None;
-                let mut movements = 0;
-                loop {
-                    let mut eof = false;
-                    // empty and comment-like lines do not influence the indentation depth
-                    if self.is_current_line_empty() || self.is_current_line_comment() {
-                        eof = !self.move_to_next_line();
-                        if !eof {
-                            movements += 1;
-                        }
-                    } else {
-                        new_indent = Some(self.get_current_line_indentation());
-                    }
-                    if eof || new_indent.is_some() {
-                        break;
-                    }
-                }
-                for _ in 0..movements {
-                    self.move_to_previous_line();
-                }
-
-                let unindented_embed_block = self.is_string_unindented_collection_item();
-
-                if !self.is_current_line_empty() && new_indent == Some(0) && !unindented_embed_block
-                {
-                    return Err(self.here("Indentation problem."));
-                }
-                new_indent
-            }
-            Some(indentation) => Some(indentation),
+        let (new_indent, next_content_line) = match indentation {
+            None => self.next_content_indentation()?,
+            Some(_) => (indentation, None),
         };
         let ge = |indent: i64| new_indent.is_none_or(|n| indent >= n);
-        let cut = |line: &[u8]| substr(line, new_indent.unwrap_or(0) as usize).to_vec();
+        let remove = new_indent.unwrap_or(0) as usize;
 
-        let mut data: Vec<Vec<u8>> = Vec::new();
-
-        if ge(self.get_current_line_indentation()) {
-            data.push(cut(&self.current_line));
-        } else if self.is_current_line_empty() || self.is_current_line_comment() {
-            data.push(self.current_line.clone());
+        let first_line = if ge(self.get_current_line_indentation()) {
+            substr(&self.current_line, remove).to_vec()
+        } else if self.is_current_line_comment() {
+            ltrim_chars(&self.current_line, b" ").to_vec()
+        } else if self.is_current_line_empty() {
+            self.current_line.to_vec()
         } else {
             self.move_to_previous_line();
-            return Ok(Vec::new());
-        }
+            return Ok(BlockLines::one(Vec::new()));
+        };
 
-        if in_sequence && Some(old_line_indentation) == new_indent && data[0].first() == Some(&b'-')
-        {
+        let starts_with_dash = next_content_line
+            .as_deref()
+            .unwrap_or(&first_line)
+            .starts_with(b"-");
+        if in_sequence && Some(old_line_indentation) == new_indent && starts_with_dash {
             // the previous line contained a dash but no item content, this line is a sequence item with the same indentation
             // and therefore no nested list or mapping
             self.move_to_previous_line();
-            return Ok(Vec::new());
+            return Ok(BlockLines::one(Vec::new()));
         }
 
         let mut is_it_unindented_collection = self.is_string_unindented_collection_item();
-        let mut is_it_comment = self.is_current_line_comment();
+        let mut is_it_comment = self.is_current_line_empty();
+        let first_line_number = self.current_line_nb;
 
         while self.move_to_next_line() {
             if is_it_comment && !is_it_unindented_collection {
                 is_it_unindented_collection = self.is_string_unindented_collection_item();
-                is_it_comment = self.is_current_line_comment();
+                is_it_comment = self.is_current_line_empty();
+            }
+
+            // when the block starts with comments, skip only them, so that the next line is checked above
+            let next_line_numbers = &self.text.next_line_numbers;
+            let mut next = next_line_numbers[self.text_line_number()];
+            if !is_it_comment {
+                next = next_line_numbers[next];
+            }
+            let next = (next as i64 - self.lines.offset as i64).min(self.number_of_parsed_lines());
+            if next - self.current_line_nb > MAX_READ_EMPTY_LINES {
+                // skip a long run of empty and comment lines
+                self.current_line_nb = next - 1;
+                self.current_line = self.get_line(self.current_line_nb);
+
+                continue;
             }
 
             let indent = self.get_current_line_indentation();
@@ -1439,61 +1758,55 @@ impl Block {
                 break;
             }
 
-            if self.is_current_line_blank() {
-                data.push(cut(&self.current_line));
+            if self.is_current_line_blank() || ge(indent) || self.is_current_line_comment() {
                 continue;
             }
-
-            if ge(indent) {
-                data.push(cut(&self.current_line));
-            } else if self.is_current_line_comment() {
-                data.push(self.current_line.clone());
-            } else if indent == 0 {
+            if indent == 0 {
                 self.move_to_previous_line();
                 break;
-            } else {
-                return Err(self.here("Indentation problem."));
             }
+            return Err(self.here("Indentation problem."));
         }
 
-        Ok(data.join(&b'\n'))
+        // `createBlock()`
+        let first = first_line_number as usize;
+        let last = self.current_line_nb as usize;
+        let replaced = self
+            .lines
+            .replaced
+            .range(first..=last)
+            .map(|(number, line)| (number - first, unindent(line, remove).to_vec()))
+            .chain(std::iter::once((0, first_line)))
+            .collect();
+        Ok(BlockLines {
+            offset: self.lines.offset + first,
+            count: last - first + 1,
+            indentation: Some(self.lines.indentation.unwrap_or(0) + remove),
+            replaced,
+        })
     }
 
-    #[expect(
-        clippy::cast_possible_wrap,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
     fn has_more_lines(&self) -> bool {
-        (self.lines.len() as i64 - 1) > self.current_line_nb
+        self.number_of_parsed_lines() - 1 > self.current_line_nb
     }
 
     /// Moves the parser to the next line.
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
     fn move_to_next_line(&mut self) -> bool {
-        if self.current_line_nb >= self.number_of_parsed_lines - 1 {
+        if self.current_line_nb >= self.number_of_parsed_lines() - 1 {
             return false;
         }
         self.current_line_nb += 1;
-        self.current_line = self.lines[self.current_line_nb as usize].clone();
+        self.current_line = self.get_line(self.current_line_nb);
         true
     }
 
     /// Moves the parser to the previous line.
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
     fn move_to_previous_line(&mut self) -> bool {
         if self.current_line_nb < 1 {
             return false;
         }
         self.current_line_nb -= 1;
-        self.current_line = self.lines[self.current_line_nb as usize].clone();
+        self.current_line = self.get_line(self.current_line_nb);
         true
     }
 
@@ -1511,10 +1824,12 @@ impl Block {
             if let Some(m) = COMMENT.find(&name) {
                 name.truncate(m.start());
             }
-            let Some(ref_value) = sh.refs.get(&Key::from_bytes(&name)).cloned() else {
-                return Err(self.missing_reference(&name, self.current_line_nb + 1));
+            let ref_key = Key::from_bytes(&name);
+            let Some(ref_value) = sh.refs.get(&ref_key).cloned() else {
+                return Err(self.missing_reference(&name));
             };
             sh.state.count_alias(
+                &ref_key,
                 &ref_value,
                 self.get_real_current_line_nb() + 1,
                 Some(&self.current_line),
@@ -1599,8 +1914,15 @@ impl Block {
             }
             _ => {
                 let mut lines: Vec<Vec<u8>> = Vec::new();
+                let mut empty_lines = 0;
 
                 while self.move_to_next_line() {
+                    // empty lines only belong to the string when it continues on a following indented line
+                    if self.current_line.is_empty() {
+                        empty_lines += 1;
+                        continue;
+                    }
+
                     // unquoted strings end before the first unindented line
                     if self.get_current_line_indentation() == 0 {
                         self.move_to_previous_line();
@@ -1608,6 +1930,9 @@ impl Block {
                     }
 
                     if self.is_current_line_comment() {
+                        if empty_lines > 0 {
+                            self.move_to_previous_line();
+                        }
                         break;
                     }
 
@@ -1620,7 +1945,14 @@ impl Block {
                         );
                     }
 
+                    lines.resize(lines.len() + empty_lines, Vec::new());
+                    empty_lines = 0;
                     lines.push(trim(&self.current_line).to_vec());
+                }
+
+                // trailing empty lines are not part of the string
+                for _ in 0..empty_lines {
+                    self.move_to_previous_line();
                 }
 
                 let mut value = value.to_vec();
@@ -1848,100 +2180,26 @@ impl Block {
     }
 
     fn is_current_line_last_line_in_document(&self) -> bool {
-        (self.offset + self.current_line_nb) >= (self.total_number_of_lines.unwrap_or(0) - 1)
-    }
-
-    /// `cleanup()`: the document without its header, markers and the
-    /// root node's properties; and whether content followed `---`.
-    #[expect(
-        clippy::cast_possible_wrap,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
-    #[expect(
-        clippy::naive_bytecount,
-        reason = "short slices; no bytecount dependency"
-    )]
-    fn cleanup(&mut self, value: &[u8]) -> Result<(Vec<u8>, bool), ParseException> {
-        let mut value = normalize_line_breaks(value);
-
-        // remove the YAML header, and the comments and empty lines before the content
-        let end = leading_lines_and_directive(&value);
-        value = self.remove_leading_lines(value, end);
-
-        // document markers and the properties of the root node are only found at the top level, not in nested blocks
-        if self.total_number_of_lines.is_some() {
-            return Ok((value, false));
-        }
-
-        // remove start of the document marker (---), with the YAML 1.0 directives, or the node properties and block scalar header that can follow it alone, as they were always ignored
-        let count = match start_marker(&value) {
-            Some(end) => {
-                value.drain(..end);
-                1
-            }
-            None => 0,
-        };
-
-        // remove the anchor of the root node, as nothing can refer to it
-        if let Some((tag_end, end)) = root_anchor(&value) {
-            value.drain(tag_end..end);
-        }
-
-        // remove the lines left without content
-        let offset = self.offset;
-        let end = blank_lines(&value, 0);
-        value = self.remove_leading_lines(value, end);
-        let has_content_on_start_marker_line = count == 1 && offset == self.offset;
-
-        // remove end of the document marker (...), which can only be followed by comments
-        if let Some(start) = end_marker(&value) {
-            value.truncate(start);
-        }
-
-        if let Some((start, end)) = other_document(&value) {
-            let newlines = value[..start].iter().filter(|&&b| b == b'\n').count() as i64;
-            return Err(ParseException::new(
-                "Multiple documents are not supported.",
-                self.offset + newlines + 1,
-                Some(PhpString::from(&value[start..end])),
-                self.filename.clone(),
-            ));
-        }
-
-        Ok((value, has_content_on_start_marker_line))
+        (self.offset + self.current_line_nb) >= (self.total_number_of_lines - 1)
     }
 
     /// Tells whether the next line belongs to a block scalar whose header ends the given value.
     ///
     /// Unlike `isNextLineIndented()`, empty and comment-like lines are not skipped, as they can be part of the block scalar.
     #[expect(
-        clippy::cast_possible_truncation,
         clippy::cast_possible_wrap,
-        clippy::cast_sign_loss,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
     fn is_next_line_in_block_scalar(&self, value: &[u8]) -> bool {
-        let Some(next_line) = self.lines.get((self.current_line_nb + 1) as usize) else {
+        if self.current_line_nb + 1 >= self.number_of_parsed_lines() {
             return false;
-        };
+        }
         if !ENDS_WITH_BLOCK_SCALAR.is_match(value) {
             return false;
         }
-        trim_chars(next_line, b" ").is_empty()
-            || strspn(next_line, b" ", 0) as i64 > self.get_current_line_indentation()
-    }
-
-    /// `removeLeadingLines()`: drops `value[..end]` and counts its lines
-    /// into the offset.
-    #[expect(
-        clippy::cast_possible_wrap,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
-    fn remove_leading_lines(&mut self, mut value: Vec<u8>, end: usize) -> Vec<u8> {
-        let removed = value.drain(..end);
-        // items have been removed, update the offset
-        self.offset += removed.filter(|&b| b == b'\n').count() as i64;
-        value
+        let next_line = self.get_line(self.current_line_nb + 1);
+        trim_chars(&next_line, b" ").is_empty()
+            || strspn(&next_line, b" ", 0) as i64 > self.get_current_line_indentation()
     }
 
     fn is_next_line_unindented_collection(&mut self) -> bool {
@@ -2265,6 +2523,78 @@ impl Block {
 
         whitespaces_consumed > 0
     }
+}
+
+/// `cleanup()`: the document without its header, markers and the root
+/// node's properties; and whether content followed `---`.
+fn cleanup(value: &[u8], filename: Option<&str>) -> Result<CleanDocument, ParseException> {
+    let mut offset = 0;
+    let mut value = normalize_line_breaks(value);
+
+    // remove the byte order mark (BOM) at the start of the stream, not at the start of a nested block
+    if value.starts_with(b"\xEF\xBB\xBF") {
+        value.drain(..3);
+    }
+
+    // remove the YAML header, and the comments and empty lines before the content
+    let end = leading_lines_and_directive(&value);
+    remove_leading_lines(&mut value, end, &mut offset);
+
+    // document markers and the properties of the root node are only found at the top level, not in nested blocks
+
+    // remove start of the document marker (---), with the YAML 1.0 directives, or the node properties and block scalar header that can follow it alone, as they were always ignored
+    let marker = start_marker(&value);
+    if let Some(end) = marker {
+        value.drain(..end);
+    }
+
+    // remove the anchor of the root node, as nothing can refer to it
+    if let Some((tag_end, end)) = root_anchor(&value) {
+        value.drain(tag_end..end);
+    }
+
+    // remove the lines left without content
+    let offset_before = offset;
+    let end = blank_lines(&value, 0);
+    remove_leading_lines(&mut value, end, &mut offset);
+    let has_content_on_start_marker_line = marker.is_some() && offset_before == offset;
+
+    // remove end of the document marker (...), which can only be followed by comments
+    if let Some(start) = end_marker(&value) {
+        value.truncate(start);
+    }
+
+    if let Some((start, end)) = other_document(&value) {
+        return Err(ParseException::new(
+            "Multiple documents are not supported.",
+            offset + count_line_breaks(&value[..start]) + 1,
+            Some(PhpString::from(&value[start..end])),
+            filename.map(str::to_owned),
+        ));
+    }
+
+    Ok(CleanDocument {
+        value,
+        offset,
+        has_content_on_start_marker_line,
+    })
+}
+
+/// `removeLeadingLines()`: drops `value[..end]` and counts its lines into
+/// the offset.
+fn remove_leading_lines(value: &mut Vec<u8>, end: usize, offset: &mut i64) {
+    // items have been removed, update the offset
+    *offset += count_line_breaks(&value[..end]);
+    value.drain(..end);
+}
+
+#[expect(
+    clippy::cast_possible_wrap,
+    clippy::naive_bytecount,
+    reason = "a length as PHP's int; no bytecount dependency"
+)]
+fn count_line_breaks(value: &[u8]) -> i64 {
+    value.iter().filter(|&&b| b == b'\n').count() as i64
 }
 
 /// `str_replace(["\r\n", "\r"], "\n", $value)`.

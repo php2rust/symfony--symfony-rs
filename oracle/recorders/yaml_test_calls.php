@@ -25,6 +25,9 @@ const SUITE = '/work/upstream/symfony/yaml/vendor/yaml/yaml-test-suite';
 /// Inputs and results longer than this are left out (only the input's
 /// length is kept): a few tests generate megabytes with str_repeat().
 const LARGE = 65536;
+/// So are results nested more deeply than this: json_encode() stops at
+/// 512 levels.
+const DEEP = 500;
 
 spl_autoload_register(static function (string $class): void {
     $name = match ($class) {
@@ -74,7 +77,9 @@ final class CallRecorder
         try {
             $result = $call();
             $entry['result'] = typed_value(portable($result));
-            if (\strlen(json_encode($entry['result'])) > LARGE) {
+            // false when it is nested too deeply
+            $json = json_encode($entry['result'], 0, DEEP);
+            if (false === $json || \strlen($json) > LARGE) {
                 $entry['result'] = ['omitted'];
             }
 

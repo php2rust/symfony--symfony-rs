@@ -8,7 +8,7 @@
 
 use php_date::object::{DateTime, date_of, thrown};
 use php_date::{DateError, DateTimeImmutable};
-use php_value::numeric::is_numeric;
+use php_value::numeric::{Number, is_numeric, numeric_value};
 use php_value::{PhpArray, Thrown, Value, ops};
 use symfony_clock::{DatePoint, SharedClock};
 
@@ -216,6 +216,67 @@ fn is_parsable_datetime_string(boundary: &Value) -> Result<bool, Error> {
     }
 }
 
+/// `isFloatString($value)`: a numeric string PHP compares as a float.
+fn is_float_string(value: &Value) -> bool {
+    matches!(value, Value::String(s) if matches!(numeric_value(s.as_bytes()), Some(Number::Float(_))))
+}
+
+/// The sign (`true` for a negative number) and the digits, without leading
+/// zeros, of an int or of a string that is an integer.
+fn integer_digits(value: &Value) -> Option<(bool, String)> {
+    let text = match value {
+        Value::Int(int) => int.to_string(),
+        Value::String(s) => str::from_utf8(s.as_bytes()).ok()?.to_owned(),
+        _ => return None,
+    };
+    let text = text.trim_matches([' ', '\t', '\n', '\r', '\x0B', '\x0C']);
+    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let digits = digits.trim_start_matches('0');
+    Some((
+        !digits.is_empty() && text.starts_with('-'),
+        digits.to_owned(),
+    ))
+}
+
+/// `isGreaterThan($value, $limit)`: also `true` for what PHP cannot compare
+/// meaningfully, and exact for integers beyond the int range.
+fn is_greater_than(value: &Value, limit: &Value) -> bool {
+    let is_incomparable = |value: &Value| match value {
+        Value::Float(f) => f.is_nan(),
+        Value::String(s) => !is_numeric(s.as_bytes()),
+        _ => false,
+    };
+    if is_incomparable(value)
+        || is_incomparable(limit)
+        || is_date_time(value) != is_date_time(limit)
+    {
+        return true;
+    }
+
+    // PHP compares numeric strings beyond the int range as floats, so only
+    // those can lose precision
+    if (is_float_string(value) || is_float_string(limit))
+        && let Some((value_negative, value_digits)) = integer_digits(value)
+        && let Some((limit_negative, limit_digits)) = integer_digits(limit)
+    {
+        if value_negative != limit_negative {
+            return limit_negative;
+        }
+        let comparison =
+            (value_digits.len(), &value_digits).cmp(&(limit_digits.len(), &limit_digits));
+        return if value_negative {
+            comparison.is_lt()
+        } else {
+            comparison.is_gt()
+        };
+    }
+
+    ops::less(limit, value)
+}
+
 /// The parameter a violation gets for `{{ min_limit_path }}` and
 /// `{{ max_limit_path }}`.
 fn add_limit_paths<'a>(
@@ -251,24 +312,34 @@ impl RangeValidator {
     }
 
     /// `$min`/`$max` given as a string, converted to the class of the
-    /// date `value`.
-    fn to_date(&self, limit: Value, value: &Value, which: &str) -> Result<Value, Error> {
+    /// date `value`. A limit read from a property that is no date stays the
+    /// string it is.
+    fn to_date(
+        &self,
+        limit: Value,
+        value: &Value,
+        which: &str,
+        property_path: Option<&str>,
+    ) -> Result<Value, Error> {
         let Value::String(text) = &limit else {
             return Ok(limit);
         };
         let text = text.to_string_lossy();
-        convert_date(&text, value, self.clock.as_ref()).map_err(|error| {
-            unsupported(&error).unwrap_or_else(|| {
-                Error::new(
+        match convert_date(&text, value, self.clock.as_ref()) {
+            Ok(date) => Ok(date),
+            Err(error) => match unsupported(&error) {
+                Some(error) => Err(error),
+                None if property_path.is_some() => Ok(limit),
+                None => Err(Error::new(
                     Class::ConstraintDefinition,
                     format!(
                         "The {which} value \"{text}\" could not be converted to a \"{}\" instance in the \"{}\" constraint.",
                         value.debug_type(),
                         Range::CLASS
                     ),
-                )
-            })
-        })
+                )),
+            },
+        }
     }
 }
 
@@ -326,7 +397,8 @@ impl ConstraintValidatorInterface for RangeValidator {
             context,
         )?;
 
-        if !value_is_numeric(value) && !is_date_time(value) {
+        let is_nan = matches!(value, Value::Float(f) if f.is_nan());
+        if (!value_is_numeric(value) || is_nan) && !is_date_time(value) {
             let message =
                 if is_parsable_datetime_string(&min)? && is_parsable_datetime_string(&max)? {
                     &constraint.invalid_date_time_message
@@ -349,14 +421,14 @@ impl ConstraintValidatorInterface for RangeValidator {
             if date_of(value).is_none() {
                 return Err(foreign_date("Range"));
             }
-            min = self.to_date(min, value, "min")?;
-            max = self.to_date(max, value, "max")?;
+            min = self.to_date(min, value, "min", constraint.min_property_path.as_deref())?;
+            max = self.to_date(max, value, "max", constraint.max_property_path.as_deref())?;
         }
 
         let has_lower_limit = !min.is_null();
         let has_upper_limit = !max.is_null();
-        let too_low = has_lower_limit && ops::less(value, &min);
-        let too_high = has_upper_limit && ops::less(&max, value);
+        let too_low = has_lower_limit && is_greater_than(&min, value);
+        let too_high = has_upper_limit && is_greater_than(value, &max);
 
         if has_lower_limit && has_upper_limit && (too_low || too_high) {
             let builder = context

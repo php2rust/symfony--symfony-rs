@@ -189,6 +189,26 @@ fn testV7() {
     assert_eq!(now, date_time(&uuid).format("Y-m-d H:i"));
 }
 
+/// `#[RunInSeparateProcess]`: a thread has its own generator state.
+#[test]
+fn testV7GenerateWithTimestampOverflow() {
+    std::thread::spawn(|| {
+        let time = date("U.u", "281474976710.655000");
+        let generated = Uuid::generate_v7(Some(&time)).unwrap_or_else(|e| panic!("{e:?}"));
+
+        let uuid = from_string(generated.as_bytes());
+        assert_eq!(UuidClass::V7, uuid.class());
+        assert_eq!("281474976710655", date_time(&uuid).format("Uv"));
+
+        let error = Uuid::generate_v7(Some(&date("U.u", "281474976710.656000")))
+            .err()
+            .unwrap_or_else(|| panic!("no exception"));
+        assert_eq!("The timestamp must fit in 48 bits.", error.message());
+    })
+    .join()
+    .unwrap_or_else(|e| std::panic::resume_unwind(e));
+}
+
 /// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
 #[test]
 fn testV7IsMonotonicWhenTheClockGoesBackwards() {

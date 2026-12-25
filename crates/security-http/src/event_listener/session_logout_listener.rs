@@ -11,6 +11,7 @@ use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
 };
+use symfony_http_foundation::php_session::{Status, session_status};
 use symfony_http_kernel::exception::Throwable as KernelThrowable;
 
 use super::listener_call::event_as;
@@ -23,6 +24,10 @@ pub const CLASS: &str = "Symfony\\Component\\Security\\Http\\EventListener\\Sess
 #[derive(Debug, Default)]
 pub struct SessionLogoutListener;
 
+fn http(e: symfony_http_foundation::exception::Error) -> KernelThrowable {
+    Arc::new(e)
+}
+
 impl SessionLogoutListener {
     /// `onLogout($event)`.
     ///
@@ -32,17 +37,22 @@ impl SessionLogoutListener {
     #[expect(clippy::unused_self, reason = "upstream's instance method")]
     pub fn on_logout(&self, event: &LogoutEvent) -> Result<(), KernelThrowable> {
         let session = event.get_request().with_mut(|r| {
-            if r.has_session(false) {
-                r.get_session().map(Some)
-            } else {
-                Ok(None)
+            if !r.has_session(false) {
+                return Ok(None);
             }
+            let has_previous_session = r.has_previous_session()?;
+            Ok(Some((r.get_session()?, has_previous_session)))
         });
-        if let Some(session) = session.map_err(|e| Arc::new(e) as KernelThrowable)? {
-            session
-                .invalidate(None)
-                .map_err(|e| Arc::new(e) as KernelThrowable)?;
+        let Some((session, has_previous_session)) = session.map_err(http)? else {
+            return Ok(());
+        };
+
+        // The native storage can only destroy a session that PHP has open
+        if has_previous_session && session_status() != Status::Active {
+            session.start().map_err(http)?;
         }
+
+        session.invalidate(None).map_err(http)?;
 
         Ok(())
     }

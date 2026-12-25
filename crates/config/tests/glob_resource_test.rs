@@ -1,4 +1,4 @@
-//! GlobResourceTest.php at symfony/config v8.1.10. Names, `TestWith`
+//! GlobResourceTest.php at symfony/config v8.1.15. Names, `TestWith`
 //! cases and assertions are PHPUnit's. Upstream's Tests/Fixtures (which
 //! its tests write into) is a private copy per test;
 //! `iterator_to_array($resource)` is `get_iterator()`, whose paths are
@@ -7,8 +7,10 @@
 //!
 //! Upstream: symfony/config Tests/Resource/GlobResourceTest.php
 
+use std::fs::create_dir_all;
+
 use common::TestResult;
-use common::fs::{TempDir, mkdir, rmdir, text, touch, unlink};
+use common::fs::{TempDir, mkdir, os, rmdir, text, touch, unlink};
 use php_value::{Key, PhpArray, Value};
 use symfony_config::resource::{GlobResource, ResourceInterface, SelfCheckingResourceInterface};
 
@@ -239,5 +241,103 @@ fn testFilePrefix() -> TestResult {
     let file = fixtures.join("/foo.xml");
     let resource = GlobResource::new(&file, b"/**/", true, false, PhpArray::new())?;
     assert_eq!(Vec::<String>::new(), texts(&resource.get_iterator()?));
+    Ok(())
+}
+
+#[test]
+fn testToStringDependsOnExcludedPrefixes() -> TestResult {
+    let fixtures = TempDir::fixtures();
+    let dir = fixtures.path();
+    let resource = |sub: &str| {
+        GlobResource::new(
+            &dir,
+            b"/*Exclude*",
+            true,
+            false,
+            excluded(&fixtures.join(sub)),
+        )
+    };
+
+    assert_ne!(
+        resource("/Exclude")?.to_string(),
+        resource("/Resource")?.to_string()
+    );
+    Ok(())
+}
+
+#[test]
+fn testIsFreshWithGlobstarDetectsNewNestedFile() -> TestResult {
+    let workspace = TempDir::new();
+    let dir = workspace.join("/src");
+    for sub in ["Module/Domain", "Module/Controller/Admin"] {
+        create_dir_all(os(&dir).join(sub))?;
+    }
+    touch(&workspace.join("/src/Module/Domain/Model.php"), None);
+    touch(
+        &workspace.join("/src/Module/Controller/Admin/FooController.php"),
+        None,
+    );
+
+    let resource = GlobResource::new(
+        &dir,
+        b"/**/Controller/**/*Controller.php",
+        false,
+        false,
+        PhpArray::new(),
+    )?;
+    let slashes = |path: &[u8]| text(path).replace('\\', "/");
+    let paths: Vec<_> = resource
+        .get_iterator()?
+        .iter()
+        .map(|p| slashes(p))
+        .collect();
+
+    assert_eq!(
+        vec![slashes(resource.get_prefix()) + "/Module/Controller/Admin/FooController.php"],
+        paths
+    );
+    assert!(resource.is_fresh(0)?);
+
+    touch(&workspace.join("/src/Module/Domain/OtherModel.php"), None);
+    assert!(resource.is_fresh(0)?);
+
+    mkdir(&workspace.join("/src/Module/Domain/Controller"));
+    touch(
+        &workspace.join("/src/Module/Domain/Controller/BarController.php"),
+        None,
+    );
+    assert!(!resource.is_fresh(0)?);
+    Ok(())
+}
+
+// Symlinks to directories need the "Create symbolic links" privilege on
+// Windows.
+#[cfg(unix)]
+#[test]
+fn testGlobstarFollowsSymlinkedDirectories() -> TestResult {
+    let workspace = TempDir::new();
+    create_dir_all(os(&workspace.join("/src/Module")))?;
+    create_dir_all(os(&workspace.join("/Linked/Controller")))?;
+    touch(
+        &workspace.join("/Linked/Controller/FooController.php"),
+        None,
+    );
+    std::os::unix::fs::symlink(
+        os(&workspace.join("/Linked")),
+        os(&workspace.join("/src/Module/Linked")),
+    )?;
+
+    let resource = GlobResource::new(
+        &workspace.join("/src"),
+        b"/**/Controller/**/*Controller.php",
+        false,
+        false,
+        PhpArray::new(),
+    )?;
+
+    assert_eq!(
+        vec![text(resource.get_prefix()) + "/Module/Linked/Controller/FooController.php"],
+        texts(&resource.get_iterator()?)
+    );
     Ok(())
 }

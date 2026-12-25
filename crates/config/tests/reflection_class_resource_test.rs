@@ -1,4 +1,4 @@
-//! ReflectionClassResourceTest.php at symfony/config v8.1.10. Names and
+//! ReflectionClassResourceTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's. A `\ReflectionClass` is a `ReflectedClass`
 //! (its name and files, and the signature hash the converter computes),
 //! and whether the class still exists is a `ClassIndex` (PLAN.md

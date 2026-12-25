@@ -42,6 +42,10 @@ fn provide_valid_comparisons() -> Vec<(Arg, Arg)> {
         (Arg::Object(5), Arg::Object(5)),
         (Arg::from("a"), Arg::from("a")),
         (Arg::from("a"), Arg::from("z")),
+        (Arg::from(10), Arg::from("15")),
+        (Arg::from([1]), Arg::from([1])),
+        (Arg::from(false), Arg::from(false)),
+        (Arg::from("5"), Arg::Object(5)),
         (NULL, Arg::from(1)),
     ]
 }
@@ -79,6 +83,49 @@ fn provide_invalid_comparisons() -> Vec<InvalidRow> {
             "Symfony\\Component\\Validator\\Tests\\Constraints\\ComparisonTest_Class",
         ),
         (Arg::from("c"), "\"c\"", Arg::from("b"), "\"b\"", "string"),
+        (
+            Arg::from(99999),
+            "99999",
+            Arg::from("abc"),
+            "\"abc\"",
+            "string",
+        ),
+        (
+            Arg::Date("2000-01-01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from(5),
+            "5",
+            "int",
+        ),
+        (
+            Arg::from(0),
+            "0",
+            Arg::Date("2000-01-01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (Arg::from(false), "false", Arg::from(-10), "-10", "int"),
+        (Arg::from(true), "true", Arg::from(10), "10", "int"),
+        (Arg::from(true), "true", Arg::from("10"), "\"10\"", "string"),
+        (Arg::std_class(), "object", Arg::from(5), "5", "int"),
+        (Arg::from(5), "5", Arg::from([1]), "array", "array"),
+        (Arg::from("5"), "\"5\"", Arg::from([1]), "array", "array"),
+        (Arg::from(0), "0", Arg::from(true), "true", "bool"),
+        (
+            Arg::from("0"),
+            "\"0\"",
+            Arg::std_class(),
+            "object",
+            "stdClass",
+        ),
+        (
+            Arg::from("5"),
+            "\"5\"",
+            Arg::from("abc"),
+            "\"abc\"",
+            "string",
+        ),
+        (Arg::from(""), "\"\"", Arg::from("5"), "\"5\"", "string"),
     ]
 }
 
@@ -160,4 +207,9 @@ fn testInvalidComparisonWithExtremeDateDoesNotThrow() -> Result<(), Error> {
     assert_eq!(violation.get_message_template(), "Constraint Message");
     assert_eq!(violation.get_code(), Some(LessThanOrEqual::TOO_HIGH_ERROR));
     Ok(())
+}
+
+#[test]
+fn testInvalidStringDateAtPropertyPath() -> Result<(), Error> {
+    case::invalid_string_date_at_property_path(&spec())
 }

@@ -7530,6 +7530,9 @@ the email address specified in the &lt;comment&gt;--send-to&lt;/comment&gt; opti
             <argument>/demo/translations/messages+intl-icu.ca.xlf</argument>
             <argument>/demo/translations/validators+intl-icu.ca.xlf</argument>
           </argument>
+          <argument key="ckb" type="collection">
+            <argument>/demo/vendor/symfony/validator/Resources/translations/validators.ckb.xlf</argument>
+          </argument>
           <argument key="cs" type="collection">
             <argument>/demo/vendor/symfony/validator/Resources/translations/validators.cs.xlf</argument>
             <argument>/demo/vendor/symfony/form/Resources/translations/validators.cs.xlf</argument>
@@ -7649,6 +7652,9 @@ the email address specified in the &lt;comment&gt;--send-to&lt;/comment&gt; opti
             <argument>/demo/vendor/symfony/security-core/Resources/translations/security.ja.xlf</argument>
             <argument>/demo/translations/messages+intl-icu.ja.xlf</argument>
             <argument>/demo/translations/validators+intl-icu.ja.xlf</argument>
+          </argument>
+          <argument key="ko" type="collection">
+            <argument>/demo/vendor/symfony/validator/Resources/translations/validators.ko.xlf</argument>
           </argument>
           <argument key="lb" type="collection">
             <argument>/demo/vendor/symfony/validator/Resources/translations/validators.lb.xlf</argument>
@@ -7774,6 +7780,9 @@ the email address specified in the &lt;comment&gt;--send-to&lt;/comment&gt; opti
             <argument>/demo/vendor/symfony/form/Resources/translations/validators.sv.xlf</argument>
             <argument>/demo/vendor/symfony/security-core/Resources/translations/security.sv.xlf</argument>
           </argument>
+          <argument key="tg" type="collection">
+            <argument>/demo/vendor/symfony/validator/Resources/translations/validators.tg.xlf</argument>
+          </argument>
           <argument key="th" type="collection">
             <argument>/demo/vendor/symfony/validator/Resources/translations/validators.th.xlf</argument>
             <argument>/demo/vendor/symfony/form/Resources/translations/validators.th.xlf</argument>
@@ -7814,6 +7823,9 @@ the email address specified in the &lt;comment&gt;--send-to&lt;/comment&gt; opti
             <argument>/demo/vendor/symfony/security-core/Resources/translations/security.vi.xlf</argument>
             <argument>/demo/translations/messages+intl-icu.vi.xlf</argument>
             <argument>/demo/translations/validators+intl-icu.vi.xlf</argument>
+          </argument>
+          <argument key="zgh" type="collection">
+            <argument>/demo/vendor/symfony/validator/Resources/translations/validators.zgh.xlf</argument>
           </argument>
           <argument key="zh_CN" type="collection">
             <argument>/demo/vendor/symfony/validator/Resources/translations/validators.zh_CN.xlf</argument>

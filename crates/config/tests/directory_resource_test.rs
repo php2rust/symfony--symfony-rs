@@ -1,9 +1,11 @@
-//! DirectoryResourceTest.php at symfony/config v8.1.10. Names and
+//! DirectoryResourceTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's. `sys_get_temp_dir()` is a private temporary
 //! directory; `usleep(1500000)` is a sleep of 1.5 s.
 //!
 //! Upstream: symfony/config Tests/Resource/DirectoryResourceTest.php
 
+#[cfg(unix)]
+use common::fs::os;
 use common::fs::{TempDir, mkdir, remove_directory, text, time, touch, unlink};
 use common::{TestResult, expect_class};
 use symfony_config::Class;
@@ -247,5 +249,49 @@ fn testResourcesWithDifferentPatternsAreDifferent() -> TestResult {
 
     // array_unique() compares the string forms.
     assert_ne!(resource_a.to_string(), resource_b.to_string());
+    Ok(())
+}
+
+#[test]
+fn testIsFreshIgnoresTheParentDirectory() -> TestResult {
+    let t = set_up();
+    let subdirectory = t.join("/subdirectory");
+    mkdir(&subdirectory);
+    touch(&t.join("/subdirectory/file.xml"), None);
+    touch(&t.directory, Some(time() + 20));
+
+    let resource = DirectoryResource::new(&subdirectory, None)?;
+    assert!(
+        resource.is_fresh(time() + 10)?,
+        "->isFresh() returns true if only the parent directory is modified"
+    );
+    Ok(())
+}
+
+// chmod() cannot make a directory unreadable on Windows.
+#[cfg(unix)]
+#[test]
+fn testIsFreshWithUnreadableSubdirectory() -> TestResult {
+    use std::fs::{Permissions, read_dir, set_permissions};
+    use std::os::unix::fs::PermissionsExt;
+
+    let t = set_up();
+    let subdirectory = t.join("/subdirectory");
+    mkdir(&subdirectory);
+    let resource = DirectoryResource::new(&t.directory, None)?;
+    let path = os(&subdirectory);
+    set_permissions(&path, Permissions::from_mode(0o0))?;
+
+    // This process can read directories without the read permission.
+    let skip = read_dir(&path).is_ok();
+    let fresh = resource.is_fresh(time() + 10);
+    touch(&subdirectory, Some(time() + 20));
+    let stale = resource.is_fresh(time() + 10);
+    set_permissions(&path, Permissions::from_mode(0o755))?;
+
+    if !skip {
+        assert!(fresh?);
+        assert!(!stale?);
+    }
     Ok(())
 }

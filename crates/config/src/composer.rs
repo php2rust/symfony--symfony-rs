@@ -2,8 +2,8 @@
 //! `NodeDefinition::docUrl()` calls, `getPrettyVersion()`, which
 //! `FrameworkBundle`'s `about` command calls, and `isInstalled()` and
 //! `getRootPackage()`, which `ContainerBuilder::willBeAvailable()` calls.
-//! The installed packages, their normalized versions (`8.1.10.0`) and
-//! pretty versions (`v8.1.10`, registered apart; none until then), the
+//! The installed packages, their normalized versions (`8.1.15.0`) and
+//! pretty versions (`v8.1.15`, registered apart; none until then), the
 //! packages only the root package's require-dev reaches and the root
 //! package's name are registered by the application at start-up (in PHP,
 //! `vendor/composer/installed.php`). Process-wide, as Composer's data is.
@@ -83,7 +83,7 @@ pub fn get_version(package: &str) -> Result<Option<String>, Error> {
 }
 
 /// Registers the pretty versions of installed packages (name, version as
-/// written: `v8.1.10`), replacing earlier entries of the same name. Each
+/// written: `v8.1.15`), replacing earlier entries of the same name. Each
 /// package must also be registered with [`set_installed_versions`].
 pub fn set_pretty_versions<'a>(packages: impl IntoIterator<Item = (&'a str, &'a str)>) {
     let mut pretty = PRETTY.write().unwrap_or_else(PoisonError::into_inner);

@@ -9,6 +9,8 @@ use symfony_validator::constraints::collection::{Collection, CollectionOptions, 
 use symfony_validator::constraints::composite::Nested;
 use symfony_validator::constraints::email::{Email, EmailOptions};
 use symfony_validator::constraints::existence::{Optional, Required};
+use symfony_validator::constraints::length::{Length, LengthOptions};
+use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 use symfony_validator::constraints::valid::Valid;
 use symfony_validator::exception::{Class, Error};
 
@@ -241,5 +243,70 @@ fn testAcceptRequiredConstraintAsOneElementArray() -> TestResult {
         CollectionOptions::default(),
     )?;
     assert_eq!(collection1, collection2);
+    Ok(())
+}
+
+fn in_groups(groups: &[&str]) -> Common {
+    Common {
+        groups: Some(groups.iter().map(|g| (*g).to_owned()).collect()),
+        ..Common::default()
+    }
+}
+
+/// `$field->constraints` of a `Required` field.
+fn constraints_of(field: &ConstraintRef) -> &[ConstraintRef] {
+    field
+        .downcast_ref::<Required>()
+        .map_or(&[], |field| &field.constraints)
+}
+
+#[test]
+fn testFieldConstraintsWithoutGroupsGetTheGroupsOfTheCollection() -> TestResult {
+    let not_blank = || -> ConstraintRef { shared(NotBlank::new(NotBlankOptions::default())) };
+    let length: ConstraintRef = shared(Length::new(LengthOptions {
+        min: Some(2),
+        ..LengthOptions::default()
+    })?);
+    let constraint = Collection::new(
+        Some(vec![
+            (key("foo"), Field::from(not_blank())),
+            (key("bar"), Field::from(vec![not_blank(), length])),
+            (key("baz"), Field::List(Vec::new())),
+        ]),
+        CollectionOptions {
+            common: in_groups(&["my-group"]),
+            ..CollectionOptions::default()
+        },
+    )?;
+
+    assert_eq!(constraint.base.groups(), ["my-group"]);
+
+    for ((_, field), count) in constraint.fields.iter().zip([1, 2, 0]) {
+        assert_eq!(field.groups(), ["my-group"]);
+
+        assert_eq!(constraints_of(field).len(), count);
+        for nested_constraint in constraints_of(field) {
+            assert_eq!(nested_constraint.groups(), ["my-group"]);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testExplicitGroupsOfFieldConstraintsArePreserved() -> TestResult {
+    let not_blank: ConstraintRef = shared(NotBlank::new(NotBlankOptions {
+        common: in_groups(&["inner"]),
+        ..NotBlankOptions::default()
+    }));
+    let constraint = Collection::new(
+        Some(vec![(key("foo"), Field::from(not_blank))]),
+        CollectionOptions {
+            common: in_groups(&["outer", "inner"]),
+            ..CollectionOptions::default()
+        },
+    )?;
+
+    let (_, foo) = &constraint.fields[0];
+    assert_eq!(constraints_of(foo)[0].groups(), ["inner"]);
     Ok(())
 }

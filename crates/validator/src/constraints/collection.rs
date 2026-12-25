@@ -112,6 +112,12 @@ impl Collection {
         let base = ConstraintBase::new(options.common.groups, options.common.payload);
 
         // initializeNestedConstraints()
+        // when the collection has explicit groups, nested constraints without
+        // groups inherit them
+        let inherited = || Common {
+            groups: base.explicit_groups(),
+            ..Common::default()
+        };
         let mut keys = Vec::with_capacity(fields.len());
         let mut nested = Vec::with_capacity(fields.len());
         for (field_name, field) in fields {
@@ -128,11 +134,9 @@ impl Collection {
                 {
                     constraint
                 }
-                Field::One(item) => {
-                    std::sync::Arc::new(Required::new(vec![item], Common::default())?)
-                }
-                Field::List(list) => std::sync::Arc::new(Required::new(list, Common::default())?),
-                Field::Null => std::sync::Arc::new(Required::new(Vec::new(), Common::default())?),
+                Field::One(item) => std::sync::Arc::new(Required::new(vec![item], inherited())?),
+                Field::List(list) => std::sync::Arc::new(Required::new(list, inherited())?),
+                Field::Null => std::sync::Arc::new(Required::new(Vec::new(), inherited())?),
             };
             keys.push(field_name);
             nested.push(Nested::Constraint(constraint));

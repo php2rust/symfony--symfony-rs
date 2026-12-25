@@ -1,8 +1,8 @@
-# symfony/var-dumper at 3412a5af7d34a19515a77890fc804fe8e50d1a4f: upstream file	classes	code lines	status	rust files
+# symfony/var-dumper at 94a23778c3908e3f212c1e8d9738fbb7298769df: upstream file	classes	code lines	status	rust files
 Caster/AddressInfoCaster.php	AddressInfoCaster	60	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/AmqpCaster.php	AmqpCaster	151	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/ArgsStub.php	ArgsStub	54	ported	crates/var-dumper/src/caster/args_stub.rs
-Caster/Caster.php	Caster	136	ported	crates/var-dumper/src/caster/caster.rs
+Caster/Caster.php	Caster	135	ported	crates/var-dumper/src/caster/caster.rs
 Caster/ClassDumpStub.php	ClassDumpStub	25	ported	crates/var-dumper/src/caster/class_dump_stub.rs
 Caster/ClassStub.php	ClassStub	73	ported	crates/var-dumper/src/caster/class_stub.rs
 Caster/ConstStub.php	ConstStub	27	ported	crates/var-dumper/src/caster/const_stub.rs
@@ -24,7 +24,7 @@ Caster/GmpCaster.php	GmpCaster	10	n/a: casts objects of a PHP extension or libra
 Caster/ImagineCaster.php	ImagineCaster	20	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/ImgStub.php	ImgStub	11	ported	crates/var-dumper/src/caster/img_stub.rs
 Caster/IntlCaster.php	IntlCaster	138	ported	crates/var-dumper/src/caster/intl_caster.rs
-Caster/LinkStub.php	LinkStub	76	ported	crates/var-dumper/src/caster/link_stub.rs
+Caster/LinkStub.php	LinkStub	78	ported	crates/var-dumper/src/caster/link_stub.rs
 Caster/MemcachedCaster.php	MemcachedCaster	51	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/MysqliCaster.php	MysqliCaster	14	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/OpenSSLCaster.php	OpenSSLCaster	42	ported	crates/var-dumper/src/caster/openssl_caster.rs
@@ -59,7 +59,7 @@ Command/Descriptor/DumpDescriptorInterface.php	DumpDescriptorInterface	7	ported	
 Command/Descriptor/HtmlDescriptor.php	HtmlDescriptor	92	ported	crates/console/src/var_dumper/html_descriptor.rs
 Command/ServerDumpCommand.php	ServerDumpCommand	78	ported	crates/console/src/var_dumper/server_dump_command.rs
 Dumper/AbstractDumper.php	AbstractDumper	141	ported	crates/var-dumper/src/dumper/abstract_dumper.rs
-Dumper/CliDumper.php	CliDumper	516	ported	crates/var-dumper/src/dumper/cli_dumper.rs
+Dumper/CliDumper.php	CliDumper	517	ported	crates/var-dumper/src/dumper/cli_dumper.rs
 Dumper/ContextProvider/CliContextProvider.php	CliContextProvider	14	ported	crates/var-dumper/src/dumper/context_provider/cli_context_provider.rs
 Dumper/ContextProvider/ContextProviderInterface.php	ContextProviderInterface	5	ported	crates/var-dumper/src/dumper/context_provider/mod.rs
 Dumper/ContextProvider/RequestContextProvider.php	RequestContextProvider	28	ported	crates/http-kernel/src/request_context_provider.rs

@@ -1,4 +1,4 @@
-# symfony/error-handler at 84c6d73f990ae22dbd45625c056d7ff99ca6810d: upstream file	classes	code lines	status	rust files
+# symfony/error-handler at 364e9cf1a14921ec6fef3bda28a78a4edef28204: upstream file	classes	code lines	status	rust files
 BufferingLogger.php	BufferingLogger	43	ported	crates/error-handler/src/buffering_logger.rs
 Command/ErrorDumpCommand.php	ErrorDumpCommand	57	ported	crates/error-handler/src/command/error_dump_command.rs
 Debug.php	Debug	18	ported	crates/error-handler/src/debug.rs
@@ -13,12 +13,12 @@ ErrorEnhancer/ClassNotFoundErrorEnhancer.php	ClassNotFoundErrorEnhancer	123	port
 ErrorEnhancer/ErrorEnhancerInterface.php	ErrorEnhancerInterface	5	ported	crates/error-handler/src/error_enhancer/mod.rs
 ErrorEnhancer/UndefinedFunctionErrorEnhancer.php	UndefinedFunctionErrorEnhancer	60	ported	crates/error-handler/src/error_enhancer/undefined_function_error_enhancer.rs
 ErrorEnhancer/UndefinedMethodErrorEnhancer.php	UndefinedMethodErrorEnhancer	41	ported	crates/error-handler/src/error_enhancer/undefined_method_error_enhancer.rs
-ErrorHandler.php	ErrorHandler	537	ported	crates/error-handler/src/error_handler.rs
+ErrorHandler.php	ErrorHandler	539	ported	crates/error-handler/src/error_handler.rs
 ErrorRenderer/CliErrorRenderer.php	CliErrorRenderer	26	ported	crates/error-handler/src/error_renderer/cli_error_renderer.rs
 ErrorRenderer/ErrorRendererInterface.php	ErrorRendererInterface	15	ported	crates/error-handler/src/error_renderer/mod.rs
 ErrorRenderer/FileLinkFormatter.php	FileLinkFormatter	64	ported	crates/error-handler/src/error_renderer/file_link_formatter.rs
 ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	241	ported	crates/error-handler/src/error_renderer/html_error_renderer.rs
-ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	52	ported	crates/framework-bundle/src/serializer_error_renderer.rs
+ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	68	ported	crates/framework-bundle/src/serializer_error_renderer.rs
 Exception/FlattenException.php	FlattenException	307	ported	crates/error-handler/src/exception/flatten_exception.rs
 Exception/SilencedErrorContext.php	SilencedErrorContext	40	ported	crates/error-handler/src/exception/silenced_error_context.rs
 Internal/TentativeTypes.php	TentativeTypes	1626	ported	crates/error-handler/src/internal/tentative_types.rs

@@ -173,7 +173,7 @@ impl PersistingStoreInterface for CombinedStore {
         let stores_count = self.count();
         let expire_at = php::microtime() + ttl;
         for store in &self.stores {
-            let adjusted_ttl = expire_at - php::microtime();
+            let mut adjusted_ttl = expire_at - php::microtime();
             if adjusted_ttl <= 0.0 {
                 self.log(
                     LogLevel::Debug,
@@ -186,6 +186,10 @@ impl PersistingStoreInterface for CombinedStore {
                 );
                 key.reduce_lifetime(0.0);
                 break;
+            }
+            // Some stores reject TTLs below 1 second: don't let the time spent so far push a valid TTL under that limit
+            if ttl >= 1.0 && adjusted_ttl < 1.0 {
+                adjusted_ttl = 1.0;
             }
             match store.put_off_expiration(key, adjusted_ttl) {
                 Ok(()) => success_count += 1,

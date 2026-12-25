@@ -140,6 +140,98 @@ crate::constraint!(NoSuspiciousCharacters {
     }
 });
 
+/// The flags of England, Scotland and Wales: a black flag with tag
+/// characters.
+const TAG_FLAGS: [&[char]; 3] = [
+    &[
+        '\u{1F3F4}',
+        '\u{E0067}',
+        '\u{E0062}',
+        '\u{E0065}',
+        '\u{E006E}',
+        '\u{E0067}',
+        '\u{E007F}',
+    ],
+    &[
+        '\u{1F3F4}',
+        '\u{E0067}',
+        '\u{E0062}',
+        '\u{E0073}',
+        '\u{E0063}',
+        '\u{E0074}',
+        '\u{E007F}',
+    ],
+    &[
+        '\u{1F3F4}',
+        '\u{E0067}',
+        '\u{E0062}',
+        '\u{E0077}',
+        '\u{E006C}',
+        '\u{E0073}',
+        '\u{E007F}',
+    ],
+];
+
+/// `INVISIBLE_CHARACTERS`: the default ignorable code points that
+/// restriction levels let through as part of the Common script (zero-width
+/// spaces, word joiner, invisible operators, bidirectional embeddings,
+/// overrides and isolates, deprecated, shorthand and musical format
+/// characters, tag characters, and the code points reserved for such
+/// characters), the Hangul fillers and the deprecated Khmer inherent vowels,
+/// which restriction levels allow next to Latin letters.
+///
+/// Tag characters are skipped in the flags of England, Scotland and Wales,
+/// Hangul choseong and jungseong fillers when they are part of a syllable.
+/// Soft hyphens, direction marks, joiners, variation selectors and the
+/// Mongolian vowel separator are not matched: some scripts and emoji need
+/// them.
+fn has_invisible_characters(text: &str) -> bool {
+    let chars: Vec<char> = text.chars().collect();
+    let mut at = 0;
+    while let Some(&char) = chars.get(at) {
+        if let Some(flag) = TAG_FLAGS.iter().find(|flag| chars[at..].starts_with(flag)) {
+            at += flag.len();
+            continue;
+        }
+        let invisible = match char {
+            '\u{17B4}'
+            | '\u{17B5}'
+            | '\u{200B}'
+            | '\u{202A}'..='\u{202E}'
+            | '\u{2060}'..='\u{206F}'
+            | '\u{3164}'
+            | '\u{FEFF}'
+            | '\u{FFA0}'
+            | '\u{FFF0}'..='\u{FFF8}'
+            | '\u{1BCA0}'..='\u{1BCA3}'
+            | '\u{1D173}'..='\u{1D17A}'
+            | '\u{E0000}'..='\u{E00FF}'
+            | '\u{E01F0}'..='\u{E0FFF}' => true,
+            // A choseong filler before a jungseong, or before a jungseong
+            // filler and a jongseong, is part of a syllable.
+            '\u{115F}' => !matches!(
+                chars[at + 1..],
+                ['\u{1161}'..='\u{11A7}' | '\u{D7B0}'..='\u{D7C6}', ..]
+                    | [
+                        '\u{1160}',
+                        '\u{11A8}'..='\u{11FF}' | '\u{D7CB}'..='\u{D7FB}',
+                        ..
+                    ]
+            ),
+            '\u{1160}' => !matches!(
+                chars[..at],
+                [.., '\u{1100}'..='\u{115F}' | '\u{A960}'..='\u{A97C}']
+            ),
+            _ => false,
+        };
+        if invisible {
+            return true;
+        }
+        at += 1;
+    }
+    false
+}
+
 /// The checks the validator reports, in its order: the bit, the code and
 /// the message.
 fn check_errors(constraint: &NoSuspiciousCharacters) -> [(i64, &'static str, &str); 5] {
@@ -244,12 +336,19 @@ impl ConstraintValidatorInterface for NoSuspiciousCharactersValidator {
         checker.set_checks(constraint.checks | spoofchecker::SINGLE_SCRIPT);
 
         let (suspicious, error_code) = checker.is_suspicious(string.as_bytes());
-        if !suspicious {
+        // ICU only looks for repeated non-spacing marks
+        let has_invisible_characters = constraint.checks & NoSuspiciousCharacters::CHECK_INVISIBLE
+            != 0
+            && has_invisible_characters(&string.to_string_lossy());
+
+        if !suspicious && !has_invisible_characters {
             return Ok(());
         }
 
         for (check, code, message) in check_errors(constraint) {
-            if error_code & check == 0 {
+            if error_code & check == 0
+                && !(check == NoSuspiciousCharacters::CHECK_INVISIBLE && has_invisible_characters)
+            {
                 continue;
             }
             context

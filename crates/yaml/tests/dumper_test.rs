@@ -1,4 +1,4 @@
-//! DumperTest.php at symfony/yaml 6107ee26a25215c3df3af0a3315e56bb4fd0b7db.
+//! DumperTest.php at symfony/yaml 803d7c676f713d9ab1b6f2f2c7bde84213b0e33a.
 //!
 //! Each test has its upstream name and replays every call the upstream
 //! test makes to the parser and the dumper, for each of its data-provider
@@ -45,6 +45,7 @@ const REPLAYED: &[&str] = &[
     "testDumpNullAsEmptyDumpsWhenInInlineMapping",
     "testDumpNullAsEmptyInExpandedMapping",
     "testDumpNullAsEmptyInExpandedSequence",
+    "testDumpNullAsEmptyKeepsTrailingNullInInlineSequence",
     "testDumpNullAsEmptyWhenInInlineSequence",
     "testDumpNullAsEmptyWithObject",
     "testDumpNullAsTilde",
@@ -73,12 +74,14 @@ const REPLAYED: &[&str] = &[
     "testDumpingTaggedValueSpecialCharsInTag",
     "testDumpingTaggedValueTopLevelAssoc",
     "testDumpingTaggedValueTopLevelAssocInline",
+    "testDumpingTaggedValueTopLevelEmptyArrayRoundTrip",
     "testDumpingTaggedValueTopLevelMultiLine",
     "testDumpingTaggedValueTopLevelScalar",
     "testDumpingTaggedValueWithCarriageReturnAsQuotedString",
     "testEscapedEscapeSequencesInQuotedScalar",
     "testIndentationInConstructor",
     "testInlineLevel",
+    "testLiteralBlockIsNotUsedForCharactersItCannotContain",
     "testNegativeIndentationThrowsException",
     "testNoExtraTrailingNewlineWhenDumpingAsMultiLineLiteralBlock",
     "testNonUtf8DataIsDumpedBase64Encoded",
@@ -203,6 +206,11 @@ fn testDumpNullAsEmptyInExpandedMapping() -> TestResult {
 #[test]
 fn testDumpNullAsEmptyInExpandedSequence() -> TestResult {
     replay("testDumpNullAsEmptyInExpandedSequence")
+}
+
+#[test]
+fn testDumpNullAsEmptyKeepsTrailingNullInInlineSequence() -> TestResult {
+    replay("testDumpNullAsEmptyKeepsTrailingNullInInlineSequence")
 }
 
 #[test]
@@ -346,6 +354,11 @@ fn testDumpingTaggedValueTopLevelAssocInline() -> TestResult {
 }
 
 #[test]
+fn testDumpingTaggedValueTopLevelEmptyArrayRoundTrip() -> TestResult {
+    replay("testDumpingTaggedValueTopLevelEmptyArrayRoundTrip")
+}
+
+#[test]
 fn testDumpingTaggedValueTopLevelMultiLine() -> TestResult {
     replay("testDumpingTaggedValueTopLevelMultiLine")
 }
@@ -373,6 +386,11 @@ fn testIndentationInConstructor() -> TestResult {
 #[test]
 fn testInlineLevel() -> TestResult {
     replay("testInlineLevel")
+}
+
+#[test]
+fn testLiteralBlockIsNotUsedForCharactersItCannotContain() -> TestResult {
+    replay("testLiteralBlockIsNotUsedForCharactersItCannotContain")
 }
 
 #[test]

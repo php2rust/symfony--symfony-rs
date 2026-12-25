@@ -10,7 +10,7 @@
 //!
 //! A directory is walked as PHP's `RecursiveDirectoryIterator` with
 //! `SKIP_DOTS | FOLLOW_SYMLINKS` walks it, in the order the system lists
-//! entries; `is_readable()` is whether the file or directory can be
+//! entries, and a file name is its bytes; `is_readable()` is whether the file or directory can be
 //! opened for reading.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -18,23 +18,26 @@
 //! Upstream: symfony/yaml Command/LintCommand.php
 
 use std::io::Read;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use php_value::Value;
 use php_value::json::{JsonFlags, encode_string};
+use php_value::path::{basename, from_path, to_path};
+use php_value::{PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::ci::github_action_reporter::GithubActionReporter;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::IS_ARRAY;
 use symfony_console::input::input_option::{
     Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_REQUIRED,
 };
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 
 use crate::{Environment, Flags, Parser};
@@ -42,19 +45,20 @@ use crate::{Environment, Flags, Parser};
 type Result<T, E = ConsoleError> = std::result::Result<T, E>;
 
 /// The default directory walk, passed to a directory provider.
-pub type DirectoryWalk = dyn Fn(&str) -> Result<Vec<String>>;
+pub type DirectoryWalk = dyn Fn(&PhpString) -> Result<Vec<PhpString>>;
 /// `$directoryIteratorProvider`: the files of a directory, given the
 /// default walk.
 pub type DirectoryIteratorProvider =
-    Box<dyn Fn(&str, &DirectoryWalk) -> Result<Vec<String>> + Send>;
+    Box<dyn Fn(&PhpString, &DirectoryWalk) -> Result<Vec<PhpString>> + Send>;
 /// `$isReadableProvider`: whether a path is readable, given the default.
-pub type IsReadableProvider = Box<dyn Fn(&str, &dyn Fn(&str) -> bool) -> bool + Send>;
+pub type IsReadableProvider = Box<dyn Fn(&PhpString, &dyn Fn(&PhpString) -> bool) -> bool + Send>;
 
 const FORMATS: [&str; 3] = ["txt", "json", "github"];
 
 /// One file's result: `validate()`'s array.
 #[derive(Debug, Clone, PartialEq)]
 struct FileInfo {
+    /// With U+FFFD for what is not UTF-8.
     file: Option<String>,
     /// `line` and `message` when the file is not valid.
     error: Option<(i64, String)>,
@@ -108,18 +112,16 @@ impl LintCommand {
     }
 
     /// `validate($content, $flags, $file)`.
-    fn validate(&mut self, content: &[u8], flags: Flags, file: Option<&str>) -> FileInfo {
+    fn validate(&mut self, content: &[u8], flags: Flags, file: Option<&PhpString>) -> FileInfo {
         let environment = Arc::clone(&self.environment);
         let parser = self
             .parser
             .get_or_insert_with(|| Parser::with_environment(environment));
+        let file = file.map(|file| file.to_string_lossy().into_owned());
         match parser.parse(content, Flags(Flags::PARSE_CONSTANT.0 | flags.0)) {
-            Ok(_) => FileInfo {
-                file: file.map(str::to_owned),
-                error: None,
-            },
+            Ok(_) => FileInfo { file, error: None },
             Err(e) => FileInfo {
-                file: file.map(str::to_owned),
+                file,
                 error: Some((
                     e.get_parsed_line(),
                     e.get_message().to_string_lossy().into_owned(),
@@ -154,7 +156,9 @@ impl LintCommand {
 
         for info in files_info {
             let in_file = match info.file.as_deref() {
-                Some(file) if !file.is_empty() && file != "0" => format!(" in {file}"),
+                Some(file) if !file.is_empty() && file != "0" => {
+                    format!(" in {}", OutputFormatter::escape(file))
+                }
                 _ => String::new(),
             };
             match &info.error {
@@ -165,7 +169,10 @@ impl LintCommand {
                 Some((line, message)) => {
                     errored_files += 1;
                     io.text(&[&format!("<error> ERROR </error>{in_file}")])?;
-                    io.text(&[&format!("<error> >> {message}</error>")])?;
+                    io.text(&[&format!(
+                        "<error> >> {}</error>",
+                        OutputFormatter::escape(message)
+                    )])?;
 
                     if message.contains("PARSE_CUSTOM_TAGS") {
                         suggest_tag_option = true;
@@ -204,9 +211,9 @@ impl LintCommand {
     }
 
     /// `getFiles($fileOrDirectory)`.
-    fn get_files(&self, file_or_directory: &str) -> Result<Vec<String>> {
-        if std::path::Path::new(file_or_directory).is_file() {
-            return Ok(vec![file_or_directory.to_owned()]);
+    fn get_files(&self, file_or_directory: &PhpString) -> Result<Vec<PhpString>> {
+        if local(file_or_directory).is_file() {
+            return Ok(vec![file_or_directory.clone()]);
         }
         let files = match &self.directory_iterator_provider {
             Some(provider) => provider(file_or_directory, &walk)?,
@@ -214,12 +221,12 @@ impl LintCommand {
         };
         Ok(files
             .into_iter()
-            .filter(|file| matches!(extension(file), "yml" | "yaml"))
+            .filter(|file| matches!(extension(file.as_bytes()), b"yml" | b"yaml"))
             .collect())
     }
 
     /// `isReadable($fileOrDirectory)`.
-    fn is_readable(&self, file_or_directory: &str) -> bool {
+    fn is_readable(&self, file_or_directory: &PhpString) -> bool {
         match &self.is_readable_provider {
             Some(provider) => provider(file_or_directory, &is_readable),
             None => is_readable(file_or_directory),
@@ -309,19 +316,19 @@ impl CommandHandler for LintCommand {
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
         // (array) $input->getArgument('filename')
-        let filenames: Vec<String> = match input.get_argument("filename")? {
+        let filenames: Vec<PhpString> = match input.get_argument("filename")? {
             Value::Null => Vec::new(),
-            Value::Array(array) => array.values().map(value_string).collect(),
-            other => vec![value_string(&other)],
+            Value::Array(array) => array.values().map(string).collect(),
+            other => vec![string(&other)],
         };
-        let excludes: Vec<String> = match input.get_option("exclude")? {
-            Value::Array(array) => array.values().map(value_string).collect(),
+        let excludes: Vec<PhpString> = match input.get_option("exclude")? {
+            Value::Array(array) => array.values().map(string).collect(),
             Value::Null => Vec::new(),
-            other => vec![value_string(&other)],
+            other => vec![string(&other)],
         };
         self.format = match input.get_option("format")? {
             Value::Null => None,
-            other => Some(value_string(&other)),
+            other => Some(string(&other).to_string_lossy().into_owned()),
         };
         let parse_tags = matches!(input.get_option("parse-tags")?, Value::Bool(true));
 
@@ -345,7 +352,7 @@ impl CommandHandler for LintCommand {
 
         self.display_correct_files = output.is_verbose();
 
-        if filenames == ["-"] {
+        if matches!(filenames.as_slice(), [one] if one.as_bytes() == b"-") {
             let mut content = Vec::new();
             std::io::stdin()
                 .read_to_end(&mut content)
@@ -371,7 +378,7 @@ impl CommandHandler for LintCommand {
 
             for file in self.get_files(filename)? {
                 if !excludes.contains(&file) {
-                    let content = std::fs::read(&file).map_err(|e| ConsoleError::Other {
+                    let content = std::fs::read(local(&file)).map_err(|e| ConsoleError::Other {
                         class: "ErrorException".to_owned(),
                         message: format!("file_get_contents({file}): Failed to open stream: {e}"),
                     })?;
@@ -398,15 +405,21 @@ impl CommandHandler for LintCommand {
 }
 
 /// A value as a string (`(string)` of a scalar).
-fn value_string(value: &Value) -> String {
-    value
-        .to_php_string()
-        .map_or_default(|s| s.to_string_lossy().into_owned())
+fn string(value: &Value) -> PhpString {
+    value.to_php_string().unwrap_or_default()
+}
+
+/// A path as the system names it. What it cannot name is no file: the
+/// empty path.
+#[must_use]
+pub fn local(path: &PhpString) -> PathBuf {
+    to_path(path.as_bytes()).unwrap_or_default()
 }
 
 /// `displayJson($io, $filesInfo)`: `json_encode($filesInfo,
-/// JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)`, which is `false` (an
-/// empty line) when a string is not UTF-8.
+/// JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES |
+/// JSON_INVALID_UTF8_SUBSTITUTE)`, written as it is. The strings are UTF-8
+/// here: what was not has U+FFFD already.
 fn display_json(io: &mut SymfonyStyle<'_>, files_info: &[FileInfo]) -> Result<i64> {
     let flags = JsonFlags {
         unescaped_slashes: true,
@@ -414,14 +427,8 @@ fn display_json(io: &mut SymfonyStyle<'_>, files_info: &[FileInfo]) -> Result<i6
     };
     let mut errors = 0;
     let mut objects = Vec::with_capacity(files_info.len());
-    let mut encodable = true;
     for info in files_info {
-        let mut string = |s: &str| {
-            encode_string(s.as_bytes(), flags).unwrap_or_else(|| {
-                encodable = false;
-                String::new()
-            })
-        };
+        let string = |s: &str| encode_string(s.as_bytes(), flags).unwrap_or_default();
         let file = string(info.file.as_deref().unwrap_or_default());
         let object = match &info.error {
             None => format!("    {{\n        \"file\": {file},\n        \"valid\": true\n    }}"),
@@ -439,31 +446,31 @@ fn display_json(io: &mut SymfonyStyle<'_>, files_info: &[FileInfo]) -> Result<i6
         };
         objects.push(object);
     }
-    let json = if !encodable {
-        String::new()
-    } else if objects.is_empty() {
+    let json = if objects.is_empty() {
         "[]".to_owned()
     } else {
         format!("[\n{}\n]", objects.join(",\n"))
     };
-    io.writeln(&json)?;
+    io.write_messages(&[&json], true, OUTPUT_RAW)?;
     Ok(errors.min(1))
 }
 
 /// `SplFileInfo::getExtension()`.
-fn extension(path: &str) -> &str {
-    let name = php_value::path::basename_str(path);
-    match name.rfind('.') {
+#[must_use]
+pub fn extension(path: &[u8]) -> &[u8] {
+    let name = basename(path);
+    match name.iter().rposition(|&byte| byte == b'.') {
         Some(i) => &name[i + 1..],
-        None => "",
+        None => b"",
     }
 }
 
 /// `is_readable($path)`.
-fn is_readable(path: &str) -> bool {
-    let path = std::path::Path::new(path);
+#[must_use]
+pub fn is_readable(path: &PhpString) -> bool {
+    let path = local(path);
     if path.is_dir() {
-        std::fs::read_dir(path).is_ok()
+        std::fs::read_dir(&path).is_ok()
     } else {
         std::fs::File::open(path).is_ok()
     }
@@ -473,41 +480,40 @@ fn is_readable(path: &str) -> bool {
 /// SKIP_DOTS | FOLLOW_SYMLINKS), LEAVES_ONLY)`: the files under a
 /// directory, depth first, in the order the system lists them. A trailing
 /// slash of the directory is dropped, as PHP drops it.
-pub fn walk(directory: &str) -> Result<Vec<String>> {
-    let trimmed = directory.trim_end_matches('/');
-    let base = if trimmed.is_empty() && !directory.is_empty() {
-        "/"
-    } else {
-        trimmed
+pub fn walk(directory: &PhpString) -> Result<Vec<PhpString>> {
+    let bytes = directory.as_bytes();
+    let end = bytes.iter().rposition(|&byte| byte != b'/');
+    let base = match end {
+        Some(end) => &bytes[..=end],
+        None if bytes.is_empty() => bytes,
+        None => b"/",
     };
     let mut files = Vec::new();
     walk_into(base, &mut files)?;
     Ok(files)
 }
 
-fn walk_into(directory: &str, files: &mut Vec<String>) -> Result<()> {
-    let entries = std::fs::read_dir(directory).map_err(|e| ConsoleError::Other {
+fn walk_into(directory: &[u8], files: &mut Vec<PhpString>) -> Result<()> {
+    let failed = |message: String| ConsoleError::Other {
         class: "UnexpectedValueException".to_owned(),
-        message: format!(
-            "RecursiveDirectoryIterator::__construct({directory}): Failed to open directory: {e}"
-        ),
+        message,
+    };
+    let shown = String::from_utf8_lossy(directory);
+    let entries = std::fs::read_dir(to_path(directory).unwrap_or_default()).map_err(|e| {
+        failed(format!(
+            "RecursiveDirectoryIterator::__construct({shown}): Failed to open directory: {e}"
+        ))
     })?;
     for entry in entries {
-        let entry = entry.map_err(|e| ConsoleError::Other {
-            class: "UnexpectedValueException".to_owned(),
-            message: format!("{directory}: {e}"),
-        })?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let path = if directory == "/" {
-            format!("/{name}")
-        } else {
-            format!("{directory}/{name}")
-        };
+        let entry = entry.map_err(|e| failed(format!("{shown}: {e}")))?;
+        let name = from_path(Path::new(&entry.file_name()));
+        let parent = directory.strip_suffix(b"/").unwrap_or(directory);
+        let path = [parent, b"/", &name].concat();
         // FOLLOW_SYMLINKS: a link to a directory is descended into
-        if std::path::Path::new(&path).is_dir() {
+        if entry.path().is_dir() {
             walk_into(&path, files)?;
         } else {
-            files.push(path);
+            files.push(PhpString::from(path));
         }
     }
     Ok(())

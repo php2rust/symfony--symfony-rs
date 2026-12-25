@@ -1,5 +1,5 @@
 //! The tests of GuzzleHttpHandlerTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a.
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
 //!
 //! `$handler($request, $options)` is [`GuzzleHttpHandler::invoke`]; Guzzle
 //! requests and responses are the `guzzle-psr7` types, and a promise's
@@ -28,15 +28,22 @@ use guzzle_psr7::utils::{self, StreamSource};
 use guzzle_psr7::{Request, Response as GuzzleResponse};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use psr_http_message::{MessageInterface, ResponseInterface as _};
+use rstest::rstest;
 use symfony_http_client::callback::{self as http_callback, Callback};
 use symfony_http_client::guzzle_http_handler::{
     GuzzleResponseObject, StreamObject, TransferStatsObject,
 };
+use symfony_http_client::uri_template_http_client::Expander;
 use symfony_http_client::{
     Exception, GuzzleHttpHandler, HttpClientInterface, MockBody, MockHttpClient, MockResponse,
-    Response, ResponseFactory, ResponseStream, Returned,
+    Response, ResponseFactory, ResponseStream, Returned, UriTemplateHttpClient,
 };
 use symfony_http_client_contracts::STREAM_CRYPTO_METHOD_TLSV1_3_CLIENT;
+
+use crate::recorder::{Log, sent_header};
+use crate::unknown_size_stream::UnknownSizeStream;
+
+const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
 
 /// PHP's `CURLOPT_*` values used here.
 const CURLOPT_BUFFERSIZE: i64 = 98;
@@ -44,6 +51,7 @@ const CURLOPT_CAINFO: i64 = 10065;
 const CURLOPT_SSL_VERIFYPEER: i64 = 64;
 const CURLOPT_LOW_SPEED_LIMIT: i64 = 19;
 const CURLOPT_VERBOSE: i64 = 41;
+const CURLOPT_PINNEDPUBLICKEY: i64 = 10230;
 const CURLOPT_MAXREDIRS: i64 = 68;
 const CURLOPT_SSL_CIPHER_LIST: i64 = 10083;
 const CURLOPT_REFERER: i64 = 10016;
@@ -1625,4 +1633,249 @@ fn testAPromiseGuzzleRejectedFromAnInlineCallbackIsNotResolvedAfterwards() {
         panic!("Expected RejectionException");
     };
     assert!(instance_of(&e, REJECTION_EXCEPTION));
+}
+
+#[test]
+fn testUrisAreNotUriTemplates() {
+    let urls = Log::default();
+    let log = Arc::clone(&urls);
+    let expander: Expander = Arc::new(move |url: &[u8], _: &PhpArray| {
+        lock(&log).push(String::from_utf8_lossy(url).into_owned());
+        Ok(b"https://example.com/".to_vec())
+    });
+    let handler = handler(UriTemplateHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::None),
+        Some(expander),
+        php_array!["secret" => "secret-token"],
+    ));
+
+    let request = request("GET", "https://{secret}.example.com/");
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    assert_eq!(vec!["https://%7Bsecret%7D.example.com/"], *lock(&urls));
+}
+
+/// The message of the exception of `class` that `$promise->wait()` throws.
+fn assert_thrown(reason: &Value, class: &str) -> String {
+    assert!(instance_of(reason, class), "{reason:?}");
+    text(&call_method(reason, "getMessage"))
+}
+
+#[rstest]
+#[case((1 << 21) + 2, "Uploaded stream is longer than expected.")]
+#[case(1 << 21, "Uploaded stream is shorter than expected.")]
+fn testBodyNotMatchingItsSize(#[case] length: usize, #[case] expected_message: &str) {
+    let (handler, _) = make_handler(None);
+    let body = UnknownSizeStream::truncated((1 << 21) + 1, length);
+    let request = post(
+        "https://example.com/",
+        &PhpArray::new(),
+        StreamSource::Stream(body),
+    );
+
+    let e = handler
+        .invoke(&request, &PhpArray::new())
+        .and_then(|promise| promise.wait(true))
+        .unwrap_err();
+    assert_eq!(expected_message, assert_thrown(&e, TRANSPORT_EXCEPTION));
+}
+
+/// The spied request of a streamed body with one header.
+fn streamed_with(name: &str, value: &str) -> SharedSpy {
+    let (handler, spy) = make_handler(None);
+    let mut content = Some("streamed content");
+    let body = PumpStream::new(
+        Box::new(move |_| Ok(content.take().map(PhpString::from))),
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let request = post(
+        "https://example.com/",
+        &php_array![name => value],
+        StreamSource::Stream(body),
+    );
+    wait(&handler.invoke(&request, &PhpArray::new()).unwrap());
+
+    assert!(http_callback::is_callable(&option(&spy, "body")));
+    spy
+}
+
+#[test]
+fn testNegativeContentLengthIsNotForwarded() {
+    let spy = streamed_with("Content-Length", "-1");
+    assert!(!has_normalized(&spy, "content-length"));
+}
+
+#[test]
+fn testTransferEncodingChunkedIsNotForwarded() {
+    let spy = streamed_with("Transfer-Encoding", "chunked");
+    assert!(!has_normalized(&spy, "transfer-encoding"));
+}
+
+#[rstest]
+#[case::digest(php_array!["user", "pass", "digest"])]
+#[case::negotiate(php_array!["user", "pass", "negotiate"])]
+#[case::disabled(false)]
+#[case::empty(PhpArray::new())]
+#[case::oauth("oauth")]
+fn testAuthThatCannotBeMappedSendsNoCredentials(#[case] auth: impl Into<Value>) {
+    let auth: Value = auth.into();
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &php_array!["auth" => auth]);
+
+    assert!(!has_normalized(&spy, "authorization"));
+}
+
+/// `new MockResponse('', ['http_code' => 302, 'response_headers' =>
+/// ['Location: '.$url]])`.
+fn location(url: &str) -> Arc<MockResponse> {
+    let headers = php_array![format!("Location: {url}")];
+    MockResponse::new(
+        "",
+        php_array!["http_code" => 302, "response_headers" => headers],
+    )
+}
+
+/// The guzzle port has no `Client` and no `RedirectMiddleware`: like the
+/// middleware, the test sends the next request with the number of redirects
+/// while it holds the redirect response.
+#[test]
+fn testDefaultCredentialsAreSentOnlyToTheOriginOfTheFirstRequestOfRedirects() {
+    let (sent, client) = crate::recorder::recorder(
+        |url, options| (url.to_owned(), sent_header(options, "authorization")),
+        |_, url, _| match url {
+            "https://example.com/" => location("https://evil.example.org/"),
+            "https://evil.example.org/" => location("/next"),
+            "https://evil.example.org/next" => location("https://example.com/back"),
+            _ => mock_response("ok", PhpArray::new()),
+        },
+    );
+    let client = client
+        .with_options(php_array!["auth_bearer" => "s3cr3t"])
+        .unwrap();
+    let handler = handler(client);
+
+    let mut responses = Vec::new();
+    let mut options = PhpArray::new();
+    for (count, url) in (1_i64..).zip([
+        "https://example.com/",
+        "https://evil.example.org/",
+        "https://evil.example.org/next",
+        "https://example.com/back",
+    ]) {
+        responses.push(
+            handler
+                .invoke(&request("GET", url), &options)
+                .unwrap()
+                .wait(true)
+                .unwrap(),
+        );
+        options.insert("__redirect_count", Value::Int(count));
+    }
+
+    let last = GuzzleResponseObject::of(responses.last().unwrap()).unwrap();
+    assert_eq!("ok", body(last));
+    let bearer = || Some("Authorization: Bearer s3cr3t".to_owned());
+    assert_eq!(
+        vec![
+            ("https://example.com/".to_owned(), bearer()),
+            ("https://evil.example.org/".to_owned(), None),
+            ("https://evil.example.org/next".to_owned(), None),
+            ("https://example.com/back".to_owned(), bearer()),
+        ],
+        *lock(&sent)
+    );
+}
+
+#[test]
+fn testAuthOptionIsNotAppliedToRedirectsToOtherOrigins() {
+    let (sent, client) = crate::recorder::recorder(
+        |_, options| sent_header(options, "authorization"),
+        |_, url, _| match url {
+            "https://example.com/" => location("https://evil.example.org/"),
+            "https://example.com/same" => location("/next"),
+            _ => mock_response("ok", PhpArray::new()),
+        },
+    );
+    let handler = handler(client);
+    let options = php_array!["auth" => php_array!["user", "pass"]];
+    let mut redirected = options.clone();
+    redirected.insert("__redirect_count", Value::Int(1));
+    let follow = |url, options| {
+        let promise = handler.invoke(&request("GET", url), options).unwrap();
+        promise.wait(true).unwrap();
+        (promise, lock(&sent).last().cloned().flatten())
+    };
+    let basic = Some("Authorization: Basic dXNlcjpwYXNz".to_owned());
+
+    // Guzzle 7 keeps the "auth" option when its RedirectMiddleware follows a redirect to another origin
+    // Like the middleware, the test holds the redirect response while the next request is sent
+    let (_redirect, authorization) = follow("https://example.com/", &options);
+    assert_eq!(basic, authorization);
+
+    assert_eq!(None, follow("https://evil.example.org/", &redirected).1);
+
+    let (_redirect, _) = follow("https://example.com/same", &options);
+    assert_eq!(basic, follow("https://example.com/next", &redirected).1);
+
+    // A redirect that the handler did not see cannot be traced back to its origin
+    assert_eq!(None, follow("https://example.com/other", &redirected).1);
+}
+
+#[test]
+fn testNegativeCurlOptMaxRedirsIsIgnored() {
+    let (handler, spy) = make_handler(None);
+
+    let mut options = curl_options(&[(CURLOPT_MAXREDIRS, Value::Int(-1))]);
+    options.insert("allow_redirects", Value::Array(php_array!["max" => 3]));
+    send(&handler, &options);
+
+    assert_eq!(Value::Int(3), option(&spy, "max_redirects"));
+}
+
+#[rstest]
+#[case::one_key(&["YhKJKSzoTt2b5FP18fvpHo7fJYqQCjAa3HWY3tvRMwE="])]
+#[case::several_keys(&[
+    "YhKJKSzoTt2b5FP18fvpHo7fJYqQCjAa3HWY3tvRMwE=",
+    "t62CeU2tQiqkexU74Gxa2eg7fRbEgoChTociMee9wno=",
+])]
+fn testCurlOptPinnedPublicKeyIsMappedToPeerFingerprint(#[case] expected_pins: &[&str]) {
+    let (handler, spy) = make_handler(None);
+    let keys: Vec<String> = expected_pins
+        .iter()
+        .map(|pin| format!("sha256//{pin}"))
+        .collect();
+
+    send(
+        &handler,
+        &curl_options(&[(CURLOPT_PINNEDPUBLICKEY, Value::from(keys.join(";")))]),
+    );
+
+    let expected_pins = PhpArray::list(expected_pins.iter().map(|&pin| Value::from(pin)));
+    assert_eq!(
+        Value::Array(php_array!["pin-sha256" => expected_pins]),
+        option(&spy, "peer_fingerprint")
+    );
+    assert!(!extra_curl(&spy).contains_key(&Key::Int(CURLOPT_PINNEDPUBLICKEY)));
+}
+
+#[test]
+fn testCurlOptPinnedPublicKeyFileIsRejected() {
+    let (handler, _) = make_handler(None);
+    let key = Value::from("/path/to/public-key.pem");
+    let options = curl_options(&[(CURLOPT_PINNEDPUBLICKEY, key)]);
+
+    let e = handler
+        .invoke(&request("GET", "https://example.com/"), &options)
+        .err()
+        .unwrap();
+    let message = assert_thrown(
+        &e,
+        "Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException",
+    );
+    assert!(
+        message.contains("supports only \"sha256//\" hashes for CURLOPT_PINNEDPUBLICKEY"),
+        "{message}"
+    );
 }

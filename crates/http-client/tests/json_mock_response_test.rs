@@ -1,5 +1,5 @@
 //! JsonMockResponseTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a.
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
 //!
 //! Upstream: symfony/http-client Tests/Response/JsonMockResponseTest.php
 

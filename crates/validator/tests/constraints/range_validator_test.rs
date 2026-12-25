@@ -1033,3 +1033,275 @@ fn testBackwardCompatWithoutClock() -> TestResult {
     test.assert_no_violation();
     Ok(())
 }
+
+fn validate_limits(
+    test: &mut ConstraintValidatorTestCase,
+    value: &str,
+    min: Value,
+    max: Value,
+) -> TestResult {
+    test.validate(
+        &text(value),
+        &range(RangeOptions {
+            min,
+            max,
+            ..RangeOptions::default()
+        }),
+    )?;
+    Ok(())
+}
+
+#[test]
+fn testIntegerStringsBeyondIntRangeOutsideRange() -> TestResult {
+    let int_max = Value::Int(i64::MAX);
+    let mut test = test_case();
+    validate_limits(
+        &mut test,
+        "9223372036854775808",
+        Value::Null,
+        int_max.clone(),
+    )?;
+    validate_limits(
+        &mut test,
+        "\u{c}9223372036854775808",
+        Value::Null,
+        int_max.clone(),
+    )?;
+    validate_limits(
+        &mut test,
+        "10000000000000000000",
+        Value::Null,
+        text("9999999999999999999"),
+    )?;
+    validate_limits(
+        &mut test,
+        "-9223372036854775810",
+        text("-9223372036854775809"),
+        Value::Null,
+    )?;
+
+    test.build_violation("This value should be {{ limit }} or less.")
+        .set_parameter("{{ value }}", "\"9223372036854775808\"")
+        .set_parameter("{{ limit }}", int_max.clone())
+        .set_code(Range::TOO_HIGH_ERROR)
+        .build_next_violation("This value should be {{ limit }} or less.")
+        .set_parameter("{{ value }}", "\"\u{c}9223372036854775808\"")
+        .set_parameter("{{ limit }}", int_max)
+        .set_code(Range::TOO_HIGH_ERROR)
+        .build_next_violation("This value should be {{ limit }} or less.")
+        .set_parameter("{{ value }}", "\"10000000000000000000\"")
+        .set_parameter("{{ limit }}", "\"9999999999999999999\"")
+        .set_code(Range::TOO_HIGH_ERROR)
+        .build_next_violation("This value should be {{ limit }} or more.")
+        .set_parameter("{{ value }}", "\"-9223372036854775810\"")
+        .set_parameter("{{ limit }}", "\"-9223372036854775809\"")
+        .set_code(Range::TOO_LOW_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testIntegerStringsBeyondIntRangeWithinRange() -> TestResult {
+    let mut test = test_case();
+    validate_limits(
+        &mut test,
+        "9999999999999999999",
+        Value::Null,
+        text("+10000000000000000000"),
+    )?;
+    validate_limits(
+        &mut test,
+        "9223372036854775808 ",
+        Value::Int(i64::MAX),
+        text("09223372036854775808"),
+    )?;
+    validate_limits(&mut test, "-0", Value::Int(0), text("+0"))?;
+    validate_limits(&mut test, "2e1", Value::Int(10), Value::Int(20))?;
+
+    test.assert_no_violation();
+    Ok(())
+}
+
+/// `new Range(minPropertyPath: 'min', max: $max)`.
+fn min_path(max: Value) -> RangeOptions {
+    RangeOptions {
+        min_property_path: some("min"),
+        max,
+        ..RangeOptions::default()
+    }
+}
+
+/// `new Range(min: $min, maxPropertyPath: 'max')`.
+fn max_path(min: Value) -> RangeOptions {
+    RangeOptions {
+        max_property_path: some("max"),
+        min,
+        ..RangeOptions::default()
+    }
+}
+
+fn limits(min: Value, max: Value) -> RangeOptions {
+    RangeOptions {
+        min,
+        max,
+        ..RangeOptions::default()
+    }
+}
+
+#[test]
+fn testNan() -> TestResult {
+    let nan = || Value::Float(f64::NAN);
+    for options in [
+        limits(Value::Int(10), Value::Int(20)),
+        limits(Value::Int(10), Value::Null),
+        limits(Value::Null, Value::Int(20)),
+        min_path(Value::Int(20)),
+        max_path(Value::Int(10)),
+    ] {
+        let message = range(options.clone()).invalid_message;
+        assert_invalid(
+            &nan(),
+            Some(min_max(nan(), nan())),
+            options,
+            Expected {
+                message: &message,
+                code: Range::INVALID_CHARACTERS_ERROR,
+                parameters: vec![("{{ value }}", text("NAN"))],
+            },
+        )?;
+    }
+    Ok(())
+}
+
+const MIN_MESSAGE: &str = "This value should be {{ limit }} or more.";
+const MAX_MESSAGE: &str = "This value should be {{ limit }} or less.";
+const NOT_IN_RANGE_MESSAGE: &str = "This value should be between {{ min }} and {{ max }}.";
+
+/// The violation of `value` compared with one limit at a property path.
+fn one_limit<'a>(value: &str, limit: &str, path: &str) -> Expected<'a> {
+    let (message, code, key) = if path == "min" {
+        (MIN_MESSAGE, Range::TOO_LOW_ERROR, "{{ min_limit_path }}")
+    } else {
+        (MAX_MESSAGE, Range::TOO_HIGH_ERROR, "{{ max_limit_path }}")
+    };
+    Expected {
+        message,
+        code,
+        parameters: vec![
+            ("{{ value }}", text(value)),
+            ("{{ limit }}", text(limit)),
+            (key, text(path)),
+        ],
+    }
+}
+
+/// The violation of 15 with two limits.
+fn two_limits<'a>(value: &str, min: &str, max: &str, paths: &[&'a str]) -> Expected<'a> {
+    let mut parameters = vec![
+        ("{{ value }}", text(value)),
+        ("{{ min }}", text(min)),
+        ("{{ max }}", text(max)),
+    ];
+    for path in paths {
+        let key = if *path == "min" {
+            "{{ min_limit_path }}"
+        } else {
+            "{{ max_limit_path }}"
+        };
+        parameters.push((key, text(path)));
+    }
+    Expected {
+        message: NOT_IN_RANGE_MESSAGE,
+        code: Range::NOT_IN_RANGE_ERROR,
+        parameters,
+    }
+}
+
+#[test]
+fn testInvalidStringDatesAtPropertyPath() -> TestResult {
+    let value = pretty("Mar 15, 2014");
+    for (options, path) in [
+        (min_path(Value::Null), "min"),
+        (max_path(Value::Null), "max"),
+    ] {
+        assert_invalid(
+            &immutable("March 15, 2014"),
+            Some(min_max(text("foo"), text("foo"))),
+            options,
+            one_limit(&value, "\"foo\"", path),
+        )?;
+    }
+    Ok(())
+}
+
+/// 15 with limits that no number can be compared with: `limit` at the
+/// property paths `min` and `max`.
+fn assert_incomparable_limits(limit: &Value, string: &str) -> TestResult {
+    let (ten, twenty) = (Value::Int(10), Value::Int(20));
+    for (options, expected) in [
+        (min_path(twenty), two_limits("15", string, "20", &["min"])),
+        (max_path(ten), two_limits("15", "10", string, &["max"])),
+        (min_path(Value::Null), one_limit("15", string, "min")),
+        (max_path(Value::Null), one_limit("15", string, "max")),
+    ] {
+        assert_invalid(
+            &Value::Int(15),
+            Some(min_max(limit.clone(), limit.clone())),
+            options,
+            expected,
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testNanLimitFromPropertyPath() -> TestResult {
+    assert_incomparable_limits(&Value::Float(f64::NAN), "NAN")
+}
+
+#[test]
+fn testNonNumericLimit() -> TestResult {
+    assert_invalid(
+        &Value::Int(15),
+        None,
+        limits(Value::Int(10), text("abc")),
+        two_limits("15", "10", "\"abc\"", &[]),
+    )?;
+    let mut expected = one_limit("15", "\"abc\"", "max");
+    expected.parameters.pop();
+    assert_invalid(
+        &Value::Int(15),
+        None,
+        limits(Value::Null, text("abc")),
+        expected,
+    )?;
+    assert_incomparable_limits(&text("abc"), "\"abc\"")
+}
+
+#[test]
+fn testDateLimitsWithNumericValue() -> TestResult {
+    assert_invalid(
+        &Value::Int(1),
+        Some(min_max(
+            immutable("March 10, 2014"),
+            immutable("March 20, 2014"),
+        )),
+        min_max_paths(),
+        two_limits(
+            "1",
+            &pretty("Mar 10, 2014"),
+            &pretty("Mar 20, 2014"),
+            &["max", "min"],
+        ),
+    )
+}
+
+#[test]
+fn testNumericLimitsWithDateValue() -> TestResult {
+    assert_invalid(
+        &immutable("March 15, 2014"),
+        None,
+        limits(Value::Int(10), Value::Int(20)),
+        two_limits(&pretty("Mar 15, 2014"), "10", "20", &[]),
+    )
+}

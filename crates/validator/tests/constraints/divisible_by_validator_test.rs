@@ -85,6 +85,31 @@ fn provide_invalid_comparisons() -> Vec<InvalidRow> {
             "\"10\"",
             "string",
         ),
+        (Arg::from(f64::NAN), "NAN", Arg::from(5), "5", "int"),
+        (Arg::from(f64::NAN), "NAN", Arg::from(0.01), "0.01", "float"),
+        (
+            Arg::from(f64::INFINITY),
+            "INF",
+            Arg::from(0.5),
+            "0.5",
+            "float",
+        ),
+        (
+            Arg::from(f64::NEG_INFINITY),
+            "-INF",
+            Arg::from(0.5),
+            "0.5",
+            "float",
+        ),
+        (
+            Arg::from("1e999"),
+            "\"1e999\"",
+            Arg::from(0.5),
+            "0.5",
+            "float",
+        ),
+        (Arg::from(10), "10", Arg::from(f64::NAN), "NAN", "float"),
+        (Arg::from(0), "0", Arg::from(f64::INFINITY), "INF", "float"),
     ]
 }
 
@@ -158,4 +183,25 @@ fn testThrowsOnNonNumericValues() -> Result<(), Error> {
         )));
     }
     Ok(())
+}
+
+#[test]
+fn testInvalidStringDateAtPropertyPath() {
+    let mut test = spec().test_case();
+    test.set_object(Some(case::comparison_object(Value::from("foo"))), None);
+    let constraint = spec().constraint(case::path("value"));
+
+    let Err(error) = test.validate(&case::immutable("2000-01-01 UTC"), &*constraint) else {
+        panic!("expected an UnexpectedValueException");
+    };
+
+    assert!(
+        matches!(error.class, Class::UnexpectedValue(_)),
+        "{error:?}"
+    );
+    assert!(
+        error
+            .message
+            .contains("Expected argument of type \"numeric\", \"DateTimeImmutable\" given")
+    );
 }

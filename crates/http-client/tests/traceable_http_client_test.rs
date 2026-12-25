@@ -5,13 +5,19 @@
 //!
 //! Upstream: symfony/http-client Tests/TraceableHttpClientTest.php
 
-use std::sync::Arc;
+use std::any::Any;
+use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::stream::stream_get_contents;
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use symfony_http_client::response::TraceableResponse;
+use symfony_http_client::response::stream_wrapper::StreamWrapper;
 use symfony_http_client::{
-    Exception, HttpClientInterface, MockBody, MockHttpClient, MockResponse, NativeHttpClient,
-    Response, ResponseFactory, ResponseStream, Returned, TraceableHttpClient,
+    CurlHttpClient, Exception, HttpClientInterface, MockBody, MockHttpClient, MockResponse,
+    NativeHttpClient, Response, ResponseFactory, ResponseInterface, ResponseStream, Returned,
+    ScopingHttpClient, TraceableHttpClient,
 };
 use symfony_stopwatch::{Section, Stopwatch, StopwatchEvent};
 
@@ -339,4 +345,196 @@ fn testWithOptions() {
     assert_eq!(s("http://localhost:8057/"), response.get_info(Some("url")));
 
     assert_eq!(1, sut.get_traced_requests().len());
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testToStreamOutlivesTheResponse() {
+    let _guard = set_up();
+    let sut = TraceableHttpClient::new(CurlHttpClient::default_client(), None, None);
+    let url = "http://localhost:8057/chunked";
+    let stream = request(&sut, "GET", url, PhpArray::new())
+        .to_stream(true)
+        .expect("a stream")
+        .unwrap();
+    let stream = StreamWrapper::into_resource(stream);
+
+    let content = stream_get_contents(&stream, None, -1).unwrap().unwrap();
+    assert_eq!("Symfony is awesome!", content.to_string());
+}
+
+/// `new class extends MockResponse` with an own `__destruct()`, which
+/// calls `on_destruct`.
+struct DestructedResponse {
+    parent: Arc<MockResponse>,
+    on_destruct: Box<dyn Fn() + Send + Sync>,
+}
+
+impl DestructedResponse {
+    fn new(on_destruct: impl Fn() + Send + Sync + 'static) -> Arc<Self> {
+        Arc::new(Self {
+            parent: MockResponse::new("", PhpArray::new()),
+            on_destruct: Box::new(on_destruct),
+        })
+    }
+}
+
+impl fmt::Debug for DestructedResponse {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.parent.fmt(f)
+    }
+}
+
+impl ResponseInterface for DestructedResponse {
+    fn get_status_code(&self) -> Result<i64, Exception> {
+        self.parent.get_status_code()
+    }
+
+    fn get_headers(&self, throw: bool) -> Result<PhpArray, Exception> {
+        self.parent.get_headers(throw)
+    }
+
+    fn get_content(&self, throw: bool) -> Result<PhpString, Exception> {
+        self.parent.get_content(throw)
+    }
+
+    fn to_array(&self, throw: bool) -> Result<PhpArray, Exception> {
+        self.parent.to_array(throw)
+    }
+
+    fn cancel(&self) {
+        self.parent.cancel();
+    }
+
+    fn get_info(&self, info_type: Option<&str>) -> Value {
+        self.parent.get_info(info_type)
+    }
+
+    fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
+        self
+    }
+
+    fn destruct(self: Arc<Self>) -> Result<(), Exception> {
+        (self.on_destruct)();
+        Ok(())
+    }
+}
+
+/// `new TraceableResponse(new MockHttpClient(), $response, false, $event)`.
+fn traceable(response: Response, event: Option<StopwatchEvent>) -> Arc<TraceableResponse> {
+    let content = Arc::new(Mutex::new(Value::Bool(false)));
+    TraceableResponse::new(Arc::new(mock_client()), response, Some(content), event)
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testDestructLeavesTheWrappedResponseAlone() {
+    let destruct_count = Arc::new(AtomicI64::new(0));
+    let count = Arc::clone(&destruct_count);
+    let response = DestructedResponse::new(move || {
+        count.fetch_add(1, Ordering::SeqCst);
+    });
+    drop(traceable(Arc::clone(&response) as Response, None));
+
+    assert_eq!(0, destruct_count.load(Ordering::SeqCst));
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testResponseIsUsableAfterShutdownDestructors() {
+    let client = mock_answering("OK");
+    let sut = TraceableHttpClient::new(client, None, None);
+    let response = request(&sut, "GET", "https://example.com/", PhpArray::new());
+
+    // At shutdown, PHP calls the destructors of the remaining objects in no particular order, so another destructor can still use the response afterwards
+    Arc::clone(&response).destruct().unwrap();
+
+    assert_eq!(200, response.get_status_code().unwrap());
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testStopwatchIncludesTheDestructorOfTheWrappedResponse() {
+    let event = Stopwatch::new(true).start("GET https://example.com/", None);
+    let event_was_started = Arc::new(Mutex::new(None));
+    let (started, seen) = (Arc::clone(&event_was_started), event.clone());
+    let response = DestructedResponse::new(move || {
+        *started.lock().unwrap() = Some(seen.is_started());
+    });
+    drop(traceable(response, Some(event.clone())));
+
+    assert_eq!(Some(true), *event_was_started.lock().unwrap());
+    assert!(!event.is_started());
+}
+
+/// `new MockHttpClient(new MockResponse($body))`.
+fn mock_answering(body: &str) -> MockHttpClient {
+    MockHttpClient::with_factory(ResponseFactory::response(MockResponse::new(
+        body,
+        PhpArray::new(),
+    )))
+}
+
+/// `['extra' => ['trace_content' => $traceContent]]`.
+fn trace_content(trace_content: bool) -> PhpArray {
+    php_array!["extra" => php_array!["trace_content" => trace_content]]
+}
+
+/// `new TraceableHttpClient(ScopingHttpClient::forBaseUri($client,
+/// 'https://example.com/', $options))`.
+fn traced_scope(
+    client: MockHttpClient,
+    options: PhpArray,
+) -> TraceableHttpClient<ScopingHttpClient<MockHttpClient>> {
+    let client =
+        ScopingHttpClient::for_base_uri(client, "https://example.com/", options, None).unwrap();
+    TraceableHttpClient::new(client, None, None)
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testDefaultOptionsCanDisableContentTracing() {
+    fn check<C: HttpClientInterface + 'static>(sut: &TraceableHttpClient<C>) {
+        let options = php_array!["body" => "payload"];
+        let response = request(sut, "POST", "https://example.com/", options);
+        assert_eq!("hello", response.get_content(true).unwrap().to_string());
+
+        let traced_request = traced(sut, 0);
+        assert_eq!(Value::Bool(false), at(&traced_request, "content"));
+        let Value::Array(options) = at(&traced_request, "options") else {
+            panic!("the options");
+        };
+        assert!(!options.contains_key(&Key::from("body")));
+    }
+
+    let sut = TraceableHttpClient::new(mock_answering("hello"), None, None);
+    check(&sut.with_options(trace_content(false)).unwrap());
+    check(&traced_scope(mock_answering("hello"), trace_content(false)));
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testRequestOptionOverridesTheDefaultContentTracing() {
+    let sut = traced_scope(mock_answering("hello"), trace_content(false));
+
+    request(&sut, "GET", "/", trace_content(true))
+        .get_content(true)
+        .unwrap();
+
+    assert_eq!(s("hello"), at(&traced(&sut, 0), "content"));
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testDefaultOptionsOfTheOuterClientOverrideTheContentTracingOfTheInnerOne() {
+    let inner = mock_answering("hello")
+        .with_options(trace_content(false))
+        .unwrap();
+    let sut = traced_scope(inner, trace_content(true));
+
+    request(&sut, "GET", "/", PhpArray::new())
+        .get_content(true)
+        .unwrap();
+
+    assert_eq!(s("hello"), at(&traced(&sut, 0), "content"));
 }

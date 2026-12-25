@@ -110,8 +110,6 @@ impl ConstraintValidatorInterface for DateTimeValidator {
             .unwrap_or_else(|| PhpString::from(""));
         let text = value.to_string_lossy();
 
-        let errors = last_errors(&constraint.format, &text)?;
-
         let mut add = |code: &'static str| -> Result<(), Error> {
             context
                 .build_violation(constraint.message.as_str())?
@@ -126,6 +124,13 @@ impl ConstraintValidatorInterface for DateTimeValidator {
                 .set_code(code)
                 .add_violation()
         };
+
+        // createFromFormat() refuses NUL bytes with a ValueError
+        if value.as_bytes().contains(&0) {
+            return add(DateTime::INVALID_FORMAT_ERROR);
+        }
+
+        let errors = last_errors(&constraint.format, &text)?;
 
         if errors.error_count > 0 {
             return add(DateTime::INVALID_FORMAT_ERROR);

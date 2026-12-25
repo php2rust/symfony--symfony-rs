@@ -24,7 +24,7 @@ use symfony_finder::fs;
 
 use crate::path::Path;
 use crate::php::{self, Boxed};
-use crate::{Class, Error};
+use crate::{Class, Error, remove};
 
 /// `PHP_MAXPATHLEN` on Linux.
 pub const PHP_MAXPATHLEN: usize = 4096;
@@ -33,14 +33,14 @@ pub const PHP_MAXPATHLEN: usize = 4096;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Filesystem;
 
-fn quoted(prefix: &str, path: &[u8], suffix: &str) -> Vec<u8> {
+pub(crate) fn quoted(prefix: &str, path: &[u8], suffix: &str) -> Vec<u8> {
     let mut message = prefix.as_bytes().to_vec();
     message.extend_from_slice(path);
     message.extend_from_slice(suffix.as_bytes());
     message
 }
 
-fn with_warning(mut message: Vec<u8>, warning: Option<String>) -> Vec<u8> {
+pub(crate) fn with_warning(mut message: Vec<u8>, warning: Option<String>) -> Vec<u8> {
     message.extend_from_slice(warning.unwrap_or_default().as_bytes());
     message
 }
@@ -451,9 +451,9 @@ impl Filesystem {
     }
 
     /// `remove($files)`: files, links and directories (recursively);
-    /// missing paths are ignored. A directory is first renamed to a
-    /// hidden name beside it, so a failure halfway leaves the original
-    /// name free, and renamed back when it cannot be removed.
+    /// missing paths are ignored. A directory is first renamed into a
+    /// new hidden directory beside it, so its name is free at once, and
+    /// renamed back when it cannot be removed.
     #[expect(
         clippy::trivially_copy_pass_by_ref,
         clippy::unused_self,
@@ -464,7 +464,7 @@ impl Filesystem {
             local_only(file)?;
         }
         let files: Vec<Vec<u8>> = files.iter().map(|f| f.to_vec()).collect();
-        do_remove(files, false)
+        remove::remove(files)
     }
 }
 
@@ -747,81 +747,6 @@ fn children(dir: &[u8]) -> Vec<Vec<u8>> {
         .collect()
 }
 
-/// `doRemove($files, $isRecursive)`: in reverse order.
-fn do_remove(files: Vec<Vec<u8>>, is_recursive: bool) -> Result<(), Error> {
-    for mut file in files.into_iter().rev() {
-        if fs::is_link(&file) {
-            // https://bugs.php.net/52176: on Windows a link to a
-            // directory is removed with rmdir()
-            let Boxed { value, warning } = php::unlink_boxed(&file);
-            let removed = value || (cfg!(windows) && php::rmdir(&file).value);
-            if !removed && fs::file_exists(&file) {
-                return Err(Error::io(
-                    with_warning(
-                        quoted("Failed to remove symlink \"", &file, "\": "),
-                        warning,
-                    ),
-                    None,
-                ));
-            }
-        } else if fs::is_dir(&file) {
-            let mut orig_file = None;
-            if !is_recursive {
-                let mut tmp_name =
-                    fs::dirname(&fs::realpath(&file).unwrap_or_else(|| file.clone()));
-                tmp_name.extend_from_slice(b"/.!");
-                tmp_name.extend_from_slice(&hidden_suffix());
-                if fs::file_exists(&tmp_name) {
-                    let _ = do_remove(vec![tmp_name.clone()], true);
-                }
-                if !fs::file_exists(&tmp_name) && php::rename(&file, &tmp_name).value {
-                    orig_file = Some(std::mem::replace(&mut file, tmp_name));
-                }
-            }
-            let children: Vec<Vec<u8>> = fs::read_dir(&file)
-                .unwrap_or_default()
-                .into_iter()
-                .map(|name| {
-                    let mut child = file.clone();
-                    child.push(b'/');
-                    child.extend_from_slice(&name);
-                    child
-                })
-                .collect();
-            do_remove(children, true)?;
-            let Boxed { value, warning } = php::rmdir(&file);
-            if !value && fs::file_exists(&file) && !is_recursive {
-                if let Some(orig) = orig_file
-                    && php::rename(&file, &orig).value
-                {
-                    file = orig;
-                }
-                return Err(Error::io(
-                    with_warning(
-                        quoted("Failed to remove directory \"", &file, "\": "),
-                        warning,
-                    ),
-                    None,
-                ));
-            }
-        } else {
-            let Boxed { value, warning } = php::unlink_boxed(&file);
-            if !value
-                && (warning
-                    .as_deref()
-                    .is_some_and(|w| w.contains("Permission denied"))
-                    || fs::file_exists(&file))
-            {
-                return Err(Error::io(
-                    with_warning(quoted("Failed to remove file \"", &file, "\": "), warning),
-                    None,
-                ));
-            }
-        }
-    }
-    Ok(())
-}
-
 /// `bin2hex(random_bytes(4))`.
 fn random_hex() -> Vec<u8> {
     let mut bytes = [0u8; 4];
@@ -838,33 +763,6 @@ fn random_hex() -> Vec<u8> {
             [digits[usize::from(b >> 4)], digits[usize::from(b & 15)]]
         })
         .collect()
-}
-
-/// `strrev(strtr(base64_encode(random_bytes(2)), '/=', '-!'))`.
-fn hidden_suffix() -> Vec<u8> {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut bytes = [0u8; 2];
-    if getrandom::fill(&mut bytes).is_err() {
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.subsec_nanos());
-        let [a, b, ..] = nanos.to_le_bytes();
-        bytes = [a, b];
-    }
-    // two bytes encode as three characters and one "="
-    let n = u32::from(bytes[0]) << 16 | u32::from(bytes[1]) << 8;
-    let mut encoded: Vec<u8> = [18, 12, 6]
-        .iter()
-        .map(|shift| ALPHABET[usize::try_from((n >> shift) & 63).unwrap_or(0)])
-        .chain(std::iter::once(b'='))
-        .map(|c| match c {
-            b'/' => b'-',
-            b'=' => b'!',
-            c => c,
-        })
-        .collect();
-    encoded.reverse();
-    encoded
 }
 
 /// PHP's `basename($path)` (no suffix), with `/` as the separator.

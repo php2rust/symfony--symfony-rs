@@ -31,21 +31,27 @@ pub const CLASS: &str =
 
 /// `UNTOUCHED_LIMITER_ATTRIBUTE`.
 const UNTOUCHED_LIMITER_ATTRIBUTE: &str = "_security_login_throttling_untouched";
+/// `CONSUMED_ATTRIBUTE`.
+const CONSUMED_ATTRIBUTE: &str = "_security_login_throttling_consumed";
 
 /// `final class LoginThrottlingListener implements
 /// EventSubscriberInterface`.
 pub struct LoginThrottlingListener {
     request_stack: RequestStack,
     limiter: Arc<dyn RequestRateLimiterInterface>,
+    stateless: bool,
 }
 
-/// `new TooManyLoginAttemptsAuthenticationException(ceil(($limit->getRetryAfter()->getTimestamp() - time()) / 60))`.
+/// `new TooManyLoginAttemptsAuthenticationException($this->getThreshold($limit))`.
+///
+/// `getRetryAfter()` is rounded up to the second and `time()` is rounded down,
+/// so one second of the difference is only rounding.
 fn too_many_login_attempts(limit: &RateLimit) -> Throwable {
-    let seconds = limit.get_retry_after().get_timestamp() - php_value::clock::time();
+    let seconds = limit.get_retry_after().get_timestamp() - php_value::clock::time() - 1;
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_precision_loss,
-        reason = "ceil() of minutes, as PHP passes it to the ?int threshold"
+        reason = "(int) ceil() of minutes"
     )]
     let minutes = (seconds as f64 / 60.0).ceil() as i64;
 
@@ -53,11 +59,19 @@ fn too_many_login_attempts(limit: &RateLimit) -> Throwable {
 }
 
 impl LoginThrottlingListener {
-    /// `new LoginThrottlingListener($requestStack, $limiter)`.
-    pub fn new(request_stack: RequestStack, limiter: Arc<dyn RequestRateLimiterInterface>) -> Self {
+    /// `new LoginThrottlingListener($requestStack, $limiter, $stateless)`:
+    /// whether the firewall is stateless (PHP's default). On stateless
+    /// firewalls, a successful login in an untouched window doesn't write to
+    /// the storage of the limiter.
+    pub fn new(
+        request_stack: RequestStack,
+        limiter: Arc<dyn RequestRateLimiterInterface>,
+        stateless: bool,
+    ) -> Self {
         Self {
             request_stack,
             limiter,
+            stateless,
         }
     }
 
@@ -87,7 +101,8 @@ impl LoginThrottlingListener {
                 Value::from(identifier.as_str()),
             );
 
-            if let Some(limiter) = self.limiter.as_peekable() {
+            let limiter = self.limiter.as_peekable().filter(|_| self.stateless);
+            let untouched = if let Some(limiter) = limiter {
                 let limit = limiter.peek(request)?;
                 // Checking isAccepted here is not enough as peek consumes 0
                 // token, it will be accepted even if there are 0 tokens
@@ -97,17 +112,29 @@ impl LoginThrottlingListener {
                     return Err(too_many_login_attempts(&limit));
                 }
 
-                // Remember an untouched window, a successful login then has
-                // nothing to reset.
-                request.attributes_mut().set(
-                    UNTOUCHED_LIMITER_ATTRIBUTE,
-                    Value::Bool(limit.get_remaining_tokens() == limit.get_limit()),
-                );
+                limit.get_remaining_tokens() == limit.get_limit()
             } else {
-                let limit = self.limiter.consume(request)?;
-                if !limit.is_accepted() {
-                    return Err(too_many_login_attempts(&limit));
-                }
+                false
+            };
+
+            // Remember an untouched window, a successful login then has
+            // nothing to reset.
+            request
+                .attributes_mut()
+                .set(UNTOUCHED_LIMITER_ATTRIBUTE, Value::Bool(untouched));
+            request
+                .attributes_mut()
+                .set(CONSUMED_ATTRIBUTE, Value::Bool(!untouched));
+
+            if untouched {
+                return Ok(());
+            }
+
+            // consume before checking the credentials, so that concurrent
+            // attempts are counted too
+            let limit = self.limiter.consume(request)?;
+            if !limit.is_accepted() {
+                return Err(too_many_login_attempts(&limit));
             }
 
             Ok(())
@@ -121,11 +148,10 @@ impl LoginThrottlingListener {
     /// What the limiter throws.
     pub fn on_successful_login(&self, event: &mut LoginSuccessEvent) -> Result<(), Throwable> {
         event.get_request().with_mut(|request: &mut Request| {
-            if self.limiter.as_peekable().is_some()
-                && request
-                    .attributes()
-                    .get(UNTOUCHED_LIMITER_ATTRIBUTE, Value::Bool(false))
-                    .is_truthy()
+            if request
+                .attributes()
+                .get(UNTOUCHED_LIMITER_ATTRIBUTE, Value::Bool(false))
+                .is_truthy()
             {
                 return Ok(());
             }
@@ -140,13 +166,18 @@ impl LoginThrottlingListener {
     ///
     /// What the limiter throws.
     pub fn on_failed_login(&self, event: &mut LoginFailureEvent) -> Result<(), Throwable> {
-        if self.limiter.as_peekable().is_some() {
-            event
-                .get_request()
-                .with_mut(|request: &mut Request| self.limiter.consume(request))?;
-        }
+        event.get_request().with_mut(|request: &mut Request| {
+            if self.limiter.as_peekable().is_some()
+                && !request
+                    .attributes()
+                    .get(CONSUMED_ATTRIBUTE, Value::Bool(false))
+                    .is_truthy()
+            {
+                self.limiter.consume(request)?;
+            }
 
-        Ok(())
+            Ok(())
+        })
     }
 
     /// `getSubscribedEvents()`.

@@ -13,8 +13,8 @@
 //! Upstream: symfony/security-http LoginLink/LoginLinkNotification.php
 
 use std::sync::{Arc, RwLock};
-use std::time::{SystemTime, UNIX_EPOCH};
 
+use php_value::clock::time;
 use symfony_mailer::shared::SharedMessage as MailerMessage;
 use symfony_mime::Email;
 use symfony_notifier::message::SharedMessage;
@@ -72,13 +72,6 @@ struct LoginLinkNotification {
     login_link_details: LoginLinkDetails,
 }
 
-/// `time()`.
-fn time() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
-}
-
 /// `floor($value)` as PHP writes the float: a whole number without
 /// fraction.
 #[expect(
@@ -97,11 +90,9 @@ impl LoginLinkNotification {
     )]
     fn default_content(&self, target: &str, now: i64) -> String {
         let duration = self.login_link_details.get_expires_at().timestamp() - now;
-        let mut duration_string = format!(
-            "{} minute{}",
-            floor(duration as f64 / 60.0),
-            if duration > 60 { "s" } else { "" }
-        );
+        let minutes = floor(duration as f64 / 60.0);
+        let mut duration_string =
+            format!("{minutes} minute{}", if minutes == 1 { "" } else { "s" });
         let hours = duration as f64 / 3600.0;
         if hours >= 1.0 {
             duration_string = format!(

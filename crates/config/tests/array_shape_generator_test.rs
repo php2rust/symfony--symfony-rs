@@ -1,4 +1,4 @@
-//! ArrayShapeGeneratorTest.php at symfony/config v8.1.10. Names and
+//! ArrayShapeGeneratorTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's; data providers are lists of cases, and
 //! `assertStringMatchesFormat()` is written for the `%s` and `%A` it uses.
 //!
@@ -51,10 +51,20 @@ fn provide_nodes() -> Result<Vec<(Node, String)>, symfony_config::Error> {
     let registry = enums();
     let nullable_boolean_node = BooleanNode::new("node", None)?;
     nullable_boolean_node.set_default_value(Value::Null)?;
+    let nullable_string_node = StringNode::new("node", None)?;
+    nullable_string_node.set_default_value(Value::Null)?;
+    let nullable_integer_node = IntegerNode::new("node", None, None, None)?;
+    nullable_integer_node.set_default_value(Value::Null)?;
+    let nullable_float_node = FloatNode::new("node", None, None, None)?;
+    nullable_float_node.set_default_value(Value::Null)?;
 
     Ok(vec![
         (ArrayNode::new("node", None)?, "array<mixed>".to_owned()),
         (StringNode::new("node", None)?, "string".to_owned()),
+        (
+            nullable_string_node,
+            "string|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null".to_owned(),
+        ),
         (BooleanNode::new("node", None)?, "bool".to_owned()),
         (
             nullable_boolean_node,
@@ -90,6 +100,10 @@ fn provide_nodes() -> Result<Vec<(Node, String)>, symfony_config::Error> {
             IntegerNode::new("node", None, Some(Number::Int(1)), Some(Number::Int(10)))?,
             "int".to_owned(),
         ),
+        (
+            nullable_integer_node,
+            "int|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null".to_owned(),
+        ),
         (FloatNode::new("node", None, None, None)?, "float".to_owned()),
         (
             FloatNode::new("node", None, Some(Number::Float(1.1)), None)?,
@@ -107,6 +121,10 @@ fn provide_nodes() -> Result<Vec<(Node, String)>, symfony_config::Error> {
                 Some(Number::Float(10.1)),
             )?,
             "float".to_owned(),
+        ),
+        (
+            nullable_float_node,
+            "float|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null".to_owned(),
         ),
     ])
 }
@@ -147,7 +165,7 @@ fn testPrototypedArrayNodePhpDocWithKeyAttribute() -> TestResult {
     let root = ArrayNode::new("root", None)?;
     root.add_child(&prototype)?;
 
-    let expected = "array{\n *     proto?: array<string, string|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator>,\n * }";
+    let expected = "array{\n *     proto?: array<string|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator>,\n * }";
 
     assert_string_contains_string(expected, &generate(&root)?);
     Ok(())
@@ -165,7 +183,7 @@ fn testPrototypedArrayNodePhpDocWithAcceptAndWrap() -> TestResult {
     let root = ArrayNodeDefinition::new("root");
     root.append(&proto);
 
-    let expected = "array{\n *     proto?: \\BackedEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|string|array<string, scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>,\n * }";
+    let expected = "array{\n *     proto?: \\BackedEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|string|array<scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>,\n * }";
 
     assert_string_contains_string(expected, &generate(&root.get_node(false)?)?);
     Ok(())
@@ -183,7 +201,7 @@ fn testPrototypedArrayNodePhpDocWithStringAcceptAndWrap() -> TestResult {
     let root = ArrayNodeDefinition::new("root");
     root.append(&proto);
 
-    let expected = "proto?: \\Symfony\\Component\\Config\\Loader\\ParamConfigurator|string|array<string, scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>,";
+    let expected = "proto?: \\Symfony\\Component\\Config\\Loader\\ParamConfigurator|string|array<scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>,";
 
     assert_string_contains_string(expected, &generate(&root.get_node(false)?)?);
     Ok(())

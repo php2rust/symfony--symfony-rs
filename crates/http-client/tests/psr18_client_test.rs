@@ -1,5 +1,5 @@
 //! The tests of Psr18ClientTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a.
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
 //!
 //! `new Psr18Client($client, $factory, $factory)` is
 //! [`Psr18Client::with_factories`] and `new Psr18Client($client)` is
@@ -12,19 +12,23 @@
 //! Upstream: symfony/http-client Tests/Psr18ClientTest.php
 
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Instant;
 
 use nyholm_psr7::Psr17Factory;
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use psr_http_client::ClientInterface;
 use psr_http_factory::{RequestFactoryInterface, StreamFactoryInterface};
 use psr_http_message::{MessageInterface, ResponseInterface as _, StreamInterface};
+use rstest::rstest;
 use symfony_http_client::http_client_trait::{BodyCallback, CHUNK_SIZE};
+use symfony_http_client::uri_template_http_client::Expander;
 use symfony_http_client::{
-    MockHttpClient, MockResponse, NativeHttpClient, Psr18Client, Psr18Exception, ResponseFactory,
-    Returned,
+    CurlHttpClient, MockHttpClient, MockResponse, NativeHttpClient, Psr18Client, Psr18Exception,
+    ResponseFactory, Returned, TraceableHttpClient, UriTemplateHttpClient,
 };
 
 use crate::http_client_test_case::{port_8058, set_up};
+use crate::recorder::Log;
 use crate::unknown_size_stream::UnknownSizeStream;
 
 fn native() -> NativeHttpClient {
@@ -324,4 +328,149 @@ fn testAutoUpgradeHttpVersion() {
             body_with_option_false["SERVER_PROTOCOL"]
         );
     }
+}
+
+#[test]
+fn testSendRequestWithTraceableClient() {
+    let _guard = set_up();
+    let factory = Psr17Factory;
+    let client = TraceableHttpClient::new(CurlHttpClient::default_client(), None, None);
+    let client = Psr18Client::with_factories(client, factory, factory);
+
+    let response = client.send_request(&get("http://localhost:8057")).unwrap();
+
+    assert_eq!(200, response.get_status_code());
+    let body = json(&response.get_body().to_php_string());
+    assert_eq!("HTTP/1.1", body["SERVER_PROTOCOL"]);
+}
+
+/// `$factory->createRequest('GET', $url)`.
+fn get(url: &str) -> nyholm_psr7::Request {
+    Psr17Factory.create_request(b"GET", url.into()).unwrap()
+}
+
+/// An expander that gives the URL back and logs it in `$urls`.
+fn logging_expander() -> (Log<String>, Expander) {
+    let urls = Log::default();
+    let log = Arc::clone(&urls);
+    let expander: Expander = Arc::new(move |url: &[u8], _: &PhpArray| {
+        log.lock()
+            .unwrap()
+            .push(String::from_utf8_lossy(url).into_owned());
+        Ok(url.to_vec())
+    });
+    (urls, expander)
+}
+
+/// 1001 response headers.
+fn too_many_headers() -> Arc<MockResponse> {
+    let headers = (0..=1000).map(|i| Value::from(format!("X-Foo-{i}: bar")));
+    MockResponse::new(
+        "body",
+        php_array!["response_headers" => PhpArray::list(headers)],
+    )
+}
+
+#[test]
+fn testUrisAreNotUriTemplates() {
+    let (urls, expander) = logging_expander();
+    let factory = Psr17Factory;
+    let client = UriTemplateHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::None),
+        Some(expander),
+        php_array!["secret" => "secret-token"],
+    );
+    let client = Psr18Client::with_factories(client, factory, factory);
+
+    client
+        .send_request(&get("http://{secret}@example.com/"))
+        .unwrap();
+
+    assert_eq!(
+        vec!["http://%7Bsecret%7D@example.com/"],
+        *urls.lock().unwrap()
+    );
+}
+
+#[rstest]
+#[case::longer((1 << 21) + 1, "Uploaded stream is longer than expected.")]
+#[case::shorter((1 << 21) - 1, "Uploaded stream is shorter than expected.")]
+fn testRequestBodyNotMatchingItsSize(#[case] length: usize, #[case] expected_message: &str) {
+    let factory = Psr17Factory;
+    let client = MockHttpClient::with_factory(ResponseFactory::None);
+    let client = Psr18Client::with_factories(client, factory, factory);
+    let request = factory
+        .create_request(b"POST", "http://localhost".into())
+        .unwrap()
+        .with_body(UnknownSizeStream::truncated(1 << 21, length))
+        .unwrap();
+
+    let e = client.send_request(&request).err().unwrap();
+    assert!(matches!(e, Psr18Exception::Network(_)));
+    assert_eq!(
+        format!("Symfony\\Component\\HttpClient\\Psr18NetworkException: {expected_message}"),
+        e.to_string()
+    );
+}
+
+#[test]
+fn testInvalidHeaderValueResponse() {
+    let headers = php_array!["X-Foo" => php_array!["a", "b\x7F", "c"]];
+    let response = MockResponse::new("body", php_array!["response_headers" => headers]);
+
+    let client = Psr18Client::new(MockHttpClient::with_factory(ResponseFactory::response(
+        response,
+    )));
+    let result_response = client.send_request(&get("http://localhost:8057")).unwrap();
+
+    let values: Vec<String> = result_response
+        .get_header(b"X-Foo")
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(vec!["a", "c"], values);
+}
+
+#[test]
+fn testResponseHeadersConversionTimeGrowsLinearly() {
+    let time = |count: usize| {
+        let client = Psr18Client::new(MockHttpClient::with_factory(ResponseFactory::callback(
+            move |_, _, _| {
+                let values = PhpArray::list(vec![Value::from("bar"); count]);
+                let headers = php_array!["X-Foo" => values];
+                let info = php_array!["response_headers" => headers];
+                Ok(Returned::from(MockResponse::new("body", info)))
+            },
+        )));
+        let request = get("http://localhost:8057");
+
+        (0..3)
+            .map(|_| {
+                let start = Instant::now();
+                client.send_request(&request).unwrap();
+                start.elapsed()
+            })
+            .min()
+            .unwrap()
+    };
+
+    // 16 times more values: linear conversion takes about 16 times longer, quadratic conversion 256 times longer
+    assert!(time(20000) < 64 * time(1250));
+}
+
+#[test]
+fn testTooManyResponseHeaders() {
+    let client = Psr18Client::new(MockHttpClient::with_factory(ResponseFactory::response(
+        too_many_headers(),
+    )));
+
+    let e = client
+        .send_request(&get("http://localhost:8057"))
+        .err()
+        .unwrap();
+    assert!(matches!(e, Psr18Exception::Network(_)));
+    assert_eq!(
+        "Symfony\\Component\\HttpClient\\Psr18NetworkException: The response has more than 1000 headers.",
+        e.to_string()
+    );
 }

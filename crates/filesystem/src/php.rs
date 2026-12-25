@@ -396,8 +396,17 @@ pub fn rename(from: &[u8], to: &[u8]) -> Boxed<bool> {
     }
 }
 
+/// `mkdir($dir, $mode)`.
+pub fn mkdir(dir: &[u8], mode: u32) -> Boxed<bool> {
+    make_directory(dir, mode, false)
+}
+
 /// `mkdir($dir, $mode, true)`.
 pub fn mkdir_recursive(dir: &[u8], mode: u32) -> Boxed<bool> {
+    make_directory(dir, mode, true)
+}
+
+fn make_directory(dir: &[u8], mode: u32, recursive: bool) -> Boxed<bool> {
     let failed = |reason: String| Boxed {
         value: false,
         warning: Some(format!("mkdir(): {reason}")),
@@ -406,7 +415,7 @@ pub fn mkdir_recursive(dir: &[u8], mode: u32) -> Boxed<bool> {
         return failed("No such file or directory".into());
     };
     let mut builder = std::fs::DirBuilder::new();
-    builder.recursive(true);
+    builder.recursive(recursive);
     #[cfg(unix)]
     {
         use std::os::unix::fs::DirBuilderExt;

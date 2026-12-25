@@ -13,11 +13,12 @@ use std::cell::Cell;
 )]
 use std::rc::Rc;
 
-use super::{ExtensionInterface, NodeTranslator, entry, with_condition};
+use super::{ExtensionInterface, NodeTranslator, entry, positions_to_siblings, with_condition};
 use crate::exception::Exception;
 use crate::node::{
     AttributeNode, ClassNode, CombinedSelectorNode, ElementNode, FunctionNode, HashNode,
-    NegationNode, Node, PseudoNode, RelationNode, SelectorNode,
+    MatchingNode, NegationNode, Node, PseudoNode, RelationNode, SelectorNode,
+    SpecificityAdjustmentNode,
 };
 use crate::php::{cat, strtolower, substr, truthy};
 use crate::xpath::{Translator, XPathExpr};
@@ -111,10 +112,11 @@ impl NodeExtension {
         translator: &Translator,
     ) -> Result<XPathExpr, Exception> {
         let xpath = translator.node_to_xpath(node.get_selector())?;
-        let mut sub_xpath = translator.node_to_xpath(node.get_sub_selector())?;
-        sub_xpath.add_name_test();
-        if truthy(sub_xpath.get_condition()) {
-            let condition = cat(&[b"not(", sub_xpath.get_condition(), b")"]);
+        let sub_selector = node.get_sub_selector();
+        let element = of_type_element(sub_selector, element_node(node.get_selector()));
+        let condition = element_condition(sub_selector, translator, element)?;
+        if !condition.is_empty() {
+            let condition = cat(&[b"not(", &condition, b")"]);
             return Ok(with_condition(xpath, &condition));
         }
         Ok(with_condition(xpath, b"0"))
@@ -129,22 +131,20 @@ impl NodeExtension {
         translator: &Translator,
     ) -> Result<XPathExpr, Exception> {
         let mut xpath = translator.node_to_xpath(selector)?;
+        let element = element_node(selector);
         let mut conditions = Vec::new();
         for argument in arguments {
-            let mut expr = translator.node_to_xpath(argument)?;
-            expr.add_name_test();
-            if !expr.get_condition().is_empty() {
-                conditions.push(expr.get_condition().to_vec());
+            let condition = selector_condition(argument, translator, element)?;
+            if condition.is_empty() {
+                return Ok(xpath);
             }
+            conditions.push(condition);
         }
-        if !conditions.is_empty() {
-            let condition = if conditions.len() == 1 {
-                conditions.remove(0)
-            } else {
-                cat(&[b"(", &conditions.join(&b") or ("[..]), b")"])
-            };
-            xpath.and(&condition);
-        }
+        xpath.and(&match conditions.as_slice() {
+            [] => b"0".to_vec(),
+            [condition] => condition.clone(),
+            conditions => cat(&[b"(", &conditions.join(&b") or ("[..]), b")"]),
+        });
         Ok(xpath)
     }
 
@@ -251,11 +251,11 @@ impl NodeExtension {
             element = cat(&[namespace, b":", &element]);
             safe = safe && is_safe_name(namespace);
         }
-        let mut xpath = XPathExpr::new(b"", &element, b"", false);
-        if !safe {
-            xpath.add_name_test();
+        if !safe && element != b"*" {
+            let test = cat(&[b"name() = ", &Translator::get_xpath_literal(&element)]);
+            return XPathExpr::new(b"", b"*", &test, false);
         }
-        xpath
+        XPathExpr::new(b"", &element, b"", false)
     }
 
     #[expect(
@@ -288,6 +288,204 @@ impl NodeExtension {
         xpath.and(&cat(&[b"(", &conditions.join(&b") or ("[..]), b")"]));
         Ok(xpath)
     }
+}
+
+/// The selector a compound selector's part applies to.
+fn inner_selector(node: &Node) -> Option<&Node> {
+    Some(match node {
+        Node::Function(n) => n.get_selector(),
+        Node::Pseudo(n) => n.get_selector(),
+        Node::Class(n) => n.get_selector(),
+        Node::Hash(n) => n.get_selector(),
+        Node::Attribute(n) => n.get_selector(),
+        Node::Negation(n) => n.get_selector(),
+        Node::Matching(n) => &n.selector,
+        Node::SpecificityAdjustment(n) => &n.selector,
+        Node::Relation(n) => n.get_selector(),
+        _ => return None,
+    })
+}
+
+/// `hasUntypedOfType()`: a `*-of-type` pseudo-class on an element without
+/// a type.
+fn has_untyped_of_type(node: &Node) -> bool {
+    let mut of_type = false;
+    let mut node = node;
+    while let Some(inner) = inner_selector(node) {
+        of_type = of_type
+            || match node {
+                Node::Function(n) => n.get_name().ends_with(b"-of-type"),
+                Node::Pseudo(n) => n.get_identifier().ends_with(b"-of-type"),
+                Node::Negation(n) => has_untyped_of_type(n.get_sub_selector()),
+                Node::Matching(MatchingNode { arguments, .. })
+                | Node::SpecificityAdjustment(SpecificityAdjustmentNode { arguments, .. }) => {
+                    arguments.iter().any(|argument| {
+                        let mut argument = match argument {
+                            Node::Selector(selector) => selector.get_tree(),
+                            argument => argument,
+                        };
+                        // only the subject of the selector is the element
+                        while let Node::CombinedSelector(combined) = argument {
+                            argument = combined.get_sub_selector();
+                        }
+                        has_untyped_of_type(argument)
+                    })
+                }
+                _ => false,
+            };
+        node = inner;
+    }
+    of_type
+        && matches!(node, Node::Element(e) if e.get_element().is_none() && e.get_namespace().is_none())
+}
+
+/// `getElementNode()`. The parser allows 512 parts, so no result is kept.
+fn element_node(node: &Node) -> Option<&ElementNode> {
+    let mut node = node;
+    while let Some(inner) = inner_selector(node) {
+        node = inner;
+    }
+    match node {
+        Node::Element(element) => Some(element),
+        _ => None,
+    }
+}
+
+/// `withElement()`: `node` with `element` as its element.
+fn with_element(node: &Node, element: &ElementNode) -> Node {
+    let Some(inner) = inner_selector(node) else {
+        return element.clone().into();
+    };
+    let inner = with_element(inner, element);
+    match node {
+        Node::Function(n) => {
+            FunctionNode::new(inner, n.get_name(), n.get_arguments().to_vec()).into()
+        }
+        Node::Pseudo(n) => PseudoNode::new(inner, n.get_identifier()).into(),
+        Node::Class(n) => ClassNode::new(inner, n.get_name()).into(),
+        Node::Hash(n) => HashNode::new(inner, n.get_id()).into(),
+        Node::Attribute(n) => AttributeNode::new(
+            inner,
+            n.get_namespace(),
+            n.get_attribute(),
+            n.get_operator(),
+            n.get_value(),
+        )
+        .into(),
+        Node::Negation(n) => NegationNode::new(inner, n.get_sub_selector().clone()).into(),
+        Node::Matching(n) => MatchingNode::new(inner, n.arguments.clone()).into(),
+        Node::SpecificityAdjustment(n) => {
+            SpecificityAdjustmentNode::new(inner, n.arguments.clone()).into()
+        }
+        Node::Relation(n) => RelationNode::new(inner, n.get_arguments().to_vec()).into(),
+        _ => inner,
+    }
+}
+
+/// `element` when it has a type that `node` needs: without a type,
+/// `*-of-type` pseudo-classes refer to the siblings that have the type of
+/// the element.
+fn of_type_element<'a>(node: &Node, element: Option<&'a ElementNode>) -> Option<&'a ElementNode> {
+    element.filter(|element| element.get_element().is_some() && has_untyped_of_type(node))
+}
+
+/// The condition of `node` on the element itself; `element` is what
+/// [`of_type_element`] gives.
+fn element_condition(
+    node: &Node,
+    translator: &Translator,
+    element: Option<&ElementNode>,
+) -> Result<Vec<u8>, Exception> {
+    let xpath = match element {
+        Some(element) => translator.node_to_xpath(&with_element(node, element))?,
+        None => translator.node_to_xpath(node)?,
+    };
+    // position() and last() are relative to the step of the inner selector, which is not the step of the element
+    let mut xpath = positions_to_siblings(xpath);
+    if element.is_some() {
+        // the type is already tested on the element
+        return Ok(xpath.get_condition());
+    }
+    Ok(xpath.add_name_test().get_condition())
+}
+
+/// `selectorCondition()`: the condition an element meets when the selector
+/// matches it, empty when it always does.
+fn selector_condition(
+    node: &Node,
+    translator: &Translator,
+    element: Option<&ElementNode>,
+) -> Result<Vec<u8>, Exception> {
+    let node = match node {
+        Node::Selector(selector) => selector.get_tree(),
+        node => node,
+    };
+    if let Node::CombinedSelector(combined) = node {
+        return combined_selector_condition(combined, translator, element);
+    }
+    element_condition(node, translator, of_type_element(node, element))
+}
+
+/// `combinedSelectorCondition()`: the nested conditions of the steps, from
+/// the outside in, so that long chains of combinators take linear time.
+fn combined_selector_condition(
+    node: &CombinedSelectorNode,
+    translator: &Translator,
+    element: Option<&ElementNode>,
+) -> Result<Vec<u8>, Exception> {
+    let mut steps = vec![node];
+    let mut first = node.get_selector();
+    while let Node::CombinedSelector(step) = first {
+        steps.push(step);
+        first = step.get_selector();
+    }
+
+    let innermost = selector_condition(first, translator, None)?;
+    let mut conditions = Vec::with_capacity(steps.len());
+    for (i, step) in steps.iter().enumerate().rev() {
+        let element = element.filter(|_| i == 0);
+        conditions.push(selector_condition(
+            step.get_sub_selector(),
+            translator,
+            element,
+        )?);
+    }
+    conditions.reverse();
+
+    let mut opening = Vec::new();
+    let mut closing = Vec::new();
+    for (i, (step, condition)) in steps.iter().zip(conditions).enumerate() {
+        let predicate = i + 1 < steps.len() || !innermost.is_empty();
+
+        // a predicate on a sibling axis is evaluated on every sibling unless [1] is the last one
+        let (open, close): (&[u8], &[u8]) = match (step.get_combinator(), predicate) {
+            (b">", true) => (b"parent::*[", b"]"),
+            (b">", false) => (b"parent::*", b""),
+            (b" ", true) => (b"ancestor::*[", b"]"),
+            (b" ", false) => (b"ancestor::*", b""),
+            (b"+", true) => (b"preceding-sibling::*[1]/self::*[", b"]"),
+            (b"~", true) => (b"preceding-sibling::*[", b"][1]"),
+            (b"+" | b"~", false) => (b"preceding-sibling::*[1]", b""),
+            (combinator, _) => {
+                return Err(Exception::expression(cat(&[
+                    b"Combiner \"",
+                    combinator,
+                    b"\" not supported.",
+                ])));
+            }
+        };
+
+        if condition.is_empty() {
+            opening.extend_from_slice(open);
+            closing.push(close.to_vec());
+        } else {
+            opening.extend(cat(&[b"(", &condition, b") and (", open]));
+            closing.push(cat(&[close, b")"]));
+        }
+    }
+    closing.reverse();
+
+    Ok(cat(&[&opening, &innermost, &closing.concat()]))
 }
 
 /// The node translator for `variant`, given the node its name selects.

@@ -30,7 +30,7 @@
         },
         "symfony/config": {
             "dev_requirement": false,
-            "version": "8.1.10.0"
+            "version": "8.1.15.0"
         },
         "symfony/framework-bundle": {
             "dev_requirement": false,
@@ -78,7 +78,7 @@
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.1.9.0"
+            "version": "8.1.15.0"
         },
         "symfony/cache": {
             "dev_requirement": false,
@@ -39190,6 +39190,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "defaultValue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "instantiateNode",
                     "returns": null,
                     "visibility": "protected",
@@ -39991,6 +40012,27 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
                     "doc": null,
                     "attributes": []
                 }
@@ -41041,6 +41083,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * @throws DuplicateKeyException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateType",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
                     "attributes": []
                 },
                 {

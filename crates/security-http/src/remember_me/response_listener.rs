@@ -1,11 +1,12 @@
 //! Port of Symfony\Component\Security\Http\RememberMe\ResponseListener.php:
-//! adds the remember-me cookie of the request's attributes to the
+//! adds the remember-me cookies of the request's attributes to the
 //! response.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/security-http RememberMe/ResponseListener.php
 
+use php_value::Value;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
@@ -22,6 +23,10 @@ pub const CLASS: &str = "Symfony\\Component\\Security\\Http\\RememberMe\\Respons
 
 /// `ResponseListener::COOKIE_ATTR_NAME`.
 pub const COOKIE_ATTR_NAME: &str = "_security_remember_me_cookie";
+
+/// `ResponseListener::COOKIES_ATTR_NAME`: the cookies of all the remember-me
+/// handlers called during the request.
+pub const COOKIES_ATTR_NAME: &str = "_security_remember_me_cookies";
 
 /// `class ResponseListener implements EventSubscriberInterface`.
 #[derive(Debug, Default)]
@@ -42,13 +47,18 @@ impl ResponseListener {
         let request = event.get_request();
         let response = event.get_response();
 
-        let cookie = request.with(|r| {
+        let cookies = request.with(|r| {
             let attributes = r.attributes();
-            attributes
-                .has(COOKIE_ATTR_NAME)
-                .then(|| attributes.get(COOKIE_ATTR_NAME, php_value::Value::Null))
+            let mut cookies: Vec<Value> = match attributes.get(COOKIES_ATTR_NAME, Value::Null) {
+                Value::Array(cookies) => cookies.values().cloned().collect(),
+                _ => Vec::new(),
+            };
+            if attributes.has(COOKIE_ATTR_NAME) {
+                cookies.push(attributes.get(COOKIE_ATTR_NAME, Value::Null));
+            }
+            cookies
         });
-        if let Some(cookie) = cookie {
+        for cookie in cookies {
             let Some(cookie) = CookieObject::cookie(&cookie) else {
                 return Err(PhpException::new(
                     PhpClass::TypeError,

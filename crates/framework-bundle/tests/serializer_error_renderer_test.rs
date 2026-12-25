@@ -10,6 +10,7 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use rstest::rstest;
 use symfony_dependency_injection::class_metadata::Implementation;
 use symfony_error_handler::ErrorRendererInterface;
 use symfony_framework_bundle::serializer_error_renderer::{CLASS, Format, SerializerErrorRenderer};
@@ -61,6 +62,58 @@ fn testSerializerContent() {
         "{\"type\":\"https:\\/\\/tools.ietf.org\\/html\\/rfc2616#section-10\",\"title\":\"An error occurred\",\"status\":500,\"detail\":\"Internal Server Error\"}",
         as_string(&error_renderer, &exception)
     );
+}
+
+/// `provideVaryHeaders()`.
+#[rstest]
+#[case("json", PhpArray::new(), "Accept")]
+#[case("json", php_array!["Vary" => "X-Tenant"], "X-Tenant, Accept")]
+#[case("json", php_array!["vary" => "X-Tenant"], "X-Tenant, Accept")]
+#[case("html", php_array!["vary" => "X-Tenant"], "X-Tenant, Accept")]
+#[case(
+    "json",
+    php_array!["Vary" => php_array!["Origin", "Accept-Encoding"]],
+    "Origin, Accept-Encoding, Accept"
+)]
+#[case("json", php_array!["Vary" => "Origin, Accept"], "Origin, Accept")]
+#[case("json", php_array!["Vary" => "accept"], "accept")]
+#[case("json", php_array!["Vary" => "*"], "*")]
+#[case("json", php_array!["Vary" => ""], "Accept")]
+fn testVaryHeaderKeepsAcceptWhenTheExceptionSetsOne(
+    #[case] format: &str,
+    #[case] headers: PhpArray,
+    #[case] expected: &str,
+) {
+    // new NotFoundHttpException('', null, 0, $headers)
+    let exception = Thrown::new(
+        "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+        "",
+        0,
+    )
+    .with_property("statusCode", Value::Int(404))
+    .with_property("headers", Value::Array(headers));
+    let serializer = Serializer::new(
+        vec![Arc::new(ProblemNormalizer::new(false, PhpArray::new(), None)) as Component],
+        vec![Arc::new(JsonEncoder::default()) as Component],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let error_renderer = SerializerErrorRenderer::new(
+        serializer as Component,
+        Format::Fixed(format.to_owned()),
+        None,
+        symfony_error_handler::error_renderer::html_error_renderer::Debug::Bool(false),
+    );
+
+    let flatten = error_renderer.render(&exception).unwrap();
+
+    let vary: Vec<_> = flatten
+        .get_headers()
+        .iter()
+        .filter(|(name, _)| name.bytes().eq_ignore_ascii_case(b"vary"))
+        .map(|(_, value)| value.clone())
+        .collect();
+    assert_eq!(vec![Value::from(expected)], vary);
 }
 
 fn call(implementation: Option<&Implementation>, arguments: &PhpArray) -> Value {

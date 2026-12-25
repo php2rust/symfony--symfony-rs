@@ -162,15 +162,9 @@ crate::constraint!(Week {
 pub struct WeekValidator;
 
 impl WeekValidator {
-    /// `(int) date('W', mktime(0, 0, 0, 12, 28, $year))`: 53 when the ISO
-    /// year has 53 weeks, else 52. `mktime()` reads years 0-69 as 2000-2069
-    /// and 70-100 as 1970-2000.
+    /// `(int) (new \DateTimeImmutable('@0'))->setDate((int) $year, 12,
+    /// 28)->format('W')`: 53 when the ISO year has 53 weeks, else 52.
     fn weeks_in_year(year: i64) -> i64 {
-        let year = match year {
-            0..=69 => year + 2000,
-            70..=100 => year + 1900,
-            _ => year,
-        };
         // The weekday of December 31 (0 = Sunday ... 6 = Saturday).
         let dec31 =
             |y: i64| (y + y.div_euclid(4) - y.div_euclid(100) + y.div_euclid(400)).rem_euclid(7);

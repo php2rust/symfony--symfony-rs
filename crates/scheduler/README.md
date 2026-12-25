@@ -1,7 +1,7 @@
 # Symfony Scheduler
 
-Private workspace crate: a port of `symfony/scheduler` v8.1.12
-(`85e7a2cc`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/scheduler` v8.1.15
+(`79e7835b`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 

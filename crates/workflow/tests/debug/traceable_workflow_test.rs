@@ -7,10 +7,10 @@
 //!
 //! Upstream: symfony/workflow Tests/Debug/TraceableWorkflowTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Thrown};
+use php_value::{Object, PhpArray, Thrown, php_array};
 use rstest::{fixture, rstest};
 use symfony_stopwatch::Stopwatch;
 use symfony_workflow::debug::{CallError, CallReturn, TraceableWorkflow};
@@ -38,6 +38,8 @@ struct MockWorkflow {
     method: &'static str,
     answer: Answer,
     calls: AtomicUsize,
+    /// The contexts `getMarking()` got.
+    contexts: Mutex<Vec<PhpArray>>,
 }
 
 impl MockWorkflow {
@@ -61,7 +63,8 @@ impl WorkflowInterface for MockWorkflow {
         "MockObject_Workflow"
     }
 
-    fn get_marking(&self, _subject: &Object, _context: &PhpArray) -> Result<Marking> {
+    fn get_marking(&self, _subject: &Object, context: &PhpArray) -> Result<Marking> {
+        self.contexts.lock().unwrap().push(context.clone());
         match self.answer("getMarking")? {
             CallReturn::Marking(m) => Ok(m),
             _ => unreachable!(),
@@ -148,6 +151,7 @@ fn set_up(method: &'static str, answer: Answer) -> (Arc<MockWorkflow>, Traceable
         method,
         answer,
         calls: AtomicUsize::new(0),
+        contexts: Mutex::default(),
     });
     let traceable = TraceableWorkflow::new(mock.clone(), Arc::new(Stopwatch::new(false)), None);
     (mock, traceable)
@@ -205,6 +209,20 @@ fn testCallsInner(#[case] function: &'static str, #[case] return_value: CallRetu
         ),
         (return_value.clone(), 1, function, Ok(return_value), 1,)
     );
+}
+
+#[test]
+fn testApplyPassesTheContextToGetMarking() {
+    let (mock, traceable) = set_up("apply", Answer::Return(CallReturn::Marking(marking())));
+    let context = php_array!["foo" => "bar"];
+
+    let result = traceable
+        .apply(&Subject::new().object(), "foo", context.clone())
+        .unwrap();
+
+    assert_eq!(marking(), result);
+    assert_eq!(1, mock.calls.load(Ordering::SeqCst));
+    assert_eq!(vec![context], *mock.contexts.lock().unwrap());
 }
 
 #[fixture]

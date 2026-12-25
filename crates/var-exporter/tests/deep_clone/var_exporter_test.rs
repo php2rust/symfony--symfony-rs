@@ -486,21 +486,14 @@ fn error(class: &str, trace: PhpArray, line: i64) -> Value {
 /// `provideExport()`'s value for `name`, and whether it is static.
 fn case(name: &str) -> Option<(Value, bool)> {
     register();
-    scalar_or_internal_case(name).or_else(|| user_case(name))
+    scalar_or_internal_case(name)
+        .or_else(|| date_case(name))
+        .or_else(|| user_case(name))
 }
 
-/// The cases of scalars, arrays and PHP's own classes (and their
-/// subclasses), and of `\Serializable` objects.
-fn scalar_or_internal_case(name: &str) -> Option<(Value, bool)> {
+/// The cases of PHP's date classes, alone and in an array object.
+fn date_case(name: &str) -> Option<(Value, bool)> {
     Some(match name {
-        "multiline-string" => (Value::Array(php_array!["\0\0\r\nA" => "B\rC\n\n"]), true),
-        "lf-ending-string" => (Value::from("'BOOM'\n.var_dump(123)//'"), true),
-        "bool" => (Value::Bool(true), true),
-        "simple-array" => (Value::Array(php_array![123, php_array!["abc"]]), true),
-        "partially-indexed-array" => (
-            Value::Array(php_array![5 => true, 1 => true, 2 => true, 6 => true]),
-            true,
-        ),
         "datetime" => {
             let paris = DateTimeZone::new("Europe/Paris").ok()?;
             let epoch = DateTimeImmutable::new("@0", None).ok()?;
@@ -527,6 +520,59 @@ fn scalar_or_internal_case(name: &str) -> Option<(Value, bool)> {
                 false,
             )
         }
+        // new \DatePeriod($start, new \DateInterval('P1D'), 4)
+        "date-period" => {
+            let paris = DateTimeZone::new("Europe/Paris").ok()?;
+            let start = DateTimeImmutable::new("2009-10-11", Some(&paris)).ok()?;
+            let day = Value::new_object(DateInterval {
+                d: 1,
+                ..DateInterval::default()
+            });
+            let period = DatePeriod::from_values(
+                &Value::new_object(start),
+                &day,
+                &PeriodEnd::Recurrences(4),
+                0,
+            )?
+            .ok()?;
+            (Value::new_object(period), false)
+        }
+        // new \ArrayObject([new \stdClass(), new \DateTimeImmutable('2009-10-11', $tz)])
+        "array-object-with-date" => {
+            let paris = DateTimeZone::new("Europe/Paris").ok()?;
+            let date = DateTimeImmutable::new("2009-10-11", Some(&paris)).ok()?;
+            let values =
+                PhpArray::list([StdClass::object(PhpArray::new()), Value::new_object(date)]);
+            (Value::Object(new_object(ArrayObject::new(values))), false)
+        }
+        _ => return None,
+    })
+}
+
+/// The cases of scalars, arrays and PHP's own classes (and their
+/// subclasses), and of `\Serializable` objects.
+fn scalar_or_internal_case(name: &str) -> Option<(Value, bool)> {
+    Some(match name {
+        "multiline-string" => (Value::Array(php_array!["\0\0\r\nA" => "B\rC\n\n"]), true),
+        "lf-ending-string" => (Value::from("'BOOM'\n.var_dump(123)//'"), true),
+        "bool" => (Value::Bool(true), true),
+        "simple-array" => (Value::Array(php_array![123, php_array!["abc"]]), true),
+        "partially-indexed-array" => (
+            Value::Array(php_array![5 => true, 1 => true, 2 => true, 6 => true]),
+            true,
+        ),
+        "negative-keys" => (
+            Value::Array(PhpArray::list(
+                [
+                    php_array![-3 => true, 0 => true, 1 => true],
+                    php_array![-3 => true, -2 => true, "a" => true, 0 => true],
+                    php_array![-3 => true, -1 => true, 0 => true],
+                    php_array![-1 => true, -4 => true, 0 => true, 1 => true],
+                ]
+                .map(Value::Array),
+            )),
+            true,
+        ),
         "array-object" => {
             // $value = new ArrayObject(); $value[0] = 1;
             // $value->foo = new \ArrayObject(); $value[1] = $value;
@@ -744,7 +790,10 @@ fn more_user_case(name: &str) -> Option<(Value, bool)> {
 #[case::bool("bool")]
 #[case::simple_array("simple-array")]
 #[case::partially_indexed_array("partially-indexed-array")]
+#[case::negative_keys("negative-keys")]
 #[case::datetime("datetime")]
+#[case::date_period("date-period")]
+#[case::array_object_with_date("array-object-with-date")]
 #[case::array_object("array-object")]
 #[case::array_iterator("array-iterator")]
 #[case::array_object_custom("array-object-custom")]

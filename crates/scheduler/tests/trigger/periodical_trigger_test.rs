@@ -40,6 +40,7 @@ fn constructor_case(case: usize) -> (PeriodicalTrigger, bool) {
         7 => (t("24hours".into()), true),
         8 => (t("1440minutes".into()), true),
         9 => (t("86400seconds".into()), true),
+        16 => (t("23 hours 59 minutes 60 seconds".into()), true),
         10 => (t("P1D".into()), false),
         11 => (t("PT24H".into()), true),
         12 => (t("PT1440M".into()), true),
@@ -53,7 +54,9 @@ fn constructor_case(case: usize) -> (PeriodicalTrigger, bool) {
 }
 
 #[rstest]
-fn testConstructor(#[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)] case: usize) {
+fn testConstructor(
+    #[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)] case: usize,
+) {
     let (trigger, optimizable) = constructor_case(case);
     let run = date("2922-02-22 12:34:00+00:00");
 
@@ -68,6 +71,18 @@ fn testConstructor(#[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 
     // test that we are using the fast algorithm for short period of time
     assert_eq!(optimizable, 0.0 != trigger.interval_in_seconds());
+}
+
+#[test]
+fn testMultiUnitIntervalDoesNotDriftAcrossDstChange() {
+    let from = date_in("2026-10-25 00:00:00", "Europe/Paris");
+    let trigger = PeriodicalTrigger::new("1 hour 30 minutes", Some((&from).into()), None).unwrap();
+
+    let run = trigger.get_next_run_date(&from).unwrap().unwrap();
+    assert_eq!("2026-10-25 01:30:00+02:00", run.format("Y-m-d H:i:sP"));
+
+    let run = trigger.get_next_run_date(&run).unwrap().unwrap();
+    assert_eq!("2026-10-25 02:00:00+01:00", run.format("Y-m-d H:i:sP"));
 }
 
 #[test]

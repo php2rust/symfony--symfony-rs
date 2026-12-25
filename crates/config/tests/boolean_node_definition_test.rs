@@ -1,4 +1,4 @@
-//! BooleanNodeDefinitionTest.php at symfony/config v8.1.10. Names and
+//! BooleanNodeDefinitionTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/BooleanNodeDefinitionTest.php
@@ -66,5 +66,34 @@ fn testSetDeprecated() -> TestResult {
         node.get_deprecation_message(None)?,
         b"Since vendor/package 1.1: The \"foo\" node is deprecated."
     );
+    Ok(())
+}
+
+#[test]
+fn testTreatNullLikeIsNotOverriddenByTheDefault() -> TestResult {
+    let normalize_null = |def: BooleanNodeDefinition| def.get_node(false)?.normalize(Value::Null);
+    let def = BooleanNodeDefinition::new("foo");
+    assert_eq!(
+        normalize_null(def.treat_null_like(false).default_true()?)?,
+        Value::Bool(false)
+    );
+    let def = BooleanNodeDefinition::new("foo");
+    assert_eq!(
+        normalize_null(def.treat_null_like(false).default_null()?)?,
+        Value::Bool(false)
+    );
+    let def = BooleanNodeDefinition::new("foo");
+    assert_eq!(
+        normalize_null(def.default_null()?.treat_null_like(false))?,
+        Value::Bool(false)
+    );
+    Ok(())
+}
+
+#[test]
+fn testNullIsNormalizedToTrueWhenTheDefaultIsChangedFromNull() -> TestResult {
+    let def = BooleanNodeDefinition::new("foo");
+    let node = def.default_null()?.default_false()?.get_node(false)?;
+    assert_eq!(node.normalize(Value::Null)?, Value::Bool(true));
     Ok(())
 }

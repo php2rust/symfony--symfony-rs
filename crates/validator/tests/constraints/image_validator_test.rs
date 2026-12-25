@@ -15,7 +15,7 @@ use symfony_validator::constraints::image::{Image, ImageOptions, ImageValidator}
 use symfony_validator::exception::{Class, Error};
 use symfony_validator::test::ConstraintValidatorTestCase;
 
-use crate::constraints::file_validator_test_case::{file_object, fixture};
+use crate::constraints::file_validator_test_case::{Setup, file_object, fixture};
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(ImageValidator))
@@ -717,4 +717,53 @@ fn testExtensionAutodetectMimeTypesInvalid() -> Result<(), Error> {
         .set_code(Image::INVALID_MIME_TYPE_ERROR)
         .assert_raised();
     Ok(())
+}
+
+/// Validates a file with `svg` in it: the size that is read is 100x50.
+/// Upstream lowers `pcre.backtrack_limit` to show that the patterns do not
+/// backtrack; the limit is fixed here.
+fn assert_landscape_100x50(svg: &str) -> Result<(), Error> {
+    let setup = Setup::new();
+    setup.put_contents(svg.as_bytes());
+    let mut test = test_case();
+
+    test.validate(
+        &Value::String(PhpString::from(setup.path.clone())),
+        &image(ImageOptions {
+            allow_landscape: Some(false),
+            allow_landscape_message: message(),
+            ..ImageOptions::default()
+        }),
+    )?;
+
+    test.build_violation("myMessage")
+        .set_parameter("{{ width }}", 100)
+        .set_parameter("{{ height }}", 50)
+        .set_code(Image::LANDSCAPE_NOT_ALLOWED_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testSvgSizeIsReadAfterLongNumbers() -> Result<(), Error> {
+    let digits = "1".repeat(500);
+    let half = "1".repeat(250);
+    let size = r#"width="100" height="50""#;
+    for svg in [
+        format!(r#"<svg width="{digits}x"><svg {size}/></svg>"#),
+        format!(r#"<svg height="{digits}x"><svg {size}/></svg>"#),
+        format!(r#"<svg width="{half}.{half}x"><svg {size}/></svg>"#),
+        format!(r#"<svg viewBox="0 0 {digits}x 1"><svg viewBox="0 0 100 50"/></svg>"#),
+    ] {
+        assert_landscape_100x50(&svg)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testSvgSizeIsReadAfterATagThatIsNotClosed() -> Result<(), Error> {
+    let attributes = r#" width="1" height="1" viewBox="0 0 1 1""#.repeat(500);
+    assert_landscape_100x50(&format!(
+        r#"<svg{attributes}<svg width="100" height="50"/>"#
+    ))
 }

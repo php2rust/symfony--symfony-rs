@@ -22,6 +22,7 @@ use crate::exception::{Exception, Kind, Result};
 use crate::http_client_trait::{HttpClientTrait, normalize_headers};
 use crate::internal::generator::{Co, Generator};
 use crate::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
+use crate::retry::generic_retry_strategy::IDEMPOTENT_METHODS;
 
 const CLASS: &str = "Symfony\\Component\\HttpClient\\EventSourceHttpClient";
 const TRANSPORT_EXCEPTION_INTERFACE: &str =
@@ -244,10 +245,27 @@ async fn on_chunk(
         return Ok(());
     }
 
-    let mut body = source.state().buffer.take().unwrap_or_default();
-    body.extend_from_slice(chunk.get_content()?.as_bytes());
-    let mut events = preg_split_delim_capture(compiled(&EVENT_SEPARATOR)?, &body)?;
-    source.state().buffer = events.pop();
+    let data = chunk.get_content()?;
+    let end_of_event = compiled(&EVENT_SEPARATOR)?;
+    let events = {
+        let mut state = source.state();
+        let buffer = state.buffer.get_or_insert_default();
+        // The buffer holds no end of event, so the next one starts in its last 3 bytes ("\r\n\r") at the earliest
+        let offset = buffer.len().saturating_sub(3);
+        buffer.extend_from_slice(data.as_bytes());
+
+        if end_of_event
+            .captures_from(buffer, offset)
+            .map_err(|e| preg_error(&e))?
+            .is_none()
+        {
+            return Ok(());
+        }
+
+        let mut events = preg_split_delim_capture(end_of_event, buffer)?;
+        state.buffer = events.pop();
+        events
+    };
 
     for pair in events.chunks(2) {
         let text = pair.concat();
@@ -292,6 +310,7 @@ async fn on_transport_error(
         let last_error = last_error.unwrap_or_else(hrtime);
         state.last_error = Some(last_error);
         let goes_through = state.buffer.is_none()
+            || !IDEMPOTENT_METHODS.contains(&source.method.as_str())
             || (is_timeout && hrtime() - last_error < state.reconnection_time);
         if !goes_through {
             state.buffer = Some(Vec::new());

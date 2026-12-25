@@ -1,4 +1,4 @@
-//! EmptyStringParserTest.php at symfony/css-selector v8.1.6.
+//! EmptyStringParserTest.php at symfony/css-selector v8.1.14.
 //!
 //! Upstream: symfony/css-selector Tests/Parser/Shortcut/EmptyStringParserTest.php
 

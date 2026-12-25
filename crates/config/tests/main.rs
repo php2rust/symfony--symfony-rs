@@ -51,6 +51,8 @@ mod recorded_xml_utils;
 mod reflection_class_resource_test;
 mod resource_checker_config_cache_test;
 mod scalar_node_test;
+mod self_checking_resource_checker_test;
+mod string_node_definition_test;
 mod string_node_test;
 mod tree_builder_test;
 mod xml_reference_dumper_test;

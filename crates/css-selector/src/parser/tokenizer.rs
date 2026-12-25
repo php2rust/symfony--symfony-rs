@@ -43,9 +43,8 @@ fn compile(pattern: &str) -> Regex {
 }
 
 struct Patterns {
-    unicode_escape: Regex,
-    simple_escape: Regex,
-    new_line_escape: Regex,
+    unescape: Regex,
+    string_unescape: Regex,
     identifier: Regex,
     hash: Regex,
     number: Regex,
@@ -64,9 +63,10 @@ fn patterns() -> &'static Patterns {
             ))
         };
         Patterns {
-            unicode_escape: compile(&format!("(?i-u){UNICODE_ESCAPE}")),
-            simple_escape: compile(&format!("(?-u){SIMPLE_ESCAPE}")),
-            new_line_escape: compile(&format!("(?-u){NEW_LINE_ESCAPE}")),
+            unescape: compile(&format!("(?i-u){UNICODE_ESCAPE}|{SIMPLE_ESCAPE}")),
+            string_unescape: compile(&format!(
+                "(?i-u){UNICODE_ESCAPE}|{NEW_LINE_ESCAPE}|{SIMPLE_ESCAPE}"
+            )),
             identifier: compile(&format!("(?i-u)^-?(?:{})(?:{})*", nm_start(), nm_char())),
             hash: compile(&format!("(?i-u)^#((?:{})+)", nm_char())),
             number: compile(&format!("(?-u)^{NUMBER}")),
@@ -92,8 +92,8 @@ impl TokenizerPatterns {
         clippy::unused_self,
         reason = "mirrors the upstream PHP instance method"
     )]
-    pub fn get_new_line_escape_pattern(&self) -> &'static Regex {
-        &patterns().new_line_escape
+    pub fn get_unescape_pattern(&self) -> &'static Regex {
+        &patterns().unescape
     }
 
     #[expect(
@@ -101,17 +101,8 @@ impl TokenizerPatterns {
         clippy::unused_self,
         reason = "mirrors the upstream PHP instance method"
     )]
-    pub fn get_simple_escape_pattern(&self) -> &'static Regex {
-        &patterns().simple_escape
-    }
-
-    #[expect(
-        clippy::trivially_copy_pass_by_ref,
-        clippy::unused_self,
-        reason = "mirrors the upstream PHP instance method"
-    )]
-    pub fn get_unicode_escape_pattern(&self) -> &'static Regex {
-        &patterns().unicode_escape
+    pub fn get_string_unescape_pattern(&self) -> &'static Regex {
+        &patterns().string_unescape
     }
 
     #[expect(
@@ -182,11 +173,7 @@ impl TokenizerEscaping {
         reason = "mirrors the upstream PHP instance method"
     )]
     pub fn escape_unicode(&self, value: &[u8]) -> Vec<u8> {
-        let value = self.replace_unicode_sequences(value);
-        self.patterns
-            .get_simple_escape_pattern()
-            .replace_all(&value, &b"$1"[..])
-            .into_owned()
+        Self::replace_escape_sequences(self.patterns.get_unescape_pattern(), value)
     }
 
     #[expect(
@@ -194,46 +181,26 @@ impl TokenizerEscaping {
         reason = "mirrors the upstream PHP instance method"
     )]
     pub fn escape_unicode_and_new_line(&self, value: &[u8]) -> Vec<u8> {
-        let value = self
-            .patterns
-            .get_new_line_escape_pattern()
-            .replace_all(value, &b""[..]);
-        self.escape_unicode(&value)
+        Self::replace_escape_sequences(self.patterns.get_string_unescape_pattern(), value)
     }
 
-    /// `\XXXXXX` escapes to UTF-8, code point taken modulo 0x200000;
-    /// from U+10000 on they are dropped, and surrogates are encoded as
-    /// they come (upstream's own encoder).
-    #[expect(
-        clippy::trivially_copy_pass_by_ref,
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "upstream's method; `c` is in 0..0x200000, so the casts keep its bits"
-    )]
-    fn replace_unicode_sequences(&self, value: &[u8]) -> Vec<u8> {
-        self.patterns
-            .get_unicode_escape_pattern()
+    /// `\XXXXXX` escapes to UTF-8 (U+FFFD for what is no scalar value),
+    /// and any other escape to the character it escapes.
+    fn replace_escape_sequences(pattern: &Regex, value: &[u8]) -> Vec<u8> {
+        pattern
             .replace_all(value, |caps: &Captures<'_>| {
-                let digits = caps.get(1).map_or(&b""[..], |m| m.as_bytes());
-                // At most six hex digits: always an int.
-                let c = match hexdec(digits) {
-                    Number::Int(i) => i,
-                    Number::Float(f) => f as i64,
-                } % 0x0020_0000;
-                // `c` is below 0x200000, so the casts below keep its bits.
-                if c < 0x80 {
-                    vec![c as u8]
-                } else if c < 0x800 {
-                    vec![0xc0 | (c >> 6) as u8, 0x80 | (c & 0x3f) as u8]
-                } else if c < 0x10000 {
-                    vec![
-                        0xe0 | (c >> 12) as u8,
-                        0x80 | ((c >> 6) & 0x3f) as u8,
-                        0x80 | (c & 0x3f) as u8,
-                    ]
-                } else {
-                    Vec::new()
-                }
+                let Some(digits) = caps.get(1) else {
+                    return caps.get(2).map_or_else(Vec::new, |m| m.as_bytes().to_vec());
+                };
+                let c = match hexdec(digits.as_bytes()) {
+                    Number::Int(c) => u32::try_from(c).ok(),
+                    Number::Float(_) => None,
+                };
+                c.filter(|c| *c != 0)
+                    .and_then(char::from_u32)
+                    .unwrap_or(char::REPLACEMENT_CHARACTER)
+                    .to_string()
+                    .into_bytes()
             })
             .into_owned()
     }

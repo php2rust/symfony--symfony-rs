@@ -13,17 +13,22 @@ use std::sync::{Arc, Mutex};
 
 use php_value::object::StdClass;
 use php_value::{PhpArray, PhpObject, PhpString, Value, php_array};
+use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
-use symfony_http_foundation::request::{Create, Parameters, Request};
+use symfony_http_foundation::php::with_globals;
+use symfony_http_foundation::request::{Content, ContentValue, Create, Parameters, Request};
 use symfony_http_foundation::session::Session;
 use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
 use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::Route;
+use symfony_routing::route::{Arguments, Route};
 use symfony_routing::route_collection::RouteCollection;
-use symfony_routing::url_generator::{ReferenceType, UrlGenerator as RoutingUrlGenerator};
-use symfony_security_http::http_utils::{HttpUtils, UrlGenerator, UrlMatcher};
+use symfony_routing::url_generator::{
+    ConfigurableRequirementsInterface, ReferenceType, UrlGenerator as RoutingUrlGenerator,
+    UrlGeneratorInterface,
+};
+use symfony_security_http::http_utils::{HttpUtils, RouterInterface, UrlGenerator, UrlMatcher};
 use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 /// `createStub(UrlGeneratorInterface::class)`: `generate()` returns the
@@ -82,6 +87,96 @@ fn generator(routes: RouteCollection, request: &mut Request) -> Option<Arc<dyn U
     ))))
 }
 
+/// `getRouter($routes, $request)`: a `RouterInterface`, or a `Router` whose
+/// `getGenerator()` is the generator.
+struct StubRouter {
+    generator: Mutex<RoutingUrlGenerator>,
+    routes: RouteCollection,
+    /// `$router instanceof Router`.
+    configurable: bool,
+}
+
+impl UrlGenerator for StubRouter {
+    fn generate(
+        &self,
+        name: &[u8],
+        parameters: PhpArray,
+        reference_type: ReferenceType,
+    ) -> Result<PhpString, RoutingError> {
+        UrlGenerator::generate(&self.generator, name, parameters, reference_type)
+    }
+
+    fn context_base_url(&self) -> PhpString {
+        self.generator.context_base_url()
+    }
+
+    fn set_context_base_url(&self, base_url: &[u8]) {
+        self.generator.set_context_base_url(base_url);
+    }
+
+    fn as_router(&self) -> Option<&dyn RouterInterface> {
+        Some(self)
+    }
+}
+
+impl RouterInterface for StubRouter {
+    fn generate_strictly(
+        &self,
+        name: &[u8],
+        parameters: PhpArray,
+    ) -> Result<PhpString, RoutingError> {
+        let mut generator = self.generator.lock().unwrap();
+        let strict = generator.is_strict_requirements();
+        if self.configurable {
+            generator.set_strict_requirements(Some(true));
+        }
+        let url = UrlGeneratorInterface::generate(
+            &*generator,
+            name,
+            parameters,
+            ReferenceType::AbsolutePath,
+        );
+        generator.set_strict_requirements(strict);
+        url
+    }
+
+    fn context_parameter(&self, name: &[u8]) -> Option<Value> {
+        self.generator
+            .lock()
+            .unwrap()
+            .context()
+            .parameter(name)
+            .cloned()
+    }
+
+    fn with_route_collection(
+        &self,
+        read: &mut dyn FnMut(&RouteCollection),
+    ) -> Result<(), Throwable> {
+        read(&self.routes);
+        Ok(())
+    }
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "HttpUtils::new() takes optional collaborators"
+)]
+fn router(routes: RouteCollection, request: &mut Request) -> Option<Arc<dyn UrlGenerator>> {
+    let mut context = RequestContext::default();
+    context.from_request(request).unwrap();
+    Some(Arc::new(StubRouter {
+        generator: Mutex::new(RoutingUrlGenerator::new(
+            routes.clone(),
+            context,
+            None,
+            None,
+        )),
+        routes,
+        configurable: false,
+    }))
+}
+
 /// What a stubbed matcher method does.
 enum Answer {
     Returns(PhpArray),
@@ -136,6 +231,24 @@ impl UrlMatcher for StubMatcher {
     }
 }
 
+/// `createStub(UrlMatcherInterface::class)` with the context
+/// `new RequestContext('', 'GET', 'localhost', 'https')`.
+struct SecureMatcher;
+
+impl UrlMatcher for SecureMatcher {
+    fn context_scheme(&self) -> PhpString {
+        PhpString::from("https")
+    }
+
+    fn match_request(&self, _request: &mut Request) -> Option<Result<PhpArray, Throwable>> {
+        None
+    }
+
+    fn match_path(&self, _pathinfo: &[u8]) -> Result<PhpArray, Throwable> {
+        Ok(PhpArray::new())
+    }
+}
+
 #[expect(
     clippy::unnecessary_wraps,
     reason = "HttpUtils::new() takes optional collaborators"
@@ -143,6 +256,9 @@ impl UrlMatcher for StubMatcher {
 fn matcher(matcher: &Arc<StubMatcher>) -> Option<Arc<dyn UrlMatcher>> {
     Some(matcher.clone())
 }
+
+/// `localhost`, `example.com` and its subdomains.
+const SUBDOMAINS: &str = "{^https?://(?:%s|(?:.+\\.)?example\\.com)$}i";
 
 fn get_request(path: &str) -> Request {
     Request::create_with(
@@ -217,6 +333,26 @@ fn testCreateRedirectResponseWithRequestsDomain() {
     "http://localhost/blog",
     "http://localhost/blog"
 )]
+#[case::request_domain_with_a_query_string(
+    Some("#^https?://%s$#i"),
+    "http://localhost?foo",
+    "http://localhost?foo"
+)]
+#[case::subdomain(
+    Some(SUBDOMAINS),
+    "https://www.example.com/foo?bar=.pirate.net#baz",
+    "https://www.example.com/foo?bar=.pirate.net#baz"
+)]
+#[case::subdomain_followed_by_a_query_string(
+    Some(SUBDOMAINS),
+    "https://www.example.com?foo=.pirate.net",
+    "https://www.example.com?foo=.pirate.net"
+)]
+#[case::subdomain_followed_by_a_fragment(
+    Some(SUBDOMAINS),
+    "https://www.example.com#.pirate.net",
+    "https://www.example.com#.pirate.net"
+)]
 #[case::custom_scheme(
     None,
     "android-app://com.google.android.gm/",
@@ -247,6 +383,46 @@ fn testCreateRedirectResponse(
 #[case::no_host("http:///foo")]
 fn testCreateRedirectResponseWithBadRequestsDomain(#[case] url: &str) {
     let utils = utils(get_url_generator("/foo/bar"), Some("#^https?://%s$#i"));
+    is_redirect(&utils, url, "http://localhost/");
+}
+
+/// `badRequestSubDomainUrls()`.
+#[rstest]
+#[case::path("https://pirate.net/foo")]
+#[case::path_dot("https://pirate.net/.example.com")]
+#[case::query("https://pirate.net?.example.com")]
+#[case::fragment("https://pirate.net#.example.com")]
+#[case::backslash("https://pirate.net\\.example.com")]
+#[case::query_value("https://pirate.net?foo=.example.com")]
+#[case::backslash_user("https://pirate.net\\@www.example.com")]
+#[case::user("https://www.example.com@pirate.net")]
+#[case::backslash_password("https://www.example.com\\@pirate.net")]
+#[case::query_user("https://?@pirate.net")]
+fn testCreateRedirectResponseWithBadRequestsSubDomain(#[case] url: &str) {
+    let utils = utils(get_url_generator("/foo/bar"), Some(SUBDOMAINS));
+    is_redirect(&utils, url, "http://localhost/");
+}
+
+/// `badRequestSubDomainUrls()`, with a matcher whose context is
+/// `new RequestContext('', 'GET', 'localhost', 'https')`.
+#[rstest]
+#[case::path("https://pirate.net/foo")]
+#[case::path_dot("https://pirate.net/.example.com")]
+#[case::query("https://pirate.net?.example.com")]
+#[case::fragment("https://pirate.net#.example.com")]
+#[case::backslash("https://pirate.net\\.example.com")]
+#[case::query_value("https://pirate.net?foo=.example.com")]
+#[case::backslash_user("https://pirate.net\\@www.example.com")]
+#[case::user("https://www.example.com@pirate.net")]
+#[case::backslash_password("https://www.example.com\\@pirate.net")]
+#[case::query_user("https://?@pirate.net")]
+fn testCreateRedirectResponseWithBadSecureRequestsSubDomain(#[case] url: &str) {
+    let utils = HttpUtils::new(
+        get_url_generator("/foo/bar"),
+        Some(Arc::new(SecureMatcher)),
+        None,
+        Some("{^https://(?:%s|(?:.+\\.)?example\\.com)$}i"),
+    );
     is_redirect(&utils, url, "http://localhost/");
 }
 
@@ -321,6 +497,29 @@ fn testCreateRequestWithAbsoluteUrl() {
         .unwrap();
 
     assert_eq!("/", sub_request.get_path_info().unwrap().to_string_lossy());
+}
+
+#[test]
+fn testCreateRequestDoesNotReadTheBodyOfTheMainRequest() {
+    let mut request = Request::create_with(
+        "/",
+        Create {
+            method: Some("POST".into()),
+            server: php_array!["CONTENT_TYPE" => "application/json"],
+            content: Content::String("{\"foo\":\"bar\"}".into()),
+            ..Create::default()
+        },
+    )
+    .unwrap();
+
+    let utils = utils(get_url_generator("/foo/bar"), None);
+    let mut sub_request = utils.create_request(&mut request, b"/foobar").unwrap();
+
+    // a null content would be read from php://input, which holds the body
+    // of the main request
+    with_globals(|globals| globals.input = b"{\"foo\":\"bar\"}".as_slice().into());
+    let content = sub_request.get_content(false).unwrap();
+    assert!(matches!(content, ContentValue::String(content) if content.as_bytes().is_empty()));
 }
 
 #[test]
@@ -640,7 +839,7 @@ fn testCheckRequestPathWithRouteAlias() {
     let mut routes = alias_routes("/foo/bar");
     routes.add("other", Route::new("/other").unwrap(), 0);
 
-    let utils = HttpUtils::new(generator(routes, &mut request), None, None, None);
+    let utils = HttpUtils::new(router(routes, &mut request), None, None, None);
 
     assert!(
         utils
@@ -663,7 +862,7 @@ fn testCheckRequestPathWithRouteAliasAndUrlMatcher() {
     let url_matcher = StubMatcher::new(true, Answer::Returns(php_array!["_route" => "foobar"]));
 
     let utils = HttpUtils::new(
-        generator(routes, &mut request),
+        router(routes, &mut request),
         matcher(&url_matcher),
         None,
         None,
@@ -688,7 +887,7 @@ fn testCheckRequestPathWithRouteAliasAndParameters() {
 
     let routes = alias_routes("/foo/{name}");
 
-    let utils = HttpUtils::new(generator(routes, &mut request), None, None, None);
+    let utils = HttpUtils::new(router(routes, &mut request), None, None, None);
 
     assert!(
         utils
@@ -712,7 +911,7 @@ fn testCheckRequestPathWithRouteAliasAndParametersAndUrlMatcher() {
     );
 
     let utils = HttpUtils::new(
-        generator(routes, &mut request),
+        router(routes, &mut request),
         matcher(&url_matcher),
         None,
         None,
@@ -723,6 +922,202 @@ fn testCheckRequestPathWithRouteAliasAndParametersAndUrlMatcher() {
             .check_request_path(&mut request, b"App\\Controller\\FooBarController")
             .unwrap()
     );
+}
+
+/// `$this->createMock(LoggerInterface::class)`: `error()` is never called.
+struct NoErrorLogger;
+
+impl LoggerInterface for NoErrorLogger {
+    fn log(&self, level: LogLevel, message: &str, _context: Context) {
+        assert_ne!(LogLevel::Error, level, "{message}");
+    }
+}
+
+/// `getRoutesWithRequirements()`.
+fn routes_with_requirements() -> RouteCollection {
+    let mut routes = RouteCollection::new();
+    routes.add("check", Route::new("/check/{id}").unwrap(), 0);
+    routes.add_alias(b"check_alias", b"check").unwrap();
+    let cart = Arguments {
+        defaults: php_array!["id" => Value::Null],
+        requirements: php_array!["id" => "\\d+"],
+        ..Arguments::default()
+    };
+    routes.add("cart", Route::with("/cart/{id}", cart).unwrap(), 0);
+    routes
+}
+
+/// `getRoutesOnTheSamePath()`.
+fn routes_on_the_same_path() -> RouteCollection {
+    let route = |method: &str| {
+        let arguments = Arguments {
+            methods: vec![method.into()],
+            ..Arguments::default()
+        };
+        Route::with("/logout", arguments).unwrap()
+    };
+    let mut routes = RouteCollection::new();
+    routes.add("logout", route("POST"), 0);
+    routes.add("logout_confirmation", route("GET"), 0);
+    routes
+        .add_alias(b"App\\Controller\\LogoutController", b"logout")
+        .unwrap();
+    routes
+}
+
+/// A request that matched `route` with `parameters`.
+fn matched_request(path: &str, route: &str, parameters: PhpArray) -> Request {
+    let mut request = get_request(path);
+    request.attributes_mut().set("_route", Value::from(route));
+    request
+        .attributes_mut()
+        .set("_route_params", Value::Array(parameters));
+    request
+}
+
+/// `new UrlGenerator($this->getRoutesWithRequirements(), $context, $logger)`
+/// with `setStrictRequirements(false)`.
+fn lenient_generator(request: &mut Request) -> RoutingUrlGenerator {
+    let mut context = RequestContext::default();
+    context.from_request(request).unwrap();
+    let mut generator = RoutingUrlGenerator::new(
+        routes_with_requirements(),
+        context,
+        Some(Arc::new(NoErrorLogger)),
+        None,
+    );
+    generator.set_strict_requirements(Some(false));
+    generator
+}
+
+#[test]
+fn testCheckRequestPathWithParametersNotMatchingTheRequirementsDoesNotLog() {
+    let mut request = matched_request("/cart", "cart", php_array!["id" => Value::Null]);
+    let generator = Arc::new(Mutex::new(lenient_generator(&mut request)));
+
+    let utils = HttpUtils::new(Some(generator.clone()), None, None, None);
+
+    assert!(!utils.check_request_path(&mut request, b"check").unwrap());
+    assert_eq!(
+        Some(false),
+        generator.lock().unwrap().is_strict_requirements()
+    );
+}
+
+#[test]
+fn testCheckRequestPathThroughARouterWithParametersNotMatchingTheRequirementsDoesNotLog() {
+    let mut request = matched_request("/cart", "cart", php_array!["id" => Value::Null]);
+    let generator = Arc::new(StubRouter {
+        generator: Mutex::new(lenient_generator(&mut request)),
+        routes: routes_with_requirements(),
+        configurable: true,
+    });
+
+    let utils = HttpUtils::new(Some(generator.clone()), None, None, None);
+
+    assert!(!utils.check_request_path(&mut request, b"check").unwrap());
+    assert_eq!(
+        Some(false),
+        generator.generator.lock().unwrap().is_strict_requirements()
+    );
+
+    let mut request = matched_request("/check/5", "check", php_array!["id" => "5"]);
+
+    assert!(
+        utils
+            .check_request_path(&mut request, b"check_alias")
+            .unwrap()
+    );
+}
+
+#[test]
+fn testCheckRequestPathWithRouteOnTheSamePathAndAnotherMethod() {
+    let mut request = matched_request("/logout", "logout_confirmation", PhpArray::new());
+
+    let url_generator = router(routes_on_the_same_path(), &mut request);
+    let utils = HttpUtils::new(url_generator, None, None, None);
+
+    let mut check = |path: &str| {
+        utils
+            .check_request_path(&mut request, path.as_bytes())
+            .unwrap()
+    };
+    assert!(!check("logout"));
+    assert!(!check("App\\Controller\\LogoutController"));
+    assert!(check("logout_confirmation"));
+}
+
+#[test]
+fn testCheckRequestPathWithRouteOnTheSamePathAndAnotherMethodAndUrlMatcher() {
+    let mut request = get_request("/logout");
+
+    let url_matcher = StubMatcher::new(
+        true,
+        Answer::Returns(php_array![
+            "_route" => "logout_confirmation",
+            "_controller" => "App\\Controller\\LogoutConfirmationController",
+        ]),
+    );
+
+    let url_generator = router(routes_on_the_same_path(), &mut request);
+    let utils = HttpUtils::new(url_generator, matcher(&url_matcher), None, None);
+
+    assert!(!utils.check_request_path(&mut request, b"logout").unwrap());
+    assert!(
+        utils
+            .check_request_path(&mut request, b"logout_confirmation")
+            .unwrap()
+    );
+}
+
+#[test]
+fn testCheckRequestPathWithRouteOnTheSamePathAndUrlGeneratorOnly() {
+    let mut request = get_request("/logout");
+    request
+        .attributes_mut()
+        .set("_route", Value::from("logout_confirmation"));
+
+    let generator = generator(routes_on_the_same_path(), &mut request);
+    let utils = HttpUtils::new(generator, None, None, None);
+
+    assert!(!utils.check_request_path(&mut request, b"logout").unwrap());
+    assert!(
+        utils
+            .check_request_path(&mut request, b"logout_confirmation")
+            .unwrap()
+    );
+}
+
+#[test]
+fn testCheckRequestPathWithLocalizedRoute() {
+    // matching a localized route yields its canonical name
+    let mut request = matched_request("/fr/connexion", "login", php_array!["_locale" => "fr"]);
+
+    let route = |path: &str, locale: &str| {
+        let arguments = Arguments {
+            defaults: php_array!["_locale" => locale, "_canonical_route" => "login"],
+            requirements: php_array!["_locale" => locale],
+            ..Arguments::default()
+        };
+        Route::with(path, arguments).unwrap()
+    };
+    let mut routes = RouteCollection::new();
+    routes.add("login.en", route("/en/login", "en"), 0);
+    routes.add("login.fr", route("/fr/connexion", "fr"), 0);
+    routes.add_alias(b"login_alias", b"login.fr").unwrap();
+
+    let url_generator = router(routes, &mut request);
+    let utils = HttpUtils::new(url_generator, None, None, None);
+
+    let mut check = |path: &str| {
+        utils
+            .check_request_path(&mut request, path.as_bytes())
+            .unwrap()
+    };
+    assert!(check("login"));
+    assert!(check("login.fr"));
+    assert!(check("login_alias"));
+    assert!(!check("login.en"));
 }
 
 #[test]

@@ -698,7 +698,8 @@ pub fn built_in(class: &str) -> Option<Factory> {
                 "extensionsMessage",
                 "filenameCharset",
                 "filenameCountUnit",
-                "filenameCharsetMessage"
+                "filenameCharsetMessage",
+                "thumbnailNotAllowedMessage"
             ],
             0,
             |b: &mut Bound| {
@@ -735,6 +736,7 @@ pub fn built_in(class: &str) -> Option<Factory> {
                     multiple_video_streams_message: b.string("multipleVideoStreamsMessage")?,
                     unsupported_codec_message: b.string("unsupportedCodecMessage")?,
                     unsupported_container_message: b.string("unsupportedContainerMessage")?,
+                    thumbnail_not_allowed_message: b.string("thumbnailNotAllowedMessage")?,
                     file: file_options(b)?,
                 })?))
             }

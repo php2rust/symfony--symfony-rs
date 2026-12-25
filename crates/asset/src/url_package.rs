@@ -125,8 +125,7 @@ impl PackageInterface for UrlPackage {
             return Ok(url);
         }
 
-        // `$url && '/' != $url[0]`: "0" is falsy.
-        if url != b"0" && url.first().is_some_and(|&first| first != b'/') {
+        if url.first().is_some_and(|&first| first != b'/') {
             url.insert(0, b'/');
         }
 

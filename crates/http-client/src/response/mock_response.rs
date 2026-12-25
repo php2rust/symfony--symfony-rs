@@ -21,7 +21,7 @@ use crate::callback;
 use crate::chunk::{DataChunk, ErrorChunk};
 use crate::contracts::{Response, ResponseInterface};
 use crate::exception::{Exception, Result};
-use crate::http_client_trait::BodyCallback;
+use crate::http_client_trait::{self, BodyCallback};
 use crate::internal::client_state::{Activity, Multi};
 use crate::response::stream_wrapper::ResponseResource;
 use crate::response::transport::{self, Core, Group, TransportResponse, TransportStream};
@@ -431,6 +431,13 @@ impl MockResponse {
             return Err(Exception::transport(error));
         }
 
+        if !info.contains_key(&Key::from("redirect_url")) && (300..400).contains(&status) {
+            let mut core = response.lock();
+            if let Some(url) = redirect_url(&core) {
+                core.info.insert("redirect_url", Value::String(url.into()));
+            }
+        }
+
         set_total_time(response);
 
         // "notify" headers arrival
@@ -528,6 +535,22 @@ fn add_upload(response: &MockResponse, n: usize) {
         let size = float(&core.info("size_upload")) + n as f64;
         core.info.insert("size_upload", Value::Float(size));
     }
+}
+
+/// The first `Location` header, resolved against the URL of the response.
+fn redirect_url(core: &Core) -> Option<Vec<u8>> {
+    let Some(Value::Array(locations)) = core.headers.get(&Key::from("location")) else {
+        return None;
+    };
+    let location = locations.values().next()?.to_php_string()?;
+    let url = core.info("url").to_php_string()?;
+    let parse = |url: &[u8]| http_client_trait::parse_url(url, &PhpArray::new(), None);
+    // Like the transports, ignore locations that are not valid URLs
+    let location = parse(location.as_bytes()).ok()?;
+    let base = parse(url.as_bytes()).ok()?;
+    http_client_trait::resolve_url(location, Some(&base), &PhpArray::new())
+        .ok()
+        .map(|url| url.implode())
 }
 
 fn set_total_time(response: &MockResponse) {

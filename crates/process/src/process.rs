@@ -632,13 +632,14 @@ fn set_process_flags(command: &mut Command, process_group: bool, new_console: bo
 )]
 fn set_process_flags(_command: &mut Command, _process_group: bool, _new_console: bool) {}
 
-/// `bin2hex(random_bytes(4))`.
+/// `'_'.bin2hex(random_bytes(4))`: not all digits, which PHP would make an
+/// int key of the environment.
 fn random_uid() -> String {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.subsec_nanos());
     let mixed = nanos ^ std::process::id().rotate_left(16);
-    format!("{mixed:08x}")
+    format!("_{mixed:08x}")
 }
 
 /// A PHP value as a string, for an environment variable or a command
@@ -1777,18 +1778,23 @@ impl Process {
                 None => Vec::new(),
             };
             if !running && let Some(pipes) = state.pipes.as_mut() {
-                for (fd, data) in pipes.read_remaining() {
-                    match output.iter_mut().find(|(f, _)| *f == fd) {
-                        Some((_, existing)) => existing.extend_from_slice(&data),
-                        None => output.push((fd, data)),
-                    }
-                }
-                output.sort_by_key(|(fd, _)| *fd);
+                output = pipes.read_remaining(output);
             }
             (running, output)
         };
+        let mut read = !output.is_empty();
         self.dispatch(output)?;
         if !running {
+            // A read returns at most a bounded amount of output: read the rest before the pipes are closed
+            while read {
+                let output = self
+                    .lock()
+                    .pipes
+                    .as_mut()
+                    .map_or_else(Vec::new, |pipes| pipes.read_remaining(Vec::new()));
+                read = !output.is_empty();
+                self.dispatch(output)?;
+            }
             self.lock().close();
         }
         Ok(())

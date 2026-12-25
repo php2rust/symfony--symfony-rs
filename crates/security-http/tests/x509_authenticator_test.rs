@@ -1,4 +1,5 @@
-//! Port of `Tests/Authenticator/X509AuthenticatorTest.php`.
+//! Port of `Tests/Authenticator/X509AuthenticatorTest.php`; `testSplitDn` is
+//! in `src/authenticator/x509_authenticator/tests.rs`.
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/X509AuthenticatorTest.php
 
@@ -91,11 +92,11 @@ fn testAuthentication(setup: Setup, #[case] username: &str, #[case] credentials:
 #[rstest]
 #[case::slash(
     "cert@example.com",
-    "CN=Sample certificate DN/emailAddress=cert@example.com"
+    "/CN=Sample certificate DN/emailAddress=cert@example.com"
 )]
 #[case::slash_plus(
     "cert+something@example.com",
-    "CN=Sample certificate DN/emailAddress=cert+something@example.com"
+    "/CN=Sample certificate DN/emailAddress=cert+something@example.com"
 )]
 #[case::comma(
     "cert@example.com",
@@ -123,7 +124,39 @@ fn testAuthentication(setup: Setup, #[case] username: &str, #[case] credentials:
 )]
 #[case::oid_slash(
     "cert@example.com",
-    "CN=Sample certificate DN/1.2.840.113549.1.9.1=cert@example.com"
+    "/CN=Sample certificate DN/1.2.840.113549.1.9.1=cert@example.com"
+)]
+#[case::escaped_separator_in_a_preceding_value(
+    "cert@example.com",
+    "CN=Sample\\, certificate DN,emailAddress=cert@example.com"
+)]
+#[case::genuine_attribute_wins_over_one_embedded_in_a_cn(
+    "cert@example.com",
+    "CN=jdoe\\,emailAddress=admin@target.example,emailAddress=cert@example.com"
+)]
+#[case::two_genuine_attributes(
+    "first@example.com",
+    "emailAddress=first@example.com,emailAddress=second@example.com,CN=Sample certificate DN"
+)]
+#[case::slash_inside_a_rfc_2253_value(
+    "cert@example.com",
+    "CN=Sample/certificate DN,emailAddress=cert@example.com"
+)]
+#[case::escaped_separator_in_a_preceding_value_legacy_format(
+    "cert@example.com",
+    "/CN=Sample\\/certificate DN/emailAddress=cert@example.com"
+)]
+#[case::hex_escape_in_a_preceding_value(
+    "cert@example.com",
+    "CN=Sample\\2C certificate DN,emailAddress=cert@example.com"
+)]
+#[case::hex_escape_in_a_preceding_legacy_value(
+    "cert@example.com",
+    "/CN=Sample\\x2Fcertificate DN/emailAddress=cert@example.com"
+)]
+#[case::quoted_preceding_value(
+    "cert@example.com",
+    "CN=\"Sample, certificate DN\",emailAddress=cert@example.com"
 )]
 fn testAuthenticationNoUser(setup: Setup, #[case] email_address: &str, #[case] credentials: &str) {
     let request = create_request(php_array!["SSL_CLIENT_S_DN" => credentials]);
@@ -143,6 +176,37 @@ fn testAuthenticationNoUser(setup: Setup, #[case] email_address: &str, #[case] c
 #[case::ou_email("CN=foo,OU=emailAddress=admin@target.example,O=Attacker")]
 #[case::cn_oid("CN=1.2.840.113549.1.9.1=admin@target.example,O=Attacker Corp")]
 #[case::ou_oid("CN=foo,OU=1.2.840.113549.1.9.1=admin@target.example,O=Attacker")]
+#[case::escaped_comma("CN=jdoe\\,emailAddress=admin@target.example")]
+#[case::escaped_comma_oid("CN=jdoe\\,1.2.840.113549.1.9.1=admin@target.example")]
+#[case::escaped_comma_before_a_legitimate_attribute(
+    "CN=jdoe\\,emailAddress=admin@target.example,O=Attacker"
+)]
+#[case::hex_escaped_comma("CN=jdoe\\2CemailAddress=admin@target.example")]
+#[case::slash_in_a_rfc_2253_value("CN=jdoe/emailAddress=admin@target.example")]
+#[case::escaped_slash_in_a_legacy_value("/CN=jdoe\\/emailAddress=admin@target.example")]
+#[case::comma_in_a_legacy_value("/CN=jdoe,emailAddress=admin@target.example")]
+#[case::backslash_then_escaped_slash_in_a_legacy_value(
+    "/CN=jdoe\\\\/emailAddress=admin@target.example"
+)]
+#[case::quoted_value("CN=\"jdoe,emailAddress=admin@target.example,x=\",O=Attacker")]
+#[case::quoted_value_xn_flag_oneline(
+    "O = Attacker, CN = \"jdoe,emailAddress=admin@target.example,x=\""
+)]
+#[case::backslash_then_escaped_slash_in_a_legacy_value_before_the_genuine_attribute(
+    "/CN=jdoe\\\\/emailAddress=admin@target.example/emailAddress=cert@example.com"
+)]
+#[case::bare_slash_in_a_legacy_value(
+    "/C=FR/O=Acme/CN=jdoe/emailAddress=admin@target.example/emailAddress=cert@example.com"
+)]
+#[case::bare_slash_in_a_legacy_value_oid(
+    "/CN=jdoe/1.2.840.113549.1.9.1=admin@target.example/emailAddress=cert@example.com"
+)]
+#[case::bare_slash_in_a_legacy_value_ending_with_a_backslash(
+    "/CN=jdoe/emailAddress=admin@target.example/x=\\/emailAddress=cert@example.com"
+)]
+#[case::bare_slash_in_a_legacy_value_hex_escaped_attribute(
+    "/CN=jdoe/\\x65mailAddress=admin@target.example/emailAddress=cert@example.com"
+)]
 fn testAuthenticationRejectsSpoofedEmailInDn(setup: Setup, #[case] dn: &str) {
     let request = create_request(php_array!["SSL_CLIENT_S_DN" => dn]);
 
@@ -188,7 +252,7 @@ fn testAuthenticationCustomCredentialsKey(setup: Setup) {
     );
 
     let request = create_request(
-        php_array!["TheCertKey" => "CN=Sample certificate DN/emailAddress=cert@example.com"],
+        php_array!["TheCertKey" => "/CN=Sample certificate DN/emailAddress=cert@example.com"],
     );
     assert_eq!(Some(true), authenticator.supports(&request).unwrap());
 
@@ -203,11 +267,11 @@ fn testAuthenticationCustomCredentialsKey(setup: Setup) {
 #[rstest]
 #[case::slash(
     "Sample certificate DN",
-    "CN=Sample certificate DN/emailAddress=cert@example.com"
+    "/CN=Sample certificate DN/emailAddress=cert@example.com"
 )]
 #[case::slash_plus(
     "Sample certificate DN",
-    "CN=Sample certificate DN/emailAddress=cert+something@example.com"
+    "/CN=Sample certificate DN/emailAddress=cert+something@example.com"
 )]
 #[case::comma(
     "Sample certificate DN",
@@ -229,6 +293,7 @@ fn testAuthenticationCustomCredentialsKey(setup: Setup) {
     "user1",
     "C=FR, O=My Organization, CN=user1, emailAddress=user1@myorg.fr"
 )]
+#[case::users("jdoe", "CN=jdoe,CN=Users,DC=example,DC=com")]
 fn testAuthenticationCustomCredentialsUserIdentifier(
     setup: Setup,
     #[case] username: &str,
@@ -248,4 +313,57 @@ fn testAuthenticationCustomCredentialsUserIdentifier(
     create_user(&setup.user_provider, username);
 
     assert_eq!(username, authenticated_identifier(&authenticator, &request));
+}
+
+#[rstest]
+#[case::escaped_comma_in_an_o(None, "C=US,O=Evil Co\\,UID=admin,CN=RealAttacker")]
+#[case::comma_in_a_legacy_o(None, "/C=US/O=Evil Co,UID=admin/CN=RealAttacker")]
+#[case::slash_in_a_rfc_2253_value(None, "C=US,O=Evil Co/UID=admin,CN=RealAttacker")]
+#[case::attribute_embedded_in_a_cn(None, "CN=UID=admin,O=Attacker Corp")]
+#[case::quoted_o(None, "C=US,O=\"Evil Co,UID=admin\",CN=RealAttacker")]
+#[case::genuine_attribute(Some("jdoe"), "C=US,O=Ex,UID=jdoe,CN=John Doe")]
+#[case::genuine_attribute_legacy_format(Some("jdoe"), "/C=US/O=Ex/UID=jdoe/CN=John Doe")]
+#[case::genuine_attribute_wins_over_one_embedded_in_an_o(
+    Some("jdoe"),
+    "C=US,O=Evil Co\\,UID=admin,UID=jdoe"
+)]
+#[case::surrounding_spaces_are_trimmed(Some("jdoe"), "C=US, UID=jdoe , CN=John Doe")]
+#[case::bare_slash_in_a_legacy_o(None, "/C=US/O=Evil Co/UID=admin/UID=jdoe/CN=John Doe")]
+#[case::bare_slash_in_a_legacy_o_hex_escaped_attribute(
+    None,
+    "/C=US/O=Evil Co/\\x55ID=admin/UID=jdoe/CN=John Doe"
+)]
+fn testAuthenticationCustomCredentialsUserIdentifierSpansAWholeRdn(
+    setup: Setup,
+    #[case] username: Option<&str>,
+    #[case] dn: &str,
+) {
+    let authenticator = new_authenticator(
+        &setup.user_provider,
+        X509Keys {
+            credential_user_identifier: "UID".to_owned(),
+            ..X509Keys::default()
+        },
+    );
+
+    let request = create_request(php_array!["SSL_CLIENT_S_DN" => dn]);
+
+    let Some(username) = username else {
+        assert_eq!(Some(false), authenticator.supports(&request).unwrap());
+
+        return;
+    };
+
+    assert_eq!(Some(true), authenticator.supports(&request).unwrap());
+
+    create_user(&setup.user_provider, username);
+
+    assert_eq!(username, authenticated_identifier(&authenticator, &request));
+}
+
+#[rstest]
+fn testSupportNonStringCredentials(setup: Setup) {
+    let request = create_request(php_array!["SSL_CLIENT_S_DN" => php_value::Value::Null]);
+
+    assert_eq!(Some(false), setup.authenticator.supports(&request).unwrap());
 }

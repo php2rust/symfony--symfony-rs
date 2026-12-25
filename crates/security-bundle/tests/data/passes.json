@@ -12481,9 +12481,7 @@
             "abstract": false,
             "final": true,
             "parent": "Symfony\\Bundle\\SecurityBundle\\EventListener\\FirewallListener",
-            "interfaces": [
-                "Symfony\\Contracts\\Service\\ResetInterface"
-            ],
+            "interfaces": [],
             "traits": [],
             "doc": "/**\n * Firewall collecting called security listeners and authenticators.\n *\n * @author Robin Chalas <robin.chalas@gmail.com>\n */",
             "attributes": [],
@@ -25561,6 +25559,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "defaultValue",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "instantiateNode",
                     "returns": null,
                     "visibility": "protected",
@@ -26087,6 +26106,27 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "formatValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
                     "doc": null,
                     "attributes": []
                 }
@@ -26892,6 +26932,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * @throws DuplicateKeyException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "validateType",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -79117,7 +79178,7 @@
                         }
                     ],
                     "return": "?Symfony\\Component\\HttpFoundation\\Response",
-                    "doc": "/**\n     * Convenience method to programmatically login a user and return a\n     * Response *if any* for success.\n     *\n     * @param BadgeInterface[]     $badges     Optionally, pass some Passport badges to use for the manual login\n     * @param array<string, mixed> $attributes Optionally, pass some Passport attributes to use for the manual login\n     */",
+                    "doc": "/**\n     * Convenience method to programmatically login a user and return a\n     * Response *if any* for success.\n     *\n     * UserCheckerInterface::checkPreAuth() is not called: call it yourself\n     * before logging in a user who should pass its checks.\n     *\n     * @param BadgeInterface[]     $badges     Optionally, pass some Passport badges to use for the manual login\n     * @param array<string, mixed> $attributes Optionally, pass some Passport attributes to use for the manual login\n     */",
                     "attributes": []
                 }
             ],
@@ -83725,6 +83786,48 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "extractUsernameFromDn",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dn",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "splitDn",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dn",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Splits a serialized DN into its RDNs, unescaping each of them.\n     *\n     * RFC 2253, used by Apache and nginx by default, separates RDNs with commas and\n     * escapes special characters inside values with a backslash or as \\HH. It also\n     * allows quoting values instead, as OpenSSL does with XN_FLAG_ONELINE.\n     *\n     * X509_NAME_oneline(), used by Apache's LegacyDNStringFormat and by nginx's\n     * $ssl_client_s_dn_legacy, prefixes the DN with a slash and separates RDNs with\n     * slashes. It escapes non-printable bytes as \\xHH and, since OpenSSL 3, slashes and\n     * plus signs as \\/ and \\+. It never escapes a backslash, so any other backslash is\n     * a literal one. Older OpenSSL versions leave slashes inside values bare, which\n     * makes their output ambiguous: no parser can tell such a slash from a separator.\n     *\n     * Splitting happens on unescaped separators only, and each RDN is unescaped\n     * afterwards, so that a separator inside a value can never pose as a boundary.\n     *\n     * @return string[]\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -85254,11 +85357,32 @@
                             [
                                 [
                                     "string",
-                                    "a2VybmVsLmNvbnRyb2xsZXJfYXJndW1lbnRzLlN5bWZvbnlcQ29tcG9uZW50XFNlY3VyaXR5XEh0dHBcQXR0cmlidXRlXElzQ3NyZlRva2VuVmFsaWQ="
+                                    "a2VybmVsLmNvbnRyb2xsZXJfYXJndW1lbnRz"
                                 ],
                                 [
-                                    "string",
-                                    "b25LZXJuZWxDb250cm9sbGVyQXR0cmlidXRl"
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25LZXJuZWxDb250cm9sbGVyQXJndW1lbnRz"
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                25
+                                            ]
+                                        ]
+                                    ]
                                 ]
                             ]
                         ]
@@ -85590,10 +85714,22 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "stateless",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param bool $stateless Whether the firewall is stateless. On stateless firewalls, a successful login\n     *                        in an untouched window doesn't write to the storage of the limiter.\n     */",
                     "attributes": []
                 },
                 {
@@ -85724,6 +85860,27 @@
                     "return": "array",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "getThreshold",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "limit",
+                            "type": "Symfony\\Component\\RateLimiter\\RateLimit",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -85744,6 +85901,15 @@
                     "type": "Symfony\\Component\\HttpFoundation\\RateLimiter\\RequestRateLimiterInterface",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "stateless",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
                 }
             ],
             "constants": [
@@ -85752,6 +85918,13 @@
                     [
                         "string",
                         "X3NlY3VyaXR5X2xvZ2luX3Rocm90dGxpbmdfdW50b3VjaGVk"
+                    ]
+                ],
+                [
+                    "CONSUMED_ATTRIBUTE",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5X2xvZ2luX3Rocm90dGxpbmdfY29uc3VtZWQ="
                     ]
                 ]
             ]
@@ -87689,7 +87862,8 @@
             "final": false,
             "parent": null,
             "interfaces": [
-                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+                "Symfony\\Contracts\\Service\\ResetInterface"
             ],
             "traits": [],
             "doc": "/**\n * Firewall uses a FirewallMap to register security listeners for the given\n * request.\n *\n * It allows for different security strategies within the same application\n * (a Basic authentication for the /api, and a web based authentication for\n * everything else for instance).\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
@@ -87763,6 +87937,17 @@
                             "attributes": []
                         }
                     ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "reset",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
                     "return": "void",
                     "doc": null,
                     "attributes": []
@@ -90210,7 +90395,7 @@
                     "attributes": []
                 },
                 {
-                    "name": "generatesRequestPath",
+                    "name": "targetsMatchedRoute",
                     "returns": null,
                     "visibility": "private",
                     "static": false,
@@ -90235,6 +90420,15 @@
                             "attributes": []
                         },
                         {
+                            "name": "matchedRoute",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
                             "name": "parameters",
                             "type": "array",
                             "default": null,
@@ -90245,7 +90439,46 @@
                         }
                     ],
                     "return": "bool",
-                    "doc": "/**\n     * Tells whether generating the given route leads to the path of the current request.\n     *\n     * This makes route aliases work, since matching a request always yields the canonical route name.\n     */",
+                    "doc": "/**\n     * Tells whether the given route name designates the route that matched the current request.\n     *\n     * This makes route aliases work, since matching a request always yields the canonical route name.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getRoute",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "routes",
+                            "type": "Symfony\\Component\\Routing\\RouteCollection",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "locale",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\Routing\\Route",
+                    "doc": "/**\n     * Returns the route that the URL generator uses for the given name.\n     */",
                     "attributes": []
                 }
             ],
@@ -91385,7 +91618,7 @@
             "parent": "Symfony\\Component\\HttpFoundation\\RateLimiter\\AbstractRequestRateLimiter",
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * A default login throttling limiter.\n *\n * This limiter prevents breadth-first attacks by enforcing\n * a limit on username+IP and a (higher) limit on IP.\n *\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
+            "doc": "/**\n * A default login throttling limiter.\n *\n * This limiter prevents breadth-first attacks by enforcing\n * a limit on username+IP and a (higher) limit on IP.\n *\n * Usernames are trimmed and case-folded, and their accents, invisible and control characters are removed,\n * so that their variants share the same limit. Removing the accents of precomposed characters\n * and folding compatibility forms like \"ⓐ\" requires the intl extension or symfony/polyfill-intl-normalizer.\n * Folding \"ß\" to \"ss\" requires the mbstring extension on PHP 7.3 or higher.\n *\n * IPv6 clients are limited by their /64 network, since a client commonly gets a whole /64 network.\n *\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -91453,7 +91686,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Clears the username+IP limit only.\n     *\n     * The IP limit bounds how many usernames a single client may try, so it\n     * must survive the successful login of any one of them.\n     */",
+                    "doc": "/**\n     * Clears the username+IP limit, and gives back the token that the successful login took from the IP limit.\n     *\n     * The IP limit bounds how many usernames a single client may try, so it\n     * must survive the successful login of any one of them.\n     */",
                     "attributes": []
                 },
                 {
@@ -91478,6 +91711,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "createGlobalLimiter",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\RateLimiter\\LimiterInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "createLocalLimiter",
                     "returns": null,
                     "visibility": "private",
@@ -91495,6 +91749,27 @@
                         }
                     ],
                     "return": "Symfony\\Component\\RateLimiter\\LimiterInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getClientNetwork",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
                     "doc": null,
                     "attributes": []
                 },
@@ -91842,10 +92117,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "realm",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param array|null $signatureProperties Properties of the User; the stored token is invalidated when these properties change.\n     *                                        Defaults to [\"password\"], with the properties the user does not expose being skipped\n     */",
+                    "doc": "/**\n     * @param array|null  $signatureProperties Properties of the User; the stored token is invalidated when these properties change.\n     *                                         Defaults to [\"password\"], with the properties the user does not expose being skipped\n     * @param string|null $realm               The users the user provider loads, like its service id; tokens stored for another realm or without one are refused\n     */",
                     "attributes": []
                 },
                 {
@@ -91943,6 +92229,38 @@
                     "attributes": []
                 },
                 {
+                    "name": "hashTokenSignature",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "properties",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hashRealm",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "hashSignatureProperties",
                     "returns": null,
                     "visibility": "private",
@@ -91998,6 +92316,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "?array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "realm",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
                     "attributes": [],
                     "default": null
                 }
@@ -92360,6 +92687,13 @@
                         "string",
                         "X3NlY3VyaXR5X3JlbWVtYmVyX21lX2Nvb2tpZQ=="
                     ]
+                ],
+                [
+                    "COOKIES_ATTR_NAME",
+                    [
+                        "string",
+                        "X3NlY3VyaXR5X3JlbWVtYmVyX21lX2Nvb2tpZXM="
+                    ]
                 ]
             ]
         },
@@ -92692,6 +93026,27 @@
                         }
                     ],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getOpenSession",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface",
                     "doc": null,
                     "attributes": []
                 }

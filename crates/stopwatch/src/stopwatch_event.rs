@@ -121,13 +121,20 @@ impl StopwatchEvent {
     /// The relative time of the start of the first period in milliseconds.
     pub fn get_start_time(&self) -> Number {
         let state = self.lock();
-        if let Some(period) = state.periods.first() {
-            return period.get_start_time();
-        }
-        if let Some(&started) = state.started.first() {
-            return Number::Float(started);
-        }
-        Number::Int(0)
+        state
+            .periods
+            .iter()
+            .map(StopwatchPeriod::get_start_time)
+            .chain(state.started.first().map(|&started| Number::Float(started)))
+            // min() keeps its first argument when both are equal
+            .reduce(|min, time| {
+                if time.as_f64() < min.as_f64() {
+                    time
+                } else {
+                    min
+                }
+            })
+            .unwrap_or(Number::Int(0))
     }
 
     /// The relative time of the end of the last period in milliseconds.

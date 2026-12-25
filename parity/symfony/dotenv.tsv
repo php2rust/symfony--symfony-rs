@@ -1,4 +1,4 @@
-# symfony/dotenv at 4ea87b35c75f7052309ec9735c0eb5c1fd7d2182: upstream test	method	status	rust test
+# symfony/dotenv at 583119f868e95f709ec0d1ab75211ebefc662a3b: upstream test	method	status	rust test
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testCompletion	ported	crates/dotenv/tests/debug_command.rs::testCompletion
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testEmptyDotEnvVarsList	ported	crates/dotenv/tests/debug_command.rs::testEmptyDotEnvVarsList
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testErrorOnUninitializedDotenv	ported	crates/dotenv/tests/debug_command.rs::testErrorOnUninitializedDotenv
@@ -19,6 +19,7 @@ Tests/Command/DotenvDumpCommandTest.php	DotenvDumpCommandTest::testExecuteEmpty	
 Tests/Command/DotenvDumpCommandTest.php	DotenvDumpCommandTest::testExecuteTestEnvs	ported	crates/dotenv/tests/dotenv_dump_command.rs::testExecuteTestEnvs
 Tests/Command/DotenvDumpCommandTest.php	DotenvDumpCommandTest::testExecuteWithRuntimeOptionsDotenvPath	ported	crates/dotenv/tests/dotenv_dump_command.rs::testExecuteWithRuntimeOptionsDotenvPath
 Tests/DotenvTest.php	DotenvTest::testBootEnv	ported	crates/dotenv/tests/dotenv_test.rs::testBootEnv
+Tests/DotenvTest.php	DotenvTest::testBootEnvDoesNotCopyHttpVarsToServer	ported	crates/dotenv/tests/dotenv_test.rs::testBootEnvDoesNotCopyHttpVarsToServer
 Tests/DotenvTest.php	DotenvTest::testDoNotUsePutenv	ported	crates/dotenv/tests/dotenv_test.rs::testDoNotUsePutenv
 Tests/DotenvTest.php	DotenvTest::testEnvVarIsNotOverridden	ported	crates/dotenv/tests/dotenv_test.rs::testEnvVarIsNotOverridden
 Tests/DotenvTest.php	DotenvTest::testEnvVarIsOverridden	ported	crates/dotenv/tests/dotenv_test.rs::testEnvVarIsOverridden
@@ -26,6 +27,11 @@ Tests/DotenvTest.php	DotenvTest::testExceptionWithBom	ported	crates/dotenv/tests
 Tests/DotenvTest.php	DotenvTest::testGetVariablesValueFromEnvFirst	ported	crates/dotenv/tests/dotenv_test.rs::testGetVariablesValueFromEnvFirst
 Tests/DotenvTest.php	DotenvTest::testGetVariablesValueFromGetenv	ported	crates/dotenv/tests/dotenv_test.rs::testGetVariablesValueFromGetenv
 Tests/DotenvTest.php	DotenvTest::testHttpVarIsPartiallyOverridden	ported	crates/dotenv/tests/dotenv_test.rs::testHttpVarIsPartiallyOverridden
+Tests/DotenvTest.php	DotenvTest::testHttpVarsAreLoadedWhenGetenvRecordsTheVarsReadByName	n/a: defines a getenv() function in the component's PHP namespace; a Rust program's environment never holds the request headers PHP-FPM adds	
+Tests/DotenvTest.php	DotenvTest::testHttpVarsIgnoreRequestHeaders	ported	crates/dotenv/tests/dotenv_test.rs::testHttpVarsIgnoreRequestHeaders
+Tests/DotenvTest.php	DotenvTest::testHttpVarsIgnoreRequestHeadersReturnedByGetenvWithoutName	n/a: defines a getenv() function in the component's PHP namespace; a Rust program's environment never holds the request headers PHP-FPM adds	
+Tests/DotenvTest.php	DotenvTest::testHttpVarsIgnoreRequestHeadersWhenLoadingFiles	ported	crates/dotenv/tests/dotenv_test.rs::testHttpVarsIgnoreRequestHeadersWhenLoadingFiles
+Tests/DotenvTest.php	DotenvTest::testHttpVarsListedByTheEnvIgnoreRequestHeaders	ported	crates/dotenv/tests/dotenv_test.rs::testHttpVarsListedByTheEnvIgnoreRequestHeaders
 Tests/DotenvTest.php	DotenvTest::testLoad	ported	crates/dotenv/tests/dotenv_test.rs::testLoad
 Tests/DotenvTest.php	DotenvTest::testLoadDirectory	ported	crates/dotenv/tests/dotenv_test.rs::testLoadDirectory
 Tests/DotenvTest.php	DotenvTest::testLoadDoesNotExecuteShellSyntaxFromExternalEnvVarOnlyPresentInGetenv	ported	crates/dotenv/tests/dotenv_test.rs::testLoadDoesNotExecuteShellSyntaxFromExternalEnvVarOnlyPresentInGetenv
@@ -55,4 +61,5 @@ Tests/DotenvTest.php	DotenvTest::testParseWithFormatError	ported	crates/dotenv/t
 Tests/DotenvTest.php	DotenvTest::testPreservesBackslashesOfExternalEnvVar	ported	crates/dotenv/tests/dotenv_test.rs::testPreservesBackslashesOfExternalEnvVar
 Tests/DotenvTest.php	DotenvTest::testResolveLoadedVarsClearsStateOnCircularReferenceException	ported	crates/dotenv/tests/dotenv_test.rs::testResolveLoadedVarsClearsStateOnCircularReferenceException
 Tests/DotenvTest.php	DotenvTest::testSERVERVarsDuplicationInENV	ported	crates/dotenv/tests/dotenv_test.rs::testSERVERVarsDuplicationInENV
+Tests/DotenvTest.php	DotenvTest::testSelfReferencingHttpVarIsNotCopiedToServer	ported	crates/dotenv/tests/dotenv_test.rs::testSelfReferencingHttpVarIsNotCopiedToServer
 Tests/DotenvTest.php	DotenvTest::testServerSuperglobalIsNotOverridden	ported	crates/dotenv/tests/dotenv_test.rs::testServerSuperglobalIsNotOverridden

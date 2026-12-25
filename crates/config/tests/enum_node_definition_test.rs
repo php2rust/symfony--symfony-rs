@@ -1,4 +1,4 @@
-//! EnumNodeDefinitionTest.php at symfony/config v8.1.10. Names and
+//! EnumNodeDefinitionTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's; the fixture enums are registered in a
 //! Registry (`common::enums()`).
 //!

@@ -3,10 +3,14 @@
 //! Upstream: symfony/validator Tests/Constraints/CascadeTest.php
 
 use symfony_validator::constraints::cascade::Cascade;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
+use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use symfony_validator::mapping::factory::MetadataFactoryInterface as _;
 use symfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
 use symfony_validator::mapping::{CascadingStrategy, MetadataInterface};
+use symfony_validator::validation::create_validator_builder;
+use symfony_validator::validator::ValidatorInterface as _;
 
+use crate::class_def::{ClassDef, fixture};
 use crate::common::{CONSTRAINTS_TESTS, TestResult};
 
 #[test]
@@ -28,4 +32,24 @@ fn testCascadeAttribute() -> TestResult {
 fn testExcludeProperties() {
     let constraint = Cascade::new(vec!["foo".to_owned(), "bar".to_owned()]);
     assert_eq!(constraint.exclude, ["foo", "bar"]);
+}
+
+#[test]
+fn testCascadeSkipsWriteOnlyVirtualProperties() -> TestResult {
+    crate::class_def::declare_fixtures();
+    let mut builder = create_validator_builder();
+    let validator = builder.enable_attribute_mapping()?.get_validator();
+
+    let entity = ClassDef::of(&fixture("WriteOnlyVirtualPropertyEntity")).value(&[])?;
+
+    assert_eq!(validator.validate(&entity, None, None)?.count(), 0);
+
+    let metadata = validator.get_metadata_for(&entity)?;
+    let metadata = metadata
+        .downcast_ref::<SharedClassMetadata>()
+        .ok_or("a ClassMetadata")?
+        .read();
+    assert!(metadata.has_property_metadata("child"));
+    assert!(!metadata.has_property_metadata("writeOnlyChild"));
+    Ok(())
 }

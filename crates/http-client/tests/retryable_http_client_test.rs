@@ -7,22 +7,30 @@
 //!
 //! Upstream: symfony/http-client Tests/RetryableHttpClientTest.php
 
+use std::io::{Cursor, Read as _};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::time::{Duration, Instant};
 
-use php_value::{PhpArray, Value};
+use php_value::object::StdClass;
+use php_value::stream::{CustomStream, Resource, stream_get_contents};
+use php_value::{PhpArray, Thrown, Value, php_array};
+use rstest::rstest;
+use symfony_http_client::http_client_trait::BodyCallback;
 use symfony_http_client::response::{AsyncContext, AsyncResponse};
 use symfony_http_client::retry::generic_retry_strategy::default_retry_status_codes;
 use symfony_http_client::retry::{GenericRetryStrategy, RetryStrategyInterface};
+use symfony_http_client::shared::ResponseValue;
 use symfony_http_client::{
-    Exception, FactoryItem, HttpClient, HttpClientInterface, MockHttpClient, MockResponse,
-    NativeHttpClient, Response, ResponseFactory, ResponseStream, RetryableHttpClient,
+    CurlHttpClient, Exception, FactoryItem, HttpClient, HttpClientInterface, MockHttpClient,
+    MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream, RetryableHttpClient,
     async_decorator_trait,
 };
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
-use crate::http_client_test_case::{expect_exception, options, request, set_up, text};
-use crate::php::{assoc, list, s};
+use crate::http_client_test_case::{closure, expect_exception, options, request, set_up, text};
+use crate::php::{assoc, list, php_temp, s};
+use crate::recorder::{Log, recorder};
 use crate::test_logger::TestLogger;
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
@@ -751,4 +759,380 @@ fn testRetryActuallyRetriesWithAsyncDecorator() {
         retry_count.load(Ordering::SeqCst),
         "The request should have been retried once"
     );
+}
+
+/// `readBody($body)`.
+fn read_body(options: &PhpArray) -> String {
+    let body = match options.get(&"body".into()) {
+        Some(Value::Resource(body)) => stream_get_contents(body, None, -1)
+            .unwrap()
+            .unwrap()
+            .as_bytes()
+            .to_vec(),
+        Some(Value::Object(body)) => {
+            let body = body.downcast_ref::<BodyCallback>().expect("a closure");
+            let mut data = Vec::new();
+            loop {
+                let chunk = body.read(16372).unwrap();
+                if chunk.is_empty() {
+                    break data;
+                }
+                data.extend(chunk);
+            }
+        }
+        body => text(body.expect("a body")).into_bytes(),
+    };
+    String::from_utf8(body).unwrap()
+}
+
+/// The client of the tests that send a body again: it retries once on 503,
+/// which the first response has; and `$sentBodies`.
+fn body_client() -> (Log<String>, RetryableHttpClient<MockHttpClient>) {
+    let (sent_bodies, client) = recorder(
+        |_, options| read_body(options),
+        |number, _, _| MockResponse::new("", code(if number == 1 { 503 } else { 200 })),
+    );
+    let client = RetryableHttpClient::new(client, Some(generic(&[503], 0)), 1, None);
+    (sent_bodies, client)
+}
+
+/// `$client->request($method, 'http://example.com/', ['body' =>
+/// $body])->getStatusCode()`.
+fn send_body<C: HttpClientInterface>(client: &C, method: &str, body: impl Into<Value>) -> i64 {
+    let body: Value = body.into();
+    request(
+        client,
+        method,
+        "http://example.com/",
+        php_array!["body" => body],
+    )
+    .get_status_code()
+    .unwrap()
+}
+
+/// `static function () use (&$chunks) { return array_shift($chunks) ?? '';
+/// }`, which is also what a started generator is.
+fn chunks<const N: usize>(chunks: [&'static str; N]) -> Value {
+    BodyCallback::object(array_shift(chunks))
+}
+
+fn array_shift<const N: usize>(
+    chunks: [&'static str; N],
+) -> impl FnMut(usize) -> Result<Vec<u8>, Exception> + Send + 'static {
+    let mut chunks = chunks.into_iter();
+    move |_| Ok(chunks.next().unwrap_or_default().as_bytes().to_vec())
+}
+
+/// The other end of `stream_socket_pair()` after `$data` is written and the
+/// writer closed: a stream that is not seekable.
+pub struct SocketEnd(Cursor<Vec<u8>>);
+
+impl SocketEnd {
+    pub fn with(data: &str) -> Value {
+        Value::Resource(Resource::custom(Self(Cursor::new(data.into()))))
+    }
+}
+
+impl CustomStream for SocketEnd {
+    fn read(&mut self, length: usize) -> Result<Option<Vec<u8>>, Thrown> {
+        self.contents(Some(length))
+    }
+
+    fn write(&mut self, _data: &[u8]) -> Result<Option<i64>, Thrown> {
+        Ok(None)
+    }
+
+    fn eof(&mut self) -> Result<bool, Thrown> {
+        Ok(self.0.position() >= self.0.get_ref().len() as u64)
+    }
+
+    fn tell(&mut self) -> Option<i64> {
+        i64::try_from(self.0.position()).ok()
+    }
+
+    fn seek(&mut self, _offset: i64, _whence: i64) -> Result<i64, Thrown> {
+        Ok(-1)
+    }
+
+    fn contents(&mut self, length: Option<usize>) -> Result<Option<Vec<u8>>, Thrown> {
+        let mut data = Vec::new();
+        let length = length.map_or(u64::MAX, |length| length as u64);
+        self.0.by_ref().take(length).read_to_end(&mut data).unwrap();
+        Ok(Some(data))
+    }
+
+    fn meta_data(&mut self) -> PhpArray {
+        php_array!["stream_type" => "tcp_socket/ssl", "mode" => "r+", "seekable" => false]
+    }
+
+    fn stat(&mut self) -> Result<Option<PhpArray>, Thrown> {
+        Ok(None)
+    }
+}
+
+#[test]
+fn testRetrySendsTheStreamBodyAgain() {
+    let (sent_bodies, client) = body_client();
+    let body = Value::Resource(php_temp("skipped payload", 8));
+
+    assert_eq!(200, send_body(&client, "PUT", body));
+    assert_eq!(vec!["payload", "payload"], *sent_bodies.lock().unwrap());
+}
+
+/// The second of two multipart bodies has the file.
+#[track_caller]
+fn assert_file_sent_twice(sent_bodies: &Log<String>) {
+    let sent_bodies = sent_bodies.lock().unwrap();
+    assert_eq!(2, sent_bodies.len());
+    assert!(sent_bodies[1].contains("\r\n\r\npayload\r\n"));
+}
+
+#[test]
+fn testRetrySendsTheStreamsOfAMultipartBodyAgain() {
+    let (sent_bodies, client) = body_client();
+    let file = Value::Resource(php_temp("payload", 0));
+    let body = php_array!["form" => php_array!["file" => file]];
+
+    assert_eq!(200, send_body(&client, "POST", body));
+    assert_file_sent_twice(&sent_bodies);
+}
+
+#[test]
+fn testRetrySendsTheStreamsNestedInObjectsAgain() {
+    let (sent_bodies, client) = body_client();
+    let file = Value::Resource(php_temp("payload", 0));
+    let form = StdClass::object(php_array!["file" => file]);
+
+    assert_eq!(200, send_body(&client, "POST", php_array!["form" => form]));
+    assert_file_sent_twice(&sent_bodies);
+}
+
+#[rstest]
+#[case::buffered(true)]
+#[case::not_buffered(false)]
+fn testRetrySendsAResponseUsedAsBodyPartAgainOnlyWhenItIsBuffered(#[case] buffer: bool) {
+    let part = request(
+        &mock(vec![("payload", PhpArray::new())]),
+        "GET",
+        "http://example.com/file.txt",
+        php_array!["buffer" => buffer],
+    );
+    let (sent_bodies, client) = body_client();
+    let body = php_array!["file" => Value::new_object(ResponseValue(part))];
+
+    let expected = if buffer { 200 } else { 503 };
+    assert_eq!(expected, send_body(&client, "POST", body));
+    let sent_bodies = sent_bodies.lock().unwrap();
+    assert_eq!(if buffer { 2 } else { 1 }, sent_bodies.len());
+    for body in sent_bodies.iter() {
+        assert!(body.contains("\r\n\r\npayload\r\n"));
+    }
+}
+
+/// A generator closure and an `ArrayIterator` are both a
+/// [`BodyCallback::generator`].
+#[test]
+fn testRetrySendsTheBodiesThatAreBuiltForEachRequestAgain() {
+    let (sent_bodies, client) = body_client();
+    let body = BodyCallback::generator(|| array_shift(["pay", "load"]));
+
+    assert_eq!(200, send_body(&client, "PUT", body));
+    assert_eq!(vec!["payload", "payload"], *sent_bodies.lock().unwrap());
+}
+
+/// A generator and a closure are both a [`BodyCallback`].
+#[test]
+fn testNoRetryWhenTheBodyCannotBeSentAgain() {
+    let (sent_bodies, client) = body_client();
+
+    assert_eq!(503, send_body(&client, "PUT", chunks(["pay", "load"])));
+    assert_eq!(vec!["payload"], *sent_bodies.lock().unwrap());
+}
+
+fn foo_posted() -> PhpArray {
+    php_array!["foo" => "0123456789", "REQUEST_METHOD" => "POST"]
+}
+
+#[test]
+fn testRetrySendsTheStreamBodyAgainWithCurl() {
+    let _guard = set_up();
+    let file = php_value::stream::tmpfile().unwrap();
+    php_value::stream::fwrite(&file, b"foo=0123456789").unwrap();
+    php_value::stream::rewind(&file).unwrap();
+
+    for (body_type, body) in [
+        ("file", file),
+        ("php://temp", php_temp("foo=0123456789", 0)),
+    ] {
+        // Retrying on 200 makes the test server receive the body twice
+        let client = RetryableHttpClient::new(
+            CurlHttpClient::default_client(),
+            Some(generic(&[200], 0)),
+            1,
+            None,
+        );
+        let options = php_array!["body" => Value::Resource(body)];
+        let response = request(&client, "POST", "http://localhost:8057/post", options);
+
+        assert_eq!(
+            foo_posted(),
+            response.to_array(true).unwrap(),
+            "{body_type}"
+        );
+        assert_eq!(
+            Value::Int(1),
+            response.get_info(Some("retry_count")),
+            "{body_type}"
+        );
+    }
+}
+
+#[rstest]
+#[case::generator_or_closure(chunks(["foo=", "0123456789"]))]
+#[case::stream_that_is_not_seekable(SocketEnd::with("foo=0123456789"))]
+fn testRetrySendsTheBodyWhenTheFirstAttemptFailedBeforeReadingIt(#[case] body: Value) {
+    let _guard = set_up();
+    let client = RetryableHttpClient::new(
+        CurlHttpClient::default_client(),
+        Some(generic(&[], 0)),
+        1,
+        None,
+    );
+    let base_uris = php_array!["http://does.not.exists/", "http://localhost:8057/"];
+    let options = php_array!["base_uri" => base_uris, "body" => body];
+    let response = request(&client, "POST", "post", options);
+
+    assert_eq!(foo_posted(), response.to_array(true).unwrap());
+}
+
+#[test]
+fn testNoRetryWhenTheStreamBodyIsNotSeekable() {
+    let (sent_bodies, client) = body_client();
+
+    assert_eq!(503, send_body(&client, "PUT", SocketEnd::with("payload")));
+    assert_eq!(vec!["payload"], *sent_bodies.lock().unwrap());
+}
+
+fn retry_after(value: &str) -> PhpArray {
+    php_array!["http_code" => 503, "response_headers" => php_array!["Retry-After" => value]]
+}
+
+#[rstest]
+#[case::delay_exceeding_the_integer_range_in_milliseconds("9223372036854775807", i64::MAX)]
+#[case::delay_of_2_63_milliseconds("9223372036854776", i64::MAX)]
+#[case::negative_delay("-1", 100)]
+#[case::http_date_in_the_past("Thu, 01 Jan 1970 00:00:00 GMT", 0)]
+#[case::not_an_http_date("yesterday", 100)]
+#[case::mismatched_weekday_name("Fri, 01 Jan 1970 00:00:00 GMT", 100)]
+fn testRetryAfterHeader(#[case] value: &str, #[case] delay: i64) {
+    let mock_client = mock(vec![
+        ("", retry_after(value)),
+        (
+            "",
+            php_array!["pause_handler" => closure(|_| Ok(Value::Null))],
+        ),
+    ]);
+    let strategy =
+        GenericRetryStrategy::new(default_retry_status_codes(), 100, 1.0, 0, 0.0).unwrap();
+    let logger = Arc::new(TestLogger::default());
+    let client = RetryableHttpClient::new(
+        mock_client,
+        Some(Arc::new(strategy)),
+        1,
+        Some(Arc::clone(&logger) as Arc<dyn psr_log::LoggerInterface>),
+    );
+
+    let url = "http://example.com/foo-bar";
+    request(&client, "GET", url, PhpArray::new())
+        .get_content(true)
+        .unwrap();
+
+    assert_eq!(
+        vec![format!("Try #1 after {delay}ms, status code: 503")],
+        *logger.logs.lock().unwrap()
+    );
+}
+
+/// `HttpClient::create()`.
+fn create() -> impl HttpClientInterface + 'static {
+    HttpClient::create(PhpArray::new(), 6, 50).unwrap()
+}
+
+#[test]
+fn testRetryDelayLongerThanTimeout() {
+    let _guard = set_up();
+    let client = RetryableHttpClient::new(create(), Some(generic(&[404], 1000)), 1, None);
+    let options = php_array!["timeout" => 0.5];
+    let response = request(&client, "GET", "http://localhost:8057/404", options);
+
+    let time = Instant::now();
+    assert_eq!(404, response.get_status_code().unwrap());
+    assert_eq!(Value::Int(1), response.get_info(Some("retry_count")));
+    assert!(time.elapsed() >= Duration::from_millis(900));
+}
+
+/// The message of the `TransportException` of `$response->getStatusCode()`,
+/// and how long it took.
+#[track_caller]
+fn transport_error(response: &Response) -> (String, Duration) {
+    let time = Instant::now();
+    let e = expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+    (e.message().to_string(), time.elapsed())
+}
+
+#[test]
+fn testRetryAfterLongerThanMaxDuration() {
+    let _guard = set_up();
+    let client = RetryableHttpClient::new(create(), None, 3, None);
+    let url = "http://localhost:8057/custom?status=503&headers[]=Retry-After:10";
+    let options = php_array!["max_duration" => 1, "timeout" => 0.5];
+    let response = request(&client, "GET", url, options);
+
+    let (message, time) = transport_error(&response);
+    assert!(
+        message.starts_with("Max duration was reached for \"http://localhost:8057/custom"),
+        "{message}"
+    );
+    assert!(time < Duration::from_secs(5));
+}
+
+#[test]
+fn testMaxDurationCountsAllRetriesAndDelays() {
+    let _guard = set_up();
+    let client = RetryableHttpClient::new(create(), Some(generic(&[404], 400)), 5, None);
+    let options = php_array!["max_duration" => 1];
+    let response = request(&client, "GET", "http://localhost:8057/404", options);
+
+    let (message, time) = transport_error(&response);
+    assert_eq!(
+        "Max duration was reached for \"http://localhost:8057/404\".",
+        message
+    );
+    assert!(matches!(
+        response.get_info(Some("retry_count")),
+        Value::Int(count) if count < 5
+    ));
+    assert!(time < Duration::from_millis(1500));
+}
+
+#[test]
+fn testRetryAfterLongerThanMaxDurationWithMockResponses() {
+    let client = RetryableHttpClient::new(
+        mock(vec![("", retry_after("3")), ("", code(200))]),
+        None,
+        1,
+        None,
+    );
+
+    let time = Instant::now();
+    let options = php_array!["max_duration" => 0.5];
+    let response = request(&client, "GET", "http://example.com/foo-bar", options);
+
+    let (message, _) = transport_error(&response);
+    assert_eq!(
+        "Max duration was reached for \"http://example.com/foo-bar\".",
+        message
+    );
+    assert!(time.elapsed() >= Duration::from_millis(400));
+    assert!(time.elapsed() < Duration::from_secs(2));
 }

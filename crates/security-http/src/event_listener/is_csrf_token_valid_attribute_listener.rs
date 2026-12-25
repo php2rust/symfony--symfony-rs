@@ -15,8 +15,10 @@ use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
+use symfony_http_kernel::controller_attributes_listener;
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::http_kernel::KernelEvents;
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
 use symfony_security_csrf::csrf_token::CsrfToken;
@@ -149,8 +151,17 @@ impl IsCsrfTokenValidAttributeListener {
         Ok(())
     }
 
-    /// `getSubscribedEvents()`.
+    /// `getSubscribedEvents()`: without a `ControllerAttributesListener`,
+    /// which dispatches the attribute's own event, all the attributes at
+    /// once.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
+        if !controller_attributes_listener::is_loaded() {
+            return vec![(
+                KernelEvents::CONTROLLER_ARGUMENTS,
+                Subscription::Prioritized("onKernelControllerArguments", 25),
+            )];
+        }
+
         vec![(
             CONTROLLER_ARGUMENTS_IS_CSRF_TOKEN_VALID,
             Subscription::Method("onKernelControllerAttribute"),

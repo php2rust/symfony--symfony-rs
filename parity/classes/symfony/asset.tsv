@@ -1,4 +1,4 @@
-# symfony/asset at 4bd4d143b7e53f40d45877df52eb2b18282bdac4: upstream file	classes	code lines	status	rust files
+# symfony/asset at fddef155e687ec4ce4e8a83bb3747343252b5f30: upstream file	classes	code lines	status	rust files
 Context/ContextInterface.php	ContextInterface	6	ported	crates/asset/src/context/context_interface.rs
 Context/NullContext.php	NullContext	12	ported	crates/asset/src/context/null_context.rs
 Context/RequestStackContext.php	RequestStackContext	25	ported	crates/asset/src/context/request_stack_context.rs

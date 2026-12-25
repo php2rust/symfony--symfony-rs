@@ -32,7 +32,7 @@ use crate::exception::Error;
 use crate::mapping::MetadataInterface as _;
 use crate::mapping::class_metadata::ClassMetadata;
 use crate::mapping::generic_metadata::AutoMappingStrategy;
-use crate::mapping::member_metadata::property_exists;
+use crate::mapping::member_metadata::{class_info, property_exists};
 
 /// `final class PropertyInfoLoader implements LoaderInterface`.
 pub struct PropertyInfoLoader {
@@ -116,14 +116,21 @@ fn not_null() -> ConstraintRef {
 /// `getTypeConstraint($type)`.
 fn get_type_constraint(type_: &TypeInfoType) -> Result<Option<ConstraintRef>, Error> {
     if type_.is_composite() {
-        let scalar = type_.is_identified_by(&[
-            Identifier::Type(TypeIdentifier::Int),
-            Identifier::Type(TypeIdentifier::Float),
-            Identifier::Type(TypeIdentifier::String),
-            Identifier::Type(TypeIdentifier::Bool),
-            Identifier::Type(TypeIdentifier::True),
-            Identifier::Type(TypeIdentifier::False),
-        ]);
+        let scalar = type_
+            .get_types()
+            .unwrap_or_default()
+            .iter()
+            .all(|composed| {
+                composed.is_identified_by(&[
+                    Identifier::Type(TypeIdentifier::Int),
+                    Identifier::Type(TypeIdentifier::Float),
+                    Identifier::Type(TypeIdentifier::String),
+                    Identifier::Type(TypeIdentifier::Bool),
+                    Identifier::Type(TypeIdentifier::True),
+                    Identifier::Type(TypeIdentifier::False),
+                    Identifier::Type(TypeIdentifier::Null),
+                ])
+            });
         return if scalar {
             type_constraint("scalar").map(Some)
         } else {
@@ -225,15 +232,14 @@ impl LoaderInterface for PropertyInfoLoader {
                 continue;
             }
 
-            let type_ = self
-                .type_extractor
-                .get_type(&class_name, &property, &context)
-                .map_err(|exception| {
-                    Error::php(Thrown::new(exception.class(), exception.message(), 0))
-                })?;
-            let Some(mut type_) = type_ else {
+            // a virtual property that cannot be read
+            if class_info(&class_name).is_some_and(|info| {
+                info.properties
+                    .iter()
+                    .any(|p| p.name == property && p.is_virtual() && !p.hooks.has_get())
+            }) {
                 continue;
-            };
+            }
 
             let mut enabled_for_property = enabled_for_class;
             let mut has_type_constraint = false;
@@ -264,6 +270,16 @@ impl LoaderInterface for PropertyInfoLoader {
             if !enabled_for_property {
                 continue;
             }
+
+            let type_ = self
+                .type_extractor
+                .get_type(&class_name, &property, &context)
+                .map_err(|exception| {
+                    Error::php(Thrown::new(exception.class(), exception.message(), 0))
+                })?;
+            let Some(mut type_) = type_ else {
+                continue;
+            };
 
             loaded = true;
 

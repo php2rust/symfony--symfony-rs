@@ -16,6 +16,7 @@ use std::sync::{Mutex, PoisonError};
 use php_date::{DateError, DateTimeImmutable, RelativeInterval};
 use php_value::date_interval::DateInterval;
 use php_value::numeric::float_to_string;
+use php_value::{PhpArray, Value};
 
 use super::stateful_trigger_interface::StatefulTriggerInterface;
 use super::trigger_interface::TriggerInterface;
@@ -99,6 +100,31 @@ impl DateInput {
     }
 }
 
+/// `serialize([$from, $until])` as they were configured (a date as
+/// `format('U.u e')`), or an empty string without either; an `$until` of
+/// `3000-01-01` is none.
+fn schedule_bounds(
+    from: Option<&DateInput>,
+    until: Option<&DateInput>,
+    until_date: &DateTimeImmutable,
+) -> Result<String> {
+    let bound = |date: &DateInput| match date {
+        DateInput::String(text) => Value::from(text.as_str()),
+        DateInput::Date(date) => Value::from(date.format("U.u e")),
+    };
+    let far_future = DateInput::from(FAR_FUTURE).resolve()?;
+    let until = until.filter(|_| *until_date != far_future);
+    if from.is_none() && until.is_none() {
+        return Ok(String::new());
+    }
+    let bounds = PhpArray::list([from.map_or_default(bound), until.map_or_default(bound)]);
+    let serialized = php_value::serialize::serialize(&Value::Array(bounds));
+    Ok(String::from_utf8_lossy(serialized.as_bytes()).into_owned())
+}
+
+/// The default `$until`.
+const FAR_FUTURE: &str = "3000-01-01";
+
 /// A date exception as the scheduler lets it through.
 pub(crate) fn date_error(error: &DateError) -> Error {
     Error::other(error.class(), error.message())
@@ -132,27 +158,32 @@ pub struct PeriodicalTrigger {
     interval_in_seconds: f64,
     interval: Option<CalendarInterval>,
     description: String,
+    schedule_bounds: String,
 }
 
 /// `(float) $date->format('U.u')`.
-/// `preg_match('#^\s*\d+\s*(sec|second|min|minute|hour)s?\s*$#', $s)`.
+/// `preg_match('#^\s*(?:\d+\s*(?:sec|second|min|minute|hour)s?\s*)+$#', $s)`.
 fn is_seconds_text(text: &str) -> bool {
     let is_space = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c');
-    let rest = text.trim_start_matches(is_space);
-    let digits = rest.len() - rest.trim_start_matches(|c: char| c.is_ascii_digit()).len();
-    if digits == 0 {
-        return false;
-    }
-    let rest = rest[digits..].trim_start_matches(is_space);
-    let rest = rest.trim_end_matches(is_space);
-    let rest = rest.strip_suffix('s').map_or(rest, |without| {
-        if ["sec", "second", "min", "minute", "hour"].contains(&without) {
-            without
-        } else {
-            rest
+    let mut rest = text.trim_start_matches(is_space);
+    loop {
+        let unit = rest.trim_start_matches(|c: char| c.is_ascii_digit());
+        if unit.len() == rest.len() {
+            return false;
         }
-    });
-    ["sec", "second", "min", "minute", "hour"].contains(&rest)
+        let unit = unit.trim_start_matches(is_space);
+        let after = unit.trim_start_matches(|c: char| c.is_ascii_lowercase());
+        let unit = &unit[..unit.len() - after.len()];
+        if !["sec", "second", "min", "minute", "hour"]
+            .contains(&unit.strip_suffix('s').unwrap_or(unit))
+        {
+            return false;
+        }
+        rest = after.trim_start_matches(is_space);
+        if rest.is_empty() {
+            return true;
+        }
+    }
 }
 
 /// `calcInterval()`: the seconds `(new \DateTimeImmutable('@0'))->add()`
@@ -184,18 +215,21 @@ impl PeriodicalTrigger {
         from: Option<DateInput>,
         until: Option<DateInput>,
     ) -> Result<Self> {
-        let from = from.map(DateInput::resolve).transpose()?;
+        let configured_until = until.clone();
         let until = until
-            .unwrap_or_else(|| DateInput::from("3000-01-01"))
+            .unwrap_or_else(|| DateInput::from(FAR_FUTURE))
             .resolve()?;
+        let schedule_bounds = schedule_bounds(from.as_ref(), configured_until.as_ref(), &until)?;
+        let from = from.map(DateInput::resolve).transpose()?;
+        let interval = interval.into();
         let mut trigger = Self {
             from: Mutex::new(from),
             until,
             interval_in_seconds: 0.0,
             interval: None,
             description: String::new(),
+            schedule_bounds,
         };
-        let interval = interval.into();
         let seconds = match &interval {
             Frequency::Int(n) => {
                 #[expect(clippy::cast_precision_loss, reason = "PHP's int to float")]
@@ -288,6 +322,11 @@ impl PeriodicalTrigger {
     /// calendar), for the tests' `ReflectionProperty`.
     pub const fn interval_in_seconds(&self) -> f64 {
         self.interval_in_seconds
+    }
+
+    /// `getScheduleBounds()`.
+    pub(crate) fn get_schedule_bounds(&self) -> &str {
+        &self.schedule_bounds
     }
 
     fn start_or(&self, run: &DateTimeImmutable) -> DateTimeImmutable {

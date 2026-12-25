@@ -70,6 +70,8 @@ const PLURAL_MAP: &[Map] = &[
     (b"seci", 4, false, true, &["ex", "ix", "ice"]),
     // codes (code)
     (b"sedoc", 5, false, true, &["code"]),
+    // bookies (bookie), cookies (cookie), rookies (rookie)
+    (b"seikoo", 6, true, true, &["ookie"]),
     // selfies (selfie)
     (b"seifles", 7, true, true, &["selfie"]),
     // zombies (zombie)
@@ -266,7 +268,7 @@ const SINGULAR_MAP: &[Map] = &[
     // hoaxes (hoax)
     (b"xaoh", 4, true, false, &["hoaxes"]),
     // indices (index)
-    (b"xedni", 5, false, true, &["indicies", "indexes"]),
+    (b"xedni", 5, false, true, &["indices", "indexes"]),
     // fax (faxes, faxxes)
     (b"xaf", 3, true, true, &["faxes", "faxxes"]),
     // boxes (box)

@@ -8,12 +8,15 @@
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value as php_value;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, PropertyInfo, PropertyKind, Visibility,
 };
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
 use php2rs_compatibility_tools::value::stream::{Resource, stream_get_contents, temp_stream};
-use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_rustfony_var_dumper::caster::img_stub;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_var_dumper::caster::{enum_stub, img_stub};
 use php2rs_rustfony_var_dumper::dumper::html_dumper::Nonce;
 use php2rs_rustfony_var_dumper::{DataDumperInterface, HtmlDumper, Output};
 use rstest::rstest;
@@ -157,6 +160,46 @@ fn testAppend() {
     );
 }
 
+/// `(object) [$key => 'bar']` and an object of an unknown class with that
+/// property.
+#[test]
+fn testObjectKeysAreNotParsedAsAttributes() {
+    let key = b"\0~separator=<img src=x>&ellipsis=1&ellipsis-type=\"><img src=y>\0foo";
+    let mut properties = PhpArray::new();
+    properties.insert(Key::from_bytes(key), Value::from("bar"));
+    let mut serialized = format!("O:8:\"Foo\\Buzz\":1:{{s:{}:\"", key.len()).into_bytes();
+    serialized.extend_from_slice(key);
+    serialized.extend_from_slice(b"\";s:3:\"bar\";}");
+    let incomplete_object =
+        unserialize(&serialized, &Classes::new(), &Registry::default()).unwrap();
+
+    for var in [StdClass::object(properties), incomplete_object] {
+        let out = OutputBuffer::new().dump(&var).unwrap();
+
+        assert!(!out.contains("<img"), "{out}");
+        assert!(
+            out.contains("<span class=sf-dump-public title=\"Runtime added dynamic property\">"),
+            "{out}"
+        );
+    }
+}
+
+#[test]
+fn testVirtualKeyAttributesAreEscaped() {
+    let mut values = PhpArray::new();
+    values.insert(
+        Key::from_bytes(b"\0~separator=<b>&ellipsis=1&ellipsis-type=\"><i>\0foo"),
+        Value::from("bar"),
+    );
+    let var = Value::Array(PhpArray::list([enum_stub::new(values, true).to_value()]));
+
+    let out = OutputBuffer::new().dump(&var).unwrap();
+
+    assert!(!out.contains("<b>"), "{out}");
+    assert!(!out.contains("\"><i>"), "{out}");
+    assert!(out.contains("&lt;b&gt;"), "{out}");
+}
+
 #[rstest]
 #[case::image(
     {
@@ -165,6 +208,15 @@ fn testAppend() {
         Value::Array(var)
     },
     "<img src=\"data:img/png;base64,ZHVtbXk=\" />"
+)]
+#[case::image_type_is_escaped(
+    {
+        let mut var = PhpArray::new();
+        let stub = img_stub::new(b"dummy", "image/png\"><script>alert(1)</script>", "");
+        var.insert("dummy", stub.to_value());
+        Value::Array(var)
+    },
+    "<img src=\"data:image/png&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;;base64,ZHVtbXk=\" />"
 )]
 #[case::string(
     Value::from("foo"),

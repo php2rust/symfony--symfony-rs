@@ -1,5 +1,5 @@
 //! ParseExceptionTest.php at symfony/yaml
-//! 6107ee26a25215c3df3af0a3315e56bb4fd0b7db. Names and assertions are
+//! 803d7c676f713d9ab1b6f2f2c7bde84213b0e33a. Names and assertions are
 //! PHPUnit's. The tests after them pin the message rules PHP applies.
 //!
 //! Upstream: symfony/yaml Tests/ParseExceptionTest.php
@@ -34,6 +34,14 @@ fn testGetMessageWithUnicodeInFilename() {
     let expected = "Error message in \"äöü.yml\" at line 42 (near \"foo: bar\")";
 
     assert_eq!(expected, message(&exception));
+}
+
+#[test]
+fn testGettersReturnNullWhenNoFileOrSnippetIsSet() {
+    let exception = ParseException::new("Error message", -1, None, None);
+
+    assert_eq!(None, exception.get_parsed_file());
+    assert_eq!(None, exception.get_snippet());
 }
 
 #[test]

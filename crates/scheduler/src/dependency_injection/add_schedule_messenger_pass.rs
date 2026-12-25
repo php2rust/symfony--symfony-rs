@@ -8,6 +8,7 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value, php_array};
 use symfony_console::input::input::Input;
 use symfony_console_dependency_injection::as_command_from_attribute;
+use symfony_dependency_injection::class_metadata::AttributeMetadata;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, ErrorKind, InvalidBehavior, Reference, Result,
@@ -72,37 +73,82 @@ fn missing_attribute(attribute: &str, service_id: &str) -> Error {
     ))
 }
 
+/// `$tag['method'] ?? '__invoke'`.
+fn tag_method(tag: &PhpArray) -> String {
+    get(tag, "method").map_or_else(|| "__invoke".to_owned(), string)
+}
+
+/// `$tag['command'] ?? $attribute?->name ?? ''`, with the first
+/// `#[AsCommand]` of `attributes`.
+fn tag_command(tag: Option<&PhpArray>, attributes: &[AttributeMetadata]) -> Result<String> {
+    if let Some(command) = tag.and_then(|tag| get(tag, "command")) {
+        return Ok(string(command));
+    }
+    attributes
+        .iter()
+        .find(|a| a.class == AS_COMMAND)
+        .map_or_else(
+            || Ok(String::new()),
+            |attribute| Ok(as_command_from_attribute(attribute)?.name),
+        )
+}
+
 /// The console command name for a task whose service is a command.
 fn command_name(
     container: &mut ContainerBuilder,
+    service_id: &str,
     definition: &Definition,
     command_tag: &PhpArray,
 ) -> Result<String> {
-    let names = if let Some(command) = get(command_tag, "command") {
-        string(command)
+    let class_name = definition.class();
+    let class = container.get_reflection_class(class_name.as_deref(), true)?;
+    let class_attributes = class.as_ref().map_or(&[][..], |class| &class.attributes);
+
+    // method-level names are relative to the class-level one, as in AddConsoleCommandPass
+    let method = tag_method(command_tag);
+    let (prefix, names) = if method == "__invoke" {
+        (
+            String::new(),
+            tag_command(Some(command_tag), class_attributes)?,
+        )
     } else {
-        let class = definition.class();
-        let attribute = container
-            .get_reflection_class(class.as_deref(), true)?
-            .and_then(|class| {
-                class
-                    .attributes
-                    .iter()
-                    .find(|a| a.class == AS_COMMAND)
-                    .cloned()
-            });
-        // `$attribute?->name ?? ''`
-        match attribute {
-            Some(attribute) => as_command_from_attribute(&attribute)?.name,
-            None => String::new(),
-        }
+        let command_tags = definition.tag("console.command");
+        let class_tag = command_tags
+            .values()
+            .filter_map(Value::as_array)
+            .find(|tag| tag_method(tag) == "__invoke");
+        let prefix = tag_command(class_tag, class_attributes)?;
+        let prefix = prefix.trim_start_matches('|').split('|').next();
+        let method = class
+            .as_ref()
+            .and_then(|class| container.class_registry().find_method(class, &method));
+        (
+            prefix.unwrap_or_default().to_owned(),
+            tag_command(
+                Some(command_tag),
+                method
+                    .as_ref()
+                    .map_or(&[][..], |(_, method)| &method.attributes),
+            )?,
+        )
     };
+
     let mut aliases = names.split('|');
-    let first = aliases.next().unwrap_or_default();
-    Ok(if first.is_empty() {
-        aliases.next().unwrap_or_default().to_owned()
+    let mut name = aliases.next().unwrap_or_default();
+    if name.is_empty() {
+        name = aliases.next().unwrap_or_default();
+    }
+    // a name set in configure() or in the constructor is only known once the command is instantiated
+    if name.is_empty() {
+        return Err(Error::invalid_argument(format!(
+            "Tag \"scheduler.task\" on service \"{service_id}\" cannot resolve the name of the command to run: add a \"command\" attribute to its \"console.command\" tag, or an #[AsCommand] attribute to \"{}\".",
+            class_name.unwrap_or_default()
+        )));
+    }
+    Ok(if prefix.is_empty() {
+        name.to_owned()
     } else {
-        first.to_owned()
+        format!("{prefix}:{name}")
     })
 }
 
@@ -115,8 +161,6 @@ fn task_message(
 ) -> Result<Definition> {
     let command_tags = definition.tag("console.command");
     let method = get(attributes, "method").map_or_else(|| "__invoke".to_owned(), string);
-    let tag_method =
-        |tag: &PhpArray| get(tag, "method").map_or_else(|| "__invoke".to_owned(), string);
     let mut command_tag = command_tags
         .values()
         .filter_map(Value::as_array)
@@ -137,7 +181,7 @@ fn task_message(
     }
 
     let message = if let Some(command_tag) = command_tag {
-        let command_name = command_name(container, definition, &command_tag)?;
+        let command_name = command_name(container, service_id, definition, &command_tag)?;
         let input = match get(attributes, "arguments") {
             Some(Value::Array(arguments)) => {
                 let mut parameters = php_array!["command" => command_name.as_str()];

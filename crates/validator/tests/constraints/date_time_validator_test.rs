@@ -127,6 +127,12 @@ const INVALID_DATE_TIMES: &[(&str, &str, &str)] = &[
         "2010-01-01 00:00:60",
         DateTime::INVALID_TIME_ERROR,
     ),
+    (
+        "Y-m-d H:i:s",
+        "2010-01-01 00:00:00\0",
+        DateTime::INVALID_FORMAT_ERROR,
+    ),
+    ("Y-m-d", "\0", DateTime::INVALID_FORMAT_ERROR),
 ];
 
 #[test]

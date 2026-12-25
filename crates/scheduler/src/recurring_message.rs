@@ -15,6 +15,7 @@ use php_value::{Object, Value};
 
 use crate::exception::{Error, Result};
 use crate::generator::message_context::MessageContext;
+use crate::trigger::abstract_decorated_trigger::inner;
 use crate::trigger::cron_expression_trigger::{CronExpressionTrigger, TimeZone, is_hashed};
 use crate::trigger::jitter_trigger::JitterTrigger;
 use crate::trigger::message_provider_interface::{
@@ -196,11 +197,20 @@ impl RecurringMessage {
         self.0
             .id
             .get_or_init(|| {
+                let trigger = inner(&self.0.trigger);
+                let timezone = trigger
+                    .downcast_ref::<CronExpressionTrigger>()
+                    .and_then(CronExpressionTrigger::get_timezone);
+                let bounds = trigger
+                    .downcast_ref::<PeriodicalTrigger>()
+                    .map(PeriodicalTrigger::get_schedule_bounds);
                 let data = [
                     self.0.provider.class().to_owned(),
                     self.0.provider.get_id(),
                     self.0.trigger.class().to_owned(),
                     self.0.trigger.to_php_string(),
+                    timezone.unwrap_or_default().to_owned(),
+                    bounds.unwrap_or_default().to_owned(),
                 ]
                 .concat();
                 crc32c_hex(data.as_bytes())

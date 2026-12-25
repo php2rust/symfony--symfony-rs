@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpString, Value};
 use symfony_validator::constraints::no_suspicious_characters::{
     NoSuspiciousCharacters as Nsc, NoSuspiciousCharactersOptions, NoSuspiciousCharactersValidator,
 };
@@ -43,6 +43,38 @@ fn provide_non_suspicious_strings() -> Vec<(&'static str, NoSuspiciousCharacters
                 ..Default::default()
             },
         ),
+        // Zero-width non-joiner in a Persian word
+        ("می\u{200C}خواهم", NoSuspiciousCharactersOptions::default()),
+        // Zero-width joiner in a Sinhala word
+        ("ශ්\u{200D}රී", NoSuspiciousCharactersOptions::default()),
+        // Emoji with joiners, variation selectors and the tags of a flag
+        (
+            "\u{1F469}\u{200D}\u{1F4BB} \u{2764}\u{FE0F} \u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}",
+            NoSuspiciousCharactersOptions::default(),
+        ),
+        // Hangul choseong and jungseong fillers in incomplete syllables
+        (
+            "\u{1100}\u{1160} \u{115F}\u{119E} \u{115F}\u{1160}\u{11AB}",
+            NoSuspiciousCharactersOptions::default(),
+        ),
+        // Arabic letter mark in an Arabic date
+        (
+            "\u{0661}\u{0662}\u{061C}/\u{0660}\u{0663}",
+            NoSuspiciousCharactersOptions::default(),
+        ),
+        // Mongolian free variation selector and vowel separator
+        (
+            "\u{182D}\u{180B}\u{1820} \u{182C}\u{1820}\u{1837}\u{180E}\u{1820}",
+            NoSuspiciousCharactersOptions::default(),
+        ),
+        // Invisible characters are allowed when CHECK_INVISIBLE is disabled
+        (
+            "ad\u{200B}min",
+            NoSuspiciousCharactersOptions {
+                checks: Some(Nsc::CHECK_MIXED_NUMBERS | Nsc::CHECK_HIDDEN_OVERLAY),
+                ..Default::default()
+            },
+        ),
     ]
 }
 
@@ -54,7 +86,59 @@ type Suspicious = (
     Vec<(&'static str, &'static str)>,
 );
 
+/// The strings of `provideSuspiciousStrings()` that only have an invisible
+/// character, but for the one that is not UTF-8.
+const INVISIBLE_STRINGS: [&str; 14] = [
+    // zero-width space
+    "ad\u{200B}min",
+    // zero-width no-break space
+    "admin\u{FEFF}",
+    // word joiner
+    "ad\u{2060}min",
+    // right-to-left override
+    "\u{202E}nimda",
+    // right-to-left isolate
+    "\u{2067}nimda\u{2069}",
+    // tag character
+    "admin\u{E0072}",
+    // tag characters after a black flag
+    "\u{1F3F4}\u{E0061}\u{E0064}\u{E006D}\u{E0069}\u{E006E}\u{E007F}",
+    // Hangul filler
+    "admin\u{3164}",
+    // halfwidth Hangul filler
+    "admin\u{FFA0}",
+    // Hangul choseong filler
+    "admin\u{115F}",
+    // Hangul jungseong filler
+    "admin\u{1160}",
+    // Hangul choseong and jungseong fillers without a final consonant
+    "admin\u{115F}\u{1160}",
+    // Khmer inherent vowel aq
+    "admin\u{17B4}",
+    // Khmer inherent vowel aa
+    "\u{1780}\u{17B5}",
+];
+
+const INVISIBLE_MESSAGE: &str = "Using invisible characters is not allowed.";
+
+/// The row "zero-width space next to invalid UTF-8".
+#[test]
+fn invisible_character_next_to_invalid_utf8() -> Result<(), Error> {
+    let bytes = |text: &[u8]| Value::String(PhpString::from(text.to_vec()));
+    let mut test = test_case();
+    test.validate(
+        &bytes(b"ad\xE2\x80\x8Bmin\xFF"),
+        &Nsc::new(NoSuspiciousCharactersOptions::default()),
+    )?;
+    test.build_violation(INVISIBLE_MESSAGE)
+        .set_code(Nsc::INVISIBLE_ERROR)
+        .set_parameter("{{ value }}", bytes(b"\"ad\xE2\x80\x8Bmin\xFF\""))
+        .assert_raised();
+    Ok(())
+}
+
 /// `provideSuspiciousStrings()`.
+#[expect(clippy::too_many_lines, reason = "one data provider, as upstream's")]
 fn provide_suspicious_strings() -> Vec<Suspicious> {
     let restriction = |level: i64, list: Option<PhpArray>| NoSuspiciousCharactersOptions {
         restriction_level: Some(level),
@@ -65,8 +149,9 @@ fn provide_suspicious_strings() -> Vec<Suspicious> {
         checks: Some(checks),
         ..Default::default()
     };
+    let invisible = (Nsc::INVISIBLE_ERROR, INVISIBLE_MESSAGE);
     let level_error = vec![(Nsc::RESTRICTION_LEVEL_ERROR, RESTRICTION_LEVEL_MESSAGE)];
-    vec![
+    let mut rows = vec![
         // Fails RESTRICTION_LEVEL check because of character outside ASCII
         // range
         (
@@ -150,7 +235,30 @@ fn provide_suspicious_strings() -> Vec<Suspicious> {
                 ),
             ],
         ),
-    ]
+        // Fails INVISIBLE check whatever the restriction level
+        (
+            "ad\u{200B}min",
+            restriction(Nsc::RESTRICTION_LEVEL_NONE, None),
+            vec![invisible],
+        ),
+        // Fails both RESTRICTION_LEVEL and INVISIBLE checks
+        (
+            "ad\u{200B}min",
+            restriction(Nsc::RESTRICTION_LEVEL_ASCII, None),
+            vec![
+                (Nsc::RESTRICTION_LEVEL_ERROR, RESTRICTION_LEVEL_MESSAGE),
+                invisible,
+            ],
+        ),
+    ];
+    rows.extend(INVISIBLE_STRINGS.map(|string| {
+        (
+            string,
+            NoSuspiciousCharactersOptions::default(),
+            vec![invisible],
+        )
+    }));
+    rows
 }
 
 #[test]

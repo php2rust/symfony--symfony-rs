@@ -59,7 +59,7 @@ fn check(
 #[test]
 fn testToRegex() -> TestResult {
     let rows = provider("GitignoreTest", "testToRegex");
-    assert_eq!(rows.len(), 476);
+    assert_eq!(rows.len(), 532);
     check(Gitignore::to_regex, rows)
 }
 
@@ -83,6 +83,19 @@ fn testToRegexWithMorePatternsThanTheRegexNestingLimit() -> TestResult {
 #[test]
 fn testToRegexMatchingNegatedPatterns() -> TestResult {
     let rows = provider("GitignoreTest", "testToRegexMatchingNegatedPatterns");
-    assert_eq!(rows.len(), 59);
+    assert_eq!(rows.len(), 63);
     check(Gitignore::to_regex_matching_negated_patterns, rows)
+}
+
+#[test]
+fn testBomIsSkipped() -> TestResult {
+    assert_eq!(
+        Gitignore::to_regex(b"a\nb")?,
+        Gitignore::to_regex(b"\xEF\xBB\xBFa\nb")?
+    );
+    assert_eq!(
+        Gitignore::to_regex_matching_negated_patterns(b"!a\n!b")?,
+        Gitignore::to_regex_matching_negated_patterns(b"\xEF\xBB\xBF!a\n!b")?
+    );
+    Ok(())
 }

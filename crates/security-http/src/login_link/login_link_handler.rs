@@ -8,6 +8,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::datetime::{DateTimeImmutable, TimeZone};
+use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -154,13 +155,6 @@ fn login_link_message(message: &str) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
-/// `preg_match('/^\d+$/', $expires)`: digits only (a final newline is
-/// allowed, as `$` allows it).
-fn is_digits(expires: &[u8]) -> bool {
-    let digits = expires.strip_suffix(b"\n").unwrap_or(expires);
-    !digits.is_empty() && digits.iter().all(u8::is_ascii_digit)
-}
-
 impl LoginLinkHandler {
     /// `new LoginLinkHandler($urlGenerator, $userProvider,
     /// $signatureHasher, $options)`.
@@ -218,15 +212,14 @@ impl LoginLinkHandler {
             return Err(invalid_login_link("Missing \"expires\" parameter.", None));
         }
         let expires = match &expires {
-            Value::String(expires) if is_digits(expires.as_bytes()) => expires,
-            _ => return Err(invalid_login_link("Invalid \"expires\" parameter.", None)),
+            Value::String(digits) if digits.as_bytes().iter().all(u8::is_ascii_digit) => {
+                filter_var(&expires, FILTER_VALIDATE_INT, &Value::Null)
+            }
+            _ => Ok(Value::Bool(false)),
         };
-        // PHP turns a numeric string past PHP_INT_MAX into a float, then
-        // the `int` parameter refuses it.
-        let expires = String::from_utf8_lossy(expires.as_bytes())
-            .trim_end()
-            .parse::<i64>()
-            .map_err(|_| invalid_login_link("Invalid \"expires\" parameter.", None))?;
+        let Ok(Value::Int(expires)) = expires else {
+            return Err(invalid_login_link("Invalid \"expires\" parameter.", None));
+        };
 
         let user_identifier = user_identifier.to_string_lossy().into_owned();
         let hash = hash.to_string_lossy().into_owned();

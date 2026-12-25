@@ -123,7 +123,10 @@ impl<I> VcsIgnoredFilterIterator<I> {
                 let Some(rules) = self.read_gitignore_file(&file)? else {
                     continue;
                 };
-                let relative = path.get(parent.len() + 1..).unwrap_or_default().to_vec();
+                let relative = path
+                    .get(rtrim_slashes(&parent).len() + 1..)
+                    .unwrap_or_default()
+                    .to_vec();
                 for (regex, is_negated, is_dir_only) in rules {
                     if is_dir_only && !is_dir {
                         continue;
@@ -204,6 +207,7 @@ impl<I> VcsIgnoredFilterIterator<I> {
         }
         let content = fs::read(path).map_err(Error::Runtime)?;
         let mut rules = Vec::new();
+        // git skips a UTF-8 BOM at the start of the file
         for line in preg_split(&patterns()?.newline, &content, false)? {
             // only a line starting with "#" is a comment, and only trailing spaces are stripped
             if line.starts_with(b"#") {
@@ -223,8 +227,8 @@ impl<I> VcsIgnoredFilterIterator<I> {
             if line.is_empty() {
                 continue;
             }
-            if line.starts_with(b"#") {
-                // the leading "!" is already stripped, so a "#" here starts a pattern, not a comment
+            if line.starts_with(b"#") || line.starts_with(b"\xEF\xBB\xBF") {
+                // the leading "!" and BOM are already stripped, so a "#" or a BOM here starts a pattern
                 line.insert(0, b'\\');
             }
             rules.push((

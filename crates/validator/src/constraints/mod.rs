@@ -18,6 +18,7 @@ pub mod charset;
 pub mod choice;
 pub mod cidr;
 pub mod collection;
+pub mod comparable_values;
 pub mod comparisons;
 pub mod composite;
 pub mod compound;

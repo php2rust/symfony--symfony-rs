@@ -1,4 +1,4 @@
-//! ElementParserTest.php at symfony/css-selector v8.1.6, on upstream's
+//! ElementParserTest.php at symfony/css-selector v8.1.14, on upstream's
 //! provider rows.
 //!
 //! Upstream: symfony/css-selector Tests/Parser/Shortcut/ElementParserTest.php

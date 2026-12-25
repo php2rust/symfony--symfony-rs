@@ -8,26 +8,35 @@
 //! Upstream: symfony/http-client Tests/NoPrivateNetworkHttpClientTest.php
 
 use std::collections::HashMap;
-use std::net::IpAddr;
+use std::net::{IpAddr, TcpListener};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_http_client::native_http_client::with_mocked_hosts;
+use symfony_http_client::uri_template_http_client::Expander;
 use symfony_http_client::{
-    FactoryItem, HttpClientInterface, MockHttpClient, MockResponse, NativeHttpClient,
-    NoPrivateNetworkHttpClient, ResponseFactory, Returned,
+    CurlHttpClient, DnsResolvingHttpClient, FactoryItem, HttpClientInterface, MockHttpClient,
+    MockResponse, NativeHttpClient, NoPrivateNetworkHttpClient, ResponseFactory, Returned,
+    ScopingHttpClient, TraceableHttpClient, UriTemplateHttpClient,
 };
 
 use crate::http_client_test_case::{closure, expect_exception, options, request, set_up, text};
-use crate::php::{assoc, at, s, strings};
+use crate::php::{assoc, at, php_temp, s, strings};
+use crate::recorder::{
+    caching, cleared_credentials_are_not_added_back, credentials,
+    decorated_client_applies_its_default_max_redirects,
+    decorated_client_applies_its_default_options, header, ok, recorder, redirect_to, sent,
+    sent_header,
+};
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
 const INVALID_ARGUMENT: &str =
     "Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException";
 
 /// `getExcludeIpData()`: IP, subnets, whether the request must throw.
-const EXCLUDE_IP_DATA: [(&str, &[&str], bool, bool); 22] = [
+const EXCLUDE_IP_DATA: [(&str, &[&str], bool, bool); 25] = [
     // private
     ("0.0.0.1", &[], false, true),
     ("169.254.0.1", &[], false, true),
@@ -45,8 +54,16 @@ const EXCLUDE_IP_DATA: [(&str, &[&str], bool, bool); 22] = [
     ("10.0.0.1", &["10.0.0.1"], true, true),
     ("fc00::1", &["fc00::1/120"], true, true),
     ("fc00::1", &["fc00::1"], true, true),
+    ("::ffff:127.0.0.1", &["127.0.0.0/8", "::1/128"], true, true),
+    ("::ffff:7f00:1", &["127.0.0.0/8", "::1/128"], true, true),
     ("172.16.0.1", &["10.0.0.0/8", "192.168.0.0/16"], true, false),
     ("fc00::1", &["fe80::/10", "::ffff:0:0/96"], true, false),
+    (
+        "::ffff:172.16.0.1",
+        &["127.0.0.0/8", "::1/128"],
+        true,
+        false,
+    ),
     // public
     ("104.26.14.6", &[], false, false),
     ("104.26.14.6", &["104.26.14.0/24"], true, true),
@@ -55,13 +72,15 @@ const EXCLUDE_IP_DATA: [(&str, &[&str], bool, bool); 22] = [
 ];
 
 /// `getExcludeHostData()`: `getExcludeIpData()`, then these.
-const EXCLUDE_HOST_DATA: [(&str, &[&str], bool, bool); 4] = [
+const EXCLUDE_HOST_DATA: [(&str, &[&str], bool, bool); 6] = [
     // no ipv4/ipv6 at all
     ("2606:4700:20::681a:e06", &["::/0"], true, true),
     ("104.26.14.6", &["0.0.0.0/0"], true, true),
     // weird scenarios (e.g.: when trying to match ipv4 address on ipv6 subnet)
     ("10.0.0.1", &["fc00::/7"], true, true),
     ("fc00::1", &["10.0.0.0/8"], true, true),
+    ("::ffff:10.0.0.1", &["fc00::/7"], true, true),
+    ("::ffff:104.26.14.6", &["fc00::/7", "::1/128"], true, true),
 ];
 
 /// `strtr($ipAddr, '.:', '--')`.
@@ -175,7 +194,7 @@ type AllowListCase = (
 #[test]
 fn testAllowList() {
     // getAllowListData(): name, IP, subnets, allow list, whether it must throw
-    let data: [AllowListCase; 9] = [
+    let data: [AllowListCase; 10] = [
         // private IPs that match the allow-list -> request is allowed
         (
             "private IPv4 explicitly allowed (single IP)",
@@ -241,6 +260,13 @@ fn testAllowList() {
             None,
             &["10.0.0.0/8"],
             false,
+        ),
+        (
+            "IPv6 still blocked by IPv4 subnets despite an IPv6 allow-list entry",
+            "::1",
+            Some(&["10.0.0.0/8"]),
+            &["fd00::1"],
+            true,
         ),
     ];
 
@@ -393,4 +419,449 @@ fn testHeadersArePassedOnRedirect() {
         )]),
     );
     assert_eq!(content, response.get_content(true).unwrap().to_string());
+}
+
+/// `new NoPrivateNetworkHttpClient($client)`.
+fn no_private<C: HttpClientInterface + 'static>(client: C) -> NoPrivateNetworkHttpClient<C> {
+    NoPrivateNetworkHttpClient::new(client, None, &[])
+}
+
+/// `new NoPrivateNetworkHttpClient($client, '10.0.0.0/8')`.
+fn no_10<C: HttpClientInterface + 'static>(client: C) -> NoPrivateNetworkHttpClient<C> {
+    NoPrivateNetworkHttpClient::new(client, Some(&["10.0.0.0/8"]), &[])
+}
+
+/// `$client->request('GET', $url, $options)->getContent()`.
+fn get_content<C: HttpClientInterface>(client: &C, url: &str, options: PhpArray) {
+    request(client, "GET", url, options)
+        .get_content(true)
+        .unwrap();
+}
+
+/// The exception of `$client->request('GET', $url, $options)->getContent()`.
+#[track_caller]
+fn assert_blocked<C: HttpClientInterface>(client: &C, url: &str, options: PhpArray, message: &str) {
+    let result = client
+        .request("GET", url.as_bytes(), options)
+        .and_then(|response| response.get_content(true));
+    let e = expect_exception(result, TRANSPORT_EXCEPTION);
+    assert_eq!(message, e.message().to_string());
+}
+
+#[rstest]
+#[case("fd00::1", "10.0.0.0/8", "fd00::1", false)]
+#[case("::1", "10.0.0.0/8", "fd00::1", true)]
+#[case("2606:4700:20::681a:e06", "10.0.0.0/8", "fd00::1", true)]
+#[case("10.0.0.1", "fc00::/7", "10.0.0.1", false)]
+#[case("127.0.0.1", "fc00::/7", "10.0.0.1", true)]
+fn testAllowListDoesNotLetItsAddressFamilyThrough(
+    #[case] ip_addr: &str,
+    #[case] subnets: &str,
+    #[case] allow_list: &str,
+    #[case] must_throw: bool,
+) {
+    let host = if ip_addr.contains(':') {
+        format!("[{ip_addr}]")
+    } else {
+        ip_addr.to_owned()
+    };
+    let url = format!("http://{host}/");
+    let client = NoPrivateNetworkHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::None),
+        Some(&[subnets]),
+        &[allow_list],
+    );
+
+    if must_throw {
+        let message = format!("Host \"{host}\" is blocked for \"{url}\".");
+        assert_blocked(&client, &url, PhpArray::new(), &message);
+    } else {
+        let response = request(&client, "GET", &url, PhpArray::new());
+        assert_eq!(200, response.get_status_code().unwrap());
+    }
+}
+
+#[test]
+fn testCachedHostIsResolvedToTheCheckedIp() {
+    let _guard = set_up();
+    mock_host("example.com", "104.26.14.6");
+
+    let (resolved, mock_client) = recorder(
+        |_, options| options.get(&"resolve".into()).cloned(),
+        |_, _, _| MockResponse::new("foo", php_array!["primary_ip" => "104.26.14.6"]),
+    );
+    let client = no_private(mock_client);
+
+    get_content(&client, "http://example.com/", PhpArray::new());
+    mock_host("example.com", "127.0.0.1");
+    get_content(&client, "http://example.com/", PhpArray::new());
+    with_mocked_hosts(HashMap::new());
+
+    let checked = Some(Value::Array(php_array!["example.com" => "104.26.14.6"]));
+    assert_eq!(vec![checked.clone(), checked], *resolved.lock().unwrap());
+}
+
+#[rstest]
+#[case::url(
+    "http://[::ffff:127.0.0.1]/",
+    PhpArray::new(),
+    "Host \"[::ffff:127.0.0.1]\" is blocked for \"http://[::ffff:127.0.0.1]/\"."
+)]
+#[case::resolve_option(
+    "http://example.com/",
+    php_array!["resolve" => php_array!["example.com" => "::ffff:127.0.0.1"]],
+    "Host \"example.com\" is blocked for \"http://example.com/\"."
+)]
+#[case::redirect(
+    "http://104.26.14.6/",
+    PhpArray::new(),
+    "Host \"[::ffff:127.0.0.1]\" is blocked for \"http://[::ffff:127.0.0.1]/\"."
+)]
+fn testIpv4MappedAddressIsCheckedAgainstCustomIpv4Subnets(
+    #[case] url: &str,
+    #[case] options: PhpArray,
+    #[case] message: &str,
+) {
+    let client = NoPrivateNetworkHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::sequence([
+            FactoryItem::from(redirect_to("http://[::ffff:127.0.0.1]/")),
+            FactoryItem::from(MockResponse::new("internal", PhpArray::new())),
+        ])),
+        Some(&["10.0.0.0/8", "127.0.0.0/8", "fc00::/7", "::1/128"]),
+        &[],
+    );
+
+    assert_blocked(&client, url, options, message);
+}
+
+#[test]
+fn testRedirectToADifferentSchemeDropsTheDefaultCredentialsOfTheDecoratedClient() {
+    let _guard = set_up();
+    if !crate::test_redirect_server::start() {
+        return;
+    }
+    let default_options = php_array![
+        "auth_bearer" => "foo",
+        "headers" => php_array!["Cookie" => "a=b", "X-Custom" => "kept"],
+    ];
+    let client = no_10(NativeHttpClient::new(default_options, 6).unwrap());
+
+    let options = php_array!["verify_peer" => false, "verify_host" => false];
+    let response = request(&client, "GET", "https://127.0.0.1:8059/", options);
+    let headers = response.to_array(true).unwrap();
+
+    assert_eq!(
+        "http://127.0.0.1:8059/",
+        text(&response.get_info(Some("url")))
+    );
+    assert_eq!("kept", text(at(&headers, "x-custom")));
+    assert!(headers.get(&"authorization".into()).is_none());
+    assert!(headers.get(&"cookie".into()).is_none());
+}
+
+const BASIC: Option<&str> = Some("Authorization: Basic Zm9vOmJhcg==");
+const BEARER: Option<&str> = Some("Authorization: Bearer foo");
+const COOKIE: Option<&str> = Some("Cookie: a=b");
+const NTLM: Option<&str> = Some("foo:bar");
+
+#[test]
+fn testRedirectToAnotherOriginDropsDefaultCredentials() {
+    let mock = || {
+        recorder(credentials, |number, _, _| match number {
+            1 => redirect_to("https://104.26.14.6/same-origin"),
+            2 => redirect_to("https://104.26.14.7/other-origin"),
+            3 => redirect_to("https://104.26.14.6/back"),
+            _ => ok(),
+        })
+    };
+    let expected = |sent_credentials| {
+        vec![
+            sent("https://104.26.14.6/", sent_credentials),
+            sent("https://104.26.14.6/same-origin", sent_credentials),
+            sent("https://104.26.14.7/other-origin", [None; 3]),
+            sent("https://104.26.14.6/back", sent_credentials),
+        ]
+    };
+
+    let (requests, mock_client) = mock();
+    let mut default_options = header("Cookie", "a=b");
+    default_options.insert("auth_basic", s("foo:bar"));
+    default_options.insert("auth_ntlm", s("foo:bar"));
+    let client = no_private(mock_client.with_options(default_options).unwrap());
+    get_content(&client, "https://104.26.14.6/", PhpArray::new());
+    assert_eq!(expected([BASIC, COOKIE, NTLM]), *requests.lock().unwrap());
+
+    let (requests, mock_client) = mock();
+    let mut default_options = header("Cookie", "a=b");
+    default_options.insert("auth_bearer", s("foo"));
+    let client = no_private(mock_client)
+        .with_options(default_options)
+        .unwrap();
+    get_content(&client, "https://104.26.14.6/", PhpArray::new());
+    assert_eq!(expected([BEARER, COOKIE, None]), *requests.lock().unwrap());
+
+    let (requests, mock_client) = mock();
+    let mock_client = mock_client
+        .with_options(header("Authorization", "Bearer foo"))
+        .unwrap();
+    let client = no_private(TraceableHttpClient::new(mock_client, None, None));
+    let options = php_array!["auth_ntlm" => "foo:bar"];
+    get_content(&client, "https://104.26.14.6/", options);
+    assert_eq!(expected([BEARER, None, NTLM]), *requests.lock().unwrap());
+}
+
+#[test]
+fn testRedirectToAnotherOriginDropsDefaultCredentialsBehindOtherDecorators() {
+    fn check<C: HttpClientInterface + 'static>(decorate: impl Fn(MockHttpClient) -> C) {
+        let (requests, mock_client) = recorder(credentials, |number, _, _| match number {
+            1 => redirect_to("https://104.26.14.7/other-origin"),
+            _ => ok(),
+        });
+        let mut default_options = header("Cookie", "a=b");
+        default_options.insert("auth_bearer", s("foo"));
+        default_options.insert("auth_ntlm", s("foo:bar"));
+        let client = no_private(decorate(mock_client.with_options(default_options).unwrap()));
+        let options = php_array!["extra" => php_array!["no_cache" => true]];
+        get_content(&client, "https://104.26.14.6/", options);
+
+        assert_eq!(
+            vec![
+                sent("https://104.26.14.6/", [BEARER, COOKIE, NTLM]),
+                sent("https://104.26.14.7/other-origin", [None; 3]),
+            ],
+            *requests.lock().unwrap()
+        );
+    }
+    let scoping = |client, options| {
+        let scope = r"https://104\.26\.14\.7/".to_owned();
+        ScopingHttpClient::new(client, vec![(scope, options)], None).unwrap()
+    };
+
+    check(|client| scoping(client, header("X-Scope", "b")));
+    check(caching);
+    check(no_private);
+    check(|client| no_private(scoping(client, PhpArray::new())));
+    check(|client| DnsResolvingHttpClient::new(client, |_: &[u8]| None));
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
+    let client = no_private(MockHttpClient::with_factory(ResponseFactory::None))
+        .with_options(php_array![
+            "base_uri" => "https://104.26.14.6/",
+            "query" => php_array!["a" => "a", "b" => "b"],
+        ])
+        .unwrap()
+        .with_options(php_array!["query" => php_array!["b" => "c"]])
+        .unwrap()
+        .with_options(php_array!["timeout" => 5])
+        .unwrap();
+
+    assert_eq!(
+        "https://104.26.14.6/foo?b=c&a=a",
+        text(&request(&client, "GET", "foo", PhpArray::new()).get_info(Some("url")))
+    );
+}
+
+#[rstest]
+#[case::auth_basic(php_array!["auth_basic" => "foo:bar"], php_array!["auth_basic" => Value::Null])]
+#[case::auth_bearer(php_array!["auth_bearer" => "foo"], php_array!["auth_bearer" => Value::Null])]
+#[case::authorization_header(
+    header("Authorization", "Bearer foo"),
+    header("Authorization", PhpArray::new())
+)]
+#[case::cookie_header(header("Cookie", "a=b"), header("Cookie", Value::Null))]
+fn testClearedCredentialsAreNotAddedBackByTheDecoratedClient(
+    #[case] default_options: PhpArray,
+    #[case] options: PhpArray,
+) {
+    cleared_credentials_are_not_added_back!(
+        no_private,
+        "https://104.26.14.6/",
+        default_options,
+        options
+    );
+}
+
+#[test]
+fn testRedirectTargetsAreNotExpandedAsUriTemplates() {
+    let (requests, mock_client) = recorder(
+        |url, options| (url.to_owned(), sent_header(options, "authorization")),
+        |number, _, _| match number {
+            1 => redirect_to("https://104.26.14.7/{secret}?id={id}"),
+            3 => redirect_to("https://104.26.14.7{+base}@104.26.14.6/"),
+            _ => ok(),
+        },
+    );
+    let expander: Expander = Arc::new(|url: &[u8], vars: &PhpArray| {
+        let id = vars.get(&"id".into()).map_or_else(String::new, text);
+        Ok(String::from_utf8_lossy(url)
+            .replace("{secret}", &text(at(vars, "secret")))
+            .replace("{+base}", &text(at(vars, "base")))
+            .replace("{id}", &id)
+            .into_bytes())
+    });
+    let vars = php_array!["secret" => "secret-token", "base" => "/v2"];
+    let client = no_private(UriTemplateHttpClient::new(
+        mock_client,
+        Some(expander),
+        vars,
+    ));
+
+    let options = php_array!["vars" => php_array!["id" => "123"]];
+    get_content(&client, "https://104.26.14.6/{id}", options);
+    let options = php_array!["auth_bearer" => "foo"];
+    get_content(&client, "https://104.26.14.6/", options);
+
+    let bearer = || BEARER.map(str::to_owned);
+    assert_eq!(
+        vec![
+            ("https://104.26.14.6/123".to_owned(), None),
+            (
+                "https://104.26.14.7/%7Bsecret%7D?id=%7Bid%7D".to_owned(),
+                None
+            ),
+            ("https://104.26.14.6/".to_owned(), bearer()),
+            ("https://104.26.14.6/".to_owned(), bearer()),
+        ],
+        *requests.lock().unwrap()
+    );
+}
+
+#[test]
+fn testRedirectDoesNotRepeatTheQueryOption() {
+    let _guard = set_up();
+    let client = no_10(NativeHttpClient::default_client());
+
+    let options = php_array![
+        "query" => php_array!["location" => "http://127.0.0.1:8057/", "foo" => "bar"],
+    ];
+    let response = request(&client, "GET", "http://localhost:8057/302", options);
+
+    let vars = response.to_array(true).unwrap();
+    assert_eq!("/", text(at(&vars, "REQUEST_URI")));
+}
+
+#[test]
+fn testRedirectSendsTheStreamBodyAgain() {
+    fn check<C: HttpClientInterface + 'static>(client: C) {
+        let body = php_temp("skipped foo=0123456789", 8);
+        let response = request(
+            &no_10(client),
+            "POST",
+            "http://localhost:8057/307",
+            php_array!["body" => Value::Resource(body)],
+        );
+
+        assert_eq!(
+            php_array!["foo" => "0123456789", "REQUEST_METHOD" => "POST"],
+            response.to_array(true).unwrap()
+        );
+    }
+
+    let _guard = set_up();
+    check(NativeHttpClient::default_client());
+    check(CurlHttpClient::default_client());
+}
+
+#[test]
+fn testDecoratedClientAppliesItsDefaultPeerFingerprint() {
+    let _guard = set_up();
+    if !crate::test_redirect_server::start() {
+        return;
+    }
+    let default_options = php_array![
+        "peer_fingerprint" => php_array!["sha256" => "0".repeat(64)],
+    ];
+    let client = no_10(NativeHttpClient::new(default_options, 6).unwrap());
+
+    let options = php_array!["verify_peer" => false, "verify_host" => false];
+    let result = client
+        .request("GET", b"https://127.0.0.1:8059/", options)
+        .and_then(|response| response.get_headers(true));
+    let e = expect_exception(result, TRANSPORT_EXCEPTION);
+    let message = e.message().to_string();
+    assert!(
+        message.contains("peer_fingerprint match failure"),
+        "{message}"
+    );
+}
+
+#[test]
+fn testDecoratedClientAppliesItsDefaultOptions() {
+    decorated_client_applies_its_default_options!(no_private);
+}
+
+#[test]
+fn testDecoratedClientAppliesItsDefaultMaxRedirects() {
+    decorated_client_applies_its_default_max_redirects!(no_private);
+}
+
+/// `DnsMock::withMockedHosts([$host => [['type' => 'AAAA', 'ipv6' =>
+/// '3fff::1111']]])`.
+fn mock_public_host(host: &str) {
+    mock_host(host, "3fff::1111");
+}
+
+#[test]
+fn testPercentEncodedHostDoesNotReachPrivateAddress() {
+    let _guard = set_up();
+    // curl decodes the host to "localhost", which is not the name that is checked and pinned
+    mock_public_host("%6cocalhost");
+
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    server.set_nonblocking(true).unwrap();
+    let port = server.local_addr().unwrap().port();
+    let client = no_private(CurlHttpClient::default_client());
+
+    let e = client
+        .request(
+            "GET",
+            format!("http://%6cocalhost:{port}/").as_bytes(),
+            php_array!["timeout" => 1],
+        )
+        .and_then(|response| response.get_status_code())
+        .expect_err("The request should be refused.");
+    with_mocked_hosts(HashMap::new());
+
+    assert!(e.is_a(INVALID_ARGUMENT) || e.is_a(TRANSPORT_EXCEPTION));
+    assert!(server.accept().is_err(), "A connection reached 127.0.0.1.");
+}
+
+#[test]
+fn testRedirectToPercentEncodedHostIsNotFollowed() {
+    let _guard = set_up();
+    mock_public_host("%6cocalhost");
+
+    let client = no_private(MockHttpClient::with_factory(ResponseFactory::sequence([
+        FactoryItem::from(MockResponse::new(
+            "",
+            php_array![
+                "http_code" => 302,
+                "response_headers" => php_array!["Location: http://%6cocalhost/"],
+            ],
+        )),
+        FactoryItem::from(MockResponse::new("followed", PhpArray::new())),
+    ])));
+    let response = request(&client, "GET", "http://104.26.14.6/", PhpArray::new());
+
+    assert_eq!(302, response.get_status_code().unwrap());
+    assert_eq!("", response.get_content(false).unwrap().to_string());
+    with_mocked_hosts(HashMap::new());
+}
+
+#[test]
+fn testIpv6ZoneIdentifierDoesNotHideAPrivateAddress() {
+    let _guard = set_up();
+    mock_public_host("[::1%25x.example.com]");
+
+    let client = no_private(get_mock_http_client("", "reached"));
+
+    assert_blocked(
+        &client,
+        "http://[::1%25x.example.com]/",
+        PhpArray::new(),
+        "Host \"[::1%25x.example.com]\" is blocked for \"http://[::1%25x.example.com]/\".",
+    );
+    with_mocked_hosts(HashMap::new());
 }

@@ -71,7 +71,7 @@ impl Drop for TmpDir {
 #[test]
 fn testAccept() -> TestResult {
     let rows = provider("VcsIgnoredFilterIteratorTest", "testAccept");
-    assert_eq!(rows.len(), 24);
+    assert_eq!(rows.len(), 26);
     for (i, (name, args)) in rows.into_iter().enumerate() {
         let tmp = TmpDir::new(&format!("accept_{i}"));
         let other: Vec<String> = strings(&args[1]).iter().map(|f| tmp.path(f)).collect();

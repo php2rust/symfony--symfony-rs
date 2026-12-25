@@ -6,20 +6,26 @@ use std::sync::Arc;
 
 use php_value::{Handle, PhpArray};
 use rstest::{fixture, rstest};
+use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::event::ResponseEvent;
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_property_access::PropertyAccess;
 use symfony_security_core::signature::SignatureHasher;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::{InMemoryUser, UserRef};
 use symfony_security_http::remember_me::{
-    RememberMeDetails, RememberMeHandlerInterface, RememberMeOptions, SignatureRememberMeHandler,
+    RememberMeDetails, RememberMeHandlerInterface, RememberMeOptions, ResponseListener,
+    SignatureRememberMeHandler,
 };
 
-use crate::common::remember_me_cookie;
+use crate::common::{kernel, remember_me_cookie};
 
 /// `setUp()`.
 struct Setup {
+    request_stack: RequestStack,
     signature_hasher: Arc<SignatureHasher>,
     user_provider: Arc<InMemoryUserProvider>,
     request: RequestHandle,
@@ -45,11 +51,12 @@ fn setup() -> Setup {
     let handler = SignatureRememberMeHandler::new(
         signature_hasher.clone(),
         user_provider.clone(),
-        request_stack,
+        request_stack.clone(),
         RememberMeOptions::default(),
         None,
     );
     Setup {
+        request_stack,
         signature_hasher,
         user_provider,
         request,
@@ -144,4 +151,48 @@ fn testConsumeRememberMeCookieExpired(setup: Setup) {
 
     assert!(e.is_a("AuthenticationException"));
     assert_eq!("The cookie has expired.", e.message);
+}
+
+#[rstest]
+fn testClearRememberMeCookieKeepsTheCookiesOfOtherHandlers(setup: Setup) {
+    SignatureRememberMeHandler::new(
+        setup.signature_hasher.clone(),
+        setup.user_provider.clone(),
+        setup.request_stack.clone(),
+        RememberMeOptions {
+            name: "OTHER_REMEMBERME".to_owned(),
+            ..RememberMeOptions::default()
+        },
+        None,
+    )
+    .clear_remember_me_cookie()
+    .unwrap();
+    setup.handler.clear_remember_me_cookie().unwrap();
+
+    let response = Handle::new(Response::default());
+    ResponseListener
+        .on_kernel_response(&ResponseEvent::new(
+            kernel(),
+            setup.request,
+            <dyn HttpKernelInterface>::MAIN_REQUEST,
+            response.clone(),
+            None,
+        ))
+        .unwrap();
+
+    let cookies = response.with(|r| r.headers().get_cookies(ResponseHeaderBag::COOKIES_FLAT));
+    let Ok(Cookies::Flat(cookies)) = cookies else {
+        panic!("flat cookies");
+    };
+    let cookies: Vec<_> = cookies
+        .iter()
+        .map(|cookie| (cookie.name().to_string_lossy(), cookie.value()))
+        .collect();
+    assert_eq!(
+        vec![
+            ("OTHER_REMEMBERME".into(), None),
+            ("REMEMBERME".into(), None)
+        ],
+        cookies
+    );
 }

@@ -1,4 +1,4 @@
-# symfony/options-resolver at 88f9c561f678a02d54b897014049fa839e33ff82: upstream test	method	status	rust test
+# symfony/options-resolver at 68cc43038d234c69d510c62f37bd0058b40d548a: upstream test	method	status	rust test
 Tests/Debug/OptionsResolverIntrospectorTest.php	OptionsResolverIntrospectorTest::testGetAllowedTypes	ported	crates/options-resolver/tests/options_resolver_introspector.rs::testGetAllowedTypes
 Tests/Debug/OptionsResolverIntrospectorTest.php	OptionsResolverIntrospectorTest::testGetAllowedTypesThrowsOnNoConfiguredValue	ported	crates/options-resolver/tests/options_resolver_introspector.rs::testGetAllowedTypesThrowsOnNoConfiguredValue
 Tests/Debug/OptionsResolverIntrospectorTest.php	OptionsResolverIntrospectorTest::testGetAllowedTypesThrowsOnNotDefinedOption	ported	crates/options-resolver/tests/options_resolver_introspector.rs::testGetAllowedTypesThrowsOnNotDefinedOption
@@ -148,6 +148,7 @@ Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveAllowedValues	porte
 Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveAlsoRemovesDeprecation	ported	crates/options-resolver/tests/options_resolver.rs::testRemoveAlsoRemovesDeprecation
 Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveLazyOption	ported	crates/options-resolver/tests/options_resolver.rs::testRemoveLazyOption
 Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveMultipleOptions	ported	crates/options-resolver/tests/options_resolver.rs::testRemoveMultipleOptions
+Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveNestedOption	ported	crates/options-resolver/tests/options_resolver.rs::testRemoveNestedOption
 Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveNormalizer	ported	crates/options-resolver/tests/options_resolver.rs::testRemoveNormalizer
 Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveReturnsThis	ported	crates/options-resolver/tests/options_resolver.rs::testRemoveReturnsThis
 Tests/OptionsResolverTest.php	OptionsResolverTest::testRemoveSingleOption	ported	crates/options-resolver/tests/options_resolver.rs::testRemoveSingleOption

@@ -9,14 +9,18 @@
 //!
 //! Upstream: symfony/validator Constraints/Valid.php Constraints/ValidValidator.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value};
 
+use crate::ConstraintRef;
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::ConstraintValidatorInterface;
 use crate::constraints::{ClassName, Common, expect_constraint};
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::Error;
 use crate::groups::{Group, Groups};
+use crate::validator::Constraints;
 
 /// `Valid`.
 #[derive(Debug, Clone, PartialEq)]
@@ -79,12 +83,18 @@ impl ConstraintValidatorInterface for ValidValidator {
         constraint: &dyn Constraint,
         context: &mut ExecutionContext,
     ) -> Result<(), Error> {
-        expect_constraint::<Valid>(constraint)?;
+        let constraint = expect_constraint::<Valid>(constraint)?;
         if value.is_null() {
             return Ok(());
         }
         let group = context.get_group().map(|g| Groups::One(Group::from(g)));
+        let constraints = (!constraint.traverse).then(|| {
+            let valid: ConstraintRef = Arc::new(Valid::new(Common::default(), Some(false)));
+            Constraints::List(vec![valid])
+        });
         let validator = context.get_validator();
-        validator.in_context(context).validate(value, None, group)
+        validator
+            .in_context(context)
+            .validate(value, constraints, group)
     }
 }

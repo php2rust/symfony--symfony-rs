@@ -9,7 +9,7 @@ use php_value::Value;
 
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node, ScalarKind};
 use crate::definition::exception::Error;
-use crate::definition::scalar_node::{invalid_type, scalar};
+use crate::definition::scalar_node::{scalar, validate_unless_null};
 
 pub const CLASS: &str = "Symfony\\Component\\Config\\Definition\\StringNode";
 
@@ -34,6 +34,6 @@ impl StringNode {
 pub(crate) fn validate_type(node: &Node, value: &Value) -> Result<(), Error> {
     match value {
         Value::String(_) => Ok(()),
-        _ => Err(invalid_type(node, "string", value)),
+        _ => validate_unless_null(node, "string", value),
     }
 }

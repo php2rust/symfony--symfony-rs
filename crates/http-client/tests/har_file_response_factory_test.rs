@@ -6,9 +6,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
+use symfony_http_client::retry::GenericRetryStrategy;
 use symfony_http_client::test::HarFileResponseFactory;
-use symfony_http_client::{HttpClientInterface, MockHttpClient};
+use symfony_http_client::{HttpClientInterface, MockHttpClient, RetryableHttpClient};
 
 use crate::http_client_test_case::expect_exception;
 use crate::php::{assoc, s};
@@ -69,6 +70,26 @@ fn testResponseGenerationWithPayload() {
         panic!("data is an array");
     };
     assert!(data.get(&Key::from("allFilms")).is_some());
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testRetryWithMaxDuration() {
+    let client = RetryableHttpClient::new(
+        client("symfony.com_archive.har", "https://symfony.com"),
+        Some(Arc::new(
+            GenericRetryStrategy::new(php_array![200], 0, 2.0, 0, 0.1).unwrap(),
+        )),
+        1,
+        None,
+    );
+
+    let response = client
+        .request("GET", b"/releases.json", php_array!["max_duration" => 10])
+        .unwrap();
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_eq!(Value::Int(1), response.get_info(Some("retry_count")));
 }
 
 #[test]

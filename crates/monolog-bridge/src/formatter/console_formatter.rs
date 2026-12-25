@@ -258,24 +258,39 @@ impl ConsoleFormatter {
     /// `{key}` of the context replaced by its value in `<comment>`.
     fn replace_place_holder(&self, record: &LogRecord) -> Result<LogRecord, Thrown> {
         let mut record = record.clone();
-        let message = escape(&record.message);
-        record.message.clone_from(&message);
-        if !message.contains('{') {
+        if !record.message.contains('{') {
+            record.message = escape(&record.message);
             return Ok(record);
         }
 
-        let mut replacements = Vec::new();
+        // NUL bytes delimit the placeholders matched in the raw message and are removed from the rest of it.
+        let mut replacements = vec![("\0".to_owned(), String::new())];
+        let mut values = Vec::new();
         for (k, v) in record.context.iter() {
             // Remove quotes added by the dumper around string.
             let dumped = self.dump_data(v, Some(false))?;
-            let v = OutputFormatter::escape(php::trim_quotes(&dumped));
+            let v = OutputFormatter::escape(php::unquote(&dumped));
             replacements.push((
                 format!("{{{}}}", String::from_utf8_lossy(&k.bytes())),
-                format!("<comment>{v}</>"),
+                format!("\0{}\0", values.len()),
             ));
+            values.push(format!("<comment>{v}</>"));
         }
 
-        record.message = php::strtr(&message, &replacements);
+        record.message = php::strtr(&record.message, &replacements)
+            .split('\0')
+            .enumerate()
+            .map(|(i, part)| {
+                if i % 2 == 0 {
+                    escape(part)
+                } else {
+                    part.parse()
+                        .ok()
+                        .and_then(|value: usize| values.get(value).cloned())
+                        .unwrap_or_default()
+                }
+            })
+            .collect();
         Ok(record)
     }
 

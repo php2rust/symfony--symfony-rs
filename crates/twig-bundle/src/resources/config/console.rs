@@ -8,7 +8,7 @@
 use php_value::{PhpArray, php_array};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{
-    ContainerConfigurator, abstract_arg, param, service,
+    ContainerConfigurator, abstract_arg, param, service, tagged_iterator,
 };
 
 /// `return static function (ContainerConfigurator $container) { ... }`.
@@ -25,6 +25,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             param("kernel.bundles_metadata"),
             param("twig.default_path"),
             service("debug.file_link_formatter").null_on_invalid(),
+            tagged_iterator("twig.loader", None, PhpArray::new(), true),
         ])?
         .tag("console.command", PhpArray::new())?;
     services

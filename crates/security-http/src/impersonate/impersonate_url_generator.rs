@@ -58,6 +58,27 @@ fn boxed(e: symfony_http_foundation::exception::Error) -> Throwable {
     Arc::new(e)
 }
 
+/// The request URI with the second character of a leading `//` or `/\`
+/// encoded: even with tabs or newlines in between, it would make the path
+/// point to another host.
+fn same_host_uri(uri: &[u8]) -> Vec<u8> {
+    let mut uri = uri.to_vec();
+    if uri.first() == Some(&b'/')
+        && let Some(at) = uri[1..]
+            .iter()
+            .position(|b| !matches!(b, b'\t' | b'\n' | b'\r'))
+            .map(|at| at + 1)
+    {
+        let encoded: &[u8] = match uri[at] {
+            b'/' => b"%2F",
+            b'\\' => b"%5C",
+            _ => return uri,
+        };
+        uri.splice(at..=at, encoded.iter().copied());
+    }
+    uri
+}
+
 impl ImpersonateUrlGenerator {
     /// `new ImpersonateUrlGenerator($requestStack, $firewallMap,
     /// $tokenStorage)`.
@@ -152,13 +173,11 @@ impl ImpersonateUrlGenerator {
             .throwable());
         };
 
-        let mut target_uri = match target_uri {
-            Some(target_uri) => target_uri.to_vec(),
-            None => request
-                .with_mut(Request::get_request_uri)
-                .map_err(boxed)?
-                .as_bytes()
-                .to_vec(),
+        let mut target_uri = if let Some(target_uri) = target_uri {
+            target_uri.to_vec()
+        } else {
+            let request_uri = request.with_mut(Request::get_request_uri).map_err(boxed)?;
+            same_host_uri(request_uri.as_bytes())
         };
 
         let parameter = switch_user_config

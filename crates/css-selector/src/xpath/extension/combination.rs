@@ -9,7 +9,7 @@ use std::any::Any;
 )]
 use std::rc::Rc;
 
-use super::{CombinationTranslator, ExtensionInterface, entry};
+use super::{CombinationTranslator, ExtensionInterface, entry, positions_to_siblings};
 use crate::xpath::XPathExpr;
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -21,20 +21,28 @@ pub struct CombinationExtension;
 )]
 impl CombinationExtension {
     pub fn translate_descendant(mut xpath: XPathExpr, combined_xpath: XPathExpr) -> XPathExpr {
-        xpath.join(b"/descendant-or-self::*/", &combined_xpath, None, false);
+        xpath.join(b"/descendant-or-self::*/", &combined_xpath);
         xpath
     }
 
     pub fn translate_child(mut xpath: XPathExpr, combined_xpath: XPathExpr) -> XPathExpr {
-        xpath.join(b"/", &combined_xpath, None, false);
+        xpath.join(b"/", &combined_xpath);
         xpath
     }
 
     pub fn translate_direct_adjacent(mut xpath: XPathExpr, combined_xpath: XPathExpr) -> XPathExpr {
-        xpath
-            .join(b"/following-sibling::", &combined_xpath, None, false)
-            .add_name_test()
-            .and(b"position() = 1");
+        let combined_xpath = positions_to_siblings(combined_xpath);
+
+        // position() and last() are evaluated on the following-sibling step, keep it
+        if combined_xpath.uses_positions() {
+            xpath
+                .join(b"/following-sibling::", &combined_xpath)
+                .add_name_test()
+                .and(b"position() = 1");
+        } else {
+            // libxml stops at the first sibling only when [1] is the last predicate of the step
+            xpath.join(b"/following-sibling::*[1]/self::", &combined_xpath);
+        }
         xpath
     }
 
@@ -42,7 +50,10 @@ impl CombinationExtension {
         mut xpath: XPathExpr,
         combined_xpath: XPathExpr,
     ) -> XPathExpr {
-        xpath.join(b"/following-sibling::", &combined_xpath, None, false);
+        xpath.join(
+            b"/following-sibling::",
+            &positions_to_siblings(combined_xpath),
+        );
         xpath
     }
 }

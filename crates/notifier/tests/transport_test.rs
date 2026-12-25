@@ -33,3 +33,13 @@ fn testFromDsnWithUnsupportedScheme() {
         error.message()
     );
 }
+
+/// `fromDsnWithSeveralDsnsProvider()`.
+#[rstest]
+#[case("null://null || null://null", "null || null")]
+#[case("null://null && null://null", "null && null")]
+fn testFromDsnWithSeveralDsns(#[case] dsn: &str, #[case] expected: &str) {
+    let transport = Transport::from_dsn(dsn, None).unwrap();
+
+    assert_eq!(expected, transport.to_string());
+}

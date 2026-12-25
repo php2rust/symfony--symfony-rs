@@ -11,21 +11,29 @@
 //! Upstream: symfony/http-client Tests/HttpClientTestCase.php
 
 use std::collections::HashMap;
+use std::io;
 use std::net::IpAddr;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::time::Instant;
 
 use php_value::{PhpArray, Value};
 use symfony_http_client::callback::call;
+use symfony_http_client::contracts::ResponseInterface;
 use symfony_http_client::native_http_client::with_mocked_hosts;
 use symfony_http_client::response::{AsyncResponse, ResponseResource, StreamWrapper};
-use symfony_http_client::{HttpClientInterface, NoPrivateNetworkHttpClient, RetryableHttpClient};
-use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
+use symfony_http_client::{
+    HttpClientInterface, NoPrivateNetworkHttpClient, Response, RetryableHttpClient,
+    TraceableHttpClient,
+};
+use symfony_http_client_contracts::test::{Output, Process, Request, TestHttpServer, web};
 
 use crate::http_client_test_case::{
-    Harness, REDIRECTION, closure, expect_exception, options, request, text,
+    CLIENT, Harness, REDIRECTION, TIMEOUT, closure, expect_exception, options, request, same, text,
 };
 use crate::php::{assoc, at, list, s};
+use crate::retryable_http_client_test::SocketEnd;
+use crate::test_logger::TestLogger;
 
 const INVALID_ARGUMENT: &str =
     "Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException";
@@ -294,7 +302,7 @@ pub fn testPause<H: Harness>() {
     let time = Instant::now();
     // The pause outlasts the stream timeout by far, so that a slow machine
     // still sees the timeout first
-    pause(&response, 2.0);
+    pause(&response, 30.0);
 
     for item in client.stream(vec![Arc::clone(&response)], Some(0.5)) {
         let (_, chunk) = item.unwrap();
@@ -303,7 +311,7 @@ pub fn testPause<H: Harness>() {
     }
     drop(response);
     let elapsed = time.elapsed().as_secs_f64();
-    assert!(2.0 > elapsed, "{elapsed}");
+    assert!(30.0 > elapsed, "{elapsed}");
     assert!(0.5 <= elapsed, "{elapsed}");
 }
 
@@ -956,4 +964,469 @@ pub fn testResponseCanBeProcessedAfterClientReset<H: Harness>() {
     if let Some(item) = stream.next() {
         item.unwrap();
     }
+}
+
+/// `$start = hrtime(true)`, then `(hrtime(true) - $start) / 1E9`.
+fn seconds(time: Instant) -> f64 {
+    time.elapsed().as_secs_f64()
+}
+
+pub fn testPauseBeforeTheRequestIsSent<H: Harness>() {
+    let client = H::get_http_client("testPauseBeforeTheRequestIsSent");
+
+    let shortest = (0..5)
+        .map(|_| {
+            let time = Instant::now();
+            let response = request(&client, "GET", "http://localhost:8057/", PhpArray::new());
+            pause(&response, 0.1);
+            assert_eq!(200, response.get_status_code().unwrap());
+            seconds(time)
+        })
+        .fold(f64::INFINITY, f64::min);
+
+    assert!(0.9 > shortest, "{shortest}");
+}
+
+pub fn testPauseLongerThanTimeout<H: Harness>() {
+    let client = H::get_http_client("testPauseLongerThanTimeout");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/",
+        options([("timeout", Value::Float(0.5))]),
+    );
+
+    let time = Instant::now();
+    pause(&response, 1.0);
+    assert_eq!(200, response.get_status_code().unwrap());
+    let elapsed = seconds(time);
+    assert!(0.9 <= elapsed, "{elapsed}");
+}
+
+pub fn testPauseDuringBodyLongerThanTimeout<H: Harness>() {
+    let client = H::get_http_client("testPauseDuringBodyLongerThanTimeout");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-body",
+        options([("timeout", Value::Float(0.3))]),
+    );
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    pause(&response, 0.8);
+    assert_eq!("<1><2>", response.get_content(true).unwrap().to_string());
+}
+
+pub fn testPauseCountsTowardMaxDuration<H: Harness>() {
+    let client = H::get_http_client("testPauseCountsTowardMaxDuration");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/",
+        options([("max_duration", Value::Int(1))]),
+    );
+
+    let time = Instant::now();
+    // The pause outlasts max_duration by far, so that a slow machine still sees max_duration first
+    pause(&response, 30.0);
+
+    let e = expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+    let duration = seconds(time);
+    assert_eq!(
+        "Max duration was reached for \"http://localhost:8057/\".",
+        e.message().to_string()
+    );
+
+    assert!(0.9 <= duration, "{duration}");
+    assert!(30.0 > duration, "{duration}");
+}
+
+pub fn testTransferAfterPauseCountsTowardMaxDuration<H: Harness>() {
+    let client = H::get_http_client("testTransferAfterPauseCountsTowardMaxDuration");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-long",
+        options([("max_duration", Value::Float(1.5))]),
+    );
+
+    // The headers come after 1s, which is less than max_duration but far more than the 0.1s left after the pause
+    pause(&response, 1.4);
+
+    let e = expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+    assert!(!e.is_a(TIMEOUT), "{e}");
+
+    assert_eq!(
+        200,
+        request(&client, "GET", "http://localhost:8057/", PhpArray::new())
+            .get_status_code()
+            .unwrap()
+    );
+}
+
+pub fn testPauseDoesNotDelayTheTimeoutOfOtherResponses<H: Harness>() {
+    let client = H::get_http_client("testPauseDoesNotDelayTheTimeoutOfOtherResponses");
+    let timeout = || options([("timeout", Value::Float(0.2))]);
+    let paused = request(&client, "GET", "http://localhost:8057/", timeout());
+    pause(&paused, 1.2);
+    let idle = request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-body",
+        timeout(),
+    );
+
+    let time = Instant::now();
+    let mut timeouts = Vec::new();
+
+    for item in client.stream(vec![Arc::clone(&paused), Arc::clone(&idle)], None) {
+        let (response, chunk) = item.unwrap();
+        if chunk.is_timeout().unwrap() {
+            timeouts.push((response, seconds(time)));
+        }
+    }
+
+    let [(response, elapsed)] = timeouts.as_slice() else {
+        panic!("{} timeouts", timeouts.len());
+    };
+    assert!(same(&idle, response));
+    assert!(1.0 > *elapsed, "{elapsed}");
+    assert_eq!(200, paused.get_status_code().unwrap());
+    let elapsed = seconds(time);
+    assert!(1.1 <= elapsed, "{elapsed}");
+}
+
+const CANCELED: &str = "Response has been canceled.";
+
+pub fn testGetContentThrowsWhenCanceledBeforeTheHeaders<H: Harness>() {
+    let client = H::get_http_client("testGetContentThrowsWhenCanceledBeforeTheHeaders");
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-body",
+        PhpArray::new(),
+    );
+    response.cancel();
+
+    let e = expect_exception(response.get_content(true), TRANSPORT_EXCEPTION);
+    assert_eq!(CANCELED, e.message().to_string());
+}
+
+/// The `on_progress` closure of the tests that cancel the response from
+/// it: `use (&$response, &$cancel)`.
+#[derive(Default)]
+pub struct CancelFromOnProgress {
+    response: Mutex<Option<Weak<dyn ResponseInterface>>>,
+    cancel: AtomicBool,
+}
+
+impl CancelFromOnProgress {
+    /// `if ($cancel && $dlNow) { $cancel = false; $response->cancel(); }`.
+    fn on_progress(&self, arguments: &[Value]) {
+        let downloaded = arguments.first().map_or(0, php_value::numeric::int_cast);
+        if 0 == downloaded || !self.cancel.swap(false, Ordering::SeqCst) {
+            return;
+        }
+        let response = self
+            .response
+            .lock()
+            .unwrap()
+            .as_ref()
+            .and_then(Weak::upgrade);
+        if let Some(response) = response {
+            response.cancel();
+        }
+    }
+
+    /// The response to `/max-duration` once its headers are there, and the
+    /// closure that cancels it after [`Self::arm()`].
+    pub fn request(client: &impl HttpClientInterface) -> (Response, Arc<Self>) {
+        let this = Arc::<Self>::default();
+        let progress = Arc::clone(&this);
+        let response = request(
+            client,
+            "GET",
+            "http://localhost:8057/max-duration",
+            options([
+                ("max_duration", Value::Int(10)),
+                (
+                    "on_progress",
+                    closure(move |arguments| {
+                        progress.on_progress(arguments);
+                        Ok(Value::Null)
+                    }),
+                ),
+            ]),
+        );
+        *this.response.lock().unwrap() = Some(Arc::downgrade(&response));
+        assert_eq!(200, response.get_status_code().unwrap());
+        (response, this)
+    }
+
+    /// `$cancel = true`.
+    pub fn arm(&self) {
+        self.cancel.store(true, Ordering::SeqCst);
+    }
+}
+
+pub fn testGetContentThrowsWhenCanceledDuringTheBody<H: Harness>() {
+    let client = H::get_http_client("testGetContentThrowsWhenCanceledDuringTheBody");
+    let (response, cancel) = CancelFromOnProgress::request(&client);
+    cancel.arm();
+
+    let e = expect_exception(response.get_content(true), TRANSPORT_EXCEPTION);
+    assert_eq!(CANCELED, e.message().to_string());
+}
+
+pub fn testCancelingAResponseWhileStreamingKeepsStreamingTheOthers<H: Harness>() {
+    let client = H::get_http_client("testCancelingAResponseWhileStreamingKeepsStreamingTheOthers");
+    let kept = request(
+        &client,
+        "GET",
+        "http://localhost:8057/chunked",
+        PhpArray::new(),
+    );
+    let canceled = request(
+        &client,
+        "GET",
+        "http://localhost:8057/timeout-body",
+        PhpArray::new(),
+    );
+
+    for item in client.stream(vec![Arc::clone(&kept), Arc::clone(&canceled)], None) {
+        let (response, chunk) = item.unwrap();
+        if chunk.is_first().unwrap() && same(&response, &canceled) {
+            response.cancel();
+        }
+    }
+
+    assert_eq!(
+        "Symfony is awesome!",
+        kept.get_content(true).unwrap().to_string()
+    );
+    assert!(
+        canceled
+            .get_info(Some("canceled"))
+            .identical(&Value::Bool(true))
+    );
+}
+
+/// `['foo' => '0123456789', 'REQUEST_METHOD' => 'POST']`.
+#[track_caller]
+pub fn assert_posted(response: &Response) {
+    let expected = assoc([("foo", s("0123456789")), ("REQUEST_METHOD", s("POST"))]);
+    assert_eq!(expected, response.to_array(true).unwrap());
+}
+
+/// The pipe of `proc_open()` is a stream that is not seekable.
+pub fn testPipeBody<H: Harness>() {
+    let client = H::get_http_client("testPipeBody");
+
+    let response = request(
+        &client,
+        "POST",
+        "http://localhost:8057/post",
+        options([("body", SocketEnd::with("foo=0123456789"))]),
+    );
+
+    assert_posted(&response);
+}
+
+pub fn testNoPrivateNetworkWithUserinfoAndRedirect<H: Harness<Client: 'static>>() {
+    let client = H::get_http_client("testNoPrivateNetworkWithUserinfoAndRedirect");
+    let client = NoPrivateNetworkHttpClient::new(client, Some(&["104.26.14.6/32"]), &[]);
+    let response = request(
+        &client,
+        "GET",
+        "http://foo:bar@localhost:8057/302/relative",
+        PhpArray::new(),
+    );
+
+    let body = response.to_array(true).unwrap();
+    assert_eq!("foo", text(at(&body, "PHP_AUTH_USER")));
+    assert_eq!("http://localhost:8057/", info(&response, "url"));
+}
+
+/// `$response->getInfo($name)`, a string.
+fn info(response: &Response, name: &str) -> String {
+    text(&response.get_info(Some(name)))
+}
+
+pub fn testUserinfoFollowsRedirectsToTheSameOriginOnly<H: Harness<Client: 'static>>() {
+    fn check(client: &impl HttpClientInterface) {
+        // "/301" redirects to another origin when it gets the credentials, and "/302" redirects back when it doesn't
+        let response = request(
+            client,
+            "GET",
+            "http://foo:bar@localhost:8057/301",
+            PhpArray::new(),
+        );
+
+        let body = response.to_array(true).unwrap();
+        assert_eq!("foo", text(at(&body, "PHP_AUTH_USER")));
+        assert_eq!("http://localhost:8057/", info(&response, "url"));
+        assert_eq!("2", info(&response, "redirect_count"));
+    }
+
+    let client = H::get_http_client("testUserinfoFollowsRedirectsToTheSameOriginOnly");
+    check(&client);
+    check(&NoPrivateNetworkHttpClient::new(
+        client,
+        Some(&["104.26.14.6/32"]),
+        &[],
+    ));
+}
+
+/// The messages of the client's logger, for a client that has one, are in
+/// `logs` (upstream sets it when the client is a `LoggerAwareInterface`).
+pub fn testUserinfoIsNotReported<H: Harness>(client: &H::Client, logs: &TestLogger) {
+    let progress_info: Arc<Mutex<Vec<String>>> = Arc::default();
+    let progress = Arc::clone(&progress_info);
+    let response = request(
+        client,
+        "GET",
+        "http://foo:bar@localhost:8057/302/relative",
+        options([(
+            "on_progress",
+            closure(move |arguments| {
+                let Some(Value::Array(info)) = arguments.get(2) else {
+                    panic!("the info of the response");
+                };
+                let urls = ["url", "original_url", "redirect_url"]
+                    .into_iter()
+                    .filter_map(|name| info.get(&name.into()).map(text));
+                progress.lock().unwrap().extend(urls);
+                Ok(Value::Null)
+            }),
+        )]),
+    );
+
+    let body = response.to_array(true).unwrap();
+    assert_eq!("foo", text(at(&body, "PHP_AUTH_USER")));
+    assert_eq!("http://localhost:8057/", info(&response, "url"));
+    assert_eq!(
+        "http://localhost:8057/302/relative",
+        info(&response, "original_url")
+    );
+
+    let response = request(
+        client,
+        "GET",
+        "http://foo:bar@localhost:8057/302/relative",
+        options([("max_redirects", Value::Int(0))]),
+    );
+
+    assert_eq!(302, response.get_status_code().unwrap());
+    assert_eq!("http://localhost:8057/", info(&response, "redirect_url"));
+
+    let response = request(
+        client,
+        "GET",
+        "http://foo:bar@localhost:8057/404",
+        PhpArray::new(),
+    );
+    let e = expect_exception(response.get_content(true), CLIENT);
+    assert_eq!(
+        "HTTP/1.1 404 Not Found returned for \"http://localhost:8057/404\".",
+        e.message().to_string()
+    );
+
+    let progress_info = progress_info.lock().unwrap();
+    let logs = logs.logs.lock().unwrap();
+    for reported in progress_info.iter().chain(logs.iter()) {
+        assert!(!reported.contains("foo:bar"), "{reported}");
+    }
+}
+
+pub fn testProxyDoesNotReceiveTheFragment<H: Harness>() {
+    let client = H::get_http_client("testProxyDoesNotReceiveTheFragment");
+    let get = |url: &str| {
+        let proxy = options([("proxy", s("http://localhost:8057"))]);
+        let response = request(&client, "GET", url, proxy);
+        let body = response.to_array(true).unwrap();
+        assert_eq!("http://localhost:8057/", text(at(&body, "REQUEST_URI")));
+        response
+    };
+
+    let response = get("http://localhost:8057/#fragment");
+    assert_eq!("http://localhost:8057/#fragment", info(&response, "url"));
+
+    get("http://localhost:8057/302?location=http://localhost:8057/%23fragment");
+}
+
+/// The contracts' test server, with the route that symfony/symfony's has
+/// and the released package has not (upstream skips the test there).
+fn two_locations(request: &Request, output: &mut Output<'_>) -> io::Result<()> {
+    if b"/302/two-locations" == request.target() {
+        output.header(b"Location: /", true, 302);
+        output.header(b"Location: /404", false, 302);
+        return output.echo(b"");
+    }
+    web::index(request, output)
+}
+
+pub fn two_locations_server() -> Process {
+    TestHttpServer::start_with(8067, two_locations).unwrap()
+}
+
+pub fn testRedirectToTheFirstLocation<H: Harness>() {
+    let p = two_locations_server();
+    let client = H::get_http_client("testRedirectToTheFirstLocation");
+    let url = "http://localhost:8067/302/two-locations";
+
+    let unfollowed = request(
+        &client,
+        "GET",
+        url,
+        options([("max_redirects", Value::Int(0))]),
+    );
+    let unfollowed_status = unfollowed.get_status_code();
+
+    let followed = request(&client, "GET", url, PhpArray::new());
+    let followed_status = followed.get_status_code();
+    p.stop();
+
+    assert_eq!(302, unfollowed_status.unwrap());
+    assert_eq!("http://localhost:8067/", info(&unfollowed, "redirect_url"));
+    assert_eq!(200, followed_status.unwrap());
+    assert_eq!("http://localhost:8067/", info(&followed, "url"));
+}
+
+pub fn testWithOptionsKeepsTheQueryOfPreviousCalls<H: Harness>() {
+    let query = |query: PhpArray| options([("query", Value::Array(query))]);
+    let mut first = query(assoc([("a", s("a")), ("b", s("b"))]));
+    first.insert("base_uri", s("http://localhost:8057/"));
+
+    let client = H::get_http_client("testWithOptionsKeepsTheQueryOfPreviousCalls")
+        .with_options(first)
+        .and_then(|client| client.with_options(query(assoc([("b", s("c"))]))))
+        .and_then(|client| client.with_options(options([("timeout", Value::Int(5))])))
+        .unwrap();
+
+    let body = request(&client, "GET", "/", PhpArray::new())
+        .to_array(true)
+        .unwrap();
+    assert_eq!("/?b=c&a=a", text(at(&body, "REQUEST_URI")));
+}
+
+pub fn testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests<
+    H: Harness<Client: 'static>,
+>() {
+    let client =
+        H::get_http_client("testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests");
+    let client = TraceableHttpClient::new(client, None, None);
+
+    let response = request(&client, "GET", "http://localhost:8057/", PhpArray::new());
+    response.get_content(true).unwrap();
+
+    let resolve = assoc([("symfony.invalid", s("127.0.0.1"))]);
+    let pending = request(
+        &client,
+        "GET",
+        "http://symfony.invalid:8057/",
+        options([("resolve", Value::Array(resolve))]),
+    );
+    drop(response);
+
+    assert_eq!(200, pending.get_status_code().unwrap());
 }

@@ -305,7 +305,12 @@ impl FlattenException {
             frame.insert("file", field("file").unwrap_or(Value::Null));
             frame.insert("line", field("line").unwrap_or(Value::Null));
             let args = match field("args") {
-                Some(Value::Array(args)) => flatten_args(&args, 0, &mut 0),
+                Some(Value::Array(args)) => flatten_args(&args, 0, &mut 0).unwrap_or_else(|| {
+                    PhpArray::list([Value::Array(PhpArray::list([
+                        Value::from("array"),
+                        Value::from(TOO_MANY_ARGS),
+                    ]))])
+                }),
                 _ => PhpArray::new(),
             };
             frame.insert("args", Value::Array(args));
@@ -673,18 +678,20 @@ fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
     result
 }
 
+/// What stands for the arguments (or the array in them) that have too many
+/// entries.
+const TOO_MANY_ARGS: &str = "*SKIPPED over 10000 entries*";
+
 /// `flattenArgs()`: each argument as `[type, value]`; objects by class.
-fn flatten_args(args: &PhpArray, level: usize, count: &mut usize) -> PhpArray {
+/// `None` when there are more than 10000 entries.
+fn flatten_args(args: &PhpArray, level: usize, count: &mut usize) -> Option<PhpArray> {
     let pair =
         |kind: &str, value: Value| PhpArray::list([Value::String(PhpString::from(kind)), value]);
     let mut result = PhpArray::new();
     for (key, value) in args.iter() {
         *count += 1;
         if *count > 10_000 {
-            return pair(
-                "array",
-                Value::String(PhpString::from("*SKIPPED over 10000 entries*")),
-            );
+            return None;
         }
         let flat = match value {
             Value::Object(object) if object.class() == "__PHP_Incomplete_Class" => {
@@ -700,9 +707,11 @@ fn flatten_args(args: &PhpArray, level: usize, count: &mut usize) -> PhpArray {
                 "array",
                 Value::String(PhpString::from("*DEEP NESTED ARRAY*")),
             ),
-            Value::Array(array) => {
-                pair("array", Value::Array(flatten_args(array, level + 1, count)))
-            }
+            Value::Array(array) => pair(
+                "array",
+                flatten_args(array, level + 1, count)
+                    .map_or_else(|| Value::from(TOO_MANY_ARGS), Value::Array),
+            ),
             Value::Null => pair("null", Value::Null),
             Value::Bool(_) => pair("boolean", value.clone()),
             Value::Int(_) => pair("integer", value.clone()),
@@ -717,5 +726,5 @@ fn flatten_args(args: &PhpArray, level: usize, count: &mut usize) -> PhpArray {
         };
         result.insert(key.clone(), Value::Array(flat));
     }
-    result
+    Some(result)
 }

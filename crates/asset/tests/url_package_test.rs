@@ -17,7 +17,7 @@ fn urls<'a>(base_urls: &[&'a str]) -> Vec<&'a [u8]> {
 }
 
 /// `getConfigs()`: (baseUrls, format, path, expected).
-const CONFIGS: [(&[&str], &str, &str, &str); 22] = [
+const CONFIGS: [(&[&str], &str, &str, &str); 26] = [
     (
         &["http://example.net"],
         "",
@@ -49,6 +49,12 @@ const CONFIGS: [(&[&str], &str, &str, &str); 22] = [
         "ftp://example.com",
     ),
     (
+        &["http://example.net"],
+        "",
+        "data:image/svg+xml;base64,PHN2Zy8+",
+        "data:image/svg+xml;base64,PHN2Zy8+",
+    ),
+    (
         &["http://example.com"],
         "",
         "/foo",
@@ -59,6 +65,14 @@ const CONFIGS: [(&[&str], &str, &str, &str); 22] = [
         "",
         "foo",
         "http://example.com/foo?v1",
+    ),
+    (&["http://example.com"], "%s", "", "http://example.com"),
+    (&["http://example.com"], "%s", "0", "http://example.com/0"),
+    (
+        &["https://cdn.example.com"],
+        "%2$s/%1$s",
+        "thumbnail?src=https://example.com/photo.jpg",
+        "https://cdn.example.com/v1/thumbnail?src=https://example.com/photo.jpg",
     ),
     (
         &["http://example.com/"],

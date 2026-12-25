@@ -69,6 +69,8 @@ pub struct State {
     offset: i64,
     initializer: bool,
     json_data: Option<PhpArray>,
+    /// `$maxDurationExpiry`: `0.0` until a request was replaced.
+    pub(crate) max_duration_expiry: f64,
 }
 
 impl State {
@@ -93,6 +95,7 @@ impl State {
             offset: 0,
             initializer: false,
             json_data: None,
+            max_duration_expiry: 0.0,
         }
     }
 }
@@ -200,6 +203,7 @@ impl AsyncResponse {
             offset: 0,
             initializer: true,
             json_data: None,
+            max_duration_expiry: 0.0,
         }));
 
         let on_progress = get(&options, "on_progress");
@@ -670,7 +674,7 @@ impl AsyncResponse {
 
                 let inner_r = inner_r.unwrap_or_else(|| Arc::clone(&r));
                 if let Some(inner_client) = inner_r.client() {
-                    Self::passthru(
+                    let yielded = Self::passthru(
                         co,
                         &r.handle(),
                         inner_client,
@@ -679,6 +683,10 @@ impl AsyncResponse {
                         Some(&async_map),
                     )
                     .await?;
+                    // PHP's inner loop reuses `$chunk`.
+                    if let (Some(yielded), Some((_, _, chunk))) = (yielded, &mut last) {
+                        *chunk = yielded;
+                    }
                 }
 
                 if !same(&inner_r.response(), &response) {
@@ -697,6 +705,13 @@ impl AsyncResponse {
             }
 
             let Some((r, response, chunk)) = last else {
+                if map_lock(&async_map)
+                    .iter()
+                    .all(|(_, r)| r.client().is_none())
+                {
+                    // No chunk is yielded for responses canceled while streaming, e.g. from the "on_progress" callback
+                    return Ok(());
+                }
                 return Err(logic(
                     "The client is not compliant with HttpClientInterface: its \"stream()\" method didn't yield any chunks when it should have.",
                 ));
@@ -734,11 +749,14 @@ impl AsyncResponse {
         let r = Arc::clone(r);
         Generator::new(move |co| async move {
             let key = r.handle();
-            Self::passthru(&co, &key, client, &r, chunk, None).await
+            Self::passthru(&co, &key, client, &r, chunk, None)
+                .await
+                .map(drop)
         })
     }
 
-    /// `self::passthru($client, $r, $chunk, $asyncMap)`; its items are
+    /// `self::passthru($client, $r, $chunk, $asyncMap)`, with the
+    /// last chunk it yielded; its items are
     /// yielded with `key` (PHP's `yield $r => $chunk` of the caller).
     async fn passthru(
         co: &Co<Item>,
@@ -747,7 +765,7 @@ impl AsyncResponse {
         r: &Arc<Self>,
         chunk: Chunk,
         async_map: Option<&AsyncMap>,
-    ) -> Result<()> {
+    ) -> Result<Option<Chunk>> {
         let (response, passthru, context) = {
             let mut state = r.lock();
             state.stream = None;
@@ -770,7 +788,7 @@ impl AsyncResponse {
                 return Err(logic("A chunk passthru cannot swallow the last chunk."));
             }
 
-            return Ok(());
+            return Ok(None);
         };
 
         r.lock().stream = Some(stream);
@@ -815,8 +833,9 @@ impl AsyncResponse {
         r: &Arc<Self>,
         async_map: Option<&AsyncMap>,
         chunk: Option<Chunk>,
-    ) -> Result<()> {
+    ) -> Result<Option<Chunk>> {
         let _ = chunk;
+        let mut yielded = None;
         loop {
             let mut chunk: Chunk = match Self::next_of_stream(r) {
                 None => {
@@ -838,6 +857,7 @@ impl AsyncResponse {
                     let chunk = Arc::new(ErrorChunk::error(r.offset(), e));
                     co.yield_((Arc::clone(key), Arc::clone(&chunk) as Chunk))
                         .await;
+                    yielded = Some(Arc::clone(&chunk) as Chunk);
                     if !chunk.did_throw(None) {
                         return Err(chunk.exception());
                     }
@@ -853,6 +873,7 @@ impl AsyncResponse {
                 let e = r.open_buffer()?;
 
                 co.yield_((Arc::clone(key), Arc::clone(&chunk))).await;
+                yielded = Some(Arc::clone(&chunk));
 
                 if r.lock().initializer && r.info(Some("error")).is_null() {
                     // Ensure the HTTP status code is always checked
@@ -912,6 +933,7 @@ impl AsyncResponse {
                 r.lock().offset += i64::try_from(content.as_bytes().len()).unwrap_or(i64::MAX);
 
                 co.yield_((Arc::clone(key), Arc::clone(&chunk))).await;
+                yielded = Some(Arc::clone(&chunk));
 
                 if !chunk.is_last()? {
                     continue;
@@ -949,6 +971,7 @@ impl AsyncResponse {
                 r.lock().has_thrown = true;
 
                 co.yield_((Arc::clone(key), Arc::clone(&error_chunk))).await;
+                yielded = Some(Arc::clone(&error_chunk));
                 if let Some(error) = error_chunk.as_any().downcast_ref::<ErrorChunk>()
                     && !error.did_throw(None)
                 {
@@ -959,7 +982,7 @@ impl AsyncResponse {
             break;
         }
 
-        Ok(())
+        Ok(yielded)
     }
 
     /// `openBuffer()`: the error the `buffer` closure threw, if any.

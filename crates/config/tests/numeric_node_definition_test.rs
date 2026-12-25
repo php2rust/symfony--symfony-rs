@@ -1,4 +1,4 @@
-//! NumericNodeDefinitionTest.php at symfony/config v8.1.10. Names and
+//! NumericNodeDefinitionTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/NumericNodeDefinitionTest.php

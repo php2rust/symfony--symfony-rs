@@ -1,4 +1,4 @@
-# symfony/uid at cb487cf30380f0b0b090973bb9c0588193c06685: upstream test	method	status	rust test
+# symfony/uid at 674a5fac4ba25a57b25b3caf76c18d9d1af9736f: upstream test	method	status	rust test
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testComplete	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testComplete
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testCount	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testCount
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testDefaults	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testDefaults
@@ -79,6 +79,7 @@ Tests/UlidTest.php	UlidTest::testFromStringBase58Padding	ported	crates/uid/tests
 Tests/UlidTest.php	UlidTest::testFromStringOnExtendedClassReturnsStatic	ported	crates/uid/tests/ulid_test.rs::testFromStringOnExtendedClassReturnsStatic
 Tests/UlidTest.php	UlidTest::testFromUuid	ported	crates/uid/tests/ulid_test.rs::testFromUuid
 Tests/UlidTest.php	UlidTest::testGenerate	ported	crates/uid/tests/ulid_test.rs::testGenerate
+Tests/UlidTest.php	UlidTest::testGenerateWithTimestampOverflow	ported	crates/uid/tests/ulid_test.rs::testGenerateWithTimestampOverflow
 Tests/UlidTest.php	UlidTest::testGetDateTime	ported	crates/uid/tests/ulid_test.rs::testGetDateTime
 Tests/UlidTest.php	UlidTest::testInvalidBinaryUidContainsInvalidValue	ported	crates/uid/tests/ulid_test.rs::testInvalidBinaryUidContainsInvalidValue
 Tests/UlidTest.php	UlidTest::testInvalidUlidContainsInvalidValue	ported	crates/uid/tests/ulid_test.rs::testInvalidUlidContainsInvalidValue
@@ -150,5 +151,6 @@ Tests/UuidTest.php	UuidTest::testV5	ported	crates/uid/tests/uuid_test.rs::testV5
 Tests/UuidTest.php	UuidTest::testV6	ported	crates/uid/tests/uuid_test.rs::testV6
 Tests/UuidTest.php	UuidTest::testV6IsSeeded	ported	crates/uid/tests/uuid_test.rs::testV6IsSeeded
 Tests/UuidTest.php	UuidTest::testV7	ported	crates/uid/tests/uuid_test.rs::testV7
+Tests/UuidTest.php	UuidTest::testV7GenerateWithTimestampOverflow	ported	crates/uid/tests/uuid_test.rs::testV7GenerateWithTimestampOverflow
 Tests/UuidTest.php	UuidTest::testV7IsMonotonicWhenTheClockGoesBackwards	ported	crates/uid/tests/uuid_test.rs::testV7IsMonotonicWhenTheClockGoesBackwards
 Tests/UuidTest.php	UuidTest::testV7MicrosecondPrecision	ported	crates/uid/tests/uuid_test.rs::testV7MicrosecondPrecision

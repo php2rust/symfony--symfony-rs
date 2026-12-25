@@ -203,6 +203,8 @@ pub enum CodePage {
     Windows1252,
     /// glibc iconv's `windows-1250` (mbstring has none).
     Windows1250,
+    /// mbstring's `ISO-8859-15`.
+    Iso885915,
 }
 
 impl CodePage {
@@ -212,6 +214,7 @@ impl CodePage {
         match name.to_ascii_lowercase().as_str() {
             "windows-1252" | "cp1252" => Some(Self::Windows1252),
             "windows-1250" | "cp1250" => Some(Self::Windows1250),
+            "iso-8859-15" | "iso8859-15" => Some(Self::Iso885915),
             _ => None,
         }
     }
@@ -220,6 +223,7 @@ impl CodePage {
         match self {
             Self::Windows1252 => &WINDOWS_1252,
             Self::Windows1250 => &WINDOWS_1250,
+            Self::Iso885915 => &ISO_8859_15,
         }
     }
 
@@ -257,7 +261,7 @@ pub fn encode(s: &str, page: CodePage) -> Option<Vec<u8>> {
     for c in s.chars() {
         match (page.encode_char(c), page) {
             (Some(b), _) => out.push(b),
-            (None, CodePage::Windows1252) => out.push(b'?'),
+            (None, CodePage::Windows1252 | CodePage::Iso885915) => out.push(b'?'),
             (None, CodePage::Windows1250) => return None,
         }
     }
@@ -275,6 +279,27 @@ pub fn detect(s: &[u8], page: CodePage) -> bool {
 pub fn decode(s: &[u8], page: CodePage) -> Option<String> {
     s.iter().map(|&b| page.decode_byte(b)).collect()
 }
+
+/// ISO-8859-15: Latin-1 with eight other characters.
+static ISO_8859_15: [Option<char>; 128] = {
+    let mut table = [None; 128];
+    let mut i = 0;
+    while i < 128 {
+        table[i as usize] = c(match 0x80 + i {
+            0xa4 => 0x20ac,
+            0xa6 => 0x160,
+            0xa8 => 0x161,
+            0xb4 => 0x17d,
+            0xb8 => 0x17e,
+            0xbc => 0x152,
+            0xbd => 0x153,
+            0xbe => 0x178,
+            byte => byte,
+        });
+        i += 1;
+    }
+    table
+};
 
 const fn c(cp: u32) -> Option<char> {
     char::from_u32(cp)

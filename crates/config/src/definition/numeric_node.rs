@@ -93,7 +93,7 @@ pub(crate) fn finalize_value(
     value: Value,
 ) -> Result<Value, Error> {
     let value = variable_node::finalize_value(node, data, value)?;
-    if node.is_handling_placeholder() {
+    if value.is_null() || node.is_handling_placeholder() {
         return Ok(value);
     }
     // Upstream checks min, then max; the max message wins when both fail.
@@ -118,6 +118,14 @@ pub(crate) fn finalize_value(
                 .b(&node.get_path())
                 .s("\". Should be greater than or equal to ")
                 .b(&php::to_bytes(&min)),
+        )
+    } else if (numeric.min.is_some() || numeric.max.is_some())
+        && matches!(value, Value::Float(f) if f.is_nan())
+    {
+        Some(
+            Msg::new("The value NAN is not allowed for path \"")
+                .b(&node.get_path())
+                .s("\". Should be a number"),
         )
     } else {
         None

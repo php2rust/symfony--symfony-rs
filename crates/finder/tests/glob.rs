@@ -29,11 +29,23 @@ fn preg_match(regex: &str, subject: &str) -> Result<i32, Box<dyn std::error::Err
 }
 
 #[test]
-fn testGlobToRegexDelimiters() {
+fn testGlobToRegexDelimiters() -> TestResult {
     assert_eq!(r"#^(?=[^\.])\#$#", to_regex("#"));
     assert_eq!(r"#^\.[^/]*$#", to_regex(".*"));
     assert_eq!(r"^\.[^/]*$", to_regex_with(".*", true, true, None));
-    assert_eq!(r"/^\.[^/]*$/", to_regex_with(".*", true, true, Some(b'/')));
+    assert_eq!(r"/^\.[^\/]*$/", to_regex_with(".*", true, true, Some(b'/')));
+
+    for delimiter in ['/', '#', '~'] {
+        let regex = |glob: &str| to_regex_with(glob, true, true, u8::try_from(delimiter).ok());
+        assert_eq!(1, preg_match(&regex("*.php"), "a.php")?);
+        assert_eq!(0, preg_match(&regex("*.php"), "a/b.php")?);
+        assert_eq!(1, preg_match(&regex("?.php"), "a.php")?);
+        assert_eq!(0, preg_match(&regex("?.php"), "/.php")?);
+        assert_eq!(1, preg_match(&regex("**/*.php"), "a/b.php")?);
+        let glob = format!("a{delimiter}[bc]");
+        assert_eq!(1, preg_match(&regex(&glob), &format!("a{delimiter}c"))?);
+    }
+    Ok(())
 }
 
 #[test]
@@ -126,8 +138,62 @@ fn testGlobToRegexUnclosedBrackets() -> TestResult {
 
 #[test]
 fn testGlobToRegexBracketsAfterAnUnclosedOne() -> TestResult {
-    assert_eq!(r"#^(?=[^\.])\[\[:alpha:]$#", to_regex("[[:alpha:]"));
-    assert_eq!(1, preg_match(&to_regex("[[:alpha:]"), "[[:alpha:]")?);
+    let regex = to_regex("[[:alpha:]");
+    assert_eq!(r"#^(?=[^\.])\[[\:alpha\:]$#", regex);
+    assert_eq!(1, preg_match(&regex, "[:")?);
+    assert_eq!(1, preg_match(&regex, "[a")?);
+    assert_eq!(0, preg_match(&regex, "[z")?);
+    assert_eq!(0, preg_match(&regex, "[[:alpha:]")?);
+
+    let regex = to_regex("[[:alpha:]/]");
+    assert_eq!(r"#^(?=[^\.])\[[\:alpha\:]/(?=[^\.])]$#", regex);
+    assert_eq!(1, preg_match(&regex, "[a/]")?);
+    assert_eq!(0, preg_match(&regex, "[z/]")?);
+    Ok(())
+}
+
+#[test]
+fn testGlobToRegexBracketWithSlash() -> TestResult {
+    for (glob, subject, expected) in [
+        ("a[/]b", "a[/]b", 1),
+        ("a[/]b", "a/b", 0),
+        ("[/]", "[/]", 1),
+        ("[a/b]", "[a/b]", 1),
+        ("x[y/z]w", "x[y/z]w", 1),
+        ("x[y/z]w", "xzw", 0),
+        ("[a[/]", "[a[/]", 1),
+        ("[a/b][c]", "[a/b]c", 1),
+        ("[a/b][c]", "[a/b]d", 0),
+        ("[*/]x", "[foo/]x", 1),
+        ("[*/]x", "[foo/bar/]x", 0),
+    ] {
+        assert_eq!(expected, preg_match(&to_regex(glob), subject)?, "{glob}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testGlobToRegexColonsAreNotAPosixClass() -> TestResult {
+    let regex = to_regex("[:alpha:]");
+    assert_eq!(r"#^(?=[^\.])[\:alpha\:]$#", regex);
+    assert_eq!(1, preg_match(&regex, ":")?);
+    assert_eq!(1, preg_match(&regex, "a")?);
+    assert_eq!(0, preg_match(&regex, "z")?);
+
+    let regex = to_regex("[[:alpha:]]");
+    assert_eq!(r"#^(?=[^\.])[[:alpha:]]$#", regex);
+    assert_eq!(1, preg_match(&regex, "z")?);
+    assert_eq!(0, preg_match(&regex, ":")?);
+    Ok(())
+}
+
+#[test]
+fn testGlobToRegexBracketExpressionPcreRejects() -> TestResult {
+    let regex = to_regex("[[-?]");
+    assert_eq!(r"#^(?=[^\.])(?!)$#", regex);
+    for subject in ["[", "?", "[[-?]"] {
+        assert_eq!(0, preg_match(&regex, subject)?);
+    }
     Ok(())
 }
 

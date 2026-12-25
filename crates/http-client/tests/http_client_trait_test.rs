@@ -1,5 +1,5 @@
 //! HttpClientTraitTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a. Names and assertions are
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365. Names and assertions are
 //! PHPUnit's; each data provider is a table, run case by case. The test
 //! class uses the trait, so `__CLASS__` is the test class.
 //!
@@ -10,26 +10,31 @@
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTraitTest.php
 
+use std::fs;
 use std::net::{TcpStream, ToSocketAddrs};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use md5::Md5;
 use php_value::object::StdClass;
 use php_value::stream::{self, WrapperOrOptions};
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
 use symfony_http_client::contracts::HttpClientInterface as _;
 use symfony_http_client::http_client_trait::{
-    BodyCallback, CHUNK_SIZE, normalize_body, normalize_peer_fingerprint, parse_url,
-    remove_dot_segments, resolve_url,
+    BodyCallback, CHUNK_SIZE, get_proxy_url, normalize_body, normalize_headers,
+    normalize_peer_fingerprint, parse_url, remove_dot_segments, resolve_url, set_env_var,
+    set_server_var,
 };
 use symfony_http_client::internal::plain_fopen;
 use symfony_http_client::response::stream_wrapper::StreamWrapper;
-use symfony_http_client::{Exception, HttpClient, HttpClientTrait, UrlParts};
+use symfony_http_client::{
+    Exception, HttpClient, HttpClientTrait, MockHttpClient, MockResponse, ResponseFactory, UrlParts,
+};
 use symfony_http_client_contracts::options_defaults;
 
+use crate::http_client_test_case::set_up;
 use crate::php::{assoc, at, list, s, strings};
 
 const RFC3986_BASE: &str = "http://a/b/c/d;p?q";
@@ -429,6 +434,10 @@ fn testParseMalformedUrl() {
         b" foo",
         b"foo ",
         b"//",
+        b"http://%6cocalhost/",
+        b"http://local%68ost/",
+        b"http://foo%2ecom/",
+        "http://ü_x.example.com/".as_bytes(),
     ];
     for url in cases {
         assert_invalid_argument(parse_url(url, &none(), None), "Malformed URL");
@@ -558,6 +567,33 @@ fn provide_parse_url() -> Vec<(Parts, &'static str, PhpArray)> {
             "https://fußball.test",
             none(),
         ),
+        // a "%" that doesn't start a percent-encoded triplet is a literal one, decoding must not make it start one
+        (
+            [None, None, Some("/100%"), Some("?a=%&b=%z"), Some("#%")],
+            "/100%?a=%&b=%z#%",
+            none(),
+        ),
+        (
+            [None, Some("//a%:b%c@foo"), Some("/"), None, None],
+            "//a%:b%c@foo/",
+            none(),
+        ),
+        (
+            [
+                None,
+                None,
+                Some("/%%32e%%32e/%2%45/%%32E/%%32E"),
+                None,
+                None,
+            ],
+            "/%%32%65%%32%65/%2%45/%%32E/%%32%45",
+            none(),
+        ),
+        (
+            [None, None, Some("/%25.%2F%25%2f"), None, None],
+            "/%25%2E%2F%25%2f",
+            none(),
+        ),
     ]
 }
 
@@ -597,6 +633,12 @@ fn testRemoveDotSegments() {
         ("/a//b/", "/a///../b/."),
         ("/a/", "/a/b/.."),
         ("/a///b", "/a///b"),
+        ("/", "/."),
+        ("/", "/.."),
+        ("/", "a/.."),
+        ("a/c", "a/b/../c"),
+        ("/c", "/a/b/../../../c"),
+        ("/a/.../.b/c./", "/a/.../.b/c./."),
     ];
     for (expected, url) in cases {
         assert_eq!(
@@ -655,7 +697,7 @@ fn testInvalidAuthBearerValue() {
             &options_defaults(),
             false,
         ),
-        "Invalid character found in option \"auth_bearer\": \"a\\nb\".",
+        "Invalid character found in option \"auth_bearer\".",
     );
 }
 
@@ -857,5 +899,424 @@ fn unsupported_option_names_alternatives() {
             false,
         ),
         "Unsupported option \"timeot\" passed to \"Symfony\\Component\\HttpClient\\Tests\\HttpClientTraitTest\", did you mean \"timeout\"?",
+    );
+}
+
+#[test]
+fn testNormalizeHeadersKeepsRepeatedLines() {
+    let check = |expected: PhpArray, headers: PhpArray| {
+        assert_eq!(expected, normalize_headers(&Value::Array(headers)).unwrap());
+    };
+
+    check(
+        php_array!["x-foo" => php_array!["X-Foo: a", "x-foo: c"], "x-bar" => php_array!["X-Bar: b"]],
+        php_array![0 => "X-Foo: a", "X-Bar" => "b", 1 => "x-foo: c"],
+    );
+    check(
+        php_array!["x-foo" => php_array!["X-Foo: b"]],
+        php_array!["X-Foo" => "a", 0 => "X-Foo: b"],
+    );
+    check(
+        php_array!["x-foo" => php_array!["x-foo: c"]],
+        php_array![0 => "X-Foo: a", 1 => "X-Foo: b", "x-foo" => "c"],
+    );
+}
+
+/// The boundary that `normalizeBody($body, $headers)` adds.
+fn boundary_of(body: PhpArray, mut headers: PhpArray) -> String {
+    normalize_body(Value::Array(body), &mut headers).unwrap();
+    let content_type = strings(at(&headers, "content-type")).remove(0);
+    let (_, boundary) = content_type.split_once("; boundary=").unwrap();
+    boundary.to_owned()
+}
+
+#[test]
+fn testNormalizeBodyMultipartBoundaryIsNotDerivedFromThePreviousOne() {
+    let boundary = || {
+        let file = stream::fopen(b"php://memory", b"r").unwrap().unwrap();
+        boundary_of(php_array!["foo" => Value::Resource(file)], none())
+    };
+    let (first, second) = (boundary(), boundary());
+
+    let standard = format!("{}==", first.replace('-', "+").replace('_', "/"));
+    let decoded = php_value::base64::decode(standard.as_bytes());
+    let hash = xxhash_rust::xxh3::xxh3_128(&decoded).to_be_bytes();
+    let derived = php_value::base64::encode(&hash)
+        .replace('+', "-")
+        .replace('/', "_");
+
+    assert_ne!(derived.trim_end_matches('='), second);
+}
+
+#[test]
+fn testNormalizeBodyMultipartBoundaryChangesWithEachBody() {
+    let boundary = || {
+        let content_type = php_array!["Content-Type: multipart/form-data"];
+        boundary_of(
+            php_array!["foo" => "bar"],
+            php_array!["content-type" => content_type],
+        )
+    };
+
+    assert_ne!(boundary(), boundary());
+}
+
+/// `while ('' !== $data = $body(self::$CHUNK_SIZE)) { $result .= $data; }`.
+fn read_all(body: &Value) -> Result<Vec<u8>, Exception> {
+    let body = body
+        .as_object()
+        .and_then(|o| o.downcast_ref::<BodyCallback>())
+        .unwrap();
+    let mut result = Vec::new();
+    loop {
+        let data = body.read(CHUNK_SIZE)?;
+        if data.is_empty() {
+            return Ok(result);
+        }
+        result.extend(data);
+    }
+}
+
+#[rstest]
+#[case(php_array!["Content-Length: 9"], true)]
+#[case(php_array!["HTTP/1.1 302 Found", "Content-Length: 0", "HTTP/1.1 200 OK", "Content-Length: 9"], true)]
+#[case(php_array!["Content-Length: 9", "Transfer-Encoding: chunked"], false)]
+#[case(php_array!["Content-Length: 9, 9"], false)]
+fn testNormalizeBodyMultipartForwardStreamContentLength(
+    #[case] response_headers: PhpArray,
+    #[case] has_content_length: bool,
+) {
+    let info = php_array!["response_headers" => response_headers];
+    let response = MockResponse::new("foobarbaz", info);
+    let client = MockHttpClient::with_factory(ResponseFactory::response(response));
+    let file = client
+        .request("GET", b"http://example.com/file", none())
+        .unwrap()
+        .to_stream(true)
+        .unwrap()
+        .unwrap();
+    let file = Value::Resource(StreamWrapper::into_resource(file));
+
+    let mut headers = none();
+    let body = normalize_body(Value::Array(php_array!["file" => file]), &mut headers).unwrap();
+    let result = String::from_utf8(read_all(&body).unwrap()).unwrap();
+
+    assert!(result.contains("\r\n\r\nfoobarbaz\r\n"));
+    let content_length = format!("Content-Length: {}", result.len());
+    assert_eq!(
+        has_content_length.then(|| vec![content_length]),
+        headers.get(&"content-length".into()).map(strings)
+    );
+}
+
+#[rstest]
+#[case::longer(
+    "foobarbaz",
+    "Uploaded stream is longer than expected for body part \"file\"."
+)]
+#[case::shorter(
+    "foo",
+    "Uploaded stream is shorter than expected for body part \"file\"."
+)]
+fn testNormalizeBodyMultipartStreamNotMatchingItsLength(
+    #[case] content: &str,
+    #[case] expected_message: &str,
+) {
+    let path = std::env::temp_dir().join(format!(
+        "sf-http-client-{}-{}",
+        std::process::id(),
+        content.len()
+    ));
+    fs::write(&path, "foobar").unwrap();
+    let file = stream::fopen(path.to_str().unwrap().as_bytes(), b"r")
+        .unwrap()
+        .unwrap();
+
+    let body = php_array!["file" => Value::Resource(file)];
+    let body = normalize_body(Value::Array(body), &mut none()).unwrap();
+    fs::write(&path, content).unwrap();
+
+    let e = read_all(&body).unwrap_err();
+    drop(body);
+    fs::remove_file(&path).unwrap();
+    assert!(e.is_a("Symfony\\Component\\HttpClient\\Exception\\TransportException"));
+    assert_eq!(expected_message, e.message().to_string());
+}
+
+/// `self::prepareRequest('GET', $url, $options, $defaults)`.
+fn prepare(
+    url: &str,
+    options: PhpArray,
+    defaults: &PhpArray,
+) -> Result<(UrlParts, PhpArray), Exception> {
+    this()
+        .prepare_request(Some(b"GET"), Some(url.as_bytes()), options, defaults, false)
+        .map(|(url, options)| (url.unwrap(), options))
+}
+
+#[rstest]
+#[case(
+    "https://user:secret\n@example.com/",
+    none(),
+    "Malformed URL: CR/LF/TAB characters are not allowed."
+)]
+#[case(
+    "https://user:sec\\ret@example.com/",
+    none(),
+    "Malformed URL: backslashes are not allowed."
+)]
+#[case(
+    "https://user:secret@example.com/ ",
+    none(),
+    "Malformed URL: leading/trailing ASCII control characters or spaces are not allowed."
+)]
+#[case("https://user:secret@/", none(), "Malformed URL.")]
+#[case(
+    "ftp://user:secret@example.com/",
+    none(),
+    "Unsupported scheme: \"http\" or \"https\" expected."
+)]
+#[case(
+    "//user:secret@example.com/",
+    none(),
+    "Invalid URL: scheme is missing. Did you forget to add \"http(s)://\"?"
+)]
+#[case("/foo", php_array!["base_uri" => "https://user:secret\n@example.com/"], "Malformed URL: CR/LF/TAB characters are not allowed.")]
+#[case("/foo", php_array!["base_uri" => "//user:secret@example.com/"], "Invalid URL: scheme is missing. Did you forget to add \"http(s)://\"?")]
+#[case(
+    "https:user:secret@example.com/",
+    none(),
+    "Invalid URL: host is missing."
+)]
+#[case("/foo", php_array!["base_uri" => "user@example.com/"], "Invalid \"base_uri\" option: host or scheme is missing.")]
+fn testInvalidUrlWithUserInfo(
+    #[case] url: &str,
+    #[case] options: PhpArray,
+    #[case] expected_message: &str,
+) {
+    assert_invalid_argument(prepare(url, options, &options_defaults()), expected_message);
+}
+
+#[test]
+fn testParseUrlKeepsIpv6ZoneIdentifier() {
+    assert_eq!(
+        Some(b"//[fe80::1%25eth0]:8080".to_vec()),
+        parse("http://[FE80::1%25eth0]:8080/").authority
+    );
+}
+
+#[rstest]
+#[case("http://example.com/a/%%32%65%%32%65/b?%%32%65=%%34%31#%%32%65")]
+#[case("http://u%%34%31:p%%34%31@example.com/%2%45%2%65/%%%32%32%65")]
+#[case("/%%%%32%35%32%65/%25%32%65/%2525%2e/% %32%65")]
+fn testParseUrlIsIdempotent(#[case] url: &str) {
+    let parsed = parse(url);
+
+    assert_eq!(parsed, parse_url(&parsed.implode(), &none(), None).unwrap());
+}
+
+#[test]
+fn testRemoveDotSegmentsOfLongPaths() {
+    let start = Instant::now();
+    let check = |expected: &str, path: &str| {
+        assert!(expected.as_bytes() == remove_dot_segments(path.as_bytes()));
+    };
+
+    let path = format!("/a{}", "/".repeat(200_000));
+    check(&path, &path);
+    check("/a/", &format!("/a{}", "/.".repeat(100_000)));
+    check(
+        "/",
+        &format!("{}{}", "/a".repeat(100_000), "/..".repeat(100_000)),
+    );
+    check("a", &format!("{}a", "../".repeat(100_000)));
+
+    assert!(start.elapsed() < Duration::from_secs(4));
+}
+
+#[rstest]
+#[case(php_array!["Authorization" => "Bearer secret\n"])]
+#[case(php_array!["Authorization" => php_array!["Bearer secret\r"]])]
+#[case(php_array!["Authorization: Bearer secret\0"])]
+fn testInvalidHeaderValue(#[case] headers: PhpArray) {
+    assert_invalid_argument(
+        prepare(
+            "http://example.com",
+            php_array!["headers" => headers],
+            &options_defaults(),
+        ),
+        "Invalid value for header \"Authorization\": CR/LF/NUL found.",
+    );
+}
+
+#[test]
+fn testInvalidHeaderName() {
+    let headers = php_array!["X-Foo\nsecret" => "bar"];
+    assert_invalid_argument(
+        prepare(
+            "http://example.com",
+            php_array!["headers" => headers],
+            &options_defaults(),
+        ),
+        "Invalid header name: CR/LF/NUL found.",
+    );
+}
+
+#[test]
+fn testNullAuthNtlmOptionWithoutNtlmSupport() {
+    let prepare = |auth_ntlm: Value| {
+        prepare(
+            "http://example.com",
+            php_array!["auth_ntlm" => auth_ntlm],
+            &options_defaults(),
+        )
+    };
+
+    let (_, options) = prepare(Value::Null).unwrap();
+    assert!(at(&options, "auth_ntlm").is_null());
+
+    assert_invalid_argument(
+        prepare(s("foo:bar")),
+        "Option \"auth_ntlm\" is not supported by",
+    );
+}
+
+#[test]
+fn testPrepareRequestMovesUserinfoToAuthBasic() {
+    let authorization = |options: &PhpArray| {
+        let Value::Array(headers) = at(options, "normalized_headers") else {
+            panic!("the normalized headers");
+        };
+        headers.get(&"authorization".into()).map(strings)
+    };
+    let basic = |credentials: &str| {
+        let credentials = php_value::base64::encode(credentials.as_bytes());
+        format!("Authorization: Basic {credentials}")
+    };
+    let check = |url, options, expected: &str| {
+        let (url, options) = prepare(url, options, &options_defaults()).unwrap();
+        assert_eq!("http://example.com/", url.to_string());
+        assert_eq!(Some(vec![expected.to_owned()]), authorization(&options));
+        options
+    };
+
+    let proxy = "http://user:pass@proxy.example:3128";
+    let options = check(
+        "http://foo:bar%3Dbar@example.com/",
+        php_array!["proxy" => proxy],
+        &basic("foo:bar=bar"),
+    );
+    assert!(strings(at(&options, "headers")).contains(&basic("foo:bar=bar")));
+    assert_eq!(&s(proxy), at(&options, "proxy"));
+
+    check("http://foo@example.com/", none(), &basic("foo:"));
+
+    let base_uri = php_array!["base_uri" => "http://foo:bar@example.com/api/"];
+    let (_, defaults) = this()
+        .prepare_request(None, None, base_uri, &options_defaults(), false)
+        .unwrap();
+    let (url, options) = prepare("users", none(), &defaults).unwrap();
+    assert_eq!("http://example.com/api/users", url.to_string());
+    assert_eq!(Some(vec![basic("foo:bar")]), authorization(&options));
+
+    let url = "http://foo:bar@example.com/";
+    check(
+        url,
+        php_array!["auth_basic" => "baz:qux"],
+        &basic("baz:qux"),
+    );
+    check(
+        url,
+        php_array!["auth_bearer" => "baz"],
+        "Authorization: Bearer baz",
+    );
+    check(
+        url,
+        php_array!["headers" => php_array!["Authorization" => "Custom baz"]],
+        "Authorization: Custom baz",
+    );
+
+    let (url, options) = this()
+        .prepare_request(
+            Some(b"GET"),
+            Some(url.as_bytes()),
+            php_array!["auth_ntlm" => "baz:qux"],
+            &options_defaults(),
+            true,
+        )
+        .unwrap();
+    assert_eq!("http://example.com/", url.unwrap().to_string());
+    assert_eq!(None, authorization(&options));
+}
+
+const PROXY_VARS: [&str; 6] = [
+    "http_proxy",
+    "HTTP_PROXY",
+    "https_proxy",
+    "HTTPS_PROXY",
+    "all_proxy",
+    "ALL_PROXY",
+];
+
+/// Unsets the proxy variables, now and when it is dropped.
+struct NoProxyVars;
+
+impl NoProxyVars {
+    fn new() -> Self {
+        Self::unset();
+        Self
+    }
+
+    fn unset() {
+        for name in PROXY_VARS {
+            set_server_var(name, None);
+            set_env_var(name, None);
+        }
+    }
+}
+
+impl Drop for NoProxyVars {
+    fn drop(&mut self) {
+        Self::unset();
+    }
+}
+
+type Vars = &'static [(&'static str, &'static str)];
+
+/// `$_ENV` and `putenv()` are one here, so the `$env` and `$getenv` of a
+/// case are too.
+#[rstest]
+#[case::http_proxy_only_in_server(None, "http:", &[("HTTP_PROXY", "http://header.example:3128")], &[])]
+#[case::http_proxy_only_in_server_https(None, "https:", &[("HTTP_PROXY", "http://header.example:3128")], &[])]
+#[case::http_proxy_from_getenv(Some("http://env.example:3128"), "http:", &[], &[("HTTP_PROXY", "http://env.example:3128")])]
+#[case::http_proxy_from_getenv_https(Some("http://env.example:3128"), "https:", &[], &[("HTTP_PROXY", "http://env.example:3128")])]
+#[case::http_proxy_from_getenv_over_server(Some("http://env.example:3128"), "http:", &[("HTTP_PROXY", "http://header.example:3128")], &[("HTTP_PROXY", "http://env.example:3128")])]
+#[case::http_proxy_lower_case(Some("http://lower.example:3128"), "http:", &[("http_proxy", "http://lower.example:3128")], &[])]
+#[case::lower_case_over_upper_case(Some("http://lower.example:3128"), "http:", &[("http_proxy", "http://lower.example:3128")], &[("HTTP_PROXY", "http://env.example:3128")])]
+#[case::https_proxy_lower_case(Some("http://secure.example:3128"), "https:", &[("https_proxy", "http://secure.example:3128")], &[])]
+#[case::https_proxy(Some("http://secure.example:3128"), "https:", &[("HTTPS_PROXY", "http://secure.example:3128")], &[])]
+#[case::https_proxy_is_not_used_for_http(None, "http:", &[("https_proxy", "http://secure.example:3128")], &[])]
+#[case::all_proxy_lower_case(Some("http://all.example:3128"), "http:", &[("all_proxy", "http://all.example:3128")], &[])]
+#[case::all_proxy(Some("http://all.example:3128"), "https:", &[("ALL_PROXY", "http://all.example:3128")], &[])]
+#[case::all_proxy_when_http_proxy_is_only_in_server(Some("http://all.example:3128"), "http:", &[("all_proxy", "http://all.example:3128"), ("HTTP_PROXY", "http://header.example:3128")], &[])]
+fn testProxyUrlFromEnvironment(
+    #[case] expected: Option<&str>,
+    #[case] scheme: &str,
+    #[case] server: Vars,
+    #[case] env: Vars,
+) {
+    let _guard = set_up();
+    let _vars = NoProxyVars::new();
+    for (name, value) in server {
+        set_server_var(name, Some(value));
+    }
+    for (name, value) in env {
+        set_env_var(name, Some(value));
+    }
+
+    let url = parse(&format!("{scheme}//example.com/"));
+    assert_eq!(
+        expected.map(|url| url.as_bytes().to_vec()),
+        get_proxy_url(None, &url)
     );
 }

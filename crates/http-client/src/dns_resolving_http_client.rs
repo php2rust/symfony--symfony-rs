@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/http-client DnsResolvingHttpClient.php
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
@@ -15,7 +15,7 @@ use crate::async_decorator_trait;
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::Result;
 use crate::http_client_trait::HttpClientTrait;
-use crate::internal::follow_redirects_trait::{OnRedirect, follow_redirects};
+use crate::internal::follow_redirects_trait::{OnRedirect, follow_redirects, prepare};
 
 const CLASS: &str = "Symfony\\Component\\HttpClient\\DnsResolvingHttpClient";
 
@@ -38,6 +38,8 @@ impl<F: Fn(&[u8]) -> Option<Vec<u8>> + Send + Sync> DnsResolver for F {
 /// `DnsResolvingHttpClient`.
 pub struct DnsResolvingHttpClient<C> {
     default_options: PhpArray,
+    configured_options: PhpArray,
+    no_auth_options: OnceLock<PhpArray>,
     client: Arc<C>,
     resolver: Arc<dyn DnsResolver>,
     trait_: HttpClientTrait,
@@ -48,6 +50,8 @@ impl<C: HttpClientInterface + 'static> DnsResolvingHttpClient<C> {
     pub fn new(client: C, resolver: impl DnsResolver + 'static) -> Self {
         Self {
             default_options: symfony_http_client_contracts::options_defaults(),
+            configured_options: PhpArray::new(),
+            no_auth_options: OnceLock::new(),
             client: Arc::new(client),
             resolver: Arc::new(resolver),
             trait_: HttpClientTrait::new(CLASS),
@@ -79,20 +83,14 @@ fn is_ip(host: &[u8]) -> bool {
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for DnsResolvingHttpClient<C> {
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
-        let (url, mut options) = self.trait_.prepare_request(
-            Some(method.as_bytes()),
-            Some(url),
-            options,
+        let mut prepared = prepare(
+            &self.trait_,
+            method,
+            url,
+            &options,
             &self.default_options,
-            true,
+            &self.configured_options,
         )?;
-        let url = url.unwrap_or_default();
-
-        let authority = url.authority.clone().unwrap_or_default();
-        let host = php_value::url::parse_url(&authority)
-            .and_then(|parts| parts.host)
-            .unwrap_or_default();
-        let url = url.implode();
 
         let resolver = Arc::clone(&self.resolver);
         let resolve: OnRedirect =
@@ -113,11 +111,14 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for DnsResolvingHttpC
                 Ok(())
             });
 
-        resolve(&host, &url, &mut options)?;
+        resolve(&prepared.host, &prepared.url, &mut prepared.options)?;
 
-        let client = Arc::clone(&self.client) as Arc<dyn HttpClientInterface>;
         Ok(follow_redirects(
-            client, method, &url, &host, options, resolve,
+            Arc::clone(&self.client),
+            method,
+            prepared,
+            resolve,
+            &self.no_auth_options,
         )?)
     }
 
@@ -128,11 +129,15 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for DnsResolvingHttpC
     fn with_options(&self, options: PhpArray) -> Result<Self> {
         Ok(Self {
             client: Arc::new(self.client.with_options(options.clone())?),
-            default_options: self.trait_.merge_default_options(
-                options,
-                &self.default_options,
-                false,
-            )?,
+            configured_options: {
+                let mut configured = options.clone();
+                configured.union(&self.configured_options);
+                configured
+            },
+            no_auth_options: OnceLock::new(),
+            default_options: self
+                .trait_
+                .with_options(options, &self.default_options, false)?,
             resolver: Arc::clone(&self.resolver),
             trait_: self.trait_.clone(),
         })

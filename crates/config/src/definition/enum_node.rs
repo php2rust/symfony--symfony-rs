@@ -240,7 +240,11 @@ fn permissible_values(data: &EnumData, separator: &[u8], trim: bool) -> Vec<u8> 
                     exported.into_bytes()
                 }
             }
-            None => php::json_encode_scalar(value, unescaped, true).unwrap_or_default(),
+            // json_encode() fails on INF and NAN
+            None => match value {
+                Value::Float(f) if !f.is_finite() => php::var_export_float(*f).into_bytes(),
+                _ => php::json_encode_scalar(value, unescaped, true).unwrap_or_default(),
+            },
         };
         // array_unique(): the first of equal strings stays.
         if !seen.contains(&text) {
@@ -290,7 +294,8 @@ fn backed_from(data: &EnumData, value: &Value) -> Option<Value> {
 }
 
 /// A string passed to an `int` parameter: a numeric string whose value is
-/// an int in range (a fraction is dropped).
+/// an int in range. One with a fraction, which PHP would truncate, is
+/// refused as upstream does.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "PHP's int and float conversions, offsets and lengths, as upstream"
@@ -310,7 +315,7 @@ fn int_from_string(s: &[u8]) -> Option<i64> {
         return Some(i);
     }
     let f = string_to_float(s);
-    (f.is_finite() && (-LIMIT..LIMIT).contains(&f)).then(|| f.trunc() as i64)
+    (f.fract() == 0.0 && (-LIMIT..LIMIT).contains(&f)).then_some(f as i64)
 }
 
 fn invalid_value(node: &Node, data: &EnumData, value: &Value) -> Error {

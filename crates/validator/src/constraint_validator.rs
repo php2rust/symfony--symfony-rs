@@ -79,7 +79,12 @@ pub fn format_value(value: &Value, format: Format) -> PhpString {
             } else if format.has(Format::OBJECT_TO_STRING)
                 && let Some(string) = object.to_php_string()
             {
-                string.as_bytes().to_vec()
+                // show the client name of an uploaded file, not the path of
+                // its temporary file
+                client_original_name(value)
+                    .unwrap_or(string)
+                    .as_bytes()
+                    .to_vec()
             } else {
                 b"object".to_vec()
             }
@@ -101,6 +106,21 @@ pub fn format_value(value: &Value, format: Format) -> PhpString {
         Value::Int(i) => i.to_string().into_bytes(),
     };
     PhpString::from(text)
+}
+
+/// `$value->getClientOriginalName()` when `value` is an http-foundation
+/// `UploadedFile`.
+pub(crate) fn client_original_name(value: &Value) -> Option<PhpString> {
+    let Value::Object(object) = value else {
+        return None;
+    };
+    if !object.instance_of("Symfony\\Component\\HttpFoundation\\File\\UploadedFile") {
+        return None;
+    }
+    object
+        .call_method("getClientOriginalName", &[])?
+        .ok()?
+        .to_php_string()
 }
 
 /// The `PRETTY_DATE` form of a date: `new \IntlDateFormatter('en',

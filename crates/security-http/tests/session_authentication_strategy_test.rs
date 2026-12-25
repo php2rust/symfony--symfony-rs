@@ -4,6 +4,9 @@
 
 use std::sync::{Arc, Mutex};
 
+use php_value::Value;
+use rstest::rstest;
+use symfony_http_foundation::php_session::session_start;
 use symfony_http_kernel::exception::{instance_of, message_of};
 use symfony_security_core::authentication::token::NullToken;
 use symfony_security_csrf::Error;
@@ -14,7 +17,8 @@ use symfony_security_http::session::{
     SessionAuthenticationStrategy, SessionAuthenticationStrategyInterface,
 };
 
-use crate::common::{RecordingSession, request, request_with_session};
+use crate::common::{RecordingSession, native_session, request, request_with_session};
+use crate::native_session::SavePath;
 
 #[test]
 fn testSessionIsNotChanged() {
@@ -126,4 +130,49 @@ fn testCsrfTokensAreCleared() {
 
     assert_eq!(vec![true], *session.migrations.lock().unwrap());
     assert_eq!(1, *csrf_storage.clears.lock().unwrap());
+}
+
+/// PHPUnit runs each case in a process of its own; here a session belongs to
+/// the thread of its test.
+#[rstest]
+fn testNativeSessionIdIsChanged(
+    #[values(
+        SessionAuthenticationStrategy::MIGRATE,
+        SessionAuthenticationStrategy::INVALIDATE
+    )]
+    strategy: &str,
+    #[values("not read", "saved", "opened by PHP")] state: &str,
+) {
+    let save_path = SavePath::set_up();
+
+    let session = native_session();
+    session.set("foo", Value::from("bar")).unwrap();
+    session.save().unwrap();
+    let id = session.get_id();
+
+    let session = native_session();
+    session.set_id(&id).unwrap();
+
+    match state {
+        "saved" => {
+            session.start().unwrap();
+            session.save().unwrap();
+        }
+        "opened by PHP" => {
+            session_start().unwrap();
+        }
+        _ => {}
+    }
+
+    let strategy = SessionAuthenticationStrategy::new(strategy, None);
+    strategy
+        .on_authentication(
+            &request_with_session(session.clone()),
+            &NullToken::new_ref(),
+        )
+        .unwrap();
+
+    assert_ne!(id, session.get_id());
+    let file = format!("sess_{id}");
+    assert!(!save_path.dir.join(file).exists());
 }

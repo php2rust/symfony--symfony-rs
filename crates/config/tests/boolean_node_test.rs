@@ -1,4 +1,4 @@
-//! BooleanNodeTest.php at symfony/config v8.1.10. Names and assertions
+//! BooleanNodeTest.php at symfony/config v8.1.15. Names and assertions
 //! are PHPUnit's; provider rows are upstream's, written as literals.
 //!
 //! Upstream: symfony/config Tests/Definition/BooleanNodeTest.php

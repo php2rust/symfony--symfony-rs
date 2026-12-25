@@ -10,6 +10,7 @@ use php_value::{Handle, PhpString};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::exception::instance_of;
 use symfony_security_core::Error;
 use symfony_security_core::user::{InMemoryUser, UserRef};
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
@@ -185,4 +186,47 @@ fn testPassportBadges() {
         .unwrap();
 
     assert!(passport.has_badge(remember_me_badge::CLASS));
+}
+
+#[test]
+fn testArrayUser() {
+    let request = create("/login/link/check?user[]=alice", "GET");
+    let login_link_handler = MockLoginLinkHandler::returning(None);
+
+    let Err(e) = authenticator(login_link_handler.clone(), None, false).authenticate(&request)
+    else {
+        panic!("BadRequestException expected");
+    };
+
+    assert!(
+        instance_of(
+            &*e,
+            "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException"
+        ),
+        "{e}"
+    );
+    assert_eq!(login_link_handler.consumed().len(), 0);
+}
+
+#[test]
+fn testUserWithZeroIdentifier() {
+    let request = create("/login/link/check?user=0", "GET");
+    let user: UserRef =
+        Arc::new(InMemoryUser::new(Some("0"), Some("password"), Vec::new(), true).unwrap());
+    let login_link_handler = MockLoginLinkHandler::returning(Some(Ok(user.clone())));
+
+    let mut passport = authenticator(login_link_handler.clone(), None, false)
+        .authenticate(&request)
+        .unwrap();
+
+    assert_eq!(
+        "0",
+        passport
+            .badge::<UserBadge>(user_badge::CLASS)
+            .unwrap()
+            .get_user_identifier()
+            .unwrap()
+    );
+    assert!(Arc::ptr_eq(&user, &passport.get_user().unwrap()));
+    assert_eq!(login_link_handler.consumed().len(), 1);
 }

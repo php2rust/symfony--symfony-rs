@@ -709,6 +709,11 @@ impl UserAuthenticatorInterface for AuthenticatorManager {
         let mut passport = Some(passport);
         let token = self.announce(token, &mut passport)?;
 
+        let mut success = AuthenticationSuccessEvent::new(Arc::clone(&token));
+        self.event_dispatcher
+            .dispatch(&mut success, Some(AUTHENTICATION_SUCCESS))
+            .map_err(Arc::from)?;
+
         // authenticate this in the system
         let previous_token = self.token_storage.get_token().map_err(throwable)?;
         self.handle_authentication_success(

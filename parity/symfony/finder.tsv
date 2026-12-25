@@ -1,8 +1,9 @@
-# symfony/finder at 2f4c0f26106520d82e1b71759d2fb8d32d8b7a43: upstream test	method	status	rust test
+# symfony/finder at 7879d2c6571d6952f1bb88dad51c6fd959da1709: upstream test	method	status	rust test
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testInvalidOperator	ported	crates/finder/tests/comparator.rs::testInvalidOperator
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testTestFails	ported	crates/finder/tests/comparator.rs::testTestFails
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testTestSucceeds	ported	crates/finder/tests/comparator.rs::testTestSucceeds
 Tests/Comparator/DateComparatorTest.php	DateComparatorTest::testConstructor	ported	crates/finder/tests/date_comparator.rs::testConstructor
+Tests/Comparator/DateComparatorTest.php	DateComparatorTest::testRejectEmptyDateExpressions	ported	crates/finder/tests/date_comparator.rs::testRejectEmptyDateExpressions
 Tests/Comparator/DateComparatorTest.php	DateComparatorTest::testTest	ported	crates/finder/tests/date_comparator.rs::testTest
 Tests/Comparator/NumberComparatorTest.php	NumberComparatorTest::testConstructor	ported	crates/finder/tests/number_comparator.rs::testConstructor
 Tests/Comparator/NumberComparatorTest.php	NumberComparatorTest::testTest	ported	crates/finder/tests/number_comparator.rs::testTest
@@ -25,6 +26,7 @@ Tests/FinderTest.php	FinderTest::testDate	ported	crates/finder/tests/finder.rs::
 Tests/FinderTest.php	FinderTest::testDateWithArrayParam	ported	crates/finder/tests/finder.rs::testDateWithArrayParam
 Tests/FinderTest.php	FinderTest::testDepth	ported	crates/finder/tests/finder.rs::testDepth
 Tests/FinderTest.php	FinderTest::testDepthWithArrayParam	ported	crates/finder/tests/finder.rs::testDepthWithArrayParam
+Tests/FinderTest.php	FinderTest::testDepthWithExcludedLevels	ported	crates/finder/tests/finder.rs::testDepthWithExcludedLevels
 Tests/FinderTest.php	FinderTest::testDirectories	ported	crates/finder/tests/finder.rs::testDirectories
 Tests/FinderTest.php	FinderTest::testExclude	ported	crates/finder/tests/finder.rs::testExclude
 Tests/FinderTest.php	FinderTest::testFiles	ported	crates/finder/tests/finder.rs::testFiles
@@ -88,11 +90,15 @@ Tests/FinderTest.php	FinderTest::testSortByNameNatural	ported	crates/finder/test
 Tests/FinderTest.php	FinderTest::testSortByType	ported	crates/finder/tests/finder.rs::testSortByType
 Tests/FinderTest.php	FinderTest::testSymlinksNotResolved	ported	crates/finder/tests/finder.rs::testSymlinksNotResolved
 Tests/FinderTest.php	FinderTest::testUseUnixPaths	ported	crates/finder/tests/finder.rs::testUseUnixPaths
+Tests/GitignoreTest.php	GitignoreTest::testBomIsSkipped	ported	crates/finder/tests/gitignore.rs::testBomIsSkipped
 Tests/GitignoreTest.php	GitignoreTest::testToRegex	ported	crates/finder/tests/gitignore.rs::testToRegex
 Tests/GitignoreTest.php	GitignoreTest::testToRegexMatchingNegatedPatterns	ported	crates/finder/tests/gitignore.rs::testToRegexMatchingNegatedPatterns
 Tests/GitignoreTest.php	GitignoreTest::testToRegexWithMorePatternsThanTheRegexNestingLimit	ported	crates/finder/tests/gitignore.rs::testToRegexWithMorePatternsThanTheRegexNestingLimit
+Tests/GlobTest.php	GlobTest::testGlobToRegexBracketExpressionPcreRejects	ported	crates/finder/tests/glob.rs::testGlobToRegexBracketExpressionPcreRejects
 Tests/GlobTest.php	GlobTest::testGlobToRegexBracketExpressions	ported	crates/finder/tests/glob.rs::testGlobToRegexBracketExpressions
+Tests/GlobTest.php	GlobTest::testGlobToRegexBracketWithSlash	ported	crates/finder/tests/glob.rs::testGlobToRegexBracketWithSlash
 Tests/GlobTest.php	GlobTest::testGlobToRegexBracketsAfterAnUnclosedOne	ported	crates/finder/tests/glob.rs::testGlobToRegexBracketsAfterAnUnclosedOne
+Tests/GlobTest.php	GlobTest::testGlobToRegexColonsAreNotAPosixClass	ported	crates/finder/tests/glob.rs::testGlobToRegexColonsAreNotAPosixClass
 Tests/GlobTest.php	GlobTest::testGlobToRegexCurliesInsideBrackets	ported	crates/finder/tests/glob.rs::testGlobToRegexCurliesInsideBrackets
 Tests/GlobTest.php	GlobTest::testGlobToRegexDelimiters	ported	crates/finder/tests/glob.rs::testGlobToRegexDelimiters
 Tests/GlobTest.php	GlobTest::testGlobToRegexDoubleStarMatchesRootFiles	ported	crates/finder/tests/glob.rs::testGlobToRegexDoubleStarMatchesRootFiles
@@ -142,3 +148,4 @@ Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::te
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testGitignoreRulesTakePrecedenceOverGitInfoExclude	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testGitignoreRulesTakePrecedenceOverGitInfoExclude
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testIgnoreGitInfoExclude	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testIgnoreGitInfoExclude
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testNestedGitignoreRulesTakePrecedenceOverGitInfoExclude	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testNestedGitignoreRulesTakePrecedenceOverGitInfoExclude
+Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testRepositoryAtTheRootOfADrive	n/a: Windows only, on a drive that the subst command makes; upstream skips it on Linux	

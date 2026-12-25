@@ -1,4 +1,4 @@
-//! ScalarNodeTest.php at symfony/config v8.1.10. Names and assertions are
+//! ScalarNodeTest.php at symfony/config v8.1.15. Names and assertions are
 //! PHPUnit's; provider rows are upstream's, written as literals. The
 //! deprecation handler is [`symfony_deprecation_contracts`]'s.
 //!

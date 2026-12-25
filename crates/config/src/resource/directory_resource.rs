@@ -76,10 +76,6 @@ impl DirectoryResource {
     }
 
     /// Whether nothing under `dir` is newer than `timestamp`.
-    #[expect(
-        clippy::self_only_used_in_recursion,
-        reason = "a method, as upstream's"
-    )]
     fn fresh_under(
         &self,
         dir: &[u8],
@@ -94,7 +90,13 @@ impl DirectoryResource {
                     String::from_utf8_lossy(dir)
                 ),
             )
-        })?;
+        });
+        let names = match names {
+            Ok(names) => names,
+            // CATCH_GET_CHILD: an unreadable subdirectory is skipped
+            Err(_) if dir != self.resource => return Ok(true),
+            Err(e) => return Err(e),
+        };
         for name in names {
             let mut path = dir.to_vec();
             if !path.ends_with(b"/") {

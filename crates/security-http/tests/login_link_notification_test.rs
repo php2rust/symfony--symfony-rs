@@ -5,12 +5,11 @@
 //! text for links that expire after a number of seconds, and the parts of
 //! the `NotificationEmail` (recipient, subject, content, action). The
 //! e-mail factory here records the parts and makes a plain `Email`.
-//! Upstream has no test for the class.
+//! Then the port of `Tests/LoginLink/LoginLinkNotificationTest.php`.
 //!
-//! Upstream: none
+//! Upstream: symfony/security-http Tests/LoginLink/LoginLinkNotificationTest.php
 
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use rstest::{fixture, rstest};
@@ -31,12 +30,8 @@ fn data() -> Json {
 
 /// A login link to `url` that expires `seconds` from now.
 fn notification(url: &str, seconds: i64, subject: &str) -> SharedNotification {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_secs();
     let expires_at = DateTimeImmutable::from_timestamp(
-        i64::try_from(now).unwrap() + seconds,
+        php_value::clock::time() + seconds,
         0,
         TimeZone::Offset(0),
     );
@@ -135,5 +130,38 @@ fn test_email_message(data: Json) {
     assert_eq!(
         expected,
         *seen.lock().unwrap_or_else(PoisonError::into_inner)
+    );
+}
+
+/// `testSmsMessageTellsWhenTheLinkExpires` of
+/// `Tests/LoginLink/LoginLinkNotificationTest.php`.
+#[rstest]
+#[case::seconds_30(30, "0 minutes")]
+#[case::seconds_60(60, "1 minute")]
+#[case::seconds_90(90, "1 minute")]
+#[case::seconds_600(600, "10 minutes")]
+#[case::seconds_3600(3600, "1 hour")]
+#[case::seconds_7200(7200, "2 hours")]
+fn testSmsMessageTellsWhenTheLinkExpires(#[case] lifetime: i64, #[case] expires_in: &str) {
+    let _clock = php_value::clock::mock(1_577_836_800);
+    let notification = notification("https://example.com/login/verify", lifetime, "Sign in");
+
+    let message = notification
+        .hooks()
+        .unwrap()
+        .as_sms_message(
+            &notification,
+            &Recipient::new("", "+33612345678").unwrap(),
+            None,
+        )
+        .unwrap()
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        format!(
+            "Click on the link to confirm you want to sign in. This link will expire in {expires_in}. https://example.com/login/verify"
+        ),
+        message.subject()
     );
 }

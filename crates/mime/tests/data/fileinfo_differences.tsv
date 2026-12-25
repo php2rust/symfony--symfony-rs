@@ -2,7 +2,7 @@
 # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
-# upstream: 11760 of 11987 files match
+# upstream: 12357 of 12586 files match
 samples	HWP2016.hwp.testfile	application/x-hwp	application/hwp+zip
 samples	HWP2016.hwpx.zip.testfile	application/x-hwp+zip	application/octet-stream
 samples	a.rar	application/x-rar	application/vnd.rar
@@ -175,6 +175,8 @@ upstream	upstream/symfony/framework-bundle/composer.json	application/json	text/p
 upstream	upstream/symfony/html-sanitizer/Tests/TextSanitizer/UrlSanitizerTest.php	application/octet-stream	text/x-php
 upstream	upstream/symfony/html-sanitizer/composer.json	application/json	text/plain
 upstream	upstream/symfony/http-client-contracts/composer.json	application/json	text/plain
+upstream	upstream/symfony/http-client/Tests/Fixtures/tls/other-server.crt	text/plain	application/x-pem-file
+upstream	upstream/symfony/http-client/Tests/Fixtures/tls/other-server.key	text/plain	text/x-ssh-private-key
 upstream	upstream/symfony/http-client/Tests/Fixtures/tls/server.crt	text/plain	application/x-pem-file
 upstream	upstream/symfony/http-client/Tests/Fixtures/tls/server.key	text/plain	text/x-ssl-private-key
 upstream	upstream/symfony/http-client/composer.json	application/json	text/plain

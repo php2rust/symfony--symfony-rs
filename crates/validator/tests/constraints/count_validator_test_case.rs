@@ -8,12 +8,15 @@ use std::sync::Arc;
 
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
+use symfony_validator::constraints::Common;
 use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
 use symfony_validator::constraints::count::{Count, CountOptions, CountValidator, php_count};
 use symfony_validator::constraints::divisible_by::DivisibleBy;
 use symfony_validator::exception::{Class, Error};
 use symfony_validator::groups::Groups;
 use symfony_validator::test::ConstraintValidatorTestCase;
+use symfony_validator::validation::create_validator;
+use symfony_validator::validator::{Constraints, ValidatorInterface as _};
 
 use crate::class_def::{ClassDef, first, fixture};
 
@@ -276,6 +279,10 @@ pub fn divisible_by() -> Result<(), Error> {
     let expected = DivisibleBy::new(ComparisonOptions {
         value: Value::Int(123),
         message: Some("foo {{ compared_value }}".to_owned()),
+        common: Common {
+            groups: Some(vec!["Default".to_owned()]),
+            ..Common::default()
+        },
         ..ComparisonOptions::default()
     })?;
     let group = Groups::from(test.group.as_str());
@@ -287,5 +294,85 @@ pub fn divisible_by() -> Result<(), Error> {
     test.validate(&Value::Array(value), &constraint)?;
 
     test.assert_no_violation();
+    Ok(())
+}
+
+/// `testDivisibleByIsValidatedInNonDefaultGroup`.
+pub fn divisible_by_is_validated_in_non_default_group(
+    create: CreateCollection,
+) -> Result<(), Error> {
+    let constraint = count(CountOptions {
+        divisible_by: Some(3),
+        common: Common {
+            groups: Some(vec!["foo".to_owned()]),
+            ..Common::default()
+        },
+        ..CountOptions::default()
+    });
+
+    let violations = create_validator().validate(
+        &create(list(&[1, 2])),
+        Some(Constraints::One(Arc::new(constraint))),
+        Some(Groups::from("foo")),
+    )?;
+
+    assert_eq!(violations.count(), 1);
+    assert_eq!(
+        violations.get(0)?.get_code(),
+        Some(DivisibleBy::NOT_DIVISIBLE_BY)
+    );
+    Ok(())
+}
+
+/// `testDivisibleByViolationKeepsThePayload`.
+pub fn divisible_by_violation_keeps_the_payload(create: CreateCollection) -> Result<(), Error> {
+    let mut payload = PhpArray::new();
+    payload.insert("severity", Value::from("warning"));
+    let payload = Value::Array(payload);
+    let constraint = count(CountOptions {
+        divisible_by: Some(3),
+        common: Common {
+            payload: payload.clone(),
+            ..Common::default()
+        },
+        ..CountOptions::default()
+    });
+
+    let violations = create_validator().validate(
+        &create(list(&[1, 2])),
+        Some(Constraints::One(Arc::new(constraint))),
+        None,
+    )?;
+
+    assert_eq!(violations.count(), 1);
+    assert_eq!(
+        violations
+            .get(0)?
+            .get_constraint()
+            .map(|constraint| constraint.payload()),
+        Some(&payload)
+    );
+    Ok(())
+}
+
+/// `testTooManyValuesWithZeroMax`.
+pub fn too_many_values_with_zero_max(create: CreateCollection) -> Result<(), Error> {
+    let value = create(PhpArray::list([Value::from("foo")]));
+    let constraint = count(CountOptions {
+        max: Some(0),
+        max_message: message(),
+        ..CountOptions::default()
+    });
+    let mut test = test_case();
+
+    test.validate(&value, &constraint)?;
+
+    test.build_violation("myMessage")
+        .set_parameter("{{ count }}", 1)
+        .set_parameter("{{ limit }}", 0)
+        .set_invalid_value(value)
+        .set_plural(0)
+        .set_code(Count::TOO_MANY_ERROR)
+        .assert_raised();
     Ok(())
 }

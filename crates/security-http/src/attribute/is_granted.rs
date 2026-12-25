@@ -84,17 +84,11 @@ impl IsGranted {
         self
     }
 
-    /// With `$methods`: upper-cased, and `HEAD` added when `GET` is one.
+    /// With `$methods`: split at the commas, upper-cased, and `HEAD` added
+    /// when `GET` is one.
     #[must_use]
     pub fn with_methods<S: AsRef<str>>(mut self, methods: impl IntoIterator<Item = S>) -> Self {
-        let mut methods: Vec<String> = methods
-            .into_iter()
-            .map(|method| method.as_ref().to_ascii_uppercase())
-            .collect();
-        if methods.iter().any(|method| method == "GET") {
-            methods.push("HEAD".to_owned());
-        }
-        self.methods = methods;
+        self.methods = super::methods(methods);
         self
     }
 

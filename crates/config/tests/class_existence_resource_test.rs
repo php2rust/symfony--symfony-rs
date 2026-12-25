@@ -1,4 +1,4 @@
-//! ClassExistenceResourceTest.php at symfony/config v8.1.10. Names and
+//! ClassExistenceResourceTest.php at symfony/config v8.1.15. Names and
 //! assertions are PHPUnit's. What loading each class gives is a
 //! `ClassIndex` (PLAN.md decision 17), as the converter records it from
 //! PHP: the fixture classes `BadParent` (its parent is missing),

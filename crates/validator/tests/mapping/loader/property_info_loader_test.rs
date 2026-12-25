@@ -13,6 +13,8 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php_date::DateTimeImmutable;
+use php_value::{PhpArray, Value};
 use symfony_property_info::{
     Context, PropertyAccessExtractor, PropertyListExtractor, PropertyTypeExtractor,
 };
@@ -29,6 +31,8 @@ use symfony_validator::mapping::factory::MetadataFactoryInterface as _;
 use symfony_validator::mapping::generic_metadata::AutoMappingStrategy;
 use symfony_validator::mapping::loader::{LoaderInterface, PropertyInfoLoader};
 use symfony_validator::mapping::{MetadataInterface as _, MetadataRef};
+use symfony_validator::validation::create_validator_builder;
+use symfony_validator::validator::ValidatorInterface as _;
 
 use crate::class_def::{ClassDef, declare_fixtures, fixture};
 
@@ -63,6 +67,39 @@ impl PropertyTypeExtractor for Types {
             return Ok(types.pop_front());
         }
         Ok(types.front().cloned())
+    }
+}
+
+/// A type extractor that keeps the properties it is asked for.
+#[derive(Default)]
+struct RecordingTypes(Mutex<Vec<String>>);
+
+impl PropertyTypeExtractor for RecordingTypes {
+    fn get_type(
+        &self,
+        _class: &str,
+        property: &str,
+        _context: &Context,
+    ) -> Result<Option<Type>, Exception> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(property.to_owned());
+        Ok(Some(Type::string()))
+    }
+}
+
+/// A type extractor that throws.
+struct ThrowingTypes;
+
+impl PropertyTypeExtractor for ThrowingTypes {
+    fn get_type(
+        &self,
+        _class: &str,
+        _property: &str,
+        _context: &Context,
+    ) -> Result<Option<Type>, Exception> {
+        Err(Exception::Logic("The type cannot be extracted.".to_owned()))
     }
 }
 
@@ -426,4 +463,153 @@ fn testClassNoAutoMapping() {
         class_metadata.get_property_metadata("autoMappingExplicitlyEnabled")[0]
             .get_auto_mapping_strategy()
     );
+}
+
+#[test]
+fn testTypesAreOnlyExtractedForAutoMappedProperties() {
+    let property_type_extractor = Arc::new(RecordingTypes::default());
+
+    let property_info_loader = PropertyInfoLoader::new(
+        Arc::new(Properties(vec!["string", "autoMappingExplicitlyEnabled"])),
+        property_type_extractor.clone(),
+        Arc::new(Writable::new(Vec::new())),
+        None,
+    );
+    metadata_for(
+        property_info_loader,
+        "PropertyInfoLoaderNoAutoMappingEntity",
+    );
+
+    assert_eq!(
+        *property_type_extractor
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner),
+        ["autoMappingExplicitlyEnabled"]
+    );
+}
+
+#[test]
+fn testTypeExtractorFailureDoesNotBreakLoadingWithoutAutoMapping() {
+    declare_fixtures();
+    let property_info_loader = PropertyInfoLoader::new(
+        Arc::new(Properties(vec!["nullableString", "string"])),
+        Arc::new(ThrowingTypes),
+        Arc::new(Writable::new(Vec::new())),
+        None,
+    );
+
+    let mut class_metadata = ClassMetadata::new(&fixture("PropertyInfoLoaderEntity"));
+    assert!(
+        !property_info_loader
+            .load_class_metadata(&mut class_metadata)
+            .expect("loadClassMetadata")
+    );
+}
+
+#[test]
+fn testSkipWriteOnlyVirtualProperties() {
+    declare_fixtures();
+    let class = fixture("WriteOnlyVirtualPropertyEntity");
+    let quoted =
+        String::from_utf8_lossy(&php_pcre::preg_quote(class.as_bytes(), None)).into_owned();
+    let property_info_loader = PropertyInfoLoader::new(
+        Arc::new(Properties(vec![
+            "name",
+            "writeOnlyChild",
+            "writeOnlyString",
+        ])),
+        Arc::new(Types::new(vec![Type::string()])),
+        Arc::new(Writable::new(vec![Some(true); 3])),
+        Some(format!("{{^{quoted}$}}")),
+    );
+    let mut builder = create_validator_builder();
+    builder.add_loader(Arc::new(property_info_loader));
+    let validator = builder.get_validator();
+
+    let entity = ClassDef::of(&class).value(&[]).expect("an instance");
+
+    assert_eq!(
+        validator
+            .validate(&entity, None, None)
+            .expect("validate")
+            .count(),
+        0
+    );
+
+    let metadata = validator.get_metadata_for(&entity).expect("getMetadataFor");
+    let metadata = class_metadata(&metadata).read();
+    assert!(metadata.has_property_metadata("name"));
+    assert!(!metadata.has_property_metadata("writeOnlyChild"));
+    assert!(!metadata.has_property_metadata("writeOnlyString"));
+}
+
+/// `unionTypeProvider()`.
+#[expect(clippy::expect_used, reason = "a failure fails the test")]
+fn union_type_provider() -> Result<Vec<(Type, Value, usize)>, Exception> {
+    let date_type = || Type::object_of("DateTimeImmutable");
+    let date = || Value::new_object(DateTimeImmutable::new("now", None).expect("a date"));
+    let list = |values: Vec<Value>| Value::Array(PhpArray::list(values));
+    let int_or_date = || Type::union(vec![Type::int(), date_type()]);
+    Ok(vec![
+        // scalar and object
+        (int_or_date()?, date(), 0),
+        // scalar and array
+        (
+            Type::union(vec![Type::string(), array_of(None)])?,
+            list(Vec::new()),
+            0,
+        ),
+        // collection of scalar and object
+        (Type::list(Some(int_or_date()?))?, list(vec![date()]), 0),
+        // scalars with literal rejects object
+        (
+            Type::union(vec![Type::int(), Type::true_type()])?,
+            date(),
+            1,
+        ),
+        // collection of scalars rejects object
+        (
+            Type::list(Some(Type::union(vec![Type::int(), Type::string()])?))?,
+            list(vec![date()]),
+            1,
+        ),
+        // collection of nullable scalar accepts null
+        (
+            Type::list(Some(nullable(Type::int())))?,
+            list(vec![Value::Int(1), Value::Null]),
+            0,
+        ),
+        // collection of nullable scalar rejects object
+        (
+            Type::list(Some(nullable(Type::int())))?,
+            list(vec![date()]),
+            1,
+        ),
+    ])
+}
+
+#[test]
+fn testUnionType() {
+    declare_fixtures();
+    for (ty, value, expected_violation_count) in union_type_provider().expect("the types") {
+        let name = ty.to_string();
+        let mut builder = create_validator_builder();
+        builder.add_loader(Arc::new(PropertyInfoLoader::new(
+            Arc::new(Properties(vec!["scalar"])),
+            Arc::new(Types::new(vec![ty])),
+            Arc::new(Writable::new(vec![Some(true)])),
+            Some("{.*}".to_owned()),
+        )));
+        let violations = builder
+            .get_validator()
+            .validate_property_value(
+                &Value::from(fixture("PropertyInfoLoaderEntity")),
+                "scalar",
+                &value,
+                None,
+            )
+            .expect("validatePropertyValue");
+        assert_eq!(violations.count(), expected_violation_count, "{name}");
+    }
 }

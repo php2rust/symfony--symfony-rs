@@ -1,7 +1,7 @@
 # Symfony VarExporter
 
 Private workspace crate: a port of the part of `symfony/var-exporter`
-v8.1.10 (`e94442cd`), as installed by symfony/demo, that
+v8.1.15 (`b46ac404`), as installed by symfony/demo, that
 symfony/asset-mapper and symfony/cache use: `VarExporter::export()`, to
 write `importmap.php` and the PHP-file cache pools, with the
 `deepclone_to_array()` / `deepclone_from_array()` payload of

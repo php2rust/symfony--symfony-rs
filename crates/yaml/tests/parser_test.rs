@@ -1,4 +1,4 @@
-//! ParserTest.php at symfony/yaml 6107ee26a25215c3df3af0a3315e56bb4fd0b7db.
+//! ParserTest.php at symfony/yaml 803d7c676f713d9ab1b6f2f2c7bde84213b0e33a.
 //!
 //! Each test has its upstream name and replays every call the upstream
 //! test makes to the parser (through `$this->parser`, `new Parser(...)`,
@@ -13,10 +13,12 @@
 //!
 //! Upstream: symfony/yaml Tests/ParserTest.php
 
+use std::cell::Cell;
+use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use common::replay::{self, TestResult, same};
-use php_value::{Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_yaml::{Flags, Parser};
 
@@ -45,6 +47,7 @@ const REPLAYED: &[&str] = &[
     "testBlockLiteralWithLeadingNewlines",
     "testBlockMappingOnTheDocumentStartMarkerLine",
     "testBlockScalarArray",
+    "testBlockScalarKeepsTrailingNewlineAfterLeadingComments",
     "testBlockScalarKeepsTrailingNewlineWhenNestedInMergeKey",
     "testBlockScalarKeepsTrailingNewlineWhenNestedInSequenceItem",
     "testBlockScalarsInCompactNestedCollections",
@@ -97,6 +100,7 @@ const REPLAYED: &[&str] = &[
     "testMappingDuplicateKeyFlow",
     "testMappingInASequence",
     "testMappingKeyInMultiLineStringThrowsException",
+    "testMergeKeyWithAnchoredScalarBlockThrowsParseException",
     "testMergeKeysInFlowMappingsWhenMappingsAreParsedAsObjects",
     "testMergeKeysWhenMappingsAreParsedAsObjects",
     "testMultiLineComment",
@@ -115,26 +119,45 @@ const REPLAYED: &[&str] = &[
     "testParseAcceptsInlineSequencesAtTheNestingDepth",
     "testParseAcceptsLargeCollectionAliasedOnce",
     "testParseAcceptsScalarAliasesWithoutCountingThem",
+    "testParseAliasAsMappingKey",
     "testParseAliasFollowedByAComment",
+    "testParseAnchorsNamedZero",
     "testParseBinaryData",
+    "testParseBinaryDataThatLooksLikeOtherScalars",
+    "testParseBlockScalarsWithManyBlankLines",
     "testParseCountsTaggedValueCollectionAliases",
     "testParseDateAsMappingValue",
     "testParseDateWithSubseconds",
     "testParseEmptyBinaryData",
+    "testParseEmptySequenceItemsFollowedByBlankOrCommentLines",
+    "testParseErrorReportsItsLine",
     "testParseExceptionNotAffectedByMultiLineStringLastResortParsing",
     "testParseExceptionOnDuplicate",
     "testParseFile",
     "testParseHandlesTrailingNewlinesAfterDocumentEndMarker",
     "testParseIdeographicSpaces",
     "testParseIndentedMappings",
+    "testParseIndentedValueAfterBlankLine",
+    "testParseInlineMappingWithAnchoredKey",
     "testParseInlineMappingWithAnchoredQuotedValue",
     "testParseInlineMappingWithAnchoredQuotedValueContainingBraces",
     "testParseInvalidBinaryData",
+    "testParseKeepsByteOrderMarkInsideTheDocument",
+    "testParseLessIndentedCommentAfterBlockScalar",
+    "testParseLineOfSpacesAndTabsAfterSequenceItem",
+    "testParseLinesWithLongRunsOfSpaces",
     "testParseMergeKeyAliasFollowedByAComment",
     "testParseMergeKeyFollowedByATab",
+    "testParseMergeKeyWithFlowSequenceStartingWithNullThrowsParseException",
+    "testParseMergeKeyWithMappingThatHasZeroAsKey",
+    "testParseMergeKeyWithMultiLineFlowCollection",
+    "testParseMergeKeyWithSequenceOfTaggedValuesThrowsParseException",
+    "testParseMergeKeyWithSequenceStartingWithNullThrowsParseException",
     "testParseMultiLineMappingValue",
     "testParseMultiLineQuotedString",
     "testParseMultiLineString",
+    "testParseMultiLineStringWithFlags",
+    "testParseMultiLineStringWithInvalidType",
     "testParseMultiLineUnquotedString",
     "testParseMultiLineUnquotedStringWithTrailingComment",
     "testParseQuotedMergeKeyAsRegularKey",
@@ -142,11 +165,15 @@ const REPLAYED: &[&str] = &[
     "testParseReferencesOnMergeKeys",
     "testParseReferencesOnMergeKeysWithMappingsParsedAsObjects",
     "testParseRejectsBlockAliasesWhenDisabled",
+    "testParseRejectsCollectionAliasesThatExpandToTooManyNodes",
     "testParseRejectsDocumentsThatExceedTheConfiguredCollectionAliasLimit",
     "testParseRejectsDocumentsThatExceedTheDefaultNestingDepth",
     "testParseRejectsInlineAliasesWhenDisabled",
     "testParseRejectsUnterminatedInlineMappingsThatExceedTheNestingDepth",
     "testParseRejectsUnterminatedInlineSequencesThatExceedTheNestingDepth",
+    "testParseStripsByteOrderMarkAtStartOfStream",
+    "testParseUnindentedSequenceAfterBlankLines",
+    "testParseUnindentedValueAfterBlankLineThrows",
     "testParseValueWithModifiers",
     "testParseValueWithNegativeModifiers",
     "testParserCleansUpReferencesBetweenRuns",
@@ -155,6 +182,7 @@ const REPLAYED: &[&str] = &[
     "testParsingIniThrowsException",
     "testParsingMultipleDocuments",
     "testParsingNonExistentFilesThrowsException",
+    "testPhpConstantTagFlowMappingKeyUsesTheConstantValueAsIs",
     "testPhpConstantTagMappingAsScalarKey",
     "testPhpConstantTagMappingKey",
     "testReferenceResolvingInInlineStrings",
@@ -164,6 +192,7 @@ const REPLAYED: &[&str] = &[
     "testSequenceInAMapping",
     "testSequenceInMappingStartedBySingleDashLine",
     "testShortcutKeyUnindentedCollectionException",
+    "testSinglePairMappingsWithQuotedKeysInMultiLineFlowSequences",
     "testSkipBlankLines",
     "testSpacesOnlyLinesInBlockScalarsWithIndentationIndicator",
     "testSpecifications",
@@ -176,11 +205,13 @@ const REPLAYED: &[&str] = &[
     "testTaggedBlockScalarsAsListItems",
     "testTaggedInlineMapping",
     "testTaggedTextAsListItem",
+    "testTaggedValueNestedOnNextLine",
     "testTaggedValueTopLevelAssoc",
     "testTaggedValueTopLevelAssocInline",
     "testTaggedValueTopLevelList",
     "testTaggedValueTopLevelNull",
     "testTaggedValueTopLevelNumber",
+    "testTaggedValueTopLevelOnNextLine",
     "testTaggedValueTopLevelString",
     "testTaggedValueWithoutValue",
     "testThrowExceptionIfInvalidAdditionalClosingTagOccurs",
@@ -190,6 +221,7 @@ const REPLAYED: &[&str] = &[
     "testTrailingBackslashesBeforeNewlineInQuotedMultiLineString",
     "testUnindentedCollectionException",
     "testUnquotedMultilineScalarHandlesCommentsAndBlanks",
+    "testUnquotedMultilineScalarStartingOnTheKeyLineWithEmptyLines",
     "testUnquotedMultilineScalarThrowsOnOrphanedLineAfterComment",
     "testUnquotedMultilineScalarWithBlankLines",
     "testUnsupportedBuiltInTagWithScalar",
@@ -256,6 +288,11 @@ fn testBlockMappingOnTheDocumentStartMarkerLine() -> TestResult {
 #[test]
 fn testBlockScalarArray() -> TestResult {
     replay("testBlockScalarArray")
+}
+
+#[test]
+fn testBlockScalarKeepsTrailingNewlineAfterLeadingComments() -> TestResult {
+    replay("testBlockScalarKeepsTrailingNewlineAfterLeadingComments")
 }
 
 #[test]
@@ -519,6 +556,11 @@ fn testMappingKeyInMultiLineStringThrowsException() -> TestResult {
 }
 
 #[test]
+fn testMergeKeyWithAnchoredScalarBlockThrowsParseException() -> TestResult {
+    replay("testMergeKeyWithAnchoredScalarBlockThrowsParseException")
+}
+
+#[test]
 fn testMergeKeysInFlowMappingsWhenMappingsAreParsedAsObjects() -> TestResult {
     replay("testMergeKeysInFlowMappingsWhenMappingsAreParsedAsObjects")
 }
@@ -609,13 +651,33 @@ fn testParseAcceptsScalarAliasesWithoutCountingThem() -> TestResult {
 }
 
 #[test]
+fn testParseAliasAsMappingKey() -> TestResult {
+    replay("testParseAliasAsMappingKey")
+}
+
+#[test]
 fn testParseAliasFollowedByAComment() -> TestResult {
     replay("testParseAliasFollowedByAComment")
 }
 
 #[test]
+fn testParseAnchorsNamedZero() -> TestResult {
+    replay("testParseAnchorsNamedZero")
+}
+
+#[test]
 fn testParseBinaryData() -> TestResult {
     replay("testParseBinaryData")
+}
+
+#[test]
+fn testParseBinaryDataThatLooksLikeOtherScalars() -> TestResult {
+    replay("testParseBinaryDataThatLooksLikeOtherScalars")
+}
+
+#[test]
+fn testParseBlockScalarsWithManyBlankLines() -> TestResult {
+    replay("testParseBlockScalarsWithManyBlankLines")
 }
 
 #[test]
@@ -636,6 +698,16 @@ fn testParseDateWithSubseconds() -> TestResult {
 #[test]
 fn testParseEmptyBinaryData() -> TestResult {
     replay("testParseEmptyBinaryData")
+}
+
+#[test]
+fn testParseEmptySequenceItemsFollowedByBlankOrCommentLines() -> TestResult {
+    replay("testParseEmptySequenceItemsFollowedByBlankOrCommentLines")
+}
+
+#[test]
+fn testParseErrorReportsItsLine() -> TestResult {
+    replay("testParseErrorReportsItsLine")
 }
 
 #[test]
@@ -669,6 +741,16 @@ fn testParseIndentedMappings() -> TestResult {
 }
 
 #[test]
+fn testParseIndentedValueAfterBlankLine() -> TestResult {
+    replay("testParseIndentedValueAfterBlankLine")
+}
+
+#[test]
+fn testParseInlineMappingWithAnchoredKey() -> TestResult {
+    replay("testParseInlineMappingWithAnchoredKey")
+}
+
+#[test]
 fn testParseInlineMappingWithAnchoredQuotedValue() -> TestResult {
     replay("testParseInlineMappingWithAnchoredQuotedValue")
 }
@@ -684,6 +766,26 @@ fn testParseInvalidBinaryData() -> TestResult {
 }
 
 #[test]
+fn testParseKeepsByteOrderMarkInsideTheDocument() -> TestResult {
+    replay("testParseKeepsByteOrderMarkInsideTheDocument")
+}
+
+#[test]
+fn testParseLessIndentedCommentAfterBlockScalar() -> TestResult {
+    replay("testParseLessIndentedCommentAfterBlockScalar")
+}
+
+#[test]
+fn testParseLineOfSpacesAndTabsAfterSequenceItem() -> TestResult {
+    replay("testParseLineOfSpacesAndTabsAfterSequenceItem")
+}
+
+#[test]
+fn testParseLinesWithLongRunsOfSpaces() -> TestResult {
+    replay("testParseLinesWithLongRunsOfSpaces")
+}
+
+#[test]
 fn testParseMergeKeyAliasFollowedByAComment() -> TestResult {
     replay("testParseMergeKeyAliasFollowedByAComment")
 }
@@ -691,6 +793,31 @@ fn testParseMergeKeyAliasFollowedByAComment() -> TestResult {
 #[test]
 fn testParseMergeKeyFollowedByATab() -> TestResult {
     replay("testParseMergeKeyFollowedByATab")
+}
+
+#[test]
+fn testParseMergeKeyWithFlowSequenceStartingWithNullThrowsParseException() -> TestResult {
+    replay("testParseMergeKeyWithFlowSequenceStartingWithNullThrowsParseException")
+}
+
+#[test]
+fn testParseMergeKeyWithMappingThatHasZeroAsKey() -> TestResult {
+    replay("testParseMergeKeyWithMappingThatHasZeroAsKey")
+}
+
+#[test]
+fn testParseMergeKeyWithMultiLineFlowCollection() -> TestResult {
+    replay("testParseMergeKeyWithMultiLineFlowCollection")
+}
+
+#[test]
+fn testParseMergeKeyWithSequenceOfTaggedValuesThrowsParseException() -> TestResult {
+    replay("testParseMergeKeyWithSequenceOfTaggedValuesThrowsParseException")
+}
+
+#[test]
+fn testParseMergeKeyWithSequenceStartingWithNullThrowsParseException() -> TestResult {
+    replay("testParseMergeKeyWithSequenceStartingWithNullThrowsParseException")
 }
 
 #[test]
@@ -706,6 +833,16 @@ fn testParseMultiLineQuotedString() -> TestResult {
 #[test]
 fn testParseMultiLineString() -> TestResult {
     replay("testParseMultiLineString")
+}
+
+#[test]
+fn testParseMultiLineStringWithFlags() -> TestResult {
+    replay("testParseMultiLineStringWithFlags")
+}
+
+#[test]
+fn testParseMultiLineStringWithInvalidType() -> TestResult {
+    replay("testParseMultiLineStringWithInvalidType")
 }
 
 #[test]
@@ -744,6 +881,11 @@ fn testParseRejectsBlockAliasesWhenDisabled() -> TestResult {
 }
 
 #[test]
+fn testParseRejectsCollectionAliasesThatExpandToTooManyNodes() -> TestResult {
+    replay("testParseRejectsCollectionAliasesThatExpandToTooManyNodes")
+}
+
+#[test]
 fn testParseRejectsDocumentsThatExceedTheConfiguredCollectionAliasLimit() -> TestResult {
     replay("testParseRejectsDocumentsThatExceedTheConfiguredCollectionAliasLimit")
 }
@@ -766,6 +908,21 @@ fn testParseRejectsUnterminatedInlineMappingsThatExceedTheNestingDepth() -> Test
 #[test]
 fn testParseRejectsUnterminatedInlineSequencesThatExceedTheNestingDepth() -> TestResult {
     replay("testParseRejectsUnterminatedInlineSequencesThatExceedTheNestingDepth")
+}
+
+#[test]
+fn testParseStripsByteOrderMarkAtStartOfStream() -> TestResult {
+    replay("testParseStripsByteOrderMarkAtStartOfStream")
+}
+
+#[test]
+fn testParseUnindentedSequenceAfterBlankLines() -> TestResult {
+    replay("testParseUnindentedSequenceAfterBlankLines")
+}
+
+#[test]
+fn testParseUnindentedValueAfterBlankLineThrows() -> TestResult {
+    replay("testParseUnindentedValueAfterBlankLineThrows")
 }
 
 #[test]
@@ -832,7 +989,7 @@ fn testParsingNotReadableFilesThrowsException() -> TestResult {
     let directory = Directory(directory);
     fs::create_dir(directory.0.join("Fixtures"))?;
     let file = directory.0.join("Fixtures/not_readable.yml");
-    fs::write(&file, include_bytes!("Fixtures/not_readable.yml"))?;
+    fs::write(&file, include_bytes!("Fixtures/index.yml"))?;
     let filename = String::from_utf8(php_value::path::from_path(&file))?;
     let root = String::from_utf8(php_value::path::from_path(&directory.0))?;
     let recorded: Json = serde_json::from_str(include_str!("data/unreadable_file.json"))?;
@@ -886,6 +1043,11 @@ fn testParsingNotReadableFilesThrowsException() -> TestResult {
 }
 
 #[test]
+fn testPhpConstantTagFlowMappingKeyUsesTheConstantValueAsIs() -> TestResult {
+    replay("testPhpConstantTagFlowMappingKeyUsesTheConstantValueAsIs")
+}
+
+#[test]
 fn testPhpConstantTagMappingAsScalarKey() -> TestResult {
     replay("testPhpConstantTagMappingAsScalarKey")
 }
@@ -928,6 +1090,11 @@ fn testSequenceInMappingStartedBySingleDashLine() -> TestResult {
 #[test]
 fn testShortcutKeyUnindentedCollectionException() -> TestResult {
     replay("testShortcutKeyUnindentedCollectionException")
+}
+
+#[test]
+fn testSinglePairMappingsWithQuotedKeysInMultiLineFlowSequences() -> TestResult {
+    replay("testSinglePairMappingsWithQuotedKeysInMultiLineFlowSequences")
 }
 
 #[test]
@@ -991,6 +1158,11 @@ fn testTaggedTextAsListItem() -> TestResult {
 }
 
 #[test]
+fn testTaggedValueNestedOnNextLine() -> TestResult {
+    replay("testTaggedValueNestedOnNextLine")
+}
+
+#[test]
 fn testTaggedValueTopLevelAssoc() -> TestResult {
     replay("testTaggedValueTopLevelAssoc")
 }
@@ -1013,6 +1185,11 @@ fn testTaggedValueTopLevelNull() -> TestResult {
 #[test]
 fn testTaggedValueTopLevelNumber() -> TestResult {
     replay("testTaggedValueTopLevelNumber")
+}
+
+#[test]
+fn testTaggedValueTopLevelOnNextLine() -> TestResult {
+    replay("testTaggedValueTopLevelOnNextLine")
 }
 
 #[test]
@@ -1058,6 +1235,11 @@ fn testUnindentedCollectionException() -> TestResult {
 #[test]
 fn testUnquotedMultilineScalarHandlesCommentsAndBlanks() -> TestResult {
     replay("testUnquotedMultilineScalarHandlesCommentsAndBlanks")
+}
+
+#[test]
+fn testUnquotedMultilineScalarStartingOnTheKeyLineWithEmptyLines() -> TestResult {
+    replay("testUnquotedMultilineScalarStartingOnTheKeyLineWithEmptyLines")
 }
 
 #[test]
@@ -1118,9 +1300,15 @@ fn testYamlDirective() -> TestResult {
 /// Tests with constructed large inputs or a live Unix filesystem precondition.
 const BUILT: &[&str] = &[
     "testCanParseVeryLongValue",
+    "testParseAcceptsLargeCollectionAliasedManyTimes",
     "testParseHandlesLargeDocumentMarkers",
     "testParseHandlesLargeLeadingComments",
     "testParseHandlesLargeYamlHeaders",
+    "testParseNestedBlocksWithHigherMaxNestingLevel",
+    "testParseNestedBlocksWithManyBytes",
+    "testParseNestedBlocksWithManyEmptyLines",
+    "testParseNestedSequencesOnOneLineWithManyCommentLines",
+    "testParseNestedSequencesOnOneLineWithManyLines",
     "testParsingNotReadableFilesThrowsException",
 ];
 
@@ -1173,4 +1361,179 @@ fn testParseHandlesLargeDocumentMarkers() -> TestResult {
     replay::replay_with(recording(), "testParseHandlesLargeDocumentMarkers", &|_| {
         Value::from(yaml.as_str())
     })
+}
+
+/// `serialize(new MemoryUsageRecorder())`. Upstream's object notes PHP's
+/// memory usage when it wakes up; here only the parsed data is compared.
+fn memory_usage_recorder() -> String {
+    let class = replay::MEMORY_USAGE_RECORDER;
+    format!("O:{}:\"{class}\":0:{{}}", class.len())
+}
+
+/// `$data[$key]`, `depth` times.
+fn descend(
+    mut data: Value,
+    key: &Key,
+    depth: usize,
+) -> Result<Value, Box<dyn std::error::Error + Send + Sync>> {
+    for level in 0..depth {
+        data = data
+            .as_array()
+            .and_then(|array| array.get(key))
+            .cloned()
+            .ok_or_else(|| format!("no item at level {level}"))?;
+    }
+    Ok(data)
+}
+
+fn item(data: &Value, key: &str) -> Option<Value> {
+    data.as_array()?.get(&Key::from(key)).cloned()
+}
+
+/// A parser that may create the classes of the upstream tests.
+fn parser() -> Parser {
+    Parser::with_environment(replay::environment())
+}
+
+fn assert_memory_usage_recorder(data: Option<&Value>) {
+    assert!(
+        matches!(data, Some(Value::Object(object)) if object.class().ends_with("MemoryUsageRecorder")),
+        "{data:?}"
+    );
+}
+
+/// The 100 nested `k` mappings of the upstream tests.
+fn nested_mappings() -> String {
+    let mut yaml = String::new();
+    for i in 0..100 {
+        yaml.push_str(&" ".repeat(i));
+        yaml.push_str("k:\n");
+    }
+    yaml
+}
+
+/// Replays `test`, whose rows have one call each, with the inputs `yaml`.
+fn replay_built(test: &str, yaml: &[&str]) -> TestResult {
+    let row = Cell::new(0);
+    replay::replay_with(recording(), test, &|_| {
+        Value::from(yaml[row.replace(row.get() + 1)])
+    })
+}
+
+#[test]
+fn testParseAcceptsLargeCollectionAliasedManyTimes() -> TestResult {
+    let items: Vec<String> = (1..=500).map(|i| format!("item{i}")).collect();
+    let mut yaml = format!("defaults: &defaults [{}]\n", items.join(", "));
+    for i in 0..128 {
+        writeln!(yaml, "a{i}: *defaults")?;
+    }
+
+    let result = Parser::new().parse(yaml.as_bytes(), Flags::NONE)?;
+
+    let last = item(&result, "a127").ok_or("no last alias")?;
+    assert_eq!(last.as_array().map(PhpArray::len), Some(500));
+    replay("testParseAcceptsLargeCollectionAliasedManyTimes")
+}
+
+#[test]
+fn testParseNestedBlocksWithManyEmptyLines() -> TestResult {
+    let indent = " ".repeat(100);
+    let yaml = format!(
+        "{}{indent}a: 1\n{}\n{indent}b: !php/object {}",
+        nested_mappings(),
+        "\n#".repeat(10000),
+        memory_usage_recorder()
+    );
+
+    let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+
+    let data = descend(data, &Key::from("k"), 100)?;
+    assert_eq!(item(&data, "a"), Some(Value::Int(1)));
+    assert_memory_usage_recorder(item(&data, "b").as_ref());
+    replay("testParseNestedBlocksWithManyEmptyLines")
+}
+
+#[test]
+fn testParseNestedSequencesOnOneLineWithManyCommentLines() -> TestResult {
+    let yaml = format!(
+        "{}!php/object {}{}",
+        "- ".repeat(100),
+        memory_usage_recorder(),
+        "\n#".repeat(10000)
+    );
+
+    let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+
+    assert_memory_usage_recorder(Some(&descend(data, &Key::from(0), 100)?));
+    replay("testParseNestedSequencesOnOneLineWithManyCommentLines")
+}
+
+/// On a thread with a larger stack: a debug build needs more than a test
+/// thread's 2 MiB for 256 levels.
+#[test]
+fn testParseNestedBlocksWithHigherMaxNestingLevel() -> TestResult {
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(parse_nested_blocks_with_higher_max_nesting_level)?
+        .join()
+        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+fn parse_nested_blocks_with_higher_max_nesting_level() -> TestResult {
+    let yaml = format!(
+        "{}!php/object {}{}",
+        "- ".repeat(255),
+        memory_usage_recorder(),
+        format!("\n#{}", "-".repeat(200)).repeat(1000)
+    );
+
+    let data = parser()
+        .with_limits(256, 128)?
+        .parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+
+    assert_memory_usage_recorder(Some(&descend(data, &Key::from(0), 255)?));
+    replay_built("testParseNestedBlocksWithHigherMaxNestingLevel", &[&yaml])
+}
+
+#[test]
+fn testParseNestedBlocksWithManyBytes() -> TestResult {
+    let mut rows = Vec::new();
+    // provideNestedBlocksWithManyBytes(): many lines, long lines
+    for (lines, length) in [(10000, 1), (2, 500_000)] {
+        let indent = " ".repeat(100);
+        let text = "x".repeat(length);
+        let mut yaml = nested_mappings();
+        for i in 0..lines {
+            writeln!(yaml, "{indent}a{i}: {text}")?;
+        }
+        write!(yaml, "{indent}b: !php/object {}", memory_usage_recorder())?;
+
+        let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+
+        let data = descend(data, &Key::from("k"), 100)?;
+        assert_eq!(
+            item(&data, &format!("a{}", lines - 1)),
+            Some(Value::from(text.as_str()))
+        );
+        assert_memory_usage_recorder(item(&data, "b").as_ref());
+        rows.push(yaml);
+    }
+    replay_built("testParseNestedBlocksWithManyBytes", &[&rows[0], &rows[1]])
+}
+
+#[test]
+fn testParseNestedSequencesOnOneLineWithManyLines() -> TestResult {
+    let indent = " ".repeat(200);
+    let mut yaml = format!("{}a0: 0\n", "- ".repeat(100));
+    for i in 1..10000 {
+        writeln!(yaml, "{indent}a{i}: {i}")?;
+    }
+    write!(yaml, "{indent}b: !php/object {}", memory_usage_recorder())?;
+
+    let data = parser().parse(yaml.as_bytes(), Flags::PARSE_OBJECT)?;
+
+    let data = descend(data, &Key::from(0), 100)?;
+    assert_eq!(item(&data, "a9999"), Some(Value::Int(9999)));
+    assert_memory_usage_recorder(item(&data, "b").as_ref());
+    replay_built("testParseNestedSequencesOnOneLineWithManyLines", &[&yaml])
 }

@@ -89,7 +89,7 @@ impl TokenStream {
     }
 
     pub fn skip_whitespace(&mut self) -> Result<(), Exception> {
-        if self.get_peek()?.is_whitespace() {
+        while self.get_peek()?.is_whitespace() {
             self.get_next()?;
         }
         Ok(())

@@ -223,6 +223,17 @@ fn testLinkStubWithNoFileLink() {
 }
 
 #[test]
+fn testLinkStubWithNonHttpUrl() {
+    let var = link_stub::new(b"javascript:alert(1)//://", 0, None).to_value();
+
+    assert_link(
+        var,
+        &[],
+        "<span class=sf-dump-str title=\"24 characters\">javascript:alert(1)//://</span>",
+    );
+}
+
+#[test]
 fn testClassStub() {
     declare_foo_interface();
     let var = class_stub::with_method("hello", FOO_INTERFACE, "foo").to_value();

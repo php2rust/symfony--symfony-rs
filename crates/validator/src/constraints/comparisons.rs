@@ -16,6 +16,7 @@ use php_value::{Value, ops};
 use crate::constraints::abstract_comparison::{
     comparison_constraint, comparison_validator, zero_comparison_constraint,
 };
+use crate::constraints::comparable_values::can_be_compared;
 
 comparison_constraint!(
     /// `LessThan`.
@@ -127,14 +128,16 @@ comparison_validator!(
     /// `LessThanValidator`.
     LessThanValidator,
     LessThan::TOO_HIGH_ERROR,
-    |value1, value2| Ok(value2.is_null() || less(value1, value2))
+    |value1, value2| Ok(value2.is_null() || can_be_compared(value1, value2) && less(value1, value2))
 );
 
 comparison_validator!(
     /// `LessThanOrEqualValidator`.
     LessThanOrEqualValidator,
     LessThanOrEqual::TOO_HIGH_ERROR,
-    |value1, value2| Ok(value2.is_null() || less_or_equal(value1, value2))
+    |value1, value2| Ok(
+        value2.is_null() || can_be_compared(value1, value2) && less_or_equal(value1, value2)
+    )
 );
 
 // PHP reads `$a > $b` as `$b < $a`, and `$a >= $b` as `$b <= $a`.
@@ -142,14 +145,16 @@ comparison_validator!(
     /// `GreaterThanValidator`.
     GreaterThanValidator,
     GreaterThan::TOO_LOW_ERROR,
-    |value1, value2| Ok(value2.is_null() || less(value2, value1))
+    |value1, value2| Ok(value2.is_null() || can_be_compared(value1, value2) && less(value2, value1))
 );
 
 comparison_validator!(
     /// `GreaterThanOrEqualValidator`.
     GreaterThanOrEqualValidator,
     GreaterThanOrEqual::TOO_LOW_ERROR,
-    |value1, value2| Ok(value2.is_null() || less_or_equal(value2, value1))
+    |value1, value2| Ok(
+        value2.is_null() || can_be_compared(value1, value2) && less_or_equal(value2, value1)
+    )
 );
 
 comparison_validator!(

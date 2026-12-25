@@ -492,6 +492,7 @@ impl Finder {
 
         let mut min_depth: i64 = 0;
         let mut max_depth: i64 = i64::MAX;
+        let mut excluded_depths = Vec::new();
         for comparator in &self.depths {
             let target = comparator.get_target();
             match comparator.operator() {
@@ -499,7 +500,8 @@ impl Finder {
                 Operator::GreaterOrEqual => min_depth = target_plus(target, 0),
                 Operator::Less => max_depth = target_plus(target, -1),
                 Operator::LessOrEqual => max_depth = target_plus(target, 0),
-                _ => {
+                Operator::NotEqual => excluded_depths.push(comparator.clone()),
+                Operator::Equal => {
                     min_depth = target_plus(target, 0);
                     max_depth = min_depth;
                 }
@@ -512,12 +514,13 @@ impl Finder {
         };
         let iterator = RecursiveDirectoryIterator::new(dir, flags, self.ignore_unreadable_dirs)?;
         let mut iterator: FinderIterator = if exclude.is_empty() {
-            Self::depth_filtered(iterator, min_depth, max_depth)?
+            Self::depth_filtered(iterator, min_depth, max_depth, excluded_depths)?
         } else {
             Self::depth_filtered(
                 ExcludeDirectoryFilterIterator::new(iterator, exclude)?,
                 min_depth,
                 max_depth,
+                excluded_depths,
             )?
         };
 
@@ -556,13 +559,18 @@ impl Finder {
         Ok(iterator)
     }
 
-    fn depth_filtered<R>(iterator: R, min: i64, max: i64) -> Result<FinderIterator, Error>
+    fn depth_filtered<R>(
+        iterator: R,
+        min: i64,
+        max: i64,
+        excluded: Vec<NumberComparator>,
+    ) -> Result<FinderIterator, Error>
     where
         R: RecursiveFileIterator + Send + 'static,
     {
         let iterator = RecursiveIteratorIterator::new(iterator);
-        Ok(if min > 0 || max < i64::MAX {
-            Box::new(DepthRangeFilterIterator::new(iterator, min, max)?)
+        Ok(if min > 0 || max < i64::MAX || !excluded.is_empty() {
+            Box::new(DepthRangeFilterIterator::new(iterator, min, max)?.excluding(excluded))
         } else {
             Box::new(files(iterator))
         })

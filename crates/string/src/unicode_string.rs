@@ -202,6 +202,27 @@ impl UnicodeString {
         Some((mb::substr(haystack, 0, Some(j as i64)).len(), length))
     }
 
+    /// `searchFrom()`: the byte offset of the first occurrence of `needle`
+    /// in `haystack` from byte `offset` on, and its length in bytes.
+    fn search_from(&self, haystack: &str, needle: &str, offset: usize) -> Option<(usize, usize)> {
+        // Searching in all that's left of haystack costs a pass over it for each match.
+        // Search in a window instead, and double it until the match ends in its first half,
+        // since grapheme_strpos() looks at the chars that follow a match before accepting it.
+        let rest = haystack.get(offset..)?;
+        let mut size = 256 + 2 * needle.len();
+        while size < rest.len() {
+            let window = &rest[..rest.floor_char_boundary(size)];
+            if let Some((i, length)) = self.search(window, needle)
+                && 2 * (i + length) <= window.len()
+            {
+                return Some((offset + i, length));
+            }
+            size *= 2;
+        }
+        let (i, length) = self.search(rest, needle)?;
+        Some((offset + i, length))
+    }
+
     /// `grapheme_extract($this->string, $size, GRAPHEME_EXTR_MAXBYTES,
     /// $start)`, `''` for `false`.
     fn extract(&self, size: usize, start: i64) -> &str {
@@ -238,6 +259,12 @@ impl AbstractString for UnicodeString {
             },
             ignore_case: Some(false),
         }
+    }
+
+    fn with_same_case(&self, string: Vec<u8>) -> Self {
+        let mut str = self.with_string(string);
+        str.ignore_case = self.ignore_case;
+        str
     }
 
     fn ignoring_case(&self) -> bool {
@@ -387,17 +414,18 @@ impl AbstractString for UnicodeString {
         if from.is_empty() {
             return Ok(self.cloned());
         }
-        let mut tail: &str = &self.string;
+        let string = self.string.as_bytes();
         let mut result = Vec::new();
-        while !tail.is_empty() {
-            let Some((i, length)) = self.search(tail, &from) else {
+        let mut offset = 0;
+        while offset < string.len() {
+            let Some((i, length)) = self.search_from(&self.string, &from, offset) else {
                 break;
             };
-            result.extend_from_slice(&tail.as_bytes()[..i]);
+            result.extend_from_slice(&string[offset..i]);
             result.extend_from_slice(to);
-            tail = tail.get(i + length..).unwrap_or_default();
+            offset = i + length;
         }
-        result.extend_from_slice(tail.as_bytes());
+        result.extend_from_slice(string.get(offset..).unwrap_or_default());
         self.renormalized(&result)
     }
 
@@ -462,18 +490,20 @@ impl AbstractString for UnicodeString {
                 "Split delimiter is not a valid UTF-8 string.",
             ));
         };
-        let mut tail: &str = &self.string;
+        let string = self.string.as_bytes();
+        let mut offset = 0;
         let mut chunks = Vec::new();
         let mut limit = limit;
         while limit > 1 {
-            let Some((i, length)) = self.search(tail, &delimiter) else {
+            let Some((i, length)) = self.search_from(&self.string, &delimiter, offset) else {
                 break;
             };
-            chunks.push(self.with_string(tail.as_bytes()[..i].to_vec()));
-            tail = tail.get(i + length..).unwrap_or_default();
+            chunks.push(self.with_string(string[offset..i].to_vec()));
+            offset = i + length;
             limit -= 1;
         }
-        chunks.push(self.with_string(tail.as_bytes().to_vec()));
+        let tail = string.get(offset..).unwrap_or_default();
+        chunks.push(self.with_string(tail.to_vec()));
         Ok(chunks)
     }
 

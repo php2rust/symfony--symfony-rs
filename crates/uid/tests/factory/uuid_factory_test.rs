@@ -120,7 +120,13 @@ fn testCreateTimed() {
         create(Some("@1611076938.057800"))
     );
     assert_eq!("23c8018d9174", &create(None)[24..]);
-    assert_ne!("a984", &create(None)[19..23]);
+    // Test random clock_seq without time ('c984' has a variant uuid_create() never returns)
+    let random_clock_seq = uuid_factory
+        .time_based(Some("7c1ede70-3586-48ed-c984-23c8018d9174".into()))
+        .and_then(|factory| factory.create(None))
+        .unwrap_or_else(|e| panic!("{e:?}"))
+        .to_string();
+    assert_ne!("c984", &random_clock_seq[19..23]);
 
     // Test version override
     let uuid3 = timed(&factory(["6", "1", "5", "4"], None, None), None, None);

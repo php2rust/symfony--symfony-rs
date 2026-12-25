@@ -18,6 +18,7 @@ mod form_extension_bootstrap_4_horizontal_layout_test;
 mod form_extension_bootstrap_4_layout_test;
 mod form_extension_bootstrap_5_horizontal_layout_test;
 mod form_extension_bootstrap_5_layout_test;
+mod form_extension_choice_label_test;
 mod form_extension_daisyui_5_layout_test;
 mod form_extension_div_layout_test;
 mod form_extension_foundation_6_layout_test;

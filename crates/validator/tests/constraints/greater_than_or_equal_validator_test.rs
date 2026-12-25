@@ -39,6 +39,10 @@ fn provide_valid_comparisons() -> Vec<(Arg, Arg)> {
         (Arg::Date("2000/01/01 UTC"), Arg::from("2000/01/01 UTC")),
         (Arg::from("a"), Arg::from("a")),
         (Arg::from("z"), Arg::from("a")),
+        (Arg::from("15"), Arg::from(10)),
+        (Arg::from([1]), Arg::from([1])),
+        (Arg::from(true), Arg::from(true)),
+        (Arg::Object(5), Arg::from("5")),
         (NULL, Arg::from(1)),
     ]
 }
@@ -69,6 +73,41 @@ fn provide_invalid_comparisons() -> Vec<InvalidRow> {
             "DateTime",
         ),
         (Arg::from("b"), "\"b\"", Arg::from("c"), "\"c\"", "string"),
+        (Arg::from("abc"), "\"abc\"", Arg::from(10), "10", "int"),
+        (
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from(0),
+            "0",
+            "int",
+        ),
+        (
+            Arg::from(5),
+            "5",
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (Arg::from([1]), "array", Arg::from(10), "10", "int"),
+        (Arg::from([1]), "array", Arg::from("10"), "\"10\"", "string"),
+        (Arg::from(true), "true", Arg::from(100), "100", "int"),
+        (Arg::from(false), "false", Arg::from(0), "0", "int"),
+        (Arg::from(true), "true", Arg::from("10"), "\"10\"", "string"),
+        (Arg::std_class(), "object", Arg::from(0), "0", "int"),
+        (
+            Arg::std_class(),
+            "object",
+            Arg::from("10"),
+            "\"10\"",
+            "string",
+        ),
+        (
+            Arg::from("abc"),
+            "\"abc\"",
+            Arg::from("5"),
+            "\"5\"",
+            "string",
+        ),
     ]
 }
 
@@ -125,4 +164,9 @@ fn testCompareWithNullValueAtPropertyAt() -> Result<(), Error> {
 #[test]
 fn testCompareWithUninitializedPropertyAtPropertyPath() -> Result<(), Error> {
     case::compare_with_uninitialized_property_at_property_path(&spec())
+}
+
+#[test]
+fn testInvalidStringDateAtPropertyPath() -> Result<(), Error> {
+    case::invalid_string_date_at_property_path(&spec())
 }

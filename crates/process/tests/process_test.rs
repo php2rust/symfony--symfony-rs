@@ -1436,7 +1436,9 @@ fn testIteratorInputDoesNotWaitForOutput() {
 
     let writes = writes.lock().unwrap();
     assert_eq!(20, writes.len());
-    assert!(writes[19] - writes[0] < 1.0);
+    // 0.75 * Process::TIMEOUT_PRECISION
+    let waits = writes.windows(2).filter(|w| w[1] - w[0] >= 0.15).count();
+    assert!(waits < 4, "{writes:?}");
 }
 
 #[test]
@@ -1560,6 +1562,57 @@ fn testInputStreamOnEmpty() {
         "InputStream->onEmpty callback should be called only when the input *becomes* empty"
     );
     assert_eq!("123456", process.get_output().unwrap());
+}
+
+/// `provideOnEmptyResultsWithoutInput()`.
+#[rstest]
+#[case::empty_iterator(|| Some(Input::generator(Vec::new().into_iter())))]
+#[case::empty_generator(|| Some(Input::generator(std::iter::empty())))]
+#[case::empty_string(|| Some(Input::from("")))]
+#[case::null(|| None)]
+fn testTimeoutWhenInputStreamOnEmptyProvidesNoInput(#[case] on_empty: fn() -> Option<Input>) {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let counter = Arc::clone(&calls);
+    let input = InputStream::new();
+    input.on_empty(Some(Box::new(move |_| {
+        assert!(
+            counter.fetch_add(1, Ordering::SeqCst) < 1000,
+            "The onEmpty callback is called in a busy loop."
+        );
+        Ok(on_empty())
+    })));
+    input.write(Some(Input::from("ping"))).unwrap();
+
+    let process = get_process_for_code("echo fread(STDIN, 4); fread(STDIN, 1);");
+    process.set_input(Some(Input::from(input))).unwrap();
+    process.set_timeout(Some(0.5)).unwrap();
+    process.start().unwrap();
+
+    let error = process
+        .wait()
+        .expect_err("A ProcessTimedOutException should have been thrown.");
+    assert_eq!(&Class::ProcessTimedOut, error.class());
+    assert_eq!("ping", process.get_output().unwrap());
+}
+
+/// Output files are polled on Windows, so the size of a piece depends on the time between two polls.
+#[test]
+#[cfg(unix)]
+fn testIteratorOutputComesInBoundedPiecesWhenWrittenFasterThanRead() {
+    let process = get_process_for_code("echo str_repeat(\"*\", 8 << 20);");
+    process.start().unwrap();
+
+    let mut total = 0;
+    let mut max = 0;
+    for item in process.get_iterator(0) {
+        let (_, data) = item.unwrap();
+        total += data.len();
+        max = max.max(data.len());
+    }
+
+    assert_eq!(8 << 20, total);
+    // a piece stops growing once it reaches 1 MiB, the read that crosses that size can add up to one chunk
+    assert!(max < (1 << 20) + CHUNK_SIZE, "{max}");
 }
 
 #[test]

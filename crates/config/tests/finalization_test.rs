@@ -1,4 +1,4 @@
-//! FinalizationTest.php at symfony/config v8.1.10. Names and assertions
+//! FinalizationTest.php at symfony/config v8.1.15. Names and assertions
 //! are PHPUnit's; `assertEquals()` is `phpunit_equals()`.
 //!
 //! Upstream: symfony/config Tests/Definition/FinalizationTest.php

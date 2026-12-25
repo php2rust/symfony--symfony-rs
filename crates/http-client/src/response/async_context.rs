@@ -20,6 +20,18 @@ use crate::contracts::{Chunk, HttpClientInterface, Response};
 use crate::exception::{Exception, Result};
 use crate::internal::generator::Generator;
 use crate::response::async_response::{ChunkIter, Passthru, State};
+use crate::response::transport::{now, push_header};
+
+/// The error for a `max_duration` that is over.
+fn max_duration_reached(url: &Value) -> Exception {
+    let url = url.to_php_string().unwrap_or_default();
+    let message = [
+        b"Max duration was reached for \"".as_slice(),
+        url.as_bytes(),
+        b"\".",
+    ];
+    Exception::transport(message.concat())
+}
 
 /// `AsyncContext`.
 #[derive(Clone)]
@@ -133,12 +145,7 @@ impl AsyncContext {
                 let name = h[..i].to_ascii_lowercase();
                 let value = h[i + 1..].trim_ascii_start();
                 let key = Key::from(PhpString::from(name));
-                let mut values = match headers.get(&key) {
-                    Some(Value::Array(values)) => values.clone(),
-                    _ => PhpArray::new(),
-                };
-                let _ = values.push(Value::String(PhpString::from(value)));
-                headers.insert(key, Value::Array(values));
+                push_header(&mut headers, key, Value::String(PhpString::from(value)));
             }
         }
 
@@ -165,6 +172,14 @@ impl AsyncContext {
         if callback::is_callable(&pause) {
             callback::call(&pause, &[Value::Float(duration)])?;
         } else if 0.0 < duration {
+            let max_duration_expiry = self.lock().max_duration_expiry;
+            if 0.0 != max_duration_expiry && max_duration_expiry <= now() + duration {
+                let left = (max_duration_expiry - now()).max(0.0);
+                std::thread::sleep(std::time::Duration::from_secs_f64(left));
+
+                return Err(max_duration_reached(&self.get_info(Some("url"))));
+            }
+
             std::thread::sleep(std::time::Duration::from_secs_f64(duration));
         }
         Ok(())
@@ -255,20 +270,19 @@ impl AsyncContext {
             );
         }
         let max_duration = php_value::numeric::float_cast(&get(&info, "max_duration"));
-        let total_time = php_value::numeric::float_cast(&get(&info, "total_time"));
-        if 0.0 < max_duration && 0.0 < total_time {
-            let left = max_duration - total_time;
+        let max_duration_expiry = {
+            let mut state = self.lock();
+            if 0.0 == state.max_duration_expiry && 0.0 < max_duration {
+                let total_time = php_value::numeric::float_cast(&get(&info, "total_time"));
+                state.max_duration_expiry = now() + max_duration - total_time;
+            }
+            state.max_duration_expiry
+        };
+        if 0.0 != max_duration_expiry {
+            let left = max_duration_expiry - now();
             options.insert("max_duration", Value::Float(left));
             if 0.0 >= left {
-                let url = get(&info, "url").to_php_string().unwrap_or_default();
-                return Err(Exception::transport(
-                    [
-                        b"Max duration was reached for \"".as_slice(),
-                        url.as_bytes(),
-                        b"\".",
-                    ]
-                    .concat(),
-                ));
+                return Err(max_duration_reached(&get(&info, "url")));
             }
         }
 

@@ -28,8 +28,7 @@ impl PathPackage {
         version_strategy: Arc<dyn VersionStrategyInterface>,
         context: Option<Arc<dyn ContextInterface>>,
     ) -> Self {
-        // `!$basePath`: "" and "0" are falsy.
-        let base_path = if base_path.is_empty() || base_path == b"0" {
+        let base_path = if base_path.is_empty() {
             b"/".to_vec()
         } else {
             let mut slashed = Vec::with_capacity(base_path.len() + 2);

@@ -24,8 +24,8 @@ use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_twig_bridge::service::{
-    CONTAINER_RUNTIME_LOADER, ContainerRuntimeLoader, ENVIRONMENT, EnvironmentObject,
-    ExtensionObject, FILESYSTEM_LOADER, RuntimeObject, new_filesystem_loader,
+    CHAIN_LOADER, CONTAINER_RUNTIME_LOADER, ChainLoaderObject, ContainerRuntimeLoader, ENVIRONMENT,
+    EnvironmentObject, ExtensionObject, FILESYSTEM_LOADER, RuntimeObject, new_filesystem_loader,
 };
 use twig::extension::Extension;
 use twig::extension::debug::DebugExtension;
@@ -190,6 +190,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             },
             settings,
         ))
+    });
+    add(registry, CHAIN_LOADER, |arguments| {
+        let loaders = argument(arguments, 0, "loaders").and_then(Value::as_array);
+        let loaders = loaders.map_or_default(|loaders| loaders.values().cloned().collect());
+        Ok(Value::Object(Arc::new(ChainLoaderObject::new(loaders))))
     });
     add(registry, DEBUG_EXTENSION, |_| {
         Ok(ExtensionObject::value(DEBUG_EXTENSION, || {

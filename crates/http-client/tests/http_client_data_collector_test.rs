@@ -475,6 +475,38 @@ fn testItEscapesCurlCommandArgumentsForAPosixShell() {
 
 #[test]
 #[expect(non_snake_case, reason = "upstream's test name")]
+fn testItGeneratesCurlCommandsForPendingResponses() {
+    let _guard = set_up();
+    let http_client = Arc::new(TraceableHttpClient::new(
+        CurlHttpClient::default_client(),
+        None,
+        None,
+    ));
+    let response = http_client
+        .request(
+            "POST",
+            b"http://localhost:8057/timeout-body",
+            assoc([("json", Value::Array(assoc([("foo", s("bar"))])))]),
+        )
+        .unwrap();
+    response.get_status_code().unwrap();
+
+    let mut sut = HttpClientDataCollector::new();
+    sut.register_client("http_client", http_client);
+    sut.late_collect();
+    let traces = at(&at(&clients(&sut), "http_client"), "traces");
+    let Value::Array(traces) = traces else {
+        panic!("the traces");
+    };
+    let curl_command = at(traces.values().next().unwrap(), "curlCommand");
+    let curl_command = curl_command.to_php_string().expect("a command");
+
+    let curl_command = String::from_utf8_lossy(curl_command.as_bytes());
+    assert!(curl_command.contains("--data-raw '{\"foo\":\"bar\"}'"));
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
 fn testItDoesNotFollowRedirectionsWhenGeneratingCurlCommands() {
     let _guard = set_up();
     let curl_command = curl_command(req_with(

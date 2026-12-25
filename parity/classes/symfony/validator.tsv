@@ -1,9 +1,9 @@
-# symfony/validator at 020b0f92a34367a36ffad5956501f971545a3b9b: upstream file	classes	code lines	status	rust files
+# symfony/validator at 52f1475934438a00dce8a6b9748efab9e8423a04: upstream file	classes	code lines	status	rust files
 Attribute/ExtendsValidationFor.php	ExtendsValidationFor	9	ported	crates/validator/src/attribute/extends_validation_for.rs
 Attribute/HasNamedArguments.php	HasNamedArguments	5	n/a: marks constructors that take PHP named arguments; Rust constructors take typed options	
 Command/DebugCommand.php	DebugCommand	189	ported	crates/validator/src/command/debug_command.rs
 Constraint.php	Constraint	79	ported	crates/validator/src/constraint.rs
-ConstraintValidator.php	ConstraintValidator	96	ported	crates/validator/src/constraint_validator.rs
+ConstraintValidator.php	ConstraintValidator	97	ported	crates/validator/src/constraint_validator.rs
 ConstraintValidatorFactory.php	ConstraintValidatorFactory	16	ported	crates/validator/src/constraint_validator_factory.rs
 ConstraintValidatorFactoryInterface.php	ConstraintValidatorFactoryInterface	5	ported	crates/validator/src/constraint_validator_factory.rs
 ConstraintValidatorInterface.php	ConstraintValidatorInterface	7	ported	crates/validator/src/constraint_validator.rs
@@ -12,7 +12,7 @@ ConstraintViolationInterface.php	ConstraintViolationInterface	15	ported	crates/v
 ConstraintViolationList.php	ConstraintViolationList	94	ported	crates/validator/src/constraint_violation_list.rs
 ConstraintViolationListInterface.php	ConstraintViolationListInterface	12	ported	crates/validator/src/constraint_violation_list.rs
 Constraints/AbstractComparison.php	AbstractComparison	27	ported	crates/validator/src/constraints/abstract_comparison.rs
-Constraints/AbstractComparisonValidator.php	AbstractComparisonValidator	69	ported	crates/validator/src/constraints/abstract_comparison.rs
+Constraints/AbstractComparisonValidator.php	AbstractComparisonValidator	71	ported	crates/validator/src/constraints/abstract_comparison.rs
 Constraints/All.php	All	20	ported	crates/validator/src/constraints/all.rs
 Constraints/AllValidator.php	AllValidator	25	ported	crates/validator/src/constraints/all.rs
 Constraints/AtLeastOneOf.php	AtLeastOneOf	30	ported	crates/validator/src/constraints/at_least_one_of.rs
@@ -34,11 +34,12 @@ Constraints/Cidr.php	Cidr	72	ported	crates/validator/src/constraints/cidr.rs
 Constraints/CidrValidator.php	CidrValidator	56	ported	crates/validator/src/constraints/cidr.rs
 Constraints/Collection.php	Collection	46	ported	crates/validator/src/constraints/collection.rs
 Constraints/CollectionValidator.php	CollectionValidator	52	ported	crates/validator/src/constraints/collection.rs
+Constraints/ComparableValuesTrait.php	ComparableValuesTrait	25	ported	crates/validator/src/constraints/comparable_values.rs
 Constraints/Composite.php	Composite	76	ported	crates/validator/src/constraints/composite.rs
 Constraints/Compound.php	Compound	60	ported	crates/validator/src/constraints/compound.rs
 Constraints/CompoundValidator.php	CompoundValidator	16	ported	crates/validator/src/constraints/compound.rs
 Constraints/Count.php	Count	51	ported	crates/validator/src/constraints/count.rs
-Constraints/CountValidator.php	CountValidator	54	ported	crates/validator/src/constraints/count.rs
+Constraints/CountValidator.php	CountValidator	56	ported	crates/validator/src/constraints/count.rs
 Constraints/Country.php	Country	32	ported	crates/validator/src/constraints/country.rs
 Constraints/CountryValidator.php	CountryValidator	28	ported	crates/validator/src/constraints/country.rs crates/validator/src/constraints/intl_code.rs
 Constraints/CssColor.php	CssColor	60	ported	crates/validator/src/constraints/css_color.rs
@@ -47,7 +48,7 @@ Constraints/Currency.php	Currency	25	ported	crates/validator/src/constraints/cur
 Constraints/CurrencyValidator.php	CurrencyValidator	28	ported	crates/validator/src/constraints/currency.rs crates/validator/src/constraints/intl_code.rs
 Constraints/Date.php	Date	22	ported	crates/validator/src/constraints/date.rs
 Constraints/DateTime.php	DateTime	22	ported	crates/validator/src/constraints/date_time.rs
-Constraints/DateTimeValidator.php	DateTimeValidator	54	ported	crates/validator/src/constraints/date_time.rs
+Constraints/DateTimeValidator.php	DateTimeValidator	62	ported	crates/validator/src/constraints/date_time.rs
 Constraints/DateValidator.php	DateValidator	43	ported	crates/validator/src/constraints/date.rs
 Constraints/DisableAutoMapping.php	DisableAutoMapping	18	ported	crates/validator/src/constraints/auto_mapping.rs
 Constraints/DivisibleBy.php	DivisibleBy	10	ported	crates/validator/src/constraints/divisible_by.rs
@@ -64,11 +65,11 @@ Constraints/ExpressionSyntax.php	ExpressionSyntax	28	ported	crates/validator/src
 Constraints/ExpressionSyntaxValidator.php	ExpressionSyntaxValidator	41	ported	crates/validator/src/constraints/expression_syntax.rs
 Constraints/ExpressionValidator.php	ExpressionValidator	39	ported	crates/validator/src/constraints/expression.rs
 Constraints/File.php	File	162	ported	crates/validator/src/constraints/file.rs
-Constraints/FileValidator.php	FileValidator	252	ported	crates/validator/src/constraints/file.rs
+Constraints/FileValidator.php	FileValidator	253	ported	crates/validator/src/constraints/file.rs
 Constraints/GreaterThan.php	GreaterThan	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/GreaterThanOrEqual.php	GreaterThanOrEqual	10	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/GreaterThanOrEqualValidator.php	GreaterThanOrEqualValidator	12	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/GreaterThanValidator.php	GreaterThanValidator	12	ported	crates/validator/src/constraints/comparisons.rs
+Constraints/GreaterThanOrEqualValidator.php	GreaterThanOrEqualValidator	13	ported	crates/validator/src/constraints/comparisons.rs
+Constraints/GreaterThanValidator.php	GreaterThanValidator	13	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/GroupSequence.php	GroupSequence	11	ported	crates/validator/src/constraints/group_sequence.rs
 Constraints/GroupSequenceProvider.php	GroupSequenceProvider	8	ported	crates/validator/src/constraints/group_sequence_provider.rs
 Constraints/Hostname.php	Hostname	27	ported	crates/validator/src/constraints/hostname.rs
@@ -78,9 +79,9 @@ Constraints/IbanValidator.php	IbanValidator	203	ported	crates/validator/src/cons
 Constraints/IdenticalTo.php	IdenticalTo	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/IdenticalToValidator.php	IdenticalToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Image.php	Image	183	ported	crates/validator/src/constraints/image.rs
-Constraints/ImageValidator.php	ImageValidator	239	ported	crates/validator/src/constraints/image.rs
+Constraints/ImageValidator.php	ImageValidator	242	ported	crates/validator/src/constraints/image.rs
 Constraints/Ip.php	Ip	87	ported	crates/validator/src/constraints/ip.rs
-Constraints/IpValidator.php	IpValidator	60	ported	crates/validator/src/constraints/ip.rs
+Constraints/IpValidator.php	IpValidator	117	ported	crates/validator/src/constraints/ip.rs
 Constraints/IsFalse.php	IsFalse	20	ported	crates/validator/src/constraints/is_false.rs
 Constraints/IsFalseValidator.php	IsFalseValidator	20	ported	crates/validator/src/constraints/is_false.rs
 Constraints/IsNull.php	IsNull	20	ported	crates/validator/src/constraints/is_null.rs
@@ -101,8 +102,8 @@ Constraints/Length.php	Length	72	ported	crates/validator/src/constraints/length.
 Constraints/LengthValidator.php	LengthValidator	79	ported	crates/validator/src/constraints/length.rs
 Constraints/LessThan.php	LessThan	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/LessThanOrEqual.php	LessThanOrEqual	10	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/LessThanOrEqualValidator.php	LessThanOrEqualValidator	12	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/LessThanValidator.php	LessThanValidator	12	ported	crates/validator/src/constraints/comparisons.rs
+Constraints/LessThanOrEqualValidator.php	LessThanOrEqualValidator	13	ported	crates/validator/src/constraints/comparisons.rs
+Constraints/LessThanValidator.php	LessThanValidator	13	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Locale.php	Locale	32	ported	crates/validator/src/constraints/locale.rs
 Constraints/LocaleValidator.php	LocaleValidator	32	ported	crates/validator/src/constraints/locale.rs
 Constraints/Luhn.php	Luhn	26	ported	crates/validator/src/constraints/luhn.rs
@@ -112,7 +113,7 @@ Constraints/MacAddressValidator.php	MacAddressValidator	74	ported	crates/validat
 Constraints/Negative.php	Negative	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/NegativeOrZero.php	NegativeOrZero	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/NoSuspiciousCharacters.php	NoSuspiciousCharacters	61	ported	crates/validator/src/constraints/no_suspicious_characters.rs
-Constraints/NoSuspiciousCharactersValidator.php	NoSuspiciousCharactersValidator	69	ported	crates/validator/src/constraints/no_suspicious_characters.rs
+Constraints/NoSuspiciousCharactersValidator.php	NoSuspiciousCharactersValidator	76	ported	crates/validator/src/constraints/no_suspicious_characters.rs
 Constraints/NotBlank.php	NotBlank	27	ported	crates/validator/src/constraints/not_blank.rs
 Constraints/NotBlankValidator.php	NotBlankValidator	25	ported	crates/validator/src/constraints/not_blank.rs
 Constraints/NotCompromisedPassword.php	NotCompromisedPassword	30	ported	crates/validator/src/constraints/not_compromised_password.rs
@@ -129,7 +130,7 @@ Constraints/PasswordStrengthValidator.php	PasswordStrengthValidator	60	ported	cr
 Constraints/Positive.php	Positive	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/PositiveOrZero.php	PositiveOrZero	7	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/Range.php	Range	73	ported	crates/validator/src/constraints/range.rs
-Constraints/RangeValidator.php	RangeValidator	141	ported	crates/validator/src/constraints/range.rs
+Constraints/RangeValidator.php	RangeValidator	178	ported	crates/validator/src/constraints/range.rs
 Constraints/Regex.php	Regex	58	ported	crates/validator/src/constraints/regex.rs
 Constraints/RegexValidator.php	RegexValidator	32	ported	crates/validator/src/constraints/regex.rs
 Constraints/Required.php	Required	4	ported	crates/validator/src/constraints/existence.rs
@@ -145,15 +146,15 @@ Constraints/TypeValidator.php	TypeValidator	74	ported	crates/validator/src/const
 Constraints/Ulid.php	Ulid	42	ported	crates/validator/src/constraints/ulid.rs
 Constraints/UlidValidator.php	UlidValidator	67	ported	crates/validator/src/constraints/ulid.rs
 Constraints/Unique.php	Unique	39	ported	crates/validator/src/constraints/unique.rs
-Constraints/UniqueValidator.php	UniqueValidator	60	ported	crates/validator/src/constraints/unique.rs
+Constraints/UniqueValidator.php	UniqueValidator	86	ported	crates/validator/src/constraints/unique.rs
 Constraints/Url.php	Url	47	ported	crates/validator/src/constraints/url.rs
 Constraints/UrlValidator.php	UrlValidator	80	ported	crates/validator/src/constraints/url.rs
 Constraints/Uuid.php	Uuid	70	ported	crates/validator/src/constraints/uuid.rs
 Constraints/UuidValidator.php	UuidValidator	138	ported	crates/validator/src/constraints/uuid.rs
 Constraints/Valid.php	Valid	29	ported	crates/validator/src/constraints/valid.rs
 Constraints/ValidValidator.php	ValidValidator	20	ported	crates/validator/src/constraints/valid.rs
-Constraints/Video.php	Video	205	ported	crates/validator/src/constraints/video.rs
-Constraints/VideoValidator.php	VideoValidator	208	ported	crates/validator/src/constraints/video.rs
+Constraints/Video.php	Video	210	ported	crates/validator/src/constraints/video.rs
+Constraints/VideoValidator.php	VideoValidator	224	ported	crates/validator/src/constraints/video.rs
 Constraints/Week.php	Week	42	ported	crates/validator/src/constraints/week.rs
 Constraints/WeekValidator.php	WeekValidator	56	ported	crates/validator/src/constraints/week.rs
 Constraints/When.php	When	40	ported	crates/validator/src/constraints/when.rs
@@ -161,7 +162,7 @@ Constraints/WhenValidator.php	WhenValidator	42	ported	crates/validator/src/const
 Constraints/WordCount.php	WordCount	40	ported	crates/validator/src/constraints/word_count.rs
 Constraints/WordCountValidator.php	WordCountValidator	42	ported	crates/validator/src/constraints/word_count.rs
 Constraints/Xml.php	Xml	48	ported	crates/validator/src/constraints/xml.rs
-Constraints/XmlValidator.php	XmlValidator	65	ported	crates/validator/src/constraints/xml.rs
+Constraints/XmlValidator.php	XmlValidator	109	ported	crates/validator/src/constraints/xml.rs
 Constraints/Yaml.php	Yaml	23	ported	crates/validator/src/constraints/yaml.rs
 Constraints/YamlValidator.php	YamlValidator	41	ported	crates/validator/src/constraints/yaml.rs
 Constraints/ZeroComparisonConstraintTrait.php	ZeroComparisonConstraintTrait	16	ported	crates/validator/src/constraints/abstract_comparison.rs
@@ -196,7 +197,7 @@ GroupProviderInterface.php	GroupProviderInterface	6	ported	crates/validator/src/
 GroupSequenceProviderInterface.php	GroupSequenceProviderInterface	6	ported	crates/validator/src/constraints/group_sequence_provider.rs
 Mapping/AutoMappingStrategy.php	AutoMappingStrategy	10	ported	crates/validator/src/mapping/generic_metadata.rs
 Mapping/CascadingStrategy.php	CascadingStrategy	9	ported	crates/validator/src/mapping/mod.rs
-Mapping/ClassMetadata.php	ClassMetadata	295	ported	crates/validator/src/mapping/class_metadata.rs
+Mapping/ClassMetadata.php	ClassMetadata	298	ported	crates/validator/src/mapping/class_metadata.rs
 Mapping/ClassMetadataInterface.php	ClassMetadataInterface	14	ported	crates/validator/src/mapping/class_metadata.rs
 Mapping/Factory/BlackHoleMetadataFactory.php	BlackHoleMetadataFactory	14	ported	crates/validator/src/mapping/factory/black_hole_metadata_factory.rs
 Mapping/Factory/LazyLoadingMetadataFactory.php	LazyLoadingMetadataFactory	112	ported	crates/validator/src/mapping/factory/lazy_loading_metadata_factory.rs
@@ -210,7 +211,7 @@ Mapping/Loader/FileLoader.php	FileLoader	18	ported	crates/validator/src/mapping/
 Mapping/Loader/FilesLoader.php	FilesLoader	17	ported	crates/validator/src/mapping/loader/files_loader.rs
 Mapping/Loader/LoaderChain.php	LoaderChain	27	ported	crates/validator/src/mapping/loader/loader_chain.rs
 Mapping/Loader/LoaderInterface.php	LoaderInterface	6	ported	crates/validator/src/mapping/loader/mod.rs
-Mapping/Loader/PropertyInfoLoader.php	PropertyInfoLoader	150	ported	crates/validator/src/mapping/loader/property_info_loader.rs
+Mapping/Loader/PropertyInfoLoader.php	PropertyInfoLoader	160	ported	crates/validator/src/mapping/loader/property_info_loader.rs
 Mapping/Loader/StaticMethodLoader.php	StaticMethodLoader	29	ported	crates/validator/src/mapping/loader/static_method_loader.rs
 Mapping/Loader/XmlFileLoader.php	XmlFileLoader	147	ported	crates/validator/src/mapping/loader/xml_file_loader.rs
 Mapping/Loader/XmlFilesLoader.php	XmlFilesLoader	8	ported	crates/validator/src/mapping/loader/xml_files_loader.rs
@@ -228,7 +229,7 @@ Util/PropertyPath.php	PropertyPath	17	ported	crates/validator/src/util/property_
 Validation.php	Validation	40	ported	crates/validator/src/validation.rs
 Validator/ContextualValidatorInterface.php	ContextualValidatorInterface	12	ported	crates/validator/src/validator/mod.rs
 Validator/LazyProperty.php	LazyProperty	12	ported	crates/validator/src/validator/mod.rs
-Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	511	ported	crates/validator/src/groups.rs crates/validator/src/validator/recursive_contextual_validator.rs
+Validator/RecursiveContextualValidator.php	RecursiveContextualValidator	517	ported	crates/validator/src/groups.rs crates/validator/src/validator/recursive_contextual_validator.rs
 Validator/RecursiveValidator.php	RecursiveValidator	71	ported	crates/validator/src/validator/recursive_validator.rs
 Validator/TraceableValidator.php	TraceableValidator	83	ported	crates/validator/src/validator/traceable_validator.rs
 Validator/ValidatorInterface.php	ValidatorInterface	14	ported	crates/validator/src/validator/mod.rs

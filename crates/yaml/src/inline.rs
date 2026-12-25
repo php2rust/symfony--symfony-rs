@@ -6,9 +6,9 @@
 //! resets the flags (and the file name) and keeps the line number, and
 //! the nested calls PHP makes with default flags keep the static ones.
 //!
-//! The input is bytes, as a PHP string. Where upstream matches a `/u`
-//! pattern through `Parser::preg_match()`, input that is not UTF-8 fails
-//! with PCRE's message, as there. PHP constants and enums come from the
+//! The input is bytes, as a PHP string. A double-quoted string that is
+//! not UTF-8 is PHP's `TypeError` in upstream; here it is a
+//! `ParseException` with the `TypeError`'s message. PHP constants and enums come from the
 //! `Environment`'s registry; `unserialize()` creates only the classes it
 //! allows (PLAN.md decision 3). A `ParseException` that a class's
 //! constructor or an error handler throws while `unserialize()` runs ends
@@ -25,7 +25,7 @@ use std::sync::{Arc, LazyLock};
 use php_value::constants::Registry;
 use php_value::datetime::{DateTime, DateTimeImmutable};
 use php_value::numeric::{
-    Number, float_to_string, hexdec, is_numeric, octdec, string_to_float, string_to_int,
+    Number, hexdec, is_numeric, octdec, string_to_float, string_to_int, var_export_float,
 };
 use php_value::object::{ArrayObject, EnumCase, StdClass, to_array};
 use php_value::serialize::{Classes, Unserializer, serialize};
@@ -71,18 +71,18 @@ impl Environment {
 /// Anchors defined so far (`&name`), keyed as PHP array keys.
 pub type References = HashMap<Key, Value>;
 
-/// PCRE's message when a `/u` pattern meets bytes that are not UTF-8.
-const MALFORMED_UTF8: &str = "Malformed UTF-8 characters, possibly incorrectly encoded";
+/// PHP's `TypeError` when a double-quoted string is not UTF-8.
+const UNESCAPER_TYPE_ERROR: &str = "Symfony\\Component\\Yaml\\Unescaper::unescapeDoubleQuotedString(): Return value must be of type string, null returned";
 
 fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).unwrap_or_else(|e| unreachable!("constant pattern {pattern}: {e}"))
 }
 
-/// `REGEX_QUOTED_STRING`, anchored (`/A`), with `/u`. Possessive
+/// `REGEX_QUOTED_STRING`, anchored (`/A`). Possessive
 /// quantifiers become greedy: the classes exclude what follows them, so
 /// the matches are the same.
 static QUOTED: LazyLock<Regex> =
-    LazyLock::new(|| regex(r#"^(?:"([^"\\]*(?:\\.[^"\\]*)*)"|'([^']*(?:''[^']*)*)')"#));
+    LazyLock::new(|| regex(r#"(?-u)^(?:"([^"\\]*(?:\\.[^"\\]*)*)"|'([^']*(?:''[^']*)*)')"#));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)[ \t]+#"));
 static ANCHOR: LazyLock<Regex> =
     LazyLock::new(|| regex(r"(?-u)^&([^ \t,\[\]\{\}\n]+)[ \t\n\x0b\x0c\r]*"));
@@ -94,6 +94,10 @@ static FLOAT: LazyLock<Regex> =
 static DUMP_NUMBER: LazyLock<Regex> =
     LazyLock::new(|| regex(r"(?-u)^[+-]?[0-9][0-9_]*(\.[0-9_]+)?\n?\z"));
 static DUMP_OCTAL: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^[+-]?0o[0-7_]+\n?\z"));
+/// `/!php\/(?:const|enum) [^ ,\]]+?(?<!:): +[^ ,\]]/A` on the text before
+/// the next `,` or `]`: a `!php/const` or `!php/enum` key.
+static CONSTANT_KEY: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?-u)^!php/(?:const|enum) [^ ,\]]*[^ ,\]:]: +[^ ,\]]"));
 static BASE64: LazyLock<Regex> = LazyLock::new(|| regex(r"(?i-u)^[A-Z0-9+/]+={0,2}\n?\z"));
 
 /// A delimiter of `parseScalar()`, as the regex fragments upstream joins.
@@ -125,12 +129,18 @@ impl Delimiter {
 }
 
 const SEQUENCE_DELIMITERS: &[Delimiter] = &[Delimiter::Byte(b','), Delimiter::Byte(b']')];
+const QUOTED_SEQUENCE_DELIMITERS: &[Delimiter] = &[
+    Delimiter::Byte(b','),
+    Delimiter::Byte(b']'),
+    Delimiter::Byte(b':'),
+];
 const MAPPING_DELIMITERS: &[Delimiter] = &[
     Delimiter::Byte(b','),
     Delimiter::Byte(b'}'),
     Delimiter::Byte(b'\n'),
 ];
-const KEY_DELIMITERS: &[Delimiter] = &[Delimiter::Byte(b':'), Delimiter::Byte(b' ')];
+const KEY_DELIMITERS: &[Delimiter] = &[Delimiter::Byte(b':')];
+const KEY_OR_SPACE_DELIMITERS: &[Delimiter] = &[Delimiter::Byte(b':'), Delimiter::Byte(b' ')];
 
 /// PHP's `trim()` characters.
 fn is_trim(b: u8) -> bool {
@@ -149,6 +159,15 @@ pub(crate) fn trim(s: &[u8]) -> &[u8] {
 fn ltrim_chars<'a>(s: &'a [u8], chars: &[u8]) -> &'a [u8] {
     let start = s.iter().position(|b| !chars.contains(b)).unwrap_or(s.len());
     &s[start..]
+}
+
+/// `strcspn($s, $chars, $offset)`.
+fn strcspn(s: &[u8], chars: &[u8], offset: usize) -> usize {
+    s.get(offset..)
+        .unwrap_or(b"")
+        .iter()
+        .take_while(|b| !chars.contains(b))
+        .count()
 }
 
 /// PHP truthiness of a string: not `""` and not `"0"`.
@@ -442,9 +461,6 @@ impl Inline {
         i: &mut usize,
     ) -> Result<PhpString, ParseException> {
         let subject = scalar.get(*i..).unwrap_or(b"");
-        if std::str::from_utf8(subject).is_err() {
-            return Err(ParseException::message_only(MALFORMED_UTF8));
-        }
         let Some(m) = QUOTED.find(subject) else {
             return Err(self.error(
                 format!("Malformed inline YAML string: \"{}\".", lossy(subject)),
@@ -454,9 +470,10 @@ impl Inline {
         let matched = m.as_bytes();
         let inner = &matched[1..matched.len() - 1];
         let output = if scalar[*i] == b'"' {
-            // `subject` is UTF-8 and the match ends on a quote.
+            // `preg_replace_callback()` with `/u` returns null for
+            // anything but UTF-8.
             let text = std::str::from_utf8(inner)
-                .map_err(|_| ParseException::message_only(MALFORMED_UTF8))?;
+                .map_err(|_| ParseException::message_only(UNESCAPER_TYPE_ERROR))?;
             unescape_double_quoted_string(text)?
         } else {
             unescape_single_quoted_string(inner)
@@ -501,6 +518,7 @@ impl Inline {
         let mut last_token: Option<&str> = None;
         while *i < len {
             if sequence[*i] == b']' {
+                state.count_nodes(output.len());
                 return Ok(Value::Array(output));
             }
             if sequence[*i] == b',' || sequence[*i] == b' ' {
@@ -524,6 +542,7 @@ impl Inline {
             {
                 let mut value = Value::Null;
                 references.insert(anchor.clone(), value.clone());
+                state.anchor_node_counts.insert(anchor.clone(), 0);
                 if let Some(tag) = &tag
                     && !tag.is_empty()
                 {
@@ -538,74 +557,59 @@ impl Inline {
                 break;
             }
 
+            let node_count = state.node_count;
+
             let value = match sequence[*i] {
                 b'[' => self.parse_sequence(state, sequence, flags, i, references)?,
                 b'{' => self.parse_mapping(state, sequence, flags, i, references)?,
                 _ => {
+                    // a !php/const or !php/enum key of an embedded mapping is evaluated by parse_mapping()
+                    let offset = *i;
+                    let until = strcspn(sequence, b",]", offset);
+                    let evaluate =
+                        tag.is_none() && !CONSTANT_KEY.is_match(&sequence[offset..offset + until]);
+                    let quoted = matches!(sequence[offset], b'"' | b'\'');
                     let mut is_quoted = false;
-                    let mut value = self.parse_scalar(
+                    let value = self.parse_scalar(
                         sequence,
                         flags,
-                        Some(SEQUENCE_DELIMITERS),
+                        Some(if quoted {
+                            QUOTED_SEQUENCE_DELIMITERS
+                        } else {
+                            SEQUENCE_DELIMITERS
+                        }),
                         i,
-                        tag.is_none(),
+                        evaluate,
                         references,
                         &mut is_quoted,
                         Some(state),
                     )?;
+
+                    let followed_by_colon =
+                        ltrim_chars(&sequence[*i..], b" ").first() == Some(&b':');
+                    let mut value = if quoted && followed_by_colon {
+                        // embedded mapping with a quoted key
+                        *i = find_embedded_mapping_end(sequence, offset);
+                        let embedded = [b"{", &sequence[offset..*i], b"}"].concat();
+                        self.parse_mapping(state, &embedded, flags, &mut 0, references)?
+                    } else {
+                        value
+                    };
 
                     // the value can be an array if a reference has been resolved to an array var
                     if let Value::String(s) = &value
                         && !is_quoted
                         && contains(s, b": ")
                     {
-                        // embedded mapping?
-                        let mut j = *i;
-                        let mut mapping_value = s.as_bytes().to_vec();
-                        let mut mapping_exception;
-                        loop {
-                            let mut wrapped = b"{".to_vec();
-                            wrapped.extend_from_slice(&mapping_value);
-                            wrapped.push(b'}');
-                            let mut pos = 0;
-                            match self.parse_mapping(state, &wrapped, flags, &mut pos, references) {
-                                Ok(mapping) => {
-                                    value = mapping;
-                                    *i = j;
-                                    mapping_exception = None;
-                                    break;
-                                }
-                                Err(exception) => {
-                                    mapping_exception = Some(exception);
-                                    if j >= len {
-                                        break;
-                                    }
-                                    mapping_value.push(sequence[j]);
-                                    j += 1;
-                                    if j >= len {
-                                        break;
-                                    }
-                                    let mut quoted = false;
-                                    let next = self.parse_scalar(
-                                        sequence,
-                                        flags,
-                                        Some(SEQUENCE_DELIMITERS),
-                                        &mut j,
-                                        tag.is_none(),
-                                        references,
-                                        &mut quoted,
-                                        None,
-                                    )?;
-                                    mapping_value.extend_from_slice(&concat_string(&next));
-                                }
-                            }
-                            if j >= len {
-                                break;
-                            }
+                        // embedded mapping, whose value can be a collection that spans several scalars
+                        let mut embedded = [b"{", s.as_bytes()].concat();
+                        let end = find_embedded_mapping_end(sequence, offset);
+                        if *i < end {
+                            embedded.extend_from_slice(&sequence[*i..end]);
+                            *i = end;
                         }
-                        if let Some(exception) = mapping_exception {
-                            return Err(exception);
-                        }
+                        embedded.push(b'}');
+                        value = self.parse_mapping(state, &embedded, flags, &mut 0, references)?;
                     }
                     *i -= 1;
                     value
@@ -614,6 +618,7 @@ impl Inline {
 
             if let Some(anchor) = &anchor_ref {
                 references.insert(anchor.clone(), value.clone());
+                state.set_anchor_node_count(anchor.clone(), node_count);
             }
             let value = match &tag {
                 Some(tag) if !tag.is_empty() => tagged(tag, value),
@@ -682,6 +687,8 @@ impl Inline {
                     continue;
                 }
                 b'}' => {
+                    state.count_nodes(output.len());
+
                     if self.object_for_map {
                         return Ok(StdClass::object(output));
                     }
@@ -691,13 +698,33 @@ impl Inline {
             }
 
             // key
+            let key_anchor = Self::parse_anchor(mapping, i);
+
+            let complex = match mapping.get(*i) {
+                None => break,
+                Some(b'?') => matches!(mapping.get(*i + 1), Some(b' ' | b'\t')),
+                Some(&c) => matches!(c, b'[' | b'{'),
+            };
+            if complex {
+                return Err(self.mapping_error("Complex mappings are not supported.", mapping));
+            }
+
             let offset_before_key_parsing = *i;
             let is_key_quoted = matches!(mapping[*i], b'"' | b'\'');
+            let rest = &mapping[*i..];
+            let key_delimiters = if is_key_quoted
+                || rest.starts_with(b"!php/const ")
+                || rest.starts_with(b"!php/enum ")
+            {
+                KEY_OR_SPACE_DELIMITERS
+            } else {
+                KEY_DELIMITERS
+            };
             let mut quoted = false;
             let mut key = self.parse_scalar(
                 mapping,
                 flags,
-                Some(KEY_DELIMITERS),
+                Some(key_delimiters),
                 i,
                 false,
                 references,
@@ -709,31 +736,53 @@ impl Inline {
                 return Err(self.mapping_error("Missing mapping key.", mapping));
             }
 
-            if let Value::String(k) = &key
-                && (k.as_bytes() == b"!php/const" || k.as_bytes() == b"!php/enum")
-            {
-                let mut joined = k.as_bytes().to_vec();
-                joined.push(b' ');
-                let mut quoted = false;
-                let rest = self.parse_scalar(
-                    mapping,
-                    flags,
-                    Some(&[Delimiter::LoneColon]),
-                    i,
-                    false,
-                    references,
-                    &mut quoted,
-                    None,
-                )?;
-                joined.extend_from_slice(&concat_string(&rest));
-                let mut quoted = false;
-                key = self.evaluate_scalar(
-                    state,
-                    &joined,
-                    flags,
-                    &mut References::new(),
-                    &mut quoted,
-                )?;
+            let mut is_key_evaluated = false;
+            if !is_key_quoted && let Value::String(k) = &key {
+                if k.contains(&b',') {
+                    return Err(ParseException::new(
+                        format!("Malformed inline YAML string: \"{}\".", lossy(mapping)),
+                        self.parsed_line_number + 1,
+                        None,
+                        self.parsed_filename.clone(),
+                    ));
+                }
+
+                let is_constant = matches!(k.as_bytes(), b"!php/const" | b"!php/enum");
+                is_key_evaluated =
+                    is_constant || k.starts_with(b"*") || k.starts_with(b"!!binary ");
+
+                if is_key_evaluated {
+                    let mut joined = k.as_bytes().to_vec();
+                    if is_constant {
+                        joined.push(b' ');
+                        let rest = self.parse_scalar(
+                            mapping,
+                            flags,
+                            Some(&[Delimiter::LoneColon]),
+                            i,
+                            false,
+                            references,
+                            &mut false,
+                            None,
+                        )?;
+                        joined.extend_from_slice(&concat_string(&rest));
+                    }
+                    key = self.evaluate_scalar(state, &joined, flags, references, &mut false)?;
+
+                    if !matches!(key, Value::String(_) | Value::Int(_)) {
+                        let kind = if matches!(key, Value::Float(_)) {
+                            "Numeric"
+                        } else {
+                            "Non-string"
+                        };
+                        return Err(self.mapping_error(
+                            format!(
+                                "{kind} keys are not supported. Quote your evaluable mapping keys instead."
+                            ),
+                            mapping,
+                        ));
+                    }
+                }
             }
 
             if self.object_for_map
@@ -751,7 +800,10 @@ impl Inline {
                 None => break,
             }
 
-            if !is_key_quoted && let Value::String(k) = &key {
+            if !is_key_quoted
+                && !is_key_evaluated
+                && let Value::String(k) = &key
+            {
                 let mut quoted = false;
                 let evaluated_key =
                     self.evaluate_scalar(state, k, flags, references, &mut quoted)?;
@@ -779,14 +831,22 @@ impl Inline {
                 ));
             }
 
-            let is_merge_key =
-                !is_key_quoted && key.as_string().is_some_and(|k| k.as_bytes() == b"<<");
+            if let Some(anchor) = key_anchor {
+                references.insert(anchor.clone(), key.clone());
+                state.anchor_node_counts.insert(anchor, 0);
+            }
+
+            let is_merge_key = !is_key_quoted
+                && !is_key_evaluated
+                && key.as_string().is_some_and(|k| k.as_bytes() == b"<<");
             if is_merge_key {
                 allow_overwrite = true;
             }
 
+            *i += 1;
+
             while *i < len {
-                if matches!(mapping[*i], b':' | b' ' | b'\n') {
+                if matches!(mapping[*i], b' ' | b'\n') {
                     *i += 1;
                     continue;
                 }
@@ -802,6 +862,7 @@ impl Inline {
                 {
                     let value = Value::Null;
                     references.insert(anchor.clone(), value.clone());
+                    state.anchor_node_counts.insert(anchor.clone(), 0);
                     if !is_merge_key {
                         if allow_overwrite || !isset(&output, &key) {
                             let value = match &tag {
@@ -820,12 +881,15 @@ impl Inline {
                     break;
                 }
 
+                let node_count = state.node_count;
+
                 match mapping[*i] {
                     b'[' => {
                         // nested sequence
                         let value = self.parse_sequence(state, mapping, flags, i, references)?;
                         if let Some(anchor) = &anchor_ref {
                             references.insert(anchor.clone(), value.clone());
+                            state.set_anchor_node_count(anchor.clone(), node_count);
                         }
                         // Spec: Keys MUST be unique; first one wins.
                         // Parser cannot abort this mapping earlier, since lines
@@ -864,6 +928,7 @@ impl Inline {
                         let value = self.parse_mapping(state, mapping, flags, i, references)?;
                         if let Some(anchor) = &anchor_ref {
                             references.insert(anchor.clone(), value.clone());
+                            state.set_anchor_node_count(anchor.clone(), node_count);
                         }
                         if is_merge_key {
                             output.union(&to_array(&value));
@@ -891,6 +956,7 @@ impl Inline {
                         )?;
                         if let Some(anchor) = &anchor_ref {
                             references.insert(anchor.clone(), value.clone());
+                            state.set_anchor_node_count(anchor.clone(), node_count);
                         }
                         if is_merge_key {
                             let value = if self.object_for_map && is_std_class(&value) {
@@ -973,6 +1039,7 @@ impl Inline {
                 ));
             };
             state.count_alias(
+                &Key::from_bytes(&value),
                 &referenced,
                 self.parsed_line_number + 1,
                 None,
@@ -1091,8 +1158,15 @@ impl Inline {
         if let Some(s) = scalar.strip_prefix(b"!!str ") {
             if matches!(s.first(), Some(b'"' | b'\'')) {
                 *is_quoted_string = true;
-                let mut i = 0;
-                return Ok(Value::String(self.parse_quoted_scalar(s, &mut i)?));
+                let mut i = scalar.len() - s.len();
+                let quoted = self.parse_quoted_scalar(scalar, &mut i)?;
+                if i < scalar.len() {
+                    return Err(self.error(
+                        format!("Unexpected characters near \"{}\".", lossy(&scalar[i..])),
+                        Some(scalar),
+                    ));
+                }
+                return Ok(Value::String(quoted));
             }
             return Ok(string(s));
         }
@@ -1348,22 +1422,22 @@ impl Inline {
         if parsed.is_empty() {
             return Ok(PhpString::default());
         }
-        let parsed = self.parse_scalar_simple(&parsed, Flags::NONE, true)?;
-        if parsed
-            .as_string()
-            .is_some_and(php_value::PhpString::is_empty)
-        {
+        let parsed = if matches!(parsed[0], b'"' | b'\'') {
+            let mut i = 0;
+            let quoted = self.parse_quoted_scalar(&parsed, &mut i)?;
+            if i < parsed.len() {
+                return Err(self.error(
+                    format!("Unexpected characters near \"{}\".", lossy(&parsed[i..])),
+                    Some(scalar),
+                ));
+            }
+            quoted
+        } else {
+            PhpString::from(parsed)
+        };
+        if parsed.is_empty() {
             return Ok(PhpString::default());
         }
-        let Some(parsed) = scalar_string(&parsed) else {
-            return Err(self.error(
-                format!(
-                    "The \"!!binary\" tag only supports a base64 encoded string, got \"{}\".",
-                    parsed.debug_type()
-                ),
-                Some(scalar),
-            ));
-        };
         if parsed.len() % 4 != 0 {
             return Err(self.error(
                 format!(
@@ -1477,7 +1551,12 @@ impl Inline {
         {
             let mut output = Vec::new();
             for val in value.values() {
-                output.push(self.dump(val, flags, false)?);
+                let dumped = self.dump(val, flags, false)?;
+                output.push(if dumped.is_empty() {
+                    PhpString::from("null")
+                } else {
+                    dumped
+                });
             }
             return Ok(PhpString::from(format!("[{}]", join(&output, ", "))));
         }
@@ -1524,6 +1603,72 @@ fn join(parts: &[PhpString], separator: &str) -> String {
         .map(|p| p.to_string_lossy().into_owned())
         .collect::<Vec<_>>()
         .join(separator)
+}
+
+/// `findEmbeddedMappingEnd()`: the offset of the `,` or `]` that ends the
+/// embedded mapping starting at `i`.
+///
+/// Tokens are split the same way as in `Parser::lexInlineStructure()`.
+fn find_embedded_mapping_end(sequence: &[u8], mut i: usize) -> usize {
+    let mut closing_tags = Vec::new();
+    let len = sequence.len();
+    let mut start = i;
+
+    while i < len {
+        match sequence[i] {
+            b'[' => closing_tags.push(b']'),
+            b'{' => closing_tags.push(b'}'),
+            b',' => {
+                if closing_tags.is_empty() {
+                    return i;
+                }
+            }
+            c @ (b']' | b'}') => {
+                if closing_tags.pop() != Some(c) {
+                    return i;
+                }
+            }
+            b'"' | b'\'' | b'&' | b'*' => {
+                // a plain scalar can contain quotes, anchors and aliases, so the tokens are split again from `start`
+                let end = i;
+                i = start;
+                while i <= end && i < len {
+                    i = token_end(sequence, i);
+                }
+                start = i;
+                continue;
+            }
+            _ => {
+                // spaces, colons and plain scalars
+                i += strcspn(sequence, b",[]{}\"'&*", i);
+                continue;
+            }
+        }
+        i += 1;
+        start = i;
+    }
+
+    len
+}
+
+/// The end of the token at `i`: a blank, a colon, a quoted string, an
+/// anchor, an alias or a plain scalar.
+fn token_end(sequence: &[u8], mut i: usize) -> usize {
+    match sequence[i] {
+        b' ' | b'\t' | b':' => i + 1,
+        quotation @ (b'"' | b'\'') => {
+            i += 1;
+            while i < sequence.len() && sequence[i] != quotation {
+                if sequence[i] == b'\\' && quotation == b'"' {
+                    i += 1;
+                }
+                i += 1;
+            }
+            i + 1
+        }
+        b'&' | b'*' => i + 1 + strcspn(sequence, b" \t,[]{}", i + 1),
+        _ => i + strcspn(sequence, b",:[]{}", i).max(1),
+    }
 }
 
 fn tagged(tag: &str, value: Value) -> Value {
@@ -1639,20 +1784,11 @@ fn dump_null(flags: Flags, root_level: bool) -> PhpString {
     PhpString::from("null")
 }
 
-/// The float branch of `dump()`, under the C locale.
-#[expect(
-    clippy::float_cmp,
-    reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-)]
+/// The float branch of `dump()`: `var_export()`, with YAML's infinity.
 fn dump_float(value: f64) -> String {
-    let repr = float_to_string(value);
+    let repr = var_export_float(value);
     if value.is_infinite() {
         return repr.replace("INF", ".Inf");
-    }
-    // floor($value) == $value && $repr == $value
-    if value.floor() == value && string_to_float(repr.as_bytes()) == value && !repr.contains('E') {
-        // Preserve float data type since storing a whole number will result in integer value.
-        return format!("{repr}.0");
     }
     repr
 }

@@ -41,10 +41,20 @@ fn is_map_object(value: &Value) -> bool {
     })
 }
 
-/// `\is_string($value) && str_contains($value, "\n") && !str_contains($value, "\r")`.
+/// `\is_string($value) && $this->canBeDumpedAsLiteralBlock($value)`.
+///
+/// Literal blocks cannot contain invalid UTF-8, non-printable characters
+/// or line breaks other than "\n", and YAML 1.1 reads U+0085, U+2028 and
+/// U+2029 as line breaks.
 fn multi_line(value: &Value) -> Option<&[u8]> {
     let s = value.as_string()?.as_bytes();
-    (s.contains(&b'\n') && !s.contains(&b'\r')).then_some(s)
+    let refused = |c: char| {
+        matches!(
+            c,
+            '\0'..='\x08' | '\x0b'..='\x1f' | '\x7f' | '\u{85}' | '\u{2028}' | '\u{2029}'
+        )
+    };
+    (s.contains(&b'\n') && !std::str::from_utf8(s).ok()?.contains(refused)).then_some(s)
 }
 
 /// The YAML dumper.

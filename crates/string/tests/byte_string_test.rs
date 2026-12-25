@@ -405,3 +405,35 @@ fn testFromRandomAlphabetMin() {
         e.message()
     );
 }
+
+#[test]
+fn testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset() {
+    run_testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset();
+}
+
+#[test]
+fn testSnakeWithLongUppercaseRun() {
+    run_testSnakeWithLongUppercaseRun();
+}
+
+#[test]
+fn testEnsureStartAndEndWithManyRepetitions() {
+    run_testEnsureStartAndEndWithManyRepetitions();
+}
+
+#[test]
+fn testToByteStringFromWindows1252() {
+    let converted = |string: &[u8], encoding: Option<&str>| {
+        let string = S::new(string).to_byte_string(encoding).unwrap();
+        string.as_bytes().to_vec()
+    };
+    assert_eq!("\u{E9}".as_bytes(), converted(b"\xE9", Some("UTF-8")));
+    assert_eq!("\u{20AC}".as_bytes(), converted(b"\x80", Some("utf8")));
+    assert_eq!(b"\xE9", &*converted(b"\xE9", Some("Windows-1252")));
+    assert_eq!(b"\xA4", &*converted(b"\x80", Some("ISO-8859-15")));
+    assert_eq!(b"\xE9", &*converted(b"\xE9", None));
+    assert_eq!(
+        b"\xE9",
+        &*converted("\u{E9}".as_bytes(), Some("Windows-1252"))
+    );
+}

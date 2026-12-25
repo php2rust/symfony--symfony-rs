@@ -1,7 +1,7 @@
 # Symfony Monolog Bridge
 
-Private workspace crate: a port of `symfony/monolog-bridge` v8.1.9
-(`90747e82`) on [monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs).
+Private workspace crate: a port of `symfony/monolog-bridge` v8.1.15
+(`fcef9545`) on [monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

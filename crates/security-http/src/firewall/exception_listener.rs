@@ -375,6 +375,10 @@ impl ExceptionListener {
             if request.has_session(false)
                 && request.is_method_safe().map_err(boxed)?
                 && !request.is_xml_http_request()
+                && request
+                    .headers()
+                    .get("Sec-Fetch-Mode", None)
+                    .is_none_or(|mode| mode.as_bytes() != b"no-cors")
             {
                 let session = request.get_session().map_err(boxed)?;
                 let uri = request.get_uri().map_err(boxed)?;

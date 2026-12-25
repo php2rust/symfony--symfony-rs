@@ -63,12 +63,12 @@ pub trait UserWrapper {
     /// `stream_set_option($option, $arg1, $arg2)`.
     fn stream_set_option(&mut self, option: i64, arg1: i64, arg2: Option<i64>) -> bool;
 
-    /// `stream_stat()`.
+    /// `stream_stat()`: `None` for PHP's `false`.
     ///
     /// # Errors
     ///
     /// A PHP `\Error` the method lets through.
-    fn stream_stat(&mut self) -> Result<PhpArray>;
+    fn stream_stat(&mut self) -> Result<Option<PhpArray>>;
 }
 
 /// A stream PHP opened on a user wrapper.

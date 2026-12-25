@@ -77,6 +77,8 @@ impl ServerSentEvent {
             content = rest;
         }
 
+        let mut data: Option<Vec<u8>> = None;
+
         for line in split_lines(content) {
             let colon = line.iter().position(|&b| b == b':');
             if colon == Some(0) {
@@ -89,12 +91,23 @@ impl ServerSentEvent {
 
             match field {
                 b"id" => event.id = substr(line, i).to_vec(),
-                b"event" => event.event_type = substr(line, i).to_vec(),
+                b"event" => {
+                    let event_type = substr(line, i);
+                    event.event_type = if event_type.is_empty() {
+                        b"message".to_vec()
+                    } else {
+                        event_type.to_vec()
+                    };
+                }
                 b"data" => {
-                    if !event.data.is_empty() {
-                        event.data.push(b'\n');
+                    let line = substr(line, i);
+                    match &mut data {
+                        Some(data) => {
+                            data.push(b'\n');
+                            data.extend_from_slice(line);
+                        }
+                        None => data = Some(line.to_vec()),
                     }
-                    event.data.extend_from_slice(substr(line, i));
                 }
                 b"retry" => {
                     let retry = substr(line, i);
@@ -107,6 +120,7 @@ impl ServerSentEvent {
             }
         }
 
+        event.data = data.unwrap_or_default();
         event
     }
 

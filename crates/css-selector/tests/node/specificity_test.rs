@@ -1,4 +1,4 @@
-//! SpecificityTest.php at symfony/css-selector v8.1.6, on upstream's
+//! SpecificityTest.php at symfony/css-selector v8.1.14, on upstream's
 //! provider rows (tests/data/php.json).
 //!
 //! Upstream: symfony/css-selector Tests/Node/SpecificityTest.php

@@ -2,8 +2,8 @@
 //! (PLAN.md decision 9): `parse()`, `loadFile()`,
 //! `convertDomElementToArray()`, `phpize()` and `getXmlErrors()`.
 //!
-//! What `DOMDocument` does is `php_dom`'s: `loadXML()` with
-//! `validateOnParse` and `schemaValidateSource()`, with libxml 2.9.14's
+//! What `DOMDocument` does is `php_dom`'s: `loadXML()` and
+//! `schemaValidateSource()`, with libxml 2.9.14's
 //! errors. libxml's error buffer is the list each call returns; a
 //! validation callable adds to it through the list it is given.
 //! `libxml_use_internal_errors()` is `php_dom::libxml_use_internal_errors`,
@@ -62,7 +62,7 @@ impl XmlUtils {
         let internal_errors = libxml_use_internal_errors(Some(true));
 
         let options = LoadOptions {
-            validate_on_parse: true,
+            validate_on_parse: false,
         };
         let loaded = match load_xml(content, options) {
             Ok(loaded) => loaded,

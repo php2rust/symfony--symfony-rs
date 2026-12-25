@@ -4,7 +4,8 @@
 use std::sync::Arc;
 
 use php_date::object::date_of;
-use php_value::Value;
+use php_value::object::{GenericObject, StringableObject};
+use php_value::{PhpArray, Value};
 use symfony_clock::{MockClock, SharedClock};
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraint_validator::pretty_date;
@@ -38,11 +39,16 @@ fn provide_valid_comparisons() -> Vec<(Arg, Arg)> {
         (Arg::Date("2005/01/01 UTC"), Arg::from("2001/01/01 UTC")),
         (Arg::Object(5), Arg::Object(4)),
         (Arg::from("333"), Arg::from("22")),
+        (Arg::from("15"), Arg::from(10)),
+        (Arg::from([1, 2]), Arg::from([1])),
+        (Arg::from(true), Arg::from(false)),
+        (Arg::Object(5), Arg::from("4")),
         (NULL, Arg::from(1)),
     ]
 }
 
 /// `provideInvalidComparisons()`.
+#[expect(clippy::too_many_lines, reason = "one data provider, as upstream's")]
 fn provide_invalid_comparisons() -> Vec<InvalidRow> {
     vec![
         (Arg::from(1), "1", Arg::from(2), "2", "int"),
@@ -115,6 +121,47 @@ fn provide_invalid_comparisons() -> Vec<InvalidRow> {
             "\"22\"",
             Arg::from("22"),
             "\"22\"",
+            "string",
+        ),
+        (Arg::from("abc"), "\"abc\"", Arg::from(10), "10", "int"),
+        (
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            Arg::from(0),
+            "0",
+            "int",
+        ),
+        (
+            Arg::from(5),
+            "5",
+            Arg::Date("2000/01/01"),
+            "Jan 1, 2000, 12:00\u{202F}AM",
+            "DateTime",
+        ),
+        (Arg::from([1]), "array", Arg::from(0), "0", "int"),
+        (Arg::from([1]), "array", Arg::from("0"), "\"0\"", "string"),
+        (Arg::from(true), "true", Arg::from(0), "0", "int"),
+        (Arg::from(true), "true", Arg::from("0"), "\"0\"", "string"),
+        (Arg::std_class(), "object", Arg::from(0), "0", "int"),
+        (
+            Arg::std_class(),
+            "object",
+            Arg::from("0"),
+            "\"0\"",
+            "string",
+        ),
+        (
+            Arg::from("abc"),
+            "\"abc\"",
+            Arg::from("5"),
+            "\"5\"",
+            "string",
+        ),
+        (
+            Arg::from("A10"),
+            "\"A10\"",
+            Arg::from("100"),
+            "\"100\"",
             "string",
         ),
     ]
@@ -273,4 +320,50 @@ fn testBackwardCompatWithoutClock() -> Result<(), Error> {
 
     test.assert_no_violation();
     Ok(())
+}
+
+#[test]
+fn testInvalidStringDateAtPropertyPath() -> Result<(), Error> {
+    case::invalid_string_date_at_property_path(&spec())
+}
+
+#[test]
+fn testNonNumericStringAndNumericStringAtPropertyPath() -> Result<(), Error> {
+    case::invalid_comparison_at_property_path(
+        &spec(),
+        &Value::from("abc"),
+        "\"abc\"",
+        Value::from("5.00"),
+        "\"5.00\"",
+        "string",
+    )
+}
+
+/// `$number` compared with `''`.
+fn assert_not_comparable_with_empty_string(number: &Value, string: &str) -> Result<(), Error> {
+    let mut test = spec().test_case();
+    let constraint = spec().constraint(case::with_message(case::value(Value::from(""))));
+
+    test.validate(number, &*constraint)?;
+
+    test.build_violation("Constraint Message")
+        .set_parameter("{{ value }}", string)
+        .set_parameter("{{ compared_value }}", "\"\"")
+        .set_parameter("{{ compared_value_type }}", "string")
+        .set_code(GreaterThan::TOO_LOW_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+/// The object is a stand-in of the class `BcMath\Number`.
+#[test]
+fn testBcMathNumberAndNonNumericString() -> Result<(), Error> {
+    assert_not_comparable_with_empty_string(&StringableObject::object("BcMath\\Number", "15"), "15")
+}
+
+/// The object is a stand-in of the class `GMP`.
+#[test]
+fn testGmpAndNonNumericString() -> Result<(), Error> {
+    let gmp = Value::new_object(GenericObject::new("GMP", PhpArray::new()));
+    assert_not_comparable_with_empty_string(&gmp, "object")
 }

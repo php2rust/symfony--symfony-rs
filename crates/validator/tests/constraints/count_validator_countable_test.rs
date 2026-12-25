@@ -69,3 +69,18 @@ fn testConstraintAttributeDefaultOption() {
 fn testDivisibleBy() -> Result<(), Error> {
     case::divisible_by()
 }
+
+#[test]
+fn testDivisibleByIsValidatedInNonDefaultGroup() -> Result<(), Error> {
+    case::divisible_by_is_validated_in_non_default_group(CREATE)
+}
+
+#[test]
+fn testDivisibleByViolationKeepsThePayload() -> Result<(), Error> {
+    case::divisible_by_violation_keeps_the_payload(CREATE)
+}
+
+#[test]
+fn testTooManyValuesWithZeroMax() -> Result<(), Error> {
+    case::too_many_values_with_zero_max(CREATE)
+}

@@ -3,7 +3,9 @@
 //! `HttpExceptionInterface` or `RequestExceptionInterface`, whose crates
 //! depend on this one). [`php_value::Thrown`] is one: its file and line
 //! are its `file` and `line` properties, and its code its `code`, or the
-//! `code` property when that is a string (`PDOException`).
+//! `code` property when that is a string (`PDOException`). One with
+//! `HttpException`'s `statusCode` and `headers` properties is an
+//! `HttpExceptionInterface`.
 //!
 //! Upstream: none
 
@@ -94,6 +96,15 @@ impl Throwable for Thrown {
         match self.properties.get(&Key::from("line")) {
             Some(Value::Int(line)) => *line,
             _ => 0,
+        }
+    }
+
+    fn http_status(&self) -> Option<(i64, PhpArray)> {
+        match (self.property("statusCode"), self.property("headers")) {
+            (Some(Value::Int(status_code)), Some(Value::Array(headers))) => {
+                Some((*status_code, headers.clone()))
+            }
+            _ => None,
         }
     }
 

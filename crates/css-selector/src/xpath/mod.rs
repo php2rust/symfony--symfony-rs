@@ -199,17 +199,48 @@ impl Translator {
         xpath: &Node,
         combined_xpath: &Node,
     ) -> Result<XPathExpr, Exception> {
-        match self.relative_combination_translators.get(combiner) {
-            Some(translate) => translate(
-                self.node_to_xpath(xpath)?,
-                self.node_to_xpath(combined_xpath)?,
-            ),
-            None => Err(Exception::expression(cat(&[
-                b"Combiner \"",
-                combiner,
-                b"\" not supported.",
-            ]))),
+        let mut xpath = self.node_to_xpath(xpath)?;
+        let relative = self.relative_to_xpath(combiner, combined_xpath)?;
+        // [1] stops at the first match, which matters on sibling axes
+        xpath.and(&cat(&[&relative.to_php_string(), b"[1]"]));
+        Ok(xpath)
+    }
+
+    /// `relativeToXPath()`: the path from the element that `:has()`
+    /// applies to, to the subject of the relative selector.
+    fn relative_to_xpath(&self, combiner: &[u8], node: &Node) -> Result<XPathExpr, Exception> {
+        let node = match node {
+            Node::Selector(selector) => selector.get_tree(),
+            node => node,
+        };
+        let unsupported = |combiner: &[u8]| {
+            Exception::expression(cat(&[b"Combiner \"", combiner, b"\" not supported."]))
+        };
+
+        if let Node::CombinedSelector(combined) = node {
+            let combinator = combined.get_combinator();
+            let translate = self
+                .combination_translators
+                .get(combinator)
+                .ok_or_else(|| unsupported(combinator))?;
+            return translate(
+                self.relative_to_xpath(combiner, combined.get_selector())?,
+                self.node_to_xpath(combined.get_sub_selector())?,
+            );
         }
+
+        if combiner == b" " && node.to_php_string() == b"Pseudo[Element[*]:scope]" {
+            return Ok(XPathExpr::new(b"", b"self::*", b"", false));
+        }
+
+        let translate = self
+            .relative_combination_translators
+            .get(combiner)
+            .ok_or_else(|| unsupported(combiner))?;
+        translate(
+            XPathExpr::new(b"", b"", b"", false),
+            self.node_to_xpath(node)?,
+        )
     }
 
     pub fn add_function(

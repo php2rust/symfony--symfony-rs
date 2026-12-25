@@ -262,6 +262,9 @@ pub(crate) fn finalize_value(
                 .s("\", value: false."),
         ));
     }
+    if value.is_null() {
+        return Ok(Value::Null);
+    }
     let mut value = expect_array(value, "foreach")?;
     for (k, v) in value.clone().iter() {
         let prototype = get_prototype_for_child(node, &php::key_bytes(k))?;
@@ -293,7 +296,7 @@ pub(crate) fn normalize_value(
     data: &PrototypedData,
     value: Value,
 ) -> Result<Value, Error> {
-    if matches!(value, Value::Bool(false)) {
+    if matches!(value, Value::Bool(false) | Value::Null) {
         return Ok(value);
     }
     let value = remap_xml(array, expect_array(value, "foreach")?)?;
@@ -417,7 +420,10 @@ pub(crate) fn merge_values(
     if matches!(right, Value::Bool(false)) {
         return Ok(right);
     }
-    if matches!(left, Value::Bool(false)) || !array.perform_deep_merging {
+    if matches!(left, Value::Bool(false) | Value::Null)
+        || right.is_null()
+        || !array.perform_deep_merging
+    {
         return Ok(right);
     }
     let mut left = expect_array(left, "array_key_exists")?;

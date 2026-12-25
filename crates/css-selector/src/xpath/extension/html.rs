@@ -50,7 +50,7 @@ impl HtmlExtension {
     pub fn translate_checked(xpath: XPathExpr) -> XPathExpr {
         with_condition(
             xpath,
-            b"(@checked and (name(.) = 'input' or name(.) = 'command')and (@type = 'checkbox' or @type = 'radio'))",
+            b"(@selected and name(.) = 'option') or (@checked and (name(.) = 'input' or name(.) = 'command')and (@type = 'checkbox' or @type = 'radio'))",
         )
     }
 

@@ -1,4 +1,4 @@
-//! TreeBuilderTest.php at symfony/config v8.1.10. Names and assertions
+//! TreeBuilderTest.php at symfony/config v8.1.15. Names and assertions
 //! are PHPUnit's; `assertInstanceOf()` is `is_instance_of()`.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/TreeBuilderTest.php

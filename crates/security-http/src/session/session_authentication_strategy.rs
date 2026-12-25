@@ -9,8 +9,10 @@
 
 use std::sync::Arc;
 
+use symfony_http_foundation::php_session::{Status, session_status};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_csrf::token_storage::token_storage_interface::ClearableTokenStorageInterface;
@@ -65,6 +67,18 @@ fn boxed(e: impl std::error::Error + Send + Sync + 'static) -> Throwable {
     Arc::new(e)
 }
 
+/// `getOpenSession($request)`.
+fn open_session(request: &RequestHandle) -> Result<Arc<dyn SessionInterface>, Throwable> {
+    let session = request.with_mut(Request::get_session).map_err(boxed)?;
+
+    // The native storage can only regenerate the id of a session that PHP has open
+    if session_status() != Status::Active {
+        session.start().map_err(boxed)?;
+    }
+
+    Ok(session)
+}
+
 impl SessionAuthenticationStrategyInterface for SessionAuthenticationStrategy {
     fn on_authentication(
         &self,
@@ -74,8 +88,7 @@ impl SessionAuthenticationStrategyInterface for SessionAuthenticationStrategy {
         match self.strategy.as_str() {
             Self::NONE => Ok(()),
             Self::MIGRATE => {
-                let session = request.with_mut(Request::get_session).map_err(boxed)?;
-                session.migrate(true, None).map_err(boxed)?;
+                open_session(request)?.migrate(true, None).map_err(boxed)?;
                 if let Some(csrf_token_storage) = &self.csrf_token_storage {
                     csrf_token_storage.clear().map_err(boxed)?;
                 }
@@ -83,8 +96,7 @@ impl SessionAuthenticationStrategyInterface for SessionAuthenticationStrategy {
                 Ok(())
             }
             Self::INVALIDATE => {
-                let session = request.with_mut(Request::get_session).map_err(boxed)?;
-                session.invalidate(None).map_err(boxed)?;
+                open_session(request)?.invalidate(None).map_err(boxed)?;
 
                 Ok(())
             }

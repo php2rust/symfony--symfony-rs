@@ -57,7 +57,7 @@ impl RemoteUserAuthenticator {
     ///
     /// # Errors
     ///
-    /// `BadCredentialsException` without the user key.
+    /// `BadCredentialsException` without the user key, or for an empty one.
     pub fn extract_username(&self, request: &mut Request) -> Result<Option<String>, Error> {
         if !request.server().has(&self.user_key) {
             return Err(Error::new(
@@ -67,8 +67,14 @@ impl RemoteUserAuthenticator {
         }
 
         let value = request.server().get(&self.user_key, Value::Null);
-        Ok(value
-            .is_truthy()
+        if value.identical(&Value::from("")) {
+            return Err(Error::new(
+                Class::BadCredentials,
+                format!("User key is empty: \"{}\".", self.user_key),
+            ));
+        }
+
+        Ok((!value.is_null())
             .then(|| value.to_php_string())
             .flatten()
             .map(|v| v.to_string_lossy().into_owned()))

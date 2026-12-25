@@ -77,6 +77,16 @@ impl TraceableResponse {
         &self.response
     }
 
+    /// `$content`, unless it is `false`: the content is not traced.
+    fn traced_content(&self) -> Option<&ContentCell> {
+        self.content.as_ref().filter(|cell| {
+            !cell
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .identical(&Value::Bool(false))
+        })
+    }
+
     fn lap(&self) {
         if let Some(event) = &self.event
             && event.is_started()
@@ -93,8 +103,9 @@ impl TraceableResponse {
         }
     }
 
-    /// `__destruct()`: the wrapped response's destructor, then the event
-    /// stopped.
+    /// What PHP does when the last reference goes away: the wrapped
+    /// response's destructor, unless something else still uses it (e.g. a
+    /// stream), then the event stopped.
     ///
     /// # Errors
     ///
@@ -103,7 +114,11 @@ impl TraceableResponse {
         if self.destructed.swap(true, Ordering::SeqCst) {
             return Ok(());
         }
-        let result = Arc::clone(&self.response).destruct();
+        let result = if 1 == Arc::strong_count(&self.response) {
+            Arc::clone(&self.response).destruct()
+        } else {
+            Ok(())
+        };
         self.stop();
         result
     }
@@ -229,7 +244,7 @@ impl ResponseInterface for TraceableResponse {
     }
 
     fn get_content(&self, throw: bool) -> Result<PhpString> {
-        let result = match &self.content {
+        let result = match self.traced_content() {
             None => self.response.get_content(throw),
             Some(cell) => self.response.get_content(false).inspect(|content| {
                 *cell.lock().unwrap_or_else(PoisonError::into_inner) =
@@ -240,7 +255,7 @@ impl ResponseInterface for TraceableResponse {
     }
 
     fn to_array(&self, throw: bool) -> Result<PhpArray> {
-        let result = match &self.content {
+        let result = match self.traced_content() {
             None => self.response.to_array(throw),
             Some(cell) => self.response.to_array(false).inspect(|array| {
                 *cell.lock().unwrap_or_else(PoisonError::into_inner) = Value::Array(array.clone());

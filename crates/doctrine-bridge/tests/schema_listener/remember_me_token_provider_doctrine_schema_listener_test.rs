@@ -28,6 +28,7 @@ fn remember_me_handler(connection: &Arc<Connection>) -> PersistentRememberMeHand
         None,
         None,
         None,
+        None,
     )
 }
 

@@ -18,6 +18,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::vectors::decode;
 use php_value::{Key, PhpArray, Value, php_array};
+use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_dotenv::{Dotenv, Error, Globals};
 
@@ -158,10 +159,10 @@ fn matches_format(format: &[u8], actual: &[u8]) -> bool {
 #[test]
 fn testParseWithFormatError() {
     for args in rows("testParseWithFormatError", UNIX_ONLY_FORMAT_ERROR_ROWS) {
-        let g = Globals::new();
+        let mut g = Globals::new();
         let mut dotenv = Dotenv::new();
 
-        match dotenv.parse(&g, &bytes(&args[0]), ".env") {
+        match dotenv.parse(&mut g, &bytes(&args[0]), ".env") {
             Err(Error::Format(e)) => assert!(
                 matches_format(&bytes(&args[1]), e.get_message()),
                 "{:?} does not match {:?}",
@@ -187,7 +188,7 @@ fn testParse() -> TestResult {
         set(&mut g.server, "SERVERVAR", "servervar");
 
         let mut dotenv = Dotenv::new();
-        let parsed = dotenv.parse(&g, &bytes(&args[0]), ".env")?;
+        let parsed = dotenv.parse(&mut g, &bytes(&args[0]), ".env")?;
         assert_eq!(args[1], Value::Array(parsed), "{:?}", text(&args[0]));
     }
     Ok(())
@@ -1001,6 +1002,97 @@ fn testHttpVarIsPartiallyOverridden() {
     );
 }
 
+/// `$dotenv->populate($dotenv->parse($data))`.
+fn parse_and_populate(g: &mut Globals, data: &str) -> TestResult {
+    let mut dotenv = Dotenv::new();
+    let values = dotenv.parse(g, data.as_bytes(), ".env")?;
+    dotenv.populate(g, &values, false);
+    Ok(())
+}
+
+/// The request header `name`, which `FastCGI` SAPIs expose in `$_ENV` too.
+fn set_request_header(g: &mut Globals, name: &str) {
+    set(&mut g.server, name, "request header");
+    set(&mut g.env, name, "request header");
+}
+
+#[test]
+fn testHttpVarsIgnoreRequestHeaders() -> TestResult {
+    let mut g = Globals::new();
+    set_request_header(&mut g, "HTTP_DOTENV_A");
+    set_request_header(&mut g, "HTTP_DOTENV_B");
+    g.putenv(b"HTTP_DOTENV_B=process");
+
+    parse_and_populate(
+        &mut g,
+        "HTTP_DOTENV_A=a\nHTTP_DOTENV_B=b\nDOTENV_HTTP_REF=${HTTP_DOTENV_A}-${HTTP_DOTENV_B}",
+    )?;
+
+    let s = |v: &str| Some(v.to_owned());
+    assert_eq!(s("a"), get(&g.env, "HTTP_DOTENV_A"));
+    assert_eq!(s("process"), get(&g.env, "HTTP_DOTENV_B"));
+    assert_eq!(s("a-process"), get(&g.env, "DOTENV_HTTP_REF"));
+    assert_eq!(s("request header"), get(&g.server, "HTTP_DOTENV_A"));
+    assert_eq!(
+        s("HTTP_DOTENV_A,DOTENV_HTTP_REF"),
+        get(&g.env, "SYMFONY_DOTENV_VARS")
+    );
+    assert!(Dotenv::get_checked_vars(&g).contains(&b"HTTP_DOTENV_A".to_vec()));
+    Ok(())
+}
+
+#[test]
+fn testHttpVarsIgnoreRequestHeadersWhenLoadingFiles() -> TestResult {
+    let mut g = Globals::new();
+    set_request_header(&mut g, "HTTP_DOTENV_C");
+
+    let tmpdir = TempDir::new();
+    let path = tmpdir.tempnam();
+    write(&path, "HTTP_DOTENV_C=${HTTP_DOTENV_C:-default}");
+
+    Dotenv::new().load(&mut g, &[&path])?;
+
+    assert_eq!(Some("default".to_owned()), get(&g.env, "HTTP_DOTENV_C"));
+    assert_eq!(
+        Some("request header".to_owned()),
+        get(&g.server, "HTTP_DOTENV_C")
+    );
+    Ok(())
+}
+
+#[test]
+fn testHttpVarsListedByTheEnvIgnoreRequestHeaders() -> TestResult {
+    let mut g = Globals::new();
+    // SYMFONY_DOTENV_VARS can come from the env of the process
+    let list = "HTTP_DOTENV_D,HTTP_DOTENV_E,HTTP_DOTENV_F";
+    set(&mut g.server, "SYMFONY_DOTENV_VARS", list);
+    set(&mut g.env, "SYMFONY_DOTENV_VARS", list);
+    for name in ["D", "E", "F", "G"] {
+        set_request_header(&mut g, &format!("HTTP_DOTENV_{name}"));
+    }
+    g.putenv(b"HTTP_DOTENV_E=process");
+
+    let tmpdir = TempDir::new();
+    let path1 = tmpdir.tempnam();
+    let path2 = tmpdir.tempnam();
+    write(
+        &path1,
+        "DOTENV_HTTP_REF=${HTTP_DOTENV_F:-unset}-${HTTP_DOTENV_E}\nHTTP_DOTENV_D=${HTTP_DOTENV_D:-default}\nHTTP_DOTENV_G=dotenv",
+    );
+    write(&path2, "DOTENV_HTTP_REF2=${HTTP_DOTENV_G}");
+
+    Dotenv::new().load(&mut g, &[&path1, &path2])?;
+
+    let s = |v: &str| Some(v.to_owned());
+    assert_eq!(s("unset-process"), get(&g.env, "DOTENV_HTTP_REF"));
+    assert_eq!(s("default"), get(&g.env, "HTTP_DOTENV_D"));
+    assert_eq!(s("process"), get(&g.env, "HTTP_DOTENV_E"));
+    assert_eq!(None, get(&g.env, "HTTP_DOTENV_F"));
+    assert_eq!(s("dotenv"), get(&g.env, "DOTENV_HTTP_REF2"));
+    assert_eq!(s("request header"), get(&g.server, "HTTP_DOTENV_F"));
+    Ok(())
+}
+
 #[test]
 fn testEnvVarIsOverridden() {
     let mut g = Globals::new();
@@ -1109,13 +1201,13 @@ fn testGetVariablesValueFromEnvFirst() -> TestResult {
     let mut dotenv = Dotenv::new();
 
     let test = "APP_ENV=dev\nTEST1=foo1_${APP_ENV}";
-    let values = dotenv.parse(&g, test.as_bytes(), ".env")?;
+    let values = dotenv.parse(&mut g, test.as_bytes(), ".env")?;
     assert_eq!(Some("foo1_prod".to_owned()), get(&values, "TEST1"));
 
     if !cfg!(windows) {
         // upstream: $(php -r 'echo $_SERVER["APP_ENV"];')
         let test = "APP_ENV=dev\nTEST2=foo2_$(printenv APP_ENV)";
-        let values = dotenv.parse(&g, test.as_bytes(), ".env")?;
+        let values = dotenv.parse(&mut g, test.as_bytes(), ".env")?;
         assert_eq!(Some("foo2_prod".to_owned()), get(&values, "TEST2"));
     }
     Ok(())
@@ -1128,7 +1220,7 @@ fn testGetVariablesValueFromGetenv() -> TestResult {
 
     let mut dotenv = Dotenv::new();
 
-    let values = dotenv.parse(&g, b"Foo=${Foo}", ".env")?;
+    let values = dotenv.parse(&mut g, b"Foo=${Foo}", ".env")?;
     assert_eq!(Some("Bar".to_owned()), get(&values, "Foo"));
     Ok(())
 }
@@ -1219,6 +1311,66 @@ fn testBootEnv() -> TestResult {
     assert_eq!(s("1"), get(&g.server, "TEST_APP_DEBUG"));
     assert_eq!(s("localphpNEW_VALUE"), get(&g.server, "EXISTING_KEY"));
     unlink(&local_php);
+    Ok(())
+}
+
+/// `provideBootEnvHttpVars()`.
+#[rstest]
+#[case::env("HTTP_DOTENV_BOOT=dotenv", "")]
+#[case::env_local_php(
+    "",
+    r#"<?php return ["TEST_APP_ENV" => "dev", "HTTP_DOTENV_BOOT" => "dotenv"];"#
+)]
+fn testBootEnvDoesNotCopyHttpVarsToServer(
+    #[case] dotenv_file: &str,
+    #[case] local_php_file: &str,
+) -> TestResult {
+    let mut g = Globals::new();
+    let tmpdir = TempDir::new();
+    let path = tmpdir.tempnam();
+    write(&path, dotenv_file);
+    if !local_php_file.is_empty() {
+        write(&format!("{path}.local.php"), local_php_file);
+    }
+
+    Dotenv::with_keys("TEST_APP_ENV", "TEST_APP_DEBUG").boot_env(
+        &mut g,
+        &path,
+        "dev",
+        &["test"],
+        false,
+    )?;
+
+    assert_eq!(Some("dotenv".to_owned()), get(&g.env, "HTTP_DOTENV_BOOT"));
+    let vars = get(&g.env, "SYMFONY_DOTENV_VARS").ok_or("no SYMFONY_DOTENV_VARS")?;
+    assert!(vars.split(',').any(|name| name == "HTTP_DOTENV_BOOT"));
+    assert_eq!(None, get(&g.server, "HTTP_DOTENV_BOOT"));
+    assert_eq!(Some("dev".to_owned()), get(&g.server, "TEST_APP_ENV"));
+    Ok(())
+}
+
+#[test]
+fn testSelfReferencingHttpVarIsNotCopiedToServer() -> TestResult {
+    let mut g = Globals::new();
+    let tmpdir = TempDir::new();
+    let path = tmpdir.tempnam();
+    write(&path, "HTTP_DOTENV_SELF=dotenv");
+    write(
+        &format!("{path}.local"),
+        "HTTP_DOTENV_SELF=${HTTP_DOTENV_SELF:-default}",
+    );
+
+    Dotenv::with_keys("TEST_APP_ENV", "APP_DEBUG").load_env(
+        &mut g,
+        &path,
+        None,
+        "dev",
+        &["test"],
+        false,
+    )?;
+
+    assert_eq!(Some("dotenv".to_owned()), get(&g.env, "HTTP_DOTENV_SELF"));
+    assert_eq!(None, get(&g.server, "HTTP_DOTENV_SELF"));
     Ok(())
 }
 

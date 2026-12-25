@@ -111,6 +111,12 @@ impl AbstractString for CodePointString {
         }
     }
 
+    fn with_same_case(&self, string: Vec<u8>) -> Self {
+        let mut str = self.with_string(string);
+        str.ignore_case = self.ignore_case;
+        str
+    }
+
     fn ignoring_case(&self) -> bool {
         self.ignore_case
     }

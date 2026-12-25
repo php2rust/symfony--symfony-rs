@@ -1,5 +1,5 @@
 //! The tests of HttplugClientTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a.
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
 //!
 //! `new HttplugClient($client)` is [`HttplugClient::new`]; the factory is
 //! Nyholm's. A promise's response is a [`Psr7ResponseObject`] of a Nyholm
@@ -26,13 +26,16 @@ use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use psr_http_client::ClientInterface;
 use psr_http_factory::{RequestFactoryInterface, StreamFactoryInterface};
 use psr_http_message::{MessageInterface, ResponseInterface as _, StreamInterface as _};
+use rstest::rstest;
 use symfony_http_client::internal::httplug_wait_loop::Psr7ResponseObject;
+use symfony_http_client::uri_template_http_client::Expander;
 use symfony_http_client::{
     Exception, HttplugClient, HttplugException, MockHttpClient, MockResponse, NativeHttpClient,
-    ResponseFactory, Returned,
+    ResponseFactory, Returned, UriTemplateHttpClient,
 };
 
 use crate::http_client_test_case::{port_8058, set_up};
+use crate::recorder::Log;
 use crate::unknown_size_stream::UnknownSizeStream;
 
 fn native() -> NativeHttpClient {
@@ -579,4 +582,91 @@ fn testAutoUpgradeHttpVersion() {
             body_with_option_false["SERVER_PROTOCOL"]
         );
     }
+}
+
+/// An expander that gives the URL back and logs it in `$urls`.
+fn logging_expander() -> (Log<String>, Expander) {
+    let urls = Log::default();
+    let log = Arc::clone(&urls);
+    let expander: Expander = Arc::new(move |url: &[u8], _: &PhpArray| {
+        log.lock()
+            .unwrap()
+            .push(String::from_utf8_lossy(url).into_owned());
+        Ok(url.to_vec())
+    });
+    (urls, expander)
+}
+
+/// 1001 response headers.
+fn too_many_headers() -> Arc<MockResponse> {
+    let headers = (0..=1000).map(|i| Value::from(format!("X-Foo-{i}: bar")));
+    MockResponse::new(
+        "body",
+        php_array!["response_headers" => PhpArray::list(headers)],
+    )
+}
+
+#[test]
+fn testUrisAreNotUriTemplates() {
+    let (urls, expander) = logging_expander();
+    let client = HttplugClient::new(UriTemplateHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::None),
+        Some(expander),
+        php_array!["secret" => "secret-token"],
+    ));
+    let request = client
+        .create_request(b"GET", "http://{secret}@example.com/".into())
+        .unwrap();
+
+    client.send_request(&request).unwrap();
+    client
+        .send_async_request(&request)
+        .unwrap()
+        .wait(true)
+        .unwrap();
+
+    assert_eq!(
+        vec!["http://%7Bsecret%7D@example.com/"; 2],
+        *urls.lock().unwrap()
+    );
+}
+
+#[rstest]
+#[case::longer((1 << 21) + 1, "Uploaded stream is longer than expected.")]
+#[case::shorter((1 << 21) - 1, "Uploaded stream is shorter than expected.")]
+fn testRequestBodyNotMatchingItsSize(#[case] length: usize, #[case] expected_message: &str) {
+    let client = HttplugClient::new(MockHttpClient::with_factory(ResponseFactory::None));
+    let request = client
+        .create_request(b"POST", "http://localhost".into())
+        .unwrap()
+        .with_body(UnknownSizeStream::truncated(1 << 21, length))
+        .unwrap();
+
+    let e = client.send_request(&request).err().unwrap();
+    assert!(matches!(e, HttplugException::Network(_)));
+    assert_eq!(
+        format!("Http\\Client\\Exception\\NetworkException: {expected_message}"),
+        e.to_string()
+    );
+}
+
+#[test]
+fn testAsyncTooManyResponseHeaders() {
+    let client = HttplugClient::new(MockHttpClient::with_factory(ResponseFactory::response(
+        too_many_headers(),
+    )));
+    let request = client
+        .create_request(b"GET", "http://localhost:8057".into())
+        .unwrap();
+    let promise = client.send_async_request(&request).unwrap();
+    client.wait(None, None).unwrap();
+
+    assert_eq!(REJECTED, promise.get_state().as_str());
+
+    let e = promise.wait(true).unwrap_err();
+    let e = NetworkException::from_value(&e).unwrap();
+    assert_eq!(
+        "Http\\Client\\Exception\\NetworkException: The response has more than 1000 headers.",
+        e.to_string()
+    );
 }

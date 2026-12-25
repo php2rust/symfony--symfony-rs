@@ -1,7 +1,7 @@
 # Symfony Process
 
-A port of `symfony/process` v8.1.10
-(`08aa69fa`). MIT; Symfony source and tests copyright Fabien Potencier.
+A port of `symfony/process` v8.1.15
+(`40b982ef`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 

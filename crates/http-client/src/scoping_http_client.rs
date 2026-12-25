@@ -12,7 +12,7 @@ use php_value::{Key, PhpArray, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
-use crate::http_client_trait::{self, HttpClientTrait, UrlParts};
+use crate::http_client_trait::{self, HttpClientTrait, UrlParts, merge_default_query, query_of};
 
 const CLASS: &str = "Symfony\\Component\\HttpClient\\ScopingHttpClient";
 
@@ -20,6 +20,7 @@ const CLASS: &str = "Symfony\\Component\\HttpClient\\ScopingHttpClient";
 #[derive(Debug, Clone)]
 pub struct ScopingHttpClient<C> {
     client: C,
+    configured_options: PhpArray,
     default_options_by_regexp: Vec<(String, PhpArray)>,
     default_regexp: Option<String>,
     trait_: HttpClientTrait,
@@ -27,7 +28,8 @@ pub struct ScopingHttpClient<C> {
 
 impl<C: HttpClientInterface> ScopingHttpClient<C> {
     /// `new ScopingHttpClient($client, $defaultOptionsByRegexp,
-    /// $defaultRegexp)`.
+    /// $defaultRegexp)`. A regexp should end with a `/`, for example
+    /// `https://api\.github\.com/`, so that it doesn't match other hosts.
     ///
     /// # Errors
     ///
@@ -47,6 +49,7 @@ impl<C: HttpClientInterface> ScopingHttpClient<C> {
         }
         Ok(Self {
             client,
+            configured_options: PhpArray::new(),
             default_options_by_regexp,
             default_regexp,
             trait_: HttpClientTrait::new(CLASS),
@@ -73,7 +76,11 @@ impl<C: HttpClientInterface> ScopingHttpClient<C> {
             let dot = http_client_trait::parse_url(b".", &none, None)?;
             let base = http_client_trait::parse_url(base_uri.as_bytes(), &none, None)?;
             let resolved = http_client_trait::resolve_url(dot, Some(&base), &none)?;
-            String::from_utf8_lossy(&php_pcre::preg_quote(&resolved.implode(), None)).into_owned()
+            String::from_utf8_lossy(&php_pcre::preg_quote(
+                &remove_userinfo(&resolved.implode()),
+                None,
+            ))
+            .into_owned()
         };
 
         default_options.insert("base_uri", Value::from(base_uri));
@@ -102,10 +109,50 @@ fn get<'a>(options: &'a PhpArray, name: &str) -> Option<&'a Value> {
     options.get(&Key::from(name))
 }
 
-fn query_of(options: &PhpArray) -> PhpArray {
-    match get(options, "query") {
-        Some(Value::Array(query)) => query.clone(),
-        _ => PhpArray::new(),
+/// The parts of a URL that say which server it is on.
+fn origin(url: &UrlParts) -> Vec<u8> {
+    [
+        url.scheme.as_deref().unwrap_or_default(),
+        url.authority.as_deref().unwrap_or_default(),
+    ]
+    .concat()
+}
+
+/// `removeUserinfo($url)`: `preg_replace('{^([^:/?#]++://)[^/?#]*@}', '$1',
+/// $url)`.
+fn remove_userinfo(url: &[u8]) -> Vec<u8> {
+    let Some(scheme) = url
+        .iter()
+        .position(|b| b":/?#".contains(b))
+        .filter(|&i| 0 < i && url[i..].starts_with(b"://"))
+    else {
+        return url.to_vec();
+    };
+    let (scheme, rest) = url.split_at(scheme + 3);
+    let end = rest
+        .iter()
+        .position(|b| b"/?#".contains(b))
+        .unwrap_or(rest.len());
+    match rest[..end].iter().rposition(|&b| b == b'@') {
+        Some(at) => [scheme, &rest[at + 1..]].concat(),
+        None => url.to_vec(),
+    }
+}
+
+/// `$options['headers'] += array_filter($options['normalized_headers'],
+/// static fn ($h) => !$h)`: headers given as empty keep removing the ones
+/// they stand for.
+fn keep_removed_headers(options: &mut PhpArray) {
+    let Some(Value::Array(normalized)) = get(options, "normalized_headers") else {
+        return;
+    };
+    let removed: PhpArray = normalized
+        .iter()
+        .filter(|(_, lines)| !lines.is_truthy())
+        .map(|(name, lines)| (name.clone(), lines.clone()))
+        .collect();
+    if let Some(Value::Array(headers)) = options.get_mut(&Key::from("headers")) {
+        headers.union(&removed);
     }
 }
 
@@ -138,6 +185,15 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
     }
 
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
+        if !self.configured_options.is_empty() {
+            // The options given to withOptions() are defaults too, but they take precedence over the ones of the scopes
+            options = self
+                .trait_
+                .merge_default_options(options, &self.configured_options, true)?;
+            keep_removed_headers(&mut options);
+        }
+        let configured_query = query_of(&self.configured_options);
+
         let mut caught = false;
         let parsed_url = http_client_trait::parse_url(url, &query_of(&options), None)?;
 
@@ -147,7 +203,7 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
         let url = match http_client_trait::resolve_url(
             parsed_url.clone(),
             base_of(&options, base.as_ref()).as_ref(),
-            &PhpArray::new(),
+            &configured_query,
         ) {
             Ok(url) => url.implode(),
             Err(e) => {
@@ -159,6 +215,7 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
                 }
                 caught = true;
 
+                let request_options = options.clone();
                 let default_options = self.default_options(default_regexp);
                 options = self
                     .trait_
@@ -167,12 +224,21 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
                     base = Some(parsed);
                     resolved = true;
                 }
-                http_client_trait::resolve_url(
+                let base = base_of(&options, base.as_ref());
+                let url = http_client_trait::resolve_url(
                     parsed_url,
-                    base_of(&options, base.as_ref()).as_ref(),
-                    &query_of(&default_options),
+                    base.as_ref(),
+                    &merge_default_query(&configured_query, &query_of(&default_options)),
                 )?
-                .implode()
+                .implode();
+
+                // A network-path reference can point outside of the base URI's authority: the options of the default scope must not follow it
+                let resolved_url = http_client_trait::parse_url(&url, &PhpArray::new(), None)?;
+                if origin(&resolved_url) != base.map_or_default(|base| origin(&base)) {
+                    options = request_options;
+                    caught = false;
+                }
+                url
             }
         };
 
@@ -184,7 +250,7 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
             let pattern = format!("{{{regexp}}}A");
             let matched = Pcre::new(pattern.as_bytes())
                 .ok()
-                .and_then(|re| re.is_match(&url).ok())
+                .and_then(|re| re.is_match(&remove_userinfo(&url)).ok())
                 .unwrap_or(false);
             if matched {
                 if !caught || Some(regexp) != self.default_regexp.as_ref() {
@@ -203,9 +269,33 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
         self.client.stream(responses, timeout)
     }
 
-    fn with_options(&self, options: PhpArray) -> Result<Self> {
+    fn with_options(&self, mut options: PhpArray) -> Result<Self> {
+        let client = self.client.with_options(options.clone())?;
+        let mut configured_options = self.configured_options.clone();
+
+        // A base URI that is not a string replaces the previous one, but only the decorated client can use it, e.g. RetryableHttpClient
+        let base_uri = Key::from("base_uri");
+        if options
+            .get(&base_uri)
+            .is_some_and(|base| !matches!(base, Value::String(_)))
+        {
+            options.remove(&base_uri);
+            configured_options.remove(&base_uri);
+        }
+
+        if !options.is_empty() {
+            // The options of the scopes are passed as options of the requests, so they would take precedence over these ones in the decorated client
+            options = self
+                .trait_
+                .with_options(options, &configured_options, true)?;
+            keep_removed_headers(&mut options);
+            options.remove(&Key::from("normalized_headers"));
+            configured_options = options;
+        }
+
         Ok(Self {
-            client: self.client.with_options(options)?,
+            client,
+            configured_options,
             default_options_by_regexp: self.default_options_by_regexp.clone(),
             default_regexp: self.default_regexp.clone(),
             trait_: self.trait_.clone(),

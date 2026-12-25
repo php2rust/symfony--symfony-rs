@@ -1,5 +1,5 @@
 //! The tests of MockHttpClientTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a: the class's own tests, and
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: the class's own tests, and
 //! the ones it inherits from `HttpClientTestCase` (both the contracts' and
 //! http-client's) with the clients of its `getHttpClient()`: canned
 //! `MockResponse`s, a stub client for `testInformationalResponseStream`,
@@ -30,6 +30,7 @@ use symfony_http_client::{
 use crate::component_http_client_test_case as own;
 use crate::http_client_test_case::{self as case, Harness, set_up};
 use crate::php::{assoc, at, list, s, strings};
+use crate::test_logger::TestLogger;
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
 
@@ -1436,4 +1437,85 @@ fn testStreamWrapperStreamRewind() {
 fn testStreamWrapperWithClientStreamRewind() {
     let _guard = set_up();
     own::testStreamWrapperWithClientStreamRewind::<Mock>();
+}
+
+#[test]
+fn testGetContentThrowsWhenCanceledBeforeTheHeaders() {
+    let _guard = set_up();
+    own::testGetContentThrowsWhenCanceledBeforeTheHeaders::<Mock>();
+}
+
+#[test]
+fn testCancelingAResponseWhileStreamingKeepsStreamingTheOthers() {
+    let _guard = set_up();
+    own::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers::<Mock>();
+}
+
+#[test]
+fn testPipeBody() {
+    let _guard = set_up();
+    own::testPipeBody::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithUserinfoAndRedirect() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithUserinfoAndRedirect::<Mock>();
+}
+
+#[test]
+fn testUserinfoFollowsRedirectsToTheSameOriginOnly() {
+    let _guard = set_up();
+    own::testUserinfoFollowsRedirectsToTheSameOriginOnly::<Mock>();
+}
+
+#[test]
+fn testProxyDoesNotReceiveTheFragment() {
+    let _guard = set_up();
+    own::testProxyDoesNotReceiveTheFragment::<Mock>();
+}
+
+#[test]
+fn testRedirectToTheFirstLocation() {
+    let _guard = set_up();
+    own::testRedirectToTheFirstLocation::<Mock>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryOfPreviousCalls::<Mock>();
+}
+
+#[test]
+fn testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests() {
+    let _guard = set_up();
+    own::testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests::<Mock>();
+}
+
+#[test]
+fn testUserinfoIsNotReported() {
+    let _guard = set_up();
+    let client = Mock::get_http_client("testUserinfoIsNotReported");
+    own::testUserinfoIsNotReported::<Mock>(&client, &TestLogger::default());
+}
+
+#[test]
+fn testWithOptionsKeepsAllValuesOfHeaders() {
+    let headers =
+        |name: &str, value: Value| assoc([("headers", Value::Array(assoc([(name, value)])))]);
+    let client = MockHttpClient::with_factory(ResponseFactory::None)
+        .with_options(headers("X-Foo", Value::Array(list([s("a"), s("b")]))))
+        .unwrap()
+        .with_options(headers("X-Bar", s("c")))
+        .unwrap();
+
+    let options = client
+        .request_mock("GET", b"https://example.com/", empty())
+        .unwrap()
+        .get_request_options();
+    assert_eq!(
+        vec!["X-Bar: c", "X-Foo: a", "X-Foo: b", "Accept: */*"],
+        strings(at(&options, "headers"))
+    );
 }

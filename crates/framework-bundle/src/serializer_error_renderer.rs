@@ -165,6 +165,44 @@ fn union(headers: &PhpArray, other: &PhpArray) -> PhpArray {
     result
 }
 
+/// `varyOnAccept($headers)`: one `Vary` header with `Accept` in it, last.
+fn vary_on_accept(mut headers: PhpArray) -> PhpArray {
+    let names: Vec<Key> = headers
+        .keys()
+        .filter(|name| name.bytes().eq_ignore_ascii_case(b"vary"))
+        .cloned()
+        .collect();
+    let mut values = Vec::new();
+    for name in names {
+        match headers.remove(&name) {
+            Some(Value::Array(lines)) => values.extend(lines.values().map(text)),
+            Some(value) => values.push(text(&value)),
+            None => {}
+        }
+    }
+
+    let values = values.join(",");
+    let mut vary: Vec<&str> = values
+        .split(|c: char| c == ',' || c.is_ascii_whitespace() || c == '\u{b}')
+        .filter(|name| !name.is_empty())
+        .collect();
+    if !vary
+        .iter()
+        .any(|name| *name == "*" || name.eq_ignore_ascii_case("accept"))
+    {
+        vary.push("Accept");
+    }
+    headers.insert("Vary", Value::from(vary.join(", ")));
+    headers
+}
+
+/// `(string) $value`.
+fn text(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
+}
+
 /// `rawurlencode()` of bytes.
 fn rawurlencode(bytes: &[u8]) -> String {
     String::from_utf8_lossy(&php_value::url::rawurlencode(bytes)).into_owned()
@@ -176,7 +214,6 @@ impl ErrorRendererInterface for SerializerErrorRenderer {
         exception: &dyn Throwable,
     ) -> std::result::Result<FlattenException, symfony_error_handler::Error> {
         let mut headers = PhpArray::new();
-        headers.insert(Key::from("Vary"), Value::from("Accept"));
         let debug = self.is_debug()?;
         if debug {
             let message = exception.message();
@@ -238,7 +275,7 @@ impl ErrorRendererInterface for SerializerErrorRenderer {
             None => flatten = self.fallback.render(exception)?,
         }
         let merged = union(flatten.get_headers(), &headers);
-        flatten.set_headers(merged);
+        flatten.set_headers(vary_on_accept(merged));
         Ok(flatten)
     }
 }

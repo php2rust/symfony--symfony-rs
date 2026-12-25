@@ -146,7 +146,7 @@ impl Exporter {
 
     fn export_array(value: &PhpArray, indent: &str) -> Result<Vec<u8>, Error> {
         let sub_indent = format!("{indent}    ");
-        let mut j: i64 = -1;
+        let mut j: Option<i64> = None;
         let mut code: Vec<u8> = Vec::new();
         let mut is_flat = !indent.is_empty();
         let mut size = 0usize;
@@ -158,9 +158,9 @@ impl Exporter {
                 size += 1;
             }
             if let Key::Int(i) = k
-                && *i > j
+                && j.is_none_or(|j| *i > j)
             {
-                j = *i;
+                j = Some(*i);
             }
             if matches!(v, Value::Array(_)) {
                 is_flat = false;
@@ -180,7 +180,7 @@ impl Exporter {
     }
 
     fn export_single_line(value: &PhpArray, indent: &str) -> Result<Vec<u8>, Error> {
-        let mut j: i64 = -1;
+        let mut j: Option<i64> = None;
         let mut code: Vec<u8> = b"[".to_vec();
         for (k, v) in value.iter() {
             if code != b"[" {
@@ -191,9 +191,9 @@ impl Exporter {
                 code.extend_from_slice(b" => ");
             }
             if let Key::Int(i) = k
-                && *i > j
+                && j.is_none_or(|j| *i > j)
             {
-                j = *i;
+                j = Some(*i);
             }
             code.extend_from_slice(&Self::export(v, indent)?);
         }
@@ -205,7 +205,7 @@ impl Exporter {
         // pack values onto each line; before appending the next value,
         // check that the line would still hold <= 20 items
         let sub_indent = format!("{indent}    ");
-        let mut j: i64 = -1;
+        let mut j: Option<i64> = None;
         let mut code: Vec<u8> = Vec::new();
         let mut line: Vec<u8> = Vec::new();
         let mut line_size = 0usize;
@@ -218,9 +218,9 @@ impl Exporter {
                 part_size += 1;
             }
             if let Key::Int(i) = k
-                && *i > j
+                && j.is_none_or(|j| *i > j)
             {
-                j = *i;
+                j = Some(*i);
             }
             part.extend_from_slice(&Self::export(v, &sub_indent)?);
             part.push(b',');
@@ -256,7 +256,8 @@ fn bracketed(code: &[u8], indent: &str) -> Vec<u8> {
     out
 }
 
-/// `\is_int($k) && 1 === $k - $j`: the key a list would give next.
-fn is_next_index(key: &Key, j: i64) -> bool {
-    matches!(key, Key::Int(i) if i.checked_sub(j) == Some(1))
+/// `\is_int($k) && 0 <= $k && 1 === $k - ($j ?? -1)`: the key a list
+/// would give next.
+fn is_next_index(key: &Key, j: Option<i64>) -> bool {
+    matches!(key, Key::Int(i) if *i >= 0 && i.checked_sub(j.unwrap_or(-1)) == Some(1))
 }

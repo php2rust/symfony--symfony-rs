@@ -7,7 +7,8 @@
 
 use std::fmt;
 
-use php_value::base64;
+use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
+use php_value::{Value, base64, php_array};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::remember_me::PersistentTokenInterface;
 use symfony_security_core::exception::Class;
@@ -38,8 +39,7 @@ impl RememberMeDetails {
     ///
     /// # Errors
     ///
-    /// `AuthenticationException` for invalid data, and the `TypeError` PHP
-    /// throws for an expiry that is not an integer.
+    /// `AuthenticationException` for invalid data.
     pub fn from_raw_cookie(raw_cookie: &str) -> Result<Self, Error> {
         let decoded;
         let raw_cookie = if raw_cookie.contains(COOKIE_DELIMITER) {
@@ -73,13 +73,14 @@ impl RememberMeDetails {
             ));
         };
 
-        let Ok(expires) = expires.trim_start().parse::<i64>() else {
-            return Err(Error::php(
-                "TypeError",
-                format!(
-                    "{}::__construct(): Argument #2 ($expires) must be of type int, string given",
-                    Self::CLASS
-                ),
+        let Ok(Value::Int(expires)) = filter_var(
+            &Value::from(expires),
+            FILTER_VALIDATE_INT,
+            &Value::Array(php_array!["options" => php_array!["min_range" => 0]]),
+        ) else {
+            return Err(Error::new(
+                Class::Authentication,
+                "The cookie contains invalid data.",
             ));
         };
 

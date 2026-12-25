@@ -1,5 +1,5 @@
 //! The tests of AsyncDecoratorTraitTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a: `NativeHttpClientTest`'s
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: `NativeHttpClientTest`'s
 //! tests run through a decorator that uses `AsyncDecoratorTrait` (each
 //! response an `AsyncResponse` with a chunk passthru that yields every
 //! chunk), and the class's own tests of chunk passthrus.
@@ -20,14 +20,15 @@ use symfony_http_client::internal::generator::Generator;
 use symfony_http_client::native_http_client::with_mocked_hosts;
 use symfony_http_client::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
 use symfony_http_client::{
-    Chunk, Exception, HttpClientInterface, NativeHttpClient, Response, ResponseStream,
-    async_decorator_trait,
+    Chunk, CurlHttpClient, Exception, HttpClientInterface, NativeHttpClient, Response,
+    ResponseStream, RetryableHttpClient, async_decorator_trait,
 };
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
-use crate::component_http_client_test_case as own;
 use crate::http_client_test_case::{self as case, Harness, closure, expect_exception, set_up};
 use crate::php::{assoc, s};
+use crate::test_logger::TestLogger;
+use crate::{component_http_client_test_case as own, native_http_client_test as native};
 
 /// The anonymous class of `getHttpClient()`: an `AsyncDecoratorTrait`
 /// decorator whose responses are `AsyncResponse`s with a chunk filter.
@@ -1303,4 +1304,155 @@ fn testStreamWrapperStreamRewind() {
 fn testStreamWrapperWithClientStreamRewind() {
     let _guard = set_up();
     own::testStreamWrapperWithClientStreamRewind::<Async>();
+}
+
+#[test]
+fn testPauseBeforeTheRequestIsSent() {
+    let _guard = set_up();
+    own::testPauseBeforeTheRequestIsSent::<Async>();
+}
+
+#[test]
+fn testPauseLongerThanTimeout() {
+    let _guard = set_up();
+    own::testPauseLongerThanTimeout::<Async>();
+}
+
+#[test]
+fn testPauseDuringBodyLongerThanTimeout() {
+    let _guard = set_up();
+    own::testPauseDuringBodyLongerThanTimeout::<Async>();
+}
+
+#[test]
+fn testPauseCountsTowardMaxDuration() {
+    let _guard = set_up();
+    own::testPauseCountsTowardMaxDuration::<Async>();
+}
+
+#[test]
+fn testTransferAfterPauseCountsTowardMaxDuration() {
+    let _guard = set_up();
+    own::testTransferAfterPauseCountsTowardMaxDuration::<Async>();
+}
+
+#[test]
+fn testPauseDoesNotDelayTheTimeoutOfOtherResponses() {
+    let _guard = set_up();
+    own::testPauseDoesNotDelayTheTimeoutOfOtherResponses::<Async>();
+}
+
+#[test]
+fn testGetContentThrowsWhenCanceledBeforeTheHeaders() {
+    let _guard = set_up();
+    own::testGetContentThrowsWhenCanceledBeforeTheHeaders::<Async>();
+}
+
+#[test]
+fn testGetContentThrowsWhenCanceledDuringTheBody() {
+    let _guard = set_up();
+    own::testGetContentThrowsWhenCanceledDuringTheBody::<Async>();
+}
+
+#[test]
+fn testCancelingAResponseWhileStreamingKeepsStreamingTheOthers() {
+    let _guard = set_up();
+    own::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers::<Async>();
+}
+
+#[test]
+fn testPipeBody() {
+    let _guard = set_up();
+    own::testPipeBody::<Async>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithUserinfoAndRedirect() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithUserinfoAndRedirect::<Async>();
+}
+
+#[test]
+fn testUserinfoFollowsRedirectsToTheSameOriginOnly() {
+    let _guard = set_up();
+    own::testUserinfoFollowsRedirectsToTheSameOriginOnly::<Async>();
+}
+
+#[test]
+fn testProxyDoesNotReceiveTheFragment() {
+    let _guard = set_up();
+    own::testProxyDoesNotReceiveTheFragment::<Async>();
+}
+
+#[test]
+fn testRedirectToTheFirstLocation() {
+    let _guard = set_up();
+    own::testRedirectToTheFirstLocation::<Async>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryOfPreviousCalls::<Async>();
+}
+
+#[test]
+fn testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests() {
+    let _guard = set_up();
+    own::testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests::<Async>();
+}
+
+#[test]
+fn testUserinfoIsNotReported() {
+    let _guard = set_up();
+    let client = Async::get_http_client("testUserinfoIsNotReported");
+    own::testUserinfoIsNotReported::<Async>(&client, &TestLogger::default());
+}
+
+#[test]
+fn testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError() {
+    let _guard = set_up();
+    native::connection_closed_before_the_end_of_the_headers::<Async>();
+}
+
+#[test]
+fn testConnectionClosedAfterTheEndOfTheHeadersIsNotAnError() {
+    let _guard = set_up();
+    native::connection_closed_after_the_end_of_the_headers::<Async>(
+        &native::CLOSED_AFTER_THE_HEADERS,
+    );
+}
+
+#[test]
+fn testIdleTimeoutBeforeTheEndOfTheHeadersIsATransportError() {
+    let _guard = set_up();
+    native::idle_timeout_before_the_end_of_the_headers::<Async>();
+}
+
+#[test]
+fn testProxyAuthorizationIsNotSentThroughTheTunnel() {
+    let _guard = set_up();
+    native::proxy_authorization_is_not_sent_through_the_tunnel::<Async>();
+}
+
+fn cancel_from_on_progress_ends_the_stream(client: &impl HttpClientInterface) {
+    let (response, cancel) = own::CancelFromOnProgress::request(client);
+    cancel.arm();
+
+    for item in client.stream(vec![Arc::clone(&response)], None) {
+        item.unwrap();
+    }
+
+    assert_eq!(
+        Value::from("Response has been canceled."),
+        response.get_info(Some("error"))
+    );
+}
+
+#[test]
+fn testCancelFromOnProgressEndsTheStream() {
+    let _guard = set_up();
+    let curl = CurlHttpClient::default_client;
+    cancel_from_on_progress_ends_the_stream(&AsyncDecorator::new(curl(), Some(yield_chunk())));
+    cancel_from_on_progress_ends_the_stream(&RetryableHttpClient::new(curl(), None, 0, None));
 }

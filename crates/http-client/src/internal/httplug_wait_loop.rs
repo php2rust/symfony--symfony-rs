@@ -125,9 +125,19 @@ where
         }
     }
 
-    let mut psr_response = response_factory.create_response(status, reason.as_deref());
+    let headers = response.get_headers(false)?;
+    if 1000 < headers.len() {
+        return Err(Exception::transport(
+            "The response has more than 1000 headers.",
+        ));
+    }
 
-    for (name, values) in response.get_headers(false)?.iter() {
+    let empty_response = response_factory.create_response(status, reason.as_deref());
+    let mut with_headers = None;
+
+    // Header values are validated one by one on the response that has no header yet,
+    // then each header name is added with a single call.
+    for (name, values) in &headers {
         let name = match name {
             Key::Int(i) => PhpString::from(i.to_string()),
             Key::Str(s) => s.clone(),
@@ -135,16 +145,26 @@ where
         let Value::Array(values) = values else {
             continue;
         };
+        let mut valid = Vec::new();
         for value in values.values() {
             let value = value.to_php_string().unwrap_or_default();
-            match psr_response.with_added_header(name.as_bytes(), value.into()) {
-                Ok(with) => psr_response = with,
+            match empty_response.with_added_header(name.as_bytes(), value.clone().into()) {
+                Ok(_) => valid.push(value),
                 // An invalid header is ignored.
                 Err(e) if e.class == INVALID_ARGUMENT_EXCEPTION => {}
                 Err(e) => return Err(Exception::from(e)),
             }
         }
+        if !valid.is_empty() {
+            let psr_response = with_headers.as_ref().unwrap_or(&empty_response);
+            with_headers = Some(
+                psr_response
+                    .with_added_header(name.as_bytes(), valid.into())
+                    .map_err(Exception::from)?,
+            );
+        }
     }
+    let psr_response = with_headers.unwrap_or(empty_response);
 
     let body = if buffer {
         stream_factory.create_stream(response.get_content(false)?.as_bytes())
@@ -388,10 +408,11 @@ where
             if !chunk.is_last()? {
                 return Ok(false);
             }
-            if let Some((_, promise)) = self.take(response) {
-                // The entry is gone before the response is made, so the
-                // catch below finds none when that throws: the promise
-                // stays pending, as upstream.
+            let is_pooled = self
+                .pool()
+                .iter()
+                .any(|entry| same(&entry.response, response));
+            if is_pooled {
                 let psr_response = create_psr7_response(
                     &self.response_factory,
                     &self.stream_factory,
@@ -399,8 +420,10 @@ where
                     Arc::clone(response),
                     true,
                 )?;
-                // What resolve() throws finds no entry either.
-                let _ = promise.resolve(Value::new_object(Psr7ResponseObject(psr_response)));
+                // What resolve() throws finds no entry in the catch below.
+                if let Some((_, promise)) = self.take(response) {
+                    let _ = promise.resolve(Value::new_object(Psr7ResponseObject(psr_response)));
+                }
             }
             Ok(true)
         })();
@@ -510,7 +533,7 @@ impl StreamInterface for BodyStream {
         if state.size.is_some() {
             return state.size;
         }
-        let stat = state.stream.as_mut()?.wrapper_mut().stream_stat().ok()?;
+        let stat = state.stream.as_mut()?.wrapper_mut().stream_stat().ok()??;
         let size = stat
             .get(&Key::from("size"))
             .map(php_value::numeric::int_cast)?;

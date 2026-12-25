@@ -1,4 +1,4 @@
-# symfony/var-exporter at e94442cdefc1df995528d26acb40d25c2d50504d: upstream test	method	status	rust test
+# symfony/var-exporter at b46ac404b583dff14b422810d5e824ac3077e925: upstream test	method	status	rust test
 Tests/DeepCloneTest.php	DeepCloneTest::testArrayIteratorPreservesIdentityWithSharedItem	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testArrayIteratorPreservesIdentityWithSharedItem
 Tests/DeepCloneTest.php	DeepCloneTest::testArrayObjectPreservesIdentityWithSharedItem	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testArrayObjectPreservesIdentityWithSharedItem
 Tests/DeepCloneTest.php	DeepCloneTest::testArrayWithObjects	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testArrayWithObjects

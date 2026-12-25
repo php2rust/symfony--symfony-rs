@@ -1,5 +1,5 @@
 //! CommentHandlerTest.php (through AbstractHandlerTestCase.php) at
-//! symfony/css-selector v8.1.6, on upstream's provider rows.
+//! symfony/css-selector v8.1.14, on upstream's provider rows.
 //!
 //! Upstream: symfony/css-selector Tests/Parser/Handler/CommentHandlerTest.php Tests/Parser/Handler/AbstractHandlerTestCase.php
 #[allow(unused_imports)]

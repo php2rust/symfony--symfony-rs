@@ -114,20 +114,13 @@ impl DumperInterface for MermaidDumper {
 
             for from_arc in transition.froms() {
                 for to_arc in transition.tos() {
-                    let transition_output =
+                    let (node_lines, link_lines) =
                         if self.transition_type == Self::TRANSITION_TYPE_STATEMACHINE {
                             let from = &place_name_map[from_arc.place.as_str()];
                             let to = &place_name_map[to_arc.place.as_str()];
-                            style_state_machine_transition(
-                                &mut link_count,
-                                from,
-                                to,
-                                &transition_label,
-                                &transition_meta,
-                            )
+                            style_state_machine_transition(from, to, &transition_label)
                         } else {
                             style_workflow_transition(
-                                &mut link_count,
                                 &place_name_map,
                                 from_arc,
                                 to_arc,
@@ -137,17 +130,24 @@ impl DumperInterface for MermaidDumper {
                             )
                         };
 
-                    for line in transition_output {
-                        let existing: Vec<Value> =
-                            output.iter().map(|l| Value::string(l.as_str())).collect();
-                        if php::in_array_loose(&Value::string(line.as_str()), &existing) {
-                            // additional links must be decremented again to align the styling
-                            if line.find("-->").is_some_and(|position| position > 0) {
-                                link_count -= 1;
-                            }
+                    for line in node_lines {
+                        if !in_output(&line, &output) {
+                            output.push(line);
+                        }
+                    }
+
+                    for line in link_lines {
+                        // links already drawn are skipped, so they must not be counted to align the styling
+                        if in_output(&line, &output) {
                             continue;
                         }
                         output.push(line);
+
+                        let link_style = style_link(link_count, &transition_meta);
+                        if !link_style.is_empty() {
+                            output.push(link_style);
+                        }
+                        link_count += 1;
                     }
                 }
             }
@@ -155,6 +155,12 @@ impl DumperInterface for MermaidDumper {
 
         output.join("\n")
     }
+}
+
+/// `\in_array($line, $output)`.
+fn in_output(line: &str, output: &[String]) -> bool {
+    let output: Vec<Value> = output.iter().map(|l| Value::string(l.as_str())).collect();
+    php::in_array_loose(&Value::string(line), &output)
 }
 
 /// `preparePlace(...)`: the node name, the node and its style.
@@ -210,37 +216,29 @@ fn escape(label: &str) -> String {
     format!("\"{}\"", label.replace('#', "#35;").replace('"', "#quot;"))
 }
 
+/// The node lines and the link lines of a transition.
+type TransitionLines = (Vec<String>, Vec<String>);
+
 /// `styleStateMachineTransition(...)`.
-fn style_state_machine_transition(
-    link_count: &mut i64,
-    from: &str,
-    to: &str,
-    transition_label: &str,
-    transition_meta: &PhpArray,
-) -> Vec<String> {
-    let mut transition_output = vec![format!(
+fn style_state_machine_transition(from: &str, to: &str, transition_label: &str) -> TransitionLines {
+    let link = format!(
         "{from}-->|{}|{to}",
         escape(transition_label).replace('\n', " ")
-    )];
-    let link_style = style_link(*link_count, transition_meta);
-    if !link_style.is_empty() {
-        transition_output.push(link_style);
-    }
-    *link_count += 1;
-    transition_output
+    );
+    (Vec::new(), vec![link])
 }
 
 /// `styleWorkflowTransition(...)`.
 fn style_workflow_transition(
-    link_count: &mut i64,
     place_name_map: &HashMap<&str, String>,
     from: &Arc,
     to: &Arc,
     transition_id: usize,
     transition_label: &str,
     transition_meta: &PhpArray,
-) -> Vec<String> {
+) -> TransitionLines {
     let mut transition_output = Vec::new();
+    let mut link_output = Vec::new();
 
     let transition_label = escape(transition_label);
     let transition_node_name = format!("transition{transition_id}");
@@ -254,32 +252,22 @@ fn style_workflow_transition(
 
     let from_name = &place_name_map[from.place.as_str()];
     if from.weight > 1 {
-        transition_output.push(format!(
+        link_output.push(format!(
             "{from_name}-->|{}|{transition_node_name}",
             from.weight
         ));
     } else {
-        transition_output.push(format!("{from_name}-->{transition_node_name}"));
+        link_output.push(format!("{from_name}-->{transition_node_name}"));
     }
-    let link_style = style_link(*link_count, transition_meta);
-    if !link_style.is_empty() {
-        transition_output.push(link_style);
-    }
-    *link_count += 1;
 
     let to_name = &place_name_map[to.place.as_str()];
     if to.weight > 1 {
-        transition_output.push(format!("{transition_node_name}-->|{}|{to_name}", to.weight));
+        link_output.push(format!("{transition_node_name}-->|{}|{to_name}", to.weight));
     } else {
-        transition_output.push(format!("{transition_node_name}-->{to_name}"));
+        link_output.push(format!("{transition_node_name}-->{to_name}"));
     }
-    let link_style = style_link(*link_count, transition_meta);
-    if !link_style.is_empty() {
-        transition_output.push(link_style);
-    }
-    *link_count += 1;
 
-    transition_output
+    (transition_output, link_output)
 }
 
 /// `styleLink($transitionMeta)`.

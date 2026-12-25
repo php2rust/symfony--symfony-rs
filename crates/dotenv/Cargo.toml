@@ -24,6 +24,7 @@ symfony-console = { workspace = true, optional = true }
 serde_json = { version = "1.0.154", optional = true }
 
 [dev-dependencies]
+rstest = "0.26.1"
 # The tests cover the commands too.
 symfony-dotenv = { path = ".", features = ["console"] }
 php-value = { workspace = true, features = ["vectors"] }

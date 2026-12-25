@@ -2,16 +2,16 @@
 //! `FrankenPHP`'s worker mode. Each request runs the handler, which merges
 //! the worker's `$_SERVER` (without `HTTP_*` entries, with
 //! `APP_RUNTIME_MODE` set) into the request's, handles a `Request` made
-//! from the globals and sends the response; the kernel is then
-//! terminated, and cloned when `FRANKENPHP_RESET_KERNEL` is set.
+//! from the globals, sends the response and terminates the kernel; the
+//! kernel is then cloned when `FRANKENPHP_RESET_KERNEL` is set.
 //!
 //! `$_SERVER` is `symfony-http-foundation`'s [`Globals`] `server` (what
 //! `Request::createFromGlobals()` reads). `frankenphp_handle_request()`
 //! is [`frankenphp_handle_request`]: the hook an adapter for `FrankenPHP` sets on
 //! the thread, or, with none, one call of the handler and `false`, as the
 //! function upstream's tests declare. `ignore_user_abort()`,
-//! `xdebug_connect_to_client()` and `gc_collect_cycles()` have no
-//! counterpart. `clone $kernel` is [`RunnableKernel::clone_kernel`].
+//! `xdebug_connect_to_client()`, `gc_collect_cycles()` and
+//! `memory_reset_peak_usage()` have no counterpart. `clone $kernel` is [`RunnableKernel::clone_kernel`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -84,6 +84,11 @@ impl FrankenPhpWorkerRunner {
     }
 }
 
+/// `$response->send()`.
+fn send(response: &ResponseHandle) -> Result<(), Throwable> {
+    response.with_mut(|r| r.send(true).map(|_| ()))
+}
+
 impl RunnerInterface for FrankenPhpWorkerRunner {
     fn run(&mut self) -> Result<i64, Throwable> {
         let mut server = with_globals(|g: &mut Globals| g.server.clone());
@@ -108,8 +113,7 @@ impl RunnerInterface for FrankenPhpWorkerRunner {
 
         let mut loops = 0;
         loop {
-            let mut sf_request: Option<Handle<Request>> = None;
-            let mut sf_response: Option<ResponseHandle> = None;
+            let mut termination_exception: Option<Throwable> = None;
             let application = &self.application;
             let mut handler = || -> Result<(), Throwable> {
                 with_globals(|g| {
@@ -119,31 +123,36 @@ impl RunnerInterface for FrankenPhpWorkerRunner {
                         }
                     }
                 });
-                let response = match application {
+                match application {
                     WorkerApplication::Kernel(kernel) => {
                         let request = Handle::new(
                             Request::create_from_globals().map_err(|e| Arc::new(e) as Throwable)?,
                         );
-                        sf_request = Some(request.clone());
-                        kernel.handle(&request, <dyn HttpKernelInterface>::MAIN_REQUEST, true)?
+                        let response = kernel.handle(
+                            &request,
+                            <dyn HttpKernelInterface>::MAIN_REQUEST,
+                            true,
+                        )?;
+                        let sent = send(&response);
+                        if let Some(terminable) = kernel.as_terminable() {
+                            // FrankenPHP reports exceptions escaping the callback instead of propagating them
+                            termination_exception = terminable.terminate(&request, &response).err();
+                        }
+                        sent
                     }
-                    WorkerApplication::Response(response) => response.clone(),
-                };
-                sf_response = Some(response.clone());
-                response.with_mut(|r| r.send(true).map(|_| ()))?;
-                Ok(())
+                    WorkerApplication::Response(response) => send(response),
+                }
             };
             let ret = frankenphp_handle_request(&mut handler)?;
 
-            if let WorkerApplication::Kernel(kernel) = &self.application {
-                if let (Some(terminable), Some(request), Some(response)) =
-                    (kernel.as_terminable(), &sf_request, &sf_response)
-                {
-                    terminable.terminate(request, response)?;
-                }
-                if reset_kernel && let Some(clone) = kernel.clone_kernel() {
-                    self.application = WorkerApplication::Kernel(clone);
-                }
+            if let Some(e) = termination_exception {
+                return Err(e);
+            }
+            if reset_kernel
+                && let WorkerApplication::Kernel(kernel) = &self.application
+                && let Some(clone) = kernel.clone_kernel()
+            {
+                self.application = WorkerApplication::Kernel(clone);
             }
 
             if !ret {

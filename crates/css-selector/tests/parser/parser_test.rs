@@ -1,4 +1,4 @@
-//! ParserTest.php at symfony/css-selector v8.1.6, on upstream's provider
+//! ParserTest.php at symfony/css-selector v8.1.14, on upstream's provider
 //! rows (tests/data/php.json). Upstream sets and reads the nesting depths
 //! by reflection; the parser's depth accessors stand in.
 //!
@@ -151,5 +151,35 @@ fn testMatchingNestingWithinLimitIsAccepted() {
 fn testDeeplyNestedSelectorsAreRejected() {
     for (name, args) in provider(CLASS, "testDeeplyNestedSelectorsAreRejected") {
         syntax_error(Parser::default().parse(&args[0].bytes()), &name);
+    }
+}
+
+#[test]
+fn testParseLongChainOfPseudoClasses() {
+    let source = format!("a{}", ":b:scope".repeat(2000));
+    syntax_error(Parser::default().parse(source.as_bytes()), "");
+}
+
+#[test]
+fn testParseSelectorsAtThePartLimit() {
+    for (name, args) in provider(CLASS, "testParseSelectorsAtThePartLimit") {
+        let selectors = Parser::default().parse(&args[0].bytes()).unwrap();
+        assert_eq!(
+            args[1].int(),
+            i64::try_from(selectors.len()).unwrap(),
+            "row {name}"
+        );
+    }
+}
+
+#[test]
+fn testParseSelectorsOverThePartLimit() {
+    for (name, args) in provider(CLASS, "testParseSelectorsOverThePartLimit") {
+        let error = syntax_error(Parser::default().parse(&args[0].bytes()), &name);
+        assert_eq!(
+            "CSS selectors cannot have more than 512 simple selectors and combinators.",
+            show(error.message()),
+            "row {name}"
+        );
     }
 }

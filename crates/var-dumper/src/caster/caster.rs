@@ -69,9 +69,7 @@ impl Caster {
         } else {
             array_cast(obj)
         };
-        if obj.class() == "__PHP_Incomplete_Class" {
-            return cast;
-        }
+        let incomplete = obj.class() == "__PHP_Incomplete_Class";
 
         let class_properties = class_properties(obj, class);
         // array_replace($classProperties, $a)
@@ -89,8 +87,12 @@ impl Caster {
             let mut keys: Vec<Key> = Vec::with_capacity(a.len());
             for k in a.keys() {
                 let bytes = k.bytes();
-                let key = if bytes.first() != Some(&0) {
-                    if class_properties.contains_key(k) {
+                let key = if bytes.starts_with(b"\0~") {
+                    // "\0~" is reserved for the virtual properties added by casters
+                    renamed = true;
+                    Key::from_bytes(&[Self::PREFIX_DYNAMIC.as_bytes(), &bytes].concat())
+                } else if bytes.first() != Some(&0) {
+                    if incomplete || class_properties.contains_key(k) {
                         k.clone()
                     } else {
                         renamed = true;

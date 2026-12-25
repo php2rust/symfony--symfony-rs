@@ -1,4 +1,4 @@
-# symfony/notifier at 056e5c8e0f485d993a24e557ba6a09a957c0b489: upstream file	classes	code lines	status	rust files
+# symfony/notifier at 494c9fbc129be6288f9136ddfbc44eb20427d90b: upstream file	classes	code lines	status	rust files
 Channel/AbstractChannel.php	AbstractChannel	17	ported	crates/notifier/src/channel.rs
 Channel/BrowserChannel.php	BrowserChannel	29	ported	crates/notifier/src/channel/browser_channel.rs
 Channel/ChannelInterface.php	ChannelInterface	8	ported	crates/notifier/src/channel.rs

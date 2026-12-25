@@ -729,7 +729,7 @@ impl ErrorHandler {
                 ..
             }) = &logger
             {
-                logger.log(level, &String::from_utf8_lossy(&log_message), context);
+                logger.log(level, &without_placeholder(&log_message), context);
             }
             self.state().is_recursive = false;
             if let Some(thrown) = engine::take_thrown() {
@@ -790,7 +790,7 @@ impl ErrorHandler {
             {
                 logger.log(
                     level,
-                    &String::from_utf8_lossy(&message),
+                    &without_placeholder(&message),
                     vec![(
                         "exception".to_owned(),
                         ContextValue::Exception(Arc::new(exception.clone())),
@@ -1013,19 +1013,27 @@ impl ErrorHandler {
         {
             let status = flattened.get_status_code();
             with_output(|o| {
-                for (name, value) in flattened.get_headers().iter() {
-                    let mut line = name.bytes().into_owned();
-                    line.extend_from_slice(b": ");
-                    line.extend_from_slice(
-                        php_value::ops::to_string(value)
-                            .unwrap_or_default()
-                            .as_bytes(),
-                    );
-                    o.calls.push(OutputCall::Header {
-                        line: PhpString::from(line.as_slice()),
-                        replace: false,
-                        response_code: status,
-                    });
+                for (name, values) in flattened.get_headers().iter() {
+                    // (array) $values
+                    let values = match values {
+                        Value::Array(values) => values.values().collect(),
+                        Value::Null => Vec::new(),
+                        value => vec![value],
+                    };
+                    for value in values {
+                        let mut line = name.bytes().into_owned();
+                        line.extend_from_slice(b": ");
+                        line.extend_from_slice(
+                            php_value::ops::to_string(value)
+                                .unwrap_or_default()
+                                .as_bytes(),
+                        );
+                        o.calls.push(OutputCall::Header {
+                            line: PhpString::from(line.as_slice()),
+                            replace: false,
+                            response_code: status,
+                        });
+                    }
                 }
             });
         }
@@ -1173,4 +1181,11 @@ fn parse_anonymous_class(message: &[u8]) -> Vec<u8> {
             format!("{base}@anonymous").into_bytes()
         })
         .unwrap_or_else(|_| message.to_vec())
+}
+
+/// `str_replace('{exception}', '{ exception }', $message)`: a
+/// `{exception}` in the message of the error must not expand to the
+/// context of the log record.
+fn without_placeholder(message: &[u8]) -> String {
+    String::from_utf8_lossy(message).replace("{exception}", "{ exception }")
 }

@@ -1,5 +1,5 @@
 //! The tests of NativeHttpClientTest.php at symfony/http-client
-//! f892301df77ac25613b19fc2450139c950d1368a: the reference tests of
+//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: the reference tests of
 //! symfony/http-client-contracts' `HttpClientTestCase` run for
 //! `NativeHttpClient` (see [`crate::http_client_test_case`]), and the
 //! class's own `testIPv6Resolve`, which mocks the DNS.
@@ -14,16 +14,22 @@
 //! Upstream: symfony/http-client Tests/NativeHttpClientTest.php
 
 use std::collections::{HashMap, HashSet};
+use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value, php_array};
 use symfony_http_client::native_http_client::with_mocked_hosts;
 use symfony_http_client::response::transport;
 use symfony_http_client::{Exception, NativeHttpClient, NativeResponse, Response};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
-use crate::component_http_client_test_case as own;
-use crate::http_client_test_case::{self as case, Harness, set_up};
+use crate::http_client_test_case::{self as case, Harness, expect_exception, set_up};
+use crate::respond_and_close::respond_and_close;
+use crate::test_logger::TestLogger;
+use crate::{component_http_client_test_case as own, test_proxy_server};
+
+const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
 
 struct Native;
 
@@ -670,4 +676,253 @@ fn testStreamWrapperStreamRewind() {
 fn testStreamWrapperWithClientStreamRewind() {
     let _guard = set_up();
     own::testStreamWrapperWithClientStreamRewind::<Native>();
+}
+
+#[test]
+fn testPauseBeforeTheRequestIsSent() {
+    let _guard = set_up();
+    own::testPauseBeforeTheRequestIsSent::<Native>();
+}
+
+#[test]
+fn testPauseLongerThanTimeout() {
+    let _guard = set_up();
+    own::testPauseLongerThanTimeout::<Native>();
+}
+
+#[test]
+fn testPauseDuringBodyLongerThanTimeout() {
+    let _guard = set_up();
+    own::testPauseDuringBodyLongerThanTimeout::<Native>();
+}
+
+#[test]
+fn testPauseCountsTowardMaxDuration() {
+    let _guard = set_up();
+    own::testPauseCountsTowardMaxDuration::<Native>();
+}
+
+#[test]
+fn testTransferAfterPauseCountsTowardMaxDuration() {
+    let _guard = set_up();
+    own::testTransferAfterPauseCountsTowardMaxDuration::<Native>();
+}
+
+#[test]
+fn testPauseDoesNotDelayTheTimeoutOfOtherResponses() {
+    let _guard = set_up();
+    own::testPauseDoesNotDelayTheTimeoutOfOtherResponses::<Native>();
+}
+
+#[test]
+fn testGetContentThrowsWhenCanceledBeforeTheHeaders() {
+    let _guard = set_up();
+    own::testGetContentThrowsWhenCanceledBeforeTheHeaders::<Native>();
+}
+
+#[test]
+fn testGetContentThrowsWhenCanceledDuringTheBody() {
+    let _guard = set_up();
+    own::testGetContentThrowsWhenCanceledDuringTheBody::<Native>();
+}
+
+#[test]
+fn testCancelingAResponseWhileStreamingKeepsStreamingTheOthers() {
+    let _guard = set_up();
+    own::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers::<Native>();
+}
+
+#[test]
+fn testPipeBody() {
+    let _guard = set_up();
+    own::testPipeBody::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetworkWithUserinfoAndRedirect() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkWithUserinfoAndRedirect::<Native>();
+}
+
+#[test]
+fn testUserinfoFollowsRedirectsToTheSameOriginOnly() {
+    let _guard = set_up();
+    own::testUserinfoFollowsRedirectsToTheSameOriginOnly::<Native>();
+}
+
+#[test]
+fn testProxyDoesNotReceiveTheFragment() {
+    let _guard = set_up();
+    own::testProxyDoesNotReceiveTheFragment::<Native>();
+}
+
+#[test]
+fn testRedirectToTheFirstLocation() {
+    let _guard = set_up();
+    own::testRedirectToTheFirstLocation::<Native>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryOfPreviousCalls::<Native>();
+}
+
+#[test]
+fn testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests() {
+    let _guard = set_up();
+    own::testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests::<Native>();
+}
+
+#[test]
+fn testUserinfoIsNotReported() {
+    let _guard = set_up();
+    let client = Native::get_http_client("testUserinfoIsNotReported");
+    own::testUserinfoIsNotReported::<Native>(&client, &TestLogger::default());
+}
+
+/// A client's request to the server of [`respond_and_close()`], with the
+/// body `foo=bar` for `POST`, and the server's address.
+fn request_and_close<H: Harness>(
+    method: &str,
+    reply: &'static str,
+    delay: u64,
+    mut options: PhpArray,
+) -> (Response, SocketAddr) {
+    let address = respond_and_close(reply, Duration::from_secs(delay));
+    options.insert(
+        "body",
+        Value::from(if "POST" == method { "foo=bar" } else { "" }),
+    );
+    let client = H::get_http_client("");
+    let response = case::request(&client, method, &format!("http://{address}/"), options);
+    (response, address)
+}
+
+#[track_caller]
+fn assert_transport_error(response: &Response, message: &str) {
+    let e = expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+    assert!(e.message().to_string().contains(message), "{e}");
+}
+
+pub fn connection_closed_before_the_end_of_the_headers<H: Harness>() {
+    for (method, reply) in [
+        ("GET", "HTTP/1.1 200 OK\r\n"),
+        ("POST", "HTTP/1.1 200 OK\r\nContent-Ty"),
+        ("POST", "HTTP/1.1 201 Created\r\nContent-Length: 0\r\n"),
+        (
+            "GET",
+            "HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\n",
+        ),
+        ("POST", "HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\n"),
+    ] {
+        let (response, _) = request_and_close::<H>(method, reply, 0, PhpArray::new());
+        assert_transport_error(
+            &response,
+            "Connection closed before the end of the response headers",
+        );
+    }
+}
+
+/// `[$method, $reply, $statusCode, $content]`.
+pub type ClosedAfterTheHeaders = (&'static str, &'static str, i64, &'static str);
+
+pub fn connection_closed_after_the_end_of_the_headers<H: Harness>(cases: &[ClosedAfterTheHeaders]) {
+    for &(method, reply, status_code, content) in cases {
+        let (response, _) = request_and_close::<H>(method, reply, 0, PhpArray::new());
+
+        assert_eq!(status_code, response.get_status_code().unwrap());
+        assert_eq!(content, response.get_content(false).unwrap().to_string());
+    }
+}
+
+pub const CLOSED_AFTER_THE_HEADERS: [ClosedAfterTheHeaders; 3] = [
+    ("POST", "HTTP/1.1 204 No Content\r\n\r\n", 204, ""),
+    (
+        "GET",
+        "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n",
+        200,
+        "",
+    ),
+    (
+        "GET",
+        "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\nfoo",
+        200,
+        "foo",
+    ),
+];
+
+pub fn idle_timeout_before_the_end_of_the_headers<H: Harness>() {
+    for (method, reply) in [
+        ("GET", "HTTP/1.1 200 OK\r\n"),
+        ("POST", "HTTP/1.1 200 OK\r\nContent-Ty"),
+        ("GET", "HTTP/1.1 302 Found\r\nLocation: /foo\r\n"),
+        ("POST", "HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\n"),
+    ] {
+        let timeout = php_array!["timeout" => 0.5];
+        let (response, address) = request_and_close::<H>(method, reply, 5, timeout);
+        assert_transport_error(
+            &response,
+            &format!("Idle timeout reached for \"http://{address}/\"."),
+        );
+    }
+}
+
+/// Upstream gives the server's certificate as `cafile`; rustls accepts no
+/// X.509 v1 certificate, so the peer is not verified here.
+pub fn proxy_authorization_is_not_sent_through_the_tunnel<H: Harness>() {
+    if !test_proxy_server::start() {
+        return;
+    }
+    // provideProxyAuthorizationIsNotSentThroughTheTunnel()
+    for (proxy_auth, headers) in [
+        ("user:pass", PhpArray::new()),
+        (
+            "user:pass",
+            php_array!["Cookie" => "foo=proxy-authorization:"],
+        ),
+        ("user:pass", php_array!["X-Proxy-Authorization" => "foo"]),
+        (
+            "foo:bar",
+            php_array!["Proxy-Authorization" => "Basic dXNlcjpwYXNz"],
+        ),
+    ] {
+        let port = test_proxy_server::PORT;
+        let options = php_array![
+            "proxy" => format!("http://{proxy_auth}@127.0.0.1:{port}"),
+            "headers" => headers,
+            "verify_peer" => false,
+            "verify_host" => false,
+        ];
+        let client = H::get_http_client("testProxyAuthorizationIsNotSentThroughTheTunnel");
+        let response = case::request(&client, "GET", "https://localhost/", options);
+
+        assert_eq!(200, response.get_status_code().unwrap());
+        let headers = response.to_array(true).unwrap();
+        assert!(!headers.contains_key(&"proxy-authorization".into()));
+    }
+}
+
+#[test]
+fn testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError() {
+    let _guard = set_up();
+    connection_closed_before_the_end_of_the_headers::<Native>();
+}
+
+#[test]
+fn testConnectionClosedAfterTheEndOfTheHeadersIsNotAnError() {
+    let _guard = set_up();
+    connection_closed_after_the_end_of_the_headers::<Native>(&CLOSED_AFTER_THE_HEADERS);
+}
+
+#[test]
+fn testIdleTimeoutBeforeTheEndOfTheHeadersIsATransportError() {
+    let _guard = set_up();
+    idle_timeout_before_the_end_of_the_headers::<Native>();
+}
+
+#[test]
+fn testProxyAuthorizationIsNotSentThroughTheTunnel() {
+    let _guard = set_up();
+    proxy_authorization_is_not_sent_through_the_tunnel::<Native>();
 }

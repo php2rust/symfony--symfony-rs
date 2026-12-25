@@ -11,6 +11,7 @@ use php_value::{PhpString, Value};
 
 use crate::definition::base_node::{BASE_NODE, Node};
 use crate::definition::exception::{Class, Error};
+use crate::definition::scalar_node::defaults_to_null;
 use crate::definition::{
     boolean_node, enum_node, float_node, integer_node, numeric_node, scalar_node, string_node,
 };
@@ -58,18 +59,28 @@ fn indent(level: usize) -> Vec<u8> {
     b"    ".repeat(level)
 }
 
+/// The type, and `|null` when that is the node's default.
+fn or_null(node: &Node, type_string: &[u8]) -> Result<Vec<u8>, Error> {
+    let null: &[u8] = if defaults_to_null(node)? {
+        b"|null"
+    } else {
+        b""
+    };
+    Ok([type_string, null].concat())
+}
+
 fn do_generate_php_doc(node: &Node, nesting_level: usize) -> Result<Vec<u8>, Error> {
     if !node.is_array_node() {
         let type_string: Vec<u8> = if node.is_instance_of(boolean_node::CLASS) {
-            if node.has_default_value() && node.get_default_value()?.is_null() {
+            if defaults_to_null(node)? {
                 b"bool|null".to_vec()
             } else {
                 b"bool".to_vec()
             }
         } else if node.is_instance_of(string_node::CLASS) {
-            b"string".to_vec()
+            or_null(node, b"string")?
         } else if node.is_instance_of(numeric_node::CLASS) {
-            handle_numeric_node(node).to_vec()
+            or_null(node, handle_numeric_node(node))?
         } else if node.is_instance_of(enum_node::CLASS) {
             node.get_permissible_values(b"|", false)?
         } else if node.is_instance_of(scalar_node::CLASS) {
@@ -100,7 +111,7 @@ fn do_generate_php_doc(node: &Node, nesting_level: usize) -> Result<Vec<u8>, Err
             .get_key_attribute()?
             .is_some_and(|k| php::truthy(&Value::String(k)));
         let mut array_shape: Vec<u8> = if is_hashmap {
-            b"array<string, ".to_vec()
+            b"array<".to_vec()
         } else {
             b"list<".to_vec()
         };

@@ -96,11 +96,9 @@ impl Section {
             if let Some((_, event)) = state.events.iter().find(|(n, _)| n == name) {
                 event.clone()
             } else {
-                // `$this->origin ?: microtime(true) * 1000`: 0.0 is falsy.
-                let origin = match state.origin {
-                    Some(origin) if origin != 0.0 => origin,
-                    _ => self.host.microtime() * 1000.0,
-                };
+                let origin = state
+                    .origin
+                    .unwrap_or_else(|| self.host.microtime() * 1000.0);
                 let event = StopwatchEvent::new(
                     self.host.clone(),
                     origin,

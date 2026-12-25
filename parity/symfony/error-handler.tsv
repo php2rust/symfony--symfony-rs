@@ -1,4 +1,4 @@
-# symfony/error-handler at 84c6d73f990ae22dbd45625c056d7ff99ca6810d: upstream test	method	status	rust test
+# symfony/error-handler at 364e9cf1a14921ec6fef3bda28a78a4edef28204: upstream test	method	status	rust test
 Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testDumpPages	ported	crates/error-handler/tests/error_dump_command_test.rs::testDumpPages
 Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testDumpPagesOnlyForGivenStatusCodes	ported	crates/error-handler/tests/error_dump_command_test.rs::testDumpPagesOnlyForGivenStatusCodes
 Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testForceRemovalPages	ported	crates/error-handler/tests/error_dump_command_test.rs::testForceRemovalPages
@@ -58,9 +58,11 @@ Tests/ErrorHandlerTest.php	ErrorHandlerTest::testErrorHandlerWhenLogging	ported	
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testFailureCall	ported	crates/error-handler/tests/error_handler_test.rs::testFailureCall
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleDeprecation	ported	crates/error-handler/tests/error_handler_test.rs::testHandleDeprecation
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleError	ported	crates/error-handler/tests/error_handler_test.rs::testHandleError
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleErrorDoesNotLogAPlaceholderForTheException	ported	crates/error-handler/tests/error_handler_test.rs::testHandleErrorDoesNotLogAPlaceholderForTheException
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleErrorException	ported	crates/error-handler/tests/error_handler_test.rs::testHandleErrorException
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleErrorWithAnonymousClass	ported	crates/error-handler/tests/error_handler_test.rs::testHandleErrorWithAnonymousClass
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleException	ported	crates/error-handler/tests/error_handler_test.rs::testHandleException
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleExceptionDoesNotLogAPlaceholderForTheException	ported	crates/error-handler/tests/error_handler_test.rs::testHandleExceptionDoesNotLogAPlaceholderForTheException
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleExceptionDoesNotLogWhenACustomHandlerIsSet	ported	crates/error-handler/tests/error_handler_test.rs::testHandleExceptionDoesNotLogWhenACustomHandlerIsSet
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleExceptionStopsWhenTheLoggerThrows	ported	crates/error-handler/tests/error_handler_test.rs::testHandleExceptionStopsWhenTheLoggerThrows
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalError	ported	crates/error-handler/tests/error_handler_test.rs::testHandleFatalError
@@ -82,6 +84,7 @@ Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenEr
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenLogErrorsIsDisabled	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionDoesNotLogWhenLogErrorsIsDisabled
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionLogsTheParentOfAnonymousClasses	n/a: an exception of an anonymous PHP class defined at run time (PLAN.md decision 17)	
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionRendersWhenToStringThrows	n/a: a PHP exception class overriding __toString() at run time (PLAN.md decision 17)	
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionSendsOneHeaderLinePerValue	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionSendsOneHeaderLinePerValue
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithMaxExecutionTimeError	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionWithMaxExecutionTimeError
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithOutOfMemoryError	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionWithOutOfMemoryError
 Tests/ErrorHandlerTest.php	ErrorHandlerTest::testSettingLoggerWhenExceptionIsBuffered	ported	crates/error-handler/tests/error_handler_test.rs::testSettingLoggerWhenExceptionIsBuffered
@@ -98,10 +101,12 @@ Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRender	
 Tests/ErrorRenderer/HtmlErrorRendererTest.php	HtmlErrorRendererTest::testRendersStackWithoutBinaryStrings	ported	crates/error-handler/tests/html_error_renderer_test.rs::testRendersStackWithoutBinaryStrings
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testDefaultContent	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testDefaultContent
 Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testSerializerContent	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testSerializerContent
+Tests/ErrorRenderer/SerializerErrorRendererTest.php	SerializerErrorRendererTest::testVaryHeaderKeepsAcceptWhenTheExceptionSetsOne	ported	crates/framework-bundle/tests/serializer_error_renderer_test.rs::testVaryHeaderKeepsAcceptWhenTheExceptionSetsOne
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testAnonymousClass	n/a: anonymous PHP classes (@anonymous names); Rust has none	
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCode	ported	crates/error-handler/tests/flatten_exception_test.rs::testCode
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testCreate	ported	crates/http-kernel/tests/flatten_exception_test.rs::testCreate
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFile	ported	crates/error-handler/tests/flatten_exception_test.rs::testFile
+Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFlattenArgsOverLimit	ported	crates/error-handler/tests/flatten_exception_test.rs::testFlattenArgsOverLimit
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testFlattenHttpException	ported	crates/error-handler/tests/flatten_exception_test.rs::testFlattenHttpException
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testHeadersForHttpException	ported	crates/http-kernel/tests/flatten_exception_test.rs::testHeadersForHttpException
 Tests/Exception/FlattenExceptionTest.php	FlattenExceptionTest::testLine	ported	crates/error-handler/tests/flatten_exception_test.rs::testLine
