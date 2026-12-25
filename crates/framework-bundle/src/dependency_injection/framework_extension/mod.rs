@@ -593,7 +593,7 @@ impl FrameworkExtension {
         if self.read_config_enabled("web_link", &ctx, at(config, "web_link"))? {
             if !classes.class_exists("Symfony\\Component\\WebLink\\HttpHeaderSerializer") {
                 return Err(Error::logic(
-                    "WebLink support cannot be enabled as the WebLink component is not installed. Try running \"composer require symfony/weblink\".",
+                    "WebLink support cannot be enabled as the WebLink component is not installed. Try running \"composer require symfony/web-link\".",
                 ));
             }
 

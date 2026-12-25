@@ -53,7 +53,7 @@ pub(crate) fn declare_file_classes() {
 }
 
 #[cfg(not(feature = "http-foundation"))]
-const fn declare_file_classes() {}
+pub(crate) const fn declare_file_classes() {}
 
 /// `UploadedFile::class`.
 #[cfg(feature = "http-foundation")]

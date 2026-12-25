@@ -198,6 +198,17 @@ $cases = [
         // SubRequestsTest::testStateAfterSubRequest().
         'requests' => ['https://localhost/subrequest/en'],
     ],
+    // SessionTest's native session, closed by the kernel's shutdown or by
+    // the next request.
+    'SessionNative' => [
+        'test_case' => 'Session',
+        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'var_dir' => 'FBSessionTest',
+        'kernels' => [
+            'config_native.yml' => ['config_native.yml', 'fbsessiontestsession', false],
+        ],
+        'native_sessions' => true,
+    ],
     'Security' => [
         'requires' => ['symfony/browser-kit', 'symfony/security-bundle'],
         'var_dir' => 'FBSecurityTest',
@@ -285,6 +296,20 @@ $cases = [
             'redis_custom_config.yml' => ['redis_custom_config.yml', 'custom_redis_cache', false],
         ],
         'cache_pools_runs' => true,
+    ],
+    'CachePoolsEarlyExpiration' => [
+        // CachePoolsTest::testTagAwareEarlyExpiration(): the CachePools
+        // directory with its early expiration configs.
+        'test_case' => 'CachePools',
+        'requires' => ['symfony/console', 'symfony/messenger'],
+        'var_dir' => 'FBCachePoolsTest',
+        'kernels' => [
+            'early_expiration_tagged.yml' => ['early_expiration_tagged.yml', 'fbcachepoolstestcachepools_tagged', false],
+            'early_expiration_tagged_chain.yml' => ['early_expiration_tagged_chain.yml', 'fbcachepoolstestcachepools_tagged_chain', false],
+            'early_expiration_taggable.yml' => ['early_expiration_taggable.yml', 'fbcachepoolstestcachepools_taggable', false],
+            'early_expiration_taggable_chain.yml' => ['early_expiration_taggable_chain.yml', 'fbcachepoolstestcachepools_taggable_chain', false],
+        ],
+        'early_expiration_runs' => true,
     ],
     'RouterDebug' => [
         'requires' => ['symfony/console'],
@@ -487,6 +512,9 @@ $cases = [
         'var_dir' => 'FBErrorHandlerWebTestCase',
         'kernels' => [
             'config.yml' => ['config.yml', 'fberrorhandlerwebtestcaseerrorhandler', false],
+            // ErrorRendererTest, without the web mode of the client.
+            'config.yml cli' => ['config.yml', 'cli', false],
+            'config.yml cli debug' => ['config.yml', 'cli_debug', true],
         ],
         'requests' => ['/_error/500.html'],
     ],
@@ -560,7 +588,7 @@ $cases = [
         'requests' => ['/fragment_home', '/fragment_uri'],
     ],
     'ApiAttributesTest' => [
-        'requires' => ['symfony/browser-kit', 'symfony/serializer', 'symfony/translation', 'symfony/property-access', 'symfony/property-info'],
+        'requires' => ['symfony/browser-kit', 'symfony/serializer', 'symfony/translation', 'symfony/property-access', 'symfony/property-info', 'phpstan/phpdoc-parser', 'phpdocumentor/reflection-docblock'],
         'var_dir' => 'FBApiAttributesTest',
         // The controllers and the QueryString, Filter, RequestBody and
         // Product classes.
@@ -697,6 +725,11 @@ $testCase = $case['test_case'] ?? $testCase;
 
 $versions = upstream_install('symfony/framework-bundle', ['symfony/form', 'symfony/validator', 'symfony/security-csrf', 'symfony/yaml', ...$case['requires']]);
 
+// symfony/cache's classmap: CacheItem's value wrapper.
+if (isset($case['early_expiration_runs'])) {
+    require_once '/work/upstream/symfony/cache/Traits/ValueWrapper.php';
+}
+
 $source = '/work/upstream/symfony/framework-bundle/Tests/Functional/app';
 $app = '/tmp/app';
 $fs = new Filesystem();
@@ -736,11 +769,11 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs']) || isset($case['mailer_runs']) || isset($case['notifier_runs'])) {
-        $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['native_sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs']) || isset($case['mailer_runs']) || isset($case['notifier_runs'])) {
+        $_SERVER['APP_RUNTIME_MODE'] = str_contains($key, ' cli') ? 'web=0' : 'web=1';
     }
     $kernelClass = $case['kernel_class'] ?? AppKernel::class;
-    $kernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+    $kernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
     $kernel->boot();
     $container = $kernel->getContainer();
     $property = static fn (string $name): array => array_keys((new ReflectionProperty(Container::class, $name))->getValue($container));
@@ -752,9 +785,9 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // createClient(): a request per path to the test client, each in a
     // fresh kernel (KernelBrowser reboots it between requests), then the
     // router's URL for AnnotatedController::createTransaction().
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['native_sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs'])) {
         $client = $container->get('test.client');
-        foreach ($case['requests'] ?? [] as $path) {
+        foreach (str_contains($key, ' cli') ? [] : $case['requests'] ?? [] as $path) {
             $client->request('GET', $path);
             $response = $client->getResponse();
             $kernels[$key]['responses'][$path] = [$response->getStatusCode(), $response->getContent()];
@@ -794,8 +827,8 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         // its own client(s); a response is [status, content,
         // cache-control].
         if (isset($case['sessions'])) {
-            $newClient = static function () use ($varDir, $testCase, $rootConfig, $environment, $debug) {
-                $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+            $newClient = static function () use ($tmp, $testCase, $rootConfig, $environment, $debug) {
+                $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment, $debug);
                 $kernel->boot();
 
                 return $kernel->getContainer()->get('test.client');
@@ -840,11 +873,28 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
                 'cacheable' => [$get($newClient(), '/cacheable')],
             ];
         }
+        if (isset($case['native_sessions'])) {
+            $client->request('GET', '/session/drak');
+            $native = [$client->getSession()->get('name'), session_status()];
+            $client->request('GET', '/cacheable');
+            $native[] = session_status();
+            $client->getSession()?->get('name');
+            $client->request('GET', '/session/drak');
+            $client->getSession()->get('name');
+            $native[] = session_status();
+            // KernelTestCase::ensureKernelShutdown().
+            $nativeContainer = $client->getKernel()->getContainer();
+            $nativeContainer->get('services_resetter');
+            $client->getKernel()->shutdown();
+            $nativeContainer->reset();
+            $native[] = session_status();
+            $kernels[$key]['native_sessions'] = $native;
+        }
         // SecurityTest's scenarios, each with a client of its own; a
         // response is [path, status, content, location].
         if (isset($case['logins'])) {
-            $newClient = static function () use ($varDir, $testCase, $rootConfig, $environment, $debug) {
-                $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+            $newClient = static function () use ($tmp, $testCase, $rootConfig, $environment, $debug) {
+                $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment, $debug);
                 $kernel->boot();
 
                 return $kernel->getContainer()->get('test.client');
@@ -882,17 +932,17 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         // content, location, etag, cache-control].
         if (isset($case['cache_attribute'])) {
             $etag = sprintf('"%s"', hash('sha256', '12345'));
-            foreach ([false, true] as $loggedIn) {
+            foreach ([['/', false], ['/', true], ['/cache-first', false], ['/cache-first', true]] as [$uri, $loggedIn]) {
                 foreach ([null, $etag] as $ifNoneMatch) {
-                    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+                    $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment, $debug);
                     $kernel->boot();
                     $client = $kernel->getContainer()->get('test.client');
                     if ($loggedIn) {
                         $client->loginUser(new Symfony\Component\Security\Core\User\InMemoryUser('the-username', 'the-password', ['ROLE_USER']));
                     }
-                    $client->request('GET', '/', [], [], null === $ifNoneMatch ? [] : ['HTTP_IF_NONE_MATCH' => $ifNoneMatch]);
+                    $client->request('GET', $uri, [], [], null === $ifNoneMatch ? [] : ['HTTP_IF_NONE_MATCH' => $ifNoneMatch]);
                     $response = $client->getResponse();
-                    $kernels[$key]['cache_attribute'][] = [$loggedIn, $ifNoneMatch, $response->getStatusCode(), $response->getContent(), $response->headers->get('location'), $response->headers->get('etag'), $response->headers->get('cache-control')];
+                    $kernels[$key]['cache_attribute'][$uri][] = [$loggedIn, $ifNoneMatch, $response->getStatusCode(), $response->getContent(), $response->headers->get('location'), $response->headers->get('etag'), $response->headers->get('cache-control')];
                 }
             }
         }
@@ -1007,7 +1057,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // boots it), the app:profiled command run with --profile, then the
     // profile the profiler finds.
     foreach ($case['console_profile_runs'] ?? [] as $run) {
-        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
         $runKernel->boot();
         $test = $runKernel->getContainer()->get('test.service_container');
         $test->get('public_profiler')->purge();
@@ -1085,7 +1135,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         $value = static fn ($v) => $v instanceof Symfony\Component\VarDumper\Cloner\Data ? $v->getValue(true) : $v;
         $decorator = Symfony\Bundle\FrameworkBundle\Tests\Functional\Bundle\TestBundle\Tests\TransportDecorator::class;
         $decorator::$requests = [];
-        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
         $runKernel->boot();
         $client = $runKernel->getContainer()->get('test.client');
         $client->enableProfiler();
@@ -1119,7 +1169,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         ];
         $runKernel->shutdown();
 
-        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
         $runKernel->boot();
         $client = $runKernel->getContainer()->get('test.client');
         $client->getContainer()->get('test.service_container')->set(Symfony\Contracts\HttpClient\HttpClientInterface::class, new Symfony\Component\HttpClient\MockHttpClient(new Symfony\Component\HttpClient\Response\MockResponse('Request Mocked successfully!')));
@@ -1135,7 +1185,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         $uuidV4 = new Symfony\Component\Uid\UuidV4('1d6d0a3c-7b3f-4d8e-9b1a-2f3c4d5e6f70');
         $uuidV6 = new Symfony\Component\Uid\UuidV6('1ef0b1e9-cbf4-6d00-9262-0242ac120002');
         $ulid = new Symfony\Component\Uid\Ulid('01J9Q8ZK3V5N6M7P8R9S0T1W2X');
-        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
         $runKernel->boot();
         $client = $runKernel->getContainer()->get('test.client');
         if ('config_disabled.yml' === $key) {
@@ -1183,7 +1233,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
                 'sender' => $transport->envelope->getSender()->toString(),
             ];
         } else {
-            $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+            $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
             $runKernel->boot();
             $client = $runKernel->getContainer()->get('test.client');
             $client->request('GET', '/send_email');
@@ -1210,7 +1260,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     }
     // NotificationTest: the events and messages of /send_notification.
     if (isset($case['notifier_runs'])) {
-        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
         $runKernel->boot();
         $client = $runKernel->getContainer()->get('test.client');
         $client->request('GET', '/send_notification');
@@ -1230,8 +1280,8 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // kernel.
     if (isset($case['scheduler_runs'])) {
         $fixtures = 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Messenger\\';
-        $fresh = static function () use ($kernelClass, $varDir, $testCase, $rootConfig, $environment, $debug) {
-            $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $fresh = static function () use ($kernelClass, $tmp, $testCase, $rootConfig, $environment, $debug) {
+            $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
             $runKernel->boot();
 
             return $runKernel->getContainer()->get('test.service_container');
@@ -1349,8 +1399,8 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // The response assertions are closures: the content is recorded.
     if (isset($case['api_attributes_runs'])) {
         $test = Symfony\Bundle\FrameworkBundle\Tests\Functional\ApiAttributesTest::class;
-        $run = static function (string $method, string $uri, array $parameters, array $server, ?string $content) use ($kernelClass, $varDir, $testCase, $rootConfig, $environment, $debug): array {
-            $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $run = static function (string $method, string $uri, array $parameters, array $server, ?string $content) use ($kernelClass, $tmp, $testCase, $rootConfig, $environment, $debug): array {
+            $runKernel = new $kernelClass($tmp, $testCase, $rootConfig, $environment, $debug);
             $runKernel->boot();
             $client = $runKernel->getContainer()->get('test.client');
             $client->request($method, $uri, $parameters, [], $server, $content);
@@ -1405,6 +1455,27 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             'pool5_tags_is_pool2' => $pool2 === ($pool5[$prefix.'tags'] ?? $pool5['tags']),
             'pool6_tags_is_pool4_pool' => $pool4[$prefix.'pool'] === ($pool6[$prefix.'tags'] ?? $pool6['tags']),
         ];
+    }
+    if (str_contains($key, ' cli')) {
+        $kernels[$key]['error_renderer'] = get_class($container->get('test.service_container')->get('error_renderer.default'));
+    }
+    // CachePoolsTest::testTagAwareEarlyExpiration(): the values, the
+    // computations and the message.
+    if (isset($case['early_expiration_runs'])) {
+        $test = $container->get('test.service_container');
+        $consumer = $test->get(Symfony\Bundle\FrameworkBundle\Tests\Fixtures\Cache\EarlyExpirationConsumer::class);
+        $pool = $consumer->cacheEarlyExpiration;
+        $computation = $consumer->computation;
+        $transport = $test->get('messenger.transport.async');
+        $pool->clear();
+        $run = ['first' => $pool->get('key', $computation), 'early' => $pool->get('key', $computation, \INF), 'calls' => $computation->calls, 'sent' => count($transport->getSent())];
+        $envelope = $transport->get()[0];
+        $run['message'] = [get_class($envelope->getMessage()), $envelope->getMessage()->getPool()];
+        $test->get('cache.bus')->dispatch($envelope->with(new Symfony\Component\Messenger\Stamp\ReceivedStamp('async')));
+        $run['consumed'] = [$pool->get('key', $computation, 0), $computation->calls];
+        $pool->invalidateTags(['group']);
+        $run['invalidated'] = [$pool->hasItem('key'), $pool->get('key', $computation, 0), $computation->calls];
+        $kernels[$key]['early_expiration'] = $run;
     }
     // The completions of a command, as CommandCompletionTester gives them.
     foreach ($case['completions'] ?? [] as $name => $inputs) {
@@ -1470,7 +1541,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     }
     // CachePoolListCommandTest's createCommandTester() (its runs are not
     // recorded): the application registers the container's commands.
-    if ('CachePools' === $testCase) {
+    if ('CachePools' === $testCase && !isset($case['early_expiration_runs'])) {
         (new Symfony\Bundle\FrameworkBundle\Console\Application($kernel))
             ->addCommand(new Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand([]));
     }
@@ -1486,7 +1557,8 @@ echo json_encode([
     'extensions' => get_loaded_extensions(),
     'classes' => array_values(array_filter(
         declared_classes($root),
-        static fn (array $class): bool => !str_starts_with($class['file'] ?? '', 'ROOT/var/'),
+        // ValueWrapper's name is not UTF-8.
+        static fn (array $class): bool => !str_starts_with($class['file'] ?? '', 'ROOT/var/') && mb_check_encoding($class['name'], 'UTF-8'),
     )),
     'functions' => get_defined_functions()['internal'],
     'kernels' => $kernels,

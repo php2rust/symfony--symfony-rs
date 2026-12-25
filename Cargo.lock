@@ -6789,6 +6789,7 @@ dependencies = [
  "symfony-asset",
  "symfony-browser-kit",
  "symfony-cache",
+ "symfony-cache-contracts",
  "symfony-config",
  "symfony-console-dependency-injection",
  "symfony-dependency-injection",

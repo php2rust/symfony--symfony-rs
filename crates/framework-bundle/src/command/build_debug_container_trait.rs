@@ -9,8 +9,8 @@
 //! writes next to the XML dump does not exist. When upstream would read
 //! it (a debug kernel whose dump is fresh), the built container is given
 //! what that file holds instead: the definitions and aliases with their
-//! env placeholders written back as `%env(NAME)%`, and the parameters,
-//! escaped then so written, in a new `EnvPlaceholderParameterBag`. The
+//! env placeholders written back as `%env(NAME)%`, and the parameters so
+//! written in a new `EnvPlaceholderParameterBag`. The
 //! builder is the same as the one the dump pass saw: the pass is the last
 //! one before the removing passes, which are not run here.
 //!
@@ -25,7 +25,7 @@ use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveEnvPlaceholdersPass};
 use symfony_dependency_injection::container_builder::{ContainerBuilder, EnvFormat};
 use symfony_dependency_injection::loader::{SharedContainer, lock};
-use symfony_dependency_injection::parameter_bag::ParameterBag;
+use symfony_dependency_injection::parameter_bag::{ParameterBag, escape_value, unescape_value};
 use symfony_http_kernel::kernel::KernelInterface;
 
 use super::di_error;
@@ -86,6 +86,7 @@ impl BuildDebugContainer {
             builder.compile(false).map_err(|e| di_error(&e))?;
             if dumped {
                 as_serialized_dump(&mut builder).map_err(|e| di_error(&e))?;
+                unescape_parameters(&mut builder).map_err(|e| di_error(&e))?;
             }
         }
 
@@ -136,13 +137,23 @@ pub(super) fn as_serialized_dump(
     Ok(())
 }
 
+/// `$parameterBag->add($parameterBag->unescapeValue($dumpedContainer->
+/// getParameterBag()->all()))` in the cleared bag.
+fn unescape_parameters(builder: &mut ContainerBuilder) -> symfony_dependency_injection::Result<()> {
+    let all = Value::Array(builder.get_parameter_bag().all().clone());
+    if let Value::Array(parameters) = unescape_value(&all) {
+        *builder.get_parameter_bag_mut() = ParameterBag::env_placeholder(&parameters)?;
+    }
+    Ok(())
+}
+
 /// `escapeParameters($parameters)`.
 fn escape_parameters(parameters: &PhpArray) -> PhpArray {
     let mut params = PhpArray::new();
     for (k, v) in parameters {
         let value = match v {
             Value::Array(array) => Value::Array(escape_parameters(array)),
-            Value::String(_) => symfony_dependency_injection::parameter_bag::escape_value(v),
+            Value::String(_) => escape_value(v),
             other => other.clone(),
         };
         params.insert(k.clone(), value);

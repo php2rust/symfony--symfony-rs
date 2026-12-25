@@ -293,6 +293,7 @@ pub(super) fn add_workflow_section(root: &Root, env: &Env) -> Result<(), Error> 
     let section = root.children().array_node("workflows", Some("workflow"))?;
     section
         .can_be_enabled(None)?
+        .normalize_keys(false)
         .before_normalization()
         .if_array()
         .then(normalize_workflows)
@@ -300,6 +301,7 @@ pub(super) fn add_workflow_section(root: &Root, env: &Env) -> Result<(), Error> 
     let workflow = section
         .children()
         .array_node("workflows", Some("workflow"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?;
     let children = workflow.children();
@@ -406,7 +408,7 @@ pub(super) fn add_workflow_section(root: &Root, env: &Env) -> Result<(), Error> 
         .end()
         .validate()
         .if_true_with(move |v| {
-            if !events.class_exists(WORKFLOW_EVENTS) {
+            if v.is_null() || !events.class_exists(WORKFLOW_EVENTS) {
                 return Ok(false);
             }
             let aliases = events
@@ -429,6 +431,7 @@ pub(super) fn add_workflow_section(root: &Root, env: &Env) -> Result<(), Error> 
     let glob = env.clone();
     let places = children.array_node("places", Some("place"))?;
     places
+        .normalize_keys(false)
         .before_normalization()
         .if_string()
         .then(move |places| places_from_glob(&glob, &places))
@@ -447,6 +450,7 @@ pub(super) fn add_workflow_section(root: &Root, env: &Env) -> Result<(), Error> 
 
     let transitions = children.array_node("transitions", Some("transition"))?;
     transitions
+        .normalize_keys(false)
         .before_normalization()
         .if_array()
         .then(normalize_transitions)

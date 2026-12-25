@@ -179,12 +179,12 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
 
     /// `tearDown()` and `tearDownAfterClass()`.
     pub fn tear_down(&self) -> Result<()> {
-        self.ensure_kernel_shutdown()?;
+        let result = self.ensure_kernel_shutdown();
         let mut state = self.state();
         state.class = None;
         state.kernel = None;
         state.booted = false;
-        Ok(())
+        result
     }
 
     /// `KernelTestCase::getKernelClass()`: `KERNEL_CLASS` from `$_ENV`

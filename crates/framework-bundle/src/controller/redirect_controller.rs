@@ -10,6 +10,7 @@
 use php_value::compare::loose_equals;
 use php_value::url::parse_url;
 use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_http_foundation::header_utils::parse_query;
 use symfony_http_foundation::redirect_response::RedirectResponse;
@@ -23,6 +24,13 @@ pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectC
 
 /// `UrlGeneratorInterface::ABSOLUTE_URL`.
 const ABSOLUTE_URL: i64 = 0;
+
+/// `RouteNotFoundException::class`.
+const ROUTE_NOT_FOUND: &str = "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException";
+
+/// The namespace of the classes that implement routing's
+/// `ExceptionInterface`.
+const ROUTING_EXCEPTIONS: &str = "Symfony\\Component\\Routing\\Exception\\";
 
 /// `$ignoreAttributes` (`bool|array`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -96,6 +104,50 @@ fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
     merged
 }
 
+/// `array_diff_key($a, $b)`.
+fn diff_key(a: &PhpArray, b: &PhpArray) -> PhpArray {
+    let mut kept = PhpArray::new();
+    for (key, value) in a.iter().filter(|(key, _)| !b.contains_key(key)) {
+        kept.insert(key.clone(), value.clone());
+    }
+    kept
+}
+
+/// `parse_url($url, \PHP_URL_HOST)`.
+fn host_of(url: &PhpString) -> Option<Vec<u8>> {
+    parse_url(url.as_bytes())?.host
+}
+
+/// Other values that fit common route requirements, including valid IPv6
+/// literals.
+fn other_values(value: &[u8]) -> Vec<Vec<u8>> {
+    let digit = |b: u8| if b == b'9' { b'0' } else { b + 1 };
+    let swap_case = |b: &u8| match *b {
+        b if b.is_ascii_digit() => digit(b),
+        b if b.is_ascii_alphabetic() => b ^ 0x20,
+        b => b,
+    };
+    let next = |b: &u8| match *b {
+        b if b.is_ascii_digit() => digit(b),
+        b'z' => b'a',
+        b'Z' => b'A',
+        b if b.is_ascii_alphabetic() => b + 1,
+        b => b,
+    };
+    let mut values = Vec::new();
+    if value.starts_with(b"[") && value.ends_with(b"]") {
+        values.push(if value == b"[::1]" {
+            b"[::2]".to_vec()
+        } else {
+            b"[::1]".to_vec()
+        });
+    }
+    values.push(value.iter().map(swap_case).collect());
+    values.push(value.iter().map(next).collect());
+    values.push(value.repeat(2));
+    values
+}
+
 /// A route parameter as `bool` (`$p[$name] ?? false`, coerced).
 fn flag(parameters: &PhpArray, name: &str) -> bool {
     parameters
@@ -160,6 +212,7 @@ impl RedirectController {
         }
 
         let mut attributes = PhpArray::new();
+        let mut query = PhpArray::new();
         if matches!(
             ignore_attributes,
             IgnoreAttributes::All(false) | IgnoreAttributes::Names(_)
@@ -172,7 +225,7 @@ impl RedirectController {
             });
 
             if keep_query_params {
-                let query = request.with(|request| {
+                query = request.with(|request| {
                     match request.server().get("QUERY_STRING", Value::Null) {
                         query if query.is_truthy() => {
                             parse_query(&query.to_php_string().unwrap_or_default(), false, b"&")
@@ -180,6 +233,8 @@ impl RedirectController {
                         _ => Ok(request.query().all().clone()),
                     }
                 })?;
+                // keep the names the query string provides on its own, the parameters of the source route winning
+                query = diff_key(&query, &attributes);
                 attributes = array_merge(&query, &attributes);
             }
 
@@ -191,33 +246,124 @@ impl RedirectController {
                 "keepQueryParams",
             ] {
                 attributes.remove(&Key::from(name));
+                query.remove(&Key::from(name));
             }
             if let IgnoreAttributes::Names(names) = ignore_attributes
                 && !names.is_empty()
             {
                 for name in names {
                     attributes.remove(&Key::from_bytes(name.as_bytes()));
+                    query.remove(&Key::from_bytes(name.as_bytes()));
                 }
             }
         }
 
         let status_code = status_code(permanent, keep_request_method);
 
-        let router = self.router.clone().unwrap_or(Value::Null);
-        let url = call_method(
-            &router,
-            "generate",
-            &[
-                Value::String(PhpString::from(route)),
-                Value::Array(attributes),
-                Value::Int(ABSOLUTE_URL),
-            ],
-        )?;
+        let mut url = self.generate(route, attributes.clone())?;
+
+        // the query string is chosen by the client: it may fill query parameters and path placeholders of the
+        // target route, but not its host, which would make the redirection point to a site of its choosing;
+        // leaving a parameter out can select another route of the same name, whose host is checked in turn
+        while !query.is_empty()
+            && let Some(host) = host_of(&url)
+            && request
+                .with_mut(symfony_http_foundation::request::Request::get_host)?
+                .as_bytes()
+                != host.to_ascii_lowercase()
+        {
+            let host_parameters = self.host_parameters(route, &attributes, &query, &host)?;
+            if host_parameters.is_empty() {
+                break;
+            }
+            for name in &host_parameters {
+                attributes.remove(name);
+                query.remove(name);
+            }
+            url = self.generate(route, attributes.clone())?;
+        }
+
         Ok(RedirectResponse::new(
-            url.to_php_string().unwrap_or_default(),
+            url,
             status_code,
             Vec::<(&str, &str)>::new(),
         )?)
+    }
+
+    /// `$this->router->generate($route, $parameters, ABSOLUTE_URL)`.
+    fn generate(&self, route: &str, parameters: PhpArray) -> DiResult<PhpString> {
+        let url = call_method(
+            self.router.as_ref().unwrap_or(&Value::Null),
+            "generate",
+            &[
+                Value::String(PhpString::from(route)),
+                Value::Array(parameters),
+                Value::Int(ABSOLUTE_URL),
+            ],
+        )?;
+        Ok(url.to_php_string().unwrap_or_default())
+    }
+
+    /// `getHostParameters($route, $attributes, $query, $host)`: the names
+    /// of the query string that fill a placeholder of the host of the
+    /// target route.
+    ///
+    /// A parameter fills the host when another value of the parameter
+    /// changes the host. The routes are not read, because that would load
+    /// all of them on each redirection in production.
+    fn host_parameters(
+        &self,
+        route: &str,
+        attributes: &PhpArray,
+        query: &PhpArray,
+        host: &[u8],
+    ) -> DiResult<Vec<Key>> {
+        let mut host_parameters = Vec::new();
+        for (name, value) in query.iter() {
+            // the value of a host placeholder is found as is in the host
+            if matches!(value, Value::Array(_) | Value::Object(_) | Value::Null) {
+                continue;
+            }
+            let value = value.to_php_string().unwrap_or_default();
+            let value = value.as_bytes();
+            if value.is_empty()
+                || !host
+                    .windows(value.len())
+                    .any(|part| part.eq_ignore_ascii_case(value))
+            {
+                continue;
+            }
+
+            // If none can be generated, assume the parameter fills the host.
+            let mut fills_host = true;
+            for other_value in other_values(value) {
+                if other_value == value {
+                    continue;
+                }
+
+                let mut parameters = attributes.clone();
+                parameters.insert(name.clone(), Value::string(other_value));
+                match self.generate(route, parameters) {
+                    Ok(other_url) if other_url.as_bytes().is_empty() => {}
+                    Ok(other_url) => {
+                        fills_host = host_of(&other_url).as_deref() != Some(host);
+                        break;
+                    }
+                    Err(e) if e.class() == ROUTE_NOT_FOUND => {
+                        // Keep a route selector such as "_locale".
+                        fills_host = false;
+                        break;
+                    }
+                    Err(e) if e.class().starts_with(ROUTING_EXCEPTIONS) => {}
+                    Err(e) => return Err(e),
+                }
+            }
+
+            if fills_host {
+                host_parameters.push(name.clone());
+            }
+        }
+        Ok(host_parameters)
     }
 
     /// `urlRedirectAction($request, $path, $permanent, $scheme, $httpPort,
@@ -252,7 +398,11 @@ impl RedirectController {
 
         let request_scheme =
             request.with_mut(symfony_http_foundation::request::Request::get_scheme)?;
-        let scheme = scheme.unwrap_or(request_scheme);
+        let scheme = match scheme.map(str::to_ascii_lowercase).as_deref() {
+            Some("http") => "http",
+            Some("https") => "https",
+            _ => request_scheme,
+        };
 
         let path = if path.starts_with("//") {
             format!("{scheme}:{path}")
@@ -261,10 +411,14 @@ impl RedirectController {
         };
 
         // redirect if the path is a full URL
-        if parse_url(path.as_bytes())
-            .and_then(|url| url.scheme)
-            .is_some_and(|scheme| Value::String(PhpString::from(scheme)).is_truthy())
-        {
+        // a host is required for http(s) URLs, since browsers resolve "https:\\example.com" to another host
+        if parse_url(path.as_bytes()).is_some_and(|url| {
+            url.scheme.is_some_and(|scheme| {
+                url.host.is_some()
+                    || !(scheme.eq_ignore_ascii_case(b"http")
+                        || scheme.eq_ignore_ascii_case(b"https"))
+            })
+        }) {
             return Ok(RedirectResponse::new(
                 path,
                 status_code,
@@ -309,6 +463,13 @@ impl RedirectController {
                 port = format!(":{}", text(Some(&https_port)));
             }
         }
+
+        // a path that doesn't start with "/" would change the host
+        let path = if path.starts_with('/') {
+            path
+        } else {
+            format!("/{path}")
+        };
 
         let (host, base_url) = request.with_mut(|request| {
             Ok::<_, symfony_http_foundation::exception::Error>((

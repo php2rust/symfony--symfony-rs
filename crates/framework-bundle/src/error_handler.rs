@@ -1,7 +1,7 @@
 //! Port of Symfony\Bundle\FrameworkBundle\ErrorHandler\ErrorRenderer\RuntimeModeErrorRendererSelector.php.
 //!
-//! `select($isWebMode, $htmlErrorRenderer, $cliErrorRenderer)`: the
-//! factory of the `error_handler.error_renderer.default` service, which
+//! `select($isWebMode, $htmlErrorRenderer, $cliErrorRenderer, $debug)`:
+//! the factory of the `error_handler.error_renderer.default` service, which
 //! calls one of two service closures. The container cannot call a
 //! service closure while it creates a service, so the renderer is called
 //! on its first `render()`.
@@ -23,14 +23,16 @@ use symfony_http_kernel::services::{ErrorRendererObject, argument, lazy_error_re
 pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\ErrorHandler\\ErrorRenderer\\RuntimeModeErrorRendererSelector";
 
 /// `RuntimeModeErrorRendererSelector::select($isWebMode,
-/// $htmlErrorRenderer, $cliErrorRenderer)`: the renderer the closure for
-/// the mode gives, made when it first renders.
+/// $htmlErrorRenderer, $cliErrorRenderer, $debug = false)`: the renderer
+/// the closure for the mode gives, made when it first renders. Without
+/// debug it is the HTML renderer, also on the command line.
 ///
 /// # Errors
 ///
 /// A closure argument is not a closure.
 pub fn select(arguments: &PhpArray) -> Result<Value> {
-    let web = argument(arguments, 0, "isWebMode").is_truthy();
+    let web = argument(arguments, 0, "isWebMode").is_truthy()
+        || !argument(arguments, 3, "debug").is_truthy();
     let (position, name) = if web {
         (1, "htmlErrorRenderer")
     } else {

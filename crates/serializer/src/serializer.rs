@@ -90,6 +90,9 @@ impl Serializer {
         encoders: Vec<Component>,
         default_context: Context,
     ) -> Result<Arc<Self>> {
+        // PHP finds these classes itself; `getDenormalizer()` asks for them
+        // before a denormalizer is called.
+        crate::normalizer::data_uri_normalizer::declare_file_classes();
         for normalizer in &normalizers {
             if normalizer.as_normalizer().is_none() && normalizer.as_denormalizer().is_none() {
                 return Err(Error::invalid_argument(format!(

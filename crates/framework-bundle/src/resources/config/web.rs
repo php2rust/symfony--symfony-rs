@@ -81,6 +81,9 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .tag("kernel.event_subscriber", PhpArray::new())?
         .lazy(true)?;
     services
+        .set(Some("serializer.denormalizer.uploaded_file"), Some("Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\UploadedFileDenormalizer"))?
+        .tag("serializer.normalizer", php_array!["built_in" => true, "priority" => 1000])?;
+    services
         .set(Some("argument_resolver.request_attribute"), Some("Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver"))?
         .tag("controller.argument_value_resolver", php_array![
             "priority" => 100,

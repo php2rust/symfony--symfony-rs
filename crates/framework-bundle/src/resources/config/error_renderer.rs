@@ -56,6 +56,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             param("kernel.runtime_mode.web"),
             service_closure("error_renderer.html"),
             service_closure("error_renderer.cli"),
+            param("kernel.debug"),
         ])?;
     services.alias("error_renderer.html", "error_handler.error_renderer.html")?;
     services.alias("error_renderer.cli", "error_handler.error_renderer.cli")?;

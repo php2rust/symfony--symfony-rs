@@ -16,6 +16,9 @@ services:
       - ../../symfony-demo:/demo:ro
       - ../upstream/symfony/http-foundation:/demo/vendor/symfony/http-foundation:ro
       - ../upstream/symfony/http-kernel:/demo/vendor/symfony/http-kernel:ro
+      - ../upstream/symfony/framework-bundle:/demo/vendor/symfony/framework-bundle:ro
+      - ../upstream/symfony/security-bundle:/demo/vendor/symfony/security-bundle:ro
+      - ../upstream/symfony/web-profiler-bundle:/demo/vendor/symfony/web-profiler-bundle:ro
       - ../upstream/symfony/routing:/demo/vendor/symfony/routing:ro
       - ../upstream/symfony/config:/demo/vendor/symfony/config:ro
       - ../upstream/symfony/filesystem:/demo/vendor/symfony/filesystem:ro

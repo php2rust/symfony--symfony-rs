@@ -4,9 +4,8 @@
 //! as children.
 //!
 //! Not ported: the `See profile <token>` line a verbose run writes when a
-//! URL generator is given (the router's `_profiler` route belongs to
-//! `WebProfilerBundle`, which is not ported); the URL generator argument is
-//! accepted and not used.
+//! URL generator is given (issue 752 of php2rust/symfony--symfony-rs); the
+//! URL generator argument is accepted and not used.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -15,6 +14,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use php_value::Value;
+use symfony_console::application::SharedCommand;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_error_event::ConsoleErrorEvent;
 use symfony_console::event::console_event::ConsoleEvent;
@@ -35,12 +35,10 @@ pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\EventListener\\Consol
 /// What the listener keeps between events.
 #[derive(Default)]
 struct State {
-    /// `$error`.
-    error: Option<Throwable>,
+    /// `$errors`: by command (PHP: a `\WeakMap`).
+    errors: Vec<(SharedCommand, Throwable)>,
     /// `$profiles`, with `$parents`: by request, in order.
     profiles: Vec<(RequestHandle, ProfileRef, Option<RequestHandle>)>,
-    /// `$disabled`.
-    disabled: bool,
 }
 
 /// What makes the profiler of a lazy `$profiler` (`.lazy_profiler`) when
@@ -157,8 +155,6 @@ impl ConsoleProfilerListener {
 
         let input = event.input();
         if !input.has_option("profile") || !input.get_option("profile")?.is_truthy() {
-            self.state().disabled = true;
-
             return Ok(());
         }
 
@@ -181,11 +177,14 @@ impl ConsoleProfilerListener {
 
     /// `catch($event)`.
     pub fn catch(&self, event: &ConsoleErrorEvent) {
-        if !self.cli_mode {
+        let Some(command) = event.get_command().filter(|_| self.cli_mode) else {
             return;
-        }
+        };
 
-        self.state().error = Some(Arc::new(event.get_error().clone()));
+        let error: Throwable = Arc::new(event.get_error().clone());
+        let errors = &mut self.state().errors;
+        errors.retain(|(c, _)| !c.ptr_eq(command));
+        errors.push((command.clone(), error));
     }
 
     /// `profile($event)`.
@@ -194,11 +193,23 @@ impl ConsoleProfilerListener {
     ///
     /// What collecting or saving the profile throws.
     pub fn profile(&self, event: &mut ConsoleTerminateEvent) -> Result<(), Throwable> {
-        let error = self.state().error.take();
+        let error = event.get_command().and_then(|command| {
+            let errors = &mut self.state().errors;
+            let at = errors.iter().position(|(c, _)| c.ptr_eq(command))?;
+            Some(errors.swap_remove(at).1)
+        });
 
-        if !self.cli_mode || self.state().disabled {
-            self.state().disabled = false;
+        if !self.cli_mode {
+            return Ok(());
+        }
 
+        let input = event.input();
+        if !input.has_option("profile")
+            || !input
+                .get_option("profile")
+                .map_err(|e| Arc::new(e) as Throwable)?
+                .is_truthy()
+        {
             return Ok(());
         }
 

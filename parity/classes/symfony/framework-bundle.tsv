@@ -1,4 +1,4 @@
-# symfony/framework-bundle at 2332352f43f6689c3b1289ca0bb324c006f906c3: upstream file	classes	code lines	status	rust files
+# symfony/framework-bundle at 8440cb1e1464709603e9709e04e220720b349822: upstream file	classes	code lines	status	rust files
 CacheWarmer/AbstractPhpFileCacheWarmer.php	AbstractPhpFileCacheWarmer	53	ported	crates/framework-bundle/src/cache_warmer/abstract_php_file_cache_warmer.rs
 CacheWarmer/CachePoolClearerCacheWarmer.php	CachePoolClearerCacheWarmer	24	ported	crates/framework-bundle/src/cache_warmer/cache_pool_clearer_cache_warmer.rs
 CacheWarmer/RouterCacheWarmer.php	RouterCacheWarmer	34	ported	crates/framework-bundle/src/cache_warmer/mod.rs crates/framework-bundle/src/cache_warmer/router_cache_warmer.rs
@@ -16,7 +16,7 @@ Command/CachePoolInvalidateTagsCommand.php	CachePoolInvalidateTagsCommand	77	por
 Command/CachePoolListCommand.php	CachePoolListCommand	30	ported	crates/framework-bundle/src/command/cache_pool_list_command.rs
 Command/CachePoolPruneCommand.php	CachePoolPruneCommand	43	ported	crates/framework-bundle/src/command/cache_pool_prune_command.rs
 Command/CacheWarmupCommand.php	CacheWarmupCommand	54	ported	crates/framework-bundle/src/command/cache_warmup_command.rs
-Command/ConfigDebugCommand.php	ConfigDebugCommand	221	ported	crates/framework-bundle/src/command/config_debug_command.rs
+Command/ConfigDebugCommand.php	ConfigDebugCommand	227	ported	crates/framework-bundle/src/command/config_debug_command.rs
 Command/ConfigDumpReferenceCommand.php	ConfigDumpReferenceCommand	147	ported	crates/framework-bundle/src/command/config_dump_reference_command.rs
 Command/ContainerDebugCommand.php	ContainerDebugCommand	301	ported	crates/framework-bundle/src/command/container_debug_command.rs
 Command/ContainerLintCommand.php	ContainerLintCommand	91	ported	crates/framework-bundle/src/command/container_lint_command.rs
@@ -31,7 +31,7 @@ Command/SecretsListCommand.php	SecretsListCommand	67	ported	crates/framework-bun
 Command/SecretsRemoveCommand.php	SecretsRemoveCommand	67	ported	crates/framework-bundle/src/command/secrets_remove_command.rs
 Command/SecretsRevealCommand.php	SecretsRevealCommand	51	ported	crates/framework-bundle/src/command/secrets_reveal_command.rs
 Command/SecretsSetCommand.php	SecretsSetCommand	107	ported	crates/framework-bundle/src/command/secrets_set_command.rs
-Command/TranslationDebugCommand.php	TranslationDebugCommand	304	ported	crates/framework-bundle/src/command/translation_debug_command.rs
+Command/TranslationDebugCommand.php	TranslationDebugCommand	305	ported	crates/framework-bundle/src/command/translation_debug_command.rs
 Command/TranslationExtractCommand.php	TranslationExtractCommand	383	ported	crates/framework-bundle/src/command/translation_extract_command.rs
 Command/XliffLintCommand.php	XliffLintCommand	30	ported	crates/framework-bundle/src/command/xliff_lint_command.rs
 Command/YamlLintCommand.php	YamlLintCommand	30	ported	crates/framework-bundle/src/command/yaml_lint_command.rs
@@ -45,7 +45,7 @@ Console/Helper/DescriptorHelper.php	DescriptorHelper	19	ported	crates/framework-
 Controller/AbstractController.php	AbstractController	285	ported	crates/framework-bundle/src/controller/abstract_controller.rs
 Controller/ControllerHelper.php	ControllerHelper	280	ported	crates/framework-bundle/src/controller/controller_helper.rs
 Controller/ControllerResolver.php	ControllerResolver	16	ported	crates/framework-bundle/src/controller/controller_resolver.rs
-Controller/RedirectController.php	RedirectController	109	ported	crates/framework-bundle/src/controller/redirect_controller.rs fixtures/converter-app/src/runtime/framework_bundle.rs
+Controller/RedirectController.php	RedirectController	169	ported	crates/framework-bundle/src/controller/redirect_controller.rs fixtures/converter-app/src/runtime/framework_bundle.rs
 Controller/TemplateController.php	TemplateController	36	ported	crates/framework-bundle/src/controller/template_controller.rs
 DataCollector/AbstractDataCollector.php	AbstractDataCollector	13	ported	crates/framework-bundle/src/data_collector/abstract_data_collector.rs
 DataCollector/RouterDataCollector.php	RouterDataCollector	17	ported	crates/framework-bundle/src/data_collector/router_data_collector.rs
@@ -64,15 +64,15 @@ DependencyInjection/Compiler/TestServiceContainerWeakRefPass.php	TestServiceCont
 DependencyInjection/Compiler/TranslationLintCommandPass.php	TranslationLintCommandPass	18	ported	crates/framework-bundle/src/dependency_injection/compiler/translation_lint_command_pass.rs
 DependencyInjection/Compiler/TranslationUpdateCommandPass.php	TranslationUpdateCommandPass	16	ported	crates/framework-bundle/src/dependency_injection/compiler/translation_update_command_pass.rs
 DependencyInjection/Compiler/UnusedTagsPass.php	UnusedTagsPass	126	ported	crates/framework-bundle/src/dependency_injection/compiler/unused_tags_pass.rs
-DependencyInjection/Configuration.php	Configuration	2674	ported	crates/framework-bundle/src/dependency_injection/configuration/assets.rs crates/framework-bundle/src/dependency_injection/configuration/cache.rs crates/framework-bundle/src/dependency_injection/configuration/http_client.rs crates/framework-bundle/src/dependency_injection/configuration/lock.rs crates/framework-bundle/src/dependency_injection/configuration/mailer.rs crates/framework-bundle/src/dependency_injection/configuration/messenger.rs crates/framework-bundle/src/dependency_injection/configuration/mod.rs crates/framework-bundle/src/dependency_injection/configuration/serializer.rs crates/framework-bundle/src/dependency_injection/configuration/translator.rs crates/framework-bundle/src/dependency_injection/configuration/validation.rs crates/framework-bundle/src/dependency_injection/configuration/workflow.rs
-DependencyInjection/FrameworkExtension.php	FrameworkExtension	2986	ported	crates/framework-bundle/src/dependency_injection/framework_extension/asset_mapper.rs crates/framework-bundle/src/dependency_injection/framework_extension/autoconfiguration.rs crates/framework-bundle/src/dependency_injection/framework_extension/cache.rs crates/framework-bundle/src/dependency_injection/framework_extension/components.rs crates/framework-bundle/src/dependency_injection/framework_extension/debug.rs crates/framework-bundle/src/dependency_injection/framework_extension/form.rs crates/framework-bundle/src/dependency_injection/framework_extension/html_sanitizer.rs crates/framework-bundle/src/dependency_injection/framework_extension/http.rs crates/framework-bundle/src/dependency_injection/framework_extension/http_client.rs crates/framework-bundle/src/dependency_injection/framework_extension/lock.rs crates/framework-bundle/src/dependency_injection/framework_extension/mailer.rs crates/framework-bundle/src/dependency_injection/framework_extension/messenger.rs crates/framework-bundle/src/dependency_injection/framework_extension/mod.rs crates/framework-bundle/src/dependency_injection/framework_extension/notifier.rs crates/framework-bundle/src/dependency_injection/framework_extension/profiler.rs crates/framework-bundle/src/dependency_injection/framework_extension/router.rs crates/framework-bundle/src/dependency_injection/framework_extension/security.rs crates/framework-bundle/src/dependency_injection/framework_extension/serializer.rs crates/framework-bundle/src/dependency_injection/framework_extension/translator.rs crates/framework-bundle/src/dependency_injection/framework_extension/validation.rs crates/framework-bundle/src/dependency_injection/framework_extension/workflow.rs
+DependencyInjection/Configuration.php	Configuration	2703	ported	crates/framework-bundle/src/dependency_injection/configuration/assets.rs crates/framework-bundle/src/dependency_injection/configuration/cache.rs crates/framework-bundle/src/dependency_injection/configuration/http_client.rs crates/framework-bundle/src/dependency_injection/configuration/lock.rs crates/framework-bundle/src/dependency_injection/configuration/mailer.rs crates/framework-bundle/src/dependency_injection/configuration/messenger.rs crates/framework-bundle/src/dependency_injection/configuration/mod.rs crates/framework-bundle/src/dependency_injection/configuration/serializer.rs crates/framework-bundle/src/dependency_injection/configuration/translator.rs crates/framework-bundle/src/dependency_injection/configuration/validation.rs crates/framework-bundle/src/dependency_injection/configuration/workflow.rs
+DependencyInjection/FrameworkExtension.php	FrameworkExtension	3019	ported	crates/framework-bundle/src/dependency_injection/framework_extension/asset_mapper.rs crates/framework-bundle/src/dependency_injection/framework_extension/autoconfiguration.rs crates/framework-bundle/src/dependency_injection/framework_extension/cache.rs crates/framework-bundle/src/dependency_injection/framework_extension/components.rs crates/framework-bundle/src/dependency_injection/framework_extension/debug.rs crates/framework-bundle/src/dependency_injection/framework_extension/form.rs crates/framework-bundle/src/dependency_injection/framework_extension/html_sanitizer.rs crates/framework-bundle/src/dependency_injection/framework_extension/http.rs crates/framework-bundle/src/dependency_injection/framework_extension/http_client.rs crates/framework-bundle/src/dependency_injection/framework_extension/lock.rs crates/framework-bundle/src/dependency_injection/framework_extension/mailer.rs crates/framework-bundle/src/dependency_injection/framework_extension/messenger.rs crates/framework-bundle/src/dependency_injection/framework_extension/mod.rs crates/framework-bundle/src/dependency_injection/framework_extension/notifier.rs crates/framework-bundle/src/dependency_injection/framework_extension/profiler.rs crates/framework-bundle/src/dependency_injection/framework_extension/router.rs crates/framework-bundle/src/dependency_injection/framework_extension/security.rs crates/framework-bundle/src/dependency_injection/framework_extension/serializer.rs crates/framework-bundle/src/dependency_injection/framework_extension/translator.rs crates/framework-bundle/src/dependency_injection/framework_extension/validation.rs crates/framework-bundle/src/dependency_injection/framework_extension/workflow.rs
 DependencyInjection/VirtualRequestStackPass.php	VirtualRequestStackPass	19	ported	crates/framework-bundle/src/dependency_injection/virtual_request_stack_pass.rs
 ErrorHandler/ErrorRenderer/RuntimeModeErrorRendererSelector.php	RuntimeModeErrorRendererSelector	9	ported	crates/framework-bundle/src/error_handler.rs
-EventListener/ConsoleProfilerListener.php	ConsoleProfilerListener	122	ported	crates/framework-bundle/src/event_listener/console_profiler_listener.rs
+EventListener/ConsoleProfilerListener.php	ConsoleProfilerListener	128	ported	crates/framework-bundle/src/event_listener/console_profiler_listener.rs
 EventListener/SuggestMissingPackageSubscriber.php	SuggestMissingPackageSubscriber	50	ported	crates/framework-bundle/src/event_listener/suggest_missing_package_subscriber.rs
 FrameworkBundle.php	FrameworkBundle	211	ported	crates/framework-bundle/src/framework_bundle.rs
 HttpCache/HttpCache.php	HttpCache	53	ported	crates/framework-bundle/src/http_cache.rs
-Kernel/MicroKernelTrait.php	MicroKernelTrait	110	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs
+Kernel/MicroKernelTrait.php	MicroKernelTrait	116	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs
 KernelBrowser.php	KernelBrowser	164	ported	crates/framework-bundle/src/kernel_browser.rs
 Resources/bin/check-unused-known-tags.php	-	9	n/a: developer script for Symfony's own repository	
 Resources/config/asset_mapper.php	-	239	ported	crates/framework-bundle/src/resources/config/asset_mapper.rs
@@ -83,7 +83,7 @@ Resources/config/collectors.php	-	63	ported	crates/framework-bundle/src/resource
 Resources/config/console.php	-	346	ported	crates/framework-bundle/src/resources/config/console.rs
 Resources/config/debug.php	-	42	ported	crates/framework-bundle/src/resources/config/debug.rs
 Resources/config/debug_prod.php	-	26	ported	crates/framework-bundle/src/resources/config/debug_prod.rs
-Resources/config/error_renderer.php	-	37	ported	crates/framework-bundle/src/resources/config/error_renderer.rs
+Resources/config/error_renderer.php	-	38	ported	crates/framework-bundle/src/resources/config/error_renderer.rs
 Resources/config/esi.php	-	11	ported	crates/framework-bundle/src/resources/config/esi.rs
 Resources/config/form.php	-	125	ported	crates/framework-bundle/src/resources/config/form.rs
 Resources/config/form_csrf.php	-	18	ported	crates/framework-bundle/src/resources/config/form_csrf.rs
@@ -116,7 +116,7 @@ Resources/config/property_info.php	-	39	ported	crates/framework-bundle/src/resou
 Resources/config/rate_limiter.php	-	20	ported	crates/framework-bundle/src/resources/config/rate_limiter.rs
 Resources/config/remote_event.php	-	11	ported	crates/framework-bundle/src/resources/config/remote_event.rs
 Resources/config/request.php	-	9	ported	crates/framework-bundle/src/resources/config/request.rs
-Resources/config/routing.php	-	183	ported	crates/framework-bundle/src/resources/config/routing.rs
+Resources/config/routing.php	-	184	ported	crates/framework-bundle/src/resources/config/routing.rs
 Resources/config/routing/errors.php	-	8	ported	crates/framework-bundle/src/resources/config/routes/errors.rs
 Resources/config/routing/webhook.php	-	7	ported	crates/framework-bundle/src/resources/config/routes/webhook.rs
 Resources/config/scheduler.php	-	29	ported	crates/framework-bundle/src/resources/config/scheduler.rs
@@ -128,7 +128,7 @@ Resources/config/serializer_debug.php	-	19	ported	crates/framework-bundle/src/re
 Resources/config/services.php	-	128	ported	crates/framework-bundle/src/resources/config/services.rs
 Resources/config/session.php	-	91	ported	crates/framework-bundle/src/resources/config/session.rs
 Resources/config/ssi.php	-	11	ported	crates/framework-bundle/src/resources/config/ssi.rs
-Resources/config/test.php	-	41	ported	crates/framework-bundle/src/resources/config/test.rs
+Resources/config/test.php	-	45	ported	crates/framework-bundle/src/resources/config/test.rs
 Resources/config/translation.php	-	144	ported	crates/framework-bundle/src/resources/config/translation.rs
 Resources/config/translation_debug.php	-	17	ported	crates/framework-bundle/src/resources/config/translation_debug.rs
 Resources/config/translation_providers.php	-	71	ported	crates/framework-bundle/src/resources/config/translation_providers.rs
@@ -136,7 +136,7 @@ Resources/config/type_info.php	-	33	ported	crates/framework-bundle/src/resources
 Resources/config/uid.php	-	28	ported	crates/framework-bundle/src/resources/config/uid.rs
 Resources/config/validator.php	-	142	ported	crates/framework-bundle/src/resources/config/validator.rs
 Resources/config/validator_debug.php	-	25	ported	crates/framework-bundle/src/resources/config/validator_debug.rs
-Resources/config/web.php	-	155	ported	crates/framework-bundle/src/resources/config/web.rs
+Resources/config/web.php	-	158	ported	crates/framework-bundle/src/resources/config/web.rs
 Resources/config/web_link.php	-	17	ported	crates/framework-bundle/src/resources/config/web_link.rs
 Resources/config/webhook.php	-	59	ported	crates/framework-bundle/src/resources/config/webhook.rs
 Resources/config/workflow.php	-	33	ported	crates/framework-bundle/src/resources/config/workflow.rs
@@ -144,10 +144,10 @@ Resources/config/workflow_debug.php	-	16	ported	crates/framework-bundle/src/reso
 Routing/Attribute/AsRoutingConditionService.php	AsRoutingConditionService	12	ported	crates/framework-bundle/src/routing/as_routing_condition_service.rs
 Routing/AttributeRouteControllerLoader.php	AttributeRouteControllerLoader	22	ported	crates/framework-bundle/src/routing/attribute_route_controller_loader.rs crates/framework-bundle/src/routing/mod.rs
 Routing/DelegatingLoader.php	DelegatingLoader	44	ported	crates/framework-bundle/src/routing/delegating_loader.rs crates/framework-bundle/src/routing/mod.rs
-Routing/RedirectableCompiledUrlMatcher.php	RedirectableCompiledUrlMatcher	19	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs fixtures/converter-app/src/runtime/framework_bundle.rs
+Routing/RedirectableCompiledUrlMatcher.php	RedirectableCompiledUrlMatcher	20	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs fixtures/converter-app/src/runtime/framework_bundle.rs
 Routing/RequestContextResetter.php	RequestContextResetter	25	ported	crates/framework-bundle/src/routing/request_context_resetter.rs
 Routing/RouteLoaderInterface.php	RouteLoaderInterface	4	ported	crates/framework-bundle/src/routing/route_loader_interface.rs
-Routing/Router.php	Router	139	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/router.rs
+Routing/Router.php	Router	140	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/router.rs
 Secrets/AbstractVault.php	AbstractVault	36	ported	crates/framework-bundle/src/secrets/mod.rs
 Secrets/DotenvVault.php	DotenvVault	68	ported	crates/framework-bundle/src/secrets/dotenv_vault.rs
 Secrets/SodiumVault.php	SodiumVault	244	ported	crates/framework-bundle/src/secrets/sodium_vault.rs
@@ -155,11 +155,11 @@ Test/BrowserKitAssertionsTrait.php	BrowserKitAssertionsTrait	208	ported	crates/f
 Test/ConsoleCommandAssertionsTrait.php	ConsoleCommandAssertionsTrait	55	ported	crates/framework-bundle/src/test/console_command_assertions.rs
 Test/DomCrawlerAssertionsTrait.php	DomCrawlerAssertionsTrait	115	ported	crates/framework-bundle/src/test/web_test_assertions.rs
 Test/HttpClientAssertionsTrait.php	HttpClientAssertionsTrait	89	ported	crates/framework-bundle/src/test/http_client_assertions.rs
-Test/KernelTestCase.php	KernelTestCase	112	ported	crates/framework-bundle/src/test/kernel_test_case.rs
+Test/KernelTestCase.php	KernelTestCase	118	ported	crates/framework-bundle/src/test/kernel_test_case.rs
 Test/MailerAssertionsTrait.php	MailerAssertionsTrait	102	ported	crates/framework-bundle/src/test/mailer_assertions.rs
 Test/NotificationAssertionsTrait.php	NotificationAssertionsTrait	65	ported	crates/framework-bundle/src/test/notification_assertions.rs
 Test/TestBrowserToken.php	TestBrowserToken	36	ported	crates/framework-bundle/src/test/test_browser_token.rs
 Test/TestContainer.php	TestContainer	96	ported	crates/framework-bundle/src/test/test_container.rs
 Test/WebTestAssertionsTrait.php	WebTestAssertionsTrait	7	ported	crates/framework-bundle/src/test/web_test_assertions.rs
-Test/WebTestCase.php	WebTestCase	38	ported	crates/framework-bundle/src/test/web_test_case.rs
+Test/WebTestCase.php	WebTestCase	41	ported	crates/framework-bundle/src/test/web_test_case.rs
 Translation/Translator.php	Translator	103	ported	crates/framework-bundle/src/translation/mod.rs crates/framework-bundle/src/translation/translator.rs crates/framework-bundle/src/translation/translator_object.rs

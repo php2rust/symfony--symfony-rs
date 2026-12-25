@@ -77,8 +77,8 @@ pub struct StatefulEnvVarLoader;
 
 impl StatefulEnvVarLoader {
     /// `setEnvVar($name, $value)`.
-    pub fn set_env_var(name: &str, value: &str) {
-        STATEFUL_ENV_VARS.with(|vars| vars.borrow_mut().insert(name, Value::from(value)));
+    pub fn set_env_var(name: &str, value: impl Into<PhpString>) {
+        STATEFUL_ENV_VARS.with(|vars| vars.borrow_mut().insert(name, Value::String(value.into())));
     }
 
     /// `reset()`.

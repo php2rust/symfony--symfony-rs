@@ -45,7 +45,7 @@ impl RedirectableUrlMatcherInterface for Redirector {
     ) -> Result<PhpArray, Error> {
         Ok(php_array![
             "_controller" => URL_REDIRECT_ACTION,
-            "path" => Value::string(path.to_vec()),
+            "path" => Value::string(keep_on_host(path)),
             "permanent" => true,
             "scheme" => scheme.map_or(Value::Null, |s| Value::string(s.to_vec())),
             "httpPort" => context.http_port(),
@@ -54,6 +54,23 @@ impl RedirectableUrlMatcherInterface for Redirector {
             "_route_mapping" => PhpArray::new(),
         ])
     }
+}
+
+/// A leading "//" or "/\\", even with tabs or newlines in between, would
+/// make the redirection point to another host: the second slash is encoded.
+fn keep_on_host(path: &[u8]) -> Vec<u8> {
+    let at = path
+        .iter()
+        .skip(1)
+        .position(|b| !matches!(b, b'\t' | b'\n' | b'\r'))
+        .map(|at| at + 1);
+    let encoded: &[u8] = match at.map(|at| path[at]) {
+        Some(b'/') if path[0] == b'/' => b"%2F",
+        Some(b'\\') if path[0] == b'/' => b"%5C",
+        _ => return path.to_vec(),
+    };
+    let at = at.unwrap_or_default();
+    [&path[..at], encoded, &path[at + 1..]].concat()
 }
 
 /// `RedirectableCompiledUrlMatcher`.

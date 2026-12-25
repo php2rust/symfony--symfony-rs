@@ -1,8 +1,8 @@
 //! The classes `FrameworkBundle`'s functional `CacheAttributeListenerTest`
 //! declares: `TestEntityValueResolver` (a container constructor), `Post`
 //! (a PHP object with `getId()` and `getEtag()`) and
-//! `WithAttributesController` (its container constructor, and its
-//! `__invoke()` as the program a kernel's controller resolver finds,
+//! `WithAttributesController` and `WithCacheAttributeFirstController`
+//! (their container constructors, and their `__invoke()` as the program a kernel's controller resolver finds,
 //! `symfony_http_kernel::program`).
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/CacheAttributeListenerTest.php
@@ -36,6 +36,10 @@ pub const POST: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Pos
 /// `WithAttributesController::class`.
 pub const WITH_ATTRIBUTES_CONTROLLER: &str =
     "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\WithAttributesController";
+
+/// `WithCacheAttributeFirstController::class`.
+pub const WITH_CACHE_ATTRIBUTE_FIRST_CONTROLLER: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\WithCacheAttributeFirstController";
 
 /// `class Post`.
 #[derive(Debug)]
@@ -88,7 +92,7 @@ impl ValueResolverInterface for TestEntityValueResolver {
 }
 
 /// Declares the container constructors of `TestEntityValueResolver` and
-/// `WithAttributesController`.
+/// of the controllers.
 pub fn register_services(registry: &mut DiRegistry) {
     registry.add_implementation(
         ClassMetadata::class(TEST_ENTITY_VALUE_RESOLVER)
@@ -97,6 +101,11 @@ pub fn register_services(registry: &mut DiRegistry) {
     registry.add_implementation(
         ClassMetadata::class(WITH_ATTRIBUTES_CONTROLLER)
             .with_constructor(|_| Ok(ServiceObject::new(WITH_ATTRIBUTES_CONTROLLER).into_value())),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(WITH_CACHE_ATTRIBUTE_FIRST_CONTROLLER).with_constructor(|_| {
+            Ok(ServiceObject::new(WITH_CACHE_ATTRIBUTE_FIRST_CONTROLLER).into_value())
+        }),
     );
 }
 
@@ -107,33 +116,44 @@ fn invoke(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
     Ok(ControllerResult::Response(Handle::new(response)))
 }
 
-/// The program `WithAttributesController` is: its `__invoke()` with
-/// `#[IsGranted('ROLE_USER')]` and `#[Cache(etag: 'post.getEtag()')]`.
-/// The attribute objects belong to this program, so a test that declares
-/// it gets its own (PHP makes them for each request).
-pub fn with_attributes_controller_program() -> Program {
-    let name = format!("{WITH_ATTRIBUTES_CONTROLLER}::__invoke");
+/// A controller class whose `__invoke()` has `attributes`, in order.
+fn controller(class: &str, attributes: [Value; 2]) -> Class {
+    let name = format!("{class}::__invoke");
     let message = format!("Non-static method {name}() cannot be called statically");
     let unbound = Controller::new(move |_| {
         Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
     })
     .with_name(&name)
     .with_parameters([Parameter::new("post").typed(POST)])
-    .with_attributes([
-        IsGranted::new("ROLE_USER").object(),
+    .with_attributes(attributes);
+    Class::new(class).with_method(Method::new("__invoke", unbound).with_this(invoke))
+}
+
+/// The program of `WithAttributesController`, whose `__invoke()` has
+/// `#[IsGranted('ROLE_USER')]` and `#[Cache(etag: 'post.getEtag()')]`,
+/// and `WithCacheAttributeFirstController`, which has them the other way
+/// round. The attribute objects belong to this program, so a test that
+/// declares it gets its own (PHP makes them for each request).
+pub fn with_attributes_controller_program() -> Program {
+    let is_granted = || IsGranted::new("ROLE_USER").object();
+    let cache = || {
         Cache {
             etag: Some("post.getEtag()".into()),
             ..Cache::default()
         }
-        .value(),
-    ]);
+        .value()
+    };
     let mut classes = ClassRegistry::new();
-    let declared = classes.declare_class(
-        Class::new(WITH_ATTRIBUTES_CONTROLLER)
-            .with_method(Method::new("__invoke", unbound).with_this(invoke)),
-    );
-    if let Err(error) = declared {
-        panic!("WithAttributesController: {error:?}");
+    for class in [
+        controller(WITH_ATTRIBUTES_CONTROLLER, [is_granted(), cache()]),
+        controller(
+            WITH_CACHE_ATTRIBUTE_FIRST_CONTROLLER,
+            [cache(), is_granted()],
+        ),
+    ] {
+        if let Err(error) = classes.declare_class(class) {
+            panic!("the controllers: {error:?}");
+        }
     }
     Program::new(classes, Registry::default())
 }

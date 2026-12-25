@@ -1,7 +1,8 @@
 //! The classes `ApiAttributesTest.php` declares: the controllers of the
 //! `ApiAttributesTest` test case as the program a kernel's controller
 //! resolver finds (`symfony_http_kernel::program`), and the classes they
-//! map and return (`QueryString`, `Filter`, `RequestBody`, `Product`).
+//! map and return (`QueryString`, `Filter`, `RequestBody`, `Product`,
+//! `RequestBodyWithUploadedFile`).
 //! Each class is declared in symfony-type-info's class table with its
 //! promoted constructor, its validator attributes are declared to
 //! symfony-validator, and the serializer creates its objects through
@@ -21,6 +22,7 @@ use php_value::reflection::{
 use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_http_foundation::file_bag::uploaded_file;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::json_response::JsonResponse;
 use symfony_http_foundation::request_object::RequestObject;
@@ -49,7 +51,12 @@ fn class(name: &str) -> String {
 struct Model {
     info: ClassInfo,
     promoted: Vec<String>,
+    /// The default values of the properties.
+    defaults: Vec<(String, Value)>,
 }
+
+/// `UploadedFile::class`.
+const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";
 
 /// An object of a declared class.
 struct Declared {
@@ -126,23 +133,85 @@ fn declare_class(name: &str, parameters: Vec<(&str, &str, Vec<Attribute>)>) {
         promoted.push(parameter.to_owned());
     }
     info = info.method(constructor);
-    let model = Arc::new(Model { info, promoted });
+    let model = Arc::new(Model {
+        info,
+        promoted,
+        defaults: Vec::new(),
+    });
     let source = ClassSource {
         promoted_properties: model.promoted.clone(),
         ..ClassSource::default()
     };
     class_table::declare_with_source(model.info.clone(), ClassKind::Class, source);
     attribute::declare(&model.info.name, attributes);
+    register(model);
+}
+
+/// Declares how the serializer creates the objects of `model`.
+fn register(model: Arc<Model>) {
     let name = model.info.name.clone();
     symfony_serializer::php::register_class(
         &name,
         Arc::new(move || {
+            let store = PropertyStore::new(&model.info);
+            for (name, value) in &model.defaults {
+                store.set(name, value.clone());
+            }
             Arc::new(Declared {
                 model: Arc::clone(&model),
-                store: PropertyStore::new(&model.info),
+                store,
             }) as Object
         }),
     );
+}
+
+/// `RequestBodyWithUploadedFile`: public properties with default values,
+/// and no constructor.
+fn declare_request_body_with_uploaded_file() {
+    let mut info = ClassInfo::new(&class("RequestBodyWithUploadedFile"));
+    let mut defaults = Vec::new();
+    for (ty, name, default) in [
+        ("string", "title", Value::from("")),
+        (&*format!("?{UPLOADED_FILE}"), "image", Value::Null),
+        ("array", "gallery", Value::Array(PhpArray::new())),
+        ("mixed", "nickname", Value::Null),
+    ] {
+        let mut property = PropertyInfo::new(name)
+            .visibility(Visibility::Public)
+            .typed(ty);
+        info.name.clone_into(&mut property.class);
+        property.default = Some(default.clone());
+        info = info.property(property);
+        defaults.push((name.to_owned(), default));
+    }
+    let source = ClassSource {
+        // `PhpDocExtractor` reads the use statements in the file.
+        file_name: Some(
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../upstream/symfony/framework-bundle/Tests/Functional/ApiAttributesTest.php"
+            )
+            .to_owned(),
+        ),
+        uses: vec![("UploadedFile".to_owned(), UPLOADED_FILE.to_owned())],
+        property_doc_comments: vec![(
+            "gallery".to_owned(),
+            "/** @var list<UploadedFile> */".to_owned(),
+        )],
+        ..ClassSource::default()
+    };
+    class_table::declare_with_source(info.clone(), ClassKind::Class, source);
+    let mut attributes = ClassAttributes::default();
+    attributes.properties.push((
+        "nickname".to_owned(),
+        vec![constraint("Length").named("max", Argument::Value(Value::Int(3)))],
+    ));
+    attribute::declare(&info.name, attributes);
+    register(Arc::new(Model {
+        info,
+        promoted: Vec::new(),
+        defaults,
+    }));
 }
 
 fn constraint(name: &str) -> Attribute {
@@ -190,6 +259,7 @@ pub fn declare() {
                 ("DateTimeImmutable", "createdAt", vec![]),
             ],
         );
+        declare_request_body_with_uploaded_file();
     });
 }
 
@@ -307,6 +377,24 @@ fn request_action(
     }
 }
 
+/// `WithMapRequestWithUploadedFilesController::__invoke()`: the title and
+/// the client's names of the files.
+fn uploaded_files_action(_: &Value, arguments: &[Value]) -> Result<ControllerResult, Throwable> {
+    let body = arguments.first().cloned().unwrap_or_default();
+    let name = |file: &Value| {
+        uploaded_file(file).map_or(Value::Null, |f| {
+            Value::String(f.get_client_original_name().clone())
+        })
+    };
+    let gallery = get(&body, "gallery");
+    let gallery = gallery.as_array().cloned().unwrap_or_default();
+    json(php_array![
+        "title" => get(&body, "title"),
+        "image" => name(&get(&body, "image")),
+        "gallery" => Value::Array(PhpArray::list(gallery.values().map(name))),
+    ])
+}
+
 /// `WithSerializeAttributeController::__invoke()`: a `Product`.
 fn serialize_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
     let created_at = DateTimeImmutable::new("2021-12-31T12:34:56+00:00", None)
@@ -347,7 +435,7 @@ fn controller(
 }
 
 /// The controller names.
-const CONTROLLERS: [&str; 7] = [
+const CONTROLLERS: [&str; 8] = [
     "WithMapQueryStringToNullableAttributeController",
     "WithMapQueryStringToAttributeWithDefaultValueController",
     "WithMapQueryStringToNonNullableAttributeWithoutDefaultValueController",
@@ -355,6 +443,7 @@ const CONTROLLERS: [&str; 7] = [
     "WithMapRequestToAttributeWithDefaultValueController",
     "WithMapRequestToNonNullableAttributeWithoutDefaultValueController",
     "WithSerializeAttributeController",
+    "WithMapRequestWithUploadedFilesController",
 ];
 
 /// The program the controllers are.
@@ -443,6 +532,17 @@ pub fn api_attributes_program() -> Program {
             .value(),
         ],
         serialize_action,
+    );
+    controller(
+        &mut classes,
+        CONTROLLERS[7],
+        vec![
+            Parameter::new("body")
+                .typed(class("RequestBodyWithUploadedFile"))
+                .with_attributes([MapRequestPayload::default().object()]),
+        ],
+        vec![],
+        uploaded_files_action,
     );
     Program::new(classes, Registry::default())
 }

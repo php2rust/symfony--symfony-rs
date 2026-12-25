@@ -16,8 +16,9 @@ use symfony_framework_bundle::command::translation_debug_command::{
     EXIT_CODE_FALLBACK, EXIT_CODE_GENERAL_ERROR, EXIT_CODE_MISSING, EXIT_CODE_UNUSED,
     TranslationDebugCommand,
 };
-use symfony_translation::Translator;
 use symfony_translation::extractor::ExtractorInterface;
+use symfony_translation::reader::TranslationReaderInterface;
+use symfony_translation::{MessageCatalogue, Translator};
 
 use super::{GetBundle, StubExtractor, StubReader, TranslationDir, TranslationKernel};
 use crate::functional_config_bundles::ConfigBundle;
@@ -35,6 +36,7 @@ struct Create<'a> {
     trans_paths: Vec<String>,
     code_paths: Vec<String>,
     extractor: Option<Arc<dyn ExtractorInterface>>,
+    loader: Option<Arc<dyn TranslationReaderInterface>>,
     bundles: Vec<Arc<dyn BundleInterface>>,
     enabled_locales: Vec<String>,
     dir: &'a TranslationDir,
@@ -49,6 +51,7 @@ impl<'a> Create<'a> {
             trans_paths: Vec::new(),
             code_paths: Vec::new(),
             extractor: None,
+            loader: None,
             bundles: Vec::new(),
             enabled_locales: Vec::new(),
             dir,
@@ -69,7 +72,9 @@ impl<'a> Create<'a> {
         let extractor = self
             .extractor
             .unwrap_or_else(|| StubExtractor::shared(vec![("messages", self.extracted_messages)]));
-        let loader = StubReader::shared(self.loaded_messages);
+        let loader = self
+            .loader
+            .unwrap_or_else(|| StubReader::shared(self.loaded_messages));
 
         let kernel = self.kernel.unwrap_or_else(|| {
             TranslationKernel::new(
@@ -119,6 +124,68 @@ fn testDebugMissingMessages(dir: TranslationDir) {
 
     assert!(display(&mut tester).contains("missing"));
     assert_eq!(EXIT_CODE_MISSING, res);
+}
+
+#[rstest]
+fn testDebugMissingMessagesWhoseFallbackEqualsTheirId(dir: TranslationDir) {
+    let mut create = Create::new(&dir).messages(php_array!["foo" => "foo"], PhpArray::new());
+    create.loader = Some(Arc::new(EnglishReader));
+    let mut tester = create.tester();
+    let res = tester
+        .execute(
+            php_array!["locale" => "fr", "--only-missing" => true],
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    let display = display(&mut tester);
+    assert!(display.contains("missing"), "{display}");
+    assert!(!display.contains("fallback"), "{display}");
+    assert_eq!(EXIT_CODE_MISSING, res);
+}
+
+/// A reader whose English catalogue has the message `foo`.
+struct EnglishReader;
+
+impl TranslationReaderInterface for EnglishReader {
+    fn read(
+        &self,
+        _directory: &[u8],
+        catalogue: &MessageCatalogue,
+    ) -> Result<(), symfony_translation::Error> {
+        if catalogue.get_locale().as_bytes() == b"en" {
+            catalogue.add(&php_array!["foo" => "foo"], b"messages");
+        }
+        Ok(())
+    }
+}
+
+#[rstest]
+fn testDebugMessagesWithMarkup(dir: TranslationDir) {
+    let mut tester = Create::new(&dir)
+        .messages(
+            php_array!["<info>key.extracted</info></error>" => "<info>extracted</info></error>"],
+            php_array!["<info>key.loaded</info></error>" => "<info>loaded</info></error>"],
+        )
+        .tester();
+    let res = tester
+        .execute(php_array!["locale" => "fr"], ExecuteOptions::default())
+        .unwrap();
+
+    assert_eq!(
+        EXIT_CODE_MISSING | EXIT_CODE_UNUSED | EXIT_CODE_FALLBACK,
+        res
+    );
+    let display = display(&mut tester);
+    assert!(
+        display.contains("<info>key.extracted</info></error>"),
+        "{display}"
+    );
+    assert!(
+        display.contains("<info>key.loaded</info></error>"),
+        "{display}"
+    );
+    assert_eq!(2, display.matches("<info>loaded</info></error>").count());
 }
 
 #[rstest]

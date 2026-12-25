@@ -17,6 +17,7 @@
 
 pub mod asset_services;
 pub mod cache_warmer;
+mod caching_http_client_services;
 pub mod clock_services;
 pub mod command;
 pub mod console;
@@ -123,6 +124,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     event_listener::register_classes(&mut registry);
     routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
+    caching_http_client_services::register_classes(&mut registry);
     asset_services::register_classes(&mut registry);
     rate_limiter_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);

@@ -265,6 +265,10 @@ static CACHE_POOLS_REDIS: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/CachePoolsRedis.json"))
         .expect("data/functional/CachePoolsRedis.json")
 });
+static SESSION_NATIVE: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/SessionNative.json"))
+        .expect("data/functional/SessionNative.json")
+});
 static NOTIFIER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/Notifier.json"))
         .expect("data/functional/Notifier.json")
@@ -321,12 +325,16 @@ const TEST_CASES: [&str; 37] = [
 ];
 
 /// The recording of a kernel of `test_case` with `root_config`: the
-/// Redis configs of `CachePools` have a recording of their own
-/// (`CachePoolsRedis`), else [`data()`].
+/// Redis configs of `CachePools` and the native session config have a
+/// recording of their own (`CachePoolsRedis`, `SessionNative`), else
+/// [`data()`].
 fn recording(test_case: &str, root_config: &str) -> Option<&'static Json> {
     let file_name = root_config.rsplit('/').next().unwrap_or_default();
     if test_case == "CachePools" && CACHE_POOLS_REDIS["kernels"].get(file_name).is_some() {
         return Some(&CACHE_POOLS_REDIS);
+    }
+    if test_case == "Session" && SESSION_NATIVE["kernels"].get(file_name).is_some() {
+        return Some(&SESSION_NATIVE);
     }
     data(test_case)
 }
@@ -373,6 +381,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "TransDebug" => Some(&TRANS_DEBUG),
         "Slugger" => Some(&SLUGGER),
         "CachePoolsRedis" => Some(&CACHE_POOLS_REDIS),
+        "SessionNative" => Some(&SESSION_NATIVE),
         _ => None,
     }
 }

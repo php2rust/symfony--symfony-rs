@@ -1,6 +1,6 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
-# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/form symfony/http-client symfony/http-foundation symfony/http-kernel symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/property-info symfony/routing symfony/security-bundle symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/web-profiler-bundle symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
 # moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
@@ -58,7 +58,7 @@ symfony/finder	v8.1.15	7879d2c6571d6952f1bb88dad51c6fd959da1709	https://github.c
 symfony/firebase-notifier	v8.1.0	ee7cd6138a5d85d3f0a46bea9bdcab7925e2098a	https://github.com/symfony/firebase-notifier.git
 symfony/form	v8.1.15	7d22c8b1510ba0910924b5bd6194424da8292bf6	https://github.com/symfony/form.git
 symfony/forty-six-elks-notifier	v8.1.0	8de72e78331d7310224d7979d123f2e92843b695	https://github.com/symfony/forty-six-elks-notifier.git
-symfony/framework-bundle	v8.1.10	2332352f43f6689c3b1289ca0bb324c006f906c3	https://github.com/symfony/framework-bundle.git
+symfony/framework-bundle	v8.1.15	8440cb1e1464709603e9709e04e220720b349822	https://github.com/symfony/framework-bundle.git
 symfony/free-mobile-notifier	v8.1.14	48768c3a8203c262ba753450cb10be2cb229d74d	https://github.com/symfony/free-mobile-notifier.git
 symfony/gateway-api-notifier	v8.1.0	b4c17b41e96964b28f8a4c677cb36543f2475bd9	https://github.com/symfony/gateway-api-notifier.git
 symfony/go-ip-notifier	v8.1.14	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0	https://github.com/symfony/go-ip-notifier.git
@@ -140,7 +140,7 @@ symfony/routing	v8.1.15	dea9ec7d0c1d1aeec08a3fb83930c9c5e428f643	https://github.
 symfony/runtime	v8.1.14	69d33cad1a1388cb64ff06bfdd00151a932eca07	https://github.com/symfony/runtime.git
 symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
 symfony/scheduler	v8.1.15	79e7835b45dc8001125fffb820cc50f000366d32	https://github.com/symfony/scheduler.git
-symfony/security-bundle	v8.1.9	31993005911620056ea14e282b9c5cb11223ea6c	https://github.com/symfony/security-bundle.git
+symfony/security-bundle	v8.1.15	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be	https://github.com/symfony/security-bundle.git
 symfony/security-core	v8.1.15	2b2a739e65e653117095aab89ea577c9dc373a9a	https://github.com/symfony/security-core.git
 symfony/security-csrf	v8.1.0	c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f	https://github.com/symfony/security-csrf.git
 symfony/security-http	v8.1.15	6bdf337c95ed16ea24e1ba47ae7c156ba80c0cc3	https://github.com/symfony/security-http.git
@@ -186,7 +186,7 @@ symfony/var-dumper	v8.1.14	94a23778c3908e3f212c1e8d9738fbb7298769df	https://gith
 symfony/var-exporter	v8.1.15	b46ac404b583dff14b422810d5e824ac3077e925	https://github.com/symfony/var-exporter.git
 symfony/vonage-notifier	v8.1.7	620038b48debc682c1000488dc81a2fefc33bbb8	https://github.com/symfony/vonage-notifier.git
 symfony/web-link	v8.1.15	4677a556da23186b7d5fa03a9a4127342b0f5689	https://github.com/symfony/web-link.git
-symfony/web-profiler-bundle	v8.1.9	481a6d4b0b6bce7e83573576abcf01d9674cd934	https://github.com/symfony/web-profiler-bundle.git
+symfony/web-profiler-bundle	v8.1.15	f61955fd41ac1f7a414d3f2f02a3f03b83600c93	https://github.com/symfony/web-profiler-bundle.git
 symfony/webhook	v8.1.15	4dac5fb3da92133b7600d29840ce1e804bb7ba7a	https://github.com/symfony/webhook.git
 symfony/workflow	v8.1.14	de689143d2514c995b1df045a019345b286b2395	https://github.com/symfony/workflow.git
 symfony/yaml	v8.1.15	803d7c676f713d9ab1b6f2f2c7bde84213b0e33a	https://github.com/symfony/yaml.git

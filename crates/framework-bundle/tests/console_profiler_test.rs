@@ -14,7 +14,7 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::{Key, Value, php_array};
+use php_value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_console::command::command::{Code, Command, SUCCESS};
 use symfony_console::event::console_command_event::{self, ConsoleCommandEvent};
 use symfony_console::exception::ConsoleError;
@@ -27,7 +27,7 @@ use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
 use symfony_event_dispatcher::{Closure, Listener};
 use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::test::TestContainer;
+use symfony_framework_bundle::test::{TestContainer, TestKernel};
 use symfony_http_kernel::console::CommandDataCollector;
 use symfony_http_kernel::data_collector::ExceptionDataCollector;
 use symfony_http_kernel::profiler::Profiler;
@@ -74,26 +74,28 @@ fn set_up(case: &Case) {
 
 /// `createApplication()`.
 fn create_application(case: &Case) -> Application {
-    let mut command = Command::new(Some("app:profiled"), None).expect("command");
-    command
-        .add_argument(
-            "name",
-            Some(REQUIRED),
-            "",
-            Value::Null,
-            SuggestedValues::None,
-        )
-        .expect("addArgument");
+    application_of(&case.kernel().expect("the kernel")).expect("new Application")
+}
+
+/// The application of `kernel` with the command `app:profiled`.
+fn application_of(kernel: &TestKernel) -> Result<Application, ConsoleError> {
+    let mut command = Command::new(Some("app:profiled"), None)?;
+    command.add_argument(
+        "name",
+        Some(REQUIRED),
+        "",
+        Value::Null,
+        SuggestedValues::None,
+    )?;
     command.set_code(Code::closure(
         |_: &mut Input, _: &mut dyn OutputInterface| Ok(SUCCESS),
     ));
 
-    let kernel = case.kernel().expect("the kernel");
-    let mut application = Application::new(kernel).expect("new Application");
+    let mut application = Application::new(kernel.clone())?;
     application.set_auto_exit(false);
     application.set_catch_exceptions(false);
-    application.add_command(command).expect("addCommand");
-    application
+    application.add_command(command)?;
+    Ok(application)
 }
 
 /// `stopCommandWith($listener)`.
@@ -107,7 +109,7 @@ fn stop_command_with(case: &Case, stop: Stop) {
             Ok(())
         }),
         Stop::Throw => Closure::new(|_, _, _| {
-            Err(Box::new(ConsoleError::Thrown(php_value::Thrown::new(
+            Err(Box::new(ConsoleError::Thrown(Thrown::new(
                 "RuntimeException",
                 "Access denied.",
                 0,
@@ -122,12 +124,65 @@ fn stop_command_with(case: &Case, stop: Stop) {
 
 /// `$application->run(new ArrayInput([...]), new NullOutput())`.
 fn run(application: &mut Application) -> Result<i64, ConsoleError> {
-    let mut input = Input::array(
-        php_array!["command" => "app:profiled", "name" => "Fabien", "--profile" => true],
-        None,
-    )
-    .expect("ArrayInput");
+    let mut input = Input::array(profiled(), None).expect("ArrayInput");
     application.run(&mut input, &mut NullOutput::new())
+}
+
+/// `$application->run(new ArrayInput($input), new NullOutput())` in a new
+/// application of `kernel`: upstream runs the same application again, whose
+/// event dispatcher and profiler are the kernel's.
+fn run_nested(kernel: &TestKernel, input: PhpArray) -> Result<i64, ConsoleError> {
+    let mut application = application_of(kernel)?;
+    application.add_command(failing_command())?;
+    let mut input = Input::array(input, None)?;
+    application.run(&mut input, &mut NullOutput::new())
+}
+
+/// `app:failing`: throws a `RuntimeException`.
+fn failing_command() -> Command {
+    let mut command = Command::new(Some("app:failing"), None).expect("command");
+    command.set_code(Code::closure(
+        |_: &mut Input, _: &mut dyn OutputInterface| {
+            Err(ConsoleError::Thrown(Thrown::new(
+                "RuntimeException",
+                "Sub-command failed.",
+                0,
+            )))
+        },
+    ));
+    command
+}
+
+/// Runs `app:parent`, whose code runs the command of `nested` (its error
+/// is the code's when `caught` is not set).
+fn run_parent(case: &Case, input: PhpArray, nested: PhpArray, caught: Option<&'static str>) {
+    let kernel = case.kernel().expect("the kernel");
+    let mut parent = Command::new(Some("app:parent"), None).expect("command");
+    parent.set_code(Code::closure(
+        move |_: &mut Input, _: &mut dyn OutputInterface| {
+            let result = run_nested(&kernel, nested.clone());
+            match (caught, result) {
+                (Some(message), Err(error)) => {
+                    assert!(error.message().contains(message), "{}", error.message());
+                    Ok(SUCCESS)
+                }
+                (_, result) => result,
+            }
+        },
+    ));
+    let mut application = create_application(case);
+    application.add_command(parent).expect("addCommand");
+    let mut input = Input::array(input, None).expect("ArrayInput");
+    let exit_code = application
+        .run(&mut input, &mut NullOutput::new())
+        .expect("run");
+
+    assert_eq!(SUCCESS, exit_code);
+}
+
+/// The input of the profiled command.
+fn profiled() -> PhpArray {
+    php_array!["command" => "app:profiled", "name" => "Fabien", "--profile" => true]
 }
 
 /// `loadProfile()`.
@@ -298,5 +353,110 @@ fn testProfileCommandThatRuns() {
         assert_eq!(Some(SUCCESS), profile.get_status_code());
         assert_eq!(Value::from("Fabien"), name_argument(&profile));
         compare(2, &result, &profile);
+    });
+}
+
+#[test]
+fn testProfileSubCommandFromNonProfiledParentCommand() {
+    with_test_case(
+        CLASS,
+        "testProfileSubCommandFromNonProfiledParentCommand",
+        |case| {
+            set_up(case);
+
+            run_parent(
+                case,
+                php_array!["command" => "app:parent"],
+                profiled(),
+                None,
+            );
+
+            let profile = load_profile(case);
+
+            assert!(text(profile.get_url()).contains("app:profiled"));
+            assert_eq!(Some(SUCCESS), profile.get_status_code());
+            assert_eq!(Value::from("Fabien"), name_argument(&profile));
+        },
+    );
+}
+
+/// The parent command is profiled and catches the error of `command`.
+fn parent_profile_when_nested_command_fails(test: &str, command: &str, message: &'static str) {
+    with_test_case(CLASS, test, |case| {
+        set_up(case);
+
+        run_parent(
+            case,
+            php_array!["command" => "app:parent", "--profile" => true],
+            php_array!["command" => command],
+            Some(message),
+        );
+
+        let profile = load_profile(case);
+
+        assert!(text(profile.get_url()).contains("app:parent"));
+        assert_eq!(Some(SUCCESS), profile.get_status_code());
+        assert!(!has_exception(&profile));
+    });
+}
+
+#[test]
+fn testProfileParentCommandWhenNestedUnknownCommandFails() {
+    parent_profile_when_nested_command_fails(
+        "testProfileParentCommandWhenNestedUnknownCommandFails",
+        "app:missing",
+        "Command \"app:missing\" is not defined.",
+    );
+}
+
+#[test]
+fn testProfileParentCommandWhenNonProfiledSubCommandFails() {
+    parent_profile_when_nested_command_fails(
+        "testProfileParentCommandWhenNonProfiledSubCommandFails",
+        "app:failing",
+        "Sub-command failed.",
+    );
+}
+
+#[test]
+fn testProfileNestedProfiledSubCommand() {
+    with_test_case(CLASS, "testProfileNestedProfiledSubCommand", |case| {
+        set_up(case);
+
+        run_parent(
+            case,
+            php_array!["command" => "app:parent", "--profile" => true],
+            profiled(),
+            None,
+        );
+
+        let profiler = profiler(case);
+        let profiler = profiler.lock().unwrap_or_else(PoisonError::into_inner);
+        let find = Find {
+            limit: Some(5),
+            ..Find::default()
+        };
+        let tokens = profiler.find(&find, None, None).expect("find");
+
+        assert_eq!(2, tokens.len());
+
+        let (children, parents): (Vec<ProfileRef>, Vec<ProfileRef>) = tokens
+            .iter()
+            .map(|token| {
+                let token = token
+                    .get(&Key::from("token"))
+                    .and_then(Value::to_php_string)
+                    .expect("a token");
+                profiler
+                    .load_profile(&token.to_string_lossy())
+                    .expect("loadProfile")
+                    .expect("a profile")
+            })
+            .partition(|profile| profile.get_parent_token().is_some());
+        let parent = parents.first().expect("the parent's profile");
+        let child = children.first().expect("the child's profile");
+        assert_eq!(Some(parent.get_token()), child.get_parent_token());
+        assert!(text(parent.get_url()).contains("app:parent"));
+        assert!(text(child.get_url()).contains("app:profiled"));
     });
 }

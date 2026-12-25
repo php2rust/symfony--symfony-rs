@@ -80,6 +80,7 @@ pub(super) fn add_serializer_section(root: &Root, env: &Env) -> Result<(), Error
         .end()
         .append(&default_context_node(env)?)
         .array_node("named_serializers", Some("named_serializer"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?
         .children()

@@ -42,6 +42,7 @@ pub(super) fn add_mailer_section(root: &Root, env: &Env) -> Result<(), Error> {
         .default_null()?
         .end()
         .array_node("transports", Some("transport"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .prototype("scalar")?
         .end()
@@ -80,6 +81,8 @@ pub(super) fn add_mailer_section(root: &Root, env: &Env) -> Result<(), Error> {
         .use_attribute_as_key("name", true)
         .array_prototype()?
         .normalize_keys(false)
+        .treat_null_like(Value::Null)
+        .treat_true_like(Value::Bool(true))
         .accept_and_wrap(&[ExprType::String], Some(b"value"))?
         .before_normalization()
         .if_array()

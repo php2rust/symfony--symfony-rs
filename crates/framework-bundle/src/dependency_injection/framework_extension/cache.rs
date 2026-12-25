@@ -7,7 +7,7 @@ use php_value::{Key, PhpArray, Value, php_array};
 use symfony_cache::dependency_injection::CachePoolPass;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::{
-    Alias, Definition, InvalidBehavior, Parameter, Reference, Result,
+    Alias, ContainerBuilder, Definition, InvalidBehavior, Parameter, Reference, Result,
 };
 
 use super::Ctx;
@@ -16,6 +16,8 @@ use super::php::{array, get, isset, string, strings};
 
 const CHAIN_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ChainAdapter";
 const TAG_AWARE_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter";
+const EARLY_EXPIRATION_DISPATCHER: &str =
+    "Symfony\\Component\\Cache\\Messenger\\EarlyExpirationDispatcher";
 const ARRAY_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ArrayAdapter";
 const ADAPTER_INTERFACE: &str = "Symfony\\Component\\Cache\\Adapter\\AdapterInterface";
 const PROPERTY_ACCESSOR: &str = "Symfony\\Component\\PropertyAccess\\PropertyAccessor";
@@ -100,7 +102,6 @@ pub(super) fn register_cache_configuration(config: &PhpArray, ctx: &Ctx) -> Resu
     config.insert("pools", Value::Array(pools.clone()));
 
     // `$tagAwareId` keeps its value from one pool to the next.
-    let mut tag_aware_id: Option<String> = None;
     for (name, pool) in pools.iter() {
         let mut name = key_string(name);
         let mut pool = pool.as_array().cloned().unwrap_or_default();
@@ -143,11 +144,11 @@ pub(super) fn register_cache_configuration(config: &PhpArray, ctx: &Ctx) -> Resu
         };
 
         let tags = get(&pool, "tags").clone();
+        let mut tag_aware_id = name.clone();
         if is_redis_tag_aware && name == "cache.app" {
             c.set_alias("cache.app.taggable", name.as_str())?;
             definition.add_tag("cache.taggable", php_array!["pool" => name.as_str()]);
         } else if is_redis_tag_aware {
-            tag_aware_id = Some(name.clone());
             c.set_alias(&format!(".{name}.inner"), name.as_str())?;
             definition.add_tag("cache.taggable", php_array!["pool" => name.as_str()]);
         } else if tags.is_truthy() {
@@ -176,7 +177,7 @@ pub(super) fn register_cache_configuration(config: &PhpArray, ctx: &Ctx) -> Resu
                 .add_tag("monolog.logger", php_array!["channel" => "cache"]);
 
             pool.insert("name", Value::from(name.as_str()));
-            tag_aware_id = Some(name.clone());
+            tag_aware_id.clone_from(&name);
             pool.insert("public", Value::Bool(false));
             name = format!(".{name}.inner");
         } else if name != "cache.app" && name != "cache.system" {
@@ -184,7 +185,7 @@ pub(super) fn register_cache_configuration(config: &PhpArray, ctx: &Ctx) -> Resu
             c.register(&id, Some(TAG_AWARE_ADAPTER))?
                 .add_argument(Reference::new(name.as_str()))
                 .add_tag("cache.taggable", php_array!["pool" => name.as_str()]);
-            tag_aware_id = Some(id);
+            tag_aware_id = id;
         }
 
         if name != "cache.app" && name != "cache.system" {
@@ -193,9 +194,13 @@ pub(super) fn register_cache_configuration(config: &PhpArray, ctx: &Ctx) -> Resu
             } else {
                 name.clone()
             };
-            let tag_aware = tag_aware_id.clone().unwrap_or_default();
+            if tag_aware_id != name && isset(&pool, "early_expiration_message_bus") {
+                let bus = string(get(&pool, "early_expiration_message_bus"));
+                dispatch_early_expiration(&c, &tag_aware_id, &bus)?;
+            }
+
             c.register_alias_for_argument(
-                &tag_aware,
+                &tag_aware_id,
                 TAG_AWARE_CACHE_INTERFACE,
                 Some(&pool_name),
                 None,
@@ -246,6 +251,24 @@ pub(super) fn register_cache_configuration(config: &PhpArray, ctx: &Ctx) -> Resu
             property_access_definition.add_tag("monolog.logger", php_array!["channel" => "cache"]);
         }
     }
+    Ok(())
+}
+
+/// A tag-aware pool computes the values that expire early on the message
+/// bus, as its inner pool does.
+fn dispatch_early_expiration(c: &ContainerBuilder, id: &str, bus: &str) -> Result<()> {
+    let callback_wrapper = Definition::new(Some("callable"), PhpArray::new());
+    callback_wrapper
+        .set_factory(php_array![Reference::new(id), "setCallbackWrapper"])
+        .add_argument(Value::Null);
+    let dispatcher = Definition::new(Some(EARLY_EXPIRATION_DISPATCHER), PhpArray::new());
+    dispatcher
+        .add_argument(Reference::new(bus))
+        .add_argument(Reference::new("reverse_container"))
+        .add_argument(callback_wrapper);
+    c.get_definition(id)?
+        .add_tag("container.reversible", PhpArray::new())
+        .add_method_call("setCallbackWrapper", php_array![dispatcher], false)?;
     Ok(())
 }
 

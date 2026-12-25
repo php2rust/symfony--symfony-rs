@@ -2,6 +2,9 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/XmlDescriptorTest.php
 
+use php_value::serialize::serialize;
+use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_framework_bundle::console::descriptor::descriptor::{Describable, DescribeOptions};
 use symfony_framework_bundle::console::descriptor::xml_descriptor::XmlDescriptor;
 
@@ -9,6 +12,7 @@ use super::{
     assert_text_description, fixture, raw_text, route_collections,
     route_collections_by_http_method, routes,
 };
+use crate::micro_kernel_trait::TempDir;
 
 const FORMAT: &str = "xml";
 
@@ -135,4 +139,50 @@ fn testDescribeCallable() {
 #[test]
 fn testDescribeDeprecatedCallable() {
     super::describe_deprecated_callable(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeContainerDeprecationsWithAmpersands() {
+    let dir = TempDir::new("sf_xml_descriptor_test");
+    let logs = PhpArray::list([Value::Array(php_array![
+        "type" => 16384,
+        "message" => "The \"Foo&Bar\" class is deprecated, use \"Foo&amp;Baz\" instead.",
+        "file" => "/path/to/R&D/file.php",
+        "line" => 39,
+        "trace" => Value::Array(PhpArray::new()),
+        "count" => 1,
+    ])]);
+    std::fs::write(
+        format!("{}/XmlDescriptorTestDeprecations.log", dir.0),
+        serialize(&Value::Array(logs)).as_bytes(),
+    )
+    .unwrap();
+
+    let mut builder = ContainerBuilder::new();
+    builder
+        .set_parameter("kernel.build_dir", dir.0.as_str())
+        .unwrap();
+    builder
+        .set_parameter("kernel.container_class", "XmlDescriptorTest")
+        .unwrap();
+    let xml = super::describe_with(
+        &mut XmlDescriptor,
+        FORMAT,
+        Describable::ContainerBuilder(&mut builder),
+        DescribeOptions {
+            deprecations: true,
+            ..DescribeOptions::default()
+        },
+    );
+
+    assert!(
+        xml.contains(
+            "<message>The \"Foo&amp;Bar\" class is deprecated, use \"Foo&amp;amp;Baz\" instead.</message>"
+        ),
+        "{xml}"
+    );
+    assert!(
+        xml.contains("<file>/path/to/R&amp;D/file.php</file>"),
+        "{xml}"
+    );
 }

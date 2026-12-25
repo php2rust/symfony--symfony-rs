@@ -120,6 +120,7 @@ fn normalize_http_codes(v: Value) -> Result<Value, Error> {
     let Value::Array(codes) = v else {
         return Ok(v);
     };
+    let is_list = codes.is_list();
     let mut list = PhpArray::new();
     for (key, val) in codes.iter() {
         let numeric = match val {
@@ -129,15 +130,24 @@ fn normalize_http_codes(v: Value) -> Result<Value, Error> {
         };
         if numeric {
             push(&mut list, Value::Array(assoc([("code", val.clone())])))?;
-        } else if let Value::Array(_) = val {
+        } else if let Value::Array(entry) = val {
             if isset(val, "code") || isset(val, "methods") {
-                push(&mut list, val.clone())?;
+                let mut entry = entry.clone();
+                if !is_list {
+                    entry.union(&assoc([("code", key.to_value())]));
+                }
+                push(&mut list, Value::Array(entry))?;
             } else {
                 push(
                     &mut list,
                     Value::Array(assoc([("code", key.to_value()), ("methods", val.clone())])),
                 )?;
             }
+        } else if let Value::String(_) = val {
+            push(
+                &mut list,
+                Value::Array(assoc([("code", key.to_value()), ("methods", val.clone())])),
+            )?;
         } else if matches!(val, Value::Bool(true) | Value::Null) {
             push(&mut list, Value::Array(assoc([("code", key.to_value())])))?;
         }
@@ -454,7 +464,7 @@ pub(super) fn add_http_client_section(root: &Root, env: &Env) -> Result<(), Erro
     let options = scoped.children();
     options
         .scalar_node("scope")?
-        .info("The regular expression that the request URL must match before adding the other options. When none is provided, the base URI is used instead.")
+        .info("The regular expression that the request URL must match before adding the other options. When none is provided, the base URI is used instead. The regular expression should end with a \"/\", for example \"https://api\\.github\\.com/\", so that it doesn't match other hosts.")
         .cannot_be_empty()?
         .end()
         .scalar_node("base_uri")?

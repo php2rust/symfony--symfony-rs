@@ -94,7 +94,7 @@ impl<H: KernelTestCaseHooks> WebTestCase<H> {
     ///
     /// What `KernelTestCase::tearDown()` throws.
     pub fn tear_down(&self) -> Result<()> {
-        self.base.tear_down()?;
+        let result = self.base.tear_down();
         web_test_assertions::get_client(None);
 
         if self.runtime_mode_set.swap(false, Ordering::SeqCst) {
@@ -103,7 +103,7 @@ impl<H: KernelTestCaseHooks> WebTestCase<H> {
                 .server
                 .remove(&Key::from(APP_RUNTIME_MODE));
         }
-        Ok(())
+        result
     }
 
     /// `createClient($options, $server)`: boots the kernel and returns a

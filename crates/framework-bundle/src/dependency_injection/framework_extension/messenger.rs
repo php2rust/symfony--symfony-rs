@@ -55,6 +55,25 @@ const TRANSPORT_FACTORIES: &[(&str, &str, &str)] = &[
 
 /// `/^(?:[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*+\\)++\*$/`: a namespace
 /// wildcard.
+/// `messenger.transport.$name` as a transport's failure transport, when
+/// `$name` is a configured transport, is that name.
+fn name_failure_transports(transports: &PhpArray) -> PhpArray {
+    let mut named = transports.clone();
+    for (key, transport) in transports.iter() {
+        let failure_transport = transport.as_array().map(|t| get(t, "failure_transport"));
+        if let Some(Value::String(id)) = failure_transport
+            && let Some(name) = id.as_bytes().strip_prefix(b"messenger.transport.")
+            && transports
+                .get(&Key::from_bytes(name))
+                .is_some_and(|t| !t.is_null())
+            && let Some(Value::Array(transport)) = named.get_mut(key)
+        {
+            transport.insert("failure_transport", Value::string(name.to_vec()));
+        }
+    }
+    named
+}
+
 const NAMESPACE_WILDCARD: &[u8] = b"/^(?:[a-zA-Z_\\x7f-\\xff][a-zA-Z0-9_\\x7f-\\xff]*+\\\\)++\\*$/";
 
 /// An array key as a string.
@@ -303,13 +322,14 @@ impl FrameworkExtension {
             failure_transports.push(failure_transport.clone());
         }
 
+        let transports = &name_failure_transports(&transports);
         let mut failure_transports_by_name = PhpArray::new();
         for (name, transport) in transports.iter() {
             let transport = transport.as_array().cloned().unwrap_or_default();
             if truthy(&transport, "failure_transport") {
-                failure_transports.push(get(&transport, "failure_transport").clone());
-                failure_transports_by_name
-                    .insert(name.clone(), get(&transport, "failure_transport").clone());
+                let failure_transport = get(&transport, "failure_transport").clone();
+                failure_transports.push(failure_transport.clone());
+                failure_transports_by_name.insert(name.clone(), failure_transport);
             } else if failure_transport.is_truthy() {
                 failure_transports_by_name.insert(name.clone(), failure_transport.clone());
             }

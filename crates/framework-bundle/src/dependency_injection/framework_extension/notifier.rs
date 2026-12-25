@@ -553,18 +553,20 @@ impl FrameworkExtension {
             }
 
             // as we have a bus, the channels don't need the transports
-            c.get_definition("notifier.channel.chat")?
-                .set_argument(0, Value::Null);
-            if c.has_definition("notifier.channel.email") {
-                c.get_definition("notifier.channel.email")?
+            if !matches!(message_bus, Value::Bool(false)) {
+                c.get_definition("notifier.channel.chat")?
                     .set_argument(0, Value::Null);
-            }
-            for id in [
-                "notifier.channel.sms",
-                "notifier.channel.push",
-                "notifier.channel.desktop",
-            ] {
-                c.get_definition(id)?.set_argument(0, Value::Null);
+                if c.has_definition("notifier.channel.email") {
+                    c.get_definition("notifier.channel.email")?
+                        .set_argument(0, Value::Null);
+                }
+                for id in [
+                    "notifier.channel.sms",
+                    "notifier.channel.push",
+                    "notifier.channel.desktop",
+                ] {
+                    c.get_definition(id)?.set_argument(0, Value::Null);
+                }
             }
         }
 

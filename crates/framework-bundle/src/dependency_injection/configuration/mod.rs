@@ -195,6 +195,9 @@ impl ConfigurationInterface for Configuration {
         .default_null()?
         .validate()
         .if_true_with(|v| {
+            if v.is_null() {
+                return Ok(false);
+            }
             let methods = php::array_argument("array_intersect", v)?;
             Ok::<_, Error>(methods.values().any(|m| {
                 let m = text(m);
@@ -249,7 +252,7 @@ impl ConfigurationInterface for Configuration {
             v.as_deref() == Some(b"private_ranges".as_slice())
                 || v.as_deref() == Some(b"PRIVATE_SUBNETS".as_slice())
         })
-        .then(|_| Ok(strings(&symfony_http_foundation::ip_utils::PRIVATE_SUBNETS)))
+        .then(|_| Ok(strings(&symfony_http_foundation::ip_utils::PRIVATE_RANGES)))
         .end()?
         .default_value(strings(&["%env(default::SYMFONY_TRUSTED_PROXIES)%"]))?
         .end()
@@ -665,7 +668,7 @@ fn add_session_section(root: &Root) -> Result<(), Error> {
         .scalar_node("gc_maxlifetime")?
         .end()
         .scalar_node("save_path")?
-        .info("Defaults to \"%kernel.cache_dir%/sessions\" if the \"handler_id\" option is not null.")
+        .info("Defaults to \"%kernel.share_dir%/sessions\" if the \"handler_id\" option is not null.")
         .end()
         .integer_node("metadata_update_threshold")?
         .default_value(Value::Int(0))?
@@ -684,6 +687,7 @@ fn add_request_section(root: &Root) -> Result<(), Error> {
         .can_be_enabled(None)?
         .children()
         .array_node("formats", Some("format"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?
         .accept_and_wrap(&[ExprType::String], None)?
@@ -792,7 +796,7 @@ fn add_web_link_section(root: &Root, env: &Env) -> Result<(), Error> {
         "web_link",
         "Web links configuration",
         env.enable_if_standalone(
-            "symfony/weblink",
+            "symfony/web-link",
             "Symfony\\Component\\WebLink\\HttpHeaderSerializer",
         ),
     )
@@ -846,11 +850,13 @@ fn add_notifier_section(root: &Root, env: &Env) -> Result<(), Error> {
         .info("The message bus to use. Defaults to the default bus if the Messenger component is installed.")
         .end()
         .array_node("chatter_transports", Some("chatter_transport"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .prototype("scalar")?
         .end()
         .end()
         .array_node("texter_transports", Some("texter_transport"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .prototype("scalar")?
         .end()
@@ -859,6 +865,7 @@ fn add_notifier_section(root: &Root, env: &Env) -> Result<(), Error> {
         .default_false()?
         .end()
         .array_node("channel_policy", None)?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?
         .accept_and_wrap(&[ExprType::String], None)?
@@ -992,6 +999,7 @@ fn add_html_sanitizer_section(root: &Root, env: &Env) -> Result<(), Error> {
     let sanitizer = node
         .children()
         .array_node("sanitizers", Some("sanitizer"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?;
     let string_list = |name: &str, singular: &str, info: &str| -> Result<(), Error> {

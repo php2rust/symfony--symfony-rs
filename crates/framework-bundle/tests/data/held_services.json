@@ -1326,13 +1326,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [
@@ -1542,13 +1542,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [
@@ -1729,13 +1729,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [
@@ -1945,13 +1945,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerO67q0FG/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [

@@ -10,13 +10,14 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/SessionTest.php
 #![allow(non_snake_case)]
 
-use php_value::{PhpArray, php_array};
+use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dom_crawler::crawler::Crawler;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::SharedClient;
+use symfony_http_foundation::php_session::{self, Status};
 use symfony_http_kernel::program;
 
 use super::functional_app::{data, with_test_case};
@@ -263,6 +264,88 @@ fn testCorrectCacheControlHeadersForCacheableAction(#[case] config: &str, #[case
             });
             assert_eq!(Some("public, s-maxage=100"), cache_control.as_deref());
             assert_recorded(&client, recorded[0].as_array().expect("response"));
+        },
+    );
+}
+
+/// `native_sessions` of the recording: the session's name, then PHP's
+/// `session_status()` (2 is `PHP_SESSION_ACTIVE`, 1 is
+/// `PHP_SESSION_NONE`) after the request, after the next request, and
+/// around the kernel's shutdown.
+fn recorded_native() -> &'static Json {
+    &data("SessionNative").expect("recorded")["kernels"]["config_native.yml"]["native_sessions"]
+}
+
+/// `session_status()`, as PHP's constant.
+fn session_status() -> i64 {
+    match php_session::session_status() {
+        Status::Disabled => 0,
+        Status::None => 1,
+        Status::Active => 2,
+    }
+}
+
+/// `session_abort()` at the end of a test that left the session open.
+struct AbortSession;
+
+impl Drop for AbortSession {
+    fn drop(&mut self) {
+        if php_session::session_status() == Status::Active {
+            let _ = php_session::session_abort();
+        }
+    }
+}
+
+/// `$client->request('GET', '/session/drak')`, then the session's name.
+fn open_native_session(client: &SharedClient) -> String {
+    get(client, "/session/drak");
+    let session = client
+        .with_mut(KernelBrowserMethods::get_session)
+        .expect("getSession")
+        .expect("a session");
+    session
+        .get("name", Value::Null)
+        .expect("the name")
+        .to_php_string()
+        .expect("a name")
+        .to_string_lossy()
+        .into_owned()
+}
+
+#[test]
+fn testKernelShutdownClosesTheNativeSession() {
+    program::declare(session_controller_program());
+    let recorded = recorded_native();
+    with_test_case(CLASS, "testKernelShutdownClosesTheNativeSession", |case| {
+        let client = create_client(case, "config_native.yml", false);
+        let _abort = AbortSession;
+
+        assert_eq!(recorded[0].as_str(), Some(&*open_native_session(&client)));
+        assert_eq!(recorded[3].as_i64(), Some(session_status()));
+
+        case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+
+        assert_eq!(recorded[4].as_i64(), Some(session_status()));
+    });
+}
+
+#[test]
+fn testNextRequestClosesTheNativeSessionOpenedByTheTest() {
+    program::declare(session_controller_program());
+    let recorded = recorded_native();
+    with_test_case(
+        CLASS,
+        "testNextRequestClosesTheNativeSessionOpenedByTheTest",
+        |case| {
+            let client = create_client(case, "config_native.yml", false);
+            let _abort = AbortSession;
+
+            assert_eq!(recorded[0].as_str(), Some(&*open_native_session(&client)));
+            assert_eq!(recorded[1].as_i64(), Some(session_status()));
+
+            get(&client, "/cacheable");
+
+            assert_eq!(recorded[2].as_i64(), Some(session_status()));
         },
     );
 }

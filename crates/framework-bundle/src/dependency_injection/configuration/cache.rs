@@ -103,6 +103,7 @@ pub(super) fn add_cache_section(root: &Root, env: &Env) -> Result<(), Error> {
         .default_value(pdo_provider)?
         .end()
         .array_node("pools", Some("pool"))?
+        .normalize_keys(false)
         .use_attribute_as_key("name", true)
         .array_prototype()?
         .validate()
@@ -116,6 +117,7 @@ pub(super) fn add_cache_section(root: &Root, env: &Env) -> Result<(), Error> {
         .end()?
         .children()
         .array_node("adapters", Some("adapter"))?
+        .normalize_keys(false)
         .perform_no_deep_merging()
         .info("One or more adapters to chain for creating the pool, defaults to \"cache.app\".")
         .accept_and_wrap(&[ExprType::String], None)?

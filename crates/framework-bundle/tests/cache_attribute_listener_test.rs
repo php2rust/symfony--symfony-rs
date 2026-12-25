@@ -13,6 +13,7 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use php_value::{PhpArray, php_array};
+use rstest::rstest;
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
 use symfony_browser_kit::abstract_browser::RequestOptions;
@@ -40,8 +41,9 @@ fn etag() -> String {
 /// PHP's response for a logged in (or anonymous) user, with (or without)
 /// the post's `ETag`: `[logged in, If-None-Match, status, content,
 /// location, etag, cache-control]`.
-fn recorded(logged_in: bool, if_none_match: Option<&str>) -> &'static Json {
+fn recorded(uri: &str, logged_in: bool, if_none_match: Option<&str>) -> &'static Json {
     data("CacheAttributeListener").expect("recorded")["kernels"]["config.yml"]["cache_attribute"]
+        [uri]
         .as_array()
         .expect("the recorded requests")
         .iter()
@@ -50,10 +52,11 @@ fn recorded(logged_in: bool, if_none_match: Option<&str>) -> &'static Json {
 }
 
 /// `self::createClient(['test_case' => 'CacheAttributeListener'])`, an
-/// optional `loginUser()`, then `$client->request('GET', '/', [], [],
+/// optional `loginUser()`, then `$client->request('GET', $uri, [], [],
 /// $server)`; the response as PHP's recording gives it.
 fn request(
     case: &WebTestCase<AbstractWebTestCase>,
+    uri: &str,
     logged_in: bool,
     if_none_match: Option<&str>,
 ) -> Json {
@@ -80,7 +83,7 @@ fn request(
         options.server = php_array!["HTTP_IF_NONE_MATCH" => if_none_match];
     }
     client.with_mut(|browser| {
-        browser.request("GET", "/", options).expect("request");
+        browser.request("GET", uri, options).expect("request");
         let response = browser.get_response().expect("getResponse");
         response.with(|r| {
             let header = |name: &str| {
@@ -108,44 +111,66 @@ fn with_case(name: &str, f: impl FnOnce(&WebTestCase<AbstractWebTestCase>)) {
     with_test_case(CLASS, name, f);
 }
 
-#[test]
-fn testAnonymousUserWithEtag() {
-    with_case("testAnonymousUserWithEtag", |case| {
-        let etag = etag();
-        let response = request(case, false, Some(&etag));
-        assert_eq!(302, response[2]);
-        assert_eq!("http://localhost/login", response[4]);
-        assert_eq!(*recorded(false, Some(&etag)), response);
-    });
+#[rstest]
+#[case::root("/")]
+#[case::cache_first("/cache-first")]
+fn testAnonymousUserWithEtag(#[case] uri: &str) {
+    with_case(
+        &format!("testAnonymousUserWithEtag-{uri}").replace('/', "_"),
+        |case| {
+            let etag = etag();
+            let response = request(case, uri, false, Some(&etag));
+            assert_eq!(302, response[2]);
+            assert_eq!("http://localhost/login", response[4]);
+            assert_eq!(Json::Null, response[5]);
+            assert_eq!(*recorded(uri, false, Some(&etag)), response);
+        },
+    );
 }
 
-#[test]
-fn testAnonymousUserWithoutEtag() {
-    with_case("testAnonymousUserWithoutEtag", |case| {
-        let response = request(case, false, None);
-        assert_eq!(302, response[2]);
-        assert_eq!("http://localhost/login", response[4]);
-        assert_eq!(*recorded(false, None), response);
-    });
+#[rstest]
+#[case::root("/")]
+#[case::cache_first("/cache-first")]
+fn testAnonymousUserWithoutEtag(#[case] uri: &str) {
+    with_case(
+        &format!("testAnonymousUserWithoutEtag-{uri}").replace('/', "_"),
+        |case| {
+            let response = request(case, uri, false, None);
+            assert_eq!(302, response[2]);
+            assert_eq!("http://localhost/login", response[4]);
+            assert_eq!(Json::Null, response[5]);
+            assert_eq!(*recorded(uri, false, None), response);
+        },
+    );
 }
 
-#[test]
-fn testLoggedInUserWithEtag() {
-    with_case("testLoggedInUserWithEtag", |case| {
-        let etag = etag();
-        let response = request(case, true, Some(&etag));
-        assert_eq!(304, response[2]);
-        assert_eq!("", response[3]);
-        assert_eq!(*recorded(true, Some(&etag)), response);
-    });
+#[rstest]
+#[case::root("/")]
+#[case::cache_first("/cache-first")]
+fn testLoggedInUserWithEtag(#[case] uri: &str) {
+    with_case(
+        &format!("testLoggedInUserWithEtag-{uri}").replace('/', "_"),
+        |case| {
+            let etag = etag();
+            let response = request(case, uri, true, Some(&etag));
+            assert_eq!(304, response[2]);
+            assert_eq!("", response[3]);
+            assert_eq!(*recorded(uri, true, Some(&etag)), response);
+        },
+    );
 }
 
-#[test]
-fn testLoggedInUserWithoutEtag() {
-    with_case("testLoggedInUserWithoutEtag", |case| {
-        let response = request(case, true, None);
-        assert_eq!(200, response[2]);
-        assert_eq!("Hi there!", response[3]);
-        assert_eq!(*recorded(true, None), response);
-    });
+#[rstest]
+#[case::root("/")]
+#[case::cache_first("/cache-first")]
+fn testLoggedInUserWithoutEtag(#[case] uri: &str) {
+    with_case(
+        &format!("testLoggedInUserWithoutEtag-{uri}").replace('/', "_"),
+        |case| {
+            let response = request(case, uri, true, None);
+            assert_eq!(200, response[2]);
+            assert_eq!("Hi there!", response[3]);
+            assert_eq!(*recorded(uri, true, None), response);
+        },
+    );
 }

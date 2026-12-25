@@ -1249,3 +1249,47 @@ fn testComparisonAndRangeValidatorsUseTheClock() {
         test_case::testComparisonAndRangeValidatorsUseTheClock,
     );
 }
+
+#[test]
+fn testSessionDefaultSavePathUsesShareDir() {
+    run(
+        Loader::Yaml,
+        test_case::testSessionDefaultSavePathUsesShareDir,
+    );
+}
+
+#[test]
+fn testPropertyInfoWithTypeInfoEnabled() {
+    run(Loader::Yaml, test_case::testPropertyInfoWithTypeInfoEnabled);
+}
+
+#[test]
+fn testSessionListenerInTestMode() {
+    run(Loader::Yaml, test_case::testSessionListenerInTestMode);
+}
+
+#[test]
+fn testHttpClientsSharingACachePoolHaveTheirOwnNamespaceInIt() {
+    run(
+        Loader::Yaml,
+        test_case::testHttpClientsSharingACachePoolHaveTheirOwnNamespaceInIt,
+    );
+}
+
+#[test]
+fn testScopedHttpClientWithCachingSendsTheOptionsOfTheScopeOnlyToUrlsInTheScope() {
+    run(
+        Loader::Yaml,
+        test_case::testScopedHttpClientWithCachingSendsTheOptionsOfTheScopeOnlyToUrlsInTheScope,
+    );
+}
+
+#[test]
+fn testMailerHeadersFromEnvVars() {
+    run(Loader::Yaml, test_case::testMailerHeadersFromEnvVars);
+}
+
+#[test]
+fn testNamesWithDashes() {
+    run(Loader::Yaml, test_case::testNamesWithDashes);
+}

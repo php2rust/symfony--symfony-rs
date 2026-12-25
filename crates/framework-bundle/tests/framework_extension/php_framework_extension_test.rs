@@ -1871,3 +1871,81 @@ fn testComparisonAndRangeValidatorsUseTheClock() {
         test_case::testComparisonAndRangeValidatorsUseTheClock,
     );
 }
+
+#[test]
+fn testSessionDefaultSavePathUsesShareDir() {
+    run(
+        Loader::Php,
+        test_case::testSessionDefaultSavePathUsesShareDir,
+    );
+}
+
+#[test]
+fn testPropertyInfoWithTypeInfoEnabled() {
+    run(Loader::Php, test_case::testPropertyInfoWithTypeInfoEnabled);
+}
+
+#[test]
+fn testSessionListenerInTestMode() {
+    run(Loader::Php, test_case::testSessionListenerInTestMode);
+}
+
+#[test]
+fn testHttpClientsSharingACachePoolHaveTheirOwnNamespaceInIt() {
+    run(
+        Loader::Php,
+        test_case::testHttpClientsSharingACachePoolHaveTheirOwnNamespaceInIt,
+    );
+}
+
+#[test]
+fn testScopedHttpClientWithCachingSendsTheOptionsOfTheScopeOnlyToUrlsInTheScope() {
+    run(
+        Loader::Php,
+        test_case::testScopedHttpClientWithCachingSendsTheOptionsOfTheScopeOnlyToUrlsInTheScope,
+    );
+}
+
+#[test]
+fn testMailerHeadersFromEnvVars() {
+    run(Loader::Php, test_case::testMailerHeadersFromEnvVars);
+}
+
+#[test]
+fn testNamesWithDashes() {
+    run(Loader::Php, test_case::testNamesWithDashes);
+}
+
+#[test]
+fn testMessengerFailureTransportGivenAsServiceId() {
+    php(|| {
+        let container = container_with(php_array![
+            "messenger" => php_array![
+                "transports" => php_array![
+                    "orders" => php_array![
+                        "dsn" => "in-memory://",
+                        "failure_transport" => "messenger.transport.failed",
+                    ],
+                    "failed" => "in-memory://",
+                ],
+            ],
+        ]);
+
+        assert_same(
+            php_array![php_array!["alias" => "failed", "is_failure_transport" => true]],
+            Value::Array(
+                definition(&container, "messenger.transport.failed").tag("messenger.receiver"),
+            ),
+        );
+        assert_same(
+            php_array!["orders" => "failed"],
+            argument(
+                &definition(
+                    &container,
+                    "messenger.failure.send_failed_message_to_failure_transport_listener",
+                ),
+                2_i64,
+            ),
+        );
+    });
+}

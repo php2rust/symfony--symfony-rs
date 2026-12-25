@@ -352,6 +352,7 @@ pub(super) fn add_messenger_section(root: &Root, env: &Env) -> Result<(), Error>
         .end()
         .end()
         .array_node("middleware", None)?
+        .normalize_keys(false)
         .perform_no_deep_merging()
         .accept_and_wrap(&[ExprType::String], None)?
         .before_normalization()
@@ -370,6 +371,7 @@ pub(super) fn add_messenger_section(root: &Root, env: &Env) -> Result<(), Error>
         .end()?
         .default_value(Value::Array(PhpArray::new()))?
         .array_prototype()?
+        .normalize_keys(false)
         .accept_and_wrap(&[ExprType::String], Some(b"id"))?
         .before_normalization()
         .if_array()

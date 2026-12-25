@@ -2,15 +2,20 @@
 //! `property_info.php_doc_extractor` services: a [`PhpStanExtractor`] or
 //! a [`PhpDocExtractor`] as a PHP object, which the `PropertyInfoExtractor`
 //! and `ConstructorExtractor` services read from their iterables.
-//! `FrameworkBundle` registers both services without arguments, so the
-//! constructors take the extractors' defaults.
+//! `FrameworkBundle` gives the first one the string type resolver and the
+//! type context factory of type-info, when those services exist; the other
+//! arguments are the extractors' defaults.
 //!
 //! Upstream: none
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{Key, PhpArray, PhpObject, Value};
+use symfony_type_info::services::{Service, TypeInfoObject};
+use symfony_type_info::type_context_factory::TypeContextFactory;
+use symfony_type_info::type_resolver::StringTypeResolver;
 
+use crate::extractor::php_stan_extractor::AccessFilter;
 use crate::extractor::{PhpDocExtractor, PhpStanExtractor};
 use crate::{
     ConstructorArgumentTypeExtractor, PropertyDescriptionExtractor, PropertyTypeExtractor,
@@ -90,12 +95,40 @@ impl PhpObject for DocBlockExtractorObject {
     }
 }
 
-/// `new PhpStanExtractor()`.
+/// The type-info service of the argument `position` or `name`.
+fn type_info_service(arguments: &PhpArray, position: i64, name: &str) -> Option<Service> {
+    let value = arguments
+        .get(&Key::Int(position))
+        .or_else(|| arguments.get(&Key::from(name)))?;
+    TypeInfoObject::of(value)
+}
+
+/// `new PhpStanExtractor(stringTypeResolver: $stringTypeResolver,
+/// typeContextFactory: $typeContextFactory)`: `null` or an argument that
+/// is not given takes PHP's default.
 #[must_use]
-pub fn construct_php_stan_extractor(_arguments: &PhpArray) -> Value {
+pub fn construct_php_stan_extractor(arguments: &PhpArray) -> Value {
+    let string_type_resolver = match type_info_service(arguments, 4, "stringTypeResolver") {
+        Some(Service::String(resolver)) => resolver,
+        _ => Arc::new(StringTypeResolver::default()),
+    };
+    let type_context_factory = match type_info_service(arguments, 5, "typeContextFactory") {
+        Some(Service::TypeContextFactory(factory)) => factory,
+        _ => Arc::new(TypeContextFactory::with_string_type_resolver(
+            Arc::clone(&string_type_resolver),
+            Vec::new(),
+        )),
+    };
     Value::new_object(DocBlockExtractorObject::new(
         PHP_STAN_EXTRACTOR,
-        PhpStanExtractor::default(),
+        PhpStanExtractor::with_type_resolver(
+            None,
+            None,
+            None,
+            AccessFilter::AllowPrivate,
+            string_type_resolver,
+            type_context_factory,
+        ),
     ))
 }
 

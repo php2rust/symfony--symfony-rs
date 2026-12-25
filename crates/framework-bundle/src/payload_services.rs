@@ -1,10 +1,12 @@
-//! The constructors of two `FrameworkBundle` services of
+//! The constructors of three `FrameworkBundle` services of
 //! `Resources/config/web.php` that need symfony/serializer and
 //! symfony/validator, which symfony/http-kernel cannot depend on:
 //! `argument_resolver.request_payload` (`RequestPayloadValueResolver`, in
-//! place of http-kernel's stand-in) and
+//! place of http-kernel's stand-in),
 //! `serialize_controller_result_listener`
-//! (`SerializeControllerResultAttributeListener`). The serializer and
+//! (`SerializeControllerResultAttributeListener`) and
+//! `serializer.denormalizer.uploaded_file`
+//! (`UploadedFileDenormalizer`). The serializer and
 //! the validator reach them through their crates' `http-kernel` adapters.
 //!
 //! Upstream: none
@@ -23,8 +25,10 @@ use symfony_http_kernel::serialize_controller_result_attribute_listener::{
 };
 use symfony_http_kernel::services::{REQUEST_PAYLOAD_VALUE_RESOLVER, argument};
 use symfony_http_kernel::throwable_object::register_object_conversion;
+use symfony_serializer::Component;
+use symfony_serializer::component_object::ComponentObject;
 use symfony_serializer::dependency_injection::component_of;
-use symfony_serializer::http_kernel::ComponentAdapter;
+use symfony_serializer::http_kernel::{ComponentAdapter, UploadedFileDenormalizer};
 use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;
 use symfony_validator::http_kernel::PayloadValidatorAdapter;
@@ -120,7 +124,15 @@ fn serialize_controller_result_listener(arguments: &PhpArray) -> Result<Value> {
     )
 }
 
-/// Declares to `registry` the two constructors, and registers the PHP
+/// `new UploadedFileDenormalizer()`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn uploaded_file_denormalizer(_: &PhpArray) -> Result<Value> {
+    Ok(ComponentObject::value(
+        Arc::new(UploadedFileDenormalizer) as Component
+    ))
+}
+
+/// Declares to `registry` the three constructors, and registers the PHP
 /// objects of the validator's and the serializer's exceptions as the
 /// previous ones of a kernel exception (what the serializer's
 /// `ProblemNormalizer` reads).
@@ -136,5 +148,10 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         serialize_listener::CLASS,
         serialize_controller_result_listener,
+    );
+    add(
+        registry,
+        UploadedFileDenormalizer::CLASS,
+        uploaded_file_denormalizer,
     );
 }

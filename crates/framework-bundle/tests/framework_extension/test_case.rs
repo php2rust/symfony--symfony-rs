@@ -26,8 +26,15 @@ use symfony_dependency_injection::compiler::{
     AddBehaviorDescribingTagsPass, Pass, PassType, ResolveBindingsPass,
     ResolveChildDefinitionsPass, ResolveTaggedIteratorArgumentPass,
 };
+use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_framework_bundle::dependency_injection::FrameworkExtension;
+use symfony_http_client::contracts::{HttpClientInterface, ResponseInterface};
+use symfony_http_client::dependency_injection::services::{
+    HttpClientObject, MOCK_RESPONSE, ResponseObject, SharedClient,
+};
+use symfony_http_client::response::mock_response::MockResponse;
 use symfony_http_kernel::dependency_injection::LoggerPass;
+use symfony_mime::header::{HeaderArg, Headers};
 
 use crate::harness::{
     Case, FromFile, class_exists, class_file, class_metadata, create_container,
@@ -1975,7 +1982,15 @@ pub fn testTranslatorGlobals(t: &Case) {
 
     let calls = method_calls(&container, "translator.default");
 
-    assert_eq!(5, count(&calls));
+    assert_eq!(7, count(&calls));
+    assert_same(
+        php_array!["addGlobalParameter", php_array!["{year}", 2025]],
+        at(&calls, 5),
+    );
+    assert_same(
+        php_array!["addGlobalParameter", php_array!["{ratio}", 0.5]],
+        at(&calls, 6),
+    );
     assert_same(
         php_array![
             "addGlobalParameter",
@@ -3348,6 +3363,7 @@ pub fn testCachingHttpClient(t: &Case) {
     let arguments = Value::Array(definition_.arguments());
     assert_same(".inner", reference_id(&at(&arguments, 0)));
     assert_same("baz", reference_id(&at(&arguments, 1)));
+    assert_same(php_array![], at(&arguments, 2));
     let scoped_client = definition(&container, "bar.scoping");
 
     assert_same(".inner", id_of(&argument(&scoped_client, 0_i64)));
@@ -4191,6 +4207,19 @@ pub fn testNotifierWithDisabledMessageBus(t: &Case) {
     for id in NOTIFIER_BUS_USERS {
         assert_same(Value::Null, argument(&definition(&container, id), 1_i64));
     }
+
+    for (id, transports) in [
+        ("notifier.channel.chat", "chatter.transports"),
+        ("notifier.channel.email", "mailer.transports"),
+        ("notifier.channel.sms", "texter.transports"),
+        ("notifier.channel.push", "texter.transports"),
+        ("notifier.channel.desktop", "texter.transports"),
+    ] {
+        assert_equals(
+            reference(transports),
+            argument(&definition(&container, id), 0_i64),
+        );
+    }
 }
 
 pub fn testNotifierWithSpecificMessageBus(t: &Case) {
@@ -4209,7 +4238,7 @@ pub fn testTrustedProxiesWithPrivateRanges(t: &Case) {
 
     assert_same(
         PhpArray::list(
-            symfony_http_foundation::ip_utils::PRIVATE_SUBNETS
+            symfony_http_foundation::ip_utils::PRIVATE_RANGES
                 .iter()
                 .map(|s| Value::from(*s)),
         ),
@@ -5163,6 +5192,382 @@ pub fn testWorkflowAreValidated(t: &Case) {
         "Symfony\\Component\\Workflow\\Exception\\InvalidDefinitionException",
         Some(
             "A transition from a place/state must have an unique name. Multiple transitions named \"go\" from place/state \"first\" were found on StateMachine \"my_workflow\".",
+        ),
+    );
+}
+
+/// `framework_base() + $config`: `http_method_override`,
+/// `handle_all_throwables` and `php_errors` as upstream's tests set them.
+fn framework_config(key: &str, value: PhpArray) -> PhpArray {
+    php_array![
+        "http_method_override" => false,
+        "handle_all_throwables" => true,
+        "php_errors" => php_array!["log" => true],
+        key => value,
+    ]
+}
+
+pub fn testSessionDefaultSavePathUsesShareDir(_t: &Case) {
+    let container = try_create_container_from_closure(
+        |container| {
+            container.load_from_extension(
+                "framework",
+                Some(framework_config(
+                    "session",
+                    php_array!["handler_id" => "session.handler.native_file"],
+                )),
+            )?;
+            Ok(())
+        },
+        &php_array!["kernel.cache_dir" => "/cache", "kernel.share_dir" => "/share"],
+        true,
+    )
+    .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()));
+
+    assert_same(
+        "/share/sessions",
+        parameter(&container, "session.save_path"),
+    );
+}
+
+pub fn testPropertyInfoWithTypeInfoEnabled(t: &Case) {
+    let container = t.create_container_from_file("property_info_with_type_info");
+
+    assert_equals(
+        php_array![
+            "$stringTypeResolver" => reference("type_info.resolver.string"),
+            "$typeContextFactory" => reference("type_info.type_context_factory"),
+        ],
+        Value::Array(definition(&container, "property_info.phpstan_extractor").arguments()),
+    );
+}
+
+pub fn testSessionListenerInTestMode(_t: &Case) {
+    let mut container = create_container(&PhpArray::new());
+    FrameworkExtension::new(platform())
+        .load(
+            &[php_array![
+                "test" => true,
+                "session" => php_array!["storage_factory_id" => "session.storage.factory.mock_file"],
+            ]],
+            &mut container,
+        )
+        .unwrap();
+
+    assert_eq!(
+        "test.session.listener",
+        container.get_alias("session_listener").unwrap().id()
+    );
+
+    let listener = container.find_definition("session_listener").unwrap();
+    let locator =
+        ServiceLocatorArgument::from_value(&argument(&listener, 0_i64)).expect("a service locator");
+    assert_equals(
+        php_array![
+            "session_factory",
+            "logger",
+            "session_collector",
+            "request_stack",
+        ],
+        PhpArray::list(keys(&Value::Array(locator.values()))),
+    );
+    assert_same(
+        php_array![php_array!["method" => "reset"]],
+        Value::Array(listener.tag("kernel.reset")),
+    );
+}
+
+/// `static function (string $method, string $url, array $options)`: the
+/// `mock_response_factory` of the caching tests.
+fn response_factory(respond: impl Fn(&Value, &PhpArray) -> Value + Send + Sync + 'static) -> Value {
+    symfony_dependency_injection::closure::Closure::object(move |arguments: &[Value]| {
+        let options = arguments[2].as_array().cloned().unwrap_or_default();
+        Ok(respond(&arguments[1], &options))
+    })
+}
+
+/// The compiled container of the caching tests: the `http_client` config,
+/// the cache pool `pool` and the public aliases, with the mocked response
+/// factory `respond`.
+fn caching_container(
+    config: PhpArray,
+    pool: &str,
+    aliases: &[(&str, &str)],
+    respond: impl Fn(&Value, &PhpArray) -> Value + Send + Sync + 'static,
+) -> Shared {
+    let mut container =
+        create_container(&php_array!["kernel.charset" => "UTF-8", "kernel.secret" => "secret"]);
+    container.register_extension(Arc::new(FrameworkExtension::new(platform())));
+    container
+        .get_compiler_pass_config()
+        .set_before_optimization_passes(vec![Pass::new(LoggerPass::new())]);
+    container
+        .load_from_extension("framework", Some(framework_config("http_client", config)))
+        .unwrap();
+    container
+        .register("mock_response_factory", None)
+        .unwrap()
+        .set_synthetic(true);
+    let adapter = Definition::new(
+        Some("Symfony\\Component\\Cache\\Adapter\\ArrayAdapter"),
+        PhpArray::new(),
+    );
+    container
+        .register(
+            pool,
+            Some("Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter"),
+        )
+        .unwrap()
+        .set_arguments(php_array![adapter]);
+    for (alias, id) in aliases {
+        container.set_alias(alias, *id).unwrap().set_public(true);
+    }
+    container.compile(false).unwrap();
+    container
+        .set("mock_response_factory", Some(response_factory(respond)))
+        .unwrap();
+    let shared = Arc::new(std::sync::Mutex::new(container));
+    shared
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .set_shared(Arc::downgrade(&shared));
+    shared
+}
+
+/// `$container->get($id)`, an HTTP client.
+fn http_client(container: &Shared, id: &str) -> SharedClient {
+    let client = container
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .get(id, InvalidBehavior::Exception)
+        .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()))
+        .unwrap();
+    HttpClientObject::of(&client).expect("an HTTP client")
+}
+
+pub fn testHttpClientsSharingACachePoolHaveTheirOwnNamespaceInIt(_t: &Case) {
+    let caching = || php_array!["cache_pool" => "shared.cache"];
+    let tenant = |key: &str| {
+        php_array![
+            "base_uri" => "https://api.example.com/",
+            "headers" => php_array!["X-Api-Key" => key],
+            "caching" => caching(),
+        ]
+    };
+    let request_count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = Arc::clone(&request_count);
+    let container = caching_container(
+        php_array![
+            "mock_response_factory" => "mock_response_factory",
+            "default_options" => php_array!["caching" => caching()],
+            "scoped_clients" => php_array![
+                "tenant_a" => tenant("A"),
+                "tenant_b" => tenant("B"),
+                "App\\Client" => tenant("C"),
+            ],
+        ],
+        "shared.cache",
+        &[
+            ("test.default", "http_client"),
+            ("test.tenant_a", "tenant_a"),
+            ("test.tenant_b", "tenant_b"),
+            ("test.tenant_c", "App\\Client"),
+        ],
+        move |_, options| {
+            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let key = options
+                .get(&Key::from("normalized_headers"))
+                .and_then(Value::as_array)
+                .and_then(|headers| headers.get(&Key::from("x-api-key")))
+                .map_or_else(|| "nobody".to_owned(), |values| id_of(&at(values, 0)));
+            let response: Arc<dyn ResponseInterface> = MockResponse::new(
+                format!("invoices of {key}").as_str(),
+                php_array!["response_headers" => php_array!["Cache-Control" => "max-age=60"]],
+            );
+            ResponseObject::value(MOCK_RESPONSE, response)
+        },
+    );
+
+    for (expected, id, url) in [
+        ("invoices of X-Api-Key: A", "test.tenant_a", "invoices"),
+        ("invoices of X-Api-Key: B", "test.tenant_b", "invoices"),
+        ("invoices of X-Api-Key: C", "test.tenant_c", "invoices"),
+        (
+            "invoices of nobody",
+            "test.default",
+            "https://api.example.com/invoices",
+        ),
+        ("invoices of X-Api-Key: A", "test.tenant_a", "invoices"),
+        (
+            "invoices of nobody",
+            "test.default",
+            "https://api.example.com/invoices",
+        ),
+    ] {
+        let response = http_client(&container, id)
+            .request("GET", url.as_bytes(), PhpArray::new())
+            .unwrap();
+        assert_eq!(
+            expected,
+            response.get_content(true).unwrap().to_string_lossy(),
+            "{id}"
+        );
+    }
+    assert_eq!(4, request_count.load(std::sync::atomic::Ordering::SeqCst));
+}
+
+pub fn testScopedHttpClientWithCachingSendsTheOptionsOfTheScopeOnlyToUrlsInTheScope(_t: &Case) {
+    let requests: Arc<std::sync::Mutex<Vec<Value>>> = Arc::default();
+    let log = Arc::clone(&requests);
+    let container = caching_container(
+        php_array![
+            "mock_response_factory" => "mock_response_factory",
+            "scoped_clients" => php_array![
+                "foo" => php_array![
+                    "base_uri" => "https://foo.example.com/api/",
+                    "auth_basic" => "user:pass",
+                    "headers" => php_array!["X-Api-Key" => "SECRET"],
+                    "caching" => php_array!["cache_pool" => "foo.cache"],
+                ],
+            ],
+        ],
+        "foo.cache",
+        &[("test.foo", "foo")],
+        move |url, options| {
+            let mut headers: Vec<String> = options
+                .get(&Key::from("headers"))
+                .and_then(Value::as_array)
+                .map_or_default(|headers| headers.values().map(id_of).collect());
+            headers.sort_unstable();
+            let headers = PhpArray::list(headers.iter().map(|h| Value::from(h.as_str())));
+            log.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .push(Value::Array(php_array![url.clone(), headers]));
+            let response: Arc<dyn ResponseInterface> = MockResponse::new("", PhpArray::new());
+            ResponseObject::value(MOCK_RESPONSE, response)
+        },
+    );
+
+    let client = http_client(&container, "test.foo");
+    for url in [
+        "users",
+        "https://foo.example.com/api/groups",
+        "https://foo.example.com/admin",
+        "https://evil.example.com/",
+        "//evil.example.com/path",
+    ] {
+        client
+            .request("GET", url.as_bytes(), PhpArray::new())
+            .and_then(|response| response.get_status_code())
+            .unwrap();
+    }
+
+    let scoped = || {
+        php_array![
+            "Accept: */*",
+            "Authorization: Basic dXNlcjpwYXNz",
+            "X-Api-Key: SECRET",
+        ]
+    };
+    let plain = || php_array!["Accept: */*"];
+    let requests = requests
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    assert_same(
+        php_array![
+            php_array!["https://foo.example.com/api/users", scoped()],
+            php_array!["https://foo.example.com/api/groups", scoped()],
+            php_array!["https://foo.example.com/admin", plain()],
+            php_array!["https://evil.example.com/", plain()],
+            php_array!["https://evil.example.com/path", plain()],
+        ],
+        PhpArray::list(requests),
+    );
+}
+
+pub fn testMailerHeadersFromEnvVars(_t: &Case) {
+    let mut container = create_container_from_closure(|container| {
+        container.set_parameter("env(MAILER_FROM)", "from@example.org")?;
+        container.set_parameter(
+            "env(MAILER_BCC)",
+            "[\"bcc1@example.org\", \"bcc2@example.org\"]",
+        )?;
+        container.load_from_extension(
+            "framework",
+            Some(framework_config(
+                "mailer",
+                php_array![
+                    "dsn" => "smtp://example.com",
+                    "headers" => php_array![
+                        "From" => "%env(MAILER_FROM)%",
+                        "Bcc" => "%env(json:MAILER_BCC)%",
+                    ],
+                ],
+            )),
+        )?;
+        Ok(())
+    });
+
+    let listener = definition(&container, "mailer.message_listener");
+    let calls = inline(&argument(&listener, 0_i64)).method_calls();
+    let mut headers = Headers::default();
+    for call in calls.values() {
+        assert_same("addHeader", at(call, 0));
+        let arguments = container
+            .resolve_env_placeholders(at(call, 1), &EnvFormat::Resolve, None)
+            .unwrap();
+        let argument = match at(&arguments, 1) {
+            Value::Array(array) => HeaderArg::from(array.values().map(id_of).collect::<Vec<_>>()),
+            value => HeaderArg::from(id_of(&value).as_str()),
+        };
+        headers
+            .add_header(&id_of(&at(&arguments, 0)), argument)
+            .unwrap();
+    }
+
+    let body = |name: &str| {
+        String::from_utf8(headers.get(name).unwrap().get_body_as_string().unwrap()).unwrap()
+    };
+    assert_eq!("from@example.org", body("From"));
+    assert_eq!("bcc1@example.org, bcc2@example.org", body("Bcc"));
+}
+
+pub fn testNamesWithDashes(t: &Case) {
+    let container = t.create_container_from_file("names_with_dashes");
+
+    assert_cache_pool_service_definition_is_created(
+        &container,
+        "cache.my-pool",
+        "cache.adapter.array",
+        30,
+    );
+    assert_same(
+        "my-limiter",
+        at(
+            &argument(&definition(&container, "limiter.my-limiter"), 0_i64),
+            "id",
+        ),
+    );
+    assert_same(
+        php_array!["allowSafeElements", php_array![], true],
+        at(
+            &method_calls(&container, "html_sanitizer.config.my-sanitizer"),
+            0,
+        ),
+    );
+    assert_same(
+        php_array!["draft", "in-review"],
+        argument(
+            &definition(&container, "workflow.my-workflow.definition"),
+            0_i64,
+        ),
+    );
+    assert_same(
+        "to-review",
+        argument(
+            &definition(&container, ".workflow.my-workflow.transition.0"),
+            0_i64,
         ),
     );
 }

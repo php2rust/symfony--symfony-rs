@@ -12,6 +12,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -551,6 +552,42 @@ fn deprecations_log(kernel: &TestKernel) -> String {
         parameter(kernel, "kernel.build_dir"),
         parameter(kernel, "kernel.container_class")
     )
+}
+
+#[rstest]
+#[case::debug(true, "config.yml")]
+#[case::no_debug(false, "config.yml")]
+#[case::no_dump(true, "no_dump.yml")]
+fn testDescribeParameterWithPercentSigns(#[case] debug: bool, #[case] root_config: &str) {
+    let name = format!("testDescribeParameterWithPercentSigns-{debug}-{root_config}");
+    with_test_case(CLASS, &name, |case| {
+        let kernel = boot_kernel(case, root_config, Some(debug));
+        let mut tester = application_tester(&kernel);
+
+        run(
+            &mut tester,
+            php_array!["command" => "debug:container", "--parameter" => "percent"],
+            Some(false),
+        );
+
+        let one = display(&tester);
+        assert!(one.contains(" 50%off% "), "{one}");
+
+        run(
+            &mut tester,
+            php_array!["command" => "debug:container", "--parameters" => true],
+            Some(false),
+        );
+
+        let all = display(&tester);
+        assert!(
+            all.lines().any(|line| {
+                line.split_once(" percent ")
+                    .is_some_and(|(_, value)| value.trim_start().starts_with("50%off% "))
+            }),
+            "{all}"
+        );
+    });
 }
 
 #[test]
