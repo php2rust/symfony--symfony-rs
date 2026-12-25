@@ -14,7 +14,10 @@
 
 use std::fs::File;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Barrier, Mutex, MutexGuard, PoisonError};
+use std::thread;
+use std::time::Duration;
 
 use php_value::{PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
@@ -350,4 +353,52 @@ fn testEvictingASlotKeepsTheHandlesOfTheOtherSlotsOpen() {
         ],
         logger.messages()
     );
+}
+
+/// Four requests ask for the same missing item at once, each on its own
+/// thread: one computes it, and the others wait and read what it saved.
+#[test]
+fn parallel_requests_compute_an_item_once() {
+    let _serial = serial();
+    let file = TempFile::new(0);
+    let _restore = Restore {
+        files: Some(LockRegistry::set_files(vec![file.name()])),
+        limit: LockRegistry::set_time_limit(TimeLimit::default()),
+    };
+    let pool = ArrayAdapter::new();
+    let computed = AtomicUsize::new(0);
+    let start = Barrier::new(4);
+
+    let values: Vec<Value> = thread::scope(|scope| {
+        let requests: Vec<_> = (0..4)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut item = pool.get_item(b"foo").unwrap();
+                    let mut compute = |_: &mut CacheItem, _: &mut bool| {
+                        computed.fetch_add(1, Ordering::SeqCst);
+                        thread::sleep(Duration::from_millis(300));
+                        Ok(Value::from("bar"))
+                    };
+                    start.wait();
+                    LockRegistry::compute(
+                        &mut compute,
+                        &mut item,
+                        &mut true,
+                        &pool,
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap()
+                })
+            })
+            .collect();
+        requests
+            .into_iter()
+            .map(|request| request.join().unwrap())
+            .collect()
+    });
+
+    assert_eq!(vec![Value::from("bar"); 4], values);
+    assert_eq!(1, computed.load(Ordering::SeqCst));
 }

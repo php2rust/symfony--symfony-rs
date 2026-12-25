@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/monolog-bridge Handler/ChromePhpHandler.php
 
+use std::cell::Cell;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use monolog::handler::{
     ChromePHPHandler as BaseChromePHPHandler, FormattableHandlerInterface, HandlerInterface,
@@ -24,9 +24,11 @@ use crate::processor::listener_type_error;
 /// `Symfony\Bridge\Monolog\Handler\ChromePhpHandler`.
 pub const CLASS: &str = "Symfony\\Bridge\\Monolog\\Handler\\ChromePhpHandler";
 
-/// `self::$sendHeaders`, which `onKernelResponse()` turns off for a
-/// client without the extension.
-static SEND_HEADERS: AtomicBool = AtomicBool::new(true);
+thread_local! {
+    /// `self::$sendHeaders`, which `onKernelResponse()` turns off for a
+    /// client without the extension.
+    static SEND_HEADERS: Cell<bool> = const { Cell::new(true) };
+}
 
 /// `ChromePhpHandler`: Monolog's handler, its headers set on the kernel response.
 #[derive(Debug)]
@@ -62,7 +64,7 @@ impl ChromePhpHandler {
     /// new PHP process has them.
     pub fn reset_static() {
         BaseChromePHPHandler::reset_static();
-        SEND_HEADERS.store(true, Ordering::SeqCst);
+        SEND_HEADERS.set(true);
     }
 
     /// `onKernelResponse($event)`: adds the headers to the response once
