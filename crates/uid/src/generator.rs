@@ -209,6 +209,17 @@ thread_local! {
 }) };
 }
 
+/// The check of `$time > '281474976710655'` before `random_bytes()`.
+fn check_48_bits(time: i64) -> Result<()> {
+    if time > 0xffff_ffff_ffff {
+        return Err(Error::invalid_argument(
+            "The timestamp must fit in 48 bits.",
+            None,
+        ));
+    }
+    Ok(())
+}
+
 /// `unpack('L*', $bytes)`: little-endian 32-bit numbers.
 fn unpack_l(bytes: &[u8]) -> Vec<u64> {
     bytes
@@ -221,7 +232,8 @@ fn unpack_l(bytes: &[u8]) -> Vec<u64> {
 
 impl V7State {
     /// The `randomize:` label.
-    fn randomize(&mut self, time: i64) {
+    fn randomize(&mut self, time: i64) -> Result<()> {
+        check_48_bits(time)?;
         let bytes = if self.seed.is_some() {
             random::bytes(8)
         } else {
@@ -232,6 +244,7 @@ impl V7State {
         let r = unpack_l(&bytes);
         self.rand = [r[0], r[1]];
         self.time = Some(time);
+        Ok(())
     }
 }
 
@@ -246,9 +259,10 @@ fn uu(time: &DateTimeImmutable) -> Option<(i64, i64)> {
 ///
 /// # Errors
 ///
-/// `InvalidArgumentException` ("The timestamp must be positive.").
+/// `InvalidArgumentException` for a date before 1970, or one whose
+/// milliseconds do not fit in 48 bits.
 pub fn v7(at: Option<&DateTimeImmutable>) -> Result<String> {
-    let (mut time, mut sub_ms) = match at {
+    let (time, sub_ms) = match at {
         None => {
             let (seconds, micros) = random::microtime();
             (
@@ -260,13 +274,17 @@ pub fn v7(at: Option<&DateTimeImmutable>) -> Result<String> {
             .ok_or_else(|| Error::invalid_argument("The timestamp must be positive.", None))?,
     };
 
-    let mut state = V7.take();
+    V7.with_borrow_mut(|state| v7_next(state, time, sub_ms, at.is_some()))
+}
+
+/// `UuidV7::generate()` after the date is read: the next UUID of `state`.
+fn v7_next(state: &mut V7State, mut time: i64, mut sub_ms: i64, dated: bool) -> Result<String> {
     let newer = state.time.is_none_or(|last| time > last);
-    if newer || (at.is_some() && state.time != Some(time)) {
-        state.randomize(time);
+    if newer || (dated && state.time != Some(time)) {
+        state.randomize(time)?;
     } else {
         'same: {
-            if at.is_none() && sub_ms < state.sub_ms {
+            if !dated && sub_ms < state.sub_ms {
                 sub_ms = state.sub_ms;
             }
             if state.seed_index == 0 {
@@ -297,7 +315,7 @@ pub fn v7(at: Option<&DateTimeImmutable>) -> Result<String> {
                 sub_ms += 1;
                 if sub_ms >= 1024 {
                     time = state.time.unwrap_or(time) + 1;
-                    state.randomize(time);
+                    state.randomize(time)?;
                     break 'same;
                 }
             }
@@ -314,7 +332,6 @@ pub fn v7(at: Option<&DateTimeImmutable>) -> Result<String> {
         r1 & 0xffff,
         state.rand[1]
     );
-    V7.set(state);
     Ok(format!("{}-{}", &uuid[..8], &uuid[8..]))
 }
 
@@ -333,7 +350,9 @@ thread_local! {
 }
 
 impl UlidState {
-    fn randomize(&mut self, time: i64) {
+    /// The `randomize:` label.
+    fn randomize(&mut self, time: i64) -> Result<()> {
+        check_48_bits(time)?;
         let b = random::bytes(10);
         let n = |i: usize| u32::from(u16::from_be_bytes([b[2 * i], b[2 * i + 1]]));
         let mut r5 = n(4);
@@ -344,6 +363,7 @@ impl UlidState {
         }
         self.rand = rand;
         self.time = Some(time);
+        Ok(())
     }
 }
 
@@ -351,7 +371,8 @@ impl UlidState {
 ///
 /// # Errors
 ///
-/// `InvalidArgumentException` ("The timestamp must be positive.").
+/// `InvalidArgumentException` for a date before 1970, or one whose
+/// milliseconds do not fit in 48 bits.
 pub fn ulid(at: Option<&DateTimeImmutable>) -> Result<String> {
     let time = match at {
         None => {
@@ -366,13 +387,17 @@ pub fn ulid(at: Option<&DateTimeImmutable>) -> Result<String> {
             .ok_or_else(|| Error::invalid_argument("The timestamp must be positive.", None))?,
     };
 
-    let mut state = ULID.take();
+    ULID.with_borrow_mut(|state| ulid_next(state, time, at.is_some()))
+}
+
+/// `Ulid::generate()` after the date is read: the next ULID of `state`.
+fn ulid_next(state: &mut UlidState, time: i64, dated: bool) -> Result<String> {
     let newer = state.time.is_none_or(|last| time > last);
-    if newer || (at.is_some() && state.time != Some(time)) {
-        state.randomize(time);
+    if newer || (dated && state.time != Some(time)) {
+        state.randomize(time)?;
     } else if state.rand == [0xf_ffff; 4] {
         let next = state.time.unwrap_or(time) + 1;
-        state.randomize(next);
+        state.randomize(next)?;
     } else {
         let mut i = 3;
         while i > 0 && state.rand[i] == 0xf_ffff {
@@ -392,7 +417,6 @@ pub fn ulid(at: Option<&DateTimeImmutable>) -> Result<String> {
         part(state.rand[2]),
         part(state.rand[3])
     ));
-    ULID.set(state);
     Ok(ulid)
 }
 

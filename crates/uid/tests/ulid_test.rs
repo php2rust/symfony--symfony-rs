@@ -71,6 +71,30 @@ fn testGenerate() {
     assert_eq!(1, tail(&c) - tail(&b));
 }
 
+/// `#[RunInSeparateProcess]`: a thread has its own generator state.
+#[test]
+fn testGenerateWithTimestampOverflow() {
+    std::thread::spawn(|| {
+        let time = date("281474976710.655000");
+        let uid = Ulid::generate(Some(&time)).unwrap_or_else(|e| panic!("{e:?}"));
+
+        assert!(Ulid::is_valid(uid.as_bytes(), ulid::FORMAT_ALL));
+        assert_eq!(
+            "281474976710655",
+            ulid_date(&uid)
+                .unwrap_or_else(|| panic!("no date"))
+                .format("Uv")
+        );
+
+        let error = Ulid::generate(Some(&date("281474976710.656000")))
+            .err()
+            .unwrap_or_else(|| panic!("no exception"));
+        assert_eq!("The timestamp must fit in 48 bits.", error.message());
+    })
+    .join()
+    .unwrap_or_else(|e| std::panic::resume_unwind(e));
+}
+
 #[test]
 fn testWithInvalidUlid() {
     assert_invalid(
