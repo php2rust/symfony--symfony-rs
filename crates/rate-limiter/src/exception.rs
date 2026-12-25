@@ -1,7 +1,7 @@
 //! Port of Symfony\Component\RateLimiter\Exception\*.php, with the PHP
 //! exceptions the component throws itself (`\InvalidArgumentException`,
 //! `\LogicException`) and the ones it lets through (an options resolver
-//! exception, a date exception, a cache pool error).
+//! exception, a date exception, a cache pool error, a lock exception).
 //!
 //! PHP's exceptions form a class hierarchy that callers test with
 //! `instanceof`; here one [`Error`] enum carries them, and
@@ -50,6 +50,8 @@ pub enum Error {
     DateMalformedInterval(String),
     /// An error of the PSR-6 pool behind `CacheStorage`.
     Cache(Throwable),
+    /// An exception of symfony/lock, from the limiter's lock.
+    Lock(symfony_lock::Exception),
     /// `\TypeError`: an option of the wrong type reached a limiter's
     /// constructor.
     Type(String),
@@ -77,6 +79,7 @@ impl Error {
             Self::Date(e) => e.class(),
             Self::DateMalformedInterval(_) => "DateMalformedIntervalStringException",
             Self::Cache(_) => psr_cache::CACHE_EXCEPTION,
+            Self::Lock(e) => e.class_name(),
             Self::Type(_) => "TypeError",
         }
     }
@@ -97,6 +100,7 @@ impl Error {
             Self::Options(e) => String::from_utf8_lossy(e.message().as_bytes()).into_owned(),
             Self::Date(e) => e.message().to_owned(),
             Self::Cache(e) => e.to_string(),
+            Self::Lock(e) => e.message().to_owned(),
         }
     }
 
@@ -121,6 +125,7 @@ impl Error {
                 "RuntimeException" => e.class().is_runtime(),
                 _ => false,
             },
+            Self::Lock(e) => e.is_a(class),
             Self::Logic(_)
             | Self::Date(_)
             | Self::DateMalformedInterval(_)
@@ -175,6 +180,12 @@ impl std::error::Error for Error {}
 impl From<OptionsError> for Error {
     fn from(error: OptionsError) -> Self {
         Self::Options(error)
+    }
+}
+
+impl From<symfony_lock::Exception> for Error {
+    fn from(error: symfony_lock::Exception) -> Self {
+        Self::Lock(error)
     }
 }
 

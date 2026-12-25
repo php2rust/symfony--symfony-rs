@@ -15,6 +15,7 @@ mod compound_limiter_test;
 mod compound_rate_limiter_factory_test;
 mod fixed_window_limiter_test;
 mod limiter_test;
+mod lock;
 mod no_limiter_test;
 mod rate_limit_test;
 mod rate_limiter_factory_test;

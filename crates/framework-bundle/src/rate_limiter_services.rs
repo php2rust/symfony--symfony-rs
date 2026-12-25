@@ -3,10 +3,6 @@
 //! `FrameworkExtension` makes): `CacheStorage`, `InMemoryStorage` and
 //! `RateLimiterFactory`.
 //!
-//! The rate-limiter crate's `RateLimiterFactory` takes no lock factory:
-//! the `$lockFactory` argument is checked, then not used (the limiters
-//! of one process do not race).
-//!
 //! Upstream: none
 
 use std::sync::Arc;
@@ -16,6 +12,7 @@ use symfony_cache::adapter::SharedAdapter;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_lock::dependency_injection::lock_factory_of;
 use symfony_rate_limiter::RateLimiterFactory;
 use symfony_rate_limiter::service_object::{
     CACHE_STORAGE, IN_MEMORY_STORAGE, RATE_LIMITER_FACTORY, RateLimiterFactoryObject, StorageObject,
@@ -113,23 +110,20 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 &given,
             )
         })?;
-        let lock_factory = argument(arguments, 2, "lockFactory");
-        if !lock_factory.is_null()
-            && !lock_factory.as_object().is_some_and(|o| {
-                let class = symfony_lock::dependency_injection::LOCK_FACTORY;
-                o.class().eq_ignore_ascii_case(class) || o.instance_of(class)
-            })
-        {
+        let given = argument(arguments, 2, "lockFactory");
+        let lock_factory = lock_factory_of(&given);
+        if lock_factory.is_none() && !given.is_null() {
             return Err(type_error(
                 RATE_LIMITER_FACTORY,
                 2,
                 "lockFactory",
                 "?Symfony\\Component\\Lock\\LockFactory",
-                &lock_factory,
+                &given,
             ));
         }
         let factory = RateLimiterFactory::new(&config, storage)
-            .map_err(|e| Error::new(ErrorKind::Other(e.class().to_owned()), e.message()))?;
+            .map_err(|e| Error::new(ErrorKind::Other(e.class().to_owned()), e.message()))?
+            .with_lock_factory(lock_factory);
         Ok(RateLimiterFactoryObject::value(
             RATE_LIMITER_FACTORY,
             Arc::new(factory),

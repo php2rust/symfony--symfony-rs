@@ -1,7 +1,5 @@
 //! Port of Symfony\Component\RateLimiter\Policy\SlidingWindowLimiter.php.
 //!
-//! No lock (symfony/lock is not ported; see the crate README).
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/rate-limiter Policy/SlidingWindowLimiter.php
@@ -10,10 +8,12 @@ use std::sync::Arc;
 
 use php_value::date_interval::DateInterval;
 
+use symfony_lock::LockInterface;
+
 use crate::exception::Error;
 use crate::limiter_interface::{LimiterInterface, State, state_as};
 use crate::php;
-use crate::policy::reset_limiter_trait;
+use crate::policy::reset_limiter_trait::{self, locked};
 use crate::policy::sliding_window::SlidingWindow;
 use crate::rate_limit::RateLimit;
 use crate::reservation::Reservation;
@@ -27,6 +27,7 @@ pub struct SlidingWindowLimiter {
     limit: i64,
     interval: i64,
     storage: Arc<dyn StorageInterface>,
+    lock: Option<Arc<dyn LockInterface>>,
 }
 
 impl std::fmt::Debug for SlidingWindowLimiter {
@@ -41,6 +42,13 @@ impl std::fmt::Debug for SlidingWindowLimiter {
 
 impl SlidingWindowLimiter {
     pub const CLASS: &'static str = "Symfony\\Component\\RateLimiter\\Policy\\SlidingWindowLimiter";
+
+    /// The constructor's `$lock`: each call on the limiter holds it.
+    #[must_use]
+    pub fn with_lock(mut self, lock: Option<Arc<dyn LockInterface>>) -> Self {
+        self.lock = lock;
+        self
+    }
 
     pub fn new(
         id: &str,
@@ -67,6 +75,7 @@ impl SlidingWindowLimiter {
             limit,
             interval,
             storage,
+            lock: None,
         })
     }
 
@@ -93,6 +102,7 @@ impl LimiterInterface for SlidingWindowLimiter {
             )));
         }
 
+        locked(self.lock.as_deref(), || {
         let fetched = self.storage.fetch(&self.id)?;
         let mut window = match fetched.as_ref().and_then(state_as::<SlidingWindow>) {
             Some(window) => window,
@@ -179,6 +189,7 @@ impl LimiterInterface for SlidingWindowLimiter {
         self.storage.save(&(Arc::new(window) as State))?;
 
         Ok(reservation)
+        })
     }
 
     fn consume(&self, tokens: i64) -> Result<RateLimit, Error> {
@@ -190,6 +201,6 @@ impl LimiterInterface for SlidingWindowLimiter {
     }
 
     fn reset(&self) -> Result<(), Error> {
-        reset_limiter_trait::reset(&*self.storage, &self.id)
+        reset_limiter_trait::reset(self.lock.as_deref(), &*self.storage, &self.id)
     }
 }

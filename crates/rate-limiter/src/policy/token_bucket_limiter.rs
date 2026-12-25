@@ -1,18 +1,18 @@
 //! Port of Symfony\Component\RateLimiter\Policy\TokenBucketLimiter.php.
 //!
-//! No lock (symfony/lock is not ported; see the crate README).
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/rate-limiter Policy/TokenBucketLimiter.php
 
 use std::sync::Arc;
 
+use symfony_lock::LockInterface;
+
 use crate::exception::Error;
 use crate::limiter_interface::{LimiterInterface, State, state_as};
 use crate::php;
 use crate::policy::rate::Rate;
-use crate::policy::reset_limiter_trait;
+use crate::policy::reset_limiter_trait::{self, locked};
 use crate::policy::token_bucket::TokenBucket;
 use crate::rate_limit::RateLimit;
 use crate::reservation::Reservation;
@@ -24,6 +24,7 @@ pub struct TokenBucketLimiter {
     max_burst: i64,
     rate: Rate,
     storage: Arc<dyn StorageInterface>,
+    lock: Option<Arc<dyn LockInterface>>,
 }
 
 impl std::fmt::Debug for TokenBucketLimiter {
@@ -39,12 +40,20 @@ impl std::fmt::Debug for TokenBucketLimiter {
 impl TokenBucketLimiter {
     pub const CLASS: &'static str = "Symfony\\Component\\RateLimiter\\Policy\\TokenBucketLimiter";
 
+    /// The constructor's `$lock`: each call on the limiter holds it.
+    #[must_use]
+    pub fn with_lock(mut self, lock: Option<Arc<dyn LockInterface>>) -> Self {
+        self.lock = lock;
+        self
+    }
+
     pub fn new(id: &str, max_burst: i64, rate: Rate, storage: Arc<dyn StorageInterface>) -> Self {
         Self {
             id: id.to_owned(),
             max_burst: max_burst.min(TokenBucket::MAX_BURST_SIZE),
             rate,
             storage,
+            lock: None,
         }
     }
 
@@ -62,6 +71,7 @@ impl LimiterInterface for TokenBucketLimiter {
             )));
         }
 
+        locked(self.lock.as_deref(), || {
         let fetched = self.storage.fetch(&self.id)?;
         let mut bucket = match fetched.as_ref().and_then(state_as::<TokenBucket>) {
             Some(bucket) => bucket,
@@ -145,6 +155,7 @@ impl LimiterInterface for TokenBucketLimiter {
         }
 
         Ok(reservation)
+        })
     }
 
     fn consume(&self, tokens: i64) -> Result<RateLimit, Error> {
@@ -156,6 +167,6 @@ impl LimiterInterface for TokenBucketLimiter {
     }
 
     fn reset(&self) -> Result<(), Error> {
-        reset_limiter_trait::reset(&*self.storage, &self.id)
+        reset_limiter_trait::reset(self.lock.as_deref(), &*self.storage, &self.id)
     }
 }

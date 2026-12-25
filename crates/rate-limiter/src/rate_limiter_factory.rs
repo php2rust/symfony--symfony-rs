@@ -2,8 +2,7 @@
 //!
 //! The options are resolved with symfony/options-resolver, as upstream
 //! does; the normalized `interval` is a `DateInterval` object, `rate` a
-//! [`Rate`] object and `anchor_at` a `DateTimeImmutable`. No lock factory
-//! (symfony/lock is not ported; see the crate README).
+//! [`Rate`] object and `anchor_at` a `DateTimeImmutable`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -15,6 +14,8 @@ use php_date::object::date_of;
 use php_date::{DateError, DateTimeImmutable, DateTimeZone};
 use php_value::date_interval::DateInterval;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use symfony_lock::lock_factory::DEFAULT_TTL;
+use symfony_lock::{LockFactory, LockInterface};
 use symfony_options_resolver::{
     Class, DefaultValue, Error as OptionsError, NestedClosure, OptionClosure, OptionsResolver,
 };
@@ -34,6 +35,7 @@ use crate::storage::storage_interface::StorageInterface;
 pub struct RateLimiterFactory {
     config: PhpArray,
     storage: Arc<dyn StorageInterface>,
+    lock_factory: Option<LockFactory>,
 }
 
 impl std::fmt::Debug for RateLimiterFactory {
@@ -55,7 +57,19 @@ impl RateLimiterFactory {
         Self::configure_options(&options).map_err(from_options)?;
 
         let config = options.resolve(config).map_err(from_options)?;
-        Ok(Self { config, storage })
+        Ok(Self {
+            config,
+            storage,
+            lock_factory: None,
+        })
+    }
+
+    /// The constructor's `$lockFactory`: each limiter gets a lock for its
+    /// id.
+    #[must_use]
+    pub fn with_lock_factory(mut self, lock_factory: Option<LockFactory>) -> Self {
+        self.lock_factory = lock_factory;
+        self
     }
 
     /// The resolved options (upstream's private `$config`).
@@ -138,6 +152,11 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
             key.unwrap_or_default()
         );
 
+        let lock = self
+            .lock_factory
+            .as_ref()
+            .map(|f| Arc::new(f.create_lock(&id, DEFAULT_TTL, true)) as Arc<dyn LockInterface>);
+
         let policy = self.option("policy");
         let policy = policy.to_php_string().map_or_else(String::new, |p| {
             String::from_utf8_lossy(p.as_bytes()).into_owned()
@@ -150,12 +169,15 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
                     _ => None,
                 }
                 .ok_or_else(|| type_error(class, 3, "rate", Rate::CLASS, &self.option("rate")))?;
-                Arc::new(TokenBucketLimiter::new(
-                    &id,
-                    self.limit(class, "maxBurst")?,
-                    rate,
-                    Arc::clone(&self.storage),
-                ))
+                Arc::new(
+                    TokenBucketLimiter::new(
+                        &id,
+                        self.limit(class, "maxBurst")?,
+                        rate,
+                        Arc::clone(&self.storage),
+                    )
+                    .with_lock(lock),
+                )
             }
             "fixed_window" => {
                 let class = FixedWindowLimiter::CLASS;
@@ -165,7 +187,7 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
                     self.interval(class)?,
                     Arc::clone(&self.storage),
                     date_of(&self.option("anchor_at")),
-                )?)
+                )?.with_lock(lock))
             }
             "sliding_window" => {
                 let class = SlidingWindowLimiter::CLASS;
@@ -174,7 +196,7 @@ impl RateLimiterFactoryInterface for RateLimiterFactory {
                     self.limit(class, "limit")?,
                     &self.interval(class)?,
                     Arc::clone(&self.storage),
-                )?)
+                )?.with_lock(lock))
             }
             "no_limit" => Arc::new(NoLimiter),
             other => {

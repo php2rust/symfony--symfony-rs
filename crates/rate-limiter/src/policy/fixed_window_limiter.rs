@@ -1,7 +1,5 @@
 //! Port of Symfony\Component\RateLimiter\Policy\FixedWindowLimiter.php.
 //!
-//! No lock (symfony/lock is not ported; see the crate README).
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/rate-limiter Policy/FixedWindowLimiter.php
@@ -11,11 +9,13 @@ use std::sync::Arc;
 use php_date::DateTimeImmutable;
 use php_value::date_interval::DateInterval;
 
+use symfony_lock::LockInterface;
+
 use crate::exception::Error;
 use crate::limiter_interface::{LimiterInterface, State, state_as};
 use crate::php;
 use crate::policy::calendar_aligned_window::CalendarAlignedWindow;
-use crate::policy::reset_limiter_trait;
+use crate::policy::reset_limiter_trait::{self, locked};
 use crate::policy::window::Window;
 use crate::rate_limit::RateLimit;
 use crate::reservation::Reservation;
@@ -29,6 +29,7 @@ pub struct FixedWindowLimiter {
     interval_in_seconds: i64,
     interval: DateInterval,
     storage: Arc<dyn StorageInterface>,
+    lock: Option<Arc<dyn LockInterface>>,
     anchor_at: Option<DateTimeImmutable>,
 }
 
@@ -83,6 +84,13 @@ impl FixedWindow {
 impl FixedWindowLimiter {
     pub const CLASS: &'static str = "Symfony\\Component\\RateLimiter\\Policy\\FixedWindowLimiter";
 
+    /// The constructor's `$lock`: each call on the limiter holds it.
+    #[must_use]
+    pub fn with_lock(mut self, lock: Option<Arc<dyn LockInterface>>) -> Self {
+        self.lock = lock;
+        self
+    }
+
     /// `new FixedWindowLimiter($id, $limit, $interval, $storage, null,
     /// $anchorAt)`.
     pub fn new(
@@ -119,6 +127,7 @@ impl FixedWindowLimiter {
             interval_in_seconds,
             interval,
             storage,
+            lock: None,
             anchor_at,
         })
     }
@@ -206,6 +215,7 @@ impl LimiterInterface for FixedWindowLimiter {
             )));
         }
 
+        locked(self.lock.as_deref(), || {
         let now = php::microtime();
         let mut window = self.window(now)?;
 
@@ -286,6 +296,7 @@ impl LimiterInterface for FixedWindowLimiter {
         }
 
         Ok(reservation)
+        })
     }
 
     fn consume(&self, tokens: i64) -> Result<RateLimit, Error> {
@@ -297,6 +308,6 @@ impl LimiterInterface for FixedWindowLimiter {
     }
 
     fn reset(&self) -> Result<(), Error> {
-        reset_limiter_trait::reset(&*self.storage, &self.id)
+        reset_limiter_trait::reset(self.lock.as_deref(), &*self.storage, &self.id)
     }
 }
