@@ -116,3 +116,29 @@ fn serialized_form_is_php_s() {
         unserialize_class_metadata(serialized.as_bytes()).unwrap()
     );
 }
+
+#[test]
+fn testMergeLeavesTheMergedMetadataUntouched() {
+    let metadata = |class: &str, group: &str| {
+        let mut attribute = AttributeMetadata::new("a1");
+        attribute.add_group(group);
+        let mut metadata = ClassMetadata::new(class, None);
+        metadata.add_attribute_metadata(attribute);
+        metadata
+    };
+    let groups_of =
+        |metadata: &ClassMetadata| metadata.attribute("a1").unwrap().get_groups().to_vec();
+    let parent = metadata("parent", "a");
+    let interface = metadata("interface", "b");
+
+    let mut child = ClassMetadata::new("child", None);
+    child.merge(&parent);
+    child.merge(&interface);
+
+    let mut sibling = ClassMetadata::new("sibling", None);
+    sibling.merge(&parent);
+
+    assert_eq!(groups(&["a", "b"]), groups_of(&child));
+    assert_eq!(groups(&["a"]), groups_of(&parent));
+    assert_eq!(groups(&["a"]), groups_of(&sibling));
+}

@@ -19,7 +19,8 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use crate::encoder::{ChainDecoder, ChainEncoder, DecoderInterface, EncoderInterface};
 use crate::exception::Error;
 use crate::normalizer::abstract_normalizer::{
-    EXTRA_ATTRIBUTES_EXCEPTIONS, ErrorCollector, NOT_NORMALIZABLE_VALUE_EXCEPTIONS,
+    EXTRA_ATTRIBUTES_EXCEPTIONS, ErrorCollector, MAX_COLLECTED_DENORMALIZATION_ERRORS,
+    NOT_NORMALIZABLE_VALUE_EXCEPTIONS,
 };
 use crate::normalizer::abstract_object_normalizer::PRESERVE_EMPTY_OBJECTS;
 use crate::normalizer::{
@@ -432,11 +433,19 @@ impl SupportedTypesInterface for Serializer {
     }
 }
 
+/// Runs `call` with more stack when little is left: each level of the data
+/// calls the serializer again, and PHP has no limit there.
+fn with_enough_stack<T>(call: impl FnOnce() -> T) -> T {
+    const RED_ZONE: usize = 512 * 1024;
+    const GROWTH: usize = 8 * 1024 * 1024;
+    stacker::maybe_grow(RED_ZONE, GROWTH, call)
+}
+
 impl NormalizerInterface for Serializer {
     fn normalize(&self, data: &Value, format: Option<&str>, context: &Context) -> Result<Value> {
         // If a normalizer supports the given data, use it
         if let Some(normalizer) = self.get_normalizer(data, format, context)? {
-            return normalizer.normalize(data, format, context);
+            return with_enough_stack(|| normalizer.normalize(data, format, context));
         }
         if matches!(
             data,
@@ -572,7 +581,13 @@ impl DenormalizerInterface for Serializer {
             context.insert(EXTRA_ATTRIBUTES_EXCEPTIONS, value);
             extra_attributes_exceptions = Some(collector);
         }
-        let denormalized = normalizer.denormalize(data, ty, format, &context)?;
+        if (collect_not_normalizable || collect_extra_attributes)
+            && !context.isset(MAX_COLLECTED_DENORMALIZATION_ERRORS)
+        {
+            context.insert(MAX_COLLECTED_DENORMALIZATION_ERRORS, Value::Int(50));
+        }
+        let denormalized =
+            with_enough_stack(|| normalizer.denormalize(data, ty, format, &context))?;
         let not_normalizable_errors = not_normalizable_errors.map_or_default(|c| c.errors());
         let extra_attributes_exceptions =
             extra_attributes_exceptions.map_or_default(|c| c.errors());

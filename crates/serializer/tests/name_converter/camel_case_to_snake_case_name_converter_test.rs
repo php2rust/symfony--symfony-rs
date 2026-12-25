@@ -73,3 +73,42 @@ fn testErrorDenormalizeWithContext() {
         .unwrap_err();
     assert!(matches!(error.class, Class::UnexpectedProperty { .. }));
 }
+
+/// `provideNamesEndingWithSeparators()`: the converted and the given name.
+pub fn names_ending_with_separators() -> Vec<(String, String)> {
+    let separators = "_".repeat(100_000);
+    let dots = format!("a{}", "_.".repeat(50000));
+    vec![
+        // at the end
+        (format!("a{separators}"), format!("a{separators}")),
+        // after a converted name
+        (
+            format!("fooBar{separators}"),
+            format!("foo_bar{separators}"),
+        ),
+        (dots.clone(), dots),
+        // only separators
+        (separators.clone(), separators.clone()),
+        // before a line feed
+        (
+            format!("a{separators}\nFooBar"),
+            format!("a{separators}\n_foo_bar"),
+        ),
+        // short
+        ("foo_Bar_._".to_owned(), "foo.bar_._".to_owned()),
+    ]
+}
+
+#[test]
+fn testDenormalizeNamesEndingWithSeparators() {
+    let converter = CamelCaseToSnakeCaseNameConverter::new(None, true);
+    for (expected, property_name) in names_ending_with_separators() {
+        let actual = converter
+            .denormalize(&property_name, None, None, &PhpArray::new())
+            .unwrap();
+        assert!(
+            expected == actual,
+            "{property_name:.20}: {actual:.40} is not {expected:.40}"
+        );
+    }
+}

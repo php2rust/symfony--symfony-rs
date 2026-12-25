@@ -2,6 +2,7 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/Loader/AttributeLoaderTest.php
 
+use php_value::php_array;
 use symfony_property_access::PropertyPath;
 use symfony_serializer::mapping::loader::{AttributeLoader, LoaderInterface};
 use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
@@ -396,5 +397,43 @@ fn testLoadClassMetadataMergesTargetOwnAttributes() {
         Some("extended_value"),
         attribute_metadata.get_serialized_name(),
         "The extension class attributes are dropped."
+    );
+}
+
+#[test]
+fn testLoadContextsOnClass() {
+    let class_metadata = load("ContextClassDummy");
+    let attribute = |name: &str| class_metadata.attribute(name).unwrap();
+
+    assert_eq!(
+        &php_array![
+            "*" => php_array!["foo" => "value"],
+            "a" => php_array!["foo" => "value_for_group_a"],
+            "b" => php_array!["bar" => "value_for_group_b"],
+        ],
+        attribute("foo").get_normalization_contexts()
+    );
+    assert_eq!(
+        &php_array![
+            "*" => php_array!["foo" => "value"],
+            "a" => php_array!["foo" => "value_for_group_a"],
+        ],
+        attribute("foo").get_denormalization_contexts()
+    );
+
+    assert_eq!(
+        &php_array![
+            "*" => php_array!["foo" => "value"],
+            "a" => php_array!["foo" => "property_value_for_group_a"],
+            "b" => php_array!["bar" => "value_for_group_b"],
+        ],
+        attribute("bar").get_normalization_contexts()
+    );
+    assert_eq!(
+        &php_array![
+            "*" => php_array!["foo" => "value"],
+            "a" => php_array!["foo" => "property_value_for_group_a"],
+        ],
+        attribute("bar").get_denormalization_contexts()
     );
 }

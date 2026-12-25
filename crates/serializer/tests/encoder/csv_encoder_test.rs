@@ -6,6 +6,7 @@ use std::sync::Mutex;
 
 use php_value::object::{ArrayIterator, ArrayObject};
 use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use rstest::rstest;
 use symfony_serializer::encoder::csv_encoder::{
     AS_COLLECTION_KEY, CsvEncoder, DELIMITER_KEY, ENCLOSURE_KEY, END_OF_LINE, ESCAPE_FORMULAS_KEY,
     HEADERS_KEY, KEY_SEPARATOR_KEY, NO_HEADERS_KEY, OUTPUT_UTF8_BOM_KEY,
@@ -859,4 +860,84 @@ fn testIterable() {
     for data in cases {
         assert_eq!(enc(data), "foo,bar\nhello,\"hey ho\"\nhi,\"let's go\"\n");
     }
+}
+
+/// `provideConflictingColumns()`.
+#[rstest]
+#[case(
+    php_array!["user.name" => "Alice", "user" => php_array!["name" => "Bob"]],
+    ".",
+    "user.name"
+)]
+#[case(
+    php_array!["user" => php_array!["name" => Value::Null], "user/name" => "Bob"],
+    "/",
+    "user/name"
+)]
+fn testEncodeRejectsConflictingColumns(
+    #[case] row: PhpArray,
+    #[case] separator: &str,
+    #[case] column: &str,
+) {
+    let error = CsvEncoder::default()
+        .encode(
+            &a(php_array![row]),
+            "csv",
+            &php_array![KEY_SEPARATOR_KEY => separator],
+        )
+        .unwrap_err();
+
+    assert!(matches!(error.class, Class::NotEncodableValue), "{error:?}");
+    assert_eq!(
+        error.message,
+        format!("Multiple values map to the CSV column \"{column}\".")
+    );
+}
+
+/// `provideConflictingHeaders()`.
+#[rstest]
+#[case("user,user.id")]
+#[case("user.id,user")]
+fn testDecodeRejectsConflictingHeaders(#[case] headers: &str) {
+    let error = CsvEncoder::default()
+        .decode(
+            format!("{headers}\na,b\n").as_bytes(),
+            "csv",
+            &PhpArray::new(),
+        )
+        .unwrap_err();
+
+    assert!(matches!(error.class, Class::NotEncodableValue), "{error:?}");
+    assert_eq!(
+        error.message,
+        "CSV header \"user\" cannot be both a value and a nested array."
+    );
+}
+
+#[test]
+fn testDecodeWithoutHeaderKeepsColumnsMissingFromTheFirstRow() {
+    let csv = "a\nb,c\nd\ne,f,g\n";
+    let encoder = CsvEncoder::default();
+    let mut context = php_array![NO_HEADERS_KEY => true];
+
+    assert_same(
+        &decode(&encoder, csv, &context),
+        &a(php_array![
+            php_array!["a"],
+            php_array!["b", "c"],
+            php_array!["d"],
+            php_array!["e", "f", "g"],
+        ]),
+    );
+
+    context.insert(HEADERS_KEY, a(php_array!["id", "user.name"]));
+    assert_same(
+        &decode(&encoder, csv, &context),
+        &a(php_array![
+            php_array!["id" => "a"],
+            php_array!["id" => "b", "user" => php_array!["name" => "c"]],
+            php_array!["id" => "d"],
+            php_array!["id" => "e", "user" => php_array!["name" => "f"], 2 => "g"],
+        ]),
+    );
 }

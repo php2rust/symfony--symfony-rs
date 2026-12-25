@@ -4,27 +4,31 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, MethodInfo, engine};
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, engine};
 use php_value::{Object, PhpArray, Value, php_array};
 use rstest::rstest;
-use symfony_property_info::extractor::PhpDocExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 use symfony_serializer::encoder::JsonEncoder;
+use symfony_serializer::exception::Class;
 use symfony_serializer::mapping::factory::ClassMetadataFactoryInterface;
 use symfony_serializer::mapping::{AttributeMetadata, ClassMetadata};
 use symfony_serializer::name_converter::NameConverterInterface;
 use symfony_serializer::normalizer::abstract_normalizer::{
-    AbstractNormalizer, AllowedAttributes, NormalizerBehavior, REQUIRE_ALL_PROPERTIES, names,
+    ATTRIBUTES, AbstractNormalizer, AllowedAttributes, NormalizerBehavior, REQUIRE_ALL_PROPERTIES,
+    names,
 };
 use symfony_serializer::normalizer::abstract_object_normalizer::{
     self as object_fns, AbstractObjectNormalizer, ObjectNormalizerBehavior,
 };
 use symfony_serializer::normalizer::{
-    DenormalizerInterface, NormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs,
-    PropertyNormalizer, PropertyNormalizerArgs, SupportedTypes, SupportedTypesInterface,
+    DenormalizerInterface, GetSetMethodNormalizer, GetSetMethodNormalizerArgs, NormalizerInterface,
+    ObjectNormalizer, ObjectNormalizerArgs, PropertyNormalizer, PropertyNormalizerArgs,
+    SupportedTypes, SupportedTypesInterface,
 };
 use symfony_serializer::{
     ClassOrObject, Component, Context, Error, Link, Result, Serializer, SerializerInterface,
 };
+use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::declared::{self, assert_equals};
 use crate::fixtures;
@@ -629,4 +633,189 @@ fn testDenormalizeWhenObjectNotInstantiable() {
         "NotNormalizableValueException",
         None,
     );
+}
+
+#[test]
+fn testNestedAttributesInDefaultContext() {
+    declared::declare();
+    let normalizer: Component = Arc::new(
+        ObjectNormalizer::new(ObjectNormalizerArgs {
+            property_type_extractor: Some(Arc::new(ReflectionExtractor::default())),
+            default_context: php_array![
+                ATTRIBUTES => php_array![0 => "bar", "inner" => php_array!["foo"]]
+            ],
+            ..ObjectNormalizerArgs::default()
+        })
+        .unwrap(),
+    );
+    let serializer = Serializer::new(vec![normalizer], vec![], PhpArray::new()).unwrap();
+    let outer_class = declared::class("Normalizer\\Features\\ObjectOuter");
+    let write = |object: &Object, name: &str, value: &str| {
+        engine::write_property(object, name, Value::from(value)).unwrap();
+    };
+
+    let inner = declared::new(&declared::class("Normalizer\\Features\\ObjectInner"), &[]);
+    write(&inner, "foo", "innerFoo");
+    write(&inner, "bar", "innerBar");
+
+    let outer = declared::new(&outer_class, &[]);
+    write(&outer, "foo", "foo");
+    write(&outer, "bar", "bar");
+    declared::call(&outer, "setInner", &[Value::Object(inner)]);
+
+    assert_equals(
+        php_array!["bar" => "bar", "inner" => php_array!["foo" => "innerFoo"]],
+        &serializer
+            .normalize(&Value::Object(outer), None, &ctx())
+            .unwrap(),
+    );
+
+    let outer = serializer
+        .denormalize(
+            php_array![
+                "foo" => "foo",
+                "bar" => "bar",
+                "inner" => php_array!["foo" => "innerFoo", "bar" => "innerBar"],
+            ]
+            .into(),
+            &outer_class,
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    let outer = outer.as_object().unwrap();
+
+    assert_eq!(Value::Null, declared::get(outer, "foo"));
+    assert_eq!(Value::from("bar"), declared::get(outer, "bar"));
+    let inner = declared::call(outer, "getInner", &[]);
+    let inner = inner.as_object().unwrap();
+    assert_eq!(Value::from("innerFoo"), declared::get(inner, "foo"));
+    assert_eq!(Value::Null, declared::get(inner, "bar"));
+}
+
+const FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\File";
+const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";
+
+/// The file classes, as far as the class table does not have them.
+fn declare_file_classes() {
+    declared::declare();
+    let constructor = |parameters: &[(&str, &str)]| {
+        parameters
+            .iter()
+            .fold(MethodInfo::new("__construct"), |method, (name, ty)| {
+                method.parameter(ParameterInfo::new(name).typed(ty))
+            })
+    };
+    for (class, parents, parameters) in [
+        ("SplFileInfo", &[][..], &[("filename", "string")][..]),
+        ("SplFileObject", &["SplFileInfo"], &[("filename", "string")]),
+        (FILE, &["SplFileInfo"], &[("path", "string")]),
+        (
+            UPLOADED_FILE,
+            &[FILE, "SplFileInfo"],
+            &[
+                ("path", "string"),
+                ("originalName", "string"),
+                ("test", "bool"),
+            ],
+        ),
+    ] {
+        if !class_table::class_exists(class) {
+            let mut info = ClassInfo::new(class).method(constructor(parameters));
+            info.parents = parents.iter().map(|&parent| parent.to_owned()).collect();
+            class_table::declare(info, ClassKind::Class);
+        }
+    }
+}
+
+/// `provideFileObjectsFromData()`.
+#[rstest]
+#[case::object_uploaded_file("object", UPLOADED_FILE)]
+#[case::object_file("object", FILE)]
+#[case::object_spl_file_info("object", "SplFileInfo")]
+#[case::object_spl_file_object("object", "SplFileObject")]
+#[case::get_set_uploaded_file("get_set", UPLOADED_FILE)]
+#[case::get_set_file("get_set", FILE)]
+#[case::get_set_spl_file_info("get_set", "SplFileInfo")]
+#[case::get_set_spl_file_object("get_set", "SplFileObject")]
+// the other file classes have no properties, so PropertyNormalizer doesn't support them
+#[case::property_uploaded_file("property", UPLOADED_FILE)]
+fn testDenormalizeFileObjectFromData(#[case] normalizer: &str, #[case] ty: &str) {
+    declare_file_classes();
+    let file = file!();
+    let data = match ty {
+        UPLOADED_FILE => php_array!["path" => file, "originalName" => "test.gif", "test" => true],
+        FILE => php_array!["path" => file],
+        _ => php_array!["filename" => file],
+    };
+    let normalizer: Component = match normalizer {
+        "object" => Arc::new(object_normalizer()),
+        "get_set" => {
+            Arc::new(GetSetMethodNormalizer::new(GetSetMethodNormalizerArgs::default()).unwrap())
+        }
+        _ => Arc::new(PropertyNormalizer::new(PropertyNormalizerArgs::default()).unwrap()),
+    };
+
+    // PHP's serializer asks supportsDenormalization() first; the class table
+    // has no accessors for these classes, so the normalizer is called here
+    let error = expect_error(
+        normalizer.as_denormalizer().unwrap().denormalize(
+            data.into(),
+            ty,
+            None,
+            &php_array!["deserialization_path" => "file"],
+        ),
+        "NotNormalizableValueException",
+        None,
+    );
+    let Class::NotNormalizableValue(error) = error.class else {
+        panic!("a NotNormalizableValueException");
+    };
+    assert_eq!(Some(vec![ty.to_owned()]), error.expected_types);
+    assert_eq!(Some("file".to_owned()), error.path);
+    assert!(error.use_message_for_user);
+}
+
+#[test]
+fn testDenormalizeNestedFileObjectFromData() {
+    declare_file_classes();
+    let serializer =
+        Serializer::new(vec![Arc::new(object_normalizer())], vec![], PhpArray::new()).unwrap();
+
+    expect_error(
+        serializer.denormalize(
+            php_array![
+                "file" => php_array!["path" => file!(), "originalName" => "test.gif", "test" => true]
+            ]
+            .into(),
+            &fixture("DummyWithUploadedFile"),
+            None,
+            &ctx(),
+        ),
+        "NotNormalizableValueException",
+        Some(&format!(
+            "Data expected to be an instance of \"{UPLOADED_FILE}\" (\"array\" given)."
+        )),
+    );
+}
+
+#[test]
+fn testDenormalizeSplFileObjectFromDataDoesNotOpenTheFile() {
+    declare_file_classes();
+    let file = std::env::temp_dir().join(format!("sf_serializer_{}", std::process::id()));
+    std::fs::write(&file, "content").unwrap();
+    let serializer =
+        Serializer::new(vec![Arc::new(object_normalizer())], vec![], PhpArray::new()).unwrap();
+
+    let result = serializer.denormalize(
+        php_array!["filename" => file.to_str().unwrap(), "mode" => "w"].into(),
+        "SplFileObject",
+        None,
+        &ctx(),
+    );
+    let content = std::fs::read(&file).unwrap();
+    std::fs::remove_file(&file).unwrap();
+
+    expect_error(result, "NotNormalizableValueException", None);
+    assert_eq!(b"content".as_slice(), content);
 }

@@ -17,6 +17,8 @@ pub mod csv;
 pub mod date_child;
 pub mod dom;
 pub mod gmp;
+pub mod iconv;
+mod xml_name;
 
 use std::collections::HashMap;
 use std::fmt;

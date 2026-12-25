@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 
 use php_value::object::StdClass;
 use php_value::{Object, PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_serializer::exception::Class;
 use symfony_serializer::normalizer::backed_enum_normalizer::ALLOW_INVALID_VALUES;
 use symfony_serializer::normalizer::{
@@ -281,5 +282,59 @@ fn testDenormalizeInvalidValueInConstructorContextThrowsPathAwareNotNormalizable
     assert_eq!(
         error.message,
         "The data must be one of the following values: \"GET\", \"OPTIONS\""
+    );
+}
+
+/// `provideLosslessIntEnumStrings()`.
+#[rstest]
+#[case::int_string("200")]
+#[case::signed_int_string("+200")]
+#[case::zero_padded_int_string("0200")]
+#[case::exact_float_string("200.0")]
+#[case::exact_scientific_notation("2e2")]
+#[case::whitespace_padded(" 200 ")]
+#[case::trailing_newline("200\n")]
+fn testDenormalizeLosslessIntEnumStrings(#[case] data: &str) {
+    assert_same(
+        &ENUMS.success,
+        &denormalize(Value::from(data), INTEGER_BACKED, &PhpArray::new()).unwrap(),
+    );
+}
+
+/// `provideInvalidNumericIntEnumStrings()`.
+#[rstest]
+#[case::fractional_float_string("200.5")]
+#[case::negative_fractional_float_string("-200.5")]
+#[case::fractional_scientific_notation("2005e-1")]
+#[case::float_max_overflow("9223372036854775807.0")]
+#[case::scientific_notation_overflow("1e20")]
+#[case::php_int_max_plus_1("9223372036854775808")]
+fn testDenormalizeRejectsFractionalAndOutOfRangeNumericStrings(#[case] data: &str) {
+    assert_eq!(
+        Value::Null,
+        denormalize(
+            Value::from(data),
+            INTEGER_BACKED,
+            &php_array![ALLOW_INVALID_VALUES => true]
+        )
+        .unwrap()
+    );
+
+    let error = denormalize(Value::from(data), INTEGER_BACKED, &PhpArray::new()).unwrap_err();
+    assert!(
+        matches!(error.class, Class::NotNormalizableValue(_)),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn testDenormalizeFractionalNumericStringIntoStringBackedEnum() {
+    let class = crate::declared::fixture("NumericStringBackedEnumDummy");
+    crate::declared::declare();
+    let case = php::enum_cases(&class).unwrap().remove(0);
+
+    assert_same(
+        &case,
+        &denormalize(Value::from("1.5"), &class, &PhpArray::new()).unwrap(),
     );
 }

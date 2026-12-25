@@ -200,7 +200,7 @@ impl AttributeLoader {
         let declared = declared::get(class_name);
         let mut loaded = false;
         let mut class_groups: Vec<String> = Vec::new();
-        let mut class_context_attribute = None;
+        let mut class_context_attributes = Vec::new();
         for attribute in Self::load_attributes(&declared.class, &Reflector::Class(class_name)) {
             match attribute? {
                 SerializerAttribute::DiscriminatorMap(map) => {
@@ -213,7 +213,7 @@ impl AttributeLoader {
                     ));
                 }
                 SerializerAttribute::Groups(groups) => class_groups = groups.groups,
-                SerializerAttribute::Context(context) => class_context_attribute = Some(context),
+                SerializerAttribute::Context(context) => class_context_attributes.push(context),
                 _ => {}
             }
         }
@@ -223,7 +223,7 @@ impl AttributeLoader {
             if property.class != class_name {
                 continue;
             }
-            if let Some(context) = &class_context_attribute {
+            for context in &class_context_attributes {
                 Self::set_attribute_contexts_for_groups(context, metadata);
             }
             for group in &class_groups {

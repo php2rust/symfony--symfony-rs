@@ -3,6 +3,7 @@
 //!
 //! Upstream: none
 
+use std::cell::Cell;
 use std::collections::HashMap;
 
 use php_value::{Thrown, Value, ops};
@@ -11,6 +12,45 @@ use super::{RustBody, This};
 
 fn runtime_exception(message: &str) -> Thrown {
     Thrown::new("RuntimeException", message, 0)
+}
+
+thread_local! {
+    /// `DummyNestedUnionA::$instances`, of the test's thread.
+    pub static NESTED_UNION_INSTANCES: Cell<usize> = const { Cell::new(0) };
+    /// `$constructed` of the class the test's thread uses.
+    pub static CONSTRUCTED: Cell<usize> = const { Cell::new(0) };
+}
+
+/// `++DummyNestedUnionA::$instances;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn count_nested_union(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    NESTED_UNION_INSTANCES.set(NESTED_UNION_INSTANCES.get() + 1);
+    Ok(Value::Null)
+}
+
+/// `RecursiveConstructorDummy::__construct(array $children, string $name)`.
+fn recursive_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    CONSTRUCTED.set(CONSTRUCTED.get() + 1);
+    this.set("children", args[0].clone())?;
+    this.set("name", args[1].clone())?;
+    Ok(Value::Null)
+}
+
+/// `RecursiveVariadicConstructorDummy::__construct(string $name, self ...$children)`.
+fn recursive_variadic_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    CONSTRUCTED.set(CONSTRUCTED.get() + 1);
+    this.set("name", args[0].clone())?;
+    this.set("children", args[1].clone())?;
+    Ok(Value::Null)
+}
+
+/// `return $this->roles[0];`
+fn first_role(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let roles = this.get("roles")?;
+    Ok(roles
+        .as_array()
+        .and_then(|roles| roles.values().next().cloned())
+        .unwrap_or_default())
 }
 
 /// `return $this->foo.$this->bar;`
@@ -437,6 +477,28 @@ pub fn bodies() -> HashMap<String, RustBody> {
         ("DummyList", "__construct", dummy_list_construct),
         ("DummyList", "count", dummy_list_count),
         ("DummyList", "getIterator", dummy_list_get_iterator),
+        ("DummyNestedUnionA", "__construct", count_nested_union),
+        ("DummyNestedUnionB", "__construct", count_nested_union),
+        (
+            "Fixtures\\RecursiveConstructorDummy",
+            "__construct",
+            recursive_construct,
+        ),
+        (
+            "Fixtures\\RecursiveVariadicConstructorDummy",
+            "__construct",
+            recursive_variadic_construct,
+        ),
+        (
+            "Normalizer\\ObjectWithGroupedCollection",
+            "getRole",
+            first_role,
+        ),
+        (
+            "Normalizer\\ObjectWithIgnoredCollection",
+            "getRole",
+            first_role,
+        ),
         (
             "Fixtures\\StaticConstructorDummy",
             "create",

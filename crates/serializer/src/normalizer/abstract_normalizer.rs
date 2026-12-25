@@ -46,6 +46,13 @@ pub const NOT_NORMALIZABLE_VALUE_EXCEPTIONS: &str = "not_normalizable_value_exce
 /// `ExtraAttributesException`s (by reference in PHP).
 pub const EXTRA_ATTRIBUTES_EXCEPTIONS: &str = "extra_attributes_exceptions";
 
+/// The context key of the number of collected errors after which the
+/// denormalization stops.
+pub const MAX_COLLECTED_DENORMALIZATION_ERRORS: &str = "_max_collected_denormalization_errors";
+/// The context key where `instantiateObject()` leaves the arguments of a
+/// constructor that failed.
+pub const DENORMALIZED_CONSTRUCTOR_ARGUMENTS: &str = "_denormalized_constructor_arguments";
+
 /// A list the context shares by reference (`$context[$key][] = $error`
 /// on `&$errors`): every copy of the context adds to the same list.
 #[derive(Debug, Default)]
@@ -103,6 +110,16 @@ pub fn collector(context: &Context, key: &str) -> Option<Arc<ErrorCollector>> {
     };
     let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
     any.downcast::<ErrorCollector>().ok()
+}
+
+/// Whether the context limits the collected errors, and they are that many.
+pub fn has_enough_errors(context: &Context) -> bool {
+    let count = |key| collector(context, key).map_or(0, |c| c.len());
+    php::non_null(context, MAX_COLLECTED_DENORMALIZATION_ERRORS).is_some_and(|max| {
+        let collected =
+            count(NOT_NORMALIZABLE_VALUE_EXCEPTIONS) + count(EXTRA_ATTRIBUTES_EXCEPTIONS);
+        i64::try_from(collected).unwrap_or(i64::MAX) >= php_value::ops::to_int(max)
+    })
 }
 
 /// `$context[$key][] = $error` when the context collects under `key`;
@@ -582,7 +599,11 @@ pub trait NormalizerBehavior: Send + Sync {
         format: Option<&str>,
     ) -> Result<Context> {
         let _ = format;
-        Ok(create_child_context(parent_context, attribute))
+        Ok(create_child_context(
+            self.abstract_normalizer(),
+            parent_context,
+            attribute,
+        ))
     }
 }
 
@@ -597,9 +618,13 @@ pub fn to_array(data: &Value) -> PhpArray {
 }
 
 /// `AbstractNormalizer::createChildContext()`.
-pub fn create_child_context(parent_context: &Context, attribute: &str) -> Context {
+pub fn create_child_context(
+    base: &AbstractNormalizer,
+    parent_context: &Context,
+    attribute: &str,
+) -> Context {
     let mut context = parent_context.clone();
-    let nested = match parent_context.get_str(ATTRIBUTES) {
+    let nested = match base.option(parent_context, ATTRIBUTES) {
         Some(Value::Array(attributes)) => attributes
             .get(&Key::from(attribute))
             .filter(|v| !matches!(v, Value::Null))
@@ -715,6 +740,24 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
     // clean up even if no match
     context.unset(OBJECT_TO_POPULATE);
 
+    if php::is_a(class, "SplFileInfo") {
+        // data would choose the file the object points at
+        let path = php::non_null(context, "deserialization_path")
+            .and_then(Value::to_php_string)
+            .map(|s| s.to_string_lossy().into_owned());
+        let data = Value::Array(data.clone());
+        return Err(Error::for_unexpected_data_type(
+            format!(
+                "Data expected to be an instance of \"{class}\" (\"{}\" given).",
+                data.debug_type()
+            ),
+            &data,
+            &[class],
+            path.as_deref(),
+            true,
+        ));
+    }
+
     let allowed_names = names(allowed_attributes);
     let constructor =
         this.get_constructor(data, class, context, reflection_class, allowed_attributes)?;
@@ -727,7 +770,11 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
         let mut unset_keys: Vec<String> = Vec::new();
         let errors = collector(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS);
         let collected_error_count_before_constructor = errors.as_ref().map_or(0, |c| c.len());
+        let mut denormalized_arguments = PhpArray::new();
         for constructor_parameter in &constructor.parameters {
+            if has_enough_errors(context) {
+                return php::new_instance_without_constructor(class).map_err(Error::php);
+            }
             let param_name = constructor_parameter.name.as_str();
             let attribute_context =
                 base.get_attribute_denormalization_context(class, param_name, context)?;
@@ -754,6 +801,10 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                     };
                     let mut variadic_parameters = PhpArray::new();
                     for (parameter_key, parameter_data) in variadic.iter() {
+                        if has_enough_errors(context) {
+                            // the errors collected so far are reported without denormalizing the remaining items
+                            break;
+                        }
                         match this.denormalize_parameter(
                             reflection_class,
                             constructor_parameter,
@@ -773,6 +824,7 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                     let values: Vec<Value> = params.values().cloned().collect();
                     params =
                         crate::mapping::array_merge(&PhpArray::list(values), &variadic_parameters);
+                    denormalized_arguments.insert(key.as_str(), Value::Array(variadic_parameters));
                     unset_keys.push(key);
                 }
             } else if allowed && !ignored && data.contains_key(&data_key) {
@@ -790,7 +842,10 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                     &attribute_context,
                     format,
                 ) {
-                    Ok(value) => params.insert(param_name, value),
+                    Ok(value) => {
+                        denormalized_arguments.insert(key.as_str(), value.clone());
+                        params.insert(param_name, value);
+                    }
                     Err(exception) if is_not_normalizable(&exception) => {
                         collect(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS, exception)?;
                         params.insert(param_name, parameter_data);
@@ -891,6 +946,11 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                         .with_previous(Error::php(thrown)),
                     );
                 }
+                // the object normalizer sets these values without denormalizing them again
+                context.insert(
+                    DENORMALIZED_CONSTRUCTOR_ARGUMENTS,
+                    Value::Array(denormalized_arguments),
+                );
                 return php::new_instance_without_constructor(class).map_err(Error::php);
             }
             Err(thrown) => return Err(Error::php(thrown)),

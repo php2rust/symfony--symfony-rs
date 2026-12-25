@@ -21,11 +21,12 @@ use symfony_property_access::{
 };
 use symfony_property_info::extractor::reflection_extractor::ReflectionExtractor;
 use symfony_property_info::{
-    PropertyAccessExtractor, PropertyTypeExtractor, PropertyWriteInfoExtractor, WriteType,
+    PropertyAccessExtractor, PropertyListExtractor, PropertyTypeExtractor,
+    PropertyWriteInfoExtractor, WriteType,
 };
 
 use super::abstract_normalizer::{
-    AbstractNormalizer, AllowedAttributes, IGNORED_ATTRIBUTES, NormalizerBehavior,
+    AbstractNormalizer, AllowedAttributes, IGNORED_ATTRIBUTES, NormalizerBehavior, names,
 };
 use super::abstract_object_normalizer::{
     self as object_fns, AbstractObjectNormalizer, ObjectNormalizerBehavior, accessor_attribute_name,
@@ -45,11 +46,16 @@ use crate::{ClassOrObject, Context, Link, Result, SerializerAwareInterface, Seri
 /// A property accessor the normalizer can share between threads.
 pub type SharedPropertyAccessor = Arc<dyn PropertyAccessorInterface + Send + Sync>;
 
+/// What the normalizer asks of a `PropertyInfoExtractorInterface`.
+pub trait ObjectInfoExtractor: PropertyAccessExtractor + PropertyListExtractor {}
+
+impl<T: PropertyAccessExtractor + PropertyListExtractor> ObjectInfoExtractor for T {}
+
 /// `ObjectNormalizer`.
 pub struct ObjectNormalizer {
     inner: AbstractObjectNormalizer,
     property_accessor: SharedPropertyAccessor,
-    property_info_extractor: Arc<dyn PropertyAccessExtractor>,
+    property_info_extractor: Arc<dyn ObjectInfoExtractor>,
     write_info_extractor: ReflectionExtractor,
     /// `$objectClassResolver`; `None` for the class of an object, or the
     /// class name given.
@@ -77,9 +83,9 @@ pub struct ObjectNormalizerArgs {
     /// A callable that gives the class of an object.
     pub object_class_resolver: Option<Value>,
     pub default_context: PhpArray,
-    /// `$propertyInfoExtractor`: what answers `isReadable()` and
-    /// `isWritable()`.
-    pub property_info_extractor: Option<Arc<dyn PropertyAccessExtractor>>,
+    /// `$propertyInfoExtractor`: what answers `isReadable()`,
+    /// `isWritable()` and `getProperties()`.
+    pub property_info_extractor: Option<Arc<dyn ObjectInfoExtractor>>,
 }
 
 /// The keys of a context the property-info extractors read.
@@ -243,6 +249,77 @@ impl ObjectNormalizer {
         // method names are case-insensitive, so the name is read from the method, the way ReflectionExtractor::getProperties() does
         let name = method.name.get(3..).unwrap_or_default();
         Some(accessor_attribute_name(class, name))
+    }
+
+    /// `isAdderOfExcludedCollection($class, $attribute, $format,
+    /// $context)`: an adder is shared by the names of its collection, like
+    /// `addRole()` for "roles" and "role": it must not write to a collection
+    /// that is excluded under another of these names.
+    fn is_adder_of_excluded_collection(
+        &self,
+        class: &str,
+        attribute: &str,
+        context: &Context,
+    ) -> Result<bool> {
+        let Some(info) = php::class_info(class) else {
+            return Ok(false);
+        };
+        let info_context = symfony_property_info::Context {
+            enable_constructor_extraction: Some(false),
+            ..symfony_property_info::Context::default()
+        };
+        let adder_of = |name: &str| {
+            self.write_info_extractor
+                .get_write_info(&info, name, &info_context)
+                .filter(|write_info| write_info.get_type() == WriteType::AdderAndRemover)
+                .and_then(|write_info| {
+                    Some(
+                        write_info
+                            .get_adder_info()
+                            .ok()?
+                            .get_name()
+                            .ok()?
+                            .to_owned(),
+                    )
+                })
+        };
+        let Some(adder) = adder_of(attribute) else {
+            return Ok(false);
+        };
+        let made_of = adder.get(3..).unwrap_or_default();
+        let is_collection_property =
+            !attribute.eq_ignore_ascii_case(made_of) && info.has_property(attribute);
+        let base = &self.inner.base;
+        let allowed_attributes =
+            names(&self.get_allowed_attributes(ClassOrObject::Class(class), context)?);
+        let mut candidates = self
+            .property_info_extractor
+            .get_properties(class, &symfony_property_info::Context::default())
+            .unwrap_or_default();
+        if let Some(ignored) = base.option(context, IGNORED_ATTRIBUTES) {
+            candidates.extend(php::strings(ignored));
+        }
+        if let Some(factory) = &base.class_metadata_factory {
+            candidates.extend(
+                factory
+                    .get_metadata_for(ClassOrObject::Class(class))?
+                    .get_attributes_metadata()
+                    .iter()
+                    .map(|metadata| metadata.get_name().to_owned()),
+            );
+        }
+        Ok(candidates.iter().any(|name| {
+            // the name the adder is made of, like "role" for addRole(), doesn't own the collection
+            name != attribute
+                && !name.eq_ignore_ascii_case(made_of)
+                // a name that isn't a property, like "persons" for getPersons(), doesn't own the collection of a property like "people"
+                && (!is_collection_property || info.has_property(name))
+                && !(base.is_allowed_attribute(name, context)
+                    && allowed_attributes
+                        .as_ref()
+                        .is_none_or(|allowed| allowed.contains(name)))
+                && adder_of(name).is_some_and(|other| other.eq_ignore_ascii_case(&adder))
+        }))
     }
 
     /// `isWrittenByMethod($class, $attribute, $context)`.
@@ -623,6 +700,15 @@ impl ObjectNormalizerBehavior for ObjectNormalizer {
             {
                 engine::write_property(object, name, value).map_err(Error::php)?;
             }
+            return Ok(());
+        }
+        if php::is_iterable(&value)
+            && self.is_adder_of_excluded_collection(
+                &self.resolve_class(object)?,
+                attribute,
+                context,
+            )?
+        {
             return Ok(());
         }
         let mut target = Value::Object(object.clone());

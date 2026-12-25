@@ -9,7 +9,9 @@ use symfony_serializer::name_converter::{
     NameConverterInterface, REQUIRE_CAMEL_CASE_PROPERTIES, SnakeCaseToCamelCaseNameConverter,
 };
 
-use super::camel_case_to_snake_case_name_converter_test::ATTRIBUTE_PROVIDER;
+use super::camel_case_to_snake_case_name_converter_test::{
+    ATTRIBUTE_PROVIDER, names_ending_with_separators,
+};
 
 #[test]
 fn testInterface() {
@@ -65,4 +67,18 @@ fn testErrorDenormalizeWithContext() {
         .denormalize("last_name", None, None, &require_camel_case())
         .unwrap_err();
     assert!(matches!(error.class, Class::UnexpectedProperty { .. }));
+}
+
+#[test]
+fn testNormalizeNamesEndingWithSeparators() {
+    let converter = SnakeCaseToCamelCaseNameConverter::new(None, true);
+    for (expected, property_name) in names_ending_with_separators() {
+        let actual = converter
+            .normalize(&property_name, None, None, &PhpArray::new())
+            .unwrap();
+        assert!(
+            expected == actual,
+            "{property_name:.20}: {actual:.40} is not {expected:.40}"
+        );
+    }
 }

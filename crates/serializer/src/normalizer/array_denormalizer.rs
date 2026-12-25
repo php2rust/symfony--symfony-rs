@@ -13,7 +13,7 @@ use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_property_info::TypeValue;
 use symfony_type_info::{Type, TypeIdentifier};
 
-use super::abstract_normalizer::OBJECT_TO_POPULATE;
+use super::abstract_normalizer::{OBJECT_TO_POPULATE, has_enough_errors};
 use super::{
     DenormalizerAwareInterface, DenormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
@@ -195,8 +195,12 @@ impl DenormalizerInterface for ArrayDenormalizer {
             _ => PhpArray::new(),
         };
 
-        let mut result = data.clone();
+        let mut result = PhpArray::new();
         for (key, value) in data.iter() {
+            if has_enough_errors(&context) {
+                // the errors collected so far are reported without denormalizing the remaining items
+                break;
+            }
             let mut sub_context = context.clone();
             let key_text = crate::attribute::key_string(key);
             let element_path = match path.as_deref() {

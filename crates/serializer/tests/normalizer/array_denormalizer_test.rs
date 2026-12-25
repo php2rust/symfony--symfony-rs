@@ -6,14 +6,21 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::compare::loose_equals;
 use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_property_info::TypeValue;
+use symfony_serializer::mapping::factory::ClassMetadataFactory;
+use symfony_serializer::mapping::loader::AttributeLoader;
 use symfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
 use symfony_serializer::normalizer::{
-    DenormalizerAwareInterface, DenormalizerInterface, SupportedTypes, SupportedTypesInterface,
+    COLLECT_DENORMALIZATION_ERRORS, COLLECT_EXTRA_ATTRIBUTES_ERRORS, DenormalizerAwareInterface,
+    DenormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs, SupportedTypes,
+    SupportedTypesInterface,
 };
-use symfony_serializer::{Component, Context, Link, Result, SerializerComponent};
+use symfony_serializer::{Component, Context, Link, Result, Serializer, SerializerComponent};
 use symfony_type_info::Type;
+
+use crate::declared;
+use crate::normalizer::support::expect_error;
 
 const ARRAY_DUMMY: &str = "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ArrayDummy";
 
@@ -440,4 +447,109 @@ fn testDenormalizeWithMixedAndTemplateKeyTypes() {
         .denormalize(Value::Array(int_key), &ty, None, &string_keys)
         .unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException"));
+}
+
+/// `new Serializer([new ArrayDenormalizer(), $normalizer])`.
+fn array_and_object_serializer(args: ObjectNormalizerArgs) -> Arc<Serializer> {
+    declared::declare();
+    Serializer::new(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            Arc::new(ObjectNormalizer::new(args).unwrap()),
+        ],
+        vec![],
+        PhpArray::new(),
+    )
+    .unwrap()
+}
+
+fn array_dummy_class() -> String {
+    declared::class("Normalizer\\ArrayDummy")
+}
+
+#[test]
+fn testDenormalizeStopsOnceEnoughErrorsAreCollected() {
+    let serializer = array_and_object_serializer(ObjectNormalizerArgs::default());
+    let row = PhpArray::list(vec![Value::Array(PhpArray::new()); 10]);
+    let data = PhpArray::list(vec![Value::Array(row); 10]);
+
+    let error = expect_error(
+        serializer.denormalize(
+            data.into(),
+            &format!("{}[][]", array_dummy_class()),
+            None,
+            &php_array![
+                COLLECT_DENORMALIZATION_ERRORS => true,
+                "_max_collected_denormalization_errors" => 7,
+            ],
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+    let partial = error.partial().unwrap();
+
+    let paths: Vec<_> = partial
+        .not_normalizable_errors
+        .iter()
+        .map(|error| {
+            error
+                .not_normalizable_value()
+                .unwrap()
+                .path
+                .clone()
+                .unwrap()
+        })
+        .collect();
+    assert_eq!(
+        vec![
+            "[0][0].foo",
+            "[0][0].bar",
+            "[0][1].foo",
+            "[0][1].bar",
+            "[0][2].foo",
+            "[0][2].bar",
+            "[0][3].foo",
+        ],
+        paths
+    );
+    let data = partial.data.as_array().unwrap();
+    assert_eq!(1, data.len());
+    let first = data.get(&Key::Int(0)).and_then(Value::as_array);
+    assert_eq!(Some(4), first.map(PhpArray::len));
+}
+
+#[test]
+fn testDenormalizeCountsExtraAttributesErrorsTowardsTheLimit() {
+    let serializer = array_and_object_serializer(ObjectNormalizerArgs {
+        class_metadata_factory: Some(Arc::new(ClassMetadataFactory::new(Arc::new(
+            AttributeLoader::default(),
+        )))),
+        ..ObjectNormalizerArgs::default()
+    });
+    let item = Value::Array(php_array!["foo" => 1, "bar" => 2, "baz" => 3]);
+
+    let error = expect_error(
+        serializer.denormalize(
+            PhpArray::list(vec![item; 10]).into(),
+            &format!("{}[]", array_dummy_class()),
+            None,
+            &php_array![
+                "allow_extra_attributes" => false,
+                COLLECT_EXTRA_ATTRIBUTES_ERRORS => true,
+                "_max_collected_denormalization_errors" => 3,
+            ],
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+    let partial = error.partial().unwrap();
+
+    let extra = partial.extra_attributes_error.as_ref().unwrap();
+    assert_eq!(
+        ["[0].baz", "[1].baz", "[2].baz"]
+            .map(str::to_owned)
+            .as_slice(),
+        extra.get_extra_attributes().unwrap()
+    );
+    assert_eq!(3, partial.data.as_array().unwrap().len());
 }

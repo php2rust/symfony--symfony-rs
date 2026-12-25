@@ -321,8 +321,22 @@ impl NormalizerInterface for DateTimeNormalizer {
             object = object.set_timezone(&timezone);
         }
 
-        let formatted = Value::from(object.format(&format));
+        let formatted = object.format(&format);
         let cast = self.option(context, CAST_KEY).and_then(string_of);
+        // Before the epoch, negative whole seconds and positive fractions must be added.
+        if cast.as_deref() == Some("float")
+            && matches!(format.as_str(), "U.u" | "U.v")
+            && formatted.starts_with('-')
+            && let Some((seconds, fraction)) = formatted.split_once('.')
+        {
+            let float = |text: &str| php_value::ops::to_float(&Value::from(text));
+            return Ok(Value::Float(php_value::numeric::round(
+                float(seconds) + float(&format!("0.{fraction}")),
+                i64::try_from(fraction.len()).unwrap_or(i64::MAX),
+            )));
+        }
+
+        let formatted = Value::from(formatted);
         Ok(match cast.as_deref() {
             Some("int") => Value::Int(php_value::ops::to_int(&formatted)),
             Some("float") => Value::Float(php_value::ops::to_float(&formatted)),
@@ -340,6 +354,21 @@ impl NormalizerInterface for DateTimeNormalizer {
     }
 }
 
+/// `$data` as the `U.u` (6 digits) or `U.v` (3 digits) format reads it.
+fn timestamp(data: f64, digits: usize) -> String {
+    let text = format!("{data:.digits$}");
+    // PHP reads "-1.250000" as -1 + 0.25, so -1.25 must be written "-2.750000".
+    if let Some((seconds, fraction)) = text.split_once('.')
+        && text.starts_with('-')
+        && let Ok(seconds) = seconds.parse::<f64>()
+        && let Ok(fraction @ 1..) = fraction.parse::<u32>()
+    {
+        let fraction = 10_u32.pow(u32::try_from(digits).unwrap_or(0)) - fraction;
+        return format!("{:.0}.{fraction:0digits$}", seconds - 1.0);
+    }
+    text
+}
+
 impl DenormalizerInterface for DateTimeNormalizer {
     fn denormalize(
         &self,
@@ -349,14 +378,29 @@ impl DenormalizerInterface for DateTimeNormalizer {
         context: &Context,
     ) -> Result<Value> {
         let mut data = data;
+        let format = self.option(context, FORMAT_KEY).and_then(string_of);
+        // Encoders like CSV and XML return the numbers written with the "float" cast as strings
+        if matches!(data, Value::String(_))
+            && matches!(format.as_deref(), Some("U.u" | "U.v"))
+            && self
+                .option(context, CAST_KEY)
+                .and_then(string_of)
+                .as_deref()
+                == Some("float")
+            && crate::php::is_numeric(&data)
+        {
+            data = Value::Float(php_value::ops::to_float(&data));
+        }
         if matches!(data, Value::Int(_) | Value::Float(_)) {
-            let format = self.option(context, FORMAT_KEY).and_then(string_of);
             match format.as_deref() {
                 Some("U") => {
                     data = Value::from(php_value::ops::to_int(&data).to_string());
                 }
                 Some("U.u") => {
-                    data = Value::from(format!("{:.6}", php_value::ops::to_float(&data)));
+                    data = Value::from(timestamp(php_value::ops::to_float(&data), 6));
+                }
+                Some("U.v") => {
+                    data = Value::from(timestamp(php_value::ops::to_float(&data), 3));
                 }
                 _ => {}
             }

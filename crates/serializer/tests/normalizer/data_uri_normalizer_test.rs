@@ -765,3 +765,42 @@ fn testValidData() {
         );
     }
 }
+
+/// `new class(...) extends File { public function getMimeType(): ?string
+/// { return null; } }`.
+#[derive(Debug)]
+struct FileWithoutMimeType(Value);
+
+impl PhpObject for FileWithoutMimeType {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\HttpFoundation\\File\\File@anonymous"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.0.as_object().is_some_and(|f| f.instance_of(class))
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("getMimeType") {
+            return Some(Ok(Value::Null));
+        }
+        self.0.as_object()?.call_method(name, arguments)
+    }
+}
+
+#[test]
+fn testNormalizeHttpFoundationFileWithUnknownMimeType() {
+    let Some(gif) = fixture_file("test.gif") else {
+        return;
+    };
+    let file = Value::new_object(FileWithoutMimeType(file(&gif)));
+
+    assert_eq!(
+        "data:application/octet-stream;base64,R0lGODdhAQABAIAAAP///////ywAAAAAAQABAAACAkQBADs=",
+        normalize(&normalizer(), &file)
+    );
+}

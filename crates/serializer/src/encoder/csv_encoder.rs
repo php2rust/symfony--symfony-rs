@@ -1,9 +1,7 @@
 //! Port of Symfony\Component\Serializer\Encoder\CsvEncoder.php: encodes
 //! and decodes CSV data, nested arrays as dotted headers.
 //!
-//! `fgetcsv()` and `fputcsv()` are [`crate::php::csv`]. A header that
-//! writes into a string cell (`a,a.b`) does what PHP does: a string key
-//! throws `TypeError`, an int key writes the string offset.
+//! `fgetcsv()` and `fputcsv()` are [`crate::php::csv`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -176,6 +174,13 @@ impl CsvEncoder {
                 path.extend_from_slice(key_separator);
                 Self::flatten(&value, result, key_separator, &path, escape_formulas)?;
             } else {
+                let column = Key::from_bytes(&path);
+                if result.get(&column).is_some() {
+                    return Err(Error::not_encodable(format!(
+                        "Multiple values map to the CSV column \"{}\".",
+                        String::from_utf8_lossy(&path)
+                    )));
+                }
                 let value = if escape_formulas && starts_formula(&value)? {
                     escaped(&value)?
                 } else {
@@ -186,7 +191,7 @@ impl CsvEncoder {
                         other => other,
                     }
                 };
-                result.insert(Key::from_bytes(&path), value);
+                result.insert(column, value);
             }
         }
         Ok(())
@@ -281,46 +286,24 @@ fn too_deep() -> Error {
     Error::not_encodable("CSV headers are nested too deeply for the size of the data.")
 }
 
-/// `$s[$offset] = $value` on a string: the first byte of the value at the
-/// offset, spaces filling a gap.
-fn write_string_offset(target: &mut Value, offset: i64, value: &Value) -> Result<()> {
-    let mut bytes = to_bytes(target)?;
-    let replacement = to_bytes(value)?;
-    let Some(&byte) = replacement.first() else {
-        return Err(Error::php(Thrown::new(
-            "Error",
-            "Cannot assign an empty string to a string offset",
-            0,
-        )));
-    };
-    let offset = usize::try_from(offset).unwrap_or(0);
-    if bytes.len() <= offset {
-        bytes.resize(offset + 1, b' ');
-    }
-    bytes[offset] = byte;
-    *target = Value::String(PhpString::from(bytes));
-    Ok(())
-}
-
-fn string_offset_error() -> Error {
-    Error::php(Thrown::new(
-        "TypeError",
-        "Cannot access offset of type string on string",
-        0,
-    ))
-}
-
 /// `$arr = &$item; ... $arr[$headerName] = $value` along `path`, with the
 /// array budget.
 fn assign(array: &mut PhpArray, path: &[Key], value: Value, array_budget: &mut i64) -> Result<()> {
     let Some((key, rest)) = path.split_first() else {
         return Ok(());
     };
+    let current = array.get(key).filter(|v| !v.is_null());
+    if current.is_some_and(|v| rest.is_empty() == matches!(v, Value::Array(_))) {
+        return Err(Error::not_encodable(format!(
+            "CSV header \"{}\" cannot be both a value and a nested array.",
+            String::from_utf8_lossy(&key.bytes())
+        )));
+    }
     if rest.is_empty() {
         array.insert(key.clone(), value);
         return Ok(());
     }
-    if array.get(key).is_none_or(|v| matches!(v, Value::Null)) {
+    if current.is_none() {
         *array_budget -= 1;
         if *array_budget < 0 {
             return Err(too_deep());
@@ -329,20 +312,7 @@ fn assign(array: &mut PhpArray, path: &[Key], value: Value, array_budget: &mut i
     }
     match array.get_mut(key) {
         Some(Value::Array(inner)) => assign(inner, rest, value, array_budget),
-        Some(target @ Value::String(_)) => match (&rest[0], rest.len()) {
-            (Key::Int(offset), 1) => write_string_offset(target, *offset, &value),
-            (Key::Int(_), _) => Err(Error::php(Thrown::new(
-                "Error",
-                "Cannot create references to/from string offsets",
-                0,
-            ))),
-            (Key::Str(_), _) => Err(string_offset_error()),
-        },
-        _ => Err(Error::php(Thrown::new(
-            "Error",
-            "Cannot use a scalar value as an array",
-            0,
-        ))),
+        _ => Ok(()),
     }
 }
 
@@ -475,39 +445,36 @@ impl DecoderInterface for CsvEncoder {
         let delimiter = single_byte(&options.delimiter, "fgetcsv", "Argument #3 ($separator)")?;
         let enclosure = single_byte(&options.enclosure, "fgetcsv", "Argument #4 ($enclosure)")?;
 
-        let mut headers: Option<Vec<Vec<HeaderPart>>> = None;
-        let mut nb_headers = 0;
+        let no_headers = self.option(context, NO_HEADERS_KEY).is_truthy();
+
+        let mut headers: Vec<Vec<HeaderPart>> = Vec::new();
+        let mut is_first = true;
+        let mut header_width = 0;
         let mut result: Vec<Value> = Vec::new();
 
         for cols in read_rows(&mut reader, delimiter, enclosure) {
             let nb_cols = cols.len();
 
-            if headers.is_none() {
-                nb_headers = nb_cols;
-                if self.option(context, NO_HEADERS_KEY).is_truthy() {
-                    let user_headers = match self.option(context, HEADERS_KEY) {
-                        Value::Array(headers) => headers,
-                        _ => PhpArray::new(),
-                    };
-                    let mut list = Vec::with_capacity(nb_cols);
-                    for i in 0..nb_cols {
+            if is_first || (no_headers && nb_cols > header_width) {
+                header_width = nb_cols;
+                if no_headers {
+                    for i in headers.len()..nb_cols {
                         let index = i64::try_from(i).unwrap_or(i64::MAX);
-                        match user_headers
+                        match options
+                            .headers
                             .get(&Key::Int(index))
-                            .filter(|v| !matches!(v, Value::Null))
+                            .filter(|v| !v.is_null())
                         {
-                            Some(header) => list.push(
+                            Some(header) => headers.push(
                                 explode(&options.key_separator, &to_bytes(header)?, usize::MAX)?
                                     .into_iter()
                                     .map(HeaderPart::Name)
                                     .collect(),
                             ),
-                            None => list.push(vec![HeaderPart::Index(index)]),
+                            None => headers.push(vec![HeaderPart::Index(index)]),
                         }
                     }
-                    headers = Some(list);
                 } else {
-                    let mut list = Vec::with_capacity(nb_cols);
                     for col in &cols {
                         let header = explode(
                             &options.key_separator,
@@ -519,18 +486,16 @@ impl DecoderInterface for CsvEncoder {
                                 "CSV headers cannot be nested more than {MAX_HEADER_DEPTH} levels deep."
                             )));
                         }
-                        list.push(header.into_iter().map(HeaderPart::Name).collect());
+                        headers.push(header.into_iter().map(HeaderPart::Name).collect());
                     }
-                    headers = Some(list);
+                    is_first = false;
                     continue;
                 }
+                is_first = false;
             }
 
-            let Some(headers) = headers.as_ref() else {
-                continue;
-            };
             let mut item = PhpArray::new();
-            for (i, col) in cols.iter().enumerate().take(nb_headers) {
+            for (i, col) in cols.iter().enumerate().take(header_width) {
                 let header = &headers[i];
                 level_budget -= i64::try_from(header.len()).unwrap_or(i64::MAX);
                 if level_budget < 0 {

@@ -2,17 +2,21 @@
 //!
 //! Upstream: symfony/serializer Tests/Encoder/XmlEncoderTest.php
 
+use std::fmt::Write as _;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use php_date::DateTimeImmutable;
 use php_value::object::ArrayObject;
 use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_serializer::encoder::xml_encoder::{
     CDATA_WRAPPING_NAME_PATTERN, DECODER_IGNORED_NODE_TYPES, ENCODER_IGNORED_NODE_TYPES,
     PRESERVE_NUMERIC_KEYS, ROOT_NODE_NAME, XmlEncoder,
 };
 use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use symfony_serializer::exception::Class;
 use symfony_serializer::normalizer::{
     CustomNormalizer, NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
@@ -1446,4 +1450,351 @@ fn a_dom_document_is_saved_as_it_is() {
         ),
         "<r><!--c--></r>"
     );
+}
+
+/// `<?xml version="1.0"?>`, a line and a line break.
+fn document(body: &str) -> String {
+    format!("<?xml version=\"1.0\"?>\n{body}\n")
+}
+
+#[test]
+fn testCarriageReturnsAreKept() {
+    let encoder = set_up().encoder;
+    let data = Value::Array(php_array![
+        "plain" => "Paul\r\nMartha",
+        "special" => "Paul &\r\n<Martha>\r",
+    ]);
+
+    let xml = encode(&encoder, &data, &PhpArray::new());
+
+    assert_eq!(
+        xml.replace("&#xD;", "&#13;"),
+        document(
+            "<response><plain>Paul&#13;\nMartha</plain><special>Paul &amp;&#13;\n&lt;Martha&gt;&#13;</special></response>"
+        )
+    );
+    assert!(decode(&encoder, &xml, &PhpArray::new()).identical(&data));
+}
+
+#[test]
+fn testDecodeNamespacesOfRootNode() {
+    let source = concat!(
+        r#"<app:response xmlns:app="http://www.w3.org/2007/app" xmlns="" xmlns:media="http://example.com/?a=1&amp;b=2" xmlns:xml="http://www.w3.org/XML/1998/namespace" app:foo="bar">"#,
+        r#"<media:group xmlns:gd="http://schemas.google.com/g/2005"/>"#,
+        "</app:response>",
+    );
+    let expected = Value::Array(php_array![
+        "@app:foo" => "bar",
+        "media:group" => "",
+        "@xmlns:media" => "http://example.com/?a=1&b=2",
+        "@xmlns" => Value::Null,
+        "@xmlns:app" => "http://www.w3.org/2007/app",
+    ]);
+    let actual = decode(&set_up().encoder, source, &PhpArray::new());
+
+    assert!(actual.identical(&expected), "{actual:?} !== {expected:?}");
+}
+
+#[test]
+fn testDecodeManyNamespacesOfRootNodeInLinearTime() {
+    let mut source = "<response".to_owned();
+    for i in 0..25000 {
+        let _ = write!(source, " xmlns:n{i}=\"urn:n\"");
+    }
+    source.push_str("><foo/></response>");
+
+    let start = Instant::now();
+    simplexml_load_string(source.as_bytes()).unwrap();
+    let parsing_time = start.elapsed();
+
+    let start = Instant::now();
+    let data = decode(&set_up().encoder, &source, &PhpArray::new());
+    let decoding_time = start.elapsed();
+
+    let Value::Array(data) = data else {
+        panic!("an array");
+    };
+    assert_eq!(
+        data.get(&Key::from("@xmlns:n24999")),
+        Some(&Value::from("urn:n"))
+    );
+    assert!(
+        decoding_time < 10 * parsing_time + Duration::from_millis(100),
+        "{decoding_time:?} for a document parsed in {parsing_time:?}"
+    );
+}
+
+/// `pack('v*', ...unpack('C*', $text))` and its like: each byte as a unit
+/// of `SIZE` bytes.
+fn wide<const SIZE: usize>(text: &str, unit: fn(u8) -> [u8; SIZE]) -> Vec<u8> {
+    text.bytes().flat_map(unit).collect()
+}
+
+const fn utf16le(byte: u8) -> [u8; 2] {
+    [byte, 0]
+}
+
+const fn utf16be(byte: u8) -> [u8; 2] {
+    [0, byte]
+}
+
+const fn ucs4be(byte: u8) -> [u8; 4] {
+    [0, 0, 0, byte]
+}
+
+const fn ucs4le(byte: u8) -> [u8; 4] {
+    [byte, 0, 0, 0]
+}
+
+const DOC_TYPE: &str = "<!DOCTYPE response><response>";
+const UTF_16_DOCUMENT: &str =
+    "<?xml version=\"1.0\" encoding=\"UTF-16\"?><!DOCTYPE response><response>";
+
+/// `provideDocumentsWithDocType()`.
+#[rstest]
+#[case::without_declaration(DOC_TYPE)]
+#[case::after_prolog_content(format!("\u{feff}<?xml version=\"1.0\"?><!-- comment --><?example value?>{DOC_TYPE}"))]
+#[case::utf_16le_with_bom([b"\xFF\xFE".to_vec(), wide(UTF_16_DOCUMENT, utf16le)].concat())]
+#[case::utf_16be_with_bom([b"\xFE\xFF".to_vec(), wide(UTF_16_DOCUMENT, utf16be)].concat())]
+#[case::utf_16be_with_declaration(wide(UTF_16_DOCUMENT, utf16be))]
+#[case::utf_32be(wide(UTF_16_DOCUMENT, ucs4be))]
+#[case::malformed_processing_instruction(format!("<?<!-- ?> -->{DOC_TYPE}"))]
+#[case::declaration_closed_without_question_mark(format!("<?xml version=\"1.0\">{DOC_TYPE}?><response/></response>"))]
+#[case::declaration_closed_without_question_mark_after_encoding(format!("<?xml version=\"1.0\" encoding=\"UTF-8\" >{DOC_TYPE}<!-- ?><response> -->"))]
+#[case::ebcdic(b"\x4C\x6F\xA7\x94\x93\x40\xA5\x85\x99\xA2\x89\x96\x95\x7E\x7F\xF1\x4B\xF0\x7F\x6F\x6E\x4C\x5A\xC4\xD6\xC3\xE3\xE8\xD7\xC5\x40\x99\x6E\x4C\x99\x6E")]
+#[case::escape_sequence_in_iso_2022_jp(
+    "<?xml version=\"1.0\" encoding=\"ISO-2022-JP\"?><!DOC\x1B(BTYPE response><response>"
+)]
+#[case::long_processing_instruction_target(format!("<?{}\u{e9} {DOC_TYPE}<!-- ?><response> -->", "a".repeat(50000)))]
+#[case::long_processing_instruction_target_once_decoded([
+    b"<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><?".to_vec(),
+    vec![0xE9; 25001],
+    format!(" {DOC_TYPE}<!-- ?><response> -->").into_bytes(),
+].concat())]
+#[case::too_long_prolog(format!("<!-- {} --><response><![CDATA[{DOC_TYPE}]]></response>", "a".repeat(50000)))]
+#[case::ucs_4_with_a_byte_order_mark_in_the_keyword([
+    wide("<!", ucs4be),
+    b"\0\0\xFE\xFF".to_vec(),
+    wide(&DOC_TYPE[2..], ucs4be),
+].concat())]
+#[case::ucs_4_with_a_reversed_byte_order_mark_in_the_keyword([
+    wide("<!", ucs4be),
+    b"\xFF\xFE\0\0".to_vec(),
+    wide(&DOC_TYPE[2..], ucs4le),
+].concat())]
+#[case::utf_7(
+    "<?xml version=\"1.0\" encoding=\"UTF-7\"?>+ADwAIQ-DOCTYPE response+AD4APA-response+AD4-"
+)]
+#[case::utf_7_without_white_space_before_the_encoding(
+    "<?xml version=\"1.0\"encoding=\"UTF-7\"?>+ADwAIQ-DOCTYPE response+AD4APA-response+AD4-"
+)]
+#[case::utf_7_after_many_blanks(format!(
+    "<?xml version=\"1.0\"{}encoding=\"UTF-7\"?>+ADwAIQ-DOCTYPE response+AD4APA-response+AD4-",
+    " ".repeat(1_000_000)
+))]
+fn testDocTypeIsRefusedBeforeParsing(#[case] xml: impl AsRef<[u8]>) {
+    let error = set_up()
+        .encoder
+        .decode(xml.as_ref(), "xml", &PhpArray::new())
+        .unwrap_err();
+
+    assert!(matches!(error.class, Class::NotEncodableValue), "{error:?}");
+    assert_eq!(error.message, "Document types are not allowed.");
+}
+
+const DOC_TYPE_TEXT: &str = "<!-- <!DOCTYPE response> --><?example value?><response><![CDATA[<!DOCTYPE response>]]></response>";
+
+/// `provideDocumentsWithDocTypeText()`.
+#[rstest]
+#[case::utf_8(DOC_TYPE_TEXT)]
+#[case::iso_8859_1([
+    b"<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><?ex\xE9mple value?>",
+    DOC_TYPE_TEXT.as_bytes(),
+].concat())]
+#[case::windows_1252([
+    b"<?xml version=\"1.0\" encoding=\"Windows-1252\"?><?ex\xE9mple \x80?>",
+    DOC_TYPE_TEXT.as_bytes(),
+].concat())]
+#[case::long_prolog(format!("<!-- {} -->{DOC_TYPE_TEXT}", "a".repeat(40000)))]
+#[case::long_prolog_in_iso_8859_1([
+    b"<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><!-- ",
+    &*vec![0xE9; 15000],
+    b" -->",
+    DOC_TYPE_TEXT.as_bytes(),
+].concat())]
+#[case::unicode_processing_instruction(format!("<?ex\u{e9}mple value?>{DOC_TYPE_TEXT}"))]
+fn testDocTypeTextIsAllowed(#[case] xml: impl AsRef<[u8]>) {
+    let decoded = set_up()
+        .encoder
+        .decode(xml.as_ref(), "xml", &PhpArray::new())
+        .unwrap();
+
+    assert_eq!(decoded, Value::from("<!DOCTYPE response>"));
+}
+
+#[test]
+fn testDecodeUtf16WithBytesOfByteOrderMarks() {
+    let text = "\u{FEFF}\u{FE44}\u{FF}\u{FF21}";
+    let document = [
+        b"\xFF\xFE".to_vec(),
+        wide(
+            "<?xml version=\"1.0\" encoding=\"UTF-16\"?><response>",
+            utf16le,
+        ),
+        text.encode_utf16().flat_map(u16::to_le_bytes).collect(),
+        wide("</response>", utf16le),
+    ]
+    .concat();
+
+    assert_eq!(
+        set_up()
+            .encoder
+            .decode(&document, "xml", &PhpArray::new())
+            .unwrap(),
+        Value::from(text)
+    );
+}
+
+#[test]
+fn testDecodeOtherDeclaredEncoding() {
+    assert_eq!(
+        decode(
+            &set_up().encoder,
+            "<?xml version=\"1.0\" encoding=\"UTF-7\"?><response>caf+AOk-</response>",
+            &PhpArray::new()
+        ),
+        Value::from("caf\u{e9}")
+    );
+}
+
+#[test]
+fn testEncodeCommentWithHyphens() {
+    assert_eq!(
+        encode(
+            &set_up().encoder,
+            &Value::Array(php_array!["#comment" => " - foo-bar > "]),
+            &PhpArray::new()
+        ),
+        document("<response><!-- - foo-bar > --></response>")
+    );
+}
+
+/// `provideCommentsThatAreNotWellFormed()`.
+#[rstest]
+#[case::end_of_comment(" --></metadata><role>admin</role><metadata><!--")]
+#[case::double_hyphen("foo--bar")]
+#[case::trailing_hyphen("foo-")]
+fn testEncodeCommentThatIsNotWellFormed(#[case] comment: &str) {
+    let error = set_up()
+        .encoder
+        .encode(
+            &Value::Array(php_array![
+                "metadata" => php_array!["#comment" => comment],
+                "role" => "user",
+            ]),
+            "xml",
+            &PhpArray::new(),
+        )
+        .unwrap_err();
+
+    assert!(matches!(error.class, Class::NotEncodableValue), "{error:?}");
+    assert_eq!(
+        error.message,
+        "An XML comment cannot contain \"--\" nor end with \"-\"."
+    );
+}
+
+#[test]
+fn testEncodeArrayWithInvalidElementNameAsItem() {
+    let source = Value::Array(php_array![
+        "A B" => php_array!["foo" => "bar"],
+        "1st" => php_array!["baz", "qux"],
+    ]);
+
+    assert_eq!(
+        encode(&set_up().encoder, &source, &PhpArray::new()),
+        document(
+            r#"<response><item key="A B"><foo>bar</foo></item><item key="1st"><item key="0">baz</item><item key="1">qux</item></item></response>"#
+        )
+    );
+}
+
+#[test]
+fn testEncodeArrayWithValidXmlNameAsElement() {
+    // isElementNameValid() rejects these names, but XML allows combining marks and U+00B7 after the first character
+    let source = Value::Array(php_array![
+        "\u{928}\u{93e}\u{92e}" => php_array!["foo" => "bar"],
+        "a\u{b7}b" => php_array!["baz", "qux"],
+    ]);
+
+    assert_eq!(
+        encode(&set_up().encoder, &source, &PhpArray::new()),
+        document(
+            "<response><\u{928}\u{93e}\u{92e}><foo>bar</foo></\u{928}\u{93e}\u{92e}><a\u{b7}b>baz</a\u{b7}b><a\u{b7}b>qux</a\u{b7}b></response>"
+        )
+    );
+}
+
+#[test]
+fn testEncodeNameRejectedByDomAsItem() {
+    // \pL matches these letters, but XML names don't allow them
+    let source = Value::Array(php_array![
+        "\u{b5}" => "foo",
+        "\u{aa}" => php_array!["bar" => "baz"],
+        "a\n" => "qux",
+        "@\u{ba}" => "quux",
+    ]);
+
+    assert_eq!(
+        encode(&set_up().encoder, &source, &PhpArray::new()),
+        document(
+            "<response><item key=\"&#xB5;\">foo</item><item key=\"&#xAA;\"><bar>baz</bar></item><item key=\"a&#10;\">qux</item><item key=\"@&#xBA;\">quux</item></response>"
+        )
+    );
+}
+
+#[test]
+fn testEncodeNameThatIsNotQualifiedAsItem() {
+    let encoder = set_up().encoder;
+    let source = php_array![
+        ":a" => php_array!["foo" => "bar"],
+        "b:" => "baz",
+        "c:d:e" => "qux",
+        "f:1" => "quux",
+        "@g:" => "corge",
+    ];
+
+    let xml = encode(&encoder, &Value::Array(source.clone()), &PhpArray::new());
+
+    assert_eq!(
+        xml,
+        document(
+            r#"<response><item key=":a"><foo>bar</foo></item><item key="b:">baz</item><item key="c:d:e">qux</item><item key="f:1">quux</item><item key="@g:">corge</item></response>"#
+        )
+    );
+    let mut expected = php_array![":a" => php_array!["@key" => ":a", "foo" => "bar"]];
+    expected.union(&source);
+    assert!(decode(&encoder, &xml, &PhpArray::new()).identical(&Value::Array(expected)));
+}
+
+#[test]
+fn testEncodePrefixedNameAsElement() {
+    let encoder = set_up().encoder;
+    let source = Value::Array(php_array![
+        "@xmlns:a" => "urn:a",
+        "a:b" => "foo",
+        "a:\u{928}\u{93e}\u{92e}" => php_array!["bar" => "baz"],
+        "a:\u{30fd}" => "qux",
+        "xml:lang" => "en",
+    ]);
+
+    let xml = encode(&encoder, &source, &PhpArray::new());
+
+    assert_eq!(
+        xml,
+        document(
+            "<response xmlns:a=\"urn:a\"><a:b>foo</a:b><a:\u{928}\u{93e}\u{92e}><bar>baz</bar></a:\u{928}\u{93e}\u{92e}><a:\u{30fd}>qux</a:\u{30fd}><xml:lang>en</xml:lang></response>"
+        )
+    );
+    assert_equals(&decode(&encoder, &xml, &PhpArray::new()), &source);
 }

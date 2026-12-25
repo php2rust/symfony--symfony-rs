@@ -19,7 +19,9 @@ use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::Error;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
-use symfony_property_info::dependency_injection::extractor_objects::PropertyInfoExtractorObject;
+use symfony_property_info::dependency_injection::extractor_objects::{
+    PropertyInfoExtractorObject, SharedPropertyInfo,
+};
 
 use super::component_of;
 use crate::Component;
@@ -34,6 +36,7 @@ use crate::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
     SnakeCaseToCamelCaseNameConverter,
 };
+use crate::normalizer::object_normalizer::ObjectInfoExtractor;
 use crate::normalizer::{
     ArrayDenormalizer, BackedEnumNormalizer, DateTimeNormalizer, DateTimeZoneNormalizer,
     JsonSerializableNormalizer, ObjectNormalizer, ObjectNormalizerArgs, ProblemNormalizer,
@@ -327,8 +330,11 @@ fn construct_object_normalizer(arguments: &PhpArray) -> Result<Value> {
             arguments,
             (class, 7, "propertyInfoExtractor"),
             |value| {
-                property_info(value)
-                    .map(|e| e as Arc<dyn symfony_property_info::PropertyAccessExtractor>)
+                property_info(value).map(|extractor| {
+                    let shared: Arc<dyn ObjectInfoExtractor> =
+                        Arc::new(SharedPropertyInfo(extractor));
+                    shared
+                })
             },
         )?,
     };

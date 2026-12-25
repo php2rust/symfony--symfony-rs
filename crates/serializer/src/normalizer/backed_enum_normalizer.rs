@@ -109,7 +109,12 @@ impl DenormalizerInterface for BackedEnumNormalizer {
         }
 
         let cases = php::enum_cases(ty).unwrap_or_default();
+        let is_fractional = matches!(data, Value::String(_))
+            && php::is_numeric(&data)
+            && php_value::ops::to_float(&data).fract() != 0.0
+            && class_table::enum_backing_type(ty) == Some(TypeIdentifier::Int);
         let error = match backed_enum_from(ty, &cases, &data) {
+            _ if is_fractional => EnumFromError::TypeError(String::new()),
             Some(Ok(case)) => return Ok(Value::Object(case)),
             Some(Err(error)) => error,
             None => EnumFromError::TypeError(format!("{ty}::from() is not a backed enum")),

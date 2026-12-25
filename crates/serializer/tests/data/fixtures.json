@@ -2619,6 +2619,165 @@
         ]
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionA",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionA",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "instances",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionA",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionA",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var DummyNestedUnionA|DummyNestedUnionB|null */",
+                "attributes": []
+            },
+            {
+                "name": "v",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionA",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": "/** @var int */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionB",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionB",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionB",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var DummyNestedUnionA|DummyNestedUnionB|null */",
+                "attributes": []
+            },
+            {
+                "name": "v",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyNestedUnionB",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": "/** @var string */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\DummyNormalizer",
         "kind": "class",
         "abstract": true,
@@ -6201,6 +6360,242 @@
                 "default": null,
                 "doc": null,
                 "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\Attributes\\ContextClassDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Attributes/ContextClassDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\Serializer\\Attribute\\Context",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "string",
+                                            "Zm9v"
+                                        ],
+                                        [
+                                            "string",
+                                            "dmFsdWU="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            [
+                "Symfony\\Component\\Serializer\\Attribute\\Context",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "Y29udGV4dA=="
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "string",
+                                            "Zm9v"
+                                        ],
+                                        [
+                                            "string",
+                                            "dmFsdWVfZm9yX2dyb3VwX2E="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "Z3JvdXBz"
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YQ=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            [
+                "Symfony\\Component\\Serializer\\Attribute\\Context",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "bm9ybWFsaXphdGlvbkNvbnRleHQ="
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "string",
+                                            "YmFy"
+                                        ],
+                                        [
+                                            "string",
+                                            "dmFsdWVfZm9yX2dyb3VwX2I="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "Z3JvdXBz"
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "Yg=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "foo",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\Attributes\\ContextClassDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "bar",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\Attributes\\ContextClassDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Context",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "Y29udGV4dA=="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Zm9v"
+                                                ],
+                                                [
+                                                    "string",
+                                                    "cHJvcGVydHlfdmFsdWVfZm9yX2dyb3VwX2E="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z3JvdXBz"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YQ=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
             }
         ],
         "constants": []
@@ -13299,6 +13694,79 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\DummyWithUploadedFile",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/DummyWithUploadedFile.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\DummyWithUploadedFile",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "file",
+                        "type": "?Symfony\\Component\\HttpFoundation\\File\\UploadedFile",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "file",
+                        [
+                            "var",
+                            "file"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "file",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\DummyWithUploadedFile",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\DummyWithVariadicParameter",
         "kind": "class",
         "abstract": false,
@@ -15304,6 +15772,125 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\NumericStringBackedEnumDummy",
+        "kind": "enum",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/NumericStringBackedEnumDummy.php",
+        "parent": null,
+        "interfaces": [
+            "UnitEnum",
+            "BackedEnum"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": "string",
+        "cases": [
+            [
+                "V1_5",
+                [
+                    "string",
+                    "MS41"
+                ]
+            ]
+        ],
+        "methods": [
+            {
+                "name": "cases",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\NumericStringBackedEnumDummy",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "from",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\NumericStringBackedEnumDummy",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "tryFrom",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\NumericStringBackedEnumDummy",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?static",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\NumericStringBackedEnumDummy",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\NumericStringBackedEnumDummy",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\ObjectCollectionPropertyDummy",
         "kind": "class",
         "abstract": false,
@@ -16696,6 +17283,220 @@
             }
         ],
         "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveConstructorDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/RecursiveConstructorDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveConstructorDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param RecursiveConstructorDummy[] $children\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "children",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "constructed",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "children",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var RecursiveConstructorDummy[]\n     */",
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var string\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveVariadicConstructorDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/RecursiveVariadicConstructorDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveVariadicConstructorDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "children",
+                        "type": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveVariadicConstructorDummy",
+                        "optional": true,
+                        "variadic": true,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "constructed",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveVariadicConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveVariadicConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var string\n     */",
+                "attributes": []
+            },
+            {
+                "name": "children",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveVariadicConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var RecursiveVariadicConstructorDummy[]\n     */",
+                "attributes": []
+            }
+        ],
         "constants": []
     },
     {
@@ -18126,6 +18927,46 @@
                 ]
             },
             {
+                "name": "getAttributeNormalizationContext",
+                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "attribute",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "context",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
                 "name": "instantiateObject",
                 "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
                 "visibility": "protected",
@@ -18826,46 +19667,6 @@
                     {
                         "name": "value",
                         "type": "mixed",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "context",
-                        "type": "array",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    }
-                ]
-            },
-            {
-                "name": "getAttributeNormalizationContext",
-                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractNormalizer",
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "by_ref": false,
-                "return": "array",
-                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
-                "attributes": [],
-                "parameters": [
-                    {
-                        "name": "object",
-                        "type": "object",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "attribute",
-                        "type": "string",
                         "optional": false,
                         "variadic": false,
                         "reference": false,
@@ -20722,6 +21523,90 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\ListBeforeRequiredArgumentDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\ListBeforeRequiredArgumentDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param list<NestedObjectDummy> $lines\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "lines",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    },
+                    {
+                        "name": "reference",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "lines",
+                "class": "Symfony\\Component\\Serializer\\Tests\\ListBeforeRequiredArgumentDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "array",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "reference",
+                "class": "Symfony\\Component\\Serializer\\Tests\\ListBeforeRequiredArgumentDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Mapping\\Loader\\_AttrMap_ClassLevelSource",
         "kind": "class",
         "abstract": false,
@@ -21471,6 +22356,93 @@
                         ]
                     ]
                 ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    },
+                    {
+                        "name": "child",
+                        "type": "?Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "?Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
             }
         ],
         "constants": []
@@ -22601,6 +23573,46 @@
                 ]
             },
             {
+                "name": "getAttributeNormalizationContext",
+                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "attribute",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "context",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
                 "name": "getAttributes",
                 "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
                 "visibility": "protected",
@@ -23233,46 +24245,6 @@
                     {
                         "name": "value",
                         "type": "mixed",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "context",
-                        "type": "array",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    }
-                ]
-            },
-            {
-                "name": "getAttributeNormalizationContext",
-                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractNormalizer",
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "by_ref": false,
-                "return": "array",
-                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
-                "attributes": [],
-                "parameters": [
-                    {
-                        "name": "object",
-                        "type": "object",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "attribute",
-                        "type": "string",
                         "optional": false,
                         "variadic": false,
                         "reference": false,
@@ -24280,6 +25252,46 @@
                 ]
             },
             {
+                "name": "getAttributeNormalizationContext",
+                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "attribute",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "context",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
                 "name": "getAttributes",
                 "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
                 "visibility": "protected",
@@ -24912,46 +25924,6 @@
                     {
                         "name": "value",
                         "type": "mixed",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "context",
-                        "type": "array",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    }
-                ]
-            },
-            {
-                "name": "getAttributeNormalizationContext",
-                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractNormalizer",
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "by_ref": false,
-                "return": "array",
-                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
-                "attributes": [],
-                "parameters": [
-                    {
-                        "name": "object",
-                        "type": "object",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "attribute",
-                        "type": "string",
                         "optional": false,
                         "variadic": false,
                         "reference": false,
@@ -25747,6 +26719,46 @@
                 ]
             },
             {
+                "name": "getAttributeNormalizationContext",
+                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "attribute",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "context",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
                 "name": "instantiateObject",
                 "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
                 "visibility": "protected",
@@ -26505,46 +27517,6 @@
                     {
                         "name": "value",
                         "type": "mixed",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "context",
-                        "type": "array",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    }
-                ]
-            },
-            {
-                "name": "getAttributeNormalizationContext",
-                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractNormalizer",
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "by_ref": false,
-                "return": "array",
-                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
-                "attributes": [],
-                "parameters": [
-                    {
-                        "name": "object",
-                        "type": "object",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "attribute",
-                        "type": "string",
                         "optional": false,
                         "variadic": false,
                         "reference": false,
@@ -27361,6 +28333,46 @@
                 ]
             },
             {
+                "name": "getAttributeNormalizationContext",
+                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "attribute",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "context",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
                 "name": "instantiateObject",
                 "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
                 "visibility": "protected",
@@ -28119,46 +29131,6 @@
                     {
                         "name": "value",
                         "type": "mixed",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "context",
-                        "type": "array",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    }
-                ]
-            },
-            {
-                "name": "getAttributeNormalizationContext",
-                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractNormalizer",
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "by_ref": false,
-                "return": "array",
-                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
-                "attributes": [],
-                "parameters": [
-                    {
-                        "name": "object",
-                        "type": "object",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "attribute",
-                        "type": "string",
                         "optional": false,
                         "variadic": false,
                         "reference": false,
@@ -29521,6 +30493,223 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/AbstractObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "email",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "name",
+                        [
+                            "var",
+                            "name"
+                        ]
+                    ],
+                    [
+                        "assign",
+                        "email",
+                        [
+                            "var",
+                            "email"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "name"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "getEmail",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "email"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "cHVibGlj"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "b3duZXI="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "email",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "b3duZXI="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithPropertySameAsParentMethod",
         "kind": "class",
         "abstract": false,
@@ -29917,6 +31106,230 @@
                         [
                             "array",
                             []
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/AbstractObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "name"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "setName",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "name",
+                        [
+                            "var",
+                            "name"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "isVip",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "bool",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "vip"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "setVip",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "vip",
+                        "type": "bool",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "vip",
+                        [
+                            "var",
+                            "vip"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Y3VzdG9tZXI6d3JpdGU="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "vip",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "bool",
+                    false
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YWRtaW46d3JpdGU="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
                         ]
                     ]
                 ]
@@ -46492,6 +47905,46 @@
                 ]
             },
             {
+                "name": "getAttributeNormalizationContext",
+                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "attribute",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "context",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
                 "name": "getAttributes",
                 "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer",
                 "visibility": "protected",
@@ -47124,46 +48577,6 @@
                     {
                         "name": "value",
                         "type": "mixed",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "context",
-                        "type": "array",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    }
-                ]
-            },
-            {
-                "name": "getAttributeNormalizationContext",
-                "class": "Symfony\\Component\\Serializer\\Normalizer\\AbstractNormalizer",
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "by_ref": false,
-                "return": "array",
-                "doc": "/**\n     * Computes the normalization context merged with current one. Metadata always wins over global context, as more specific.\n     *\n     * @internal\n     */",
-                "attributes": [],
-                "parameters": [
-                    {
-                        "name": "object",
-                        "type": "object",
-                        "optional": false,
-                        "variadic": false,
-                        "reference": false,
-                        "promoted": false,
-                        "attributes": []
-                    },
-                    {
-                        "name": "attribute",
-                        "type": "string",
                         "optional": false,
                         "variadic": false,
                         "reference": false,
@@ -48291,6 +49704,256 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedCollection",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/ObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "dXNlcg=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getRoles",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YWRtaW4="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "roles"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "addRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "push",
+                        "roles",
+                        [
+                            "var",
+                            "role"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "removeRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "roles"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "roles",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedCollection",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "Uk9MRV9VU0VS"
+                            ]
+                        ]
+                    ]
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YWRtaW4="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedMagicGetPrivateProperty",
         "kind": "class",
         "abstract": false,
@@ -48394,6 +50057,272 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedPeople",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/ObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getPersons",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedPeople",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "dXNlcg=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "people"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "getPeople",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedPeople",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YWRtaW4="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "people"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "addPerson",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedPeople",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "person",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "push",
+                        "people",
+                        [
+                            "var",
+                            "person"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "removePerson",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedPeople",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "person",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedPeople",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Ignore",
+                        [
+                            "array",
+                            []
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "people"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "people",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithGroupedPeople",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "Uk9MRV9VU0VS"
+                            ]
+                        ]
+                    ]
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YWRtaW4="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithHasGetterDummy",
         "kind": "class",
         "abstract": false,
@@ -48480,6 +50409,190 @@
                 ],
                 "doc": null,
                 "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithIgnoredCollection",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/ObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithIgnoredCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getRoles",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithIgnoredCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Ignore",
+                        [
+                            "array",
+                            []
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "roles"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "addRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithIgnoredCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "push",
+                        "roles",
+                        [
+                            "var",
+                            "role"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "removeRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithIgnoredCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithIgnoredCollection",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Ignore",
+                        [
+                            "array",
+                            []
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "roles"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "roles",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithIgnoredCollection",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "Uk9MRV9VU0VS"
+                            ]
+                        ]
+                    ]
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Ignore",
+                        [
+                            "array",
+                            []
+                        ]
+                    ]
+                ]
             }
         ],
         "constants": []
@@ -50599,6 +52712,270 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithRoleAndRoles",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/ObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getRoles",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithRoleAndRoles",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YWRtaW4="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "roles"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "addRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithRoleAndRoles",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "push",
+                        "roles",
+                        [
+                            "var",
+                            "role"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "removeRole",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithRoleAndRoles",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "role",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithRoleAndRoles",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Ignore",
+                        [
+                            "array",
+                            []
+                        ]
+                    ]
+                ],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "roles"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "role",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithRoleAndRoles",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "string",
+                    "Uk9MRV9VU0VS"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "dXNlcg=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "roles",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithRoleAndRoles",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "Uk9MRV9VU0VS"
+                            ]
+                        ]
+                    ]
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YWRtaW4="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectWithStaticMethodWithGroups",
         "kind": "class",
         "abstract": false,
@@ -51082,6 +53459,420 @@
                 ],
                 "doc": null,
                 "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\OrderWithCustomerContext",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/AbstractObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getCustomer",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\OrderWithCustomerContext",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "customer"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "setCustomer",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\OrderWithCustomerContext",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "customer",
+                        "type": "?Symfony\\Component\\Serializer\\Tests\\Normalizer\\CustomerWithWriteGroups",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "customer",
+                        [
+                            "var",
+                            "customer"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "customer",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\OrderWithCustomerContext",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Context",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "ZGVub3JtYWxpemF0aW9uQ29udGV4dA=="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Z3JvdXBz"
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "int",
+                                                                0
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "Y3VzdG9tZXI6d3JpdGU="
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentKeepingChildGroups",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/AbstractObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentKeepingChildGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "child",
+                        "type": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "child",
+                        [
+                            "var",
+                            "child"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "getChild",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentKeepingChildGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "child"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentKeepingChildGroups",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "cHVibGlj"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentWideningChildGroups",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/AbstractObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentWideningChildGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "child",
+                        "type": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "child",
+                        [
+                            "var",
+                            "child"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "getChild",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentWideningChildGroups",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ChildWithGroups",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "child"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ParentWideningChildGroups",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "cHVibGlj"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Context",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bm9ybWFsaXphdGlvbkNvbnRleHQ="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "Z3JvdXBz"
+                                                ],
+                                                [
+                                                    "array",
+                                                    [
+                                                        [
+                                                            [
+                                                                "int",
+                                                                0
+                                                            ],
+                                                            [
+                                                                "string",
+                                                                "b3duZXI="
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
             }
         ],
         "constants": []
@@ -57078,6 +59869,59 @@
                         ]
                     ]
                 ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\PropertyChainDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\Serializer\\Tests\\PropertyChainDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "child",
+                "class": "Symfony\\Component\\Serializer\\Tests\\PropertyChainDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\Serializer\\Tests\\PropertyChainDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
             }
         ],
         "constants": []

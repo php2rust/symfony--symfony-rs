@@ -8285,6 +8285,7 @@ name = "symfony-serializer"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
+ "encoding_rs",
  "getrandom 0.4.4",
  "num-bigint 0.5.1",
  "php2rs-rustfony-console",
@@ -8299,6 +8300,7 @@ dependencies = [
  "rstest",
  "seld-jsonlint",
  "serde_json",
+ "stacker",
  "symfony-cache",
  "symfony-config",
  "symfony-dependency-injection",
