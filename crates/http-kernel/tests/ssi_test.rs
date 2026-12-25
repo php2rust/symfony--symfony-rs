@@ -258,3 +258,48 @@ fn testHandleWhenResponseIsNot200AndAltIsPresent() {
             .to_string_lossy()
     );
 }
+
+/// `$ssi->process()` of a text with a content type.
+fn processed(text: &str, content_type: &str) -> Vec<String> {
+    let response = new_response(text, 200, &[("Content-Type", one(content_type))]);
+    Ssi::new().process(&create("/"), &response).unwrap();
+    explode_boundary(&response)
+}
+
+#[test]
+fn testProcessIgnoresTagsInCdataSections() {
+    let cdata = "<![CDATA[<!--#include virtual=\"/a\" -->]]>";
+    assert_eq!(
+        vec![
+            String::new(),
+            format!("<r>{cdata}"),
+            format!("...\n\n\n{cdata}</r><![CDATA[ <!--#include virtual=\"...\" -->"),
+            String::new(),
+        ],
+        processed(
+            &format!(
+                "<r>{cdata}<!--#include virtual=\"...\" -->{cdata}</r><![CDATA[ <!--#include virtual=\"...\" -->"
+            ),
+            "text/xml"
+        )
+    );
+
+    assert_eq!(
+        vec!["", cdata, "...\n\n\n", ""],
+        processed(
+            &format!("{cdata}<!--#include virtual=\"...\" -->"),
+            "text/html"
+        )
+    );
+}
+
+#[test]
+fn testProcessDoesNotIgnoreTagsInComments() {
+    assert_eq!(
+        vec!["", "<!-- ", "...\n\n\n --><!-- ", "/a\n\n\n", ""],
+        processed(
+            "<!-- <!--#include virtual=\"...\" --> --><!-- <!--#include virtual=\"/a\" -->",
+            "text/html"
+        )
+    );
+}

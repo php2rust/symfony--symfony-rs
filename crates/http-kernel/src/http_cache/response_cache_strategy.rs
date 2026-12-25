@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
 use php_value::datetime::DateTimeImmutable;
 use php_value::numeric::int_cast;
+use php_value::{PhpString, Value};
 use symfony_http_foundation::response::Response;
 
 use super::response_cache_strategy_interface::ResponseCacheStrategyInterface;
@@ -69,6 +69,8 @@ pub struct ResponseCacheStrategy {
     is_not_cacheable_response_embedded: bool,
     age: i64,
     last_modified: LastModified,
+    /// `$this->vary`: the header names, by their lowercase names.
+    vary: Vec<(Vec<u8>, PhpString)>,
     /// `$this->flagDirectives`, in `FLAG_DIRECTIVES` order (`None` is
     /// null).
     flag_directives: [Option<bool>; 8],
@@ -100,6 +102,7 @@ impl ResponseCacheStrategy {
             is_not_cacheable_response_embedded: false,
             age: 0,
             last_modified: LastModified::Null,
+            vary: Vec::new(),
             flag_directives: [None; 8],
             max_age: Age::Null,
             s_maxage: Age::Null,
@@ -193,6 +196,13 @@ impl ResponseCacheStrategyInterface for ResponseCacheStrategy {
     fn add(&mut self, response: &Response) -> Result<(), Throwable> {
         self.embedded_responses += 1;
 
+        for name in response.get_vary() {
+            let key = name.as_bytes().to_ascii_lowercase();
+            if !key.is_empty() && !self.vary.iter().any(|(known, _)| *known == key) {
+                self.vary.push((key, name));
+            }
+        }
+
         for directive in OVERRIDE_DIRECTIVES {
             if response.headers().has_cache_control_directive(directive) {
                 *self.flag(directive) = Some(true);
@@ -273,6 +283,27 @@ impl ResponseCacheStrategyInterface for ResponseCacheStrategy {
         response.set_etag(None, false).map_err(foundation)?;
 
         self.add(response)?;
+
+        // The final response varies on every header that one of the embedded responses varies on.
+        if self.vary.iter().any(|(key, _)| key == b"*") {
+            response.set_vary("*", true).map_err(foundation)?;
+        } else {
+            let own: Vec<Vec<u8>> = response
+                .get_vary()
+                .iter()
+                .map(|name| name.as_bytes().to_ascii_lowercase())
+                .collect();
+            let missing: Vec<&[u8]> = self
+                .vary
+                .iter()
+                .filter(|(key, _)| !own.contains(key))
+                .map(|(_, name)| name.as_bytes())
+                .collect();
+            if !missing.is_empty() {
+                let missing = PhpString::from(missing.join(&b", "[..]));
+                response.set_vary(missing, false).map_err(foundation)?;
+            }
+        }
 
         response
             .headers_mut()

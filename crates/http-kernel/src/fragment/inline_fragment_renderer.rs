@@ -14,7 +14,7 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::ContractsEventDispatcherInterface;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::with_output;
-use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
@@ -122,6 +122,8 @@ impl InlineFragmentRenderer {
                     method: Some(PhpString::from("get")),
                     cookies,
                     server,
+                    // an empty content keeps the sub-request from reading the body of the main request from php://input
+                    content: Content::String(PhpString::default()),
                     ..Create::default()
                 },
             )

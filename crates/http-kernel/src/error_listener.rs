@@ -301,9 +301,13 @@ impl ErrorListener {
         let Some(logger) = self.get_logger(log_channel.as_deref()) else {
             return;
         };
+
+        // Keep placeholders in the message literal when logging the exception context.
+        let message = message.replace("{exception}", "{ exception }");
+
         logger.log(
             log_level,
-            message,
+            &message,
             vec![(
                 "exception".to_owned(),
                 ContextValue::Exception(Arc::clone(exception)),

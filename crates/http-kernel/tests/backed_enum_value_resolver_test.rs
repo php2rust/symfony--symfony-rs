@@ -1,4 +1,4 @@
-//! BackedEnumValueResolverTest.php at symfony/http-kernel v8.1.11, with
+//! BackedEnumValueResolverTest.php at symfony/http-kernel v8.1.15, with
 //! the `Suit` and `IntEnum` fixtures declared in an enum registry.
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/BackedEnumValueResolverTest.php Tests/Fixtures/Suit.php Tests/Fixtures/IntEnum.php
@@ -8,6 +8,7 @@ use std::sync::Arc;
 use php_value::constants::Registry;
 use php_value::object::EnumCase;
 use php_value::{Handle, PhpArray, Value};
+use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
@@ -46,6 +47,11 @@ fn enums() -> Arc<Registry> {
 /// `Suit::Hearts`.
 fn hearts(enums: &Registry) -> Value {
     enums.constant(&format!("{SUIT}::Hearts")).unwrap().clone()
+}
+
+/// `IntEnum::One`.
+fn one(enums: &Registry) -> Value {
+    enums.constant(&format!("{INT_ENUM}::One")).unwrap().clone()
 }
 
 /// `new Request([], [], $attributes)`.
@@ -143,6 +149,30 @@ fn testResolve() {
             create_argument_metadata("suit", SUIT, false),
             vec![hearts(&enums)],
         ),
+        (
+            "int enum from int",
+            create_request(vec![("suit", Value::Int(1))]),
+            create_argument_metadata("suit", INT_ENUM, false),
+            vec![one(&enums)],
+        ),
+        (
+            "int enum from int string",
+            create_request(vec![("suit", Value::string("1"))]),
+            create_argument_metadata("suit", INT_ENUM, false),
+            vec![one(&enums)],
+        ),
+        (
+            "int enum from signed int string",
+            create_request(vec![("suit", Value::string("+1"))]),
+            create_argument_metadata("suit", INT_ENUM, false),
+            vec![one(&enums)],
+        ),
+        (
+            "int enum from zero-padded int string",
+            create_request(vec![("suit", Value::string("01"))]),
+            create_argument_metadata("suit", INT_ENUM, false),
+            vec![one(&enums)],
+        ),
     ];
     for (name, request, metadata, expected) in cases {
         let resolver = BackedEnumValueResolver::new(enums.clone());
@@ -193,5 +223,24 @@ fn testResolveThrowsOnTypeError() {
         &create_request(vec![("suit", Value::string("value"))]),
         &create_argument_metadata("suit", INT_ENUM, false),
         "Could not resolve the \"Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\IntEnum $suit\" controller argument: Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\IntEnum::from(): Argument #1 ($value) must be of type int, string given",
+    );
+}
+
+#[rstest]
+#[case::float_with_fraction("1.5")]
+#[case::float_with_zero_fraction("1.0")]
+#[case::scientific_notation("1e0")]
+#[case::leading_whitespace(" 1")]
+#[case::trailing_whitespace("1 ")]
+#[case::trailing_newline("1\n")]
+#[case::positive_overflow("999999999999999999999999999999")]
+#[case::negative_overflow("-999999999999999999999999999999")]
+fn testResolveThrowsNotFoundOnNonIntegerNumericValue(#[case] value: &str) {
+    assert_not_found(
+        &create_request(vec![("suit", Value::string(value))]),
+        &create_argument_metadata("suit", INT_ENUM, false),
+        &format!(
+            "Could not resolve the \"{INT_ENUM} $suit\" controller argument: \"{value}\" is not a valid backing value for enum \"{INT_ENUM}\"."
+        ),
     );
 }

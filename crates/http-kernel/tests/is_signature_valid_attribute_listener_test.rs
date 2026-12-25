@@ -1,11 +1,11 @@
 //! IsSignatureValidAttributeListenerTest.php at symfony/http-kernel
-//! v8.1.11. Names and assertions are PHPUnit's. The `UriSigner` mock is a
+//! v8.1.15. Names and assertions are PHPUnit's. The `UriSigner` mock is a
 //! `RequestVerifier` that counts its `verify()` calls and records which
 //! request each got (`->with($request)`: the same request object here);
 //! the fixture controllers declare their `#[IsSignatureValid]`
 //! attributes.
 //!
-//! Upstream: symfony/http-kernel Tests/EventListener/IsSignatureValidAttributeListenerTest.php Tests/Fixtures/IsSignatureValidAttributeController.php Tests/Fixtures/IsSignatureValidAttributeMethodsController.php
+//! Upstream: symfony/http-kernel Tests/Attribute/IsSignatureValidTest.php Tests/EventListener/IsSignatureValidAttributeListenerTest.php Tests/Fixtures/IsSignatureValidAttributeController.php Tests/Fixtures/IsSignatureValidAttributeMethodsController.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -302,4 +302,10 @@ fn the_container_makes_the_listener() {
     verify(address.as_bytes()).unwrap();
     let error = verify(b"http://localhost/unsigned").unwrap_err();
     assert!(instance_of(error.as_ref(), UNSIGNED_URI_EXCEPTION));
+}
+
+#[test]
+fn testCommaSeparatedMethods() {
+    let attribute = IsSignatureValid::new(&["get, POST"]);
+    assert_eq!(vec!["GET", "POST", "HEAD"], attribute.methods);
 }

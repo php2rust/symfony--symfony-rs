@@ -1,4 +1,4 @@
-//! ContainerControllerResolverTest.php at symfony/http-kernel v8.1.11. Names
+//! ContainerControllerResolverTest.php at symfony/http-kernel v8.1.15. Names
 //! and assertions are PHPUnit's. It extends `ControllerResolverTest`, so the
 //! parent's test methods (`common/controller_resolver_test_class.rs`) run
 //! here too, on a `ContainerControllerResolver`. The test file's

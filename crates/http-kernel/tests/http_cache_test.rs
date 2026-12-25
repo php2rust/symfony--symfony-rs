@@ -1,4 +1,4 @@
-//! HttpCacheTest.php at symfony/http-kernel v8.1.11, with its
+//! HttpCacheTest.php at symfony/http-kernel v8.1.15, with its
 //! `HttpCacheTestCase`, `TestHttpKernel` and `TestMultipleHttpKernel`. Names and
 //! assertions are PHPUnit's.
 //!
@@ -30,7 +30,7 @@ use std::sync::{Arc, Mutex};
 use php_value::clock::{self, MockClock};
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::serialize::serialize;
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_http_foundation::binary_file_response::{self, FileArgument};
@@ -44,7 +44,7 @@ use symfony_http_kernel::controller::{
     Parameter, ResponseHandle,
 };
 use symfony_http_kernel::event::TerminateEvent;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, message_of};
 use symfony_http_kernel::http_cache::{
     Esi, HttpCache, Lock, Options, Store, StoreInterface, TraceLevel,
 };
@@ -91,6 +91,9 @@ enum Plan {
     Single(Next, Option<Customizer>),
     /// `TestMultipleHttpKernel`: `array_shift()` of each list.
     Multiple(VecDeque<Next>),
+    /// `TestHttpKernel` whose customizer throws `new
+    /// \RuntimeException($message)`.
+    Failing(&'static str),
     /// A subclass whose `callController()` builds its own response.
     Custom(Arc<dyn Fn(&RequestHandle) -> Response + Send + Sync>),
 }
@@ -107,7 +110,7 @@ struct KernelState {
 
 impl KernelState {
     /// `callController($request)`.
-    fn call_controller(&self, request: &RequestHandle) -> ResponseHandle {
+    fn call_controller(&self, request: &RequestHandle) -> Result<ResponseHandle, Throwable> {
         self.called.store(true, Ordering::SeqCst);
         let (next, customizer) = match &mut *self.plan.lock().unwrap() {
             Plan::Single(next, customizer) => (next.clone(), customizer.clone()),
@@ -116,7 +119,10 @@ impl KernelState {
                     .expect("TestMultipleHttpKernel has no response left"),
                 None,
             ),
-            Plan::Custom(build) => return Handle::new(build(request)),
+            Plan::Failing(message) => {
+                return Err(PhpException::new(PhpClass::RuntimeException, *message).throwable());
+            }
+            Plan::Custom(build) => return Ok(Handle::new(build(request))),
         };
         let headers = ResponseHeaderBag::new(
             next.headers
@@ -128,7 +134,7 @@ impl KernelState {
         if let Some(customizer) = customizer {
             customizer(request, &mut response);
         }
-        Handle::new(response)
+        Ok(Handle::new(response))
     }
 }
 
@@ -140,7 +146,7 @@ impl ControllerResolverInterface for Resolver {
         let state = self.0.clone();
         let request = request.clone();
         Ok(Some(Controller::new(move |_| {
-            Ok(ControllerResult::Response(state.call_controller(&request)))
+            Ok(ControllerResult::Response(state.call_controller(&request)?))
         })))
     }
 }
@@ -2965,13 +2971,12 @@ fn testHttpCacheIsSetAsATrustedProxy(#[case] existing: &[&str]) {
     };
     assert_eq!(existing, proxies(Request::get_trusted_proxies()));
 
-    // array_unique(array_merge($existing, ['127.0.0.1']))
-    let mut expected: Vec<&str> = existing.to_vec();
-    if !expected.contains(&"127.0.0.1") {
-        expected.push("127.0.0.1");
-    }
     t.kernel().assert(|backend_request| {
-        assert_eq!(expected, proxies(Request::get_trusted_proxies()));
+        assert!(
+            backend_request
+                .with_mut(|r| r.is_from_trusted_proxy())
+                .unwrap()
+        );
         assert_eq!(
             Some("10.0.0.1"),
             backend_request
@@ -3489,4 +3494,624 @@ fn testQueryMethodWithEmptyBodyIsCacheable() {
 
     assert_eq!(200, t.status());
     assert!(t.has_header("Age"));
+}
+
+/// `$this->store->isLocked()` and `$this->createStore()->isLocked()` of
+/// `Request::create('/', 'GET')`.
+fn assert_not_locked(t: &Test) {
+    let request = crate::http_cache::create("/");
+    assert!(!t.store.as_ref().unwrap().is_locked(&request).unwrap());
+    assert!(!t.create_store().is_locked(&request).unwrap());
+}
+
+/// Last-Modified makes the response validateable, so it is stored although
+/// it is already stale.
+fn store_stale_response(t: &mut Test) {
+    t.set_next_response(
+        200,
+        &[
+            ("Cache-Control", "public, max-age=0, must-revalidate"),
+            ("Last-Modified", "some while ago"),
+        ],
+        "Old response",
+    );
+    t.request("GET", "/");
+    t.assert_trace_contains("store");
+}
+
+#[test]
+fn testReleasesTheLockWhenTheRevalidatedResponseIsNotStored() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
+    let mut t = test();
+    store_stale_response(&mut t);
+
+    t.set_next_response(200, &[("Cache-Control", "private")], "New response");
+    t.request("GET", "/");
+    t.assert_trace_contains("invalid");
+    t.assert_trace_not_contains("store");
+
+    assert_not_locked(&t);
+}
+
+#[test]
+fn testReleasesTheLockWhenTheRevalidationThrows() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
+    let mut t = test();
+    store_stale_response(&mut t);
+
+    t.kernel = Some(TestKernel::new(Plan::Failing("Backend failure."), None));
+    let e = t
+        .try_request_with("GET", "/", &[], &[], false, &[])
+        .unwrap_err();
+    assert_eq!(message_of(&*e), "Backend failure.");
+
+    t.assert_trace_contains("stale");
+    assert_not_locked(&t);
+}
+
+#[test]
+fn testDoesNotServeStaleWhileRevalidatingResponsesThatMustBeRevalidated() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
+    let mut t = test();
+    t.cache_config.stale_while_revalidate = 60;
+
+    for (path, directive) in [
+        ("/must-revalidate", "must-revalidate"),
+        ("/proxy-revalidate", "proxy-revalidate"),
+    ] {
+        t.set_next_response(
+            200,
+            &[(
+                "Cache-Control",
+                format!("public, max-age=5, {directive}").as_str(),
+            )],
+            "Hello World",
+        );
+        t.request("GET", path);
+    }
+
+    let locking_store = t.store.clone().unwrap();
+    for path in ["/must-revalidate", "/proxy-revalidate"] {
+        locking_store
+            .lock(&crate::http_cache::create(path))
+            .unwrap();
+    }
+
+    clock::sleep(10);
+
+    t.store = Some(t.create_store()); // create another store instance that does not hold the current locks
+
+    for path in ["/must-revalidate", "/proxy-revalidate"] {
+        t.request("GET", path);
+        t.assert_http_kernel_is_not_called();
+        assert_eq!(503, t.status());
+    }
+    drop(locking_store);
+}
+
+#[test]
+fn testRevalidatesResponsesWithNoCacheDirectiveWhenCacheLocked() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
+    let mut t = test();
+    t.cache_config.stale_while_revalidate = 0;
+    let headers = [
+        ("Cache-Control", "public, max-age=5, no-cache"),
+        ("ETag", "\"v1\""),
+    ];
+
+    t.set_next_response(200, &headers, "Old response");
+    t.request("GET", "/");
+
+    let locking_store = t.store.clone().unwrap();
+    locking_store.lock(&crate::http_cache::create("/")).unwrap();
+
+    clock::sleep(10);
+
+    t.set_next_response(304, &headers, "Hello World");
+    t.store = Some(t.create_store()); // create another store instance that does not hold the current lock
+    t.request("GET", "/");
+
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("valid");
+    assert_eq!(200, t.status());
+    assert!(!t.has_header("Retry-After"));
+    assert_eq!("Old response", t.content());
+    drop(locking_store);
+}
+
+#[test]
+fn testDoesNotAssignDefaultTtlWhenResponseIsPrivate() {
+    let mut t = test();
+    t.set_next_response(200, &[("Cache-Control", "private")], "Hello World");
+
+    t.cache_config.default_ttl = 10;
+    t.request("GET", "/");
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("miss");
+    t.assert_trace_not_contains("store");
+    assert!(has_directive(&t, "private"));
+    assert!(!has_directive(&t, "public"));
+    assert!(!has_directive(&t, "s-maxage"));
+
+    t.request("GET", "/");
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("miss");
+    t.assert_trace_not_contains("fresh");
+}
+
+/// The customizer that answers `version $version` with the `ETag`
+/// `v$version`.
+fn versioned(version: &Arc<AtomicUsize>, request: &RequestHandle, response: &mut Response) {
+    let version = version.load(Ordering::SeqCst);
+    response
+        .headers_mut()
+        .set(b"Cache-Control", "public", true)
+        .unwrap();
+    response
+        .set_etag(Some(format!("v{version}").as_bytes()), false)
+        .unwrap();
+    if !request.with_mut(|r| response.is_not_modified(r)).unwrap() {
+        response
+            .set_content(Some(PhpString::from(format!("version {version}"))))
+            .unwrap();
+    }
+}
+
+#[test]
+fn testValidationDoesNotRefreshTheCachedEntryWithTheEtagsOfTheClient() {
+    let mut t = test();
+    let version = Arc::new(AtomicUsize::new(1));
+    t.customize(200, &[], "", {
+        let version = version.clone();
+        move |request, response| versioned(&version, request, response)
+    });
+
+    for (i, if_none_match) in [
+        "\"v2\"",
+        "W/\"v2\"",
+        "\t\"v2\"",
+        "*",
+        "\"foo\", *",
+        "W/*",
+        "\t*",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let uri = format!("/{i}");
+        version.store(1, Ordering::SeqCst);
+        t.request("GET", &uri);
+        assert_eq!("version 1", t.content());
+
+        version.store(2, Ordering::SeqCst);
+        t.request_server("GET", &uri, &[("HTTP_IF_NONE_MATCH", if_none_match)]);
+        t.assert_http_kernel_is_called();
+        assert_eq!(Some("\"v2\""), t.header("ETag").as_deref());
+
+        t.request("GET", &uri);
+        assert_eq!("version 2", t.content());
+        assert_eq!(Some("\"v2\""), t.header("ETag").as_deref());
+    }
+}
+
+#[test]
+fn testValidationDoesNotRefreshTheCachedEntryWithTheLastModifiedDateOfTheClient() {
+    let mut t = test();
+    let created = Arc::new(AtomicBool::new(false));
+    let last_modified =
+        DateTimeImmutable::from_timestamp(clock::time() - 3600, 0, TimeZone::Offset(0));
+    t.customize(200, &[], "", {
+        let created = created.clone();
+        move |request, response| {
+            let set = |response: &mut Response, value: &str| {
+                response
+                    .headers_mut()
+                    .set(b"Cache-Control", value, true)
+                    .unwrap();
+            };
+            if !created.load(Ordering::SeqCst) {
+                set(response, "public, s-maxage=60, no-cache");
+                response.set_status_code(404, None).unwrap();
+                response
+                    .set_content(Some(PhpString::from("not found")))
+                    .unwrap();
+                return;
+            }
+
+            set(response, "public, s-maxage=60");
+            response.set_last_modified(Some(&last_modified)).unwrap();
+            if !request.with_mut(|r| response.is_not_modified(r)).unwrap() {
+                response
+                    .set_content(Some(PhpString::from("created")))
+                    .unwrap();
+            }
+        }
+    });
+
+    t.request("GET", "/");
+    assert_eq!(404, t.status());
+    t.assert_trace_contains("store");
+
+    created.store(true, Ordering::SeqCst);
+    let tomorrow = rfc2822(clock::time() + 86400);
+    t.request_server("GET", "/", &[("HTTP_IF_MODIFIED_SINCE", &tomorrow)]);
+    t.assert_http_kernel_is_called();
+    assert_eq!(304, t.status());
+
+    t.request("GET", "/");
+    assert_eq!(200, t.status());
+    assert_eq!("created", t.content());
+}
+
+#[test]
+fn testInvalidatesLocationOfRequestWithHeadersOnlyInTheHeaderBag() {
+    let mut t = test();
+    t.customize(200, &[], "Hello World", |request, response| {
+        if method_of(request) == "POST" {
+            response.set_status_code(303, None).unwrap();
+            response.headers_mut().set(b"Location", "/", true).unwrap();
+        } else {
+            response
+                .headers_mut()
+                .set(b"Cache-Control", "public, max-age=500", true)
+                .unwrap();
+        }
+    });
+
+    // without Forwarded in the trusted header set, the host of the request isn't forwarded in the server bag
+    Request::set_trusted_proxies(["10.0.0.1"], Request::HEADER_X_FORWARDED_FOR).unwrap();
+    let host = [("Host", "example.com")];
+
+    t.request_with("GET", "/", &[], &[], false, &host);
+    t.assert_trace_contains("store");
+
+    t.request_with("POST", "/helloworld", &[], &[], false, &host);
+    t.assert_trace_contains("invalidate");
+
+    t.request_with("GET", "/", &[], &[], false, &host);
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("stale");
+
+    Request::set_trusted_proxies(Vec::<PhpString>::new(), -1).unwrap();
+}
+
+#[test]
+fn testQueryWithMorePairsThanMaxInputVarsIsNotStoredForAnotherQuery() {
+    let mut t = test();
+    t.customize(
+        200,
+        &[("Cache-Control", "public, s-maxage=300")],
+        "",
+        |request, response| {
+            let lang = request.with(|r| r.query().all().get(&Key::from("lang")).cloned());
+            let lang = lang.and_then(|l| l.to_php_string()).unwrap_or_default();
+            response
+                .set_content(Some(PhpString::from(format!(
+                    "lang={}",
+                    lang.to_string_lossy()
+                ))))
+                .unwrap();
+        },
+    );
+
+    // PHP stops reading at max_input_vars pairs and counts the ones that declare no parameter
+    let uri = format!("/?lang=xx{}&lang=fr", "&+".repeat(999));
+    t.request("GET", &uri);
+    assert_eq!("lang=xx", t.content());
+
+    t.request("GET", "/?lang=fr");
+    assert_eq!("lang=fr", t.content());
+    t.assert_trace_contains("miss");
+
+    t.request("GET", "/?lang=fr");
+    assert_eq!("lang=fr", t.content());
+    t.assert_trace_contains("fresh");
+}
+
+#[test]
+fn testDoesNotServeResponsesThatVaryOnEverythingFromTheCache() {
+    let mut t = test();
+    t.customize(200, &[], "", |request, response| {
+        response.set_shared_max_age(10).unwrap();
+        response.set_vary(vec!["*"], true).unwrap();
+        let ip = request.with_mut(|r| r.get_client_ip().unwrap());
+        response.set_content(ip).unwrap();
+    });
+
+    t.request_server("GET", "/", &[("REMOTE_ADDR", "198.51.100.1")]);
+    assert_eq!("198.51.100.1", t.content());
+
+    t.request_server("GET", "/", &[("REMOTE_ADDR", "198.51.100.2")]);
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("miss");
+    assert_eq!("198.51.100.2", t.content());
+}
+
+#[test]
+fn testDoesNotPassInvalidRequestsWhenLookupFails() {
+    let mut t = test();
+    t.set_default_response();
+    t.debug = Some(false);
+
+    Request::set_trusted_hosts(["^example\\.com$"]).unwrap();
+    Request::set_trusted_proxies(
+        ["10.0.0.1"],
+        Request::HEADER_FORWARDED | Request::HEADER_X_FORWARDED_PROTO,
+    )
+    .unwrap();
+
+    let invalid_requests: [(Pairs<'_>, &str); 3] = [
+        (
+            &[("HTTP_HOST", "untrusted.example.org")],
+            "Untrusted Host \"untrusted.example.org\".",
+        ),
+        (
+            &[("HTTP_HOST", "example.com:")],
+            "Invalid Host \"example.com:\".",
+        ),
+        (
+            &[
+                ("HTTP_HOST", "example.com"),
+                ("REMOTE_ADDR", "10.0.0.1"),
+                ("HTTP_FORWARDED", "proto=http"),
+                ("HTTP_X_FORWARDED_PROTO", "https"),
+            ],
+            "The request has both a trusted \"FORWARDED\" header and a trusted \"X_FORWARDED_PROTO\" header",
+        ),
+    ];
+
+    for (server, message) in invalid_requests {
+        let e = t
+            .try_request_with("GET", "/", server, &[], false, &[])
+            .unwrap_err();
+        let actual = message_of(&*e).to_string_lossy().into_owned();
+        assert!(actual.starts_with(message), "{actual}");
+
+        t.assert_http_kernel_is_not_called();
+        t.assert_trace_contains("lookup-failed");
+    }
+
+    Request::set_trusted_hosts(Vec::<PhpString>::new()).unwrap();
+    Request::set_trusted_proxies(Vec::<PhpString>::new(), -1).unwrap();
+}
+
+/// `$this->response->getVary()`.
+fn vary_of(t: &Test) -> Vec<String> {
+    t.response().with(|r| {
+        r.get_vary()
+            .iter()
+            .map(|v| v.to_string_lossy().into_owned())
+            .collect()
+    })
+}
+
+#[test]
+fn testEsiCacheSendsTheVaryOfEmbeddedResponses() {
+    let mut t = test();
+    t.set_next_responses(vec![
+        next(
+            200,
+            "<esi:include src=\"/foo\" /> <esi:include src=\"/bar\" />",
+            &[
+                ("Cache-Control", "public, s-maxage=300"),
+                ("Vary", "Accept-Language"),
+                ("Surrogate-Control", "content=\"ESI/1.0\""),
+            ],
+        ),
+        next(
+            200,
+            "Hello World!",
+            &[
+                ("Cache-Control", "public, s-maxage=300"),
+                ("Vary", "Cookie"),
+            ],
+        ),
+        next(
+            200,
+            "My name is Bobby.",
+            &[
+                ("Cache-Control", "public, s-maxage=300"),
+                ("Vary", "accept-language"),
+            ],
+        ),
+    ]);
+
+    t.request_esi("GET", "/");
+    assert_eq!("Hello World! My name is Bobby.", t.content());
+    assert_eq!(["Accept-Language", "Cookie"], *vary_of(&t));
+
+    t.request_esi("GET", "/");
+    t.assert_trace_contains("fresh");
+    assert_eq!("Hello World! My name is Bobby.", t.content());
+    assert_eq!(["Accept-Language", "Cookie"], *vary_of(&t));
+}
+
+#[test]
+fn testEsiIncludesStopAtMaxDepth() {
+    let mut t = test();
+    let mut responses: Vec<Next> = (0..17)
+        .map(|i| {
+            next(
+                200,
+                &format!("{i}<esi:include src=\"/{}\" onerror=\"continue\" />", i + 1),
+                &[("Surrogate-Control", "content=\"ESI/1.0\"")],
+            )
+        })
+        .collect();
+    responses.push(next(200, "17", &[]));
+    t.set_next_responses(responses);
+
+    t.request_esi("GET", "/");
+    let expected: Vec<String> = (0..=15).map(|i: i32| i.to_string()).collect();
+    assert_eq!(expected.concat(), t.content());
+}
+
+#[test]
+fn testEsiFragmentVaryingOnCookieIsNotSharedWhenHeadersAreOnlyInTheHeaderBag() {
+    let mut t = test();
+    t.customize(200, &[], "", |request, response| {
+        if request.with_mut(|r| r.get_path_info().unwrap()) != "/greeting" {
+            response
+                .set_content(Some(PhpString::from("<esi:include src=\"/greeting\" />")))
+                .unwrap();
+            response
+                .headers_mut()
+                .set(b"Surrogate-Control", "content=\"ESI/1.0\"", true)
+                .unwrap();
+            return;
+        }
+
+        let (customer, host) = request.with_mut(|r| {
+            (
+                r.cookies().all().get(&Key::from("customer")).cloned(),
+                r.get_host().unwrap(),
+            )
+        });
+        let customer = customer.and_then(|c| c.to_php_string()).unwrap_or_default();
+        response
+            .set_content(Some(PhpString::from(format!(
+                "Hello {} on {}",
+                customer.to_string_lossy(),
+                host.to_string_lossy()
+            ))))
+            .unwrap();
+        response.set_public().unwrap();
+        response.set_shared_max_age(600).unwrap();
+        response.set_vary(vec!["Cookie"], true).unwrap();
+    });
+
+    for name in ["alice", "bob"] {
+        let cookie = format!("customer={name}");
+        t.request_with(
+            "GET",
+            "/",
+            &[],
+            &[("customer", name)],
+            true,
+            &[("Host", "example.com"), ("Cookie", &cookie)],
+        );
+        assert_eq!(format!("Hello {name} on example.com"), t.content());
+    }
+}
+
+#[test]
+fn testValidationOfEsiFragmentsDoesNotRefreshThemWithTheEtagsOfTheClient() {
+    let mut t = test();
+    let version = Arc::new(AtomicUsize::new(1));
+    t.customize(200, &[], "", {
+        let version = version.clone();
+        move |request, response| {
+            if request.with_mut(|r| r.get_path_info().unwrap()) == "/" {
+                response
+                    .headers_mut()
+                    .set(b"Surrogate-Control", "content=\"ESI/1.0\"", true)
+                    .unwrap();
+                response
+                    .set_content(Some(PhpString::from("main <esi:include src=\"/foo\" />")))
+                    .unwrap();
+                return;
+            }
+
+            versioned(&version, request, response);
+        }
+    });
+
+    t.request_esi("GET", "/");
+    assert_eq!("main version 1", t.content());
+
+    version.store(2, Ordering::SeqCst);
+    t.request_with("GET", "/", &[("HTTP_IF_NONE_MATCH", "*")], &[], true, &[]);
+
+    t.request_esi("GET", "/");
+    assert_eq!("main version 2", t.content());
+}
+
+#[rstest]
+#[case::fields("QUERY", true, false, &[])]
+#[case::files("QUERY", false, true, &[])]
+#[case::post_overridden_to_query("POST", true, false, &[("HTTP_X_HTTP_METHOD_OVERRIDE", "QUERY")])]
+fn testQueryMethodWithAParsedBodyIsNotCached(
+    #[case] method: &str,
+    #[case] fields: bool,
+    #[case] with_file: bool,
+    #[case] server: Pairs<'_>,
+) {
+    let mut t = test();
+    t.customize(
+        200,
+        &[("Cache-Control", "public, max-age=10000")],
+        "",
+        |request, response| {
+            let payload = request.with_mut(|r| r.get_payload().unwrap());
+            response
+                .set_content(Some(json(&Value::Array(payload.all().clone()))))
+                .unwrap();
+        },
+    );
+    t.query_cache();
+
+    // PHP parses multipart/form-data bodies and leaves no raw content
+    let mut server = array(server);
+    server.insert(
+        "CONTENT_TYPE",
+        Value::string("multipart/form-data; boundary=b"),
+    );
+    let files = if with_file {
+        php_array! {
+            "q" => php_array! {
+                "name" => "q.txt",
+                "type" => "text/plain",
+                "tmp_name" => concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"),
+                "error" => 0,
+                "size" => 1,
+            },
+        }
+    } else {
+        PhpArray::new()
+    };
+    let request = Request::create_with(
+        "/",
+        Create {
+            method: Some(PhpString::from(method)),
+            parameters: array(if fields { &[("q", "foo")] } else { &[] }),
+            files,
+            server,
+            content: Content::from(""),
+            ..Create::default()
+        },
+    )
+    .unwrap();
+    t.handle(&Handle::new(request));
+
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("pass");
+    t.assert_trace_not_contains("store");
+
+    t.kernel().reset();
+    t.handle(&create_query("/", "QUERY", ""));
+
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("miss");
+    assert_eq!("[]", t.content());
+}
+
+/// `json_encode($value)`.
+fn json(value: &Value) -> PhpString {
+    php_value::json::encode(value, 0, 512)
+        .unwrap()
+        .json
+        .unwrap()
+        .into()
 }

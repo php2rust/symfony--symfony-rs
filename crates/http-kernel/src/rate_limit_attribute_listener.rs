@@ -10,15 +10,22 @@
 //!
 //! Upstream: symfony/http-kernel EventListener/RateLimitAttributeListener.php Attribute/RateLimit.php
 
+use std::net::Ipv6Addr;
 use std::sync::{Arc, LazyLock};
 
+use php_value::url::{rawurldecode, rawurlencode};
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
+use symfony_expression_language::expression_language::ExpressionLanguage;
+use symfony_http_foundation::ip_utils::anonymize;
 use symfony_rate_limiter::rate_limiter_factory_interface::RateLimiterFactoryInterface;
 
+use crate::attribute::http_methods;
 use crate::controller_attribute_event::{AttributeKernelEvent, ControllerAttributeEvent};
+use crate::controller_attributes_listener;
+use crate::event::ControllerArgumentsEvent;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use crate::http_kernel::KernelEvents;
 
@@ -30,7 +37,8 @@ pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\EventListener\\RateLimi
 pub struct RateLimit {
     /// The name of the rate limiter.
     pub limiter: String,
-    /// `string|Expression|\Closure|null`: the key of the limiter.
+    /// `string|Expression|\Closure|null`: the key of the limiter (the
+    /// client IP, or its /64 network for IPv6, and the path when null).
     pub key: Option<Value>,
     /// The tokens to consume.
     pub tokens: i64,
@@ -64,15 +72,11 @@ impl RateLimit {
             .throwable());
         }
 
-        let mut methods: Vec<String> = methods.iter().map(|m| m.to_ascii_uppercase()).collect();
-        if methods.iter().any(|m| m == "GET") {
-            methods.push("HEAD".to_owned());
-        }
         Ok(Self {
             limiter: limiter.to_owned(),
             key,
             tokens,
-            methods,
+            methods: http_methods(methods),
         })
     }
 
@@ -194,6 +198,16 @@ fn attribute_of(attribute: &Value) -> Option<RateLimit> {
     })
 }
 
+/// `strtr(rawurlencode(rawurldecode($path)), ['%2F' => '/'])`: the path
+/// with one percent-encoding.
+fn normalized_path(path: &[u8]) -> Vec<u8> {
+    rawurldecode(path)
+        .split(|&byte| byte == b'/')
+        .map(rawurlencode)
+        .collect::<Vec<_>>()
+        .join(&b'/')
+}
+
 /// `RateLimitAttributeListener`.
 #[derive(Clone)]
 pub struct RateLimitAttributeListener {
@@ -265,12 +279,19 @@ impl RateLimitAttributeListener {
             None => request.with_mut(|r| -> Result<PhpString, Throwable> {
                 let ip = r.get_client_ip().map_err(foundation)?;
                 let path_info = r.get_path_info().map_err(foundation)?;
-                let mut key = ip
-                    .unwrap_or_else(|| PhpString::from("unknown"))
-                    .as_bytes()
-                    .to_vec();
+                let ip = ip.map_or_else(
+                    || "unknown".to_owned(),
+                    |ip| ip.to_string_lossy().into_owned(),
+                );
+                // An IPv6 client commonly gets a whole /64 network, so limit it by that network
+                let ip = if ip.parse::<Ipv6Addr>().is_ok() {
+                    anonymize(&ip, 0, 8).map_err(foundation)?
+                } else {
+                    ip
+                };
+                let mut key = ip.into_bytes();
                 key.push(b'~');
-                key.extend_from_slice(path_info.as_bytes());
+                key.extend(normalized_path(path_info.as_bytes()));
                 Ok(PhpString::from(key))
             })?,
             Some(key) => match event.evaluate(key, None)? {
@@ -309,13 +330,50 @@ impl RateLimitAttributeListener {
         Ok(())
     }
 
+    /// `onKernelControllerArguments($event)` (internal): without a
+    /// `ControllerAttributesListener`, the `RateLimit` attributes of the
+    /// controller.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::on_kernel_controller_attribute`].
+    pub fn on_kernel_controller_arguments(
+        &self,
+        event: &ControllerArgumentsEvent,
+    ) -> Result<(), Throwable> {
+        for attribute in event.get_attributes(Some(RateLimit::CLASS)).values() {
+            let attribute_event = ControllerAttributeEvent::new(
+                attribute.clone(),
+                AttributeKernelEvent::ControllerArguments(event.clone()),
+            )
+            .with_expression_language(Arc::new(ExpressionLanguage::new()));
+            self.on_kernel_controller_attribute(&attribute_event)?;
+        }
+        Ok(())
+    }
+
     /// `getSubscribedEvents()`.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
+        if !controller_attributes_listener::is_loaded() {
+            return vec![(
+                KernelEvents::CONTROLLER_ARGUMENTS,
+                Subscription::Prioritized("onKernelControllerArguments", -10000),
+            )];
+        }
+
         vec![(
             CONTROLLER_ARGUMENTS_EVENT.as_str(),
             Subscription::Method("onKernelControllerAttribute"),
         )]
     }
+}
+
+fn argument_error(method: &str, class: &str) -> Throwable {
+    PhpException::new(
+        PhpClass::TypeError,
+        format!("{CLASS}::{method}(): Argument #1 ($event) must be of type {class}"),
+    )
+    .throwable()
 }
 
 impl Callable for RateLimitAttributeListener {
@@ -331,18 +389,22 @@ impl Callable for RateLimitAttributeListener {
         _dispatcher: &dyn EventDispatcherInterface,
     ) -> Result<(), symfony_event_dispatcher::Throwable> {
         match method {
+            "onKernelControllerArguments" => {
+                let Some(event) = event.downcast_ref::<ControllerArgumentsEvent>() else {
+                    return Err(Box::new(argument_error(
+                        method,
+                        ControllerArgumentsEvent::CLASS,
+                    )));
+                };
+                self.on_kernel_controller_arguments(event)
+                    .map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable)
+            }
             "onKernelControllerAttribute" => {
                 let Some(event) = event.downcast_ref::<ControllerAttributeEvent>() else {
-                    return Err(Box::new(
-                        PhpException::new(
-                            PhpClass::TypeError,
-                            format!(
-                                "{CLASS}::onKernelControllerAttribute(): Argument #1 ($event) must be of type {}",
-                                ControllerAttributeEvent::CLASS
-                            ),
-                        )
-                        .throwable(),
-                    ));
+                    return Err(Box::new(argument_error(
+                        method,
+                        ControllerAttributeEvent::CLASS,
+                    )));
                 };
                 self.on_kernel_controller_attribute(event)
                     .map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable)

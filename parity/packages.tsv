@@ -1,7 +1,6 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
-# moved: symfony/http-kernel (v8.1.11)
-# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/form symfony/http-client symfony/http-foundation symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/yaml (v8.1.15)
+# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/form symfony/http-client symfony/http-foundation symfony/http-kernel symfony/property-info symfony/routing symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/yaml (v8.1.15)
 # moved: symfony/options-resolver (v8.1.10)
 # moved: symfony/stopwatch (v8.1.13)
 # moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
@@ -69,7 +68,7 @@ symfony/html-sanitizer	v8.1.15	308de9ab324be2a6b58075eeaf05a3e388443bc3	https://
 symfony/http-client	v8.1.15	84fe6e9983e65ee327a63fe36a148e3f7fe73365	https://github.com/symfony/http-client.git
 symfony/http-client-contracts	v3.7.3	35be0019e2c2c9fba80f9dc033290a5240f7b44f	https://github.com/symfony/http-client-contracts.git
 symfony/http-foundation	v8.1.15	0eabb884b775ca1a9013466573135ea94063c220	https://github.com/symfony/http-foundation.git
-symfony/http-kernel	v8.1.11	460658504e26a2794aa614b4fbe6cf9bac2076fe	https://github.com/symfony/http-kernel.git
+symfony/http-kernel	v8.1.15	6fb79f02b108318714ef06c4f474e3a93784fc9a	https://github.com/symfony/http-kernel.git
 symfony/infobip-mailer	v8.1.15	8b4cbfbfbcbfc6b8d575b85a3048861d58e7300d	https://github.com/symfony/infobip-mailer.git
 symfony/infobip-notifier	v8.1.0	dde8d620e229bf4295300f2be550ed09d80853db	https://github.com/symfony/infobip-notifier.git
 symfony/intl	v8.1.15	36bda08732b400e68e5aa156c7b1e8b95feba39d	https://github.com/symfony/intl.git

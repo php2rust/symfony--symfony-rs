@@ -1,4 +1,4 @@
-//! RouterListenerTest.php at symfony/http-kernel v8.1.11. Names and
+//! RouterListenerTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's; a data provider's sets run in one test.
 //! PHPUnit's stubs and mocks are small structs that count their calls.
 //!
@@ -26,7 +26,7 @@ use symfony_http_kernel::controller::{
     Parameter, ResponseHandle,
 };
 use symfony_http_kernel::error_listener::ErrorListener;
-use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
 use symfony_http_kernel::exception::{HttpException, Throwable, class_of, instance_of, message_of};
 use symfony_http_kernel::http_kernel::{
     HttpKernel, HttpKernelInterface, KernelRef, Options as KernelOptions,
@@ -759,4 +759,68 @@ fn welcome_page_is_filled() {
     );
     assert!(page.contains("You are using Symfony <strong>8.1</strong> version"));
     assert!(!page.contains("@@"));
+}
+
+/// PHP makes requests until one has the object id of the sub-request that
+/// is gone. The port keeps no object ids: a new request is never taken for
+/// a gone one, so one request is enough.
+#[test]
+fn testParentContextOfAnUnfinishedSubRequestIsNotRestoredForAnotherRequest() {
+    let context = Handle::new(RequestContext::default());
+    let request_stack = RequestStack::default();
+    let listener = RouterListener::new(
+        Matcher::Url(Arc::new(UrlStub {
+            context: context.clone(),
+            result: Ok(PhpArray::new()),
+        })),
+        request_stack.clone(),
+        Options {
+            context: Some(context.clone()),
+            ..Options::default()
+        },
+    )
+    .unwrap();
+    let foo = |uri: &str| {
+        let request = create(uri);
+        request.with_mut(|r| r.attributes_mut().set("_controller", Value::string("foo")));
+        request
+    };
+    let on_request = |request: &RequestHandle, request_type: i64| {
+        listener
+            .on_kernel_request(&mut RequestEvent::new(
+                stub_kernel(),
+                request.clone(),
+                Some(request_type),
+            ))
+            .unwrap();
+    };
+
+    let request = foo("http://example.com/");
+    request_stack.push(request.clone());
+    on_request(&request, 1);
+
+    // the sub-request ends without kernel.finish_request
+    let sub_request = foo("http://example.com/_fragment");
+    request_stack.push(sub_request.clone());
+    on_request(&sub_request, 2);
+    request_stack.pop();
+    request_stack.pop();
+    drop((request, sub_request));
+
+    let request = foo("http://example.org/");
+    request_stack.push(request.clone());
+    on_request(&request, 1);
+    listener
+        .on_kernel_finish_request(Some(&FinishRequestEvent::new(
+            stub_kernel(),
+            request,
+            Some(1),
+            None,
+        )))
+        .unwrap();
+
+    assert_eq!(
+        "example.org",
+        context.with(|c| c.host().to_string_lossy().into_owned())
+    );
 }

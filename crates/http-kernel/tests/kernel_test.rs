@@ -15,6 +15,8 @@
 //! nothing (see `kernel.rs`), so testInitializeContainerClearsOldContainers,
 //! testContainerBuildLockIsReleasedWhenContainerFailsToBuild,
 //! testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot,
+//! testBundleCacheIsDumpedByParentDumpContainer,
+//! testStaleContainerIsReusedWhenAConcurrentProcessAlreadyRebuiltIt,
 //! testKernelReset and testWarmupIsNotRunOnSubsequentBoot are not ported.
 //!
 //! A kernel that is an `ExtensionInterface` or a `CompilerPassInterface`
@@ -39,7 +41,8 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::value::PhpObject;
-use php_value::{Handle, Key, PhpArray, Value};
+use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use rstest::rstest;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{
@@ -669,6 +672,17 @@ fn get_kernel(mocks: Mocks, debug: bool, variant: Variant) -> Arc<AppKernel<Test
     let mut subclass = TestKernel::new(variant, &tests_dir());
     subclass.mocks = mocks;
     app("test", debug, subclass).unwrap()
+}
+
+/// A `KernelForTest` whose `getBundles()` returns `bundles`.
+pub(crate) fn kernel_with_bundles(
+    bundles: Vec<(String, Arc<dyn BaseBundleInterface>)>,
+) -> Arc<dyn symfony_http_kernel::data_collector::config_data_collector::KernelInfo> {
+    let mocks = Mocks {
+        get_bundles: Some(bundles),
+        ..Mocks::default()
+    };
+    get_kernel(mocks, true, Variant::ForTest)
 }
 
 /// `new CustomProjectDirKernel($buildContainer, $httpKernel, $env)`.
@@ -2088,4 +2102,177 @@ fn testSourceDateEpochWithKernelContainerBuildTime() {
 
     // kernel.container_build_time should take precedence over SOURCE_DATE_EPOCH
     assert!(build_time(&kernel).identical(&Value::from(kernel_build_time)));
+}
+
+type Handling = Box<dyn Fn(&mut Request) + Send + Sync>;
+
+/// `createStub(HttpKernelInterface::class)` whose `handle()` runs a
+/// callback and returns `new Response()`.
+struct StubHttpKernel(Handling);
+
+impl HttpKernelInterface for StubHttpKernel {
+    fn handle(
+        &self,
+        request: &RequestHandle,
+        _request_type: i64,
+        _catch: bool,
+    ) -> std::result::Result<ResponseHandle, Throwable> {
+        request.with_mut(|r| (self.0)(r));
+        Ok(response(""))
+    }
+}
+
+/// A `CustomProjectDirKernel` that trusts `$proxies` for `$headers`.
+fn trusting_kernel(
+    dir: &VarDir,
+    proxies: &'static str,
+    headers: &'static str,
+    handle: Handling,
+) -> Arc<AppKernel<TestKernel>> {
+    custom_project_dir_kernel(
+        dir,
+        Some(Arc::new(move |container: &mut ContainerBuilder| {
+            container.set_parameter("kernel.trusted_proxies", proxies)?;
+            container.set_parameter("kernel.trusted_headers", headers)
+        })),
+        Some(HttpKernelObject::new(
+            "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+            Arc::new(StubHttpKernel(handle)),
+        )),
+        "custom",
+    )
+}
+
+/// `$_SERVER['REMOTE_ADDR']` and the trusted proxies of a test; the end of
+/// the test removes them.
+struct RemoteAddr;
+
+impl RemoteAddr {
+    fn new(remote_addr: Option<&str>) -> Self {
+        Self::set(remote_addr);
+        Self
+    }
+
+    fn set(remote_addr: Option<&str>) {
+        symfony_http_foundation::php::with_globals(|g| {
+            let key = Key::from("REMOTE_ADDR");
+            g.server.remove(&key);
+            if let Some(remote_addr) = remote_addr {
+                g.server.insert(key, Value::string(remote_addr));
+            }
+        });
+    }
+}
+
+impl Drop for RemoteAddr {
+    fn drop(&mut self) {
+        Self::set(None);
+        let _ = Request::set_trusted_proxies(Vec::<String>::new(), 0);
+    }
+}
+
+/// `Request::create('/', 'GET', [], [], [], $server)`.
+fn server_request(server: &[(&str, &str)]) -> RequestHandle {
+    crate::http_cache::create_with("/", "GET", server, None)
+}
+
+fn trusted_proxies() -> Vec<String> {
+    Request::get_trusted_proxies()
+        .iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect()
+}
+
+#[rstest]
+#[case::booted_by_the_first_request(false, Some("10.0.0.1"))]
+#[case::booted_ahead_of_the_first_request(true, None)]
+fn testRemoteAddrTrustedProxyIsResolvedForEachMainRequest(
+    #[case] boot_ahead: bool,
+    #[case] remote_addr: Option<&str>,
+) {
+    let dir = VarDir::new(&format!("remote_addr_{boot_ahead}"));
+    let is_secure = Arc::new(Mutex::new(Vec::new()));
+    let kernel = trusting_kernel(
+        &dir,
+        "192.0.2.1,REMOTE_ADDR",
+        "x-forwarded-for,x-forwarded-proto",
+        Box::new({
+            let is_secure = is_secure.clone();
+            move |request| is_secure.lock().unwrap().push(request.is_secure().unwrap())
+        }),
+    );
+    let _server = RemoteAddr::new(remote_addr);
+
+    if boot_ahead {
+        kernel.boot().unwrap();
+    }
+    for remote_addr in ["10.0.0.1", "10.0.0.2"] {
+        let request = server_request(&[
+            ("REMOTE_ADDR", remote_addr),
+            ("HTTP_X_FORWARDED_PROTO", "https"),
+        ]);
+        kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+    }
+
+    assert_eq!([true, true], **is_secure.lock().unwrap());
+    assert_eq!(["192.0.2.1", "10.0.0.2"], *trusted_proxies());
+    assert_eq!(
+        Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        Request::get_trusted_header_set()
+    );
+}
+
+#[test]
+fn testRemoteAddrTrustedProxyIsKeptForRequestsForwardedByHttpCache() {
+    let dir = VarDir::new("remote_addr_http_cache");
+    let client_ip = Arc::new(Mutex::new(None));
+    let kernel = trusting_kernel(
+        &dir,
+        "REMOTE_ADDR",
+        "x-forwarded-for",
+        Box::new({
+            let client_ip = client_ip.clone();
+            move |request| *client_ip.lock().unwrap() = request.get_client_ip().unwrap()
+        }),
+    );
+    let store = Store::new(format!("{}/http_cache", dir.path()), None).unwrap();
+    let http_cache = HttpCache::new(kernel, Arc::new(store), None, Options::default());
+    let _server = RemoteAddr::new(Some("10.0.0.1"));
+    Request::set_trusted_proxies(["REMOTE_ADDR"], Request::HEADER_X_FORWARDED_FOR).unwrap();
+
+    let request = server_request(&[
+        ("REMOTE_ADDR", "10.0.0.1"),
+        ("HTTP_X_FORWARDED_FOR", "203.0.113.7"),
+    ]);
+    http_cache
+        .handle_request(&request, MAIN_REQUEST, true)
+        .unwrap();
+
+    assert_eq!(
+        Some(PhpString::from("203.0.113.7")),
+        client_ip.lock().unwrap().take()
+    );
+    assert_eq!(["10.0.0.1"], *trusted_proxies());
+}
+
+#[test]
+fn testTrustedProxiesChangedAfterTheKernelSetThemAreKept() {
+    let dir = VarDir::new("remote_addr_changed");
+    let kernel = trusting_kernel(&dir, "REMOTE_ADDR", "x-forwarded-for", Box::new(|_| {}));
+    let _server = RemoteAddr::new(None);
+
+    kernel.boot().unwrap();
+    let mut proxies = trusted_proxies();
+    proxies.push("192.0.2.2".to_owned());
+    Request::set_trusted_proxies(proxies, Request::get_trusted_header_set()).unwrap();
+
+    let handle = |remote_addr: &str| {
+        let request = server_request(&[("REMOTE_ADDR", remote_addr)]);
+        kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+        trusted_proxies()
+    };
+    assert_eq!(["10.0.0.1", "192.0.2.2"], *handle("10.0.0.1"));
+
+    Request::set_trusted_proxies(["192.0.2.3"], Request::get_trusted_header_set()).unwrap();
+    assert_eq!(["192.0.2.3"], *handle("10.0.0.2"));
 }

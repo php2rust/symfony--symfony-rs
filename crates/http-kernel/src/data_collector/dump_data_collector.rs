@@ -897,6 +897,8 @@ impl DataCollectorInterface for DumpDataCollector {
         shared.clones_count = 0;
         drop(shared);
         self.clones_index = 0;
+        self.script_nonce = None;
+        self.style_nonce = None;
     }
 }
 

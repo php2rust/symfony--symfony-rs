@@ -9,10 +9,13 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/StoreTest.php
 
+use std::fmt::Write as _;
 use std::sync::Arc;
 
+use php_value::serialize::serialize;
 use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use rstest::{fixture, rstest};
+use sha2::{Digest, Sha256};
 use symfony_http_foundation::binary_file_response::{self, FileArgument};
 use symfony_http_foundation::cookie::Cookie;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
@@ -28,7 +31,7 @@ struct Test {
     request: RequestHandle,
     response: ResponseHandle,
     store: Store,
-    _dir: CacheDir,
+    dir: CacheDir,
 }
 
 #[fixture]
@@ -38,7 +41,7 @@ fn t() -> Test {
         request: create("/"),
         response: new_response("hello world", 200, &[]),
         store: Store::new(dir.path(), None).unwrap(),
-        _dir: dir,
+        dir,
     }
 }
 
@@ -103,11 +106,14 @@ fn digest_of(metadata: &PhpArray) -> String {
     .into_owned()
 }
 
-fn xxh128(data: &str) -> String {
-    format!(
-        "en{:032x}",
-        twox_hash::XxHash3_128::oneshot(data.as_bytes())
-    )
+/// `'en'.hash('sha256', $data)`.
+fn entity(data: &str) -> String {
+    Sha256::digest(data)
+        .iter()
+        .fold("en".to_owned(), |mut hex, byte| {
+            let _ = write!(hex, "{byte:02x}");
+            hex
+        })
 }
 
 fn path_exists(path: &str) -> bool {
@@ -165,7 +171,10 @@ fn testSetsTheXContentDigestResponseHeaderBeforeStoring(mut t: Test) {
     let cache_key = t.store_simple_entry(None, &[]);
     let entries = t.get_store_metadata(K::Key(&cache_key));
 
-    assert_eq!("en6c78e0e3bd51d358d01e758642b85fb8", digest_of(&entries));
+    assert_eq!(
+        "en9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        digest_of(&entries)
+    );
 }
 
 #[rstest]
@@ -179,9 +188,12 @@ fn testDoesNotTrustXContentDigestFromUpstream(t: Test) {
     let cache_key = t.store.write(&t.request, &response).unwrap();
     let entries = t.get_store_metadata(K::Key(&cache_key));
 
-    assert_eq!("en6c78e0e3bd51d358d01e758642b85fb8", digest_of(&entries));
     assert_eq!(
-        Some("en6c78e0e3bd51d358d01e758642b85fb8".to_string()),
+        "en9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        digest_of(&entries)
+    );
+    assert_eq!(
+        Some("en9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08".to_string()),
         header(&response, "X-Content-Digest")
     );
 }
@@ -317,7 +329,7 @@ fn testRestoresResponseContentFromEntityStoreWithLookup(mut t: Test) {
     t.store_simple_entry(None, &[]);
     let response = t.store.lookup(&t.request).unwrap().unwrap();
     assert_eq!(
-        Some(t.get_store_path(&xxh128("test"))),
+        Some(t.get_store_path(&entity("test"))),
         header(&response, "X-Body-File")
     );
 }
@@ -413,15 +425,15 @@ fn testStoresMultipleResponsesForEachVaryCombination(t: Test) {
     t.store.write(&req3, &res3).unwrap();
 
     assert_eq!(
-        Some(t.get_store_path(&xxh128("test 3"))),
+        Some(t.get_store_path(&entity("test 3"))),
         body_file(&t, &req3)
     );
     assert_eq!(
-        Some(t.get_store_path(&xxh128("test 2"))),
+        Some(t.get_store_path(&entity("test 2"))),
         body_file(&t, &req2)
     );
     assert_eq!(
-        Some(t.get_store_path(&xxh128("test 1"))),
+        Some(t.get_store_path(&entity("test 1"))),
         body_file(&t, &req1)
     );
 
@@ -439,7 +451,7 @@ fn testOverwritesNonVaryingResponseWithStore(t: Test) {
     let res1 = new_response("test 1", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req1, &res1).unwrap();
     assert_eq!(
-        Some(t.get_store_path(&xxh128("test 1"))),
+        Some(t.get_store_path(&entity("test 1"))),
         body_file(&t, &req1)
     );
 
@@ -452,7 +464,7 @@ fn testOverwritesNonVaryingResponseWithStore(t: Test) {
     let res2 = new_response("test 2", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req2, &res2).unwrap();
     assert_eq!(
-        Some(t.get_store_path(&xxh128("test 2"))),
+        Some(t.get_store_path(&entity("test 2"))),
         body_file(&t, &req2)
     );
 
@@ -465,7 +477,7 @@ fn testOverwritesNonVaryingResponseWithStore(t: Test) {
     let res3 = new_response("test 3", 200, &[("Vary", one("Foo Bar"))]);
     let key = t.store.write(&req3, &res3).unwrap();
     assert_eq!(
-        Some(t.get_store_path(&xxh128("test 3"))),
+        Some(t.get_store_path(&entity("test 3"))),
         body_file(&t, &req3)
     );
 
@@ -849,4 +861,143 @@ fn testQueryMethodCacheKeyAvoidsBoundaryCollisions(t: Test) {
 
     assert!(t.store.lookup(&request1).unwrap().is_some());
     assert!(t.store.lookup(&request2).unwrap().is_some());
+}
+
+/// Two bodies with the same `xxh128` hash.
+#[rstest]
+fn testDoesNotShareTheBodyOfResponsesWithTheSameXxh128Hash(t: Test) {
+    let body = |a: u8, b: u8| {
+        let mut body = vec![0xb8, 0xfe, 0x6c, 0x39, a, 0, 0, 0];
+        body.extend([b'-'; 56]);
+        body.extend([0x7c, 0x01, 0x81, 0x2c, b, 0, 0, 0]);
+        body.extend([b'-'; 184]);
+        body
+    };
+    let (body1, body2) = (body(1, 2), body(2, 1));
+    assert_eq!(
+        twox_hash::XxHash3_128::oneshot(&body1),
+        twox_hash::XxHash3_128::oneshot(&body2)
+    );
+
+    let request1 = create("/first");
+    let request2 = create("/second");
+    for (request, body) in [(&request1, &body1), (&request2, &body2)] {
+        let response = max_age_response("");
+        response
+            .with_mut(|r| {
+                r.set_content(Some(PhpString::from(body.clone())))
+                    .map(|_| ())
+            })
+            .unwrap();
+        t.store.write(request, &response).unwrap();
+    }
+
+    for (request, body) in [(&request1, &body1), (&request2, &body2)] {
+        assert_eq!(
+            *body,
+            std::fs::read(body_file(&t, request).unwrap()).unwrap()
+        );
+    }
+}
+
+#[rstest]
+fn testDoesNotStoreResponsesThatVaryOnEverything(t: Test) {
+    let request = create_with("/test", "get", &[("HTTP_FOO", "Foo")], None);
+
+    for vary in [one("*"), one("Foo, *"), many(&["Foo", "*"])] {
+        let response = new_response(
+            "test",
+            200,
+            &[("Cache-Control", one("s-maxage=420")), ("Vary", vary)],
+        );
+        let key = t.store.write(&request, &response).unwrap();
+
+        assert_eq!(PhpArray::new(), t.get_store_metadata(K::Key(&key)));
+        assert!(t.store.lookup(&request).unwrap().is_none());
+    }
+}
+
+#[rstest]
+fn testDoesNotReturnEntriesThatVaryOnEverythingWithLookup(mut t: Test) {
+    let key = t.store_simple_entry(None, &[]);
+
+    let mut entries = t.get_store_metadata(K::Key(&key));
+    let Some(Value::Array(entry)) = entries.get_mut(&Key::from(0)) else {
+        panic!("no entry")
+    };
+    let Some(Value::Array(headers)) = entry.get_mut(&Key::from(1)) else {
+        panic!("no response headers")
+    };
+    headers.insert("vary", Value::Array(PhpArray::list([Value::from("*")])));
+    std::fs::write(
+        t.store.get_path(key.as_bytes()).to_string_lossy().as_ref(),
+        serialize(&Value::Array(entries)).as_bytes(),
+    )
+    .unwrap();
+
+    assert!(t.store.lookup(&t.request).unwrap().is_none());
+}
+
+#[rstest]
+fn testWriteKeepsTheLockHeldByAnotherStore(t: Test) {
+    let another = || Store::new(t.dir.path(), None).unwrap();
+    let holder = another();
+    assert_eq!(Lock::Acquired, holder.lock(&t.request).unwrap());
+
+    t.store
+        .write(&t.request, &new_response("v1", 200, &[]))
+        .unwrap();
+    assert!(another().is_locked(&t.request).unwrap());
+
+    holder
+        .write(&t.request, &new_response("v2", 200, &[]))
+        .unwrap();
+    assert_eq!(
+        Some(t.get_store_path(&entity("v2"))),
+        body_file(&t, &t.request)
+    );
+}
+
+/// `WakingPayload` is read as `__PHP_Incomplete_Class`: the port has no
+/// class that a metadata file could wake.
+#[rstest]
+fn testMetadataIsReadWithoutInstantiatingObjects(t: Test) {
+    let key = t.store.write(&t.request, &t.response).unwrap();
+    std::fs::write(
+        t.store.get_path(key.as_bytes()).to_string_lossy().as_ref(),
+        "a:1:{i:0;a:2:{i:0;a:1:{s:7:\"payload\";O:13:\"WakingPayload\":0:{}}i:1;a:0:{}}}",
+    )
+    .unwrap();
+
+    let metadata = t.get_store_metadata(K::Key(&key));
+
+    let payload = at(
+        &metadata,
+        &[Key::from(0), Key::from(0), Key::from("payload")],
+    );
+    assert_eq!(
+        Some("__PHP_Incomplete_Class"),
+        payload.as_object().map(|o| o.class())
+    );
+}
+
+#[rstest]
+fn testQueryMethodCacheKeyIncludesContentType(t: Test) {
+    let query = |content_type: &str| {
+        create_with(
+            "/",
+            "QUERY",
+            &[("CONTENT_TYPE", content_type)],
+            Some(r#"{"query": "users"}"#),
+        )
+    };
+    let json_request = query("application/json");
+    let form_request = query("application/x-www-form-urlencoded");
+
+    t.store
+        .write(&form_request, &max_age_response("test"))
+        .unwrap();
+
+    assert!(t.store.lookup(&json_request).unwrap().is_none());
+    assert!(t.store.lookup(&form_request).unwrap().is_some());
 }

@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\HttpKernel\Tests\DataCollector\RequestDataCollectorTest.php.
 //!
-//! `testItCollectsTheSessionTraceProperly` is n/a: `collectSessionUsage()`
+//! `testItCollectsTheSessionTraceProperly` and
+//! `testItDoesNotReportItsOwnSessionReadsAsUsages` are n/a: `collectSessionUsage()`
 //! reads `debug_backtrace()`, which Rust has no equivalent of.
 //!
 //! `parseController()` reads PHP reflection: the tests give it a
@@ -12,18 +13,22 @@
 //!
 //! Upstream: symfony/http-kernel Tests/DataCollector/RequestDataCollectorTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::object::StdClass;
 use php_value::stream::fopen;
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value};
 use rstest::{fixture, rstest};
+use symfony_event_dispatcher::{
+    ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface, Listener,
+};
 use symfony_http_foundation::cookie::{Cookie, Expire, Options};
 use symfony_http_foundation::header_bag::Cookies;
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
+use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
 use symfony_http_kernel::controller::{Controller, ControllerResult};
 use symfony_http_kernel::data_collector::request_data_collector::{
     ClosureSource, Source, SourceReflector,
@@ -32,7 +37,12 @@ use symfony_http_kernel::data_collector::{
     DataCollectorInterface, LateDataCollectorInterface, RequestDataCollector,
 };
 use symfony_http_kernel::event::{ControllerEvent, ResponseEvent};
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_http_kernel::profiler::collector::collector;
+use symfony_http_kernel::profiler::{Find, ProfileRef, Profiler, ProfilerStorageInterface};
+use symfony_http_kernel::profiler_listener::ProfilerListener;
+use symfony_http_kernel::session_listener::SessionListener;
 use symfony_var_dumper::Data;
 
 use crate::event_fixtures::kernel;
@@ -513,7 +523,7 @@ fn testItAddsRedirectedAttributesWhenRequestContainsSpecificCookie(
         Handle::new(response),
         None,
     );
-    RequestDataCollector::on_kernel_response(&event);
+    RequestDataCollector::default().on_kernel_response(&event);
 
     assert_eq!(
         Value::Bool(true),
@@ -909,4 +919,133 @@ fn testCurlCommandGetWithNoBody(response: Response) {
 fn testCurlCommandIsEmptyStringWhenNotCollected() {
     let c = RequestDataCollector::default();
     assert_eq!(PhpString::default(), c.get_curl_command());
+}
+
+/// `$this->createStub(ProfilerStorageInterface::class)`.
+struct EmptyStorage;
+
+impl ProfilerStorageInterface for EmptyStorage {
+    fn class(&self) -> &'static str {
+        "ProfilerStorageInterface"
+    }
+
+    fn find(&self, _: &Find<'_>) -> Result<Vec<PhpArray>, Throwable> {
+        Ok(Vec::new())
+    }
+
+    fn read(&self, _: &str) -> Result<Option<ProfileRef>, Throwable> {
+        Ok(None)
+    }
+
+    fn write(&self, _: &ProfileRef) -> Result<bool, Throwable> {
+        Ok(false)
+    }
+
+    fn purge(&self) {}
+}
+
+/// `createRequestWithSession()`.
+fn request_with_session() -> RequestHandle {
+    let request = create_request(name_foo());
+    request.with_mut(|r| {
+        r.attributes_mut().set("_controller", s("Foo::bar"));
+        r.set_session(Arc::new(session()));
+        r.get_session().unwrap().start().unwrap();
+    });
+    request
+}
+
+#[test]
+fn testItCollectsTheSessionSavedBeforeTheProfiler() {
+    let request_collector = collector(Box::new(RequestDataCollector::default()));
+    let mut profiler = Profiler::new(Arc::new(EmptyStorage), None, true);
+    profiler.add(request_collector.clone());
+
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_listener(
+            KernelEvents::RESPONSE,
+            Listener::closure({
+                let request_collector = request_collector.clone();
+                move |event, _, _| {
+                    let event = event.downcast_mut::<ResponseEvent>().unwrap();
+                    request_collector
+                        .lock()
+                        .unwrap()
+                        .as_any_mut()
+                        .downcast_mut::<RequestDataCollector>()
+                        .unwrap()
+                        .on_kernel_response(event);
+                    Ok(())
+                }
+            }),
+            -999,
+        )
+        .unwrap();
+    dispatcher
+        .add_subscriber(Arc::new(SessionListener::new(None, false, PhpArray::new())))
+        .unwrap();
+    dispatcher
+        .add_subscriber(Arc::new(ProfilerListener::new(
+            Arc::new(Mutex::new(profiler)),
+            RequestStack::default(),
+            None,
+            false,
+            false,
+            None,
+        )))
+        .unwrap();
+    dispatcher
+        .add_listener(
+            KernelEvents::RESPONSE,
+            Listener::closure(|event, _, _| {
+                let event = event.downcast_mut::<ResponseEvent>().unwrap();
+                event
+                    .get_request()
+                    .with_mut(|r| {
+                        let session = r.get_session().unwrap();
+                        let session = session.as_session().unwrap();
+                        session.get_flash_bag().unwrap().add("notice", s("baz"))
+                    })
+                    .unwrap();
+                Ok(())
+            }),
+            -998,
+        )
+        .unwrap();
+
+    let request = request_with_session();
+    request.with_mut(|r| r.get_session().unwrap().set("foo", s("bar")).unwrap());
+
+    let mut event = ResponseEvent::new(
+        kernel(),
+        request.clone(),
+        MAIN_REQUEST,
+        Handle::new(response()),
+        None,
+    );
+    dispatcher
+        .dispatch(&mut event, Some(KernelEvents::RESPONSE))
+        .unwrap();
+
+    let mut guard = request_collector.lock().unwrap();
+    let c = guard
+        .as_any_mut()
+        .downcast_mut::<RequestDataCollector>()
+        .unwrap();
+    c.late_collect();
+
+    assert!(!request.with_mut(|r| r.get_session().unwrap().is_started()));
+    let part = |value: Value, key: &str| {
+        let value = loose(&value);
+        value
+            .as_array()
+            .and_then(|a| a.get(&Key::from(key)).cloned())
+    };
+    assert_eq!(Some(s("bar")), part(c.get_session_attributes(), "foo"));
+    assert_eq!(
+        Some(Value::Array(PhpArray::list([s("baz")]))),
+        part(c.get_flashes(), "notice")
+    );
+    assert!(part(c.get_session_metadata(), "Created").is_some());
 }

@@ -305,6 +305,7 @@ impl DataCollectorInterface for EventDataCollector {
 
     fn reset(&mut self) {
         self.base.reset();
+        self.current_request = None;
 
         for (_, dispatcher) in &self.dispatchers() {
             if let EventDispatcherEntry::Traceable(dispatcher) = dispatcher {
@@ -339,6 +340,7 @@ impl LateDataCollectorInterface for EventDataCollector {
 
         let data = self.base.data.clone();
         self.base.data = self.base.clone_var(&data).to_value();
+        self.current_request = None;
     }
 }
 

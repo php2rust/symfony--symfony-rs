@@ -1,4 +1,4 @@
-//! ArgumentMetadataTest.php at symfony/http-kernel v8.1.11. Names and
+//! ArgumentMetadataTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's; `new Foo('bar')` is a `Foo` object with its
 //! `bar` property.
 //!

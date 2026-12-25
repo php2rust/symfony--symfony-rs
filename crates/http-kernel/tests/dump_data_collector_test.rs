@@ -394,3 +394,24 @@ fn testNonceFallsBackToScriptNonceForStyle() {
         )
     );
 }
+
+#[test]
+fn testResetClearsNonces() {
+    let data = data(123);
+
+    let mut collector = DumpDataCollector::default();
+    collector.set_nonce(Some("script-abc"), Some("style-xyz"));
+    collector.dump(&data).unwrap();
+
+    collector.reset();
+
+    collector.dump(&data).unwrap();
+    let dumps = collector.get_dumps("html", -1, -1).unwrap();
+    collector.reset();
+
+    assert_eq!(1, dumps.len());
+    let html = dumps[0].data.to_string_lossy();
+    for text in ["script-abc", "style-xyz", "nonce="] {
+        assert!(!html.contains(text), "{text} in {html}");
+    }
+}

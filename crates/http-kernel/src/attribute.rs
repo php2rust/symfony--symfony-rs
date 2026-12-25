@@ -79,6 +79,42 @@ impl WithLogLevel {
     }
 }
 
+/// The methods of `#[IsSignatureValid]` and `#[RateLimit]`: upper-cased,
+/// split on commas, with `HEAD` after them when `GET` is one.
+pub(crate) fn http_methods(methods: &[&str]) -> Vec<String> {
+    let mut methods: Vec<String> = methods
+        .iter()
+        .flat_map(|methods| split_methods(methods))
+        .collect();
+    if methods.iter().any(|m| m == "GET") {
+        methods.push("HEAD".to_owned());
+    }
+    methods
+}
+
+/// `preg_split('/\s*,\s*/', strtoupper($methods))`.
+fn split_methods(methods: &str) -> Vec<String> {
+    let last = methods.split(',').count() - 1;
+    methods
+        .split(',')
+        .enumerate()
+        .map(|(i, method)| {
+            // only the spaces next to a comma are part of the separator
+            let method = if i > 0 {
+                method.trim_ascii_start()
+            } else {
+                method
+            };
+            let method = if i < last {
+                method.trim_ascii_end()
+            } else {
+                method
+            };
+            method.to_ascii_uppercase()
+        })
+        .collect()
+}
+
 /// The `LogLevel` constant named `strtoupper($level)`.
 pub fn log_level(level: &str) -> Option<LogLevel> {
     LogLevel::ALL

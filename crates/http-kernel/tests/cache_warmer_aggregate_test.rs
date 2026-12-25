@@ -272,3 +272,24 @@ fn testWarmupRecoversFromCorruptedDeprecationLog() {
         unserialize(&contents, &Classes::default(), &Registry::empty())
     );
 }
+
+/// The log's object is read as `__PHP_Incomplete_Class`, which is written
+/// back with its own class name.
+#[test]
+fn testWarmupReadsTheDeprecationLogWithoutInstantiatingObjects() {
+    let log_file = std::env::temp_dir().join(format!(
+        "sf_deprecations_{}_{}",
+        std::process::id(),
+        line!()
+    ));
+    std::fs::write(&log_file, "a:1:{i:1;O:18:\"DeprecationPayload\":0:{}}").unwrap();
+    let path = log_file.to_string_lossy().replace('\\', "/");
+
+    let result = CacheWarmerAggregate::new(Value::Array(PhpArray::new()), true, Some(path))
+        .warm_up(&std::env::temp_dir().to_string_lossy(), None, None);
+
+    let contents = std::fs::read_to_string(&log_file).unwrap();
+    let _ = std::fs::remove_file(&log_file);
+    assert_eq!(Ok(Vec::new()), result.map_err(|e| e.message));
+    assert_eq!("a:1:{i:0;O:18:\"DeprecationPayload\":0:{}}", contents);
+}

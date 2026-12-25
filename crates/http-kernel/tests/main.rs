@@ -26,6 +26,7 @@ mod sessions;
 #[path = "common/controller_resolver_test_class.rs"]
 mod test_class;
 
+mod abstract_surrogate_test;
 mod add_request_formats_listener_test;
 mod argument_metadata_factory_test;
 mod argument_metadata_test;
@@ -88,6 +89,7 @@ mod logger_pass_test;
 mod logger_test;
 mod memory_data_collector_test;
 mod merge_extension_configuration_pass_test;
+mod moved_classes_test;
 mod not_tagged_controller_value_resolver_test;
 mod profiler_csv_test;
 mod profiler_listener_test;
@@ -126,6 +128,7 @@ mod traceable_event_dispatcher_test;
 mod traceable_resolvers_test;
 mod traceable_value_resolver_test;
 mod uid_value_resolver_test;
+mod uploaded_file_denormalizer_test;
 mod uploaded_file_value_resolver_test;
 mod validate_request_listener_test;
 mod virtual_request_stack_test;

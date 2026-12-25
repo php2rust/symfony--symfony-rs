@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
-use symfony_http_foundation::request::{Content, Create, Request};
+use symfony_http_foundation::request::{Content, ContentValue, Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
@@ -174,4 +174,15 @@ pub fn status_response(content: &str, status: i64) -> ResponseHandle {
     r.with_mut(|r| r.set_status_code(status, None).map(|_| ()))
         .unwrap();
     r
+}
+
+/// `$request->getContent()` with `$input` in `php://input`.
+pub fn body_read_with_input(request: &RequestHandle, input: &str) -> String {
+    symfony_http_foundation::php::with_globals(|g| g.input = input.as_bytes().into());
+    let body = request.with_mut(|r| r.get_content(false).unwrap());
+    symfony_http_foundation::php::with_globals(|g| g.input = [].into());
+    let ContentValue::String(body) = body else {
+        panic!("the content is a resource")
+    };
+    body.to_string_lossy().into_owned()
 }

@@ -4,15 +4,22 @@
 //!
 //! Upstream: symfony/http-kernel Tests/DependencyInjection/ControllerArgumentValueResolverPassTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php_value::{Handle, PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
+use symfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
+use symfony_http_foundation::request::Request;
+use symfony_http_kernel::argument_resolver::ValueResolver;
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use symfony_http_kernel::debug;
 use symfony_http_kernel::dependency_injection::ControllerArgumentValueResolverPass;
+use symfony_http_kernel::services::{ArgumentResolverObject, register_classes};
+use symfony_http_kernel::value_resolver::{DefaultValueResolver, RequestAttributeValueResolver};
 
 const ARGUMENT_RESOLVER: &str = "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver";
 const STOPWATCH: &str = "Symfony\\Component\\Stopwatch\\Stopwatch";
@@ -152,4 +159,67 @@ fn testNoArgumentResolver() {
     process(&mut container);
 
     assert!(!container.has_definition("argument_resolver"));
+}
+
+#[test]
+fn testInDebugDisabledResolverIsSkipped() {
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    debug::services::register_classes(&mut registry);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container.set_parameter("kernel.debug", true).unwrap();
+    container
+        .register("debug.stopwatch", Some(STOPWATCH))
+        .unwrap();
+    container
+        .register("argument_resolver", Some(ARGUMENT_RESOLVER))
+        .unwrap()
+        .set_arguments(PhpArray::list([Value::Null, Value::Array(PhpArray::new())]))
+        .set_public(true);
+    container
+        .register("attribute", Some(RequestAttributeValueResolver::CLASS))
+        .unwrap()
+        .add_tag(
+            "controller.argument_value_resolver",
+            php_array!["priority" => 100],
+        );
+    container
+        .register("default", Some(DefaultValueResolver::CLASS))
+        .unwrap()
+        .add_tag(
+            "controller.argument_value_resolver",
+            php_array!["priority" => -100],
+        );
+    process(&mut container);
+    container.compile(false).unwrap();
+    let container = Arc::new(Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let request = Handle::new(Request::create("/").unwrap());
+    request.with_mut(|r| r.attributes_mut().set("foo", Value::Int(2)));
+
+    let resolver =
+        ContainerInterface::get(&*container, "argument_resolver", InvalidBehavior::Exception)
+            .unwrap()
+            .unwrap();
+    let resolver = resolver
+        .as_object()
+        .and_then(|o| o.downcast_ref::<ArgumentResolverObject>())
+        .unwrap();
+    let foo = Parameter::new("foo")
+        .typed("int")
+        .with_default(Value::Int(1))
+        .with_attributes([ValueResolver::new(RequestAttributeValueResolver::CLASS, true).object()]);
+    let controller = Controller::new(|_| Ok(ControllerResult::Value(Value::Null)));
+    let arguments = resolver
+        .0
+        .get_arguments(&request, &controller, &[foo])
+        .unwrap();
+
+    assert_eq!(vec![Value::Int(1)], arguments);
 }

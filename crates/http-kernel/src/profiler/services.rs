@@ -595,8 +595,13 @@ fn construct_request_data_collector(arguments: &PhpArray) -> Value {
                 }
             }
             "onKernelResponse" => {
-                if let Some(event) = event.downcast_ref::<crate::event::ResponseEvent>() {
-                    RequestDataCollector::on_kernel_response(event);
+                if let (Some(collector), Some(event)) = (
+                    collector
+                        .as_any_mut()
+                        .downcast_mut::<RequestDataCollector>(),
+                    event.downcast_ref::<crate::event::ResponseEvent>(),
+                ) {
+                    collector.on_kernel_response(event);
                 }
             }
             other => {
@@ -605,10 +610,7 @@ fn construct_request_data_collector(arguments: &PhpArray) -> Value {
         }
         Ok(())
     });
-    let events = RequestDataCollector::get_subscribed_events()
-        .into_iter()
-        .map(|(event, method)| (event, Subscription::Method(method)))
-        .collect();
+    let events = RequestDataCollector::get_subscribed_events().to_vec();
     collector_value(
         RequestDataCollector::CLASS,
         collector(Box::new(RequestDataCollector::new(request_stack))),

@@ -1,4 +1,4 @@
-//! HttpKernelTest.php at symfony/http-kernel v8.1.11, on `HttpKernel`.
+//! HttpKernelTest.php at symfony/http-kernel v8.1.15, on `HttpKernel`.
 //! Names and assertions are PHPUnit's; `assertSame()` on objects is handle
 //! identity.
 //!

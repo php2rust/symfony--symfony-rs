@@ -33,6 +33,7 @@ use symfony_expression_language::expression::Expression;
 use symfony_expression_language::expression_language::ExpressionLanguage;
 use symfony_http_foundation::request_stack::RequestHandle;
 
+use crate::cache_attribute::CacheObject;
 use crate::controller::{Controller, Parameter, ResponseHandle, request_value};
 use crate::exception::{PhpClass, PhpException, Throwable};
 use crate::http_kernel::{HttpKernelInterface, KernelRef};
@@ -345,7 +346,8 @@ impl ControllerEvent {
         let attributes = match stored {
             Value::Array(list) => list,
             Value::Null => {
-                let declared = PhpArray::list(self.get_controller().attributes().iter().cloned());
+                let declared =
+                    PhpArray::list(self.get_controller().attributes().iter().map(new_instance));
                 request.with_mut(|r| {
                     r.attributes_mut()
                         .set(CONTROLLER_ATTRIBUTES, Value::Array(declared.clone()));
@@ -382,6 +384,13 @@ impl ControllerEvent {
             }
         }
     }
+}
+
+/// `$attribute->newInstance()`: each request has its own `Cache`
+/// attributes, since `CacheAttributeListener` changes them. The others are
+/// not changed, so the declared object is used.
+fn new_instance(attribute: &Value) -> Value {
+    CacheObject::of(attribute).map_or_else(|| attribute.clone(), |cache| cache.get().value())
 }
 
 impl ControllerEvent {

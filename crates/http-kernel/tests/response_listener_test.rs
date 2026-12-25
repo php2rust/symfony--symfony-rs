@@ -1,4 +1,4 @@
-//! ResponseListenerTest.php at symfony/http-kernel v8.1.11. Names and
+//! ResponseListenerTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's. `$listener->onKernelResponse(...)` is the
 //! listener `[$listener, 'onKernelResponse']`; the kernel is a stub.
 //!
@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use php_value::{Handle, PhpString};
+use rstest::rstest;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface, Listener,
 };
@@ -233,4 +234,29 @@ fn testNotSetContentLanguageHeaderWhenDisabled() {
     );
 
     assert_eq!(None, header(&response, "Content-Language"));
+}
+
+#[rstest]
+#[case("en_GB", "en-GB")]
+#[case("zh_Hans_TW", "zh-Hans-TW")]
+fn testSetContentLanguageHeaderAsLanguageTag(#[case] locale: &str, #[case] expected: &str) {
+    let (dispatcher, kernel) = set_up();
+    add(&dispatcher, ResponseListener::new("ISO-8859-15", true), 1);
+
+    let response = response("content");
+    let mut request = Request::create("/").unwrap();
+    request.set_locale(locale);
+
+    dispatch(
+        &dispatcher,
+        &kernel,
+        request,
+        <dyn HttpKernelInterface>::MAIN_REQUEST,
+        &response,
+    );
+
+    assert_eq!(
+        Some(PhpString::from(expected)),
+        header(&response, "Content-Language")
+    );
 }

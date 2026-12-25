@@ -9,19 +9,19 @@
 //! The services are PHP objects (`LocaleAwareInterface`): their
 //! `setLocale()` and `getLocale()` are called by name. `$localeAwareServices`
 //! is an iterable, read at each use as PHP's `foreach` does: a list, or
-//! a function that gives the services (a container's tagged iterator). `spl_object_id()`
-//! of a request is the request handle's identity.
+//! a function that gives the services (a container's tagged iterator).
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpString, Thrown, Value};
+use php_value::{Key, PhpString, Thrown, Value, WeakHandle};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::streamed_response::Stream;
 
-use crate::event::{FinishRequestEvent, RequestEvent};
+use crate::event::{FinishRequestEvent, RequestEvent, ResponseEvent};
 use crate::exception::{PhpClass, PhpException, Throwable};
 use crate::http_kernel::KernelEvents;
 
@@ -33,8 +33,8 @@ type Locales = Vec<(Key, Value)>;
 
 #[derive(Default)]
 struct State {
-    /// `$storedLocales`, by request.
-    stored_locales: Vec<(RequestHandle, Locales)>,
+    /// `$storedLocales`, by request: a `\WeakMap`.
+    stored_locales: Vec<(WeakHandle<Request>, Locales)>,
     /// `$initializedServices`.
     initialized_services: Vec<Key>,
 }
@@ -44,10 +44,11 @@ struct State {
 type Services = dyn Fn() -> Result<Vec<(Key, Value)>, Throwable> + Send + Sync;
 
 /// `LocaleAwareListener`.
+#[derive(Clone)]
 pub struct LocaleAwareListener {
-    locale_aware_services: Box<Services>,
+    locale_aware_services: Arc<Services>,
     request_stack: RequestStack,
-    state: Mutex<State>,
+    state: Arc<Mutex<State>>,
 }
 
 impl LocaleAwareListener {
@@ -63,9 +64,9 @@ impl LocaleAwareListener {
         request_stack: RequestStack,
     ) -> Self {
         Self {
-            locale_aware_services: Box::new(services),
+            locale_aware_services: Arc::new(services),
             request_stack,
-            state: Mutex::new(State::default()),
+            state: Arc::default(),
         }
     }
 
@@ -83,28 +84,49 @@ impl LocaleAwareListener {
     pub fn on_kernel_request(&self, event: &RequestEvent) -> Result<(), Throwable> {
         let request = event.get_request();
         if !event.is_main_request() {
-            let mut locales = Vec::new();
-
-            for (key, service) in &(self.locale_aware_services)()? {
-                // a service the listener never set can hold no locale to restore
-                if self.state().initialized_services.contains(key) {
-                    locales.push((key.clone(), call(service, "getLocale", &[])?));
-                }
-            }
-
+            let locales = self.get_current_locales()?;
             let mut state = self.state();
-            match state
+            state
                 .stored_locales
-                .iter_mut()
-                .find(|(r, _)| r.same(request))
-            {
-                Some((_, stored)) => *stored = locales,
-                None => state.stored_locales.push((request.clone(), locales)),
-            }
+                .retain(|(r, _)| !r.is(request) && r.upgrade().is_some());
+            state.stored_locales.push((request.downgrade(), locales));
         }
 
         let (locale, default_locale) = request.with(|r| (r.get_locale(), r.get_default_locale()));
         self.set_locale(&locale, &default_locale, &[])
+    }
+
+    /// `onKernelResponse($event)`: the callback of a streamed response runs
+    /// with the locale of its request.
+    ///
+    /// # Errors
+    ///
+    /// What a service's `getLocale()` throws.
+    pub fn on_kernel_response(&self, event: &ResponseEvent) -> Result<(), Throwable> {
+        let response = event.get_response();
+        let Some(callback) = response.with(|r| r.stream().and_then(Stream::get_callback)) else {
+            return Ok(());
+        };
+
+        let request = event.get_request().clone();
+        let locales = self.get_current_locales()?;
+        let listener = self.clone();
+
+        response.with_mut(|r| {
+            if let Some(stream) = r.stream_mut() {
+                stream.set_callback(Arc::new(move || {
+                    let previous_locales = listener.get_current_locales()?;
+                    let (locale, default_locale) =
+                        request.with(|r| (r.get_locale(), r.get_default_locale()));
+                    listener.set_locale(&locale, &default_locale, &locales)?;
+
+                    let result = callback();
+                    listener.restore_locale(&request, &previous_locales)?;
+                    result
+                }));
+            }
+        });
+        Ok(())
     }
 
     /// `onKernelFinishRequest($event)`: the parent request's locale (or
@@ -117,16 +139,33 @@ impl LocaleAwareListener {
         let request = event.get_request();
         let stored_locales = {
             let mut state = self.state();
-            match state
-                .stored_locales
-                .iter()
-                .position(|(r, _)| r.same(request))
-            {
+            match state.stored_locales.iter().position(|(r, _)| r.is(request)) {
                 Some(at) => state.stored_locales.remove(at).1,
                 None => Vec::new(),
             }
         };
 
+        self.restore_locale(request, &stored_locales)
+    }
+
+    /// `getCurrentLocales()`.
+    fn get_current_locales(&self) -> Result<Locales, Throwable> {
+        let mut locales = Vec::new();
+        for (key, service) in &(self.locale_aware_services)()? {
+            // a service the listener never set can hold no locale to restore
+            if self.state().initialized_services.contains(key) {
+                locales.push((key.clone(), call(service, "getLocale", &[])?));
+            }
+        }
+        Ok(locales)
+    }
+
+    /// `restoreLocale($request, $storedLocales)`.
+    fn restore_locale(
+        &self,
+        request: &RequestHandle,
+        stored_locales: &[(Key, Value)],
+    ) -> Result<(), Throwable> {
         let Some(parent_request) = self.request_stack.get_parent_request() else {
             let default_locale = request.with(Request::get_default_locale);
             for (_, service) in &(self.locale_aware_services)()? {
@@ -142,7 +181,7 @@ impl LocaleAwareListener {
 
         let (locale, default_locale) =
             parent_request.with(|r| (r.get_locale(), r.get_default_locale()));
-        self.set_locale(&locale, &default_locale, &stored_locales)
+        self.set_locale(&locale, &default_locale, stored_locales)
     }
 
     /// `getSubscribedEvents()`.
@@ -152,6 +191,10 @@ impl LocaleAwareListener {
             (
                 KernelEvents::REQUEST,
                 Subscription::Methods(vec![("onKernelRequest", 15)]),
+            ),
+            (
+                KernelEvents::RESPONSE,
+                Subscription::Methods(vec![("onKernelResponse", -255)]),
             ),
             (
                 KernelEvents::FINISH_REQUEST,
@@ -256,6 +299,12 @@ impl Callable for LocaleAwareListener {
                     .downcast_ref::<RequestEvent>()
                     .ok_or_else(|| type_error(method, RequestEvent::CLASS))?;
                 self.on_kernel_request(event)
+            }
+            "onKernelResponse" => {
+                let event = event
+                    .downcast_ref::<ResponseEvent>()
+                    .ok_or_else(|| type_error(method, ResponseEvent::CLASS))?;
+                self.on_kernel_response(event)
             }
             "onKernelFinishRequest" => {
                 let event = event

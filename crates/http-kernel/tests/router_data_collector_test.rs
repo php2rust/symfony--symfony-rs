@@ -105,3 +105,48 @@ fn testGetName() {
 
     assert_eq!("router", collector.get_name());
 }
+
+#[test]
+fn testCollectClearsPreviousRedirectData() {
+    let create = |uri: &str| Handle::new(Request::create(uri).unwrap());
+    let redirect_to = |uri: &str| -> Response {
+        RedirectResponse::new(uri, 302, Vec::<(&str, &str)>::new())
+            .unwrap()
+            .into()
+    };
+    let mut collector = RouterDataCollector::new();
+    let sub_request = create("http://test.com/sub");
+    collector.on_kernel_controller(&create_controller_event(&sub_request));
+    let mut collected = |request: &RequestHandle, response: &Response| {
+        request.with(|r| collector.collect(r, response, None));
+        (
+            collector.get_redirect(),
+            collector.get_target_url(),
+            collector.get_target_route(),
+        )
+    };
+
+    assert_eq!(
+        (
+            true,
+            Some(PhpString::from("http://test.com/redirect")),
+            Some(PhpString::from("n/a"))
+        ),
+        collected(&sub_request, &redirect_to("http://test.com/redirect"))
+    );
+
+    let second_redirect = create("http://test.com/second");
+    assert_eq!(
+        (true, Some(PhpString::from("http://test.com/other")), None),
+        collected(&second_redirect, &redirect_to("http://test.com/other"))
+    );
+
+    let main_request = create("http://test.com/main");
+    assert_eq!(
+        (false, None, None),
+        collected(
+            &main_request,
+            &Response::new(Some("ok"), 200, ResponseHeaderBag::empty()).unwrap()
+        )
+    );
+}

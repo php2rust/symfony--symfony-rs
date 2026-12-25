@@ -24,6 +24,7 @@ use symfony_http_foundation::response::Response;
 use symfony_var_dumper::caster::class_stub;
 
 use super::{DataCollector, DataCollectorInterface};
+use crate::bundle::BundleAdapter;
 use crate::exception::Throwable;
 use crate::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, EXTRA_VERSION, MAJOR_VERSION, MINOR_VERSION};
 use crate::profiler::ProfiledCollector;
@@ -39,7 +40,8 @@ pub trait KernelInfo: Send + Sync {
     /// `isDebug()`.
     fn debug(&self) -> bool;
 
-    /// `getBundles()`: each bundle's name and class.
+    /// `getBundles()`: each bundle's name and class (the inner bundle's of a
+    /// `BundleAdapter`).
     fn bundles(&self) -> Vec<(String, String)>;
 }
 
@@ -55,7 +57,16 @@ impl<T: symfony_dependency_injection::kernel::KernelInterface + ?Sized> KernelIn
     fn bundles(&self) -> Vec<(String, String)> {
         self.get_bundles()
             .into_iter()
-            .map(|(name, bundle)| (name, bundle.class().to_owned()))
+            .map(|(name, bundle)| {
+                let adapter = bundle
+                    .as_any()
+                    .and_then(<dyn Any>::downcast_ref::<BundleAdapter>);
+                let class = adapter.map_or_else(
+                    || bundle.class().to_owned(),
+                    |adapter| adapter.get_inner_bundle().class().to_owned(),
+                );
+                (name, class)
+            })
             .collect()
     }
 }

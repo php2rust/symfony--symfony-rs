@@ -37,7 +37,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
-use crate::uid_value_resolver::{self, UidClass, UidValueResolver};
+use crate::uid_value_resolver::{self, UidClass, UidValue, UidValueResolver};
 
 /// `#[MapQueryParameter($name, $filter, $flags, $options, $resolver,
 /// $validationFailedStatusCode)]`.
@@ -216,8 +216,8 @@ impl QueryParameterValueResolver {
         Ok((filter, enum_type))
     }
 
-    /// `$type::from()` of a backed enum's values (`null` when not one) and
-    /// `$uidType::fromString()` of a uid's.
+    /// `$type::from()` of a backed enum's values and
+    /// `$uidType::fromString()` of a uid's (`null` when not one).
     fn convert(
         &self,
         mut value: Value,
@@ -228,15 +228,17 @@ impl QueryParameterValueResolver {
             && !value.is_null()
         {
             let cases = self.enums.cases(enum_type).unwrap_or_default();
+            let int = self.backing_type(enum_type) == Some("int");
+            let enum_from = |value: &Value| enum_from(enum_type, cases, value, int);
             value = match value {
                 Value::Array(array) => {
                     let mut mapped = PhpArray::new();
                     for (key, item) in array.iter() {
-                        mapped.insert(key.clone(), enum_from(enum_type, cases, item));
+                        mapped.insert(key.clone(), enum_from(item));
                     }
                     Value::Array(mapped)
                 }
-                scalar => enum_from(enum_type, cases, &scalar),
+                scalar => enum_from(&scalar),
             };
         }
 
@@ -260,8 +262,26 @@ impl QueryParameterValueResolver {
     }
 }
 
-/// `$type::from($value)`, or `null` for another type or a `\ValueError`.
-fn enum_from(type_name: &str, cases: &[php_value::value::Object], value: &Value) -> Value {
+/// `$type::from($value)`, or `null` for another type or a `\ValueError`. A
+/// string for an `int` enum is read as `FILTER_VALIDATE_INT` does.
+fn enum_from(
+    type_name: &str,
+    cases: &[php_value::value::Object],
+    value: &Value,
+    int: bool,
+) -> Value {
+    let filtered;
+    let value = if int && matches!(value, Value::String(_)) {
+        filtered = filter_var(
+            value,
+            FILTER_VALIDATE_INT,
+            &Value::Int(FILTER_NULL_ON_FAILURE),
+        )
+        .unwrap_or(Value::Null);
+        &filtered
+    } else {
+        value
+    };
     if !matches!(value, Value::Int(_) | Value::String(_)) {
         return Value::Null;
     }
@@ -271,15 +291,27 @@ fn enum_from(type_name: &str, cases: &[php_value::value::Object], value: &Value)
     }
 }
 
-/// `is_array($value) ? array_map([$uidType, 'fromString'], $value) :
-/// $uidType::fromString($value)`.
+/// `is_array($value) ? array_map($uidFrom, $value) : $uidFrom($value)`:
+/// `$uidType::fromString()`, or `null` for a value that is not a string or
+/// not a uid.
 fn uid_from(uid_type: &UidClass, value: Value) -> Result<Value, Throwable> {
+    let from = |value: &Value| {
+        let Value::String(text) = value else {
+            return Ok(Value::Null);
+        };
+        match uid_value_resolver::from_string(uid_type, text.as_bytes()) {
+            Ok(uid) => Ok(UidValue::value(uid)),
+            // a class that cannot make a uid
+            Err(e) if e.downcast_ref::<PhpException>().is_some() => Err(e),
+            Err(_) => Ok(Value::Null),
+        }
+    };
     let Value::Array(array) = value else {
-        return uid_value_resolver::from_value(uid_type, &value);
+        return from(&value);
     };
     let mut mapped = PhpArray::new();
     for (key, item) in array.iter() {
-        mapped.insert(key.clone(), uid_value_resolver::from_value(uid_type, item)?);
+        mapped.insert(key.clone(), from(item)?);
     }
     Ok(Value::Array(mapped))
 }

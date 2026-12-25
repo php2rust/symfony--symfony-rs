@@ -1,4 +1,4 @@
-//! ArgumentResolverTest.php at symfony/http-kernel v8.1.11. Names and
+//! ArgumentResolverTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's.
 //!
 //! PHP reflects a controller callable for its parameters; here each test

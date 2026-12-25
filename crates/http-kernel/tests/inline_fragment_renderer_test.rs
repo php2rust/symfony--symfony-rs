@@ -1,4 +1,4 @@
-//! InlineFragmentRendererTest.php at symfony/http-kernel v8.1.11, on
+//! InlineFragmentRendererTest.php at symfony/http-kernel v8.1.15, on
 //! `InlineFragmentRenderer`. Names and assertions are PHPUnit's.
 //!
 //! Adapted where PHP has something Rust has not:
@@ -49,6 +49,7 @@ use symfony_http_kernel::router_listener::{
 };
 use symfony_routing::request_context::RequestContext;
 
+use crate::http_cache::{body_read_with_input, create_with};
 use crate::request_equals::request_equals;
 
 const SUB_REQUEST: i64 = <dyn HttpKernelInterface>::SUB_REQUEST;
@@ -110,8 +111,18 @@ fn get_throwing_kernel(e: Throwable) -> Arc<Kernel> {
     Kernel::new(move |_| Err(e.clone()))
 }
 
-/// `getKernelExpectingRequest($expectedRequest)`.
-fn get_kernel_expecting_request(expected_request: RequestHandle) -> Arc<Kernel> {
+/// `getKernelExpectingRequest($expectedRequest, $trustedHeaderSet)`; the
+/// default set is -1.
+fn get_kernel_expecting_request(
+    expected_request: RequestHandle,
+    trusted_header_set: i64,
+) -> Arc<Kernel> {
+    expected_request.with_mut(|r| {
+        r.server_mut().set(
+            Request::SUB_REQUEST_TRUSTED_HEADER_SET,
+            Value::Int(trusted_header_set),
+        );
+    });
     Kernel::new(move |request| {
         assert!(request_equals(&expected_request, request));
         Ok(response("foo"))
@@ -215,7 +226,7 @@ fn testRenderWithObjectsAsAttributes() {
     });
     forwarded(&sub_request, true);
 
-    let strategy = InlineFragmentRenderer::new(get_kernel_expecting_request(sub_request), None);
+    let strategy = InlineFragmentRenderer::new(get_kernel_expecting_request(sub_request, -1), None);
 
     assert_eq!(
         "foo",
@@ -246,8 +257,10 @@ fn testRenderWithTrustedHeaderDisabled() {
         &[("x-forwarded-for", "127.0.0.1")],
     );
 
-    let strategy =
-        InlineFragmentRenderer::new(get_kernel_expecting_request(expected_sub_request), None);
+    let strategy = InlineFragmentRenderer::new(
+        get_kernel_expecting_request(expected_sub_request, Request::HEADER_X_FORWARDED_FOR),
+        None,
+    );
     assert_eq!(
         "foo",
         content(&render(&strategy, "/", &create("/"), &PhpArray::new()).unwrap())
@@ -458,7 +471,7 @@ fn testLocaleAndFormatAreKeptInSubrequest() {
     });
     forwarded(&expected_sub_request, x_forwarded_for_is_trusted());
 
-    let kernel = get_kernel_expecting_request(expected_sub_request);
+    let kernel = get_kernel_expecting_request(expected_sub_request, -1);
     let strategy = InlineFragmentRenderer::new(kernel.clone(), None);
 
     let request = create("/");
@@ -480,7 +493,8 @@ fn testESIHeaderIsKeptInSubrequest() {
     );
     forwarded(&expected_sub_request, x_forwarded_for_is_trusted());
 
-    let kernel = get_kernel_expecting_request(expected_sub_request);
+    let kernel =
+        get_kernel_expecting_request(expected_sub_request, Request::get_trusted_header_set());
     let strategy = InlineFragmentRenderer::new(kernel.clone(), None);
 
     let request = create("/");
@@ -512,7 +526,8 @@ fn testHeadersSetOnTheRequestAreKeptInSubrequest() {
     );
     forwarded(&expected_sub_request, x_forwarded_for_is_trusted());
 
-    let kernel = get_kernel_expecting_request(expected_sub_request);
+    let kernel =
+        get_kernel_expecting_request(expected_sub_request, Request::get_trusted_header_set());
     let strategy = InlineFragmentRenderer::new(kernel.clone(), None);
 
     let request = create("/");
@@ -553,7 +568,7 @@ fn testHeadersPossiblyResultingIn304AreNotAssignedToSubrequest() {
     let expected_sub_request = create("/");
     forwarded(&expected_sub_request, true);
 
-    let kernel = get_kernel_expecting_request(expected_sub_request);
+    let kernel = get_kernel_expecting_request(expected_sub_request, -1);
     let strategy = InlineFragmentRenderer::new(kernel.clone(), None);
     let request = Handle::new(
         Request::create_with(
@@ -744,7 +759,7 @@ fn esi_sub_request() -> RequestHandle {
 fn testFirstTrustedProxyIsSetAsRemote() {
     Request::set_trusted_proxies(["1.1.1.1"], -1).unwrap();
 
-    let kernel = get_kernel_expecting_request(esi_sub_request());
+    let kernel = get_kernel_expecting_request(esi_sub_request(), -1);
     let strategy = InlineFragmentRenderer::new(kernel.clone(), None);
 
     let request = create("/");
@@ -765,7 +780,7 @@ fn testIpAddressOfRangedTrustedProxyIsSetAsRemote() {
 
     Request::set_trusted_proxies(["1.1.1.1/24"], -1).unwrap();
 
-    let kernel = get_kernel_expecting_request(expected_sub_request);
+    let kernel = get_kernel_expecting_request(expected_sub_request, -1);
     let strategy = InlineFragmentRenderer::new(kernel.clone(), None);
 
     let request = create("/");
@@ -815,5 +830,27 @@ fn testStatelessAttributeCanBeDisabled() {
         &PhpArray::new(),
     )
     .unwrap();
+    assert_eq!(1, kernel.calls());
+}
+
+#[test]
+fn testSubRequestDoesNotReadTheBodyOfTheMainRequest() {
+    let kernel = Kernel::new(|sub_request| {
+        assert_eq!(
+            "",
+            body_read_with_input(sub_request, "{\"foo\":\"bar\"}"),
+            "a null content would be read from php://input, which holds the body of the main request"
+        );
+        Ok(response("foo"))
+    });
+    let request = create_with(
+        "/",
+        "POST",
+        &[("CONTENT_TYPE", "application/json")],
+        Some("{\"foo\":\"bar\"}"),
+    );
+
+    let strategy = InlineFragmentRenderer::new(kernel.clone(), None);
+    render(&strategy, "/", &request, &PhpArray::new()).unwrap();
     assert_eq!(1, kernel.calls());
 }

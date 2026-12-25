@@ -1,4 +1,4 @@
-//! ErrorListenerTest.php at symfony/http-kernel v8.1.11. Names and
+//! ErrorListenerTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's. The test's exception classes are
 //! [`ExceptionClass`] declarations with their attributes; a PHP
 //! exception's file and line are given with `with_location()` (a Rust
@@ -32,6 +32,7 @@ use symfony_http_kernel::exception::{
     HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of, message_of,
 };
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
+use symfony_http_kernel::log::logger::{Logger as DefaultLogger, Output};
 use symfony_http_kernel::throwable_object::{previous_of, throwable_of};
 use symfony_http_kernel::user_exception::{
     ExceptionAttribute, ExceptionClass, ExceptionInterface, ParentClass, UserException,
@@ -931,4 +932,71 @@ fn testOnControllerArguments() {
             "OK: foo"
         );
     }
+}
+
+/// A kernel whose `handle()` throws `new \RuntimeException('Invalid
+/// "{exception}" in the error page.')`.
+#[derive(Default)]
+struct FailingKernel(AtomicUsize);
+
+impl HttpKernelInterface for FailingKernel {
+    fn handle(&self, _: &RequestHandle, _: i64, _: bool) -> Result<ResponseHandle, Throwable> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Err(exception(
+            PhpClass::RuntimeException,
+            "Invalid \"{exception}\" in the error page.",
+            1,
+        ))
+    }
+}
+
+#[test]
+fn testExceptionMessageIsNotInterpolated() {
+    let output = std::env::temp_dir().join(format!("sf_error_listener_{}.log", std::process::id()));
+    let _ = std::fs::remove_file(&output);
+    let kernel = Arc::new(FailingKernel::default());
+    let mut event = event(
+        kernel.clone(),
+        exception(PhpClass::RuntimeException, "Invalid \"{exception}\".", 1),
+    );
+
+    let logger = DefaultLogger::new(
+        Some("debug"),
+        Output::Path(output.to_string_lossy().into_owned()),
+        None,
+        None,
+        false,
+        0,
+    )
+    .unwrap();
+    let l = ErrorListener::new(
+        Value::string("foo"),
+        Some(Arc::new(logger)),
+        false,
+        Vec::new(),
+        Vec::new(),
+    );
+    l.log_kernel_exception(&mut event);
+    let Err(e) = l.on_kernel_exception(&mut event) else {
+        panic!("RuntimeException expected");
+    };
+
+    let logs = std::fs::read_to_string(&output).unwrap();
+    let _ = std::fs::remove_file(&output);
+    assert_eq!(
+        message_of(&*e),
+        "Invalid \"{exception}\" in the error page."
+    );
+    assert_eq!(1, kernel.0.load(Ordering::SeqCst));
+    assert!(
+        logs.contains(
+            "Uncaught PHP Exception RuntimeException: \"Invalid \"{ exception }\".\" at "
+        ),
+        "{logs}"
+    );
+    assert!(
+        logs.contains("Exception thrown when handling an exception (RuntimeException: Invalid \"{ exception }\" in the error page. at "),
+        "{logs}"
+    );
+    assert!(!logs.contains("Stack trace:"), "{logs}");
 }

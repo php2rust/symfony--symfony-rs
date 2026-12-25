@@ -653,6 +653,8 @@ impl DataCollectorInterface for LoggerDataCollector {
 
     fn reset(&mut self) {
         self.base.reset();
+        self.current_request = None;
+        self.processed_logs = None;
     }
 }
 
@@ -678,6 +680,7 @@ impl LateDataCollectorInterface for LoggerDataCollector {
             self.base.data = self.base.clone_var(&Value::Array(data)).to_value();
         }
         self.current_request = None;
+        self.processed_logs = None;
     }
 }
 

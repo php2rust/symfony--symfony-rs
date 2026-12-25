@@ -1,4 +1,5 @@
-//! `$expectedRequest == $request` after both drop `REQUEST_TIME_FLOAT`, as
+//! `$expectedRequest == $request` after both drop `REQUEST_TIME` and
+//! `REQUEST_TIME_FLOAT`, as
 //! the fragment tests compare a sub-request: PHP compares every property
 //! with `==` (arrays in any order); these are the ones the fragment code
 //! sets (the bags, the locale and the method).
@@ -10,8 +11,10 @@ use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 
-/// The request's compared state, without `REQUEST_TIME_FLOAT`.
+/// The request's compared state, without `REQUEST_TIME` and
+/// `REQUEST_TIME_FLOAT`.
 pub fn snapshot(request: &mut Request) -> Value {
+    request.server_mut().remove("REQUEST_TIME");
     request.server_mut().remove("REQUEST_TIME_FLOAT");
     let mut headers = PhpArray::new();
     for (key, values) in request.headers().all().iter() {

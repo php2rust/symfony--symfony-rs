@@ -101,6 +101,20 @@ fn float_parameter(value: &Value) -> Option<f64> {
     }
 }
 
+/// `is_numeric($value) && 0.0 !== fmod($value, 1)`: `fmod()` of an
+/// infinite or not a number value is not a number.
+fn has_fraction(value: &Value) -> bool {
+    let float = match value {
+        Value::Float(f) => *f,
+        Value::String(s) => match numeric_value(s) {
+            Some(Number::Float(f)) => f,
+            _ => return false,
+        },
+        _ => return false,
+    };
+    !float.is_finite() || float.fract() != 0.0
+}
+
 impl ValueResolverInterface for RequestAttributeValueResolver {
     fn class(&self) -> &str {
         Self::CLASS
@@ -164,6 +178,8 @@ impl ValueResolverInterface for RequestAttributeValueResolver {
             // controller argument, so a zero-padded "06" still resolves to
             // 6 while a value that would raise a TypeError (overflow,
             // "abc") becomes a 404.
+            // a value that would lose its fractional part becomes a 404
+            "int" if has_fraction(&value) => return Err(invalid(name)),
             "int" => Value::Int(int_parameter(&value).ok_or_else(|| invalid(name))?),
             "float" => Value::Float(float_parameter(&value).ok_or_else(|| invalid(name))?),
             _ => value,

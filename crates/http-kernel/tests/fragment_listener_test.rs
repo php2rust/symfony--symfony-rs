@@ -1,4 +1,4 @@
-//! FragmentListenerTest.php at symfony/http-kernel v8.1.11. Names and
+//! FragmentListenerTest.php at symfony/http-kernel v8.1.15. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/http-kernel Tests/EventListener/FragmentListenerTest.php

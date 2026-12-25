@@ -1,4 +1,4 @@
-//! HttpKernelBrowserTest.php at symfony/http-kernel v8.1.11, on
+//! HttpKernelBrowserTest.php at symfony/http-kernel v8.1.15, on
 //! `HttpKernelBrowser`. Names and assertions are PHPUnit's.
 //!
 //! Adapted where PHP has something Rust has not:
@@ -145,7 +145,7 @@ fn new_response() -> ResponseHandle {
     Handle::new(Response::new(None::<PhpString>, 200, ResponseHeaderBag::empty()).unwrap())
 }
 
-/// `new Cookie($name, $value, '1234728000', '/foo', 'http://example.com',
+/// `new Cookie($name, $value, '1234728000', '/foo', 'example.com',
 /// true, true, false, null)`: the expiry is
 /// `createFromFormat('j-M-Y H:i:s T', '15-Feb-2009 20:00:00 GMT')->format('U')`.
 fn cookie(name: &str, value: &str) -> Cookie {
@@ -155,7 +155,7 @@ fn cookie(name: &str, value: &str) -> Cookie {
             value: Some(PhpString::from(value)),
             expire: Expire::Text(PhpString::from("1234728000")),
             path: Some(PhpString::from("/foo")),
-            domain: Some(PhpString::from("http://example.com")),
+            domain: Some(PhpString::from("example.com")),
             secure: Some(true),
             http_only: true,
             raw: false,
