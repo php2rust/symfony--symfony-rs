@@ -163,8 +163,17 @@ pub struct Response {
 impl Default for Response {
     /// `new Response()`.
     fn default() -> Self {
+        Self::with_headers(ResponseHeaderBag::empty())
+    }
+}
+
+impl Response {
+    /// A response with these headers. Its other properties are those of
+    /// `new Response()`. A constructor that has its headers starts here,
+    /// so it does not make the bag of an empty response first.
+    fn with_headers(headers: ResponseHeaderBag) -> Self {
         Self {
-            headers: ResponseHeaderBag::empty(),
+            headers,
             content: PhpString::default(),
             version: PhpString::from("1.0"),
             status_code: 200,
@@ -372,10 +381,7 @@ impl Response {
         status: i64,
         headers: ResponseHeaderBag,
     ) -> Result<Self> {
-        let mut response = Self {
-            headers,
-            ..Self::default()
-        };
+        let mut response = Self::with_headers(headers);
         response.set_content(content.map(Into::into))?;
         response.set_status_code(status, None)?;
         response.set_protocol_version("1.0");
@@ -391,9 +397,8 @@ impl Response {
         stream: Stream,
     ) -> Result<Self> {
         let mut response = Self {
-            headers,
             stream: Some(Box::new(stream)),
-            ..Self::default()
+            ..Self::with_headers(headers)
         };
         response.set_status_code(status, None)?;
         response.set_protocol_version("1.0");
