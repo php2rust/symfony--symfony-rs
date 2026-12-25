@@ -140,7 +140,7 @@ impl FormTypeInterface for EntityType {
             let Some(callable) = Callable::from_value(&query_builder) else {
                 return Ok(query_builder);
             };
-            let query_builder = call_query_builder(options, &callable)?;
+            let query_builder = call_query_builder(&EntityTypeLoader, options, &callable)?;
             if !query_builder.is_null() && QueryBuilderObject::make_of(&query_builder).is_none() {
                 return Err(closure_error(&Error::unexpected_type(
                     &query_builder,
