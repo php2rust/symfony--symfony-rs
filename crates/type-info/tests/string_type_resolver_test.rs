@@ -14,8 +14,9 @@
 use std::sync::Arc;
 
 use php_value::Key;
+use rstest::rstest;
 use symfony_type_info::reflection::{Function, Subject};
-use symfony_type_info::ty::BuiltinType;
+use symfony_type_info::ty::{ArrayShapeType, BuiltinType};
 use symfony_type_info::type_context::TypeContext;
 use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::type_resolver::{StringTypeResolver, TypeResolverInterface};
@@ -715,7 +716,153 @@ fn resolve_data_provider() -> Vec<(Type, String, Option<TypeContext>)> {
             from_class(&fixture("DummyWithTemplateTypeAlias")),
         ),
     ]);
+    rows.extend(resolve_data_provider_8_1_14(&dummy_template_key_union));
     rows
+}
+
+/// The rows `resolveDataProvider()` got with 8.1.11 to 8.1.14.
+#[expect(
+    clippy::too_many_lines,
+    reason = "upstream's data provider, case by case"
+)]
+fn resolve_data_provider_8_1_14(
+    dummy_template_key_union: &str,
+) -> Vec<(Type, String, Option<TypeContext>)> {
+    let from_class = |name: &str| {
+        let factory = TypeContextFactory::with_string_type_resolver(
+            Arc::new(StringTypeResolver::default()),
+            Vec::new(),
+        );
+        let type_context = factory.create_from_class_name(name, None).unwrap();
+        Some(TypeContext::clone(&type_context))
+    };
+    let s = str::to_owned;
+    let nullable = |ty: Type| Type::nullable(ty).unwrap();
+    let list_shape = |items: &[(i64, Type)], extra: Option<Type>| {
+        let shape = items
+            .iter()
+            .map(|(key, ty)| (Key::Int(*key), ShapeItem::new(ty.clone(), false)))
+            .collect();
+        let key = extra.is_some().then(Type::int);
+        Type::ArrayShape(ArrayShapeType::with_list(shape, key, extra, IsList::Yes).unwrap())
+    };
+    vec![
+        (
+            list_shape(&[(0, Type::int()), (1, Type::string())], None),
+            s("list{int, string}"),
+            None,
+        ),
+        (
+            list_shape(&[(0, Type::int())], Some(Type::string())),
+            s("list{int, ...<string>}"),
+            None,
+        ),
+        (list_shape(&[], Some(Type::mixed())), s("list{...}"), None),
+        (
+            list_shape(&[(0, Type::int())], None),
+            s("non-empty-list{int}"),
+            None,
+        ),
+        (Type::float(), s("positive-float"), None),
+        (Type::float(), s("negative-float"), None),
+        (Type::float(), s("non-positive-float"), None),
+        (Type::float(), s("non-negative-float"), None),
+        (Type::float(), s("finite-float"), None),
+        (Type::float(), s("float<0.0, 100.0>"), None),
+        (Type::float(), s("float<0.0, max>"), None),
+        (Type::float(), s("float<min, -1.5>"), None),
+        (Type::string(), s("enum-string"), None),
+        (Type::string(), s("decimal-int-string"), None),
+        (Type::string(), s("non-decimal-int-string"), None),
+        (Type::string(), s("uppercase-string"), None),
+        (Type::string(), s("non-empty-uppercase-string"), None),
+        (Type::string(), s("non-empty-literal-string"), None),
+        (Type::string(), s("'asc'|'desc'"), None),
+        (Type::object_of(DUMMY), format!("\\{DUMMY}"), None),
+        (
+            Type::enum_of(DUMMY_BACKED_ENUM, None).unwrap(),
+            format!("\\{DUMMY_BACKED_ENUM}"),
+            None,
+        ),
+        (nullable(Type::float()), s("float<0.0, max>|null"), None),
+        (Type::string(), format!("enum-string<{DUMMY_ENUM}>"), None),
+        (Type::bool(), s("true|false"), None),
+        (Type::bool(), s("bool|true"), None),
+        (nullable(Type::bool()), s("true|false|null"), None),
+        (
+            union(vec![
+                Type::bool(),
+                Type::float(),
+                Type::int(),
+                Type::string(),
+            ]),
+            s("scalar|false"),
+            None,
+        ),
+        (Type::object(), s("object|DateTime"), None),
+        (nullable(Type::object()), s("DateTime|object|null"), None),
+        (Type::int(), s("int|int"), None),
+        (nullable(Type::int()), s("positive-int|0|null"), None),
+        // conditional types
+        (
+            union(vec![
+                array(Some(Type::string()), None),
+                list(Some(Type::int())),
+            ]),
+            s("($flag is null ? array<string> : list<int>)"),
+            None,
+        ),
+        (
+            union(vec![
+                list(Some(Type::template("TFoo", Some(Type::int())))),
+                Type::string(),
+                Type::null(),
+            ]),
+            s("(TFoo is int ? list<TFoo> : string|null)"),
+            from_class(dummy_template_key_union),
+        ),
+        (Type::bool(), s("($flag is true ? true : false)"), None),
+        (
+            union(vec![Type::int(), Type::float(), Type::string()]),
+            s("($flag is true ? (TFoo is int ? int : float) : string)"),
+            None,
+        ),
+        // intersections
+        (Type::object_of("DateTime"), s("DateTime&DateTime"), None),
+        (
+            shape(vec![
+                optional("limit", Type::int()),
+                optional("offset", Type::int()),
+                optional("name", Type::string()),
+            ]),
+            s("array{limit?: int, offset?: int}&array{name?: string}"),
+            None,
+        ),
+        (
+            shape(vec![
+                entry("foo", Type::int()),
+                entry("bar", Type::string()),
+            ]),
+            s("array{foo?: int}&array{foo: int, bar: string}"),
+            None,
+        ),
+        (
+            Type::array_shape(
+                vec![entry("foo", Type::int()), entry("bar", Type::string())],
+                false,
+                None,
+                None,
+            )
+            .unwrap(),
+            s("array{foo: int, ...}&array{bar: string, ...}"),
+            None,
+        ),
+        (
+            list_shape(&[(0, Type::int())], None),
+            s("list{0?: int}&array{0: int}"),
+            None,
+        ),
+    ]
 }
 
 #[test]
@@ -1031,5 +1178,44 @@ fn testCannotResolveInvalidScalarArrayKeyType() {
     assert_throws(
         INVALID_ARGUMENT,
         resolver().resolve_string("array<scalar, string>", None),
+    );
+}
+
+#[rstest]
+#[case("array<int,")]
+#[case("array{a: int")]
+#[case("int|")]
+fn testCannotResolveMalformedType(#[case] subject: &str) {
+    let e = resolver().resolve_string(subject, None).unwrap_err();
+    assert_eq!(e.class(), UNSUPPORTED);
+    assert_eq!(e.message(), format!("Cannot resolve \"{subject}\"."));
+}
+
+#[rstest]
+#[case("array{foo: int}&array{foo: string}")]
+#[case("array{foo: int}&array{bar: string, ...}")]
+#[case("array{foo: int, ...<string, int>}&array{bar: int, ...}")]
+#[case("array{foo: int}&array<string, int>")]
+#[case("int&string")]
+#[case("DateTime&array{foo: int}")]
+#[case("int|(DateTime&array{foo: int})")]
+fn testCannotResolveIntersectionOfNonObjectTypes(#[case] ty: &str) {
+    assert_throws(UNSUPPORTED, resolver().resolve_string(ty, None));
+}
+
+#[rstest]
+#[case("void|int")]
+#[case("never|int")]
+#[case("?void")]
+#[case("?never")]
+fn testCannotResolveUnionWithStandaloneType(#[case] ty: &str) {
+    assert_throws(UNSUPPORTED, resolver().resolve_string(ty, None));
+}
+
+#[test]
+fn testCannotResolveListShapeWithStringKey() {
+    assert_throws(
+        UNSUPPORTED,
+        resolver().resolve_string("list{foo: int}", None),
     );
 }

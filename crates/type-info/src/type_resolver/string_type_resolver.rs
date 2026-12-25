@@ -13,13 +13,15 @@ use std::sync::{Mutex, PoisonError};
 use php_value::{Key, Thrown};
 use phpdoc_parser::ParserConfig;
 use phpdoc_parser::ast::const_expr::{ConstExprNode, ConstFetchNode};
-use phpdoc_parser::ast::types::{ArrayShapeItemKey, GenericTypeNode, ObjectShapeItemKey, TypeNode};
+use phpdoc_parser::ast::types::{
+    ArrayShapeItemKey, ArrayShapeKind, GenericTypeNode, ObjectShapeItemKey, TypeNode,
+};
 use phpdoc_parser::lexer::{Lexer, TokenKind};
 use phpdoc_parser::parser::{ConstExprParser, ParserException, TokenIterator, TypeParser};
 
 use super::TypeResolverInterface;
 use crate::reflection::Subject;
-use crate::ty::{CollectionType, IsList};
+use crate::ty::{ArrayShapeType, CollectionType, IsList, without_equal};
 use crate::type_context::TypeContext;
 use crate::{Exception, Identifier, ShapeItem, Type, TypeIdentifier, class_table};
 
@@ -33,6 +35,8 @@ pub(crate) const TYPE_CONTEXT_CLASS: &str =
 #[derive(Debug)]
 enum Failure {
     Domain(String),
+    /// The type parser's `ParserException`, wrapped too.
+    Parser(Exception),
     Exception(Exception),
 }
 
@@ -43,6 +47,15 @@ impl From<Exception> for Failure {
 }
 
 type Resolved<T = Type> = Result<T, Failure>;
+
+/// `catch (InvalidArgumentException $e)`, thrown again as a
+/// `\DomainException`.
+fn as_domain(exception: Exception) -> Failure {
+    match exception {
+        Exception::InvalidArgument(message) => Failure::Domain(message),
+        other => Failure::Exception(other),
+    }
+}
 
 /// `ParserException` thrown by the type parser.
 pub(crate) fn parser_exception(e: &ParserException) -> Exception {
@@ -90,19 +103,19 @@ impl StringTypeResolver {
         let resolved = self
             .parse(subject)
             .and_then(|node| self.get_type_from_node(&node, type_context));
-        match resolved {
-            Ok(ty) => Ok(ty),
-            Err(Failure::Exception(e)) => Err(e),
-            Err(Failure::Domain(message)) => Err(Exception::unsupported(
-                format!("Cannot resolve \"{subject}\"."),
-                "string",
-                Some(Exception::Thrown(Thrown::new(
-                    "DomainException",
-                    message,
-                    0,
-                ))),
-            )),
-        }
+        let previous = match resolved {
+            Ok(ty) => return Ok(ty),
+            Err(Failure::Exception(e)) => return Err(e),
+            Err(Failure::Domain(message)) => {
+                Exception::Thrown(Thrown::new("DomainException", message, 0))
+            }
+            Err(Failure::Parser(e)) => e,
+        };
+        Err(Exception::unsupported(
+            format!("Cannot resolve \"{subject}\"."),
+            "string",
+            Some(previous),
+        ))
     }
 
     #[expect(
@@ -132,6 +145,24 @@ impl StringTypeResolver {
                     set_entry(&mut shape, key, shape_item);
                 }
                 let unsealed = shape_node.unsealed_type.as_ref();
+                if matches!(
+                    shape_node.kind,
+                    ArrayShapeKind::List | ArrayShapeKind::NonEmptyList
+                ) {
+                    let extra_value_type = match unsealed {
+                        _ if shape_node.sealed => None,
+                        Some(u) => Some(self.get_type_from_node(&u.value_type, type_context)?),
+                        None => Some(Type::mixed()),
+                    };
+                    return ArrayShapeType::with_list(
+                        shape,
+                        extra_value_type.is_some().then(Type::int),
+                        extra_value_type,
+                        IsList::Yes,
+                    )
+                    .map(Type::ArrayShape)
+                    .map_err(as_domain);
+                }
                 let extra_key_type = unsealed
                     .and_then(|u| u.key_type.as_deref())
                     .map(|t| self.get_type_from_node(t, type_context))
@@ -193,35 +224,89 @@ impl StringTypeResolver {
                 }
                 Ok(ty)
             }
-            TypeNode::Nullable(nullable) => Ok(Type::nullable(
-                self.get_type_from_node(&nullable.r#type, type_context)?,
-            )?),
-            TypeNode::Generic(generic) => self.resolve_generic(generic, type_context),
-            TypeNode::Union(union) => {
-                let mut types = Vec::new();
-                for node_type in &union.types {
-                    let ty = self.get_type_from_node(node_type, type_context)?;
-                    if matches!(&ty, Type::Builtin(b) if b.get_type_identifier() == TypeIdentifier::Mixed)
-                    {
-                        return Ok(Type::mixed());
-                    }
-                    types.push(ty);
-                }
-                Ok(Type::union(types)?)
+            TypeNode::Nullable(nullable) => {
+                Type::nullable(self.get_type_from_node(&nullable.r#type, type_context)?)
+                    .map_err(as_domain)
             }
+            TypeNode::Generic(generic) => self.resolve_generic(generic, type_context),
+            // The condition is not evaluated here, so either branch can be
+            // returned.
+            TypeNode::ConditionalForParameter(node) => {
+                self.resolve_union([&*node.r#if, &*node.r#else], type_context)
+            }
+            TypeNode::Conditional(node) => {
+                self.resolve_union([&*node.r#if, &*node.r#else], type_context)
+            }
+            TypeNode::Union(union) => self.resolve_union(union.types.iter(), type_context),
             TypeNode::Intersection(intersection) => {
                 let types = intersection
                     .types
                     .iter()
                     .map(|t| self.get_type_from_node(t, type_context))
                     .collect::<Resolved<Vec<_>>>()?;
-                Ok(Type::intersection(types)?)
+                let mut types = without_equal(types);
+                if types.len() == 1 {
+                    return Ok(types.remove(0));
+                }
+                let shapes: Vec<&ArrayShapeType> = types
+                    .iter()
+                    .filter_map(|t| match t {
+                        Type::ArrayShape(shape) => Some(shape),
+                        _ => None,
+                    })
+                    .collect();
+                if shapes.len() == types.len() {
+                    return merge_array_shapes(&shapes);
+                }
+                Type::intersection(types).map_err(as_domain)
             }
             other => Err(Failure::Domain(format!(
                 "Unhandled \"PHPStan\\PhpDocParser\\Ast\\Type\\{}\" node.",
                 other.class_name()
             ))),
         }
+    }
+
+    /// A `UnionTypeNode` of `nodes`.
+    fn resolve_union<'n>(
+        &self,
+        nodes: impl IntoIterator<Item = &'n TypeNode>,
+        type_context: Option<&TypeContext>,
+    ) -> Resolved {
+        let mut types: Vec<Type> = Vec::new();
+        for node in nodes {
+            let ty = self.get_type_from_node(node, type_context)?;
+            if builtin_identifier(&ty) == Some(TypeIdentifier::Mixed) {
+                return Ok(Type::mixed());
+            }
+            // "int|positive-int" and "'a'|'b'" mean "int" and "string"
+            match ty.as_union() {
+                Some(union) => types.extend_from_slice(union.get_types()),
+                None => types.push(ty),
+            }
+        }
+        let mut types = without_equal(types);
+
+        // "true|false" and "bool|true" mean "bool", "object|Foo" means "object"
+        let has = |types: &[Type], identifier| {
+            types
+                .iter()
+                .any(|t| builtin_identifier(t) == Some(identifier))
+        };
+        if has(&types, TypeIdentifier::Bool)
+            || (has(&types, TypeIdentifier::True) && has(&types, TypeIdentifier::False))
+        {
+            types.retain(|t| builtin_identifier(t).is_none_or(|i| !i.is_bool()));
+            types.insert(0, Type::bool());
+        }
+        if has(&types, TypeIdentifier::Object) {
+            types.retain(|t| !t.is_object_type());
+        }
+
+        if types.len() == 1 {
+            return Ok(types.remove(0));
+        }
+        Type::union(types).map_err(as_domain)
     }
 
     /// A `ConstTypeNode` of a `ConstFetchNode`: `Foo::BAR`, `self::BAR_*`.
@@ -338,8 +423,11 @@ impl StringTypeResolver {
             None => self.get_type_from_node(&node.r#type, type_context)?,
         };
 
-        // handle integer ranges as simple integers
-        if ty.is_identified_by(&[Identifier::Type(TypeIdentifier::Int)]) {
+        // handle integer and float ranges as simple integers and floats
+        if ty.is_identified_by(&[
+            Identifier::Type(TypeIdentifier::Int),
+            Identifier::Type(TypeIdentifier::Float),
+        ]) {
             return Ok(ty);
         }
 
@@ -410,8 +498,10 @@ impl StringTypeResolver {
         identifier: &str,
         type_context: Option<&TypeContext>,
     ) -> Resolved {
-        let class_name =
-            type_context.map_or_else(|| identifier.to_owned(), |c| c.normalize(identifier));
+        let class_name = type_context.map_or_else(
+            || identifier.trim_start_matches('\\').to_owned(),
+            |c| c.normalize(identifier),
+        );
 
         if class_table::get(&class_name).is_some() {
             if class_table::is_subclass_of(&class_name, "UnitEnum")
@@ -472,7 +562,7 @@ impl StringTypeResolver {
         let node = self
             .parser
             .parse(&mut tokens)
-            .map_err(|e| Failure::Exception(parser_exception(&e)))?;
+            .map_err(|e| Failure::Parser(parser_exception(&e)))?;
 
         while tokens.try_consume_token_type(TokenKind::PhpdocEol) {}
 
@@ -539,6 +629,57 @@ fn not_a_string(subject: &Subject<'_>) -> Exception {
     )
 }
 
+fn builtin_identifier(ty: &Type) -> Option<TypeIdentifier> {
+    match ty {
+        Type::Builtin(builtin) => Some(builtin.get_type_identifier()),
+        _ => None,
+    }
+}
+
+/// `mergeArrayShapes()`: the shape with the entries of all the `shapes`.
+fn merge_array_shapes(shapes: &[&ArrayShapeType]) -> Resolved {
+    let Some(first) = shapes.first() else {
+        return Err(Failure::Domain("No array shape to merge.".to_owned()));
+    };
+    let text = |ty: Option<&Type>| ty.map(ToString::to_string);
+    let extra = |shape: &ArrayShapeType| {
+        (
+            text(shape.get_extra_key_type()),
+            text(shape.get_extra_value_type()),
+        )
+    };
+    let mut merged: Vec<(Key, ShapeItem)> = Vec::new();
+    let mut is_list = false;
+    for shape in shapes {
+        if extra(first) != extra(shape) {
+            return Err(Failure::Domain(format!(
+                "Cannot merge \"{first}\" and \"{shape}\"."
+            )));
+        }
+        is_list = is_list || shape.as_collection().is_list();
+        for (key, item) in shape.get_shape() {
+            let mut item = item.clone();
+            if let Some((_, existing)) = merged.iter().find(|(k, _)| k == key) {
+                if existing.ty.to_string() != item.ty.to_string() {
+                    let key = String::from_utf8_lossy(&key.bytes()).into_owned();
+                    return Err(Failure::Domain(format!(
+                        "Cannot merge array shapes that declare the \"{key}\" key with different types."
+                    )));
+                }
+                item.optional = item.optional && existing.optional;
+            }
+            set_entry(&mut merged, key.clone(), item);
+        }
+    }
+    Ok(ArrayShapeType::with_list(
+        merged,
+        first.get_extra_key_type().cloned(),
+        first.get_extra_value_type().cloned(),
+        is_list.into(),
+    )
+    .map(Type::ArrayShape)?)
+}
+
 /// `$typeIsCollectionObject`: a `\Traversable` or `\ArrayAccess`.
 fn type_is_collection_object(ty: &Type) -> bool {
     ty.is_identified_by(&[Identifier::Name("Traversable")])
@@ -562,19 +703,26 @@ fn resolve_builtin_identifier(
         "false" => Type::false_type(),
         "int" | "integer" | "positive-int" | "negative-int" | "non-positive-int"
         | "non-negative-int" | "non-zero-int" => Type::int(),
-        "float" | "double" => Type::float(),
+        "float" | "double" | "positive-float" | "negative-float" | "non-positive-float"
+        | "non-negative-float" | "finite-float" => Type::float(),
         "string"
         | "class-string"
         | "trait-string"
         | "interface-string"
+        | "enum-string"
         | "callable-string"
         | "numeric-string"
+        | "decimal-int-string"
+        | "non-decimal-int-string"
         | "lowercase-string"
         | "non-empty-lowercase-string"
+        | "uppercase-string"
+        | "non-empty-uppercase-string"
         | "non-empty-string"
         | "non-falsy-string"
         | "truthy-string"
         | "literal-string"
+        | "non-empty-literal-string"
         | "html-escaped-string" => Type::string(),
         "resource" => Type::resource(),
         "object" => Type::object(),

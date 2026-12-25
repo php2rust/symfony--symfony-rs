@@ -3,11 +3,12 @@
 //! Upstream: symfony/type-info Tests/Type/CollectionTypeTest.php
 
 use php_value::Value;
-use php_value::object::ArrayObject;
+use php_value::iteration::Generator;
+use php_value::object::{ArrayIterator, ArrayObject};
 use symfony_type_info::ty::{CollectionType, GenericType};
 use symfony_type_info::{IsList, Type, TypeIdentifier};
 
-use crate::common::{TestResult, arr, i, k};
+use crate::common::{Entries, TestResult, arr, i, k, s, types_with_the_same_string};
 
 #[expect(
     clippy::unwrap_used,
@@ -227,4 +228,119 @@ fn testCannotMergeEmptyCollectionValueTypes() {
         "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException"
     );
     assert_eq!(e.message(), "The $types cannot be empty.");
+}
+
+/// The rows `testAccepts()` got with 8.1.14.
+#[test]
+fn accepts_checks_the_entries_of_iterator_aggregates_and_array_iterators() -> TestResult {
+    let t = Type::iterable(Some(Type::bool()), Some(Type::int()))?;
+    let iterator = |value: Value| {
+        let Value::Array(array) = arr(&[(i(1), value)]) else {
+            unreachable!("an array")
+        };
+        Value::new_object(ArrayIterator::new(array))
+    };
+    assert!(t.accepts(&iterator(Value::Bool(true)))?);
+    assert!(!t.accepts(&iterator(s("string")))?);
+
+    let aggregate = Entries::object(
+        "IteratorAggregate@anonymous",
+        "IteratorAggregate",
+        vec![(Value::Int(1), s("string"))],
+    );
+    assert!(!t.accepts(&aggregate)?);
+    Ok(())
+}
+
+#[test]
+fn testAcceptsDoesNotConsumeIterators() -> TestResult {
+    let t = Type::iterable(Some(Type::bool()), Some(Type::int()))?;
+    let entries = || {
+        vec![
+            (Value::Int(1), Value::Bool(true)),
+            (Value::Int(2), s("string")),
+        ]
+    };
+
+    // the invalid value is accepted on purpose: only the outer type of such
+    // iterators is checked
+    let generator = Generator::object(entries().into_iter().map(Ok));
+    assert!(t.accepts(&generator)?);
+    let Value::Object(object) = &generator else {
+        unreachable!("an object")
+    };
+    let left = object.traverse().unwrap()?;
+    assert_eq!(left.len(), 2);
+
+    for class in ["NoRewindIterator", "SplMinHeap"] {
+        let iterator = Entries::object(class, "Iterator", entries());
+        assert!(t.accepts(&iterator)?);
+        assert_eq!(Entries::of(&iterator).traversals(), 0);
+    }
+    Ok(())
+}
+
+fn union_parts(ty: &Type) -> &[Type] {
+    ty.as_union()
+        .unwrap_or_else(|| panic!("{ty} is a union"))
+        .get_types()
+}
+
+#[test]
+fn testMergeCollectionValueTypesPreservesTypesWithTheSameStringRepresentation() -> TestResult {
+    for (first, second) in types_with_the_same_string() {
+        assert_eq!(first.to_string(), second.to_string());
+        for types in [
+            [first.clone(), second.clone()],
+            [second.clone(), first.clone()],
+        ] {
+            let merged = CollectionType::merge_collection_value_types(&types)?;
+            assert_eq!(union_parts(&merged), types);
+            let more = [&types[..], &[first.clone(), second.clone()]].concat();
+            let merged = CollectionType::merge_collection_value_types(&more)?;
+            assert_eq!(union_parts(&merged), types);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testMergeCollectionValueTypesPreservesNestedUnionMembers() -> TestResult {
+    let generic = array_of(vec![Type::int(), Type::string()]);
+    let collection = Type::Collection(CollectionType::new(generic.clone(), IsList::No)?);
+    let ty = CollectionType::merge_collection_value_types(&[
+        generic.clone(),
+        Type::union(vec![collection.clone(), Type::int()])?,
+    ])?;
+    assert_eq!(union_parts(&ty), [generic, collection, Type::int()]);
+    assert!(ty.accepts(&arr(&[(i(0), Value::Int(123))]))?);
+    Ok(())
+}
+
+#[test]
+fn testMergeCollectionValueTypesRemovesEquivalentTypes() -> TestResult {
+    let generic = Type::generic(
+        Type::object_of("ArrayObject"),
+        vec![Type::int(), Type::string()],
+    )?;
+    let same = || generic.clone();
+    assert_eq!(
+        same(),
+        CollectionType::merge_collection_value_types(&[same(), same(), same()])?
+    );
+    let ty = CollectionType::merge_collection_value_types(&[
+        Type::bool(),
+        same(),
+        Type::string(),
+        same(),
+        Type::int(),
+        same(),
+        Type::bool(),
+        Type::int(),
+    ])?;
+    assert_eq!(
+        union_parts(&ty),
+        [same(), Type::bool(), Type::int(), Type::string()]
+    );
+    Ok(())
 }

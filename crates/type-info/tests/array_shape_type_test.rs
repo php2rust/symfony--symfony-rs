@@ -3,10 +3,10 @@
 //! Upstream: symfony/type-info Tests/Type/ArrayShapeTypeTest.php
 
 use php_value::{PhpArray, Value};
-use symfony_type_info::Type;
 use symfony_type_info::ty::ArrayShapeType;
+use symfony_type_info::{Exception, IsList, Type};
 
-use crate::common::{TestResult, arr, i, item, k, s};
+use crate::common::{TestResult, arr, i, item, k, list, s};
 
 #[test]
 fn testCannotConstructWithInvalidExtra() {
@@ -60,6 +60,9 @@ fn testGetCollectionKeyType() -> TestResult {
         t.as_collection().get_collection_key_type(),
         Type::array_key()
     );
+    let t =
+        ArrayShapeType::with_list(vec![], Some(Type::int()), Some(Type::string()), IsList::Yes)?;
+    assert_eq!(t.as_collection().get_collection_key_type(), Type::int());
     Ok(())
 }
 
@@ -142,6 +145,34 @@ fn testAccepts() -> TestResult {
     assert!(t.accepts(&arr(&[(k("other"), s("string")), (k("foo"), yes.clone())]))?);
     assert!(!t.accepts(&arr(&[(k("other"), Value::Int(1)), (k("foo"), yes)]))?);
     assert!(!t.accepts(&arr(&[(k("other"), s("string")), (k("foo"), s("foo"))]))?);
+
+    let t = Type::ArrayShape(int_list(Some((Type::int(), Type::string())))?);
+    let one = || Value::Int(1);
+    assert!(t.accepts(&list(vec![one()]))?);
+    assert!(t.accepts(&list(vec![one(), s("string"), s("string")]))?);
+    assert!(!t.accepts(&arr(&[(i(0), one()), (k("key"), s("string"))]))?);
+    assert!(!t.accepts(&arr(&[(i(1), s("string")), (i(0), one())]))?);
+    Ok(())
+}
+
+/// `new ArrayShapeType([['type' => Type::int(), 'optional' => false]],
+/// $extraKeyType, $extraValueType, true)`.
+fn int_list(extra: Option<(Type, Type)>) -> Result<ArrayShapeType, Exception> {
+    let (key, value) = extra.unzip();
+    ArrayShapeType::with_list(
+        vec![(i(0), item(Type::int(), false))],
+        key,
+        value,
+        IsList::Yes,
+    )
+}
+
+#[test]
+fn testIsList() -> TestResult {
+    let shape = vec![(i(0), item(Type::int(), false))];
+    let t = ArrayShapeType::new(shape, None, None)?;
+    assert!(!t.as_collection().is_list());
+    assert!(int_list(None)?.as_collection().is_list());
     Ok(())
 }
 
@@ -188,5 +219,10 @@ fn testToString() -> TestResult {
         Some(Type::string()),
     )?;
     assert_eq!(t.to_string(), "array{'foo': bool, ...<int, string>}");
+    assert_eq!(int_list(None)?.to_string(), "list{0: int}");
+    let t = int_list(Some((Type::int(), Type::string())))?;
+    assert_eq!(t.to_string(), "list{0: int, ...<string>}");
+    let t = ArrayShapeType::with_list(vec![], Some(Type::int()), Some(Type::mixed()), IsList::Yes)?;
+    assert_eq!(t.to_string(), "list{...}");
     Ok(())
 }

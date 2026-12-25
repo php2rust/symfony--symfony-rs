@@ -3,10 +3,10 @@
 //! Upstream: symfony/type-info Tests/Type/UnionTypeTest.php
 
 use php_value::Value;
-use symfony_type_info::ty::{ShapeItem, UnionType};
-use symfony_type_info::{Exception, Type};
+use symfony_type_info::ty::{CollectionType, ShapeItem, UnionType};
+use symfony_type_info::{Exception, IsList, Type, TypeIdentifier};
 
-use crate::common::{TestResult, arr, k, list, s};
+use crate::common::{TestResult, arr, fixtures, k, list, s, types_with_the_same_string};
 
 const INVALID_ARGUMENT: &str = "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException";
 
@@ -113,5 +113,67 @@ fn testAccepts() -> TestResult {
         Type::string(),
     ])?);
     assert!(!t.accepts(&arr(&[(k("a"), s("x"))]))?);
+    Ok(())
+}
+
+#[test]
+fn testPreservesTypesWithTheSameStringRepresentation() -> TestResult {
+    fixtures();
+    for (first, second) in types_with_the_same_string() {
+        assert_eq!(first.to_string(), second.to_string());
+        for types in [
+            [first.clone(), second.clone()],
+            [second.clone(), first.clone()],
+        ] {
+            let ty = UnionType::new(types.to_vec())?;
+            assert_eq!(ty.get_types(), types);
+            assert_eq!(ty.to_string(), format!("{first}|{second}"));
+            let more = [&types[..], &[first.clone(), second.clone()]].concat();
+            assert_eq!(UnionType::new(more)?.get_types(), types);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testRemovesEquivalentTypes() -> TestResult {
+    let generic = Type::generic(
+        Type::object_of("ArrayObject"),
+        vec![Type::int(), Type::string()],
+    )?;
+    let same = || generic.clone();
+    let ty = UnionType::new(vec![
+        Type::bool(),
+        same(),
+        Type::string(),
+        same(),
+        Type::int(),
+        same(),
+        Type::bool(),
+        Type::int(),
+    ])?;
+    assert_eq!(
+        ty.get_types(),
+        [same(), Type::bool(), Type::int(), Type::string()]
+    );
+    Ok(())
+}
+
+#[test]
+fn testAcceptsEitherTypeWithTheSameStringRepresentation() -> TestResult {
+    let generic = Type::generic(
+        Type::builtin(TypeIdentifier::Array),
+        vec![Type::int(), Type::string()],
+    )?;
+    let collection = Type::Collection(CollectionType::new(generic.clone(), IsList::No)?);
+    let integers = list(vec![Value::Int(123)]);
+    assert!(generic.accepts(&integers)?);
+    assert!(!collection.accepts(&integers)?);
+    for types in [
+        vec![generic.clone(), collection.clone()],
+        vec![collection, generic],
+    ] {
+        assert!(Type::union(types)?.accepts(&integers)?);
+    }
     Ok(())
 }

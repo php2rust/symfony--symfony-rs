@@ -69,6 +69,17 @@ pub fn is_iterable(value: &Value) -> bool {
     }
 }
 
+/// An array, an `\IteratorAggregate` or an `\ArrayIterator`.
+pub fn is_traversable_again(value: &Value) -> bool {
+    match value {
+        Value::Array(_) => true,
+        Value::Object(object) => {
+            instance_of(&**object, "IteratorAggregate") || instance_of(&**object, "ArrayIterator")
+        }
+        _ => false,
+    }
+}
+
 /// `foreach ($value as $key => $item)`: the pairs of an array or of a
 /// `\Traversable` object, or what its iteration threw. Empty for any
 /// other value.

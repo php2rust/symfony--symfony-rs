@@ -49,6 +49,12 @@ pub struct ClassSource {
     pub uses: Vec<(String, String)>,
     /// `getTraits()`: the traits the class uses itself.
     pub traits: Vec<String>,
+    /// The methods that are written in a trait, with that trait (the inner
+    /// one when a trait uses another): a class that uses a trait is the
+    /// declaring class of its methods, so PHP finds the trait by the lines.
+    pub method_traits: Vec<(String, String)>,
+    /// The names of the abstract methods.
+    pub abstract_methods: Vec<String>,
     /// `getDocComment()` of the class.
     pub doc_comment: Option<String>,
     /// `getDocComment()` of methods, by name.
@@ -77,6 +83,14 @@ impl ClassSource {
             .iter()
             .find(|(m, _)| m.eq_ignore_ascii_case(name))
             .map(|(_, d)| d.as_str())
+    }
+
+    /// The trait where method `name` is written (matched without case).
+    pub fn method_trait(&self, name: &str) -> Option<&str> {
+        self.method_traits
+            .iter()
+            .find(|(m, _)| m.eq_ignore_ascii_case(name))
+            .map(|(_, t)| t.as_str())
     }
 
     /// The doc comment of property `name`.

@@ -6,6 +6,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -20,6 +21,7 @@
         "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -33,12 +35,109 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+        "kind": "trait",
+        "file": "AnotherNamespace/DummyTraitInDifferentNs.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @template T\n *\n * @phpstan-type DummyList = list<DummyInDifferentNs>\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getNextDummy",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "return": "mixed",
+                "doc": "/**\n     * @param DummyInDifferentNs $dummy\n     *\n     * @return DummyInDifferentNs\n     */",
+                "parameters": [
+                    {
+                        "name": "dummy",
+                        "type": "mixed"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<T>\n     */"
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var DummyList\n     */"
+            },
+            {
+                "name": "self",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var self\n     */"
+            },
+            {
+                "name": "parent",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var parent\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses",
+        "kind": "trait",
+        "file": "AnotherNamespace/DummyTraitWithUses.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\Dummy"
+            ],
+            [
+                "DummyBackedEnum",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummyFromTrait",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var Dummy\n     */"
+            },
+            {
+                "name": "enumFromTrait",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var DummyBackedEnum\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyWithTemplateAndParentInDifferentNs",
         "kind": "class",
         "file": "AnotherNamespace/DummyWithTemplateAndParentInDifferentNs.php",
         "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
         "uses": [
@@ -58,6 +157,7 @@
         "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -103,6 +203,7 @@
             "BackedEnum"
         ],
         "traits": [],
+        "method_traits": [],
         "backing": "string",
         "doc": null,
         "uses": [],
@@ -167,6 +268,7 @@
             "UnitEnum"
         ],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -216,6 +318,7 @@
             "Traversable"
         ],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @template TKey of array-key\n * @template TValue\n */",
         "uses": [],
@@ -240,6 +343,7 @@
             "UnitEnum"
         ],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -264,17 +368,216 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyExtendingParentDummyWithTemplate",
+        "kind": "class",
+        "file": "DummyExtendingParentDummyWithTemplate.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @template U of string\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyExtendingStdClass",
         "kind": "class",
         "file": "DummyExtendingStdClass.php",
         "parent": "stdClass",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
         "methods": [],
         "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyImplementingInterfaceWithTemplate",
+        "kind": "class",
+        "file": "DummyImplementingInterfaceWithTemplate.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyInterfaceWithTemplate"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @template U of string\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyImportingUnresolvableTypeAlias",
+        "kind": "class",
+        "file": "DummyImportingUnresolvableTypeAlias.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-import-type Flags from DummyWithUnresolvableTypeAlias\n * @phpstan-import-type Name from DummyWithUnresolvableTypeAlias\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyInterfaceWithTemplate",
+        "kind": "interface",
+        "file": "DummyInterfaceWithTemplate.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @template T of object\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyReimportingUnresolvableTypeAlias",
+        "kind": "class",
+        "file": "DummyReimportingUnresolvableTypeAlias.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-import-type Flags from DummyImportingUnresolvableTypeAlias\n * @phpstan-import-type Name from DummyImportingUnresolvableTypeAlias\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+        "kind": "class",
+        "file": "DummyUsingTraitInDifferentNs.php",
+        "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs"
+        ],
+        "method_traits": [
+            [
+                "getNextDummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs"
+            ]
+        ],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "DummyTraitInDifferentNs",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitInDifferentNs"
+            ]
+        ],
+        "methods": [
+            {
+                "name": "getNextDummy",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "return": "mixed",
+                "doc": "/**\n     * @param DummyInDifferentNs $dummy\n     *\n     * @return DummyInDifferentNs\n     */",
+                "parameters": [
+                    {
+                        "name": "dummy",
+                        "type": "mixed"
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<T>\n     */"
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var DummyList\n     */"
+            },
+            {
+                "name": "self",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var self\n     */"
+            },
+            {
+                "name": "parent",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitInDifferentNs",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var parent\n     */"
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitWithUses",
+        "kind": "class",
+        "file": "DummyUsingTraitWithUses.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses"
+        ],
+        "method_traits": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Dummy",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyInDifferentNs"
+            ],
+            [
+                "DummyTraitWithUses",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AnotherNamespace\\DummyTraitWithUses"
+            ],
+            [
+                "DummyBackedEnum",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyBackedEnum"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummy",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitWithUses",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var Dummy\n     */"
+            },
+            {
+                "name": "dummyFromTrait",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitWithUses",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var Dummy\n     */"
+            },
+            {
+                "name": "enumFromTrait",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyUsingTraitWithUses",
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var DummyBackedEnum\n     */"
+            }
+        ],
         "constants": []
     },
     {
@@ -284,6 +587,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -413,6 +717,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -442,6 +747,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type CustomInt from DummyWithPhpDoc\n */",
         "uses": [],
@@ -464,6 +770,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Invalid = SomethingInvalid\n */",
         "uses": [],
@@ -478,6 +785,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type Invalid from DummyWithTypeAliases\n */",
         "uses": [],
@@ -492,6 +800,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Foo = int\n *\n * @phpstan-import-type Bar from DummyWithMutuallyImportedTypeAliasesB\n */",
         "uses": [],
@@ -506,6 +815,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Bar = string\n *\n * @phpstan-import-type Foo from DummyWithMutuallyImportedTypeAliasesA\n */",
         "uses": [],
@@ -520,6 +830,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type CustomInt = int\n * @phpstan-type QuotedKeysArray = array{'it\\'s': int, 'quoted key': int}\n * @psalm-type PsalmCustomInt = int\n */",
         "uses": [],
@@ -624,6 +935,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-template T of int|string\n * @phpstan-template U\n */",
         "uses": [],
@@ -659,6 +971,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @psalm-template T of int|string\n * @psalm-template U\n */",
         "uses": [],
@@ -694,8 +1007,24 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type Foo = array{0: Bar}\n * @phpstan-type Bar = array{0: Foo}\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithSelfImportedTypeAlias",
+        "kind": "class",
+        "file": "DummyWithSelfImportedTypeAlias.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-import-type Foo from dummyWithSelfImportedTypeAlias\n */",
         "uses": [],
         "methods": [],
         "properties": [],
@@ -708,6 +1037,7 @@
         "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ParentDummyWithTemplate",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @template T of DummyInDifferentNs\n *\n * @extends ParentDummyWithTemplate<T>\n */",
         "uses": [
@@ -727,6 +1057,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @template T\n *\n * @phpstan-type AliasWithTemplate = T\n */",
         "uses": [],
@@ -749,6 +1080,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @template T of int|string\n * @template U\n */",
         "uses": [],
@@ -784,6 +1116,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-import-type Invalid from int\n */",
         "uses": [],
@@ -798,6 +1131,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @phpstan-type CustomArray = array{0: CustomInt, 1: CustomString, 2: bool}\n * @phpstan-type CustomString = string\n *\n * @phpstan-import-type CustomInt from DummyWithPhpDoc\n * @phpstan-import-type CustomInt from DummyWithPhpDoc as AliasedCustomInt\n *\n * @psalm-type PsalmCustomArray = array{0: PsalmCustomInt, 1: PsalmCustomString, 2: bool}\n * @psalm-type PsalmCustomString = string\n *\n * @psalm-import-type PsalmCustomInt from DummyWithPhpDoc\n * @psalm-import-type PsalmCustomInt from DummyWithPhpDoc as PsalmAliasedCustomInt\n */",
         "uses": [],
@@ -849,12 +1183,28 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUnresolvableTypeAlias",
+        "kind": "class",
+        "file": "DummyWithUnresolvableTypeAlias.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type Flags = int-mask-of<1|2|4>\n * @phpstan-type FlagList = list<Flags>\n * @phpstan-type InvalidKey = array<mixed, string>\n * @phpstan-type Name = string\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
         "kind": "class",
         "file": "DummyWithUses.php",
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -914,6 +1264,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [
@@ -969,6 +1320,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": "/**\n * @template T of object\n */",
         "uses": [],
@@ -983,6 +1335,7 @@
         "parent": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\AbstractDummy",
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -1012,6 +1365,20 @@
                 "name": "getNullableStatic",
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
                 "return": "?static",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getSelfOrStatic",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "self|static",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getNullableSelfOrStatic",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableDummy",
+                "return": "self|static|null",
                 "doc": null,
                 "parameters": []
             },
@@ -1224,6 +1591,16 @@
         "traits": [
             "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait"
         ],
+        "method_traits": [
+            [
+                "getSelf",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait"
+            ],
+            [
+                "setSelf",
+                "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\ReflectionExtractableTrait"
+            ]
+        ],
         "backing": null,
         "doc": null,
         "uses": [],
@@ -1266,6 +1643,7 @@
         "parent": null,
         "interfaces": [],
         "traits": [],
+        "method_traits": [],
         "backing": null,
         "doc": null,
         "uses": [],

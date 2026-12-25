@@ -9,7 +9,7 @@
 //! Upstream: symfony/type-info TypeContext/TypeContextFactory.php
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::Thrown;
 use phpdoc_parser::ParserConfig;
@@ -28,6 +28,8 @@ pub struct TypeContextFactory {
     base_type_context_cache: Mutex<HashMap<(String, String), Arc<TypeContext>>>,
     type_context_cache: Mutex<HashMap<(String, String), Arc<TypeContext>>>,
     collecting_type_aliases: Mutex<HashSet<String>>,
+    /// Class name to the aliases that did not resolve.
+    unresolvable_type_aliases: Mutex<HashMap<String, HashSet<String>>>,
     string_type_resolver: Option<Arc<StringTypeResolver>>,
     extra_type_aliases: Vec<(String, String)>,
 }
@@ -103,6 +105,22 @@ impl TypeContextFactory {
         };
         let class_name = class_table::get(class_name)
             .map_or_else(|| class_name.to_owned(), |e| e.info.name.clone());
+
+        // a trait member is read in the scope of the trait, but "self" and
+        // "parent" refer to the class using the trait
+        if let Some(trait_name) = declaring_trait(reflection, &class_name) {
+            let mut type_context =
+                TypeContext::clone(&*self.create_from_class_name(&class_name, Some(&trait_name))?);
+            if let Subject::Function(function) | Subject::Parameter { function, .. } = reflection {
+                let mut templates = self
+                    .collect_templates(function_doc_comment(*function).as_deref(), &type_context)?;
+                union_by_key(&mut templates, type_context.templates);
+                type_context.templates = templates;
+            }
+            type_context.declaring_class_name = class_name;
+            return Ok(Some(type_context));
+        }
+
         let mut type_context =
             TypeContext::clone(&self.create_base_type_context(&class_name, &class_name));
 
@@ -208,7 +226,7 @@ impl TypeContextFactory {
             if let Some(type_string) = type_string.filter(|s| !s.is_empty()) {
                 match string_type_resolver.resolve_string(&type_string, Some(type_context)) {
                     Ok(resolved) => ty = resolved,
-                    Err(Exception::Unsupported(_)) => {}
+                    Err(e) if is_component_exception(&e) => {}
                     Err(e) => return Err(e),
                 }
             }
@@ -230,11 +248,11 @@ impl TypeContextFactory {
 
         let mut extra_aliases = Vec::new();
         for (name, type_string) in &self.extra_type_aliases {
-            set_by_key(
-                &mut extra_aliases,
-                name.clone(),
-                string_type_resolver.resolve_string(type_string, None)?,
-            );
+            match string_type_resolver.resolve_string(type_string, None) {
+                Ok(ty) => set_by_key(&mut extra_aliases, name.clone(), ty),
+                Err(e) if is_component_exception(&e) => {}
+                Err(e) => return Err(e),
+            }
         }
 
         let Some(doc_node) = doc_comment.and_then(php_doc_node) else {
@@ -265,6 +283,7 @@ impl TypeContextFactory {
                     )));
                 }
             };
+            let imported_from = reflection_class_name(&imported_from)?;
 
             if self.collecting().contains(&imported_from) {
                 return Err(Exception::Logic(format!(
@@ -279,7 +298,16 @@ impl TypeContextFactory {
             self.collecting().remove(&declaring);
             let imported_from_context = imported_from_context?;
 
+            let imported_as = value.imported_as.as_ref().unwrap_or(&value.imported_alias);
             let Some(type_alias) = imported_from_context.type_alias(&value.imported_alias) else {
+                let unresolvable = self
+                    .unresolvable()
+                    .get(&imported_from_context.declaring_class_name)
+                    .is_some_and(|aliases| aliases.contains(&value.imported_alias));
+                if unresolvable {
+                    self.mark_unresolvable(&declaring, imported_as.clone());
+                    continue;
+                }
                 return Err(Exception::Logic(format!(
                     "Cannot find any \"{}\" type alias in \"{imported_from}\".",
                     value.imported_alias
@@ -288,10 +316,7 @@ impl TypeContextFactory {
 
             set_by_key(
                 &mut resolved_aliases,
-                value
-                    .imported_as
-                    .clone()
-                    .unwrap_or_else(|| value.imported_alias.clone()),
+                imported_as.clone(),
                 type_alias.clone(),
             );
         }
@@ -335,7 +360,6 @@ impl TypeContextFactory {
             union_by_key(&mut type_context.type_aliases, resolved.clone());
 
             let mut succeeded = false;
-            let mut last_failing_alias = None;
             let mut remaining = Vec::new();
             for (alias, ty) in to_resolve {
                 match string_type_resolver.resolve_string(&ty, Some(&type_context)) {
@@ -343,31 +367,91 @@ impl TypeContextFactory {
                         set_by_key(&mut resolved, alias, t);
                         succeeded = true;
                     }
-                    Err(Exception::Unsupported(_)) => {
-                        last_failing_alias = Some(alias.clone());
-                        remaining.push((alias, ty));
-                    }
+                    Err(e) if is_component_exception(&e) => remaining.push((alias, ty)),
                     Err(e) => return Err(e),
                 }
             }
 
             // nothing has succeeded, the result won't be different from the
-            // previous one, we can stop here.
+            // previous one, so the remaining aliases are left out.
             if !succeeded {
-                return Err(Exception::Logic(format!(
-                    "Cannot resolve \"{}\" type alias.",
-                    last_failing_alias.unwrap_or_default()
-                )));
+                for (alias, _) in remaining {
+                    self.mark_unresolvable(&type_context.declaring_class_name, alias);
+                }
+                return Ok(resolved);
             }
             to_resolve = remaining;
         }
     }
 
-    fn collecting(&self) -> std::sync::MutexGuard<'_, HashSet<String>> {
+    fn collecting(&self) -> MutexGuard<'_, HashSet<String>> {
         self.collecting_type_aliases
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
     }
+
+    fn unresolvable(&self) -> MutexGuard<'_, HashMap<String, HashSet<String>>> {
+        self.unresolvable_type_aliases
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn mark_unresolvable(&self, class_name: &str, alias: String) {
+        self.unresolvable()
+            .entry(class_name.to_owned())
+            .or_default()
+            .insert(alias);
+    }
+}
+
+/// `$e instanceof ExceptionInterface`: not what PHP or user code threw.
+const fn is_component_exception(e: &Exception) -> bool {
+    !matches!(e, Exception::TypeError(_) | Exception::Thrown(_))
+}
+
+/// `getDeclaringTrait()`: the trait where a property, a method or a
+/// parameter is written, since reflection gives the class using the trait
+/// as their declaring class.
+fn declaring_trait(reflection: &Subject<'_>, class_name: &str) -> Option<String> {
+    match reflection {
+        Subject::Function(Function::Method(method))
+        | Subject::Parameter {
+            function: Function::Method(method),
+            ..
+        } => class_table::get(class_name)?
+            .source
+            .method_trait(&method.name)
+            .map(str::to_owned),
+        Subject::Property(property) => {
+            let entry = class_table::get(class_name)?;
+            let doc_comment = entry.source.property_doc_comment(&property.name);
+            property_trait(&entry.source.traits, &property.name, doc_comment, 0)
+        }
+        _ => None,
+    }
+}
+
+/// The one of `traits`, or of the traits they use, that declares a
+/// property with this doc comment: a class can declare a property of its
+/// traits again, with another doc comment.
+fn property_trait(
+    traits: &[String],
+    property: &str,
+    doc_comment: Option<&str>,
+    depth: usize,
+) -> Option<String> {
+    // A trait using itself is a broken declaration; PHP cannot load it.
+    if depth >= 64 {
+        return None;
+    }
+    traits.iter().find_map(|name| {
+        let entry = class_table::get(name)?;
+        property_trait(&entry.source.traits, property, doc_comment, depth + 1).or_else(|| {
+            let same = entry.info.properties.iter().any(|p| p.name == property)
+                && entry.source.property_doc_comment(property) == doc_comment;
+            same.then(|| entry.info.name.clone())
+        })
+    })
 }
 
 /// `getPhpDocNode()`: the parsed doc comment; `None` when it does not
@@ -443,7 +527,8 @@ fn namespace_name(class_name: &str) -> &str {
 }
 
 /// `collectUses()`: the use statements of the class's file, then those
-/// of its traits' files (a later alias replaces an earlier one).
+/// of its traits' files that it lacks (the alias of a later trait replaces
+/// the one of an earlier trait).
 fn class_uses(class_name: &str, depth: usize) -> Vec<(String, String)> {
     let Some(entry) = class_table::get(class_name) else {
         return Vec::new();
@@ -454,14 +539,13 @@ fn class_uses(class_name: &str, depth: usize) -> Vec<(String, String)> {
     let mut uses = entry.source.uses.clone();
     // A trait using itself is a broken declaration; PHP cannot load it.
     if depth < 64 {
+        let mut trait_uses = Vec::new();
         for trait_name in &entry.source.traits {
             for (alias, class) in class_uses(trait_name, depth + 1) {
-                match uses.iter_mut().find(|(a, _)| *a == alias) {
-                    Some(existing) => existing.1 = class,
-                    None => uses.push((alias, class)),
-                }
+                set_by_key(&mut trait_uses, alias, class);
             }
         }
+        union_by_key(&mut uses, trait_uses);
     }
     uses
 }

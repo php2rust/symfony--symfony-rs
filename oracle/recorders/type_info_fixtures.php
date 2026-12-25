@@ -6,6 +6,7 @@
 //
 //   php oracle/recorders/type_info_fixtures.php > crates/type-info/tests/data/fixtures.json
 
+require __DIR__.'/lib/traits.php';
 require __DIR__.'/lib/typed.php';
 
 $root = dirname(__DIR__, 2).'/upstream/symfony';
@@ -49,6 +50,7 @@ foreach ($names as $name) {
         'parent' => $c->getParentClass() ? $c->getParentClass()->name : null,
         'interfaces' => $c->getInterfaceNames(),
         'traits' => $c->getTraitNames(),
+        'method_traits' => method_traits($c),
         'backing' => $c->isEnum() ? ((string) (new ReflectionEnum($name))->getBackingType() ?: null) : null,
         'doc' => $c->getDocComment() ?: null,
         'uses' => array_map(null, array_keys($u = $collectUses->invoke($factory, $c)), array_values($u)),
