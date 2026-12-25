@@ -6418,6 +6418,7 @@ dependencies = [
  "php2rust-test-support",
  "php2rust-value",
  "regex",
+ "rstest",
  "serde_json",
 ]
 

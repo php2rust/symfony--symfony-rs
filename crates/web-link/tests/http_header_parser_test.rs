@@ -129,7 +129,7 @@ fn testParseVariousAttributes(
 
 /// The `empty_quoted_attribute_value` row of `provideHeaderParsingCases()`.
 #[test]
-fn testParseVariousAttributesWithAnEmptyQuotedValue() {
+fn an_empty_quoted_value_is_kept() {
     let links = HttpHeaderParser::new()
         .parse(&[r#"</foo>; rel="alternate"; title=""; hreflang"#])
         .get_links();
