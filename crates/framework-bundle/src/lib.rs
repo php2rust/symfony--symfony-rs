@@ -24,6 +24,7 @@ pub mod console;
 pub mod controller;
 pub mod data_collector;
 pub mod dependency_injection;
+pub mod early_expiration_services;
 pub mod error_handler;
 pub mod event_listener;
 pub mod framework_bundle;
@@ -101,6 +102,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_lock::dependency_injection::register_classes(&mut registry);
     php_functions::register_functions(&mut registry);
     console::services::register_classes(&mut registry);
+    early_expiration_services::register_classes(&mut registry);
     symfony_type_info::services::register_classes(&mut registry);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);

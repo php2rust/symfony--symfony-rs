@@ -26,6 +26,7 @@ pub const REVERSE_CONTAINER_CLASS: &str =
     "Symfony\\Component\\DependencyInjection\\ReverseContainer";
 
 /// `$serviceContainer`.
+#[derive(Clone)]
 enum HeldContainer {
     Container(Arc<dyn ContainerProtected>),
     Service(Option<ServiceContainer>),
@@ -49,6 +50,7 @@ impl HeldContainer {
 }
 
 /// `$reversibleLocator`.
+#[derive(Clone)]
 enum Locator {
     Psr(Arc<dyn psr_container::ContainerInterface>),
     Value(Value),
@@ -75,7 +77,9 @@ impl Locator {
     }
 }
 
-/// `ReverseContainer`: the id of a service object.
+/// `ReverseContainer`: the id of a service object. A clone looks in the
+/// same container.
+#[derive(Clone)]
 pub struct ReverseContainer {
     service_container: HeldContainer,
     reversible_locator: Locator,

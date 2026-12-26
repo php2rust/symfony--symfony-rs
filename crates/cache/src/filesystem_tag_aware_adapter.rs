@@ -486,4 +486,16 @@ impl php_value::PhpObject for FilesystemTagAwareAdapterObject {
             .iter()
             .any(|c| c.eq_ignore_ascii_case(class))
     }
+
+    fn methods(&self) -> Vec<String> {
+        crate::abstract_adapter::object_methods()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        crate::abstract_adapter::call_object_method(&self.0, name, arguments)
+    }
 }

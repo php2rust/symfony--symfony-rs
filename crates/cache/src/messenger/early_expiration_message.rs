@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::ReverseContainer;
 use symfony_dependency_injection::closure::Closure;
@@ -180,5 +180,77 @@ impl EarlyExpirationMessage {
                 ])))
             }
         }
+    }
+}
+
+/// The key of a private property in an object's array.
+fn private(name: &str) -> Key {
+    Key::from_bytes(format!("\0{}\0{name}", EarlyExpirationMessage::CLASS).as_bytes())
+}
+
+impl PhpObject for EarlyExpirationMessage {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        [
+            ("item", Value::new_object(self.item.clone())),
+            ("pool", Value::from(self.pool.as_str())),
+            ("callback", self.callback.to_value()),
+        ]
+        .into_iter()
+        .map(|(name, value)| (private(name), value))
+        .collect()
+    }
+}
+
+impl EarlyExpirationMessage {
+    /// The message `unserialize()` rebuilds from the properties of a
+    /// serialized one; its item is a [`CacheItem`].
+    ///
+    /// # Errors
+    ///
+    /// PHP's `Error` when the data has no value of the right type for a
+    /// property.
+    pub fn from_properties(properties: &PhpArray) -> std::result::Result<Self, Thrown> {
+        let property = |name: &str| {
+            properties
+                .get(&private(name))
+                .or_else(|| properties.get(&Key::from(name)))
+        };
+        let missing = |name: &str| {
+            Thrown::new(
+                "Error",
+                format!(
+                    "Typed property {}::${name} must not be accessed before initialization",
+                    Self::CLASS
+                ),
+                0,
+            )
+        };
+        let item = property("item")
+            .and_then(Value::as_object)
+            .and_then(|item| item.downcast_ref::<CacheItem>())
+            .cloned()
+            .ok_or_else(|| missing("item"))?;
+        let pool = property("pool")
+            .filter(|pool| pool.as_string().is_some())
+            .map(text)
+            .ok_or_else(|| missing("pool"))?;
+        let callback = match property("callback") {
+            Some(Value::Array(array)) => {
+                let (target, method) = pair(array);
+                MessageCallback::Method(text(&target), text(&method))
+            }
+            Some(name @ Value::String(_)) => MessageCallback::Function(text(name)),
+            _ => return Err(missing("callback")),
+        };
+        Ok(Self {
+            item,
+            pool,
+            callback,
+            identity: Arc::new(()),
+        })
     }
 }

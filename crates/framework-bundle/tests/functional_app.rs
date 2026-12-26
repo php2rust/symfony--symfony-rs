@@ -625,6 +625,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     );
     super::slugger_locale_aware_test::register_services(&mut registry);
     super::functional_cache_attribute_controller::register_services(&mut registry);
+    super::cache_pools_test::register_services(&mut registry);
     super::functional_email_controller::register_services(&mut registry);
     super::functional_notifier::register_services(&mut registry);
     super::functional_routing_condition_bundle::register_services(&mut registry);

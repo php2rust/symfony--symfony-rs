@@ -10,7 +10,9 @@
 //!
 //! A Rust pool's callback is a closure; [`EarlyExpirationDispatcher::invoke`]
 //! takes, beside it, the PHP callable it stands for (`None` for an
-//! anonymous closure), which the message names.
+//! anonymous closure), which the message names. A pool that a container
+//! made gets the dispatcher with [`EarlyExpirationDispatcher::into_callback_wrapper`],
+//! and [`get`](super::get) calls such a pool with a PHP callable.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -79,6 +81,21 @@ impl EarlyExpirationDispatcher {
             reverse_container,
             callback_wrapper,
         }
+    }
+
+    /// The dispatcher as what `setCallbackWrapper()` takes: the callable
+    /// and the pool are those of the [`get`](super::get) that runs.
+    #[must_use]
+    pub fn into_callback_wrapper(self) -> CallbackWrapper {
+        Arc::new(move |callback, item, save, context| {
+            let call = super::value_call::take();
+            let none = Value::Null;
+            let (callable, pool) = match &call {
+                Some((callable, pool)) => (Some(callable), pool),
+                None => (None, &none),
+            };
+            self.invoke(callback, callable, item, save, pool, context)
+        })
     }
 
     /// `__invoke($callback, $item, $save, $pool, $setMetadata, $logger,

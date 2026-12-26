@@ -10,6 +10,8 @@
 
 use std::sync::Arc;
 
+use php_value::{PhpArray, PhpObject, Value};
+
 use super::EarlyExpirationMessage;
 use crate::cache_item::CacheItem;
 
@@ -22,6 +24,9 @@ pub struct EarlyExpirationResult {
 }
 
 impl EarlyExpirationResult {
+    /// `EarlyExpirationResult::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Cache\\Messenger\\EarlyExpirationResult";
+
     /// `new EarlyExpirationResult($item)` with the item of no message.
     pub const fn new(item: CacheItem) -> Self {
         Self {
@@ -45,5 +50,18 @@ impl EarlyExpirationResult {
         self.message
             .as_ref()
             .is_some_and(|message| Arc::ptr_eq(message, identity))
+    }
+}
+
+impl PhpObject for EarlyExpirationResult {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        [("item", Value::new_object(self.item.clone()))]
+            .into_iter()
+            .map(|(name, value)| (php_value::Key::from(name), value))
+            .collect()
     }
 }

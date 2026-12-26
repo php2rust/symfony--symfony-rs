@@ -33,11 +33,9 @@ use symfony_cache_contracts::{
 };
 
 use crate::cache_item::{CacheItem, microtime};
+use crate::contracts_trait::{self, CallbackWrapper, Wrapping};
 use crate::exception::{Exception, Kind};
-use crate::{
-    AdapterInterface, PruneableInterface, ResettableInterface, TagAwareAdapterInterface,
-    contracts_trait,
-};
+use crate::{AdapterInterface, PruneableInterface, ResettableInterface, TagAwareAdapterInterface};
 
 /// `TagAwareAdapter::TAGS_PREFIX`.
 pub const TAGS_PREFIX: &[u8] = b"\x01tags\x01";
@@ -105,6 +103,8 @@ pub struct TagAwareAdapter {
     logger: Mutex<Option<Arc<dyn LoggerInterface>>>,
     /// `$this->computing` (`ContractsTrait`).
     computing: Mutex<HashSet<Vec<u8>>>,
+    /// `$this->callbackWrapper` (`ContractsTrait`).
+    callback_wrapper: Mutex<Option<CallbackWrapper>>,
 }
 
 impl fmt::Debug for TagAwareAdapter {
@@ -136,7 +136,18 @@ impl TagAwareAdapter {
             known_tag_versions: Arc::new(Mutex::new(KnownVersions::new())),
             logger: Mutex::new(None),
             computing: Mutex::new(HashSet::new()),
+            callback_wrapper: Mutex::new(None),
         }
+    }
+
+    /// `setCallbackWrapper($callbackWrapper)` (`ContractsTrait`): the
+    /// wrapper of the callbacks `get()` calls, `None` to call them
+    /// directly; returns the previous one.
+    pub fn set_callback_wrapper(
+        &self,
+        wrapper: Option<CallbackWrapper>,
+    ) -> Option<CallbackWrapper> {
+        std::mem::replace(&mut *lock(&self.callback_wrapper), wrapper)
     }
 
     /// `setLogger($logger)` (`LoggerAwareTrait`).
@@ -519,6 +530,7 @@ impl CacheInterface for TagAwareAdapter {
         metadata: &mut PhpArray,
     ) -> Result<Value, Throwable> {
         let logger = lock(&self.logger).clone();
+        let wrapper = lock(&self.callback_wrapper).clone();
         contracts_trait::do_get(
             self,
             Self::CLASS,
@@ -528,7 +540,10 @@ impl CacheInterface for TagAwareAdapter {
             callback,
             beta,
             metadata,
-            None,
+            wrapper.as_ref().map(|wrapper| Wrapping {
+                wrapper,
+                chain: None,
+            }),
         )
     }
 
@@ -566,6 +581,7 @@ impl NamespacedPoolInterface for TagAwareAdapter {
             known_tag_versions: Arc::clone(&self.known_tag_versions),
             logger: Mutex::new(lock(&self.logger).clone()),
             computing: Mutex::new(lock(&self.computing).clone()),
+            callback_wrapper: Mutex::new(lock(&self.callback_wrapper).clone()),
         })
     }
 }
@@ -656,6 +672,7 @@ impl php_value::PhpObject for TagAwareAdapterObject {
             "invalidateTags",
             "prune",
             "reset",
+            "setCallbackWrapper",
             "setLogger",
             "withSubNamespace",
         ]
@@ -690,6 +707,11 @@ impl php_value::PhpObject for TagAwareAdapterObject {
                 ResettableInterface::reset(adapter);
                 Ok(Value::Null)
             }
+            "setcallbackwrapper" => contracts_trait::call_set_callback_wrapper(
+                TagAwareAdapter::CLASS,
+                arguments,
+                |wrapper| adapter.set_callback_wrapper(wrapper),
+            ),
             "setlogger" => {
                 if let Some(Value::Object(logger)) = arguments.first() {
                     adapter.set_logger(Arc::new(crate::abstract_adapter::ObjectLogger(

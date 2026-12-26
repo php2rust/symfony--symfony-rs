@@ -37,7 +37,7 @@ symfony-console = { package = "php2rs-rustfony-console", path = "../console", fe
 symfony-console-dependency-injection = { path = "../console-dependency-injection" }
 # `redis`: the Redis pools of CachePoolsTest's redis configs (RedisAdapter and
 # its createConnection() factory).
-symfony-cache = { path = "../cache", features = ["data-collector", "dependency-injection", "redis", "session"] }
+symfony-cache = { path = "../cache", features = ["data-collector", "dependency-injection", "messenger", "redis", "session"] }
 symfony-cache-contracts = { path = "../cache-contracts" }
 # YamlReferenceDumper (config:dump-reference).
 symfony-config = { path = "../config", features = ["yaml"] }
