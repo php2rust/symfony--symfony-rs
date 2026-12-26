@@ -2,6 +2,8 @@
 //! with `kernel.debug`) reads the request of the session, so no code may
 //! use the session while it holds the request. Not upstream's: a PHP
 //! object is never locked.
+//!
+//! Upstream: none
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
