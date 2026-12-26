@@ -1,4 +1,4 @@
-//! SsiFragmentRendererTest.php at symfony/http-kernel v8.1.15, on
+//! SsiFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
 //! `SsiFragmentRenderer`. Names and assertions are PHPUnit's; the inline
 //! strategy is a struct that counts its `render()` calls (`expects($this->once())`
 //! when the test says it is called).
@@ -144,7 +144,7 @@ fn testRenderControllerReference() {
             &options,
         )
         .unwrap();
-    assert!(Regex::new(r#"^<!--#include virtual="/_fragment\?_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" -->$"#).unwrap().is_match(&content(&response)));
+    assert!(Regex::new(r#"^<!--#include virtual="/_fragment\?_expiration=.+&_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" -->$"#).unwrap().is_match(&content(&response)));
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn testRenderControllerReferenceWithAbsoluteUri() {
             &options,
         )
         .unwrap();
-    assert!(Regex::new(r#"^<!--#include virtual="http://localhost/_fragment\?_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" -->$"#).unwrap().is_match(&content(&response)));
+    assert!(Regex::new(r#"^<!--#include virtual="http://localhost/_fragment\?_expiration=.+&_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" -->$"#).unwrap().is_match(&content(&response)));
 }
 
 #[test]

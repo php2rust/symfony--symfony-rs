@@ -40,6 +40,7 @@ mod object_loader_test;
 mod php_file_loader_test;
 mod prefix_trait_test;
 mod psr4_directory_loader_test;
+mod redirect_controller_test;
 mod redirect_in;
 mod redirectable_url_matcher_test;
 mod request_context_recorded;

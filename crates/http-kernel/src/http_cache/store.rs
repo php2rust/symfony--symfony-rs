@@ -678,6 +678,22 @@ impl StoreInterface for Store {
 }
 
 impl Store {
+    /// `clear()`: removes all the entries of the store and releases the
+    /// locks it holds.
+    ///
+    /// # Errors
+    ///
+    /// None today: `cleanup()` of the interface can fail.
+    pub fn clear(&self) -> Result<(), Throwable> {
+        self.cleanup()?;
+        self.state().key_cache.clear();
+
+        if let Some(root) = php_value::path::to_path(self.root.as_bytes()) {
+            clear_directory(&root);
+        }
+        Ok(())
+    }
+
     /// `doPurge($url)`.
     fn do_purge(&self, url: &[u8]) -> Result<bool, Throwable> {
         let request = Request::create(url).map_err(foundation)?;
@@ -693,6 +709,21 @@ impl Store {
             return Ok(true);
         }
         Ok(false)
+    }
+}
+
+/// Removes what a directory holds, children first; what cannot be removed
+/// stays (`@rmdir()`, `@unlink()`).
+fn clear_directory(directory: &std::path::Path) {
+    for entry in std::fs::read_dir(directory).into_iter().flatten().flatten() {
+        let path = entry.path();
+        // A link to a directory is a file that rmdir() refuses.
+        if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            clear_directory(&path);
+            let _ = std::fs::remove_dir(&path);
+        } else if !path.is_dir() {
+            let _ = std::fs::remove_file(&path);
+        }
     }
 }
 

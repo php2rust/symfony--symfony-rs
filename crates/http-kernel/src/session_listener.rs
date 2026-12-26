@@ -376,7 +376,22 @@ impl<S: SessionSource> AbstractSessionListener<S> {
                     r.set_private()?;
                     r.set_max_age(max_age)?;
                     r.headers_mut()
-                        .add_cache_control_directive("must-revalidate", true)
+                        .add_cache_control_directive("must-revalidate", true)?;
+
+                    // Fields like CDN-Cache-Control replace Cache-Control for the caches they target (RFC 9213).
+                    // We overwrite these fields instead of removing them, so that a 304 also updates the copy a CDN may have stored before.
+                    let cache_control = r.headers().get("Cache-Control", None).unwrap_or_default();
+                    let targeted: Vec<_> = r
+                        .headers()
+                        .all_preserve_case()
+                        .keys()
+                        .map(|name| name.bytes().to_vec())
+                        .filter(|name| name.to_ascii_lowercase().ends_with(b"-cache-control"))
+                        .collect();
+                    for name in targeted {
+                        r.headers_mut().set(&name, cache_control.clone(), true)?;
+                    }
+                    Ok(())
                 })
                 .map_err(foundation)?;
         }

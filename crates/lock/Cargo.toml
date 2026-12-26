@@ -49,6 +49,8 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 # The lock that symfony/rate-limiter's limiters hold (it cannot depend on
 # this crate, which reaches it through symfony/cache).
 symfony-rate-limiter = { path = "../rate-limiter", optional = true }
+# HttpKernel's LockAttributeListener (it cannot depend on this crate either).
+symfony-http-kernel = { path = "../http-kernel", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 # FlockStore: whether two handles are the same file (std has no stable
@@ -57,6 +59,8 @@ same-file = "1.0.6"
 
 [features]
 rate-limiter = ["dep:symfony-rate-limiter"]
+# The locks of HttpKernel's #[Lock] attribute.
+http-kernel = ["dep:symfony-http-kernel", "rate-limiter"]
 serializer = ["dep:symfony-serializer"]
 console = ["dep:symfony-console"]
 dependency-injection = ["dep:symfony-dependency-injection"]

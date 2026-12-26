@@ -21,7 +21,8 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
+    Subscription, UndefinedMethod,
 };
 use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request::Request;
@@ -29,6 +30,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::argument_resolver::ValueResolverInterface;
+use crate::controller_attributes_listener;
 use crate::controller_metadata::ArgumentMetadata;
 use crate::event::{ControllerArgumentsEvent, ExpressionEvaluator};
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
@@ -158,8 +160,8 @@ pub trait PayloadViolationList: fmt::Debug + Send + Sync {
     /// `addAll($list)`.
     fn add_all(&mut self, other: &dyn PayloadViolationList);
 
-    /// Each violation's `getMessage()`.
-    fn messages(&self) -> Vec<PhpString>;
+    /// Each violation's `getPropertyPath()` and `getMessage()`.
+    fn messages(&self) -> Vec<(PhpString, PhpString)>;
 
     /// The list, for the validator that made it.
     fn as_any(&self) -> &dyn Any;
@@ -490,7 +492,14 @@ impl RequestPayloadValueResolver {
             let message = violations
                 .messages()
                 .iter()
-                .map(|m| m.to_string_lossy().into_owned())
+                .map(|(path, message)| {
+                    let message = message.to_string_lossy();
+                    if path.as_bytes().is_empty() {
+                        message.into_owned()
+                    } else {
+                        format!("{}: {message}", path.to_string_lossy())
+                    }
+                })
                 .collect::<Vec<_>>()
                 .join("\n");
             let previous = validator.validation_failed(&payload, violations.as_ref());
@@ -546,6 +555,17 @@ impl RequestPayloadValueResolver {
         metadata: &ArgumentMetadata,
         attribute: &MapQueryString,
     ) -> Result<Value, PayloadError> {
+        // a named parameter holding a JSON document, e.g. ?filter={"page":1}
+        if let Some(key) = &attribute.key
+            && let Some(Value::String(data)) =
+                request.with(|r| r.query().all().get(&Key::from(key.clone())).cloned())
+        {
+            if data.as_bytes().is_empty() && !attribute.map_when_empty {
+                return Ok(Value::Null);
+            }
+            return self.map_query_document(key, &data, metadata, attribute);
+        }
+
         let data = request
             .with(|r| match &attribute.key {
                 Some(key) => r.query().all_of(key),
@@ -568,6 +588,34 @@ impl RequestPayloadValueResolver {
             Some("csv"),
             &context,
         )
+    }
+
+    /// `mapQueryString()` for the JSON document of a named parameter.
+    fn map_query_document(
+        &self,
+        key: &str,
+        data: &PhpString,
+        metadata: &ArgumentMetadata,
+        attribute: &MapQueryString,
+    ) -> Result<Value, PayloadError> {
+        let context = union(&collect_errors_context(), &attribute.serialization_context);
+        let type_ = metadata.get_type().unwrap_or_default();
+        let bad_request =
+            |message: String, error| Err(PayloadError::Other(http(400, message, Some(error))));
+        match self.serializer.deserialize(data, type_, "json", &context) {
+            // `UnsupportedFormatException` is a `NotEncodableValueException`
+            Err(PayloadError::NotEncodableValue(e) | PayloadError::UnsupportedFormat(e)) => {
+                bad_request(
+                    format!("Query parameter \"{key}\" contains invalid \"json\" data."),
+                    e,
+                )
+            }
+            Err(PayloadError::UnexpectedProperty { property, error }) => bad_request(
+                format!("Query parameter \"{key}\" contains invalid \"{property}\" property."),
+                error,
+            ),
+            other => other,
+        }
     }
 
     /// `mapRequestPayload()`.
@@ -607,13 +655,29 @@ impl RequestPayloadValueResolver {
         };
         let mut format = format.to_string_lossy().into_owned();
 
-        let suffix_format = suffix_format(request);
-        check_format(&format, &attribute.accept_formats(), suffix_format)?;
+        let accept_formats = attribute.accept_formats();
+        check_format(&format, &accept_formats)?;
 
+        let content_type = request.with(|r| r.headers().get("CONTENT_TYPE", None));
+        let suffix_format =
+            Request::get_structured_suffix_format(content_type.as_ref().map(PhpString::as_bytes));
         if let Some(suffix_format) = suffix_format
             && !self.serializer.supports_decoding(&format)
         {
             suffix_format.clone_into(&mut format);
+        }
+
+        if accept_formats.is_empty()
+            && !["form", "json", "xml"].contains(&format.as_str())
+            && !matches!(suffix_format, Some("json" | "xml"))
+        {
+            return Err(PayloadError::Other(http(
+                415,
+                format!(
+                    "Unsupported format, \"{format}\" must be explicitly listed in \"acceptFormat\"."
+                ),
+                None,
+            )));
         }
 
         let argument_type = metadata.get_type().unwrap_or_default();
@@ -823,13 +887,17 @@ impl RequestPayloadValueResolver {
         Ok(validation_groups)
     }
 
-    /// `getSubscribedEvents()`: keep this priority lower than
-    /// `ControllerAttributesListener` (-10000) so that gate attributes such
-    /// as `#[IsGranted]` are handled before the payload is mapped.
+    /// `getSubscribedEvents()`: gate attributes such as `#[IsGranted]` must
+    /// be handled before the payload is mapped.
     pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
         vec![(
             KernelEvents::CONTROLLER_ARGUMENTS,
-            Subscription::Prioritized("onKernelControllerArguments", -10100),
+            Subscription::Keyed(SubscribedMethod {
+                method: "onKernelControllerArguments",
+                priority: Some(-10100),
+                before: Vec::new(),
+                after: vec![controller_attributes_listener::CLASS],
+            }),
         )]
     }
 }
@@ -868,11 +936,7 @@ fn merge_params_and_files(mut params: PhpArray, mut files: PhpArray) -> PhpArray
 }
 
 /// The checks of `mapRequestPayload()` that the format is an accepted one.
-fn check_format(
-    format: &str,
-    accept_formats: &[Value],
-    suffix_format: Option<&str>,
-) -> Result<(), PayloadError> {
+fn check_format(format: &str, accept_formats: &[Value]) -> Result<(), PayloadError> {
     if !accept_formats.is_empty()
         && !accept_formats
             .iter()
@@ -895,37 +959,7 @@ fn check_format(
         )));
     }
 
-    if accept_formats.is_empty()
-        && suffix_format.is_none()
-        && !["form", "json", "xml"].contains(&format)
-    {
-        return Err(PayloadError::Other(http(
-            415,
-            format!(
-                "Unsupported format, \"{format}\" must be explicitly listed in \"acceptFormat\"."
-            ),
-            None,
-        )));
-    }
     Ok(())
-}
-
-/// The format of the `+json` or `+xml` suffix of an `application/` content
-/// type.
-fn suffix_format(request: &RequestHandle) -> Option<&'static str> {
-    let content_type = request
-        .with(|r| r.headers().get("CONTENT_TYPE", None))
-        .unwrap_or_default();
-    let content_type = content_type.to_string_lossy();
-    let content_type = content_type.split(';').next().unwrap_or_default().trim();
-    if !content_type.starts_with("application/") {
-        return None;
-    }
-    match content_type.rsplit_once('+')?.1 {
-        "json" => Some("json"),
-        "xml" => Some("xml"),
-        _ => None,
-    }
 }
 
 /// `UploadedFile::class`.

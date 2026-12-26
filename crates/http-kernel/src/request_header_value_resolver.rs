@@ -19,6 +19,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+use crate::value_resolver::{is_class_type, near_miss};
 
 /// `Symfony\Component\HttpFoundation\AcceptHeader`.
 pub const ACCEPT_HEADER_CLASS: &str = "Symfony\\Component\\HttpFoundation\\AcceptHeader";
@@ -157,6 +158,10 @@ impl ValueResolverInterface for RequestHeaderValueResolver {
         Self::CLASS
     }
 
+    fn is_source(&self) -> bool {
+        true
+    }
+
     fn resolve(
         &self,
         request: &RequestHandle,
@@ -171,8 +176,44 @@ impl ValueResolverInterface for RequestHeaderValueResolver {
         };
 
         let type_name = argument.get_type().unwrap_or_default();
+        let (name, status_code) = attribute_fields(&attribute);
+        let name = name.unwrap_or_else(|| PhpString::from(kebab(argument.get_name())));
+        let name_str = name.to_string_lossy().into_owned();
+        let missing = || {
+            HttpException::from_status_code(
+                status_code,
+                HttpArgs::message(format!("Missing header \"{name_str}\".")),
+            )
+            .throwable()
+        };
 
         if !["string", "array", ACCEPT_HEADER_CLASS].contains(&type_name) {
+            if !type_name.is_empty() && !argument.is_variadic() && is_class_type(type_name) {
+                if !request.with(|r| r.headers().has(&name_str)) {
+                    if argument.is_nullable() || argument.has_default_value() {
+                        return Ok(Vec::new());
+                    }
+
+                    return Err(missing());
+                }
+
+                // Stage the raw header under the argument name so that a
+                // resolver able to build this type, such as
+                // DateTimeValueResolver or UidValueResolver, picks it up from
+                // the attributes.
+                request.with_mut(|r| {
+                    let header = r.headers().get(&name_str, None);
+                    r.attributes_mut().set(
+                        argument.get_name(),
+                        header.map_or(Value::Null, Value::String),
+                    );
+                });
+
+                return Err(near_miss(format!(
+                    "#[MapRequestHeader] cannot build controller argument \"${}\" of type \"{type_name}\" by itself; no resolver converted the staged value.",
+                    argument.get_name()
+                )));
+            }
             return Err(PhpException::new(
                 PhpClass::LogicException,
                 format!(
@@ -182,9 +223,6 @@ impl ValueResolverInterface for RequestHeaderValueResolver {
             .throwable());
         }
 
-        let (name, status_code) = attribute_fields(&attribute);
-        let name = name.unwrap_or_else(|| PhpString::from(kebab(argument.get_name())));
-        let name_str = name.to_string_lossy().into_owned();
         let mut value = Value::Null;
 
         if request.with(|r| r.headers().has(&name_str)) {
@@ -223,11 +261,7 @@ impl ValueResolverInterface for RequestHeaderValueResolver {
         }
 
         if value.is_null() && !argument.is_nullable() {
-            return Err(HttpException::from_status_code(
-                status_code,
-                HttpArgs::message(format!("Missing header \"{name_str}\".")),
-            )
-            .throwable());
+            return Err(missing());
         }
 
         Ok(vec![value])

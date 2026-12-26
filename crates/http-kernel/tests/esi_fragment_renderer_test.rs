@@ -1,4 +1,4 @@
-//! EsiFragmentRendererTest.php at symfony/http-kernel v8.1.15, on
+//! EsiFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
 //! `EsiFragmentRenderer`. Names and assertions are PHPUnit's; the inline
 //! strategy is a struct that counts its `render()` calls (`expects($this->once())`
 //! when the test says it is called).
@@ -165,7 +165,7 @@ fn testRenderControllerReference() {
             &options,
         )
         .unwrap();
-    assert!(Regex::new(r#"^<esi:include src="/_fragment\?_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" alt="/_fragment\?_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dalt_controller" />$"#).unwrap().is_match(&content(&response)));
+    assert!(Regex::new(r#"^<esi:include src="/_fragment\?_expiration=.+&_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" alt="/_fragment\?_expiration=.+&_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dalt_controller" />$"#).unwrap().is_match(&content(&response)));
 }
 
 #[test]
@@ -185,7 +185,7 @@ fn testRenderControllerReferenceWithAbsoluteUri() {
             &options,
         )
         .unwrap();
-    assert!(Regex::new(r#"^<esi:include src="http://localhost/_fragment\?_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" alt="http://localhost/_fragment\?_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dalt_controller" />$"#).unwrap().is_match(&content(&response)));
+    assert!(Regex::new(r#"^<esi:include src="http://localhost/_fragment\?_expiration=.+&_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dmain_controller" alt="http://localhost/_fragment\?_expiration=.+&_hash=.+&_path=_format%3Dhtml%26_locale%3Dfr%26_controller%3Dalt_controller" />$"#).unwrap().is_match(&content(&response)));
 }
 
 #[test]

@@ -89,7 +89,7 @@ impl Dynamic {
     fn value(&self) -> Value {
         match self {
             Self::Value(value) => value.clone(),
-            Self::Expression(expression) => Value::String(expression.as_php_string().clone()),
+            Self::Expression(expression) => Value::new_object(expression.clone()),
             Self::Closure(_) => Value::Null,
         }
     }
@@ -149,6 +149,11 @@ pub struct Cache {
     pub no_store: Option<bool>,
     /// `$if`: a bool, or what computes one.
     pub r#if: Dynamic,
+    /// `$target`: the caches the directives are for, as RFC 9213 defines
+    /// them; set by [`Self::with_target`]. Only `maxage`, `public`,
+    /// `must_revalidate`, `stale_while_revalidate`, `stale_if_error` and
+    /// `no_store` apply to a targeted cache.
+    pub target: Vec<String>,
     /// `$variables`: what the expressions and closures were given; unset
     /// (`None`) until the listener sets it.
     pub variables: Option<PhpArray>,
@@ -170,12 +175,55 @@ impl Default for Cache {
             stale_if_error: None,
             no_store: None,
             r#if: Dynamic::Value(Value::Bool(true)),
+            target: Vec::new(),
             variables: None,
         }
     }
 }
 
 impl Cache {
+    /// The constructor's `$target` argument: `"CDN"` sets the
+    /// `CDN-Cache-Control` header instead of `Cache-Control`. Each name is
+    /// kept once, without regard to case.
+    ///
+    /// # Errors
+    ///
+    /// An `\InvalidArgumentException` for an empty name, or when an
+    /// argument is set that does not apply to a targeted cache.
+    pub fn with_target(mut self, target: &[&str]) -> Result<Self, Thrown> {
+        let error = |message| Thrown::new("InvalidArgumentException", message, 0);
+        self.target = Vec::new();
+        for name in target {
+            if name.is_empty() {
+                return Err(error(format!(
+                    "The \"$target\" argument of \"{CLASS}\" must be a non-empty string or a list of non-empty strings."
+                )));
+            }
+            if !self.target.iter().any(|t| t.eq_ignore_ascii_case(name)) {
+                self.target.push((*name).to_owned());
+            }
+        }
+        if self.target.is_empty() {
+            return Ok(self);
+        }
+
+        for (name, is_set) in [
+            ("expires", self.expires.is_some()),
+            ("smaxage", self.smaxage.is_some()),
+            ("vary", !self.vary.is_empty()),
+            ("lastModified", self.last_modified.is_some()),
+            ("etag", self.etag.is_some()),
+            ("maxStale", self.max_stale.is_some()),
+        ] {
+            if is_set {
+                return Err(error(format!(
+                    "The \"${name}\" argument of \"{CLASS}\" cannot be used with \"$target\". Only \"$maxage\", \"$public\", \"$mustRevalidate\", \"$staleWhileRevalidate\", \"$staleIfError\" and \"$noStore\" apply to a targeted cache."
+                )));
+            }
+        }
+        Ok(self)
+    }
+
     /// The attribute object.
     pub fn value(self) -> Value {
         Value::new_object(CacheObject::new(self))
@@ -265,6 +313,12 @@ impl PhpObject for CacheObject {
         properties.insert("staleIfError", time(&cache.stale_if_error));
         properties.insert("noStore", flag(cache.no_store));
         properties.insert("if", cache.r#if.value());
+        properties.insert(
+            "target",
+            Value::Array(PhpArray::list(
+                cache.target.iter().map(|t| Value::from(t.as_str())),
+            )),
+        );
         properties
     }
 }

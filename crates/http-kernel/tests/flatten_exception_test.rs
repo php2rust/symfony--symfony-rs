@@ -1,4 +1,4 @@
-//! The FlattenExceptionTest.php tests (symfony/error-handler v8.1.15)
+//! The FlattenExceptionTest.php tests (symfony/error-handler v8.2.2)
 //! that flatten http-kernel exceptions: they are here, as http-kernel
 //! depends on symfony-error-handler. The kernel's throwables are read
 //! through [`ErrorView`]; `\DivisionByZeroError` is a [`Thrown`].

@@ -218,6 +218,19 @@ fn count_values(params: &PhpArray) -> usize {
         .sum()
 }
 
+/// `$date->add($interval)`.
+///
+/// # Errors
+///
+/// A date that PHP cannot represent (`\DateRangeError`).
+pub fn add_interval(
+    date: &DateTimeImmutable,
+    interval: &DateInterval,
+) -> Result<DateTimeImmutable> {
+    date.modify(&interval_modifier(interval))
+        .map_err(|e| Error::new(Class::PhpError, e.to_string()))
+}
+
 fn interval_modifier(interval: &DateInterval) -> String {
     let signed = |value: i64| {
         if interval.invert {
@@ -393,10 +406,7 @@ impl UriSigner {
     fn get_expiration_time(&self, expiration: &Expiration) -> Result<String> {
         Ok(match expiration {
             Expiration::Date(date) => date.get_timestamp().to_string(),
-            Expiration::Interval(interval) => self
-                .now()?
-                .modify(&interval_modifier(interval))
-                .map_err(|e| Error::new(Class::PhpError, e.to_string()))?
+            Expiration::Interval(interval) => add_interval(&self.now()?, interval)?
                 .get_timestamp()
                 .to_string(),
             Expiration::Timestamp(timestamp) => timestamp.to_string(),

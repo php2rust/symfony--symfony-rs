@@ -15,8 +15,10 @@ use std::fmt;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php_pcre::Pcre;
 use php_value::filter::{FILTER_VALIDATE_BOOL, filter_var};
+use php_value::url::rawurldecode;
+use php_value::{PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -109,6 +111,9 @@ pub struct ProfilerListener {
     only_exception: bool,
     only_main_requests: bool,
     collect_parameter: Option<String>,
+    excluded_paths_pattern: Option<Pcre>,
+    /// `$excludedHttpCodePatterns`; `None` excludes every path.
+    excluded_http_code_patterns: Vec<(i64, Option<Pcre>)>,
     state: Mutex<State>,
 }
 
@@ -144,8 +149,67 @@ impl ProfilerListener {
             only_exception,
             only_main_requests,
             collect_parameter,
+            excluded_paths_pattern: None,
+            excluded_http_code_patterns: Vec::new(),
             state: Mutex::new(State::default()),
         }
+    }
+
+    /// The constructor's `$excludedPaths` (regular expressions matched
+    /// against the url-decoded path info of the requests that must not be
+    /// profiled) and `$excludedHttpCodes` (status codes with the regular
+    /// expressions that restrict each exclusion to matching path infos; an
+    /// empty list excludes every response with that status code).
+    ///
+    /// # Errors
+    ///
+    /// A `\LogicException` for an invalid regular expression.
+    pub fn with_exclusions(
+        mut self,
+        excluded_paths: &[PhpString],
+        excluded_http_codes: &[(i64, Vec<PhpString>)],
+    ) -> Result<Self, Throwable> {
+        if !excluded_paths.is_empty() {
+            self.excluded_paths_pattern = Some(compile_pattern(excluded_paths, "excludedPaths")?);
+        }
+        for (code, paths) in excluded_http_codes {
+            let pattern = if paths.is_empty() {
+                None
+            } else {
+                Some(compile_pattern(paths, "excludedHttpCodes")?)
+            };
+            self.excluded_http_code_patterns.push((*code, pattern));
+        }
+        Ok(self)
+    }
+
+    /// `isExcluded($request, $response)`.
+    fn is_excluded(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+    ) -> Result<bool, Throwable> {
+        if self.excluded_paths_pattern.is_none() && self.excluded_http_code_patterns.is_empty() {
+            return Ok(false);
+        }
+
+        let path_info = request
+            .with_mut(symfony_http_foundation::request::Request::get_path_info)
+            .map_err(foundation)?;
+        let path_info = rawurldecode(path_info.as_bytes());
+        // `preg_match()` gives `false`, with a warning, when it fails.
+        let matches = |pattern: &Pcre| pattern.is_match(&path_info).unwrap_or(false);
+
+        if self.excluded_paths_pattern.as_ref().is_some_and(matches) {
+            return Ok(true);
+        }
+
+        let code = response.with(symfony_http_foundation::response::Response::get_status_code);
+        Ok(self
+            .excluded_http_code_patterns
+            .iter()
+            .find(|(excluded, _)| *excluded == code)
+            .is_some_and(|(_, pattern)| pattern.as_ref().is_none_or(matches)))
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -176,6 +240,13 @@ impl ProfilerListener {
         }
 
         let request = event.get_request().clone();
+
+        let exception = self.state().exception.take();
+
+        if self.is_excluded(&request, event.get_response())? {
+            return Ok(());
+        }
+
         if let Some(parameter) = &self.collect_parameter
             && let Some(value) = Self::collect_parameter_value(&request, parameter)?
         {
@@ -188,8 +259,6 @@ impl ProfilerListener {
                 self.profiler.disable();
             }
         }
-
-        let exception = self.state().exception.take();
 
         if let Some(matcher) = &self.matcher
             && !request.with_mut(|r| matcher.matches(r))?
@@ -283,6 +352,10 @@ impl ProfilerListener {
             }
         }
 
+        // Upstream finishes the FastCGI (or LiteSpeed) response here, so that
+        // the client does not wait for the profiles; those servers' PHP
+        // functions have no counterpart.
+
         // save profiles
         let result = profiles
             .iter()
@@ -317,6 +390,22 @@ impl ProfilerListener {
             ),
         ]
     }
+}
+
+/// `compilePattern($regexps, $argument)`.
+fn compile_pattern(regexps: &[PhpString], argument: &str) -> Result<Pcre, Throwable> {
+    let regexps: Vec<&[u8]> = regexps.iter().map(PhpString::as_bytes).collect();
+    let source = [&b"{("[..], &regexps.join(&b"|"[..]), b")}"].concat();
+    Pcre::new(&source).map_err(|_| {
+        PhpException::new(
+            PhpClass::LogicException,
+            format!(
+                "Invalid regular expression in the \"${argument}\" argument of \"{CLASS}\": \"{}\".",
+                String::from_utf8_lossy(&regexps.join(&b"\", \""[..]))
+            ),
+        )
+        .throwable()
+    })
 }
 
 fn foundation(error: symfony_http_foundation::exception::Error) -> Throwable {

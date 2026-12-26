@@ -8,11 +8,17 @@
 //! a `ConsoleCommandEvent` (the one dispatched as `console.command`; a
 //! bare `ConsoleEvent` is no event object in Rust).
 //!
+//! A Rust `ErrorHandler` has no subclasses: that the loggers are disabled
+//! once per error handler is seen by a logger set between two calls,
+//! which stays.
+//!
 //! Upstream: symfony/http-kernel Tests/EventListener/DebugHandlersListenerTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, Thrown};
+use psr_log::{LogLevel, NullLogger};
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::command::command::Command;
 use symfony_console::console_events;
@@ -24,22 +30,28 @@ use symfony_console::output::output::VERBOSITY_NORMAL;
 use symfony_console::output::shared_output::SharedOutputRef;
 use symfony_console::output::test_output::TestOutput;
 use symfony_error_handler::engine::{
-    self, E_ALL, ExceptionCallable, restore_error_handler, restore_exception_handler,
+    self, E_ALL, E_ERROR, ExceptionCallable, restore_error_handler, restore_exception_handler,
     set_error_handler, set_exception_handler,
 };
-use symfony_error_handler::error_handler::{ErrorHandler, ExceptionHandler};
+use symfony_error_handler::error_handler::{
+    ErrorHandler, ExceptionHandler, Levels, Logger, LoggerSpec,
+};
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
-    Listener,
+    EventObject, Listener,
 };
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::argument_resolver::ArgumentResolver;
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::debug_handlers_listener::DebugHandlersListener;
+use symfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
+use symfony_http_kernel::debug_handlers_listener::{DebugHandlersListener, WebMode};
 use symfony_http_kernel::event::KernelEvent;
 use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
+};
 
 /// `$this->createStub(HttpKernelInterface::class)`: no
 /// `terminateWithException()`.
@@ -98,6 +110,134 @@ fn testConfigureForHttpKernelWithNoTerminateWithException() {
     result.unwrap();
 
     assert!(h.is_none());
+}
+
+/// `$this->createStub(HttpKernel::class)`.
+fn http_kernel() -> KernelRef {
+    HttpKernel::new(
+        Arc::new(EventDispatcher::new()),
+        Arc::new(ControllerResolver::new(
+            Arc::new(ClassRegistry::new()),
+            None,
+        )),
+        Options {
+            request_stack: None,
+            argument_resolver: Arc::new(ArgumentResolver::default()),
+            handle_all_throwables: false,
+        },
+    )
+}
+
+fn main_event(kernel: KernelRef, request: RequestHandle) -> KernelEvent {
+    KernelEvent::new(
+        kernel,
+        request,
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+    )
+}
+
+fn create_request() -> RequestHandle {
+    Handle::new(Request::create("/").unwrap())
+}
+
+/// Configures `listener` while `handler` is PHP's exception handler.
+fn configure(listener: &DebugHandlersListener, handler: &Arc<ErrorHandler>, event: &KernelEvent) {
+    set_exception_handler(Some(handler.handle_exception_callable()));
+    let result = listener.configure(Some(event));
+    restore_exception_handler();
+    result.unwrap();
+}
+
+/// `$eHandler->setLoggers([])[\E_ERROR][0]`: whether there is a logger.
+fn logs_errors(handler: &Arc<ErrorHandler>) -> bool {
+    handler
+        .set_loggers(Vec::new())
+        .unwrap()
+        .iter()
+        .find(|entry| entry.r#type == E_ERROR)
+        .unwrap()
+        .logger
+        .is_some()
+}
+
+#[test]
+fn testUncaughtExceptionLoggersAreDisabledOncePerErrorHandler() {
+    let listener = DebugHandlersListener::new(None, None);
+    let event = main_event(http_kernel(), create_request());
+    let logger: Logger = Arc::new(NullLogger);
+    let with_logger = || {
+        let handler = ErrorHandler::new(None, false);
+        handler
+            .set_default_logger(&logger, Levels::Mask(E_ALL), false)
+            .unwrap();
+        handler
+    };
+    let e_handler = with_logger();
+    let other_handler = with_logger();
+    assert!(logs_errors(&e_handler));
+
+    configure(&listener, &e_handler, &event);
+    assert!(!logs_errors(&e_handler));
+
+    let spec = LoggerSpec {
+        logger: Some(logger.clone()),
+        level: Some(LogLevel::Critical),
+    };
+    e_handler.set_loggers(vec![(E_ERROR, spec)]).unwrap();
+    configure(&listener, &e_handler, &event);
+    assert!(logs_errors(&e_handler));
+
+    configure(&listener, &other_handler, &event);
+    assert!(!logs_errors(&other_handler));
+}
+
+#[test]
+fn testResetRestoresTheExceptionHandlerReplacedForTheMainRequest() {
+    let listener = DebugHandlersListener::new(None, None);
+    let kernel = http_kernel();
+    let request = create_request();
+    let request_ref = request.downgrade();
+    let e_handler = ErrorHandler::new(None, false);
+    let previous = ExceptionHandler::Callable(user_handler());
+    e_handler.set_exception_handler(Some(previous.clone()));
+    let get_exception_handler = || {
+        let handler = e_handler.set_exception_handler(None);
+        e_handler.set_exception_handler(handler.clone());
+        handler
+    };
+
+    configure(
+        &listener,
+        &e_handler,
+        &main_event(kernel.clone(), create_request()),
+    );
+    configure(&listener, &e_handler, &main_event(kernel, request));
+
+    assert_ne!(Some(previous.clone()), get_exception_handler());
+    assert!(request_ref.upgrade().is_some());
+
+    listener.reset();
+
+    assert_eq!(Some(previous), get_exception_handler());
+    assert!(request_ref.upgrade().is_none());
+}
+
+#[test]
+fn testResetKeepsAnExceptionHandlerSetAfterConfiguring() {
+    let listener = DebugHandlersListener::new(None, None);
+    let e_handler = ErrorHandler::new(None, false);
+
+    configure(
+        &listener,
+        &e_handler,
+        &main_event(http_kernel(), create_request()),
+    );
+
+    let user_handler = ExceptionHandler::Callable(user_handler());
+    e_handler.set_exception_handler(Some(user_handler.clone()));
+    listener.reset();
+
+    assert_eq!(Some(user_handler), e_handler.set_exception_handler(None));
 }
 
 #[test]
@@ -176,4 +316,82 @@ fn testReplaceExistingExceptionHandler() {
         Some(ExceptionHandler::Callable(user_handler)),
         take_exception_handler(&e_handler)
     );
+}
+
+/// `createConsoleEvent()`, with the application that must stay alive.
+fn create_console_event() -> (Application, ConsoleCommandEvent) {
+    let app = Application::new("UNKNOWN", "UNKNOWN");
+    let mut command = Command::new(Some("test"), None).unwrap();
+    command.set_application(Some(app.handle().clone()));
+    let output: SharedOutputRef =
+        Arc::new(Mutex::new(TestOutput::new(false, VERBOSITY_NORMAL, None)));
+    let event = ConsoleCommandEvent::new(ConsoleEvent::new(
+        Some(SharedCommand::new(command)),
+        Input::argv(&[], None).unwrap(),
+        EventOutput::shared(output),
+    ));
+    (app, event)
+}
+
+/// `configureWithErrorHandler($listener, $event)`.
+fn configure_with_error_handler(
+    listener: &DebugHandlersListener,
+    event: &dyn EventObject,
+) -> Arc<ErrorHandler> {
+    let e_handler = ErrorHandler::new(None, false);
+    set_error_handler(Some(e_handler.handle_error_callable()), E_ALL);
+    set_exception_handler(Some(e_handler.handle_exception_callable()));
+    let result = listener.configure(Some(event));
+    restore_exception_handler();
+    restore_error_handler();
+    result.unwrap();
+    e_handler
+}
+
+#[test]
+fn testConsoleEventIsIgnoredInWebMode() {
+    let listener = DebugHandlersListener::new(None, Some(true.into()));
+
+    let (_app, event) = create_console_event();
+    let e_handler = configure_with_error_handler(&listener, &event);
+
+    assert_eq!(None, take_exception_handler(&e_handler));
+}
+
+#[test]
+fn testWebModeClosureIsOnlyCalledForConsoleEvents() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let web_mode = {
+        let calls = calls.clone();
+        WebMode::Closure(Arc::new(move || {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Ok(true)
+        }))
+    };
+    let listener = DebugHandlersListener::new(None, Some(web_mode));
+
+    configure_with_error_handler(
+        &listener,
+        &main_event(Arc::new(StubKernel), create_request()),
+    );
+    assert_eq!(0, calls.load(Ordering::SeqCst));
+
+    let (_app, event) = create_console_event();
+    let e_handler = configure_with_error_handler(&listener, &event);
+    assert_eq!(1, calls.load(Ordering::SeqCst));
+    assert_eq!(None, take_exception_handler(&e_handler));
+}
+
+#[test]
+fn testConsoleEventIsHandledWhenWebModeClosureReturnsFalse() {
+    let listener = DebugHandlersListener::new(None, Some(WebMode::Closure(Arc::new(|| Ok(false)))));
+
+    let (_app, event) = create_console_event();
+    let e_handler = configure_with_error_handler(&listener, &event);
+
+    let Some(ExceptionHandler::Callable(handler)) = take_exception_handler(&e_handler) else {
+        panic!("the exception handler is not a callable");
+    };
+    // `assertInstanceOf(\Closure::class, ...)`.
+    assert_eq!(None, handler.method_name());
 }

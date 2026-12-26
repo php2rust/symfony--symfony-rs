@@ -1,4 +1,4 @@
-//! FragmentListenerTest.php at symfony/http-kernel v8.1.15. Names and
+//! FragmentListenerTest.php at symfony/http-kernel v8.2.2. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/http-kernel Tests/EventListener/FragmentListenerTest.php
@@ -8,7 +8,7 @@ use std::sync::Arc;
 use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_foundation::uri_signer::UriSigner;
+use symfony_http_foundation::uri_signer::{Expiration, UriSigner};
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::{HttpException, instance_of};
 use symfony_http_kernel::fragment_listener::FragmentListener;
@@ -126,6 +126,11 @@ fn testAccessDeniedWithWrongSignature() {
     ));
 }
 
+/// `new \DateTimeImmutable('2099-01-01 00:00:00')`.
+fn year_2099() -> Expiration {
+    Expiration::Timestamp(4_070_908_800)
+}
+
 #[test]
 fn testWithSignature() {
     let signer = signer();
@@ -133,7 +138,7 @@ fn testWithSignature() {
         signer
             .sign(
                 b"http://example.com/_fragment?_path=foo%3Dbar%26_controller%3Dfoo",
-                None,
+                Some(&year_2099()),
                 None,
             )
             .unwrap()
@@ -180,7 +185,11 @@ fn testRemovesPathWithControllerNotDefined() {
     let signer = signer();
     let request = create_from(
         signer
-            .sign(b"http://example.com/_fragment?_path=foo%3Dbar", None, None)
+            .sign(
+                b"http://example.com/_fragment?_path=foo%3Dbar",
+                Some(&year_2099()),
+                None,
+            )
             .unwrap()
             .as_bytes(),
         "GET",

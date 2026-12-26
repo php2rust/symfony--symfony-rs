@@ -3,7 +3,8 @@
 //! `Conflict`, `Gone`, `LengthRequired`, `Locked`, `MethodNotAllowed`,
 //! `NotAcceptable`, `NotFound`, `PreconditionFailed`, `PreconditionRequired`,
 //! `ServiceUnavailable`, `TooManyRequests`, `Unauthorized`,
-//! `UnprocessableEntity`, `UnsupportedMediaType`) and
+//! `UnprocessableEntity`, `UnsupportedMediaType`, and those of 8.2, such as
+//! `PaymentRequired` and `ConcurrentRequest`) and
 //! ControllerDoesNotReturnResponseException.php; with the PHP throwables
 //! the kernel tells apart (`\Error` and its subclasses, `\Exception` and
 //! its subclasses).
@@ -20,7 +21,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/http-kernel Exception/HttpException.php Exception/HttpExceptionInterface.php Exception/AccessDeniedHttpException.php Exception/BadRequestHttpException.php Exception/ConflictHttpException.php Exception/GoneHttpException.php Exception/LengthRequiredHttpException.php Exception/LockedHttpException.php Exception/MethodNotAllowedHttpException.php Exception/NotAcceptableHttpException.php Exception/NotFoundHttpException.php Exception/PreconditionFailedHttpException.php Exception/PreconditionRequiredHttpException.php Exception/ServiceUnavailableHttpException.php Exception/TooManyRequestsHttpException.php Exception/UnauthorizedHttpException.php Exception/UnprocessableEntityHttpException.php Exception/UnsupportedMediaTypeHttpException.php Exception/ControllerDoesNotReturnResponseException.php Exception/NearMissValueResolverException.php Exception/ResolverNotFoundException.php Exception/UnexpectedSessionUsageException.php Exception/InvalidMetadataException.php
+//! Upstream: symfony/http-kernel Exception/HttpException.php Exception/HttpExceptionInterface.php Exception/AccessDeniedHttpException.php Exception/BadRequestHttpException.php Exception/ConflictHttpException.php Exception/GoneHttpException.php Exception/LengthRequiredHttpException.php Exception/LockedHttpException.php Exception/MethodNotAllowedHttpException.php Exception/NotAcceptableHttpException.php Exception/NotFoundHttpException.php Exception/PreconditionFailedHttpException.php Exception/PreconditionRequiredHttpException.php Exception/ServiceUnavailableHttpException.php Exception/TooManyRequestsHttpException.php Exception/UnauthorizedHttpException.php Exception/UnprocessableEntityHttpException.php Exception/UnsupportedMediaTypeHttpException.php Exception/PaymentRequiredHttpException.php Exception/RequestTimeoutHttpException.php Exception/ContentTooLargeHttpException.php Exception/RangeNotSatisfiableHttpException.php Exception/ExpectationFailedHttpException.php Exception/FailedDependencyHttpException.php Exception/TooEarlyHttpException.php Exception/UnavailableForLegalReasonsHttpException.php Exception/NotImplementedHttpException.php Exception/ConcurrentRequestHttpException.php Exception/ControllerDoesNotReturnResponseException.php Exception/NearMissValueResolverException.php Exception/ResolverNotFoundException.php Exception/UnexpectedSessionUsageException.php Exception/InvalidMetadataException.php
 
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
@@ -72,13 +73,45 @@ pub fn register_throwable_conversion(conversion: ThrowableConversion) {
     }
 }
 
+/// The error types of symfony/rate-limiter and symfony/lock, which
+/// `#[RateLimit]` and `#[Lock]` give a controller.
+const LIMITS: [ThrowableConversion; 2] = [
+    ThrowableConversion {
+        to_thrown: |e| {
+            let e = e.downcast_ref::<symfony_rate_limiter::Error>()?;
+            Some(php_value::Thrown::new(e.class(), e.message(), 0))
+        },
+        instance_of: |e, class| {
+            e.downcast_ref::<symfony_rate_limiter::Error>()
+                .is_some_and(|e| e.is_a(class) || matches!(class, "Exception" | "Throwable"))
+        },
+        http_status: |_| None,
+    },
+    ThrowableConversion {
+        to_thrown: |e| {
+            let e = e.downcast_ref::<symfony_rate_limiter::LockError>()?;
+            Some(php_value::Thrown::new(
+                e.class.as_str(),
+                e.message.as_str(),
+                0,
+            ))
+        },
+        instance_of: |e, class| {
+            e.downcast_ref::<symfony_rate_limiter::LockError>()
+                .is_some_and(|e| e.is_a(class))
+        },
+        http_status: |_| None,
+    },
+];
+
 /// The registered conversion of `$e`'s type, with the throwable it gives.
 fn conversion_of(
     e: &(dyn std::error::Error + 'static),
 ) -> Option<(ThrowableConversion, php_value::Thrown)> {
     let conversions = CONVERSIONS.read().unwrap_or_else(PoisonError::into_inner);
-    conversions
+    LIMITS
         .iter()
+        .chain(conversions.iter())
         .find_map(|conversion| Some((*conversion, (conversion.to_thrown)(e)?)))
 }
 
@@ -390,6 +423,17 @@ pub enum HttpClass {
     Unauthorized,
     UnprocessableEntity,
     UnsupportedMediaType,
+    /// A `ConflictHttpException`.
+    ConcurrentRequest,
+    PaymentRequired,
+    RequestTimeout,
+    ContentTooLarge,
+    RangeNotSatisfiable,
+    ExpectationFailed,
+    FailedDependency,
+    TooEarly,
+    UnavailableForLegalReasons,
+    NotImplemented,
 }
 
 const HTTP_EXCEPTION: &str = "Symfony\\Component\\HttpKernel\\Exception\\HttpException";
@@ -439,13 +483,44 @@ impl HttpClass {
             Self::UnsupportedMediaType => {
                 "Symfony\\Component\\HttpKernel\\Exception\\UnsupportedMediaTypeHttpException"
             }
+            Self::ConcurrentRequest => {
+                "Symfony\\Component\\HttpKernel\\Exception\\ConcurrentRequestHttpException"
+            }
+            Self::PaymentRequired => {
+                "Symfony\\Component\\HttpKernel\\Exception\\PaymentRequiredHttpException"
+            }
+            Self::RequestTimeout => {
+                "Symfony\\Component\\HttpKernel\\Exception\\RequestTimeoutHttpException"
+            }
+            Self::ContentTooLarge => {
+                "Symfony\\Component\\HttpKernel\\Exception\\ContentTooLargeHttpException"
+            }
+            Self::RangeNotSatisfiable => {
+                "Symfony\\Component\\HttpKernel\\Exception\\RangeNotSatisfiableHttpException"
+            }
+            Self::ExpectationFailed => {
+                "Symfony\\Component\\HttpKernel\\Exception\\ExpectationFailedHttpException"
+            }
+            Self::FailedDependency => {
+                "Symfony\\Component\\HttpKernel\\Exception\\FailedDependencyHttpException"
+            }
+            Self::TooEarly => "Symfony\\Component\\HttpKernel\\Exception\\TooEarlyHttpException",
+            Self::UnavailableForLegalReasons => {
+                "Symfony\\Component\\HttpKernel\\Exception\\UnavailableForLegalReasonsHttpException"
+            }
+            Self::NotImplemented => {
+                "Symfony\\Component\\HttpKernel\\Exception\\NotImplementedHttpException"
+            }
         }
     }
 
     fn ancestry(self) -> Vec<&'static str> {
-        let mut classes = Vec::with_capacity(6);
+        let mut classes = Vec::with_capacity(7);
         if self != Self::Http {
             classes.push(self.name());
+        }
+        if self == Self::ConcurrentRequest {
+            classes.push(Self::Conflict.name());
         }
         classes.extend([
             HTTP_EXCEPTION,
@@ -490,6 +565,8 @@ pub struct HttpException {
     previous: Option<Throwable>,
     headers: PhpArray,
     code: i64,
+    /// `$key` and `$factory` of a `ConcurrentRequestHttpException`.
+    lock: Option<(PhpString, PhpString)>,
 }
 
 impl HttpException {
@@ -507,6 +584,7 @@ impl HttpException {
             previous: args.previous,
             headers: args.headers,
             code: args.code,
+            lock: None,
         }
     }
 
@@ -515,18 +593,27 @@ impl HttpException {
     pub fn from_status_code(status_code: i64, args: HttpArgs) -> Self {
         match status_code {
             400 => Self::bad_request(args),
+            402 => Self::payment_required(args),
             403 => Self::access_denied(args),
             404 => Self::not_found(args),
             406 => Self::not_acceptable(args),
+            408 => Self::request_timeout(args),
             409 => Self::conflict(args),
             410 => Self::gone(args),
             411 => Self::length_required(args),
             412 => Self::precondition_failed(args),
-            423 => Self::locked(args),
+            413 => Self::content_too_large(args),
             415 => Self::unsupported_media_type(args),
+            416 => Self::range_not_satisfiable(args),
+            417 => Self::expectation_failed(args),
             422 => Self::unprocessable_entity(args),
+            423 => Self::locked(args),
+            424 => Self::failed_dependency(args),
+            425 => Self::too_early(args),
             428 => Self::precondition_required(args),
             429 => Self::too_many_requests(Value::Null, args),
+            451 => Self::unavailable_for_legal_reasons(args),
+            501 => Self::not_implemented(args),
             503 => Self::service_unavailable(Value::Null, args),
             _ => Self::new(status_code, args),
         }
@@ -545,6 +632,75 @@ impl HttpException {
     /// `new ConflictHttpException(...)` (409).
     pub fn conflict(args: HttpArgs) -> Self {
         Self::of(HttpClass::Conflict, 409, args)
+    }
+
+    /// `new PaymentRequiredHttpException(...)` (402).
+    pub fn payment_required(args: HttpArgs) -> Self {
+        Self::of(HttpClass::PaymentRequired, 402, args)
+    }
+
+    /// `new RequestTimeoutHttpException(...)` (408).
+    pub fn request_timeout(args: HttpArgs) -> Self {
+        Self::of(HttpClass::RequestTimeout, 408, args)
+    }
+
+    /// `new ContentTooLargeHttpException(...)` (413).
+    pub fn content_too_large(args: HttpArgs) -> Self {
+        Self::of(HttpClass::ContentTooLarge, 413, args)
+    }
+
+    /// `new RangeNotSatisfiableHttpException(...)` (416).
+    pub fn range_not_satisfiable(args: HttpArgs) -> Self {
+        Self::of(HttpClass::RangeNotSatisfiable, 416, args)
+    }
+
+    /// `new ExpectationFailedHttpException(...)` (417).
+    pub fn expectation_failed(args: HttpArgs) -> Self {
+        Self::of(HttpClass::ExpectationFailed, 417, args)
+    }
+
+    /// `new FailedDependencyHttpException(...)` (424).
+    pub fn failed_dependency(args: HttpArgs) -> Self {
+        Self::of(HttpClass::FailedDependency, 424, args)
+    }
+
+    /// `new TooEarlyHttpException(...)` (425).
+    pub fn too_early(args: HttpArgs) -> Self {
+        Self::of(HttpClass::TooEarly, 425, args)
+    }
+
+    /// `new UnavailableForLegalReasonsHttpException(...)` (451).
+    pub fn unavailable_for_legal_reasons(args: HttpArgs) -> Self {
+        Self::of(HttpClass::UnavailableForLegalReasons, 451, args)
+    }
+
+    /// `new NotImplementedHttpException(...)` (501).
+    pub fn not_implemented(args: HttpArgs) -> Self {
+        Self::of(HttpClass::NotImplemented, 501, args)
+    }
+
+    /// `new ConcurrentRequestHttpException($key, $factory, $previous,
+    /// $code, $headers)` (409): the key of the lock that the concurrent
+    /// request holds, and the name of the lock factory. The message of
+    /// `args` is not read.
+    pub fn concurrent_request(
+        key: impl Into<PhpString>,
+        factory: impl Into<PhpString>,
+        args: HttpArgs,
+    ) -> Self {
+        let args = HttpArgs {
+            message: PhpString::from("A concurrent request is already being processed."),
+            ..args
+        };
+        Self {
+            lock: Some((key.into(), factory.into())),
+            ..Self::of(HttpClass::ConcurrentRequest, 409, args)
+        }
+    }
+
+    /// `$key` and `$factory` of a `ConcurrentRequestHttpException`.
+    pub fn lock(&self) -> Option<(&PhpString, &PhpString)> {
+        self.lock.as_ref().map(|(key, factory)| (key, factory))
     }
 
     /// `new GoneHttpException(...)` (410).

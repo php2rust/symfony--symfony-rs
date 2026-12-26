@@ -27,10 +27,13 @@ psr-container = { workspace = true }
 symfony-property-access = { path = "../property-access", optional = true }
 # ReverseMappingPass (feature `dependency-injection`).
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
 
 [features]
 # The tests map with and without a property accessor.
 default = ["property-access"]
+# The object mapper of HttpKernel's #[Serialize(map: ...)].
+http-kernel = ["dep:symfony-http-kernel"]
 property-access = ["dep:symfony-property-access"]
 dependency-injection = [
     "dep:symfony-dependency-injection",

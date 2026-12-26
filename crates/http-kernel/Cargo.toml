@@ -40,7 +40,7 @@ psr-log = { workspace = true }
 php-date = { workspace = true }
 # realpath() for the welcome page.
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
-symfony-routing = { path = "../routing" }
+symfony-routing = { path = "../routing", features = ["dependency-injection"] }
 # FlattenException and the error renderer (ErrorListener, ErrorController).
 symfony-error-handler = { path = "../error-handler" }
 # RateLimitAttributeListener.
@@ -65,6 +65,11 @@ php-pcre = { workspace = true }
 symfony-expression-language = { path = "../expression-language" }
 # UidValueResolver and the uid arguments of QueryParameterValueResolver.
 symfony-uid = { path = "../uid" }
+# #[Serialize(stream: true)]: the stream writer, and the controllers'
+# return types with their cache.
+symfony-json-streamer = { path = "../json-streamer" }
+symfony-type-info = { path = "../type-info" }
+psr-cache = { workspace = true }
 
 [dev-dependencies]
 # RequestPayloadValueResolver's serializer and validator in its tests
@@ -72,7 +77,12 @@ symfony-uid = { path = "../uid" }
 symfony-serializer = { path = "../serializer", features = ["http-kernel"] }
 symfony-validator = { path = "../validator", features = ["http-kernel"] }
 symfony-property-info = { path = "../property-info" }
-symfony-type-info = { path = "../type-info" }
+# The locks of #[Lock] (the same cycle).
+symfony-lock = { path = "../lock", features = ["http-kernel"] }
+# The object mapper of #[Serialize(map: ...)] (the same cycle).
+symfony-object-mapper = { path = "../object-mapper", features = ["http-kernel"] }
+# The cache of the controllers' return types (the same cycle).
+symfony-cache = { path = "../cache" }
 # The kernel's $_ENV and $_SERVER in the Kernel tests.
 symfony-dotenv = { path = "../dotenv" }
 base64 = "0.23.1"

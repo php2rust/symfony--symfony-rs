@@ -141,14 +141,14 @@ impl ErrorListener {
         }
 
         let log_level = self.resolve_log_level(&*original, Some(&*throwable));
-        let e =
-            FlattenException::create_from_throwable(&ErrorView(&*throwable), None, PhpArray::new());
+        let view = ErrorView(&*throwable);
+        let e = without_anonymous_names(&view);
         let message = format!(
             "Uncaught PHP Exception {}: \"{}\" at {} line {}",
             e.get_class(),
             e.get_message().to_string_lossy(),
-            basename(e.get_file()),
-            e.get_line()
+            basename(&symfony_error_handler::Throwable::file(&view)),
+            symfony_error_handler::Throwable::line(&view)
         );
         self.log_exception(&throwable, &message, Some(log_level), log_channel);
     }
@@ -178,12 +178,8 @@ impl ErrorListener {
                 Ok(response) => response,
                 Err(e) if is_error(&*e) => return Err(e),
                 Err(e) => {
-                    let f = FlattenException::create_from_throwable(
-                        &ErrorView(&*e),
-                        None,
-                        PhpArray::new(),
-                    );
                     let view = ErrorView(&*e);
+                    let f = without_anonymous_names(&view);
                     let message = format!(
                         "Exception thrown when handling an exception ({}: {} at {} line {})",
                         f.get_class(),
@@ -338,7 +334,7 @@ impl ErrorListener {
 
         let throwable = converted.unwrap_or(throwable);
         match throwable.downcast_ref::<HttpException>() {
-            Some(e) if e.get_status_code() < 500 => LogLevel::Error,
+            Some(e) if e.get_status_code() < 500 => LogLevel::Warning,
             _ => LogLevel::Critical,
         }
     }
@@ -403,8 +399,18 @@ fn http_exception(status_code: i64, throwable: &Throwable, headers: PhpArray) ->
     .throwable()
 }
 
+/// `get_debug_type($e)` and `(new FlattenException())->setMessage($e->getMessage())`:
+/// the class and the message without the names of anonymous classes.
+fn without_anonymous_names(e: &ErrorView<'_>) -> FlattenException {
+    let mut flatten = FlattenException::new();
+    flatten
+        .set_class(symfony_error_handler::Throwable::class(e))
+        .set_message(symfony_error_handler::Throwable::message(e));
+    flatten
+}
+
 /// `basename($path)`.
-fn basename(path: &PhpString) -> String {
+pub(crate) fn basename(path: &PhpString) -> String {
     String::from_utf8_lossy(php_value::path::basename(path.as_bytes())).into_owned()
 }
 

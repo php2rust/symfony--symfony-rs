@@ -1,4 +1,4 @@
-//! RequestValueResolverTest.php at symfony/http-kernel v8.1.15. Names and
+//! RequestValueResolverTest.php at symfony/http-kernel v8.2.2. Names and
 //! assertions are PHPUnit's; `assertSame()` on a request is handle
 //! identity.
 //!

@@ -1,4 +1,5 @@
-//! Port of Symfony\Component\HttpKernel\Controller\ArgumentResolver\TraceableValueResolver.php:
+//! Port of Symfony\Component\HttpKernel\Controller\ArgumentResolver\TraceableValueResolver.php
+//! and TraceableSourceValueResolver.php:
 //! times a value resolver's `resolve()` as a stopwatch event named after
 //! the resolver, in the `controller.argument_value_resolver` category.
 //!
@@ -10,7 +11,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/http-kernel Controller/ArgumentResolver/TraceableValueResolver.php
+//! Upstream: symfony/http-kernel Controller/ArgumentResolver/TraceableValueResolver.php Controller/ArgumentResolver/TraceableSourceValueResolver.php
 
 use std::sync::Arc;
 
@@ -21,6 +22,10 @@ use symfony_stopwatch::Stopwatch;
 use crate::argument_resolver::ValueResolverInterface;
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::Throwable;
+
+/// `TraceableSourceValueResolver::class`.
+pub const SOURCE_CLASS: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\TraceableSourceValueResolver";
 
 /// `TraceableValueResolver` (`final`).
 pub struct TraceableValueResolver {
@@ -46,6 +51,16 @@ impl TraceableValueResolver {
         Self { inner, stopwatch }
     }
 
+    /// `TraceableSourceValueResolver::wrap($inner, $stopwatch)` (internal):
+    /// the resolver is a source when the one it times is. PHP has a class
+    /// for each case; here [`ValueResolverInterface::class`] tells which.
+    pub fn wrap(
+        inner: Arc<dyn ValueResolverInterface>,
+        stopwatch: Arc<Stopwatch>,
+    ) -> Arc<dyn ValueResolverInterface> {
+        Arc::new(Self::new(inner, stopwatch))
+    }
+
     /// `getDecoratedResolver()` (internal): the resolver it times.
     pub fn inner(&self) -> &Arc<dyn ValueResolverInterface> {
         &self.inner
@@ -54,7 +69,15 @@ impl TraceableValueResolver {
 
 impl ValueResolverInterface for TraceableValueResolver {
     fn class(&self) -> &str {
-        Self::CLASS
+        if self.is_source() {
+            SOURCE_CLASS
+        } else {
+            Self::CLASS
+        }
+    }
+
+    fn is_source(&self) -> bool {
+        self.inner.is_source()
     }
 
     fn resolve(

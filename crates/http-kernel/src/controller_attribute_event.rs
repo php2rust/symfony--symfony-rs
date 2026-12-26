@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use php_value::Value;
 use symfony_event_dispatcher::EventObject;
+use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::controller::Controller;
 use crate::event::{
@@ -45,6 +46,18 @@ impl AttributeKernelEvent {
             Self::Response(e) => e.is_propagation_stopped(),
             Self::Exception(e) => e.is_propagation_stopped(),
             Self::FinishRequest(e) => e.is_propagation_stopped(),
+        }
+    }
+
+    /// `getRequest()` of the kernel event.
+    pub fn get_request(&self) -> RequestHandle {
+        match self {
+            Self::Controller(e) => e.get_request(),
+            Self::ControllerArguments(e) => e.get_request(),
+            Self::View(e) => e.get_request().clone(),
+            Self::Response(e) => e.get_request().clone(),
+            Self::Exception(e) => e.get_request().clone(),
+            Self::FinishRequest(e) => e.get_request().clone(),
         }
     }
 

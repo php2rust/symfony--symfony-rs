@@ -70,7 +70,7 @@ impl DataCollector {
     }
 
     /// `getCasters()`: for any object, its properties holding objects
-    /// (other than dates and stubs) are cut.
+    /// (other than dates, stubs and the previous exception) are cut.
     pub fn get_casters() -> Vec<(String, CasterFn)> {
         vec![(
             "*".to_owned(),
@@ -82,7 +82,12 @@ impl DataCollector {
                         let Value::Object(object) = &v else {
                             continue;
                         };
+                        let name = k.bytes();
                         if object.instance_of("DateTimeInterface")
+                            || matches!(
+                                name.as_ref(),
+                                b"\0Exception\0previous" | b"\0Error\0previous"
+                            )
                             || StubObject::from_value(&v).is_some()
                         {
                             continue;

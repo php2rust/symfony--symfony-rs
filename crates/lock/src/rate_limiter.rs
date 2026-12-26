@@ -12,7 +12,7 @@ use crate::lock_factory::{DEFAULT_TTL, LockFactory};
 use crate::lock_interface::LockInterface;
 use crate::no_lock::NoLock;
 
-fn error(e: &Exception) -> LockError {
+pub(crate) fn error(e: &Exception) -> LockError {
     LockError {
         class: e.class_name().to_owned(),
         message: e.message().to_owned(),

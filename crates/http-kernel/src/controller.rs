@@ -21,6 +21,7 @@
 use std::fmt;
 use std::sync::Arc;
 
+use php_value::reflection::MethodInfo;
 use php_value::{Handle, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -179,6 +180,8 @@ pub struct Controller {
     attributes: Arc<[Value]>,
     name: Arc<str>,
     callable: Option<Value>,
+    returns_void: bool,
+    reflection: Option<Arc<MethodInfo>>,
 }
 
 impl Controller {
@@ -192,7 +195,36 @@ impl Controller {
             attributes: Arc::from(Vec::new()),
             name: Arc::from(CLOSURE_NAME),
             callable: None,
+            returns_void: false,
+            reflection: None,
         }
+    }
+
+    /// With its declaration (`getControllerReflector()`), whose return type
+    /// `#[Serialize(stream: true)]` reads: a method when it has a class,
+    /// else a function.
+    #[must_use]
+    pub fn with_reflection(mut self, reflection: MethodInfo) -> Self {
+        self.reflection = Some(Arc::new(reflection));
+        self
+    }
+
+    /// The declaration, when it is known.
+    pub fn reflection(&self) -> Option<&MethodInfo> {
+        self.reflection.as_deref()
+    }
+
+    /// With the return type `void`: the kernel answers with an empty 204
+    /// response when no `kernel.view` listener makes another one.
+    #[must_use]
+    pub fn returning_void(mut self) -> Self {
+        self.returns_void = true;
+        self
+    }
+
+    /// Whether the return type of the controller is `void`.
+    pub const fn returns_void(&self) -> bool {
+        self.returns_void
     }
 
     /// With the PHP callable it was made from (`[$object, 'method']`,

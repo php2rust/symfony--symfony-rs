@@ -10,6 +10,7 @@
 //!
 //! Upstream: symfony/http-kernel Tests/EventListener/LocaleAwareListenerTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value};
@@ -262,6 +263,36 @@ fn testDefaultLocaleIsUsedOnExceptionsInOnKernelFinishRequest() {
         .unwrap();
 
     assert_eq!(vec!["fr", "en"], service.calls());
+}
+
+#[test]
+fn testLocaleAwareServicesAreIteratedOnce() {
+    let service = Arc::new(MockService::default());
+    let iterations = Arc::new(AtomicUsize::new(0));
+    let request_stack = RequestStack::default();
+    let listener = LocaleAwareListener::with_iterable(
+        {
+            let (service, iterations) = (service.clone(), iterations.clone());
+            move || {
+                iterations.fetch_add(1, Ordering::SeqCst);
+                Ok(vec![(Key::Int(0), Value::Object(service.clone()))])
+            }
+        },
+        request_stack.clone(),
+    );
+
+    let request = create_request("fr");
+    request_stack.push(request.clone());
+    listener
+        .on_kernel_request(&request_event(&request, MAIN_REQUEST))
+        .unwrap();
+    listener
+        .on_kernel_finish_request(&finish_event(&request, MAIN_REQUEST))
+        .unwrap();
+    request_stack.pop();
+
+    assert_eq!(1, iterations.load(Ordering::SeqCst));
+    assert_eq!(2, service.calls().len());
 }
 
 #[test]

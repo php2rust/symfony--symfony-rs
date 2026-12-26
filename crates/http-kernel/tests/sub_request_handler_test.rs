@@ -1,4 +1,4 @@
-//! SubRequestHandlerTest.php at symfony/http-kernel v8.1.15, on
+//! SubRequestHandlerTest.php at symfony/http-kernel v8.2.2, on
 //! `http_cache::sub_request_handler::handle`. Names and assertions are
 //! PHPUnit's; `TestSubRequestHandlerKernel` runs its callback and answers
 //! an empty response. The trusted proxies are this thread's, so the

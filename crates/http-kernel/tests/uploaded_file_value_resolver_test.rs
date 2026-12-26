@@ -331,9 +331,10 @@ fn testConstraintsWithoutViolation() {
 }
 
 /// `expectException(HttpException::class)` and
-/// `expectExceptionMessageMatches('/^The file is too large/')`.
-fn too_large(error: &Throwable) -> bool {
-    http_exception(error).is_some_and(|(message, _)| message.starts_with("The file is too large"))
+/// `expectExceptionMessageMatches('/^$path: The file is too large/')`.
+fn too_large(error: &Throwable, path: &str) -> bool {
+    http_exception(error)
+        .is_some_and(|(message, _)| message.starts_with(&format!("{path}: The file is too large")))
 }
 
 #[test]
@@ -349,7 +350,7 @@ fn testConstraintsWithViolation() {
 
     let error = resolve(&argument).unwrap_err();
 
-    assert!(too_large(&error), "{error}");
+    assert!(too_large(&error, "bar"), "{error}");
 }
 
 #[test]
@@ -410,7 +411,7 @@ fn testMultipleFilesArrayConstraints() {
 
     let error = resolve(&argument).unwrap_err();
 
-    assert!(too_large(&error), "{error}");
+    assert!(too_large(&error, "baz[1]"), "{error}");
 }
 
 #[test]
@@ -470,7 +471,7 @@ fn testMultipleFilesVariadicConstraints() {
 
     let error = resolve(&argument).unwrap_err();
 
-    assert!(too_large(&error), "{error}");
+    assert!(too_large(&error, "baz[1]"), "{error}");
 }
 
 #[test]

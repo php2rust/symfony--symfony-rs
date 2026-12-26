@@ -7,7 +7,7 @@ Attribute/Route.php	Route	49	ported	crates/routing/src/attribute/route.rs
 CacheWarmer/RouterCacheWarmer.php	RouterCacheWarmer	37	pending	
 Command/RouterMatchCommand.php	RouterMatchCommand	85	pending	
 CompiledRoute.php	CompiledRoute	77	ported	crates/routing/src/compiled_route.rs
-Controller/RedirectController.php	RedirectController	172	pending	
+Controller/RedirectController.php	RedirectController	172	ported	crates/routing/src/controller/redirect_controller.rs
 DependencyInjection/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	17	ported	crates/routing/src/dependency_injection/add_expression_language_providers_pass.rs
 DependencyInjection/LocalizedRoutesPass.php	LocalizedRoutesPass	29	pending	
 DependencyInjection/RequestContextResetter.php	RequestContextResetter	25	pending	

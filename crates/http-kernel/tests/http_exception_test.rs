@@ -1,10 +1,10 @@
 //! HttpExceptionTest.php and the subclass tests that extend it, at
-//! symfony/http-kernel v8.1.15. Each upstream subclass test runs
+//! symfony/http-kernel v8.2.2. Each upstream subclass test runs
 //! `HttpExceptionTest`'s methods with its own `createException()` and adds
 //! or overrides some; here each is a module of the same tests. Names and
 //! assertions are PHPUnit's; `assertSame()` on header arrays is `===`.
 //!
-//! Upstream: symfony/http-kernel Tests/Exception/HttpExceptionTest.php Tests/Exception/AccessDeniedHttpExceptionTest.php Tests/Exception/BadRequestHttpExceptionTest.php Tests/Exception/ConflictHttpExceptionTest.php Tests/Exception/GoneHttpExceptionTest.php Tests/Exception/LengthRequiredHttpExceptionTest.php Tests/Exception/LockedHttpExceptionTest.php Tests/Exception/MethodNotAllowedHttpExceptionTest.php Tests/Exception/NotAcceptableHttpExceptionTest.php Tests/Exception/NotFoundHttpExceptionTest.php Tests/Exception/PreconditionFailedHttpExceptionTest.php Tests/Exception/PreconditionRequiredHttpExceptionTest.php Tests/Exception/ServiceUnavailableHttpExceptionTest.php Tests/Exception/TooManyRequestsHttpExceptionTest.php Tests/Exception/UnauthorizedHttpExceptionTest.php Tests/Exception/UnprocessableEntityHttpExceptionTest.php Tests/Exception/UnsupportedMediaTypeHttpExceptionTest.php
+//! Upstream: symfony/http-kernel Tests/Exception/HttpExceptionTest.php Tests/Exception/AccessDeniedHttpExceptionTest.php Tests/Exception/BadRequestHttpExceptionTest.php Tests/Exception/ConflictHttpExceptionTest.php Tests/Exception/GoneHttpExceptionTest.php Tests/Exception/LengthRequiredHttpExceptionTest.php Tests/Exception/LockedHttpExceptionTest.php Tests/Exception/MethodNotAllowedHttpExceptionTest.php Tests/Exception/NotAcceptableHttpExceptionTest.php Tests/Exception/NotFoundHttpExceptionTest.php Tests/Exception/PreconditionFailedHttpExceptionTest.php Tests/Exception/PreconditionRequiredHttpExceptionTest.php Tests/Exception/ServiceUnavailableHttpExceptionTest.php Tests/Exception/TooManyRequestsHttpExceptionTest.php Tests/Exception/UnauthorizedHttpExceptionTest.php Tests/Exception/UnprocessableEntityHttpExceptionTest.php Tests/Exception/UnsupportedMediaTypeHttpExceptionTest.php Tests/Exception/ConcurrentRequestHttpExceptionTest.php Tests/Exception/ContentTooLargeHttpExceptionTest.php Tests/Exception/ExpectationFailedHttpExceptionTest.php Tests/Exception/FailedDependencyHttpExceptionTest.php Tests/Exception/NotImplementedHttpExceptionTest.php Tests/Exception/PaymentRequiredHttpExceptionTest.php Tests/Exception/RangeNotSatisfiableHttpExceptionTest.php Tests/Exception/RequestTimeoutHttpExceptionTest.php Tests/Exception/TooEarlyHttpExceptionTest.php Tests/Exception/UnavailableForLegalReasonsHttpExceptionTest.php
 
 use php_value::{PhpArray, PhpString, Value, php_array};
 use symfony_http_kernel::exception::{
@@ -40,9 +40,33 @@ fn args(message: &str, previous: Option<Throwable>, code: i64, headers: PhpArray
     }
 }
 
-/// `provideStatusCode()`.
-const STATUS_CODES: [i64; 16] = [
-    400, 401, 403, 404, 406, 409, 410, 411, 412, 418, 423, 415, 422, 428, 429, 503,
+/// `provideStatusCode()`: the code and the short class name.
+const STATUS_CODES: [(i64, &str); 25] = [
+    (400, "BadRequestHttpException"),
+    (401, "HttpException"),
+    (402, "PaymentRequiredHttpException"),
+    (403, "AccessDeniedHttpException"),
+    (404, "NotFoundHttpException"),
+    (406, "NotAcceptableHttpException"),
+    (408, "RequestTimeoutHttpException"),
+    (409, "ConflictHttpException"),
+    (410, "GoneHttpException"),
+    (411, "LengthRequiredHttpException"),
+    (412, "PreconditionFailedHttpException"),
+    (413, "ContentTooLargeHttpException"),
+    (415, "UnsupportedMediaTypeHttpException"),
+    (416, "RangeNotSatisfiableHttpException"),
+    (417, "ExpectationFailedHttpException"),
+    (418, "HttpException"),
+    (422, "UnprocessableEntityHttpException"),
+    (423, "LockedHttpException"),
+    (424, "FailedDependencyHttpException"),
+    (425, "TooEarlyHttpException"),
+    (428, "PreconditionRequiredHttpException"),
+    (429, "TooManyRequestsHttpException"),
+    (451, "UnavailableForLegalReasonsHttpException"),
+    (501, "NotImplementedHttpException"),
+    (503, "ServiceUnavailableHttpException"),
 ];
 
 /// `HttpExceptionTest`'s methods for one `createException()`.
@@ -91,9 +115,12 @@ macro_rules! http_exception_tests {
 
             #[test]
             fn testFromStatusCode() {
-                for status_code in STATUS_CODES {
+                for (status_code, class) in STATUS_CODES {
                     let exception = HttpException::from_status_code(status_code, HttpArgs::default());
-                    assert!(exception.is_a("Symfony\\Component\\HttpKernel\\Exception\\HttpException"));
+                    assert_eq!(
+                        format!("Symfony\\Component\\HttpKernel\\Exception\\{class}"),
+                        exception.class().name()
+                    );
                     assert_eq!(status_code, exception.get_status_code());
                 }
             }
@@ -284,3 +311,55 @@ http_exception_tests!(@base unauthorized_http_exception_test,
         }
     }
 );
+http_exception_tests!(
+    content_too_large_http_exception_test,
+    HttpException::content_too_large
+);
+http_exception_tests!(
+    expectation_failed_http_exception_test,
+    HttpException::expectation_failed
+);
+http_exception_tests!(
+    failed_dependency_http_exception_test,
+    HttpException::failed_dependency
+);
+http_exception_tests!(
+    not_implemented_http_exception_test,
+    HttpException::not_implemented
+);
+http_exception_tests!(
+    payment_required_http_exception_test,
+    HttpException::payment_required
+);
+http_exception_tests!(
+    range_not_satisfiable_http_exception_test,
+    HttpException::range_not_satisfiable
+);
+http_exception_tests!(
+    request_timeout_http_exception_test,
+    HttpException::request_timeout
+);
+http_exception_tests!(too_early_http_exception_test, HttpException::too_early);
+http_exception_tests!(
+    unavailable_for_legal_reasons_http_exception_test,
+    HttpException::unavailable_for_legal_reasons
+);
+
+http_exception_tests!(concurrent_request_http_exception_test, |a| {
+    HttpException::concurrent_request("key", "default", a)
+});
+
+#[test]
+fn testExposesTheLock() {
+    let exception = HttpException::concurrent_request("/import", "default", HttpArgs::default());
+
+    assert!(exception.is_a("Symfony\\Component\\HttpKernel\\Exception\\ConflictHttpException"));
+    assert_eq!(409, exception.get_status_code());
+    assert_eq!(
+        "A concurrent request is already being processed.",
+        exception.get_message().to_string_lossy()
+    );
+    let (key, factory) = exception.lock().unwrap();
+    assert_eq!("/import", key.to_string_lossy());
+    assert_eq!("default", factory.to_string_lossy());
+}

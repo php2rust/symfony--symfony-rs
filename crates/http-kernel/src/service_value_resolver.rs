@@ -241,7 +241,6 @@ impl ValueResolverInterface for ServiceValueResolver {
             return Ok(Vec::new());
         }
 
-        let locator = self.locator(&controller)?;
         match locator_get(&locator, name) {
             Ok(value) => Ok(vec![value]),
             Err(e) if e.runtime => {

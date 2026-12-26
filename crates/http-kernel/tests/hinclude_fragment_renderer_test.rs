@@ -1,4 +1,4 @@
-//! HIncludeFragmentRendererTest.php at symfony/http-kernel v8.1.15, on
+//! HIncludeFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
 //! `HIncludeFragmentRenderer`. Names and assertions are PHPUnit's; Twig's
 //! `Environment` over an empty `ArrayLoader` is a template engine that has
 //! no template.
@@ -57,7 +57,7 @@ fn testRenderExceptionWhenControllerAndNoSigner() {
 fn testRenderWithControllerAndSigner() {
     let strategy = HIncludeFragmentRenderer::new(None, Some(signer()), None, None);
 
-    let pattern = Regex::new(r#"^<hx:include src="/_fragment\?_hash=.+&amp;_path=_format%3Dhtml%26_locale%3Den%26_controller%3Dmain_controller"></hx:include>$"#).unwrap();
+    let pattern = Regex::new(r#"^<hx:include src="/_fragment\?_expiration=.+&amp;_hash=.+&amp;_path=_format%3Dhtml%26_locale%3Den%26_controller%3Dmain_controller"></hx:include>$"#).unwrap();
     assert!(pattern.is_match(&content(&strategy, main_controller(), &PhpArray::new())));
 }
 

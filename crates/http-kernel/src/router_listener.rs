@@ -45,6 +45,8 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::numeric::{leading_numeric_value, numeric_value};
+use php_value::url::{QueryEncoding, http_build_query_with};
+use php_value::vars::parse_str;
 use php_value::{Handle, Key, Number, PhpArray, PhpString, Value, WeakHandle};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::{
@@ -54,6 +56,7 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
+use symfony_routing::controller::redirect_controller::{self, RedirectController};
 use symfony_routing::exception::{Detail, Error as RoutingError};
 use symfony_routing::redirectable_url_matcher::{
     RedirectableUrlMatcher, RedirectableUrlMatcherInterface,
@@ -61,6 +64,7 @@ use symfony_routing::redirectable_url_matcher::{
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::url_matcher::UrlMatcher;
 
+use crate::controller::ResponseHandle;
 use crate::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of};
 use crate::http_kernel::KernelEvents;
@@ -69,7 +73,7 @@ use crate::http_kernel::KernelEvents;
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\EventListener\\RouterListener";
 
 /// `Kernel::MAJOR_VERSION.'.'.Kernel::MINOR_VERSION` at the pin.
-pub const KERNEL_VERSION: &str = "8.1";
+pub const KERNEL_VERSION: &str = "8.2";
 
 const RESOURCE_NOT_FOUND: &str =
     "Symfony\\Component\\Routing\\Exception\\ResourceNotFoundException";
@@ -313,7 +317,12 @@ impl RouterListener {
         }
 
         match self.route(&request) {
-            Ok(()) => Ok(()),
+            Ok(response) => {
+                if let Some(response) = response {
+                    event.set_response(response);
+                }
+                Ok(())
+            }
             Err(e) if instance_of(e.as_ref(), RESOURCE_NOT_FOUND) => {
                 let mut message = b"No route found for \"".to_vec();
                 message.extend_from_slice(&method_and_uri(&request)?);
@@ -356,8 +365,9 @@ impl RouterListener {
         }
     }
 
-    /// The `try` block of `onKernelRequest()`.
-    fn route(&self, request: &RequestHandle) -> Result<(), Throwable> {
+    /// The `try` block of `onKernelRequest()`: the response of a redirect
+    /// to the scheme of the route, when there is one.
+    fn route(&self, request: &RequestHandle) -> Result<Option<ResponseHandle>, Throwable> {
         // matching a request is more powerful than matching a URL path +
         // context, so try that first
         let mut parameters = match &self.matcher {
@@ -375,7 +385,7 @@ impl RouterListener {
                 Some(route) if !matches!(route, Value::Null) => route.clone(),
                 _ => Value::string("n/a"),
             };
-            let request_uri = request.with_mut(Request::get_uri).map_err(foundation)?;
+            let request_uri = self.get_request_uri()?;
             let method = request.with_mut(Request::get_method).map_err(foundation)?;
             logger.info(
                 "Matched route \"{route}\".",
@@ -397,6 +407,10 @@ impl RouterListener {
             );
         }
 
+        if let Some(response) = scheme_redirect(request, &parameters)? {
+            return Ok(Some(response));
+        }
+
         let mut attributes = parameters.clone();
         let mapping_key = Key::from("_route_mapping");
         let mapping = parameters.get(&mapping_key).cloned().unwrap_or(Value::Null);
@@ -406,14 +420,44 @@ impl RouterListener {
             attributes.insert(mapping_key, mapping);
         }
 
+        let query = attributes.get(&Key::from("_query")).cloned();
         request.with_mut(|r| r.attributes_mut().add(attributes));
+        add_query_parameters(request, query, parameters.get(&Key::from("_route")))?;
+
         parameters.remove(&Key::from("_route"));
         parameters.remove(&Key::from("_controller"));
+        parameters.remove(&Key::from("_query"));
         request.with_mut(|r| {
             r.attributes_mut()
                 .set("_route_params", Value::Array(parameters));
         });
-        Ok(())
+        Ok(None)
+    }
+
+    /// `getRequestUri($request)`: the same URI as `Request::getUri()`, from
+    /// the context, which was just filled from the request.
+    fn get_request_uri(&self) -> Result<PhpString, Throwable> {
+        self.context.with(|context| {
+            let scheme = context.scheme().as_bytes();
+            let (port, default_port) = if scheme == b"https" {
+                (context.https_port(), 443)
+            } else {
+                (context.http_port(), 80)
+            };
+            let query = Request::normalize_query_string(Some(context.query_string().as_bytes()))
+                .map_err(foundation)?;
+            let mut uri = [scheme, b"://", context.host().as_bytes()].concat();
+            if port != default_port {
+                uri.extend_from_slice(format!(":{port}").as_bytes());
+            }
+            uri.extend_from_slice(context.base_url().as_bytes());
+            uri.extend_from_slice(context.path_info().as_bytes());
+            if !query.as_bytes().is_empty() {
+                uri.push(b'?');
+                uri.extend_from_slice(query.as_bytes());
+            }
+            Ok(PhpString::from(uri))
+        })
     }
 
     /// `onKernelException($event)`: the welcome page, in debug mode, for a
@@ -475,6 +519,88 @@ impl RouterListener {
         )
         .map_err(foundation)
     }
+}
+
+/// The route is not served over this scheme, so redirect right away rather
+/// than letting listeners act on a request that this URL does not actually
+/// serve.
+fn scheme_redirect(
+    request: &RequestHandle,
+    parameters: &PhpArray,
+) -> Result<Option<ResponseHandle>, Throwable> {
+    let parameter = |name: &str| parameters.get(&Key::from(name));
+    let is_url_redirect = matches!(
+        parameter("_controller"),
+        Some(Value::String(controller))
+            if controller.as_bytes() == redirect_controller::URL_REDIRECT_ACTION.as_bytes()
+    );
+    if !is_url_redirect || !parameter("_scheme_redirect").is_some_and(Value::is_truthy) {
+        return Ok(None);
+    }
+
+    let text = |name: &str| {
+        parameter(name)
+            .filter(|value| !value.is_null())
+            .and_then(Value::to_php_string)
+            .map(|value| value.to_string_lossy().into_owned())
+    };
+    let port = |name: &str| {
+        parameter(name)
+            .filter(|value| !value.is_null())
+            .map(php_value::ops::to_int)
+    };
+    let response = RedirectController::default()
+        .url_redirect_action(
+            request,
+            &text("path").unwrap_or_default(),
+            parameter("permanent").is_some_and(Value::is_truthy),
+            text("scheme").as_deref(),
+            port("httpPort"),
+            port("httpsPort"),
+            false,
+        )
+        .map_err(|e| match e {
+            redirect_controller::Error::HttpStatus(status) => {
+                HttpException::new(status, HttpArgs::default()).throwable()
+            }
+            e => Arc::new(e) as Throwable,
+        })?;
+    Ok(Some(Handle::new(Response::from(response))))
+}
+
+/// The route may declare query parameters it always carries, the request
+/// wins over them.
+fn add_query_parameters(
+    request: &RequestHandle,
+    query: Option<Value>,
+    route: Option<&Value>,
+) -> Result<(), Throwable> {
+    let query = match query {
+        None | Some(Value::Null) => return Ok(()),
+        Some(Value::Array(query)) => query,
+        Some(_) => {
+            let route = route.and_then(Value::to_php_string).unwrap_or_default();
+            return Err(routing_error(RoutingError::new(
+                symfony_routing::exception::Class::InvalidParameter,
+                format!(
+                    "Default \"_query\" must be an array of query parameters for route \"{}\".",
+                    route.to_string_lossy()
+                ),
+            )));
+        }
+    };
+
+    // going through the query string gives the same values a real one would have parsed to
+    let encoded = http_build_query_with(&query, b"&", QueryEncoding::Rfc3986).unwrap_or_default();
+    let mut added = parse_str(&encoded);
+    request
+        .with_mut(|r| {
+            for key in r.query().all().keys() {
+                added.remove(key);
+            }
+            r.query_mut().add(added)
+        })
+        .map_err(foundation)
 }
 
 /// The welcome page for a hue and a project directory.

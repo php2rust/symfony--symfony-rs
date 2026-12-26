@@ -362,7 +362,10 @@ impl ControllerEvent {
             Some(class) => PhpArray::list(
                 attributes
                     .iter()
-                    .filter(|(_, a)| a.as_object().is_some_and(|o| o.class() == class))
+                    .filter(|(_, a)| {
+                        a.as_object()
+                            .is_some_and(|o| o.class() == class || o.instance_of(class))
+                    })
                     .map(|(_, a)| a.clone()),
             ),
             None => {
@@ -549,6 +552,11 @@ impl ControllerArgumentsEvent {
         self.controller_event()
             .set_controller(controller, attributes);
         self.0.with_mut(|s| s.named_arguments = None);
+    }
+
+    /// `getControllerReflector()`: the controller's parameters.
+    pub fn get_controller_reflector(&self) -> Arc<[Parameter]> {
+        self.controller_event().get_controller_reflector()
     }
 
     /// `getArguments()`.

@@ -508,6 +508,12 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         self.state().bundles = bundles;
     }
 
+    /// `$this->bundles`: the bundles that exist now, without those that
+    /// only have a class.
+    pub fn loaded_bundles(&self) -> Vec<(String, Arc<dyn BundleInterface>)> {
+        self.state().bundles.clone()
+    }
+
     /// `$this->bundleClasses = $bundleClasses`: the bundle classes by
     /// name.
     pub fn set_bundle_classes(&self, bundle_classes: Vec<(String, String)>) {

@@ -1,4 +1,4 @@
-//! ControllerArgumentsEventTest.php at symfony/http-kernel v8.1.15. Names
+//! ControllerArgumentsEventTest.php at symfony/http-kernel v8.2.2. Names
 //! and assertions are PHPUnit's; `AttributeController` declares the
 //! attributes PHP's reflection finds.
 //!

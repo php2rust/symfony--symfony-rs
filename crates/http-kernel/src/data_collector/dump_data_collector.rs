@@ -954,6 +954,10 @@ impl ProfiledCollector for DumpDataCollector {
         CLASS
     }
 
+    fn dumps_count(&self) -> Option<i64> {
+        Some(self.get_dumps_count())
+    }
+
     fn template_methods(&self) -> Vec<&'static str> {
         vec!["getDumpsCount", "getDumps"]
     }

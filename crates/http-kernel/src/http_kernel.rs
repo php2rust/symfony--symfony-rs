@@ -31,9 +31,10 @@ use php_value::numeric::float_to_string;
 use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{ContractsEventDispatcherInterface, EventObject};
 use symfony_http_foundation::exception::{Class, Error as FoundationError};
-use symfony_http_foundation::header_bag::HeaderValues;
+use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
 use symfony_http_foundation::php::with_output;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::response::Response;
 
 use crate::controller::{
     ArgumentResolverInterface, ControllerResolverInterface, ControllerResult, ResponseHandle,
@@ -415,6 +416,11 @@ impl HttpKernel {
 
                 if let Some(response) = event.get_response() {
                     response.clone()
+                } else if result.is_null() && controller.returns_void() {
+                    ResponseHandle::new(
+                        Response::new(None::<PhpString>, 204, ResponseHeaderBag::empty())
+                            .map_err(|e| -> Throwable { Arc::new(e) })?,
+                    )
                 } else {
                     let mut message = b"The controller must return a \"Symfony\\Component\\HttpFoundation\\Response\" object but it returned ".to_vec();
                     message.extend_from_slice(var_to_string(&result).as_bytes());

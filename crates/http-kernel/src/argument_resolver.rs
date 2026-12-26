@@ -7,7 +7,9 @@
 //! kept as a reason for the final error. `#[ValueResolver]` attributes
 //! pin one named resolver (with the request attribute and default
 //! resolvers after it) or disable one, when the resolver was given named
-//! resolvers (PHP's service container; [`NamedResolvers`]).
+//! resolvers (PHP's service container; [`NamedResolvers`]). A resolver that
+//! only selects the source of a value ([`ValueResolverInterface::is_source`])
+//! can be pinned with others, and keeps the whole chain.
 //!
 //! A value resolver's iterable is a `Vec`: PHP's resolvers return arrays
 //! (generators are read to the end before the count is checked, as
@@ -16,7 +18,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/http-kernel Controller/ArgumentResolver.php Controller/ValueResolverInterface.php Attribute/ValueResolver.php
+//! Upstream: symfony/http-kernel Controller/ArgumentResolver.php Controller/SourceValueResolverInterface.php Controller/ValueResolverInterface.php Attribute/ValueResolver.php
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -68,6 +70,16 @@ pub trait ValueResolverInterface: Send + Sync {
             Ok(values) => Box::new(values.into_iter().map(Ok)),
             Err(thrown) => Box::new(std::iter::once(Err(thrown))),
         }
+    }
+
+    /// `instanceof SourceValueResolverInterface`: whether the resolver
+    /// selects where a value comes from, leaving its type to another one.
+    /// When it cannot build the argument's type itself, it stages the raw
+    /// value in the request attributes and abstains; the resolvers after it
+    /// see the value as if it had come from the route. Pinning it keeps the
+    /// whole resolver chain behind it.
+    fn is_source(&self) -> bool {
+        false
     }
 
     /// The name of a resolver that stands for one made on first use (the
@@ -325,14 +337,32 @@ impl ArgumentResolver {
         if let Some(named) = &self.named_resolvers {
             let attributes = metadata
                 .get_attributes_of_type(VALUE_RESOLVER_CLASS, ArgumentMetadata::IS_INSTANCEOF);
-            let mut resolver_name: Option<String> = None;
+            let mut resolver_names: Vec<String> = Vec::new();
             for attribute in &attributes {
                 let Some(attribute) = value_resolver(attribute) else {
                     continue;
                 };
                 if attribute.disabled {
                     disabled_resolvers.insert(attribute.resolver);
-                } else if resolver_name.as_deref().is_some_and(truthy) {
+                } else {
+                    resolver_names.push(attribute.resolver);
+                }
+            }
+
+            if !resolver_names.is_empty() {
+                // Several resolvers can be pinned when exactly one of them
+                // selects the source of the value: that one runs first, the
+                // others convert what it stages.
+                let mut sources = Vec::new();
+                let mut others = Vec::new();
+                for name in &resolver_names {
+                    match named.get(name)? {
+                        Some(resolver) if resolver.is_source() => sources.push((name, resolver)),
+                        resolver => others.push((name, resolver)),
+                    }
+                }
+
+                if 1 < resolver_names.len() && sources.len() != 1 {
                     return Err(PhpException::new(
                         PhpClass::LogicException,
                         format!(
@@ -342,20 +372,32 @@ impl ArgumentResolver {
                         ),
                     )
                     .throwable());
-                } else {
-                    resolver_name = Some(attribute.resolver);
                 }
-            }
 
-            if let Some(resolver_name) = resolver_name.filter(|n| truthy(n)) {
-                let Some(resolver) = named.get(&resolver_name)? else {
-                    return Err(resolver_not_found(&resolver_name, &named.names()));
-                };
-                argument_value_resolvers = vec![
-                    (None, resolver),
-                    (None, Arc::new(RequestAttributeValueResolver)),
-                    (None, Arc::new(DefaultValueResolver)),
-                ];
+                // `array_diff($resolverNames, $sourceNames)`
+                others.retain(|(name, _)| !sources.iter().any(|(source, _)| source == name));
+                let mut pinned: Resolvers = sources
+                    .iter()
+                    .map(|(_, resolver)| (None, Arc::clone(resolver)))
+                    .collect();
+                for (name, resolver) in others {
+                    let Some(resolver) = resolver else {
+                        return Err(resolver_not_found(name, &named.names()));
+                    };
+                    pinned.push((None, resolver));
+                }
+
+                // A source resolver only selects where the value comes from:
+                // keep the whole chain behind it so that the resolver able to
+                // build the argument type still runs.
+                if sources.is_empty() {
+                    pinned.truncate(1);
+                    pinned.push((None, Arc::new(RequestAttributeValueResolver)));
+                    pinned.push((None, Arc::new(DefaultValueResolver)));
+                } else {
+                    pinned.extend(argument_value_resolvers);
+                }
+                argument_value_resolvers = pinned;
             }
         }
 
@@ -419,11 +461,6 @@ fn unresolved(metadata: &ArgumentMetadata, value_resolver_exceptions: &[Throwabl
         ),
     )
     .throwable()
-}
-
-/// A string's truthiness (`''` and `'0'` are false).
-fn truthy(s: &str) -> bool {
-    php_value::string::truthy(s.as_bytes())
 }
 
 /// The `ValueResolver` attribute a value is.

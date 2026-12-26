@@ -11,6 +11,7 @@ use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::{PhpString, Value};
 use rstest::rstest;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::http_cache::{ResponseCacheStrategy, ResponseCacheStrategyInterface};
 
@@ -341,6 +342,33 @@ fn testMainResponseIsNotCacheableWhenEmbeddedResponseIsNotCacheable() {
     assert!(!main_response.is_fresh().unwrap());
 }
 
+fn get(response: &Response, name: &str) -> Option<String> {
+    response
+        .headers()
+        .get(name, None)
+        .map(|value| value.to_string_lossy().into_owned())
+}
+
+#[rstest]
+#[case(301)]
+#[case(308)]
+fn testPermanentRedirectWithoutCacheControlIsMergedAsHeuristicallyCacheable(#[case] status: i64) {
+    let _clock = mocked();
+    let mut cache_strategy = ResponseCacheStrategy::new();
+
+    let mut main_response = new_response();
+    main_response.set_shared_max_age(3600).unwrap();
+
+    let redirect = RedirectResponse::new("/target", status, Vec::<(&str, &str)>::new()).unwrap();
+    cache_strategy.add(&redirect).unwrap();
+    cache_strategy.update(&mut main_response).unwrap();
+
+    assert_eq!(
+        Some("no-cache, private".to_owned()),
+        get(&main_response, "Cache-Control")
+    );
+}
+
 #[rstest]
 fn testEmbeddingPrivateResponseMakesMainResponsePrivate() {
     let _clock = mocked();
@@ -366,6 +394,87 @@ fn testEmbeddingPrivateResponseMakesMainResponsePrivate() {
         !main_response
             .headers()
             .has_cache_control_directive("public")
+    );
+}
+
+#[rstest]
+#[case(Some("private, max-age=60"), "private, s-maxage=60")]
+#[case(Some("no-store"), "must-revalidate, no-cache, no-store, private")]
+#[case(None, "must-revalidate, no-cache, private")]
+fn testEmbeddingPrivateOrNotCacheableResponseRestrictsTargetedFields(
+    #[case] embedded_cache_control: Option<&str>,
+    #[case] expected_cache_control: &str,
+) {
+    let _clock = mocked();
+    let mut cache_strategy = ResponseCacheStrategy::new();
+
+    let mut main_response = new_response();
+    main_response.set_shared_max_age(600).unwrap();
+    main_response
+        .cache_control("CDN")
+        .unwrap()
+        .set_max_age(3600)
+        .unwrap();
+    main_response
+        .headers_mut()
+        .set(b"Cloudflare-CDN-Cache-Control", "max-age=7200", true)
+        .unwrap();
+
+    let mut embedded_response = new_response();
+    if let Some(embedded_cache_control) = embedded_cache_control {
+        embedded_response
+            .headers_mut()
+            .set(b"Cache-Control", embedded_cache_control, true)
+            .unwrap();
+    }
+
+    cache_strategy.add(&embedded_response).unwrap();
+    cache_strategy.update(&mut main_response).unwrap();
+
+    for name in [
+        "Cache-Control",
+        "CDN-Cache-Control",
+        "Cloudflare-CDN-Cache-Control",
+    ] {
+        assert_eq!(
+            Some(expected_cache_control.to_owned()),
+            get(&main_response, name),
+            "{name}"
+        );
+    }
+}
+
+#[rstest]
+#[case("public, s-maxage=600")]
+#[case("private, max-age=600")]
+#[case("no-store")]
+fn testTargetedFieldsOfMainResponseAreKeptWhenEmbeddedResponsesArePublic(
+    #[case] main_cache_control: &str,
+) {
+    let _clock = mocked();
+    let mut cache_strategy = ResponseCacheStrategy::new();
+
+    let mut main_response = new_response();
+    main_response
+        .headers_mut()
+        .set(b"Cache-Control", main_cache_control, true)
+        .unwrap();
+    main_response
+        .cache_control("CDN")
+        .unwrap()
+        .set_max_age(3600)
+        .unwrap();
+
+    let mut embedded_response = new_response();
+    embedded_response.set_public().unwrap();
+    embedded_response.set_shared_max_age(60).unwrap();
+
+    cache_strategy.add(&embedded_response).unwrap();
+    cache_strategy.update(&mut main_response).unwrap();
+
+    assert_eq!(
+        Some("max-age=3600".to_owned()),
+        get(&main_response, "CDN-Cache-Control")
     );
 }
 

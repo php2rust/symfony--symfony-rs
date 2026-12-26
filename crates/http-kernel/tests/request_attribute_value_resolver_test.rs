@@ -1,18 +1,22 @@
-//! RequestAttributeValueResolverTest.php at symfony/http-kernel v8.1.15.
+//! RequestAttributeValueResolverTest.php at symfony/http-kernel v8.2.2.
 //! Names and assertions are PHPUnit's; a data provider's sets run in one
 //! test.
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/RequestAttributeValueResolverTest.php
 
-use php_value::{Handle, Value};
+use std::sync::Arc;
+
+use php_value::object::GenericObject;
+use php_value::{Handle, Object, PhpArray, PhpObject, Value};
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::exception::instance_of;
+use symfony_http_kernel::exception::{instance_of, message_of};
 use symfony_http_kernel::value_resolver::RequestAttributeValueResolver;
 
+const NEAR_MISS: &str = "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException";
 const NOT_FOUND: &str = "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException";
 
 fn request_with(name: &str, value: Value) -> RequestHandle {
@@ -136,4 +140,76 @@ fn testLosslessIntIsAccepted(#[case] value: Value, #[case] expected: i64) {
 #[case::nan_float(Value::Float(f64::NAN))]
 fn testFractionalAndOutOfRangeIntBecomes404(#[case] value: Value) {
     assert!(resolve("id", value, "int", false).is_err());
+}
+
+/// `new \ArrayObject()`.
+#[derive(Debug)]
+struct ArrayObject;
+
+impl PhpObject for ArrayObject {
+    fn class(&self) -> &'static str {
+        "ArrayObject"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        ["ArrayObject", "Countable"]
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+}
+
+/// `assertSame([$value], $resolver->resolve(...))` for an argument typed
+/// `$type_name`.
+#[track_caller]
+fn assert_object_returned(name: &str, value: &Object, type_name: &str) {
+    let resolved = resolve(name, Value::Object(value.clone()), type_name, false).unwrap();
+    assert_eq!(1, resolved.len());
+    assert!(
+        resolved[0]
+            .as_object()
+            .is_some_and(|object| Arc::ptr_eq(object, value))
+    );
+}
+
+#[test]
+fn testInstanceOfClassTypeIsReturned() {
+    assert_object_returned("dto", &(Arc::new(ArrayObject) as Object), "ArrayObject");
+}
+
+#[test]
+fn testInstanceOfInterfaceTypeIsReturned() {
+    assert_object_returned("dto", &(Arc::new(ArrayObject) as Object), "Countable");
+}
+
+#[test]
+fn testNonObjectForClassTypeAbstains() {
+    let request = request_with("dto", Value::string("abc"));
+    let metadata = ArgumentMetadata::simple("dto", Some("stdClass"), false, false, Value::Null);
+
+    let e = RequestAttributeValueResolver
+        .resolve(&request, &metadata)
+        .unwrap_err();
+
+    assert!(instance_of(e.as_ref(), NEAR_MISS));
+    assert_eq!(
+        "The \"dto\" request attribute holds a \"string\", which cannot be passed to a parameter typed \"stdClass\".",
+        message_of(e.as_ref()).to_string_lossy()
+    );
+}
+
+/// A mismatching object must be passed through: a listener on
+/// `kernel.controller_arguments` can still replace it, as `ErrorListener`
+/// does when it turns the "exception" attribute into the
+/// `FlattenException` the error controller expects.
+#[test]
+fn testObjectOfAnotherClassIsReturned() {
+    assert_object_returned(
+        "exception",
+        &(Arc::new(GenericObject::new("Exception", PhpArray::new())) as Object),
+        "stdClass",
+    );
 }

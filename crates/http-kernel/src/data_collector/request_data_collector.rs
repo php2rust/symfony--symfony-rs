@@ -216,6 +216,8 @@ pub struct RequestDataCollector {
     /// `$sessionData`: the request's address, its handle, the session's
     /// metadata, attributes and flashes.
     session_data: Vec<(usize, RequestHandle, SessionData)>,
+    /// `$request`: a copy of the collected request, for `lateCollect()`.
+    request: Option<Request>,
     request_stack: Option<RequestStack>,
     reflector: Arc<dyn SourceReflector>,
     /// The main request's `_stateless` attribute, read by
@@ -305,6 +307,7 @@ impl RequestDataCollector {
             base: DataCollector::new(),
             controllers: Vec::new(),
             session_data: Vec::new(),
+            request: None,
             request_stack,
             reflector: REFLECTOR.with(|r| {
                 r.borrow()
@@ -565,13 +568,25 @@ impl RequestDataCollector {
             .flatten()
     }
 
-    /// `getCurlCommand()`: `''` before `collect()`.
+    /// `getCurlCommand()`: `''` before `lateCollect()`.
     pub fn get_curl_command(&self) -> PhpString {
-        if self.has_data("curlCommand") {
+        let command = if self.has_data("curlCommand") {
             self.string("curlCommand")
         } else {
             PhpString::default()
+        };
+        if self.has_data("curlCommandBody") && self.data("curlCommandBody").is_truthy() {
+            let content = escape_argument(self.string("content").as_bytes());
+            return PhpString::from(
+                [
+                    command.as_bytes(),
+                    b" \\\n  --data-raw ",
+                    content.as_slice(),
+                ]
+                .concat(),
+            );
         }
+        command
     }
 
     /// `onKernelController($event)`.
@@ -715,8 +730,8 @@ impl RequestDataCollector {
         }
     }
 
-    /// `computeCurlCommand($request, $content)`.
-    fn compute_curl_command(request: &mut Request, content: &PhpString) -> PhpString {
+    /// `computeCurlCommand($request)`.
+    fn compute_curl_command(request: &mut Request) -> PhpString {
         let mut command: Vec<Vec<u8>> = vec![b"curl".to_vec(), b"--compressed".to_vec()];
         let method = request
             .get_method()
@@ -755,17 +770,6 @@ impl RequestDataCollector {
                 .collect::<Vec<_>>()
                 .join(b"; ".as_slice());
             command.push([b"--cookie ".as_slice(), &escape_argument(&joined)].concat());
-        }
-
-        let truthy = Value::String(content.clone()).is_truthy();
-        if truthy && ["POST", "PUT", "PATCH", "DELETE"].contains(&method.as_str()) {
-            command.push(
-                [
-                    b"--data-raw ".as_slice(),
-                    &escape_argument(content.as_bytes()),
-                ]
-                .concat(),
-            );
         }
 
         PhpString::from(command.join(b" \\\n  ".as_slice()))
@@ -876,8 +880,6 @@ impl RequestDataCollector {
             request_request.insert("_password", Value::string("******"));
         }
 
-        let curl = Self::compute_curl_command(&mut request, &content);
-
         let mut data = PhpArray::new();
         data.insert(
             "method",
@@ -928,7 +930,6 @@ impl RequestDataCollector {
         data.insert("locale", Value::String(request.get_locale()));
         data.insert("dotenv_vars", Value::Array(dotenv_vars));
         data.insert("content", Value::String(content));
-        data.insert("curlCommand", Value::String(curl));
 
         if let Some(at) = self
             .controllers
@@ -989,6 +990,8 @@ impl RequestDataCollector {
         }
 
         self.base.data = Value::Array(data);
+        // the curl command is computed by lateCollect()
+        self.request = Some(request);
     }
 }
 
@@ -1170,12 +1173,28 @@ impl DataCollectorInterface for RequestDataCollector {
         self.base.reset();
         self.controllers.clear();
         self.session_data.clear();
+        self.request = None;
     }
 }
 
 impl LateDataCollectorInterface for RequestDataCollector {
-    /// `lateCollect()`: the data as a `Data` clone.
+    /// `lateCollect()`: the curl command, then the data as a `Data`
+    /// clone.
     fn late_collect(&mut self) {
+        if let Some(mut request) = self.request.take()
+            && let Value::Array(data) = &mut self.base.data
+        {
+            let has_body = data
+                .get(&Key::from("content"))
+                .is_some_and(Value::is_truthy)
+                && request.get_method().is_ok_and(|method| {
+                    matches!(method.as_bytes(), b"POST" | b"PUT" | b"PATCH" | b"DELETE")
+                });
+            let command = Self::compute_curl_command(&mut request);
+            data.insert("curlCommand", Value::String(command));
+            data.insert("curlCommandBody", Value::Bool(has_body));
+        }
+
         let data = self.base.data.clone();
         self.base.data = self.base.clone_var(&data).to_value();
     }

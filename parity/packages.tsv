@@ -2,10 +2,10 @@
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/service-contracts (v3.8.1)
 # moved: symfony/asset-mapper symfony/doctrine-bridge symfony/runtime symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/cache symfony/form symfony/framework-bundle symfony/http-client symfony/http-kernel symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/cache symfony/form symfony/framework-bundle symfony/http-client symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/stopwatch (v8.2.0)
 # moved: symfony/css-selector symfony/event-dispatcher symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -69,7 +69,7 @@ symfony/html-sanitizer	v8.2.2	722b1c3e63315e10e33e7a893936642a0bf88f87	https://g
 symfony/http-client	v8.1.15	84fe6e9983e65ee327a63fe36a148e3f7fe73365	https://github.com/symfony/http-client.git
 symfony/http-client-contracts	v3.7.3	35be0019e2c2c9fba80f9dc033290a5240f7b44f	https://github.com/symfony/http-client-contracts.git
 symfony/http-foundation	v8.2.2	1508356a5d5a6c23f99137da09ade1b4221eacc4	https://github.com/symfony/http-foundation.git
-symfony/http-kernel	v8.1.15	6fb79f02b108318714ef06c4f474e3a93784fc9a	https://github.com/symfony/http-kernel.git
+symfony/http-kernel	v8.2.2	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164	https://github.com/symfony/http-kernel.git
 symfony/infobip-mailer	v8.1.15	8b4cbfbfbcbfc6b8d575b85a3048861d58e7300d	https://github.com/symfony/infobip-mailer.git
 symfony/infobip-notifier	v8.1.0	dde8d620e229bf4295300f2be550ed09d80853db	https://github.com/symfony/infobip-notifier.git
 symfony/intl	v8.2.2	5e80f100e89892c34a0234efd6020ade6b89cad2	https://github.com/symfony/intl.git

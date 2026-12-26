@@ -1,5 +1,5 @@
 //! IsSignatureValidAttributeListenerTest.php at symfony/http-kernel
-//! v8.1.15. Names and assertions are PHPUnit's. The `UriSigner` mock is a
+//! v8.2.2. Names and assertions are PHPUnit's. The `UriSigner` mock is a
 //! `RequestVerifier` that counts its `verify()` calls and records which
 //! request each got (`->with($request)`: the same request object here);
 //! the fixture controllers declare their `#[IsSignatureValid]`
@@ -13,14 +13,18 @@ use php_value::object::GenericObject;
 use php_value::{Handle, PhpArray, Value, php_array};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::dependency_injection::callable_of;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
 use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::controller::{Controller, ControllerResult};
+use symfony_http_foundation::uri_signer::UriSigner;
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
-use symfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
+use symfony_http_kernel::controller_attributes_listener::{
+    BeforeControllerEvent, ControllerAttributesListener,
+};
 use symfony_http_kernel::event::ControllerArgumentsEvent;
 use symfony_http_kernel::exception::{Throwable, instance_of};
 use symfony_http_kernel::http_kernel::KernelEvents;
@@ -28,6 +32,7 @@ use symfony_http_kernel::is_signature_valid_attribute_listener::{
     self, IsSignatureValid, IsSignatureValidAttributeListener, RequestVerifier,
 };
 use symfony_http_kernel::services;
+use symfony_http_kernel::throwable_object::throwable_of;
 
 use crate::event_fixtures::{MAIN_REQUEST, kernel, request};
 
@@ -224,6 +229,44 @@ fn testCheckRequestFailsThrowsHttpException() {
         ),
         (1, true)
     );
+}
+
+#[test]
+fn testInvalidSignatureIsPassedToTheControllerParameterTypedToReceiveIt() {
+    let attributes_listener = ControllerAttributesListener::new(vec![(
+        KernelEvents::CONTROLLER_ARGUMENTS.to_owned(),
+        vec![IsSignatureValid::CLASS.to_owned()],
+    )]);
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_subscriber(Arc::new(IsSignatureValidAttributeListener::new(Arc::new(
+            UriSigner::new("secret", None, None, None).unwrap(),
+        ))))
+        .unwrap();
+    let controller = Controller::new(|_| Ok(ControllerResult::Value(Value::Null)))
+        .with_attributes([IsSignatureValid::new(&[]).object()])
+        .with_parameters([Parameter::new("exception")
+            .typed("Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException")
+            .nullable()
+            .with_default(Value::Null)]);
+    let event = ControllerArgumentsEvent::with_controller(
+        kernel(),
+        controller,
+        vec![Value::Null],
+        Handle::new(Request::create("/").unwrap()),
+        Some(MAIN_REQUEST),
+    );
+
+    attributes_listener
+        .before_controller(
+            &BeforeControllerEvent::ControllerArguments(event.clone()),
+            KernelEvents::CONTROLLER_ARGUMENTS,
+            &dispatcher,
+        )
+        .unwrap();
+
+    let passed = throwable_of(&event.get_arguments()[0]).unwrap();
+    assert!(instance_of(&*passed, UNSIGNED_URI_EXCEPTION));
 }
 
 #[test]

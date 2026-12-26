@@ -1,4 +1,4 @@
-//! ArgumentMetadataFactoryTest.php at symfony/http-kernel v8.1.15. Names
+//! ArgumentMetadataFactoryTest.php at symfony/http-kernel v8.2.2. Names
 //! and assertions are PHPUnit's.
 //!
 //! PHP's factory reflects each signature; here each signature is declared
@@ -410,4 +410,30 @@ fn testIssue41478() {
         ],
         arguments
     );
+}
+
+#[test]
+fn testClosuresGetTheirOwnMetadata() {
+    let mut arguments = Vec::new();
+
+    for parameter in [p("foo").typed("int"), p("bar").typed("string")] {
+        // `$closure`, and `[$closure, '__invoke']` with its reflector
+        for name in ["{closure}", "Closure::__invoke"] {
+            for argument in create(name, vec![parameter.clone()]) {
+                arguments.push((
+                    argument.get_name().to_owned(),
+                    argument.get_type().map(str::to_owned),
+                ));
+            }
+        }
+    }
+
+    let expected = [
+        ("foo", "int"),
+        ("foo", "int"),
+        ("bar", "string"),
+        ("bar", "string"),
+    ]
+    .map(|(name, type_name)| (name.to_owned(), Some(type_name.to_owned())));
+    assert_eq!(expected.as_slice(), arguments);
 }

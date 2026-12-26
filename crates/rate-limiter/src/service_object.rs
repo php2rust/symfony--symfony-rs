@@ -6,8 +6,9 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 
+use crate::rate_limit::RateLimit;
 use crate::rate_limiter_factory_interface::RateLimiterFactoryInterface;
 use crate::storage::storage_interface::StorageInterface;
 
@@ -22,6 +23,50 @@ pub const CACHE_STORAGE: &str = "Symfony\\Component\\RateLimiter\\Storage\\Cache
 pub const IN_MEMORY_STORAGE: &str = "Symfony\\Component\\RateLimiter\\Storage\\InMemoryStorage";
 /// `StorageInterface::class`.
 pub const STORAGE_INTERFACE: &str = "Symfony\\Component\\RateLimiter\\Storage\\StorageInterface";
+
+/// `RateLimit::class`.
+pub const RATE_LIMIT: &str = "Symfony\\Component\\RateLimiter\\RateLimit";
+
+/// A `RateLimit` as a PHP object.
+#[derive(Debug)]
+pub struct RateLimitObject(pub RateLimit);
+
+impl RateLimitObject {
+    /// The rate limit as a PHP value.
+    pub fn value(rate_limit: RateLimit) -> Value {
+        Value::new_object(Self(rate_limit))
+    }
+
+    /// The rate limit a value holds, if it is one.
+    pub fn of(value: &Value) -> Option<&RateLimit> {
+        value.as_object()?.downcast_ref::<Self>().map(|o| &o.0)
+    }
+}
+
+impl PhpObject for RateLimitObject {
+    fn class(&self) -> &str {
+        RATE_LIMIT
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["isAccepted", "getRemainingTokens", "getLimit"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "isaccepted" => Value::Bool(self.0.is_accepted()),
+            "getremainingtokens" => Value::Int(self.0.get_remaining_tokens()),
+            "getlimit" => Value::Int(self.0.get_limit()),
+            _ => return None,
+        }))
+    }
+}
 
 /// A rate limiter factory service.
 pub struct RateLimiterFactoryObject {

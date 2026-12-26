@@ -13,6 +13,7 @@
 )]
 mod cache_warmer;
 mod cache_warmer_aggregate;
+pub mod expression_collector;
 
 pub use cache_warmer::write_cache_file;
 pub use cache_warmer_aggregate::{CACHE_WARMER_AGGREGATE, CacheWarmerAggregate};

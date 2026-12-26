@@ -38,6 +38,7 @@ use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use crate::uid_value_resolver::{self, UidClass, UidValue, UidValueResolver};
+use crate::value_resolver::{is_class_type, near_miss};
 
 /// `#[MapQueryParameter($name, $filter, $flags, $options, $resolver,
 /// $validationFailedStatusCode)]`.
@@ -496,6 +497,14 @@ impl ValueResolverInterface for QueryParameterValueResolver {
         Self::CLASS
     }
 
+    fn is_source(&self) -> bool {
+        true
+    }
+
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
     fn resolve(
         &self,
         request: &RequestHandle,
@@ -568,6 +577,27 @@ impl ValueResolverInterface for QueryParameterValueResolver {
         // `is_subclass_of($type, AbstractUid::class)`: the filter of
         // `'uid'`.
         let uid_type = type_name.and_then(|t| self.uids.uid_class(t));
+
+        if let Some(type_name) = type_name
+            && uid_type.is_none()
+            && !argument.is_variadic()
+            && self.backing_type(type_name).is_none()
+            && is_class_type(type_name)
+        {
+            if matches!(value, Value::Array(_)) {
+                return Err(invalid(validation_failed_code, &name_str));
+            }
+
+            // Stage the raw value under the argument name so that a resolver
+            // able to build this type, such as DateTimeValueResolver or
+            // EntityValueResolver, picks it up from the attributes.
+            request.with_mut(|r| r.attributes_mut().set(argument.get_name(), value));
+
+            return Err(near_miss(format!(
+                "#[MapQueryParameter] cannot build controller argument \"${}\" of type \"{type_name}\" by itself; no resolver converted the staged value.",
+                argument.get_name()
+            )));
+        }
         let (filter, enum_type) = if uid_type.is_some() {
             (FILTER_DEFAULT, None)
         } else {

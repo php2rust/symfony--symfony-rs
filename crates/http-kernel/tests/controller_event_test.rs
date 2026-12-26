@@ -1,4 +1,4 @@
-//! ControllerEventTest.php at symfony/http-kernel v8.1.15. Names, cases
+//! ControllerEventTest.php at symfony/http-kernel v8.2.2. Names, cases
 //! and assertions are PHPUnit's. PHP reflects the controller for its
 //! attributes; here each controller of `provideGetAttributes` declares
 //! the attributes the reflection finds (`#[Bar('class')]` on the class,

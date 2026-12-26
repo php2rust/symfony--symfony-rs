@@ -6,6 +6,9 @@
 //! The Twig `Environment` is a [`TemplateEngine`], so this crate does not
 //! depend on Twig: its loader's `exists()` and its `render()`.
 //!
+//! Deprecated since Symfony 8.2: use the `esi` or `inline` fragment
+//! renderer, or Symfony UX Turbo, instead.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/http-kernel Fragment/HIncludeFragmentRenderer.php
@@ -13,6 +16,7 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -88,6 +92,11 @@ impl HIncludeFragmentRenderer {
         global_default_template: Option<PhpString>,
         charset: Option<PhpString>,
     ) -> Self {
+        trigger_deprecation(
+            b"symfony/http-kernel",
+            b"8.2",
+            b"The \"Symfony\\Component\\HttpKernel\\Fragment\\HIncludeFragmentRenderer\" class is deprecated and will be removed in 9.0; use the \"esi\" or \"inline\" fragment renderer, or Symfony UX Turbo, instead.",
+        );
         Self {
             routable: RoutableFragmentRenderer::default(),
             twig,

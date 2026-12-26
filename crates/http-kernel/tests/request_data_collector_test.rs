@@ -16,6 +16,7 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::object::StdClass;
+use php_value::serialize::serialize;
 use php_value::stream::fopen;
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value};
 use rstest::{fixture, rstest};
@@ -730,6 +731,7 @@ fn with_cookies(uri: &str, cookies: PhpArray) -> RequestHandle {
 fn curl(request: &RequestHandle, mut response: Response) -> String {
     let mut c = RequestDataCollector::default();
     collect(&mut c, request, &mut response);
+    c.late_collect();
     c.get_curl_command().to_string_lossy().into_owned()
 }
 
@@ -853,6 +855,7 @@ fn testCurlCommandEscapesArgumentsForAPosixShell(response: Response) {
     let mut c = RequestDataCollector::default();
     let mut response = response;
     collect(&mut c, &request, &mut response);
+    c.late_collect();
     let command = c.get_curl_command();
     let has = |needle: &[u8]| {
         command
@@ -913,6 +916,127 @@ fn testCurlCommandGetWithNoBody(response: Response) {
     let request = post("http://test.com/foo", "GET", "");
 
     assert!(!contains(&curl(&request, response), "--data-raw"));
+}
+
+#[rstest]
+fn testCurlCommandHidesPassword(response: Response) {
+    let mut parameters = PhpArray::new();
+    parameters.insert("_password", s(" _password@123"));
+    let request = Handle::new(
+        Request::create_with(
+            "http://test.com/login",
+            Create {
+                method: Some(PhpString::from("POST")),
+                parameters,
+                content: Content::String(PhpString::from("_password=%20_password%40123")),
+                ..Create::default()
+            },
+        )
+        .unwrap(),
+    );
+
+    assert!(contains(
+        &curl(&request, response),
+        "--data-raw '_password=******'"
+    ));
+}
+
+#[rstest]
+fn testCurlCommandIsComputedForTheRequestOfEachProfile(mut response: Response) {
+    let mut c = RequestDataCollector::default();
+    let sub_request = Handle::new(Request::create("http://test.com/sub").unwrap());
+    collect(&mut c, &sub_request, &mut response);
+    let mut sub_request_collector = c.clone();
+    let main_request = Handle::new(Request::create("http://test.com/main").unwrap());
+    collect(&mut c, &main_request, &mut response);
+
+    sub_request_collector.late_collect();
+    c.late_collect();
+
+    let command = |c: &RequestDataCollector| c.get_curl_command().to_string_lossy().into_owned();
+    assert!(contains(
+        &command(&sub_request_collector),
+        "--url 'http://test.com/sub'"
+    ));
+    assert!(contains(&command(&c), "--url 'http://test.com/main'"));
+}
+
+/// `serialize($c)`, without the class.
+fn serialized(c: &RequestDataCollector) -> String {
+    String::from_utf8_lossy(&serialize(&Value::Array(
+        symfony_http_kernel::profiler::ProfiledCollector::serialize(c),
+    )))
+    .into_owned()
+}
+
+/// `unserialize(serialize($c))`.
+fn restored(c: &RequestDataCollector) -> RequestDataCollector {
+    let mut restored = RequestDataCollector::default();
+    restored
+        .base
+        .unserialize(&symfony_http_kernel::profiler::ProfiledCollector::serialize(c));
+    restored
+}
+
+#[rstest]
+fn testCurlCommandDoesNotDuplicateStoredBody(mut response: Response) {
+    let body = "unique-request-body";
+    let request = post("http://test.com/", "POST", body);
+    let mut c = RequestDataCollector::default();
+    collect(&mut c, &request, &mut response);
+    assert_eq!(PhpString::default(), c.get_curl_command());
+    c.late_collect();
+
+    let data = serialized(&c);
+    assert_eq!(1, data.matches(body).count());
+
+    let restored = restored(&c);
+    assert_eq!(PhpString::from(body), text(&restored.get_content()));
+    assert_eq!(c.get_curl_command(), restored.get_curl_command());
+    assert!(
+        restored
+            .get_curl_command()
+            .to_string_lossy()
+            .ends_with("--data-raw 'unique-request-body'")
+    );
+    assert_eq!(data, serialized(&c));
+    assert_eq!(data, serialized(&restored));
+}
+
+#[test]
+fn testCurlCommandFromExistingProfile() {
+    let command = "curl --request POST --data-raw 'existing-body'";
+    let mut data = PhpArray::new();
+    data.insert("method", s("POST"));
+    data.insert("content", s("existing-body"));
+    data.insert("curlCommand", s(command));
+    let mut properties = PhpArray::new();
+    properties.insert("data", Value::Array(data));
+    let mut c = RequestDataCollector::default();
+    c.base.unserialize(&properties);
+
+    assert_eq!(PhpString::from(command), c.get_curl_command());
+}
+
+#[rstest]
+fn testCurlCommandBodyAfterSerialization(
+    mut response: Response,
+    #[values("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE")] method: &str,
+    #[values("", "0", "a'b\ntext")] body: &str,
+) {
+    let has_body = !["", "0"].contains(&body) && !["GET", "HEAD"].contains(&method);
+    let mut c = RequestDataCollector::default();
+    collect(
+        &mut c,
+        &post("http://test.com/", method, body),
+        &mut response,
+    );
+    c.late_collect();
+    let command = c.get_curl_command();
+    let c = restored(&c);
+
+    assert_eq!(command, c.get_curl_command());
+    assert_eq!(has_body, contains(&command.to_string_lossy(), "--data-raw"));
 }
 
 #[test]

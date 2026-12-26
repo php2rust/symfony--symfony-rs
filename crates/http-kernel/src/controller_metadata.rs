@@ -180,6 +180,21 @@ impl ArgumentMetadata {
     }
 }
 
+/// An `ArgumentMetadata` as a PHP object: a value resolver gives it for an
+/// argument that its `kernel.controller_arguments` listener replaces.
+#[derive(Debug)]
+pub(crate) struct MetadataObject(pub ArgumentMetadata);
+
+impl php_value::PhpObject for MetadataObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+}
+
 /// `ArgumentMetadataFactoryInterface`: builds method argument data.
 pub trait ArgumentMetadataFactoryInterface: Send + Sync {
     /// `createArgumentMetadata($controller, $reflector)`; `reflector` is

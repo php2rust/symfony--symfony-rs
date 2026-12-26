@@ -59,6 +59,12 @@ impl PhpObject for ThrowableObject {
         if let Some(thrown) = self.0.downcast_ref::<Thrown>() {
             return &thrown.class;
         }
+        if let Some(e) = self.0.downcast_ref::<symfony_rate_limiter::Error>() {
+            return e.class();
+        }
+        if let Some(e) = self.0.downcast_ref::<symfony_rate_limiter::LockError>() {
+            return &e.class;
+        }
         class_of(&*self.0)
     }
 
@@ -71,6 +77,7 @@ impl PhpObject for ThrowableObject {
         ancestry(&*self.0)
             .iter()
             .any(|c| c.eq_ignore_ascii_case(class))
+            || instance_of(&*self.0, class)
     }
 
     fn methods(&self) -> Vec<String> {

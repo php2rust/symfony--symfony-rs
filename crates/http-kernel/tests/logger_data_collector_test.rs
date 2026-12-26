@@ -19,7 +19,8 @@ use symfony_http_kernel::data_collector::{
     DataCollectorInterface, LateDataCollectorInterface, LoggerDataCollector,
 };
 use symfony_http_kernel::log::DebugLoggerInterface;
-use symfony_var_dumper::Data;
+use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
+use symfony_var_dumper::{CliDumper, Data, DataDumperInterface as _};
 
 use crate::http_cache::CacheDir;
 
@@ -463,6 +464,108 @@ fn testCollect(
             logger.calls(None),
         )
     );
+}
+
+/// `provideDeprecations()`: the deprecation, and where it is.
+fn deprecation(silenced: bool) -> Value {
+    const FILE: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/logger_data_collector_test.rs"
+    );
+    if !silenced {
+        return Value::new_object(Located(ErrorException {
+            message: "deprecated",
+            severity: E_USER_DEPRECATED,
+        }));
+    }
+    let frame = context(&[
+        ("file", s(FILE)),
+        ("line", Value::Int(1)),
+        ("function", s("provideDeprecations")),
+        (
+            "class",
+            s("Symfony\\Component\\HttpKernel\\Tests\\DataCollector\\LoggerDataCollectorTest"),
+        ),
+        ("type", s("::")),
+    ]);
+    Value::new_object(
+        SilencedErrorContext::new(E_USER_DEPRECATED, FILE, 1)
+            .with_trace(PhpArray::list([Value::Array(frame)])),
+    )
+}
+
+/// An `\\ErrorException` made on the first line of this file.
+#[derive(Debug)]
+struct Located(ErrorException);
+
+impl PhpObject for Located {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut a = self.0.properties();
+        a.insert(
+            "\0*\0file",
+            s(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/tests/logger_data_collector_test.rs"
+            )),
+        );
+        a
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.0.instance_of(class)
+    }
+}
+
+#[rstest]
+#[case::error_exception(deprecation(false))]
+#[case::silenced_error_context(deprecation(true))]
+fn testDeprecationTracesHaveNoSourceExcerpts(#[case] deprecation: Value) {
+    let mut warning = log(
+        "warning",
+        exception(Value::new_object(Located(ErrorException {
+            message: "warning",
+            severity: E_USER_WARNING,
+        }))),
+        &[],
+    );
+    warning.insert("priority", Value::Int(300));
+    warning.insert("priorityName", s("WARNING"));
+    let logger = MockLogger::new(
+        0,
+        vec![log("deprecated", exception(deprecation), &[]), warning],
+    );
+
+    let mut c = LoggerDataCollector::new(Some(logger), None, None);
+    c.late_collect();
+
+    let mut dumper = CliDumper::new(None, None, 0);
+    dumper.set_colors(false);
+    let logs = c.get_logs();
+    let logs = Data::from_value(&logs).unwrap();
+    let mut trace = |index: i64| {
+        let mut data = logs.seek(&Key::Int(index)).unwrap();
+        for key in ["context", "exception", "trace"] {
+            let next = data.seek(&Key::from(key));
+            data = next.unwrap_or_else(|| panic!("no {key}"));
+        }
+        let dump = dumper.dump(&data, true).unwrap().unwrap();
+        dump.to_string_lossy().into_owned()
+    };
+    let (deprecated, warning) = (trace(0), trace(1));
+
+    assert!(
+        string_matches_format(
+            b"{\n  %slogger_data_collector_test.rs:%d\n%A}\n",
+            deprecated.as_bytes()
+        ),
+        "{deprecated}"
+    );
+    assert!(!deprecated.contains('›'), "{deprecated}");
+    assert!(warning.contains('›'), "{warning}");
 }
 
 #[test]

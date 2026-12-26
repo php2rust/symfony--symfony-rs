@@ -528,6 +528,7 @@ pub fn api_attributes_program() -> Program {
                 code: 201,
                 headers: php_array!["X-Custom-Header" => "abc"],
                 context,
+                ..Serialize::default()
             }
             .value(),
         ],

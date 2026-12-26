@@ -9,8 +9,10 @@
 //!   `getDataRepresentation()`: they clone the throwable with a
 //!   `VarCloner` caster. There is no data, so `toArray()` gives
 //!   `'data' => null`.
-//! - The `@anonymous` class names that `setClass()` and `setMessage()`
-//!   rewrite: Rust has no anonymous PHP classes.
+//!
+//! The name of an anonymous class is rewritten when the class is declared
+//! with var-dumper's class registry or the engine's: Rust has no
+//! anonymous PHP classes.
 //!
 //! A Rust error has no file, line or trace (PLAN.md decision 23); a
 //! [`Throwable`] gives them only when it has them.
@@ -24,6 +26,7 @@ use std::sync::{Arc, LazyLock};
 use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
+use crate::engine;
 use crate::throwable::Throwable;
 
 /// `Symfony\Component\ErrorHandler\Exception\FlattenException`.
@@ -106,12 +109,12 @@ impl FlattenException {
             .unwrap_or("Whoops, looks like something went wrong.");
 
         let mut e = Self {
-            message: exception.message(),
+            message: PhpString::default(),
             code: exception.code(),
             previous: None,
             trace: Vec::new(),
             trace_as_string: PhpString::default(),
-            class: exception.class(),
+            class: String::new(),
             status_code,
             status_text: PhpString::from(status_text),
             headers,
@@ -120,6 +123,8 @@ impl FlattenException {
             as_string: None,
             data: None,
         };
+        e.set_class(exception.class())
+            .set_message(exception.message());
         e.set_trace_from_throwable(exception);
         if let Some(previous) = exception.previous() {
             e.previous = Some(Arc::new(Self::create_from_throwable(
@@ -199,7 +204,12 @@ impl FlattenException {
 
     /// `setClass()`.
     pub fn set_class(&mut self, class: impl Into<String>) -> &mut Self {
-        self.class = class.into();
+        let class = class.into();
+        self.class = if class.contains("@anonymous\0") {
+            anonymous_class_name(&class)
+        } else {
+            class
+        };
         self
     }
 
@@ -243,7 +253,12 @@ impl FlattenException {
 
     /// `setMessage()`.
     pub fn set_message(&mut self, message: impl Into<PhpString>) -> &mut Self {
-        self.message = message.into();
+        let message = message.into();
+        self.message = if has_anonymous_class(message.as_bytes()) {
+            PhpString::from(parse_anonymous_class(message.as_bytes()))
+        } else {
+            message
+        };
         self
     }
 
@@ -764,4 +779,39 @@ fn flatten_args(args: &PhpArray, level: usize, count: &mut usize) -> Option<PhpA
         result.insert(key.clone(), Value::Array(flat));
     }
     Some(result)
+}
+
+/// `str_contains($message, "@anonymous\0")`.
+pub(crate) fn has_anonymous_class(message: &[u8]) -> bool {
+    const MARK: &[u8] = b"@anonymous\0";
+    message.windows(MARK.len()).any(|w| w == MARK)
+}
+
+/// The parent (or first interface) of an anonymous class, followed by
+/// `@anonymous`.
+fn anonymous_class_name(class: &str) -> String {
+    let base = engine::get_parent_class(class)
+        .or_else(|| engine::class_implements(class).into_iter().next())
+        .unwrap_or_else(|| "class".to_owned());
+    format!("{base}@anonymous")
+}
+
+/// `parseAnonymousClass($message)`: an anonymous class's name becomes its
+/// parent's (or first interface's) followed by `@anonymous`.
+pub(crate) fn parse_anonymous_class(message: &[u8]) -> Vec<u8> {
+    let Ok(pattern) = php_pcre::Pcre::new(
+        br"/[a-zA-Z_\x7f-\xff][\\a-zA-Z0-9_\x7f-\xff]*+@anonymous\x00.*?\.php(?:0x?|:[0-9]++\$)?[0-9a-fA-F]++/",
+    ) else {
+        return message.to_vec();
+    };
+    pattern
+        .replace_callback(message, |groups| {
+            let name = groups.first().copied().flatten().unwrap_or_default();
+            let class = String::from_utf8_lossy(name);
+            if engine::class(&class).is_none() {
+                return name.to_vec();
+            }
+            anonymous_class_name(&class).into_bytes()
+        })
+        .unwrap_or_else(|_| message.to_vec())
 }

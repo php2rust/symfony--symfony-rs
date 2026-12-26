@@ -11,6 +11,7 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
+use psr_log::{LoggerInterface, context};
 use symfony_event_dispatcher::ContractsEventDispatcherInterface;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::with_output;
@@ -20,16 +21,19 @@ use symfony_http_foundation::response::Response;
 
 use super::{FragmentRendererInterface, FragmentUri, RoutableFragmentRenderer};
 use crate::controller::ResponseHandle;
+use crate::error_listener::basename;
 use crate::event::ExceptionEvent;
-use crate::exception::{Throwable, from_box, instance_of};
+use crate::exception::{Throwable, class_of, from_box, instance_of, message_of};
 use crate::http_cache::sub_request_handler;
 use crate::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
+use crate::throwable_object::{ErrorView, throwable_value};
 
 /// `Symfony\Component\HttpKernel\Fragment\InlineFragmentRenderer`.
 pub struct InlineFragmentRenderer {
     routable: RoutableFragmentRenderer,
     kernel: KernelRef,
     dispatcher: Option<Arc<dyn ContractsEventDispatcherInterface>>,
+    logger: Option<Arc<dyn LoggerInterface>>,
 }
 
 fn foundation(error: symfony_http_foundation::exception::Error) -> Throwable {
@@ -55,6 +59,24 @@ fn implode(values: &[Option<PhpString>]) -> PhpString {
     PhpString::from(out)
 }
 
+/// The warning for an exception whose fragment has an `alt` URI.
+fn log_exception(logger: &Arc<dyn LoggerInterface>, fragment: &PhpString, e: &Throwable) {
+    let view = ErrorView(e.as_ref());
+    let message = format!(
+        "Exception thrown when rendering the \"{}\" fragment, using its \"alt\" URI instead ({}: {} at {} line {})",
+        fragment.to_string_lossy(),
+        class_of(e.as_ref()),
+        message_of(e.as_ref()).to_string_lossy(),
+        basename(&symfony_error_handler::Throwable::file(&view)),
+        symfony_error_handler::Throwable::line(&view),
+    );
+    // the message quotes the one of the exception: a "{exception}" in it must not expand to the context below
+    logger.warning(
+        &message.replace("{exception}", "{ exception }"),
+        context([("exception", throwable_value(e))]),
+    );
+}
+
 impl InlineFragmentRenderer {
     /// `new InlineFragmentRenderer($kernel, $dispatcher)`.
     pub fn new(
@@ -65,7 +87,16 @@ impl InlineFragmentRenderer {
             routable: RoutableFragmentRenderer::default(),
             kernel,
             dispatcher,
+            logger: None,
         }
+    }
+
+    /// With the constructor's `$logger`, which gets the exception of a
+    /// fragment before its `alt` URI is rendered.
+    #[must_use]
+    pub fn with_logger(mut self, logger: Option<Arc<dyn LoggerInterface>>) -> Self {
+        self.logger = logger;
+        self
     }
 
     /// `setFragmentPath($path)`.
@@ -234,6 +265,15 @@ impl InlineFragmentRenderer {
             dispatcher
                 .dispatch(&mut event, Some(KernelEvents::EXCEPTION))
                 .map_err(from_box)?;
+        } else if options
+            .get(&Key::from("alt"))
+            .is_some_and(|alt| !alt.is_null())
+            && let Some(logger) = &self.logger
+        {
+            let fragment = reference
+                .as_ref()
+                .map_or(&uri, |reference| &reference.controller);
+            log_exception(logger, fragment, &e);
         }
 
         // let's clean up the output buffers that were created by the sub-request

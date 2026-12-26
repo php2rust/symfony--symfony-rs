@@ -50,10 +50,15 @@ impl PayloadViolationList for ViolationList {
         }
     }
 
-    fn messages(&self) -> Vec<php_value::PhpString> {
+    fn messages(&self) -> Vec<(php_value::PhpString, php_value::PhpString)> {
         self.0
             .iter()
-            .map(|violation| violation.get_message().to_php_string())
+            .map(|violation| {
+                (
+                    php_value::PhpString::from(violation.get_property_path()),
+                    violation.get_message().to_php_string(),
+                )
+            })
             .collect()
     }
 

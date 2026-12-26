@@ -1,4 +1,4 @@
-//! HttpCacheTest.php at symfony/http-kernel v8.1.15, with its
+//! HttpCacheTest.php at symfony/http-kernel v8.2.2, with its
 //! `HttpCacheTestCase`, `TestHttpKernel` and `TestMultipleHttpKernel`. Names and
 //! assertions are PHPUnit's.
 //!
@@ -2799,6 +2799,35 @@ fn testEsiCacheForceValidationForHeadRequests() {
 }
 
 #[test]
+fn testEsiCacheRestrictsTargetedFieldsWhenEmbeddedResponseIsPrivate() {
+    let mut t = test();
+    t.set_next_responses(vec![
+        next(
+            200,
+            "<esi:include src=\"/foo\" /> Catalogue",
+            &[
+                ("Cache-Control", "public, s-maxage=300"),
+                ("CDN-Cache-Control", "max-age=3600"),
+                ("Surrogate-Control", "content=\"ESI/1.0\""),
+            ],
+        ),
+        next(200, "Signed in as alice.", &[("Cache-Control", "private")]),
+        next(200, "Signed in as bob.", &[("Cache-Control", "private")]),
+    ]);
+
+    t.request_esi("GET", "/");
+    assert_eq!("Signed in as alice. Catalogue", t.content());
+    assert!(has_directive(&t, "private"));
+    assert_eq!(t.header("Cache-Control"), t.header("CDN-Cache-Control"));
+
+    t.request_esi("GET", "/");
+    assert_eq!("Signed in as bob. Catalogue", t.content());
+    assert_eq!(vec!["fresh"], t.traces_of("GET /"));
+    assert!(has_directive(&t, "private"));
+    assert_eq!(t.header("Cache-Control"), t.header("CDN-Cache-Control"));
+}
+
+#[test]
 fn testEsiRecalculateContentLengthHeader() {
     let mut t = test();
     t.set_next_responses(vec![
@@ -3339,6 +3368,204 @@ fn testStaleIfErrorWhenStrictSmaxageDisabled() {
     assert_eq!(200, t.status());
     assert_eq!("OK", t.content());
     t.assert_trace_contains("stale-if-error");
+}
+
+/// `$this->cacheConfig['cache_status'] = $name` and a cacheable response.
+fn with_cache_status(name: Option<&str>) -> Test {
+    let mut t = test();
+    t.cache_config.cache_status = name.map(PhpString::from);
+    t.set_next_response(
+        200,
+        &[("Cache-Control", "public, max-age=10")],
+        "Hello World",
+    );
+    t
+}
+
+fn assert_cache_status(t: &Test, expected: &str) {
+    assert_eq!(Some(expected.to_owned()), t.header("Cache-Status"));
+}
+
+#[test]
+fn testCacheStatusHeaderIsNotAddedByDefault() {
+    let mut t = with_cache_status(None);
+    t.request("GET", "/");
+
+    assert!(!t.has_header("Cache-Status"));
+}
+
+#[test]
+fn testCacheStatusHeaderOnMissAndHit() {
+    let mut t = with_cache_status(Some("Symfony"));
+
+    t.request("GET", "/");
+    assert_cache_status(&t, "Symfony; fwd=miss; stored");
+
+    t.request("GET", "/");
+    let status = t.header("Cache-Status").unwrap();
+    assert!(
+        ["Symfony; hit; ttl=9", "Symfony; hit; ttl=10"].contains(&status.as_str()),
+        "{status}"
+    );
+}
+
+/// Warms the cache, locks the entry and waits until it is stale; another
+/// store, which does not hold the lock, gets the next request.
+fn request_locked_stale_entry(t: &mut Test) {
+    t.set_next_response(
+        200,
+        &[
+            ("Cache-Control", "public, s-maxage=5"),
+            ("Last-Modified", "some while ago"),
+        ],
+        "Old response",
+    );
+    t.request("GET", "/"); // warm the cache
+
+    let locked = t.store.clone().unwrap();
+    locked.lock(&crate::http_cache::create("/")).unwrap();
+    clock::sleep(10);
+
+    t.store = Some(t.create_store());
+    t.request("GET", "/");
+    drop(locked);
+}
+
+#[test]
+fn testCacheStatusHeaderReportsANegativeTtlOnAStaleHit() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
+    let mut t = with_cache_status(Some("Symfony"));
+    t.cache_config.stale_while_revalidate = 10;
+
+    request_locked_stale_entry(&mut t);
+
+    t.assert_trace_contains("stale-while-revalidate");
+    assert_cache_status(&t, "Symfony; hit; ttl=-5");
+}
+
+fn assert_cache_status_on_revalidation(method: &str) {
+    let mut t = with_cache_status(Some("Symfony"));
+    t.customize(200, &[], "Hello World", |request, response| {
+        set(response, "Cache-Control", "public");
+        set(response, "ETag", "\"12345\"");
+        if request_header(request, "IF_NONE_MATCH").as_deref() == Some("\"12345\"") {
+            not_modified(response);
+        }
+    });
+
+    t.request(method, "/");
+    assert_cache_status(&t, "Symfony; fwd=miss; stored");
+
+    t.request(method, "/");
+    assert_eq!(200, t.status());
+    assert_cache_status(&t, "Symfony; fwd=stale; fwd-status=304; stored");
+}
+
+#[test]
+fn testCacheStatusHeaderOnRevalidation() {
+    assert_cache_status_on_revalidation("GET");
+}
+
+#[test]
+fn testCacheStatusHeaderOnHeadRevalidation() {
+    assert_cache_status_on_revalidation("HEAD");
+}
+
+#[test]
+fn testCacheStatusHeaderOnStaleIfError() {
+    let mut t = with_cache_status(Some("Symfony"));
+    t.set_next_responses(vec![
+        next(
+            200,
+            "OK",
+            &[
+                ("Cache-Control", "public, max-age=0"),
+                ("ETag", "\"some-etag\""),
+            ],
+        ),
+        next(500, "FAIL", &[]),
+    ]);
+
+    t.request("GET", "/");
+    t.request("GET", "/");
+
+    assert_eq!(200, t.status());
+    t.assert_trace_contains("stale-if-error");
+    assert_cache_status(&t, "Symfony; fwd=stale; fwd-status=500; stored");
+}
+
+#[test]
+fn testCacheStatusHeaderOnNonCacheableMethodAndReload() {
+    let mut t = with_cache_status(Some("Symfony"));
+    t.cache_config.allow_reload = true;
+
+    t.request("POST", "/");
+    assert_cache_status(&t, "Symfony; fwd=method");
+
+    t.request_with(
+        "GET",
+        "/",
+        &[],
+        &[],
+        false,
+        &[("Cache-Control", "no-cache")],
+    );
+    assert_cache_status(&t, "Symfony; fwd=request; stored");
+}
+
+#[test]
+fn testCacheStatusHeaderOnBypass() {
+    let mut t = with_cache_status(Some("Symfony"));
+
+    t.request_with("GET", "/", &[], &[], false, &[("Expect", "100-continue")]);
+
+    assert_cache_status(&t, "Symfony; fwd=bypass");
+}
+
+#[test]
+fn testCacheStatusHeaderIsNotAddedWhenTheCacheGeneratesTheResponse() {
+    if cfg!(windows) {
+        // markTestSkipped: Skips on windows to avoid permissions issues.
+        return;
+    }
+    let mut t = with_cache_status(Some("Symfony"));
+    t.cache_config.stale_while_revalidate = 0;
+
+    // the lock is never released, so waiting for the backend times out
+    request_locked_stale_entry(&mut t);
+
+    assert_eq!(503, t.status());
+    assert!(!t.has_header("Cache-Status"));
+}
+
+#[test]
+fn testCacheStatusHeaderQuotesTheCacheIdentifier() {
+    let mut t = with_cache_status(Some("My CDN"));
+
+    t.request("GET", "/");
+
+    assert_cache_status(&t, "\"My CDN\"; fwd=miss; stored");
+}
+
+#[test]
+fn testCacheStatusHeaderIsAppendedToTheBackendOne() {
+    let mut t = with_cache_status(Some("Symfony"));
+    t.set_next_response(200, &[("Cache-Status", "Origin; hit")], "Hello World");
+
+    t.request("GET", "/");
+
+    let values: Vec<String> = t.response().with(|r| {
+        r.headers()
+            .all_of("Cache-Status")
+            .into_iter()
+            .flatten()
+            .map(|value| value.to_string_lossy().into_owned())
+            .collect()
+    });
+    assert_eq!(vec!["Origin; hit", "Symfony; fwd=miss"], values);
 }
 
 #[test]

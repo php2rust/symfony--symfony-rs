@@ -133,6 +133,20 @@ impl From<HttpError> for Error {
     }
 }
 
+impl From<super::redirect_controller::Error> for Error {
+    fn from(error: super::redirect_controller::Error) -> Self {
+        use super::redirect_controller::Error as Redirect;
+        match error {
+            Redirect::HttpStatus(status) => {
+                Self::Http(HttpException::new(status, HttpArgs::default()))
+            }
+            Redirect::Runtime(message) => Self::Runtime(message),
+            Redirect::Router(error) => Self::DependencyInjection(error),
+            Redirect::HttpFoundation(error) => Self::HttpFoundation(error),
+        }
+    }
+}
+
 impl From<JsonResponseError> for Error {
     fn from(error: JsonResponseError) -> Self {
         Self::Thrown(Arc::new(error))

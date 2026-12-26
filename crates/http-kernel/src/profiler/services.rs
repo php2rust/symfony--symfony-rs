@@ -532,9 +532,17 @@ fn construct_file_profiler_storage(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(ProfilerStorageObject(Arc::new(storage))))
 }
 
+/// The strings of a list.
+fn strings(list: &Value) -> Vec<PhpString> {
+    match list {
+        Value::Array(list) => list.values().filter_map(Value::to_php_string).collect(),
+        _ => Vec::new(),
+    }
+}
+
 /// `new ProfilerListener($profiler, $requestStack, $matcher,
-/// $onlyException, $onlyMainRequests, $collectParameter)`; a request
-/// matcher is not ported.
+/// $onlyException, $onlyMainRequests, $collectParameter, $excludedPaths,
+/// $excludedHttpCodes)`; a request matcher is not ported.
 fn construct_profiler_listener(arguments: &PhpArray) -> Result<Value> {
     let profiler_value = argument(arguments, 0, "profiler");
     let profiler = ProfilerObject::of(&profiler_value)
@@ -560,14 +568,26 @@ fn construct_profiler_listener(arguments: &PhpArray) -> Result<Value> {
             .to_php_string()
             .map(|s| s.to_string_lossy().into_owned()),
     };
-    let listener = Arc::new(ProfilerListener::new(
+    let listener = ProfilerListener::new(
         profiler,
         request_stack,
         None,
         argument(arguments, 3, "onlyException").is_truthy(),
         argument(arguments, 4, "onlyMainRequests").is_truthy(),
         collect_parameter,
-    ));
+    )
+    .with_exclusions(
+        &strings(&argument(arguments, 6, "excludedPaths")),
+        &match argument(arguments, 7, "excludedHttpCodes") {
+            Value::Array(codes) => codes
+                .iter()
+                .map(|(code, paths)| (code.as_int().unwrap_or(0), strings(paths)))
+                .collect(),
+            _ => Vec::new(),
+        },
+    )
+    .map_err(|e| container_error(&e))?;
+    let listener = Arc::new(listener);
     let reset = Arc::clone(&listener);
     Ok(CallableObject::subscriber(listener)
         .with_interfaces(&[RESET_INTERFACE])

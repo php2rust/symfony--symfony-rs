@@ -1,5 +1,5 @@
 //! `ArgumentResolver` against PHP 8.4.27 running the pinned
-//! symfony/http-kernel (v8.1.15), recorded by
+//! symfony/http-kernel (v8.2.2), recorded by
 //! `oracle/recorders/http_kernel_argument_resolver.php`
 //! (`scripts/record.sh http-kernel-argument-resolver`): 4,000 generated
 //! scripts, each a closure with a generated signature (types, nullable and

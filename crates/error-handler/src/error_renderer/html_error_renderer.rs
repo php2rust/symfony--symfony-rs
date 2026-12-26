@@ -58,7 +58,7 @@ const GHOST_ADDONS: [(&str, &str); 3] = [
 ];
 
 /// The Symfony documentation version the full page links to.
-pub const DOCS_VERSION: &str = "8.1";
+pub const DOCS_VERSION: &str = "8.2";
 
 /// A closure that says whether to show the full page.
 pub type DebugCallable = Arc<dyn Fn() -> Result<bool, Error> + Send + Sync>;

@@ -1,4 +1,4 @@
-//! ResponseListenerTest.php at symfony/http-kernel v8.1.15. Names and
+//! ResponseListenerTest.php at symfony/http-kernel v8.2.2. Names and
 //! assertions are PHPUnit's. `$listener->onKernelResponse(...)` is the
 //! listener `[$listener, 'onKernelResponse']`; the kernel is a stub.
 //!

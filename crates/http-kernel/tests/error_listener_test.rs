@@ -1,4 +1,4 @@
-//! ErrorListenerTest.php at symfony/http-kernel v8.1.15. Names and
+//! ErrorListenerTest.php at symfony/http-kernel v8.2.2. Names and
 //! assertions are PHPUnit's. The test's exception classes are
 //! [`ExceptionClass`] declarations with their attributes; a PHP
 //! exception's file and line are given with `with_location()` (a Rust
@@ -14,6 +14,7 @@ use php_value::{Handle, PhpArray, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_error_handler::FlattenException;
+use symfony_error_handler::engine::{self, ClassEntry};
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
 };
@@ -649,6 +650,132 @@ fn testHandleCustomConfigurationAndHttpAttribute() {
     );
 }
 
+/// `ErrorLevelNotFoundHttpException`: a 404 with
+/// `#[WithLogLevel(LogLevel::ERROR)]`. An `HttpException` has no
+/// subclasses in Rust, so the class has the status as an attribute.
+fn error_level_not_found_http_exception() -> Throwable {
+    let class = ExceptionClass::new(
+        "Symfony\\Component\\HttpKernel\\Tests\\EventListener\\ErrorLevelNotFoundHttpException",
+    )
+    .with_attribute(ExceptionAttribute::WithHttpStatus(WithHttpStatus::new(
+        404,
+        PhpArray::new(),
+    )))
+    .with_attribute(ExceptionAttribute::WithLogLevel(
+        WithLogLevel::new("error").unwrap(),
+    ));
+    UserException::new(Arc::new(class), "").throwable()
+}
+
+fn not_found() -> Throwable {
+    HttpException::not_found(HttpArgs::default()).throwable()
+}
+
+fn http(status_code: i64) -> Throwable {
+    HttpException::new(status_code, HttpArgs::default()).throwable()
+}
+
+#[rstest]
+#[case::found(http(302), LogLevel::Warning, None)]
+#[case::not_found(not_found(), LogLevel::Warning, None)]
+#[case::unprocessable_entity(
+    HttpException::unprocessable_entity(HttpArgs::default()).throwable(),
+    LogLevel::Warning,
+    None
+)]
+#[case::client_closed_request(http(499), LogLevel::Warning, None)]
+#[case::internal_server_error(http(500), LogLevel::Critical, None)]
+#[case::service_unavailable(
+    HttpException::service_unavailable(Value::Null, HttpArgs::default()).throwable(),
+    LogLevel::Critical,
+    None
+)]
+#[case::not_an_http_exception(
+    exception(PhpClass::RuntimeException, "", 128),
+    LogLevel::Critical,
+    None
+)]
+#[case::not_found_with_configured_log_level(
+    not_found(),
+    LogLevel::Error,
+    Some(mapping(Some(LogLevel::Error), None, None))
+)]
+#[case::not_found_with_log_level_attribute(
+    error_level_not_found_http_exception(),
+    LogLevel::Error,
+    None
+)]
+fn testLogLevel(
+    #[case] exception: Throwable,
+    #[case] expected_level: LogLevel,
+    #[case] not_found_mapping: Option<ExceptionMapping>,
+) {
+    let exceptions_mapping = not_found_mapping
+        .map(|mapping| {
+            (
+                "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+                mapping,
+            )
+        })
+        .into_iter()
+        .collect();
+    let logger = Arc::new(TestLogger::default());
+    let l = listener(Some(logger.clone()), exceptions_mapping, Vec::new());
+    l.log_kernel_exception(&mut event(Arc::new(TestKernel), exception));
+
+    assert_eq!(1, logger.get_logs_for_level(expected_level).len());
+}
+
+/// Declares an anonymous class that extends `parent`, and gives its name.
+fn anonymous_class(parent: &str, line: i64) -> &'static str {
+    let name: &'static str = format!("{parent}@anonymous\0{FILE}:{line}$0").leak();
+    engine::declare_class(ClassEntry::class(name).extends(parent));
+    name
+}
+
+/// A kernel whose `handle()` throws the exception.
+struct ThrowingKernel(Throwable);
+
+impl HttpKernelInterface for ThrowingKernel {
+    fn handle(&self, _: &RequestHandle, _: i64, _: bool) -> Result<ResponseHandle, Throwable> {
+        Err(self.0.clone())
+    }
+}
+
+#[test]
+fn testLogMessagesNameAnonymousClasses() {
+    let message = format!("Cannot use \"{}\".", anonymous_class("ArrayObject", 352));
+    let throwable = |parent: PhpClass, name: &str, line: i64| {
+        let class =
+            ExceptionClass::new(anonymous_class(name, line)).extends(ParentClass::Builtin(parent));
+        UserException::new(Arc::new(class), message.as_str())
+            .with_location(FILE, line)
+            .throwable()
+    };
+    let exception = throwable(PhpClass::RuntimeException, "RuntimeException", 353);
+    let handling_exception = throwable(PhpClass::LogicException, "LogicException", 354);
+
+    let logger = Arc::new(TestLogger::default());
+    let l = listener(Some(logger.clone()), Vec::new(), Vec::new());
+    let mut event = event(
+        Arc::new(ThrowingKernel(handling_exception.clone())),
+        exception,
+    );
+    l.log_kernel_exception(&mut event);
+
+    let e = l.on_kernel_exception(&mut event).unwrap_err();
+    assert!(instance_of(&*e, "LogicException"));
+    assert_eq!(message_of(&*handling_exception), message_of(&*e));
+
+    assert_eq!(
+        vec![
+            "Uncaught PHP Exception RuntimeException@anonymous: \"Cannot use \"ArrayObject@anonymous\".\" at ErrorListenerTest.php line 353".to_owned(),
+            "Exception thrown when handling an exception (LogicException@anonymous: Cannot use \"ArrayObject@anonymous\". at ErrorListenerTest.php line 354)".to_owned(),
+        ],
+        logger.get_logs_for_level(LogLevel::Critical)
+    );
+}
+
 /// One `provideLogLevelsForGivenStatusCode()` case: its name, the
 /// exception, the expected level and the exceptions mapping.
 type LogLevelCase = (
@@ -664,13 +791,13 @@ fn provide_log_levels_for_given_status_code() -> Vec<LogLevelCase> {
         (
             "client error from config",
             exception(PhpClass::RuntimeException, "", 268),
-            LogLevel::Error,
+            LogLevel::Warning,
             vec![("RuntimeException", mapping(None, Some(404), None))],
         ),
         (
             "client error from attribute",
             with_general_attribute(),
-            LogLevel::Error,
+            LogLevel::Warning,
             Vec::new(),
         ),
         (

@@ -1,4 +1,4 @@
-//! RequestHeaderValueResolverTest.php at symfony/http-kernel v8.1.15, on
+//! RequestHeaderValueResolverTest.php at symfony/http-kernel v8.2.2, on
 //! `RequestHeaderValueResolver`. Names and assertions are PHPUnit's; an
 //! `AcceptHeader` argument is an `AcceptHeaderObject`, compared by its
 //! header (`assertEquals()` compares the objects' properties).
@@ -12,10 +12,13 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::exception::{instance_of, message_of};
+use symfony_http_kernel::exception::{HttpException, instance_of, message_of};
 use symfony_http_kernel::request_header_value_resolver::{
     ACCEPT_HEADER_CLASS, AcceptHeaderObject, MapRequestHeader, RequestHeaderValueResolver,
 };
+
+const NEAR_MISS: &str = "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException";
+const DATE_TIME: &str = "DateTimeImmutable";
 
 fn metadata(name: &str, type_name: &str, header: Option<&str>) -> ArgumentMetadata {
     ArgumentMetadata::new(
@@ -187,4 +190,68 @@ fn testWithNoDefaultAndNotNullableArray() {
         .unwrap();
 
     assert_eq!(vec![Value::Array(PhpArray::new())], arguments);
+}
+
+#[test]
+fn testStagingArgumentTypesItCannotBuild() {
+    let metadata = metadata("since", DATE_TIME, Some("x-since"));
+    let request = request_with("x-since", "2026-01-15");
+
+    let e = RequestHeaderValueResolver
+        .resolve(&request, &metadata)
+        .unwrap_err();
+
+    assert!(instance_of(e.as_ref(), NEAR_MISS));
+    assert_eq!(
+        PhpString::from(
+            "#[MapRequestHeader] cannot build controller argument \"$since\" of type \"DateTimeImmutable\" by itself; no resolver converted the staged value."
+        ),
+        message_of(e.as_ref())
+    );
+    // the raw value is left in the attributes for a type-aware resolver
+    // further down the chain
+    assert_eq!(
+        Value::string("2026-01-15"),
+        request.with(|r| r.attributes().get("since", Value::Null))
+    );
+}
+
+#[test]
+fn testMissingHeaderForAStagedArgumentType() {
+    let metadata = metadata("since", DATE_TIME, Some("x-since"));
+
+    let e = RequestHeaderValueResolver
+        .resolve(&Handle::new(Request::create("/").unwrap()), &metadata)
+        .unwrap_err();
+
+    assert_eq!(
+        Some(400),
+        e.downcast_ref::<HttpException>()
+            .map(HttpException::get_status_code)
+    );
+    assert_eq!(
+        PhpString::from("Missing header \"x-since\"."),
+        message_of(e.as_ref())
+    );
+}
+
+#[test]
+fn testMissingHeaderForANullableStagedArgumentType() {
+    let metadata = ArgumentMetadata::new(
+        "since",
+        Some(DATE_TIME),
+        false,
+        false,
+        Value::Null,
+        true,
+        vec![MapRequestHeader::new(Some("x-since")).object()],
+        "n/a",
+    );
+
+    assert_eq!(
+        Vec::<Value>::new(),
+        RequestHeaderValueResolver
+            .resolve(&Handle::new(Request::create("/").unwrap()), &metadata)
+            .unwrap()
+    );
 }

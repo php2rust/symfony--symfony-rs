@@ -1,5 +1,5 @@
 //! `ResponseListener` against PHP 8.4.27 running the pinned
-//! symfony/http-kernel (v8.1.15), recorded by
+//! symfony/http-kernel (v8.2.2), recorded by
 //! `oracle/recorders/http_kernel_response_listener.php`
 //! (`scripts/record.sh http-kernel-response-listener`): 1,500 generated
 //! scripts. Each builds a listener (a charset, with or without the

@@ -11,8 +11,12 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[path = "common/attribute_kernel.rs"]
+mod attribute_kernel;
 #[path = "common/event_fixtures.rs"]
 mod event_fixtures;
+#[path = "common/expression_controllers.rs"]
+mod expression_controllers;
 #[path = "common/http_cache.rs"]
 mod http_cache;
 #[path = "common/method_mock.rs"]
@@ -32,10 +36,12 @@ mod argument_metadata_factory_test;
 mod argument_metadata_test;
 mod argument_resolver_recorded;
 mod argument_resolver_test;
+mod as_controller_attribute_listener_test;
 mod backed_enum_value_resolver_test;
 mod bundle_recorded;
 mod bundle_test;
 mod cache_attribute_listener_test;
+mod cache_test;
 mod cache_warmer_aggregate_test;
 mod cache_warmer_test;
 mod chain_cache_clearer_test;
@@ -67,11 +73,14 @@ mod esi_test;
 mod event_data_collector_test;
 mod exception_data_collector_test;
 mod exception_event_test;
+mod expression_collector_test;
+mod expression_lint_command_test;
 mod file_profiler_storage_test;
 mod flatten_exception_test;
 mod fragment_handler_test;
 mod fragment_listener_test;
 mod fragment_renderer_pass_test;
+mod fragment_uri_generator_test;
 mod hinclude_fragment_renderer_test;
 mod http_cache_test;
 mod http_exception_test;
@@ -85,6 +94,8 @@ mod lifecycle;
 mod lifecycle_recorded;
 mod locale_aware_listener_test;
 mod locale_listener_test;
+mod lock_attribute_listener_test;
+mod lock_value_resolver_test;
 mod logger_data_collector_test;
 mod logger_pass_test;
 mod logger_test;
@@ -98,6 +109,8 @@ mod profiler_test;
 mod psr6_cache_clearer_test;
 mod query_parameter_value_resolver_test;
 mod rate_limit_attribute_listener_test;
+mod rate_limit_value_resolver_test;
+mod register_compiled_expression_languages_pass_test;
 mod register_controller_argument_locators_pass_test;
 mod register_locale_aware_services_pass_test;
 mod remove_empty_controller_argument_locators_pass_test;

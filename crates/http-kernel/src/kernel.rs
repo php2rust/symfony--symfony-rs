@@ -52,21 +52,21 @@ use crate::exception::Throwable;
 use crate::http_kernel::{HttpKernelInterface, TerminableInterface};
 
 /// `Kernel::VERSION`.
-pub const VERSION: &str = "8.1.15";
+pub const VERSION: &str = "8.2.2";
 /// `Kernel::VERSION_ID`.
-pub const VERSION_ID: i64 = 80115;
+pub const VERSION_ID: i64 = 80202;
 /// `Kernel::MAJOR_VERSION`.
 pub const MAJOR_VERSION: i64 = 8;
 /// `Kernel::MINOR_VERSION`.
-pub const MINOR_VERSION: i64 = 1;
+pub const MINOR_VERSION: i64 = 2;
 /// `Kernel::RELEASE_VERSION`.
-pub const RELEASE_VERSION: i64 = 15;
+pub const RELEASE_VERSION: i64 = 2;
 /// `Kernel::EXTRA_VERSION`.
 pub const EXTRA_VERSION: &str = "";
 /// `Kernel::END_OF_MAINTENANCE`.
-pub const END_OF_MAINTENANCE: &str = "01/2027";
+pub const END_OF_MAINTENANCE: &str = "07/2027";
 /// `Kernel::END_OF_LIFE`.
-pub const END_OF_LIFE: &str = "01/2027";
+pub const END_OF_LIFE: &str = "07/2027";
 
 /// `Symfony\Component\HttpKernel\Kernel`.
 pub const KERNEL_CLASS: &str = "Symfony\\Component\\HttpKernel\\Kernel";
@@ -759,6 +759,16 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
         self.subclass.get_bundle(kernel, name)
     }
 
+    fn instantiate_bundle(
+        &self,
+        _kernel: &AppKernel<K>,
+        class: &str,
+    ) -> Result<Arc<dyn BaseBundleInterface>> {
+        Ok(adapted(
+            BaseKernelSubclass::bundle_classes(self).instantiate(class)?,
+        ))
+    }
+
     fn get_project_dir(&self, kernel: &AppKernel<K>) -> Result<String> {
         self.subclass.get_project_dir(kernel)
     }
@@ -903,6 +913,16 @@ fn set_nested(parameters: &mut PhpArray, outer: &str, name: &str, value: Value) 
     parameters.insert(key, Value::Array(inner));
 }
 
+/// `$bundle instanceof BundleInterface ? $bundle : new
+/// BundleAdapter($bundle)`.
+fn adapted(bundle: Arc<dyn BaseBundleInterface>) -> Arc<dyn BaseBundleInterface> {
+    if bundle.instance_of(BUNDLE_INTERFACE) {
+        bundle
+    } else {
+        Arc::new(BundleAdapter::new(bundle))
+    }
+}
+
 /// `Kernel`'s methods beyond `AbstractKernel`'s: the request handling,
 /// and the upstream implementations an application kernel's overrides
 /// call (`parent_*()`).
@@ -1011,7 +1031,7 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
         }
 
         let container = self.container_if_set();
-        for (_, bundle) in self.subclass().subclass().get_bundles(self) {
+        for (_, bundle) in self.loaded_bundles() {
             bundle.set_container(container.clone());
             bundle.boot()?;
         }
@@ -1042,14 +1062,7 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
         let bundles = self
             .bundles()
             .into_iter()
-            .map(|(name, bundle)| {
-                let bundle: Arc<dyn BaseBundleInterface> = if bundle.instance_of(BUNDLE_INTERFACE) {
-                    bundle
-                } else {
-                    Arc::new(BundleAdapter::new(bundle))
-                };
-                (name, bundle)
-            })
+            .map(|(name, bundle)| (name, adapted(bundle)))
             .collect();
         self.replace_bundles(bundles);
         Ok(())
