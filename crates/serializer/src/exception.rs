@@ -58,7 +58,7 @@ pub enum Class {
     /// `UnsupportedFormatException` (extends `NotEncodableValueException`).
     UnsupportedFormat,
     /// What PHP code threw, as it was thrown.
-    Php(Thrown),
+    Php(Box<Thrown>),
     /// What the property accessor threw, as it was thrown.
     PropertyAccess(Box<symfony_property_access::Error>),
 }
@@ -388,7 +388,7 @@ impl Error {
     pub fn php(thrown: Thrown) -> Self {
         let message = thrown.message.to_string_lossy().into_owned();
         let code = thrown.code;
-        Self::new(Class::Php(thrown), message).with_code(code)
+        Self::new(Class::Php(Box::new(thrown)), message).with_code(code)
     }
 
     /// The class name, as `$e::class` gives it.
@@ -474,7 +474,7 @@ impl Error {
     /// The exception as PHP code sees it.
     pub fn to_thrown(&self) -> Thrown {
         if let Class::Php(thrown) = &self.class {
-            return thrown.clone();
+            return Thrown::clone(thrown);
         }
         if let Class::PropertyAccess(error) = &self.class {
             return error.to_thrown();
