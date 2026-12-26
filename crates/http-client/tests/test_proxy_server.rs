@@ -59,7 +59,7 @@ fn serve(mut connection: TcpStream, config: &Arc<ServerConfig>) -> Option<()> {
 
     let server = ServerConnection::new(Arc::clone(config)).ok()?;
     let mut stream = StreamOwned::new(server, connection);
-    let headers: serde_json::Map<_, _> = read_headers(&mut stream)?
+    let headers: serde_json::Map<_, _> = read_headers(&mut BufReader::new(&mut stream))?
         .into_iter()
         .map(|(name, value)| (name, value.into()))
         .collect();

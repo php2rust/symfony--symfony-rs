@@ -1393,6 +1393,8 @@ fn serializer_classes() -> std::sync::Arc<ClassRegistry> {
                     .with_default(Value::Array(PhpArray::new())),
                 ParameterMetadata::new("defaultContext", Some("array"))
                     .with_default(Value::Array(PhpArray::new())),
+                ParameterMetadata::new("sharedCacheKey", Some("?string"))
+                    .with_default(Value::Null),
             ])),
     );
     std::sync::Arc::new(registry)

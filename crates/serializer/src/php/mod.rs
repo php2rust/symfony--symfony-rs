@@ -25,6 +25,7 @@ use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::args::{self, Parameter};
+use php_value::reflection::types::{self, Scope};
 use php_value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, ParameterKind, Visibility, engine,
 };
@@ -454,7 +455,7 @@ pub fn new_instance_args(class: &str, arguments: &PhpArray) -> Result<Object, Th
             values
         }
     };
-    let constructed = engine::call(&object, "__construct", &values);
+    let constructed = construct(&object, &values);
     VARIADIC_NAMES.with(|names| names.borrow_mut().take());
     constructed?;
     Ok(object)
@@ -465,6 +466,57 @@ thread_local! {
     /// collects, for [`take_variadic_names`].
     static VARIADIC_NAMES: std::cell::RefCell<Option<Vec<Key>>> =
         const { std::cell::RefCell::new(None) };
+}
+
+/// `$object->__construct(...$arguments)` from global scope.
+///
+/// # Errors
+///
+/// What the constructor or the check of its arguments throws.
+pub fn construct(object: &Object, arguments: &[Value]) -> Result<(), Thrown> {
+    if let Some(arguments) = inherited_arguments(object, arguments)
+        && let Some(result) = object.call_method("__construct", &arguments)
+    {
+        return result.map(|_| ());
+    }
+    engine::call(object, "__construct", arguments).map(|_| ())
+}
+
+/// The arguments through the types of a constructor that the object's
+/// class inherits: php-value's engine does not know the `parent` of a class
+/// that is not the object's own. `None` when the class has its own
+/// constructor, or for arguments that do not fit (the engine has the
+/// messages).
+fn inherited_arguments(object: &Object, arguments: &[Value]) -> Option<Vec<Value>> {
+    let class = object.class_info()?;
+    let constructor = class.constructor()?;
+    if constructor.visibility != Visibility::Public
+        || arguments.len() < constructor.number_of_required_parameters()
+        || arguments.len() > constructor.parameters.len()
+        || constructor
+            .parameters
+            .iter()
+            .any(|p| p.kind == ParameterKind::Variadic)
+    {
+        return None;
+    }
+    let depth = class
+        .parents
+        .iter()
+        .position(|parent| parent.eq_ignore_ascii_case(&constructor.class))?;
+    let scope = Scope {
+        declaring_class: &constructor.class,
+        parent_class: class.parents.get(depth + 1).map(String::as_str),
+        called_class: &class.name,
+    };
+    arguments
+        .iter()
+        .zip(&constructor.parameters)
+        .map(|(argument, parameter)| match &parameter.ty {
+            Some(ty) => types::coerce(ty, argument, scope).ok(),
+            None => Some(argument.clone()),
+        })
+        .collect()
 }
 
 /// The keys PHP gives the last arguments of the constructor that

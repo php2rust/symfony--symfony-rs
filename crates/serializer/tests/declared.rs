@@ -300,7 +300,7 @@ pub fn try_new(class: &str, arguments: &[Value]) -> Result<Object, Thrown> {
     let def = def(class);
     let object = def.instantiate();
     if def.info.constructor().is_some() {
-        engine::call(&object, "__construct", arguments)?;
+        symfony_serializer::php::construct(&object, arguments)?;
     }
     Ok(object)
 }

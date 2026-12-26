@@ -285,8 +285,7 @@ fn read_path(reader: &mut impl BufRead) -> Option<String> {
 
 /// The request headers, by lower-case name; `None` when the client went
 /// away (PHP's failed handshake).
-pub fn read_headers(stream: &mut impl Read) -> Option<Vec<(String, String)>> {
-    let mut reader = BufReader::new(stream);
+pub fn read_headers(reader: &mut impl BufRead) -> Option<Vec<(String, String)>> {
     let mut headers: Vec<(String, String)> = Vec::new();
     loop {
         let mut line = String::new();

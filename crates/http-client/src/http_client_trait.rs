@@ -737,6 +737,24 @@ fn encode_pairs(
     Ok(Some(encoded.join(&b'&')))
 }
 
+/// The array with the value of each backed enum in its place, as PHP's
+/// `http_build_query()` writes them.
+fn enum_values(values: &PhpArray) -> PhpArray {
+    let mut out = PhpArray::new();
+    for (key, value) in values.iter() {
+        let value = match value {
+            Value::Array(values) => Value::Array(enum_values(values)),
+            Value::Object(object) => object
+                .downcast_ref::<EnumCase>()
+                .and_then(EnumCase::value)
+                .map_or_else(|| value.clone(), Clone::clone),
+            _ => value.clone(),
+        };
+        out.insert(key.clone(), value);
+    }
+    out
+}
+
 /// `is_resource($v) || $v instanceof StreamableInterface`.
 fn is_stream(value: &Value) -> bool {
     match value {
@@ -1975,9 +1993,9 @@ pub fn merge_query_string(
         }
     }
 
-    let Some(mut encoded) = encoded_pairs
-        .or_else(|| php_url::http_build_query_with(query_array, b"&", QueryEncoding::Rfc3986))
-    else {
+    let Some(mut encoded) = encoded_pairs.or_else(|| {
+        php_url::http_build_query_with(&enum_values(query_array), b"&", QueryEncoding::Rfc3986)
+    }) else {
         return Err(Exception::invalid_argument(
             "Invalid query-string value: objects are not supported.",
         ));

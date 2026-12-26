@@ -35,12 +35,12 @@ impl ClassDiscriminatorMapping {
     ) -> Self {
         let mut types_mapping = types_mapping;
         types_mapping.sort_by(|(_, a), (_, b)| {
-            if php::is_a(a, b) {
-                Ordering::Less
-            } else if php::is_a(b, a) {
-                Ordering::Greater
-            } else {
-                Ordering::Equal
+            // Upstream's callback answers -1 for a class and itself; PHP's
+            // sort keeps such entries in their order.
+            match (php::is_a(a, b), php::is_a(b, a)) {
+                (true, false) => Ordering::Less,
+                (false, true) => Ordering::Greater,
+                _ => Ordering::Equal,
             }
         });
         Self {
