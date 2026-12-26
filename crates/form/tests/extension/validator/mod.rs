@@ -3,6 +3,7 @@
 //! Upstream: none
 
 mod constraints;
+mod constructor_mapping_validation_test;
 mod event_listener;
 mod types;
 mod validator_extension_test;

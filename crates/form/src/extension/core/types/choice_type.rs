@@ -9,18 +9,22 @@
 //! Upstream: symfony/form Extension/Core/Type/ChoiceType.php
 
 use std::any::Any;
+use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, ops};
+use php_value::{Key, PhpArray, PhpString, Value, ops};
 use symfony_options_resolver::exception::Error as ResolverError;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 use symfony_translation_contracts::{TranslatorInterface, strtr};
 
+use super::sorted_choice_views::{
+    SharedChoiceListView, SortedChoiceViews, choice_view_names, sort_choice_list_view,
+};
 use super::{array_option, checkbox_type, option, radio_type, resolver_error};
 use crate::callable::Callable;
 use crate::choice_list::ChoiceListRef;
 use crate::choice_list::factory::cache::{
-    ChoiceAttr, ChoiceFieldName, ChoiceFilter, ChoiceLabel, ChoiceLoader,
+    ChoiceAttr, ChoiceFieldName, ChoiceFilter, ChoiceHelp, ChoiceLabel, ChoiceLoader,
     ChoiceTranslationParameters, ChoiceValue, GroupBy, PreferredChoice,
 };
 use crate::choice_list::factory::caching_factory_decorator::CachingFactoryDecorator;
@@ -34,7 +38,7 @@ use crate::choice_list::values::{
     CHOICE_LOADER_INTERFACE, choice_list_of, choice_list_value, choice_loader_of,
     choice_loader_value,
 };
-use crate::choice_list::view::{ChoiceGroupView, ChoiceListView, ChoiceView};
+use crate::choice_list::view::{ChoiceGroupView, ChoiceListView, ChoiceListViewRef, ChoiceView};
 use crate::exception::{Class, Error};
 use crate::extension::core::data_mapper::{CheckboxListMapper, RadioListMapper};
 use crate::extension::core::data_transformer::{
@@ -65,6 +69,7 @@ const PROPERTY_PATH: &str = "Symfony\\Component\\PropertyAccess\\PropertyPath";
 pub struct ChoiceType {
     choice_list_factory: ChoiceListFactoryRef,
     translator: Option<Arc<dyn TranslatorInterface>>,
+    sorted_choice_views: Arc<SortedChoiceViews>,
 }
 
 impl std::fmt::Debug for ChoiceType {
@@ -120,6 +125,7 @@ impl ChoiceType {
         Self {
             choice_list_factory,
             translator,
+            sorted_choice_views: Arc::default(),
         }
     }
 
@@ -169,8 +175,56 @@ impl ChoiceType {
                 attr: option(options, "choice_attr"),
                 label_translation_parameters: option(options, "choice_translation_parameters"),
                 duplicate_preferred_choices: bool_option(options, "duplicate_preferred_choices"),
+                help: option(options, "choice_help"),
             },
         )
+    }
+
+    /// The preferred choices and the choices of a view, sorted by their
+    /// translated label.
+    fn sorted_choices(
+        &self,
+        choice_list_view: &ChoiceListViewRef,
+        options: &PhpArray,
+        translation_domain: &Value,
+    ) -> Result<(PhpArray, PhpArray), Error> {
+        let translator_locale = self.translator.as_ref().map(|t| t.get_locale());
+        let locale = match option(options, "choice_translation_locale") {
+            Value::Null => translator_locale
+                .clone()
+                .unwrap_or_else(php_intl::Locale::get_default),
+            locale => php::string_cast(&locale)?.to_string_lossy().into_owned(),
+        };
+        let domain = match translation_domain {
+            Value::String(domain) => Some(domain.clone()),
+            Value::Null => None,
+            // `false`: no domain has this name
+            _ => Some(PhpString::from("\0false")),
+        };
+        let key = (locale, translator_locale, domain);
+
+        let cached = self
+            .sorted_choice_views
+            .read(choice_list_view, |views| views.get(&key).cloned())
+            .flatten();
+        if let Some(sorted) = cached {
+            return Ok(sorted);
+        }
+
+        let sorted = sort_choice_list_view(
+            choice_list_view,
+            &key.0,
+            self.translator.as_deref(),
+            translation_domain,
+        )?;
+        if !self.sorted_choice_views.contains(choice_list_view) {
+            self.sorted_choice_views
+                .insert(choice_list_view, HashMap::new());
+        }
+        self.sorted_choice_views.change(choice_list_view, |views| {
+            views.insert(key, sorted.clone());
+        });
+        Ok(sorted)
     }
 }
 
@@ -205,6 +259,30 @@ fn add_sub_forms(
     Ok(())
 }
 
+/// Expanded choices are rendered from the children, which were added in the
+/// unsorted order: the children follow the sorted choices of the view.
+fn sort_children(view: &FormViewRef) {
+    let mut names = vec![Key::from("placeholder")];
+    for choices in ["preferred_choices", "choices"] {
+        if let Value::Array(choice_views) = view.var(choices) {
+            choice_view_names(&choice_views, &mut names);
+        }
+    }
+
+    let mut children = view.children();
+    let mut sorted = Vec::with_capacity(children.len());
+    for name in names {
+        if let Some(at) = children
+            .iter()
+            .position(|(child, _)| child.as_bytes() == &*name.bytes())
+        {
+            sorted.push(children.remove(at));
+        }
+    }
+    sorted.append(&mut children);
+    view.set_children(sorted);
+}
+
 /// `addSubForm($builder, $name, $choiceView, $options)`.
 fn add_sub_form(
     builder: &dyn FormBuilderInterface,
@@ -216,6 +294,8 @@ fn add_sub_form(
     choice_opts.insert(Key::from("value"), Value::String(choice_view.value.clone()));
     choice_opts.insert(Key::from("label"), choice_view.label.clone());
     choice_opts.insert(Key::from("label_html"), option(options, "label_html"));
+    choice_opts.insert(Key::from("help"), choice_view.help.clone());
+    choice_opts.insert(Key::from("help_html"), option(options, "help_html"));
     choice_opts.insert(Key::from("attr"), Value::Array(choice_view.attr.clone()));
     choice_opts.insert(
         Key::from("label_translation_parameters"),
@@ -405,7 +485,7 @@ impl FormTypeInterface for ChoiceType {
             let choice_list_view = self.create_choice_list_view(&choice_list, options)?;
             builder.set_attribute(
                 "choice_list_view",
-                Value::new_object(ChoiceListView::clone(&choice_list_view)),
+                Value::new_object(SharedChoiceListView(Arc::clone(&choice_list_view))),
             )?;
 
             // Check if the choices already contain the empty value
@@ -580,14 +660,10 @@ impl FormTypeInterface for ChoiceType {
         let stored_view = config
             .has_attribute("choice_list_view")
             .then(|| config.get_attribute("choice_list_view", Value::Null))
-            .and_then(|value| {
-                value
-                    .as_object()
-                    .and_then(|object| object.downcast_ref::<ChoiceListView>().cloned())
-            });
+            .and_then(|value| SharedChoiceListView::of(&value));
         let choice_list_view = match stored_view {
             Some(view) => view,
-            None => ChoiceListView::clone(&*self.create_choice_list_view(&choice_list, options)?),
+            None => self.create_choice_list_view(&choice_list, options)?,
         };
 
         let multiple = bool_option(options, "multiple");
@@ -626,17 +702,24 @@ impl FormTypeInterface for ChoiceType {
             && !form.is_required()
             && Value::Array(hidden).identical(&Value::Array(placeholder_attr.clone()));
 
+        // Labels are sorted once translated, which is only possible here: the translation domain may be inherited from the parent view
+        let (preferred_choices, choices) = if bool_option(options, "sort_choices") {
+            self.sorted_choices(&choice_list_view, options, &choice_translation_domain)?
+        } else {
+            (
+                choice_list_view.preferred_choices.clone(),
+                choice_list_view.choices.clone(),
+            )
+        };
+
         view.with_vars(|vars| {
             vars.insert(Key::from("multiple"), Value::Bool(multiple));
             vars.insert(Key::from("expanded"), Value::Bool(expanded));
             vars.insert(
                 Key::from("preferred_choices"),
-                Value::Array(choice_list_view.preferred_choices.clone()),
+                Value::Array(preferred_choices),
             );
-            vars.insert(
-                Key::from("choices"),
-                Value::Array(choice_list_view.choices.clone()),
-            );
+            vars.insert(Key::from("choices"), Value::Array(choices));
             vars.insert(Key::from("separator"), option(options, "separator"));
             vars.insert(
                 Key::from("separator_html"),
@@ -721,6 +804,10 @@ impl FormTypeInterface for ChoiceType {
                     vars.insert(Key::from("full_name"), child_name.clone());
                 });
             }
+
+            if bool_option(options, "sort_choices") {
+                sort_children(view);
+            }
         }
         Ok(())
     }
@@ -790,7 +877,7 @@ impl FormTypeInterface for ChoiceType {
             .declared(php::closure_declaration(
                 CLASS,
                 "Extension/Core/Type/ChoiceType.php",
-                (337, 343),
+                (378, 384),
                 &[(php::OPTIONS, "options"), ("", "choiceTranslationDomain")],
             ));
 
@@ -829,6 +916,7 @@ impl FormTypeInterface for ChoiceType {
                 ("choice_name", DefaultValue::from(Value::Null)),
                 ("choice_value", DefaultValue::from(Value::Null)),
                 ("choice_attr", DefaultValue::from(Value::Null)),
+                ("choice_help", DefaultValue::from(Value::Null)),
                 (
                     "choice_translation_parameters",
                     DefaultValue::from(PhpArray::new()),
@@ -838,6 +926,7 @@ impl FormTypeInterface for ChoiceType {
                 ("separator_html", DefaultValue::from(false)),
                 ("duplicate_preferred_choices", DefaultValue::from(true)),
                 ("group_by", DefaultValue::from(Value::Null)),
+                ("sort_choices", DefaultValue::from(false)),
                 ("empty_data", empty_data),
                 ("placeholder", placeholder_default),
                 ("placeholder_attr", placeholder_attr),
@@ -861,6 +950,11 @@ impl FormTypeInterface for ChoiceType {
                 choice_translation_domain_normalizer,
             )?;
             resolver.set_normalizer("choice_loader", choice_loader_normalizer)?;
+            // The intl extension the option needs is always there
+            resolver.set_normalizer(
+                "sort_choices",
+                OptionClosure::new(|_, sort_choices| Ok(sort_choices)),
+            )?;
 
             resolver.set_allowed_types("choices", ["null", "array", "Traversable"])?;
             resolver.set_allowed_types("choice_translation_domain", ["null", "bool", "string"])?;
@@ -890,6 +984,10 @@ impl FormTypeInterface for ChoiceType {
                 ["null", "array", "callable", "string", PROPERTY_PATH, ChoiceAttr::CLASS],
             )?;
             resolver.set_allowed_types(
+                "choice_help",
+                ["null", "array", "callable", "string", PROPERTY_PATH, ChoiceHelp::CLASS],
+            )?;
+            resolver.set_allowed_types(
                 "choice_translation_parameters",
                 ["null", "array", "callable", ChoiceTranslationParameters::CLASS],
             )?;
@@ -906,6 +1004,12 @@ impl FormTypeInterface for ChoiceType {
                 ["null", "callable", "string", PROPERTY_PATH, GroupBy::CLASS],
             )?;
 
+            resolver.set_allowed_types("sort_choices", "bool")?;
+
+            resolver.set_info(
+                "sort_choices",
+                "Sort the choices by their translated label, in the alphabetical order of the locale.",
+            )?;
             resolver.set_info(
                 "choice_lazy",
                 "Load choices on demand. When set to true, only the selected choices are loaded and rendered.",

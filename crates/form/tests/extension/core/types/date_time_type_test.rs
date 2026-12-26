@@ -139,7 +139,7 @@ fn testSubmitTimestamp() -> Result<(), Error> {
     form.submit(june_second(three_four()), true)?;
 
     assert_equals(
-        &Value::from(date("2010-06-02 03:04:00 UTC").format("U")),
+        &Value::Int(date("2010-06-02 03:04:00 UTC").get_timestamp()),
         &form.get_data()?,
     );
     Ok(())

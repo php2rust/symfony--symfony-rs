@@ -4,6 +4,7 @@
 
 pub mod base_type;
 pub mod birthday_type;
+pub mod bounds_type;
 pub mod button_type;
 pub mod checkbox_type;
 pub mod choice_type;
@@ -29,11 +30,13 @@ pub(crate) mod number_options;
 pub mod number_type;
 pub mod password_type;
 pub mod percent_type;
+pub mod polymorphic_collection_type;
 pub mod radio_type;
 pub mod range_type;
 pub mod repeated_type;
 pub mod reset_type;
 pub mod search_type;
+mod sorted_choice_views;
 pub mod submit_type;
 pub mod tel_type;
 pub mod text_type;
@@ -47,6 +50,7 @@ pub mod uuid_type;
 pub mod week_type;
 
 pub use birthday_type::BirthdayType;
+pub use bounds_type::BoundsType;
 pub use button_type::ButtonType;
 pub use checkbox_type::CheckboxType;
 pub use choice_type::ChoiceType;
@@ -70,6 +74,7 @@ pub use number_type::NumberType;
 pub use password_type::PasswordType;
 pub use percent_type::PercentType;
 use php_value::{Key, PhpArray, Thrown, Value};
+pub use polymorphic_collection_type::PolymorphicCollectionType;
 pub use radio_type::RadioType;
 pub use range_type::RangeType;
 pub use repeated_type::RepeatedType;

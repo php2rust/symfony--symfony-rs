@@ -49,6 +49,10 @@ fn describe_defaults(output: &mut SymfonyStyle<'_>, options: &DescribeOptions) -
     let mut data = PhpArray::new();
     data.insert("builtin_form_types", strings_value(&options.core_types));
     data.insert("service_form_types", strings_value(&options.service_types));
+    data.insert(
+        "data_class_form_types",
+        strings_value(&options.data_class_types),
+    );
     if !options.show_deprecated {
         data.insert("type_extensions", strings_value(&options.extensions));
         data.insert("type_guessers", strings_value(&options.guessers));

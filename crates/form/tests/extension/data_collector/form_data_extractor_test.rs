@@ -9,6 +9,7 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpString, Thrown, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::callback_transformer::CallbackTransformer;
+use symfony_form::data_class_type::DataClassType;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_mapper::DataMapper;
 use symfony_form::extension::core::types::hidden_type::{self, HiddenType};
@@ -443,4 +444,23 @@ fn testExtractViewVariables() {
         ])),
         &data_extractor().extract_view_variables(&view),
     );
+}
+
+#[test]
+fn testTypeClassOfDataClassType() -> Result<(), Error> {
+    let builder = create_builder("name", PhpArray::new())?;
+    let type_ = DataClassType::new(
+        "App\\SomeData",
+        "App\\ParentType",
+        "some_data",
+        Vec::new(),
+        PhpArray::new(),
+    );
+    builder.set_type(ResolvedFormType::new(Arc::new(type_), Vec::new(), None))?;
+    let form = builder.get_form()?;
+
+    let mut expected = configuration("name", empty(), empty());
+    expected.insert("type_class", Value::from("App\\SomeData"));
+    assert_same(&expected, &data_extractor().extract_configuration(&form)?);
+    Ok(())
 }

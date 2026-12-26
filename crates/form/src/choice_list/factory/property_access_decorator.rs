@@ -207,6 +207,7 @@ impl ChoiceListFactoryInterface for PropertyAccessDecorator {
             label_translation_parameters: self
                 .view_option(&options.label_translation_parameters, None)?,
             duplicate_preferred_choices: options.duplicate_preferred_choices,
+            help: self.view_option(&options.help, None)?,
         };
 
         self.decorated_factory.create_view(list, &options)

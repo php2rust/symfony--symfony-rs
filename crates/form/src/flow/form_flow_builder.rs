@@ -19,7 +19,7 @@ use super::data_storage::DataStorageRef;
 use super::form_flow::FormFlow;
 use super::form_flow_cursor::FormFlowCursor;
 use super::step_accessor::StepAccessorRef;
-use super::step_flow_builder::{StepFlowBuilder, StepRef};
+use super::step_flow_builder::{FORM_TYPE, StepFlowBuilder, StepRef, find_step, put_step};
 use crate::button_builder::ButtonBuilder;
 use crate::callable::Callable;
 use crate::data_mapper_interface::DataMapperRef;
@@ -37,9 +37,6 @@ use crate::php;
 use crate::request_handler_interface::RequestHandlerRef;
 use crate::resolved_form_type_interface::ResolvedFormTypeRef;
 
-/// `FormType::class`.
-const FORM_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType";
-
 /// What a flow builder adds to a form builder.
 #[derive(Clone, Default)]
 struct Flow {
@@ -50,35 +47,30 @@ struct Flow {
 }
 
 impl Flow {
-    /// `isset($this->steps[$name])`.
+    /// `hasStep($name)`, at any depth.
     fn has_step(&self, name: &str) -> bool {
-        self.steps.iter().any(|(n, _)| n == name)
+        find_step(&self.steps, name).is_some()
     }
 
-    /// `$this->steps[$name] ?? throw ...`.
+    /// `getStep($name)`, at any depth.
     fn get_step(&self, name: &str) -> Result<StepRef, Error> {
-        self.steps
-            .iter()
-            .find(|(n, _)| n == name)
-            .map(|(_, step)| Arc::clone(step))
-            .ok_or_else(|| {
-                Error::new(
-                    Class::InvalidArgument,
-                    format!("Step \"{name}\" does not exist."),
-                )
-            })
+        find_step(&self.steps, name).ok_or_else(|| {
+            Error::new(
+                Class::InvalidArgument,
+                format!("Step \"{name}\" does not exist."),
+            )
+        })
     }
 
-    /// `(string) key($this->steps)`.
-    fn first_step(&self) -> String {
-        self.steps
-            .first()
-            .map_or_else(String::new, |(name, _)| name.clone())
-    }
-
-    /// The step names, in order.
-    fn step_names(&self) -> Vec<String> {
-        self.steps.iter().map(|(name, _)| name.clone()).collect()
+    /// `resolveFirstStep()`: the first step in depth-first pre-order that
+    /// is neither a group nor skipped.
+    fn first_step(&self, data: &Value) -> Result<String, Error> {
+        first_navigable_step(&self.steps, data)?.ok_or_else(|| {
+            Error::new(
+                Class::Logic,
+                "No navigable step found. All steps are groups or skipped.",
+            )
+        })
     }
 
     fn data_storage(&self) -> Result<DataStorageRef, Error> {
@@ -94,8 +86,8 @@ impl Flow {
     }
 
     /// `getInitialStep()`.
-    fn initial_step(&self) -> Result<String, Error> {
-        let default_step = self.first_step();
+    fn initial_step(&self, current_data: &Value) -> Result<String, Error> {
+        let default_step = self.first_step(current_data)?;
 
         let data = self
             .initial_options
@@ -116,6 +108,41 @@ impl Flow {
             default_step
         })
     }
+}
+
+/// `resolveFirstStep($steps)`: a skipped step takes its whole subtree with
+/// it.
+fn first_navigable_step(
+    steps: &[(String, StepRef)],
+    data: &Value,
+) -> Result<Option<String>, Error> {
+    for (_, step) in steps {
+        if step.is_skipped(data)? {
+            continue;
+        }
+
+        if !step.is_group() {
+            return Ok(Some(step.get_name().to_owned()));
+        }
+
+        if let Some(name) = first_navigable_step(&step.get_steps(), data)? {
+            return Ok(Some(name));
+        }
+    }
+
+    Ok(None)
+}
+
+/// `resolveFirstNonGroupStep($steps)`: ignores the skip conditions, because
+/// it runs while the data is still being created.
+fn first_non_group_step(steps: &[(String, StepRef)]) -> Option<String> {
+    steps.iter().find_map(|(_, step)| {
+        if step.is_group() {
+            first_non_group_step(&step.get_steps())
+        } else {
+            Some(step.get_name().to_owned())
+        }
+    })
 }
 
 /// PHP's `Error` for a typed property read before it is set.
@@ -191,6 +218,17 @@ impl FormFlowBuilder {
         self.flow.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// `createStepGroup($name)`.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: a new step is not locked.
+    pub fn create_step_group(&self, name: &str) -> Result<StepRef, Error> {
+        let step = self.create_step(name, None, PhpArray::new());
+        step.set_group(true)?;
+        Ok(step)
+    }
+
     /// `createStep($name, $type, $options)`.
     #[expect(
         clippy::unused_self,
@@ -221,13 +259,7 @@ impl FormFlowBuilder {
 
     /// `addStep($step)` with a `StepFlowBuilderConfigInterface`.
     pub fn add_step_builder(&self, step: StepRef) -> &Self {
-        let mut flow = self.flow();
-        let name = step.get_name().to_owned();
-        match flow.steps.iter_mut().find(|(n, _)| *n == name) {
-            Some(entry) => entry.1 = step,
-            None => flow.steps.push((name, step)),
-        }
-        drop(flow);
+        put_step(&mut self.flow().steps, step);
         self
     }
 
@@ -269,7 +301,7 @@ impl FormFlowBuilder {
     /// What the step accessor throws.
     pub fn get_initial_step(&self) -> Result<String, Error> {
         let flow = self.flow().clone();
-        flow.initial_step()
+        flow.initial_step(&self.config.get_data())
     }
 
     /// `getInitialOptions()`.
@@ -356,6 +388,8 @@ impl FormFlowBuilder {
 
         let current_step = self.resolve_current_step()?;
 
+        let config = self.flow_config()?;
+
         let step = self.get_step(&current_step)?;
         self.config.add(
             BuilderChild::from(step.get_name()),
@@ -363,10 +397,14 @@ impl FormFlowBuilder {
             step.get_options()?,
         )?;
 
-        let cursor = FormFlowCursor::new(self.flow().step_names(), &current_step)?;
+        let cursor = FormFlowCursor::from_config(
+            &config.get_steps(),
+            &current_step,
+            self.config.get_data(),
+        )?;
         Self::prune_action_buttons(self.config.as_ref(), &cursor)?;
 
-        FormFlow::new(self.flow_config()?, cursor)
+        FormFlow::new(config, cursor)
     }
 
     /// `createEmptyData()`.
@@ -380,11 +418,13 @@ impl FormFlowBuilder {
         {
             // The closure expects the form it creates the data for, use a
             // provisional flow built from the same config
-            let first_step = self.flow().first_step();
-            let provisional = FormFlow::new(
-                self.flow_config()?,
-                FormFlowCursor::new(self.flow().step_names(), &first_step)?,
-            )?;
+            let config = self.flow_config()?;
+            let steps = config.get_steps();
+            let first_step = first_non_group_step(&steps)
+                .or_else(|| steps.first().map(|(name, _)| name.clone()))
+                .unwrap_or_default();
+            let cursor = FormFlowCursor::from_config(&steps, &first_step, Value::Null)?;
+            let provisional = FormFlow::new(config, cursor)?;
             let provisional: FormRef = provisional;
             empty_data = closure.call(&[form_object(&provisional), Value::Null])?;
         } else if matches!(empty_data, Value::Object(_)) {
@@ -415,7 +455,8 @@ impl FormFlowBuilder {
             return Ok(current_step);
         }
 
-        let current_step = self.flow().first_step();
+        let flow = self.flow().clone();
+        let current_step = flow.first_step(&data)?;
         accessor.set_step(&mut data, &current_step)?;
         self.config.set_data(data)?;
 
@@ -605,7 +646,7 @@ impl FormFlowConfig {
     ///
     /// What the step accessor throws.
     pub fn get_initial_step(&self) -> Result<String, Error> {
-        self.flow.initial_step()
+        self.flow.initial_step(&self.config.get_data())
     }
 
     /// `getInitialOptions()`.

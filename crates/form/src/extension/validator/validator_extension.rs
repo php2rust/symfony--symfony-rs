@@ -23,7 +23,8 @@ use symfony_validator::validator::ValidatorInterface;
 
 use super::constraints::{Form, FormValidator};
 use super::types::{
-    FormTypeValidatorExtension, RepeatedTypeValidatorExtension, SubmitTypeValidatorExtension,
+    BoundsTypeValidatorExtension, FormTypeValidatorExtension, RepeatedTypeValidatorExtension,
+    SubmitTypeValidatorExtension,
 };
 use super::validator_type_guesser::ValidatorTypeGuesser;
 use super::violation_mapper::ViolationMapperInterface;
@@ -195,6 +196,7 @@ impl ExtensionLoader for ValidatorLoader {
                 self.form_renderer.clone(),
                 self.translator.clone(),
             )),
+            Arc::new(BoundsTypeValidatorExtension),
             Arc::new(RepeatedTypeValidatorExtension),
             Arc::new(SubmitTypeValidatorExtension),
         ])

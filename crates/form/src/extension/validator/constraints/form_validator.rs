@@ -13,6 +13,8 @@ use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_validator::constraint::{Constraint, ConstraintRef, DEFAULT_GROUP};
 use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraint_validator_factory::ConstraintValidatorRef;
+use symfony_validator::constraint_violation::ViolationObject;
+use symfony_validator::constraint_violation_list::ConstraintViolationList;
 use symfony_validator::constraints::group_sequence::{GroupSequence, Step};
 use symfony_validator::constraints::valid::Valid;
 use symfony_validator::constraints::{Common, expect_constraint};
@@ -22,6 +24,7 @@ use symfony_validator::validator::Constraints;
 
 use super::form::Form;
 use crate::callable::Callable;
+use crate::exception::{Class, Error as FormError, MissingConstructorArguments};
 use crate::form_interface::{FormRef, form_object, form_of};
 use crate::php;
 
@@ -440,45 +443,32 @@ impl FormValidator {
 
     /// The validation of a form that is not synchronized.
     fn validate_not_synchronized(
+        &self,
         form: &FormRef,
         form_constraint: &Form,
         context: &mut ExecutionContext,
     ) -> Result<(), ValidatorError> {
         let config = form.get_config();
-        let mut children_synchronized = true;
-
-        for (_, child) in form.all() {
-            if !child.is_synchronized() {
-                children_synchronized = false;
-                set_field_node(context, &child);
-                validate_at(
-                    context,
-                    &format!("children[{}]", child.get_name()),
-                    &form_object(&child),
-                    Some(Constraints::One(shared_constraint(
-                        context,
-                        form_constraint,
-                    ))),
-                    None,
-                )?;
-            }
-        }
+        let children_synchronized =
+            validate_unsynchronized_children(form, form_constraint, "", context)?;
 
         // Mark the form with an error if it is not synchronized BUT all of
         // its children are: else the error shows on a child already.
+        let failure = form.get_transformation_failure();
+
+        if let Some(failure) = &failure
+            && let Class::MissingConstructorArguments(missing) = &failure.class
+        {
+            return self.validate_empty_arguments(form, failure, missing, form_constraint, context);
+        }
+
         if !children_synchronized {
             return Ok(());
         }
 
         let view_data = form.get_view_data().map_err(|e| to_validator(&e))?;
-        let client_data_as_string = match &view_data {
-            Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
-                php::string_cast(&view_data).map_err(|e| to_validator(&e))?
-            }
-            other => PhpString::from(other.debug_type()),
-        };
+        let client_data_as_string = string_or_type(&view_data)?;
 
-        let failure = form.get_transformation_failure();
         let invalid_message = failure.as_ref().and_then(|failure| {
             failure
                 .invalid_message()
@@ -511,6 +501,146 @@ impl FormValidator {
             .set_cause(failure.map_or(Value::Null, |failure| failure.to_value()))
             .add_violation()
     }
+
+    /// `validateEmptyArguments($form, $failure, $formConstraint)`: reports
+    /// the fields whose empty data could not be passed to the constructor
+    /// of the data class.
+    ///
+    /// There is no object to validate, so the constraints of the property
+    /// a field is mapped to are validated against its data. The violations
+    /// are reported like transformation failures of the field, since its
+    /// parent form is not synchronized.
+    fn validate_empty_arguments(
+        &self,
+        form: &FormRef,
+        failure: &FormError,
+        missing: &MissingConstructorArguments,
+        form_constraint: &Form,
+        context: &mut ExecutionContext,
+    ) -> Result<(), ValidatorError> {
+        let groups = match self.get_validation_groups(form)? {
+            ValidationGroups::Skip => None,
+            ValidationGroups::List(groups) if groups.is_empty() => None,
+            ValidationGroups::List(groups) => Some(Groups::List(groups)),
+            ValidationGroups::Sequence(sequence) => Some(Groups::One(Group::Sequence(sequence))),
+        };
+        let constraint = shared_constraint(context, form_constraint);
+
+        for (property, empty_form) in &missing.empty_forms {
+            let mut path = format!("children[{}]", empty_form.get_name());
+
+            let mut parent = empty_form.get_parent();
+            while let Some(current) = parent.filter(|parent| !Arc::ptr_eq(parent, form)) {
+                path = format!("children[{}].{path}", current.get_name());
+                parent = current.get_parent();
+            }
+
+            let violations = match &groups {
+                Some(groups) => context.get_validator().validate_property_value(
+                    &Value::from(missing.class.as_str()),
+                    property,
+                    &empty_form.get_data().map_err(|e| to_validator(&e))?,
+                    Some(groups.clone()),
+                )?,
+                None => ConstraintViolationList::default(),
+            };
+
+            context.set_constraint(Arc::clone(&constraint));
+
+            for violation in violations.iter() {
+                let mut builder = context
+                    .build_violation(violation.get_message_template())?
+                    .set_parameters(violation.get_parameters().clone())
+                    .at_path(&path)
+                    .set_invalid_value(violation.get_invalid_value().clone())
+                    .set_code(Form::NOT_SYNCHRONIZED_ERROR)
+                    .set_cause(ViolationObject::value(Arc::clone(violation)));
+
+                if let Some(plural) = violation.get_plural() {
+                    builder = builder.set_plural(plural);
+                }
+
+                builder.add_violation()?;
+            }
+
+            if violations.count() == 0 {
+                let config = empty_form.get_config();
+                let view_data = empty_form.get_view_data().map_err(|e| to_validator(&e))?;
+                let message = php::string_cast(&config.get_option("invalid_message", Value::Null))
+                    .map_err(|e| to_validator(&e))?;
+                let mut defaults = PhpArray::new();
+                defaults.insert("{{ value }}", Value::String(string_or_type(&view_data)?));
+                let configured = match config.get_option("invalid_message_parameters", Value::Null)
+                {
+                    Value::Array(parameters) => parameters,
+                    _ => PhpArray::new(),
+                };
+
+                context
+                    .build_violation(message)?
+                    .at_path(&path)
+                    .set_parameters(php::array_replace(&defaults, &[&configured]))
+                    .set_invalid_value(view_data)
+                    .set_code(Form::NOT_SYNCHRONIZED_ERROR)
+                    .set_cause(failure.to_value())
+                    .add_violation()?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `\is_scalar($data) ? (string) $data : get_debug_type($data)`.
+fn string_or_type(data: &Value) -> Result<PhpString, ValidatorError> {
+    match data {
+        Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
+            php::string_cast(data).map_err(|e| to_validator(&e))
+        }
+        other => Ok(PhpString::from(other.debug_type())),
+    }
+}
+
+/// `validateUnsynchronizedChildren($form, $validator, $formConstraint,
+/// $path)`: validates the unsynchronized children of the form, including
+/// the ones of its children that inherit its data. Whether all these
+/// children are synchronized.
+fn validate_unsynchronized_children(
+    form: &FormRef,
+    form_constraint: &Form,
+    path: &str,
+    context: &mut ExecutionContext,
+) -> Result<bool, ValidatorError> {
+    let mut synchronized = true;
+
+    for (_, child) in form.all() {
+        let child_path = format!("{path}children[{}]", child.get_name());
+
+        if !child.is_synchronized() {
+            synchronized = false;
+            set_field_node(context, &child);
+            validate_at(
+                context,
+                &child_path,
+                &form_object(&child),
+                Some(Constraints::One(shared_constraint(
+                    context,
+                    form_constraint,
+                ))),
+                None,
+            )?;
+        } else if child.get_config().get_inherit_data()
+            && !validate_unsynchronized_children(
+                &child,
+                form_constraint,
+                &format!("{child_path}."),
+                context,
+            )?
+        {
+            synchronized = false;
+        }
+    }
+
+    Ok(synchronized)
 }
 
 impl ConstraintValidatorInterface for FormValidator {
@@ -529,7 +659,7 @@ impl ConstraintValidatorInterface for FormValidator {
         if form.is_submitted() && form.is_synchronized() {
             self.validate_submitted(&form, form_constraint, context)?;
         } else if !form.is_synchronized() {
-            Self::validate_not_synchronized(&form, form_constraint, context)?;
+            self.validate_not_synchronized(&form, form_constraint, context)?;
         }
 
         // Mark the form with an error if it contains extra fields.

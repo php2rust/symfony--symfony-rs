@@ -4,13 +4,13 @@
 //!
 //! Upstream: symfony/form ChoiceList/View/ChoiceGroupView.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 
 /// `ChoiceGroupView`: a group of choice views (and groups).
 #[derive(Debug, Clone)]
 pub struct ChoiceGroupView {
-    /// `$label`.
-    pub label: PhpString,
+    /// `$label`: a string or a `TranslatableInterface` object.
+    pub label: Value,
     /// `$choices`: [`super::ChoiceView`] and `ChoiceGroupView` objects.
     pub choices: PhpArray,
 }
@@ -20,7 +20,7 @@ impl ChoiceGroupView {
     pub const CLASS: &'static str = "Symfony\\Component\\Form\\ChoiceList\\View\\ChoiceGroupView";
 
     /// `new ChoiceGroupView($label, $choices)`.
-    pub fn new(label: impl Into<PhpString>, choices: PhpArray) -> Self {
+    pub fn new(label: impl Into<Value>, choices: PhpArray) -> Self {
         Self {
             label: label.into(),
             choices,
@@ -47,7 +47,7 @@ impl PhpObject for ChoiceGroupView {
 
     fn properties(&self) -> PhpArray {
         let mut properties = PhpArray::new();
-        properties.insert("label", Value::String(self.label.clone()));
+        properties.insert("label", self.label.clone());
         properties.insert("choices", Value::from(self.choices.clone()));
         properties
     }

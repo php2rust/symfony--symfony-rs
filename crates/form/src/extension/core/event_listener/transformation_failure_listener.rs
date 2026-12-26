@@ -13,9 +13,10 @@ use symfony_event_dispatcher::{
 };
 use symfony_translation_contracts::TranslatorInterface;
 
-use crate::exception::Error;
-use crate::form_error::FormError;
+use crate::exception::{Class, Error};
+use crate::form_error::{FormError, FormErrorRef};
 use crate::form_event::FormEvent;
+use crate::form_interface::FormRef;
 use crate::{form_events, php};
 
 /// `TransformationFailureListener`: a form error for a transformation
@@ -80,6 +81,14 @@ impl TransformationFailureListener {
         let Some(failure) = form.get_transformation_failure() else {
             return Ok(());
         };
+        if let Class::MissingConstructorArguments(missing) = &failure.class {
+            for (_, empty_form) in &missing.empty_forms {
+                empty_form.add_error(self.create_error(empty_form, &failure)?)?;
+            }
+
+            return Ok(());
+        }
+
         if !form.is_valid()? {
             return Ok(());
         }
@@ -88,6 +97,11 @@ impl TransformationFailureListener {
             return Ok(());
         }
 
+        form.add_error(self.create_error(form, &failure)?)
+    }
+
+    /// `createError($form, $failure)`.
+    fn create_error(&self, form: &FormRef, failure: &Error) -> Result<FormErrorRef, Error> {
         let view_data = form.get_view_data()?;
         let client_data_as_string = match &view_data {
             Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
@@ -126,7 +140,7 @@ impl TransformationFailureListener {
             }
         };
 
-        form.add_error(FormError::new(
+        Ok(FormError::new(
             message.to_string_lossy().into_owned(),
             Some(&message_template.to_string_lossy()),
             message_parameters,

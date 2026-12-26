@@ -9,13 +9,26 @@
 use std::sync::{Arc, Weak};
 
 use php_value::{Key, PhpArray, Value};
+use symfony_property_access::PropertyPath;
 
 use crate::exception::{Class, Error};
+use crate::extension::core::data_mapper::constructor_mapper::lone_property;
 use crate::flow::form_flow_builder::FormFlowBuilder;
 use crate::form_builder_interface::FormBuilderRef;
 use crate::form_factory_interface::{FormFactoryInterface, FormFactoryRef};
 use crate::form_registry_interface::FormRegistryRef;
 use crate::php;
+use crate::util::empty_data_guesser::EmptyDataGuesser;
+
+/// The types that map a scalar to a single control, so that a scalar
+/// `empty_data` is meaningful for them.
+const SCALAR_INPUTS: [&str; 5] = [
+    TEXT_TYPE,
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\IntegerType",
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\NumberType",
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\MoneyType",
+    "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType",
+];
 
 /// `TextType::class`.
 const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType";
@@ -24,6 +37,7 @@ const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextTy
 pub struct FormFactory {
     this: Weak<Self>,
     registry: FormRegistryRef,
+    empty_data_guesser: EmptyDataGuesser,
 }
 
 impl std::fmt::Debug for FormFactory {
@@ -56,15 +70,36 @@ const TEXT_INPUTS: [&str; 4] = [
     "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType",
 ];
 
+/// `$options['property_path']` when it is set.
+fn property_path_option(options: &PhpArray) -> Option<&Value> {
+    options
+        .get(&Key::from("property_path"))
+        .filter(|path| !path.is_null())
+}
+
+/// `resolveWriteProperty($propertyPath)`: which property a
+/// `property_path` writes to, when it writes to a property of the mapped
+/// object at all.
+///
+/// A property path is an arbitrary expression, so only a lone property
+/// segment names the write target.
+fn resolve_write_property(property_path: &Value) -> Option<String> {
+    match property_path {
+        Value::Object(object) => lone_property(object.downcast_ref::<PropertyPath>()?),
+        Value::String(path) => {
+            let path = path.to_string_lossy();
+            (!path.is_empty() && !path.contains(['.', '[', ']', '?', '\\']))
+                .then(|| path.into_owned())
+        }
+        _ => None,
+    }
+}
+
 impl FormFactory {
     /// `isTextInput($type)`: whether the type or a parent renders a text
     /// input.
     fn is_text_input(&self, type_: &str) -> Result<bool, Error> {
-        let mut resolved_type = Some(self.registry.get_type(type_)?);
-        while let Some(current) = resolved_type {
-            let inner_type = current.get_inner_type();
-            let class = inner_type.class();
-
+        for class in self.inner_types(type_)? {
             // both descend from TextType but render their own input types
             if NOT_TEXT_INPUTS
                 .iter()
@@ -76,9 +111,65 @@ impl FormFactory {
             if TEXT_INPUTS.iter().any(|c| c.eq_ignore_ascii_case(class)) {
                 return Ok(true);
             }
-            resolved_type = current.get_parent();
         }
         Ok(false)
+    }
+
+    /// `isScalarInput($type)`.
+    fn is_scalar_input(&self, type_: &str) -> Result<bool, Error> {
+        Ok(self
+            .inner_types(type_)?
+            .iter()
+            .any(|class| SCALAR_INPUTS.iter().any(|c| c.eq_ignore_ascii_case(class))))
+    }
+
+    /// `getInnerTypes($type)`: the classes of the type and its parents.
+    fn inner_types(&self, type_: &str) -> Result<Vec<&'static str>, Error> {
+        let mut classes = Vec::new();
+        let mut resolved_type = Some(self.registry.get_type(type_)?);
+        while let Some(current) = resolved_type {
+            classes.push(current.get_inner_type().class());
+            resolved_type = current.get_parent();
+        }
+        Ok(classes)
+    }
+
+    /// `addEmptyDataGuess($class, $property, $type, $options)`: derives
+    /// `empty_data` from the type of the mapped property when it refuses
+    /// null.
+    fn add_empty_data_guess(
+        &self,
+        class: &str,
+        property: &str,
+        type_: &str,
+        mut options: PhpArray,
+    ) -> Result<PhpArray, Error> {
+        let empty_data = Key::from("empty_data");
+        let mapped = options
+            .get(&Key::from("mapped"))
+            .is_none_or(|mapped| mapped.is_null() || mapped.is_truthy());
+        if options.contains_key(&empty_data) || !mapped {
+            return Ok(options);
+        }
+
+        let property = match property_path_option(&options) {
+            None => property.to_owned(),
+            Some(path) => match resolve_write_property(path) {
+                Some(property) => property,
+                None => return Ok(options),
+            },
+        };
+
+        if !self.is_scalar_input(type_)? {
+            return Ok(options);
+        }
+
+        let guess = self.empty_data_guesser.guess(class, &property);
+        if !guess.is_null() {
+            options.insert(empty_data, guess);
+        }
+
+        Ok(options)
     }
 
     /// `new FormFactory($registry)`.
@@ -86,6 +177,7 @@ impl FormFactory {
         Arc::new_cyclic(|this| Self {
             this: this.clone(),
             registry,
+            empty_data_guesser: EmptyDataGuesser::default(),
         })
     }
 
@@ -146,13 +238,19 @@ impl FormFactoryInterface for FormFactory {
         options: PhpArray,
     ) -> Result<FormBuilderRef, Error> {
         let Some(guesser) = self.registry.get_type_guesser()? else {
+            let options = self.add_empty_data_guess(class, property, TEXT_TYPE, options)?;
+
             return self.create_named_builder(property, TEXT_TYPE, data, options);
         };
 
-        let type_guess = guesser.guess_type(class, property)?;
-        let max_length_guess = guesser.guess_max_length(class, property)?;
-        let required_guess = guesser.guess_required(class, property)?;
-        let pattern_guess = guesser.guess_pattern(class, property)?;
+        let guess_property = property_path_option(&options)
+            .and_then(resolve_write_property)
+            .unwrap_or_else(|| property.to_owned());
+
+        let type_guess = guesser.guess_type(class, &guess_property)?;
+        let max_length_guess = guesser.guess_max_length(class, &guess_property)?;
+        let required_guess = guesser.guess_required(class, &guess_property)?;
+        let pattern_guess = guesser.guess_pattern(class, &guess_property)?;
 
         let type_ = type_guess
             .as_ref()
@@ -194,6 +292,8 @@ impl FormFactoryInterface for FormFactory {
 
             options = php::array_merge(&[type_guess_options, &options, &attrs]);
         }
+
+        let options = self.add_empty_data_guess(class, property, &type_, options)?;
 
         self.create_named_builder(property, &type_, data, options)
     }

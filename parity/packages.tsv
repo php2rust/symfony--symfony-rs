@@ -2,10 +2,10 @@
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts (v3.8.1)
 # moved: symfony/asset-mapper symfony/doctrine-bridge symfony/runtime symfony/twig-bridge symfony/twig-bundle (v8.1.14)
-# moved: symfony/form symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/framework-bundle symfony/mailer symfony/monolog-bridge symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/stopwatch (v8.2.0)
 # moved: symfony/css-selector symfony/event-dispatcher symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/validator symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/routing symfony/string symfony/validator symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -57,7 +57,7 @@ symfony/fake-sms-notifier	v8.1.0	bcf61faa7b3079d4fc673b6953d674907de392e9	https:
 symfony/filesystem	v8.2.2	600ad97ef5c2c8eebc200f0e962b049b1a1df43a	https://github.com/symfony/filesystem.git
 symfony/finder	v8.2.2	56d63a0e663c8369e06d3a53db022426afc9246a	https://github.com/symfony/finder.git
 symfony/firebase-notifier	v8.1.0	ee7cd6138a5d85d3f0a46bea9bdcab7925e2098a	https://github.com/symfony/firebase-notifier.git
-symfony/form	v8.1.15	7d22c8b1510ba0910924b5bd6194424da8292bf6	https://github.com/symfony/form.git
+symfony/form	v8.2.2	8e0f74297704b33a2821f33ac42d54170a81b2ec	https://github.com/symfony/form.git
 symfony/forty-six-elks-notifier	v8.1.0	8de72e78331d7310224d7979d123f2e92843b695	https://github.com/symfony/forty-six-elks-notifier.git
 symfony/framework-bundle	v8.1.15	8440cb1e1464709603e9709e04e220720b349822	https://github.com/symfony/framework-bundle.git
 symfony/free-mobile-notifier	v8.1.14	48768c3a8203c262ba753450cb10be2cb229d74d	https://github.com/symfony/free-mobile-notifier.git

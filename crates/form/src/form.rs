@@ -34,6 +34,13 @@ const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextTy
 const TRANSFORMATION_FAILED: &str =
     "Symfony\\Component\\Form\\Exception\\TransformationFailedException";
 
+/// The failure of a form that takes no array.
+const ARRAY_GIVEN: &str = "Submitted data was expected to be text or number, array given.";
+
+/// The failure of a form that takes no file upload.
+const FILE_UPLOAD_GIVEN: &str =
+    "Submitted data was expected to be text or number, file upload given.";
+
 /// The form's properties.
 #[expect(
     clippy::struct_excessive_bools,
@@ -76,7 +83,7 @@ impl std::fmt::Debug for Form {
 
 /// `new \RecursiveIteratorIterator(new InheritDataAwareIterator($forms))`:
 /// the forms, with each `inherit_data` form replaced by its children.
-fn inherit_data_aware(forms: impl IntoIterator<Item = FormRef>) -> Vec<FormRef> {
+pub(crate) fn inherit_data_aware(forms: impl IntoIterator<Item = FormRef>) -> Vec<FormRef> {
     fn walk(forms: Vec<FormRef>, leaves: &mut Vec<FormRef>) {
         for form in forms {
             if form.get_config().get_inherit_data() {
@@ -334,12 +341,22 @@ impl Form {
         Ok(event.get_data().clone())
     }
 
+    /// `(bool) $this->config->getOption($name, false)`.
+    fn option_is_truthy(&self, name: &str) -> bool {
+        self.config.get_option(name, Value::Null).is_truthy()
+    }
+
     /// The body of `submit()` inside its `try`: sets the model, norm and
     /// view data it reaches.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "the variables of upstream's method"
+    )]
     fn submit_data(
         &self,
         submitted: &mut Value,
         clear_missing: bool,
+        array_not_allowed: bool,
         data: &mut (Value, Value, Value),
     ) -> Result<(), Error> {
         let failure = self.state().transformation_failure.clone();
@@ -353,6 +370,17 @@ impl Form {
             // submitted value.
             submitted.clone(),
         )?;
+
+        if array_not_allowed && matches!(submitted, Value::Array(_)) {
+            if !self.config.get_request_handler()?.is_file_upload(submitted) {
+                *submitted = Value::Null;
+                return Err(Error::transformation_failed(ARRAY_GIVEN));
+            }
+            if !self.option_is_truthy("allow_file_upload") {
+                *submitted = Value::Null;
+                return Err(Error::transformation_failed(FILE_UPLOAD_GIVEN));
+            }
+        }
 
         let compound = self.config.get_compound();
         if compound {
@@ -969,6 +997,8 @@ impl FormInterface for Form {
             self.set_data(self.config.get_data())?;
         }
 
+        let mut array_not_allowed = false;
+
         // Treat false as NULL to support binding false to checkboxes.
         // Don't convert NULL to a string here in order to determine later
         // whether an empty value has been submitted or whether no value
@@ -980,36 +1010,35 @@ impl FormInterface for Form {
                 Value::from(php::string_cast(&submitted_data)?)
             }
             data if self.config.get_request_handler()?.is_file_upload(&data) => {
-                if self
-                    .config
-                    .get_option("allow_file_upload", Value::Null)
-                    .is_truthy()
-                {
+                if self.option_is_truthy("allow_file_upload") {
                     data
                 } else {
-                    self.state().transformation_failure = Some(Error::transformation_failed(
-                        "Submitted data was expected to be text or number, file upload given.",
-                    ));
+                    self.state().transformation_failure =
+                        Some(Error::transformation_failed(FILE_UPLOAD_GIVEN));
                     Value::Null
                 }
             }
-            Value::Array(_)
-                if !self.config.get_compound()
-                    && !self
-                        .config
-                        .get_option("multiple", Value::Bool(false))
-                        .is_truthy() =>
+            Value::Array(array)
+                if !self.config.get_compound() && !self.option_is_truthy("multiple") =>
             {
-                self.state().transformation_failure = Some(Error::transformation_failed(
-                    "Submitted data was expected to be text or number, array given.",
-                ));
-                Value::Null
+                if self.option_is_truthy("allow_array_submission") {
+                    // The failure is reported after PRE_SUBMIT so that listeners
+                    // get a chance to turn the array into data the form accepts.
+                    array_not_allowed = true;
+                    Value::Array(array)
+                } else {
+                    self.state().transformation_failure =
+                        Some(Error::transformation_failed(ARRAY_GIVEN));
+                    Value::Null
+                }
             }
             data => data,
         };
 
         let mut data = (Value::Null, Value::Null, Value::Null);
-        if let Err(error) = self.submit_data(&mut submitted, clear_missing, &mut data) {
+        if let Err(error) =
+            self.submit_data(&mut submitted, clear_missing, array_not_allowed, &mut data)
+        {
             if !error.is_a(TRANSFORMATION_FAILED) {
                 return Err(error);
             }

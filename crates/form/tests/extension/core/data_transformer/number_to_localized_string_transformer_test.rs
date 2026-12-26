@@ -98,6 +98,21 @@ fn testTransformWithGrouping() -> Result<(), Error> {
 }
 
 #[test]
+fn testTransformFollowsTheDefaultLocale() -> Result<(), Error> {
+    set_up();
+    let transformer = NumberToLocalizedStringTransformer::new(Some(2), None, None, None);
+
+    for (locale, expected) in [("en", "1234.50"), ("de_AT", "1234,50")] {
+        Locale::set_default(locale);
+        assert_eq!(
+            Value::from(expected),
+            transformer.transform(&Value::Float(1234.5))?
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn testTransformWithScale() -> Result<(), Error> {
     set_up();
     Locale::set_default("de_AT");

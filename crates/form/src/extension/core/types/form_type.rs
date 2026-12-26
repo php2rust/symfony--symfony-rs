@@ -19,7 +19,7 @@ use crate::exception::{Class, Error};
 use crate::extension::core::data_accessor::{
     CallbackAccessor, ChainAccessor, PropertyPathAccessor,
 };
-use crate::extension::core::data_mapper::DataMapper;
+use crate::extension::core::data_mapper::{DataMapper, constructor_mapper};
 use crate::extension::core::event_listener::TrimListener;
 use crate::form_builder_interface::FormBuilderInterface;
 use crate::form_interface::{FormRef, form_of};
@@ -116,7 +116,7 @@ fn empty_data() -> DefaultValue {
                 if form.is_empty()? && !form.is_required() {
                     Ok(Value::Null)
                 } else {
-                    php::new_instance(&class)
+                    constructor_mapper::instantiate(&class, &form)
                 }
             })
             .to_value());
@@ -135,9 +135,111 @@ fn empty_data() -> DefaultValue {
     .declared(php::closure_declaration(
         CLASS,
         "Extension/Core/Type/FormType.php",
-        (132, 140),
+        (137, 145),
         &[(php::OPTIONS, "options")],
     ))
+}
+
+/// `resolveFormId($view, $form)`: fills the `form_id` view variable of a
+/// root form and points the descendants that use the `form_attr` option
+/// at it.
+///
+/// The option can sit on any descendant, so the id is only known once the
+/// whole view tree exists, which is what `finishView()` guarantees.
+fn resolve_form_id(view: &FormViewRef, form: &FormRef) -> Result<(), Error> {
+    let root_form_attr = form.get_config().get_option("form_attr", Value::Null);
+    let mut identifier = None;
+    let mut referencing = Vec::new();
+
+    collect_form_attr(
+        view,
+        form,
+        root_form_attr.is_truthy(),
+        &mut identifier,
+        &mut referencing,
+    );
+
+    // the id is only worth rendering on the <form> element once something points at it, so
+    // that forms that do not use "form_attr" keep the markup they had
+    if referencing.is_empty() {
+        return Ok(());
+    }
+
+    // a string "form_attr" on the root already went into vars["id"], and it wins over the one
+    // of a descendant
+    let id = view.var("id");
+    if is_non_empty_string(&root_form_attr) {
+        identifier = Some(id.clone());
+    }
+
+    // an explicit id is the one the theme renders, and a string "form_attr" is an identifier
+    // the application chose for that very purpose, so only an id derived from the form name
+    // needs a prefix to tell it apart from the id of the element wrapping the fields
+    let explicit_id = match view.var("attr") {
+        Value::Array(attr) => attr.get(&Key::from("id")).cloned(),
+        _ => None,
+    };
+    let form_id = match explicit_id.filter(is_non_empty_string).or(identifier) {
+        Some(form_id) => form_id,
+        None if is_non_empty_string(&id) => {
+            Value::from(format!("form_{}", php::string_cast(&id)?.to_string_lossy()))
+        }
+        None => {
+            return Err(Error::new(
+                Class::Logic,
+                "\"form_attr\" option must be a string identifier on root form when it has no id.",
+            ));
+        }
+    };
+
+    view.set_var("form_id", form_id.clone());
+
+    for child in referencing {
+        child.with_vars(|vars| {
+            let key = Key::from("attr");
+            let mut attr = match vars.get(&key) {
+                Some(Value::Array(attr)) => attr.clone(),
+                _ => PhpArray::new(),
+            };
+            attr.insert(Key::from("form"), form_id.clone());
+            vars.insert(key, Value::Array(attr));
+        });
+    }
+    Ok(())
+}
+
+/// `\is_string($value) && '' !== $value`.
+fn is_non_empty_string(value: &Value) -> bool {
+    matches!(value, Value::String(string) if !string.as_bytes().is_empty())
+}
+
+/// `collectFormAttr($view, $form, $all, $identifier, $referencing)`.
+fn collect_form_attr(
+    view: &FormViewRef,
+    form: &FormRef,
+    all: bool,
+    identifier: &mut Option<Value>,
+    referencing: &mut Vec<FormViewRef>,
+) {
+    for (name, child) in form.all() {
+        let Some(child_view) = view.offset_get(&name) else {
+            continue;
+        };
+
+        let form_attr = child
+            .get_config()
+            .get_option("form_attr", Value::Bool(false));
+
+        if all || form_attr.is_truthy() {
+            referencing.push(Arc::clone(&child_view));
+        }
+
+        if identifier.is_none() && is_non_empty_string(&form_attr) {
+            *identifier = Some(form_attr);
+        }
+
+        collect_form_attr(&child_view, &child, all, identifier, referencing);
+    }
 }
 
 impl FormTypeInterface for FormType {
@@ -210,6 +312,7 @@ impl FormTypeInterface for FormType {
                 ),
                 ("upload_max_size_message", upload_max_size_message), // internal
                 ("allow_file_upload", DefaultValue::from(false)),
+                ("allow_array_submission", DefaultValue::from(false)),
                 ("help", DefaultValue::from(Value::Null)),
                 ("help_attr", DefaultValue::from(PhpArray::new())),
                 ("help_html", DefaultValue::from(false)),
@@ -368,7 +471,7 @@ impl FormTypeInterface for FormType {
     fn finish_view(
         &self,
         view: &FormViewRef,
-        _form: &FormRef,
+        form: &FormRef,
         _options: &PhpArray,
     ) -> Result<(), Error> {
         let multipart = view
@@ -377,6 +480,10 @@ impl FormTypeInterface for FormType {
             .any(|(_, child)| child.var("multipart").is_truthy());
 
         view.set_var("multipart", Value::Bool(multipart));
+
+        if view.parent().is_none() {
+            resolve_form_id(view, form)?;
+        }
         Ok(())
     }
 

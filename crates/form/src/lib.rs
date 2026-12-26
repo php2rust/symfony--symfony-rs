@@ -7,20 +7,24 @@
 
 pub mod abstract_extension;
 pub mod abstract_renderer_engine;
+pub mod attribute;
 pub mod button;
 pub mod button_builder;
 pub mod callable;
 pub mod callback_transformer;
 pub mod choice_list;
+pub mod class_reflection;
 #[cfg(feature = "console")]
 pub mod command;
 #[cfg(feature = "console")]
 pub mod console;
 pub mod data_accessor_interface;
+pub mod data_class_type;
 pub mod data_mapper_interface;
 pub mod data_transformer_interface;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+pub mod entry_type_provider_interface;
 pub mod enum_form_type_guesser;
 pub mod exception;
 pub mod extension;
@@ -61,6 +65,7 @@ pub mod resolved_form_type_factory;
 pub mod resolved_form_type_interface;
 pub mod reversed_transformer;
 pub mod translations;
+pub mod type_info_form_type_guesser;
 pub mod util;
 
 pub use button::Button;

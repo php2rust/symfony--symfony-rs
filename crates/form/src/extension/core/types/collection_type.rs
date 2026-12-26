@@ -12,7 +12,7 @@ use symfony_options_resolver::{OptionClosure, OptionsResolver};
 
 use super::{array_option, option, resolver_error, text_type};
 use crate::exception::Error;
-use crate::extension::core::event_listener::{DeleteEmpty, ResizeFormListener};
+use crate::extension::core::event_listener::{DeleteEmpty, EntryName, ResizeFormListener};
 use crate::form_builder_interface::FormBuilderInterface;
 use crate::form_interface::{FormRef, form_object, form_of};
 use crate::form_type_interface::FormTypeInterface;
@@ -26,8 +26,16 @@ pub const CLASS: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\Collec
 #[derive(Debug, Default, Clone, Copy)]
 pub struct CollectionType;
 
+/// The types of the `entry_name` option.
+pub(super) const ENTRY_NAME_TYPES: [&str; 4] = [
+    "null",
+    "string",
+    "callable",
+    "Symfony\\Component\\PropertyAccess\\PropertyPathInterface",
+];
+
 /// `(string) $options[$name]`.
-fn string_option(options: &PhpArray, name: &str) -> Result<String, Error> {
+pub(super) fn string_option(options: &PhpArray, name: &str) -> Result<String, Error> {
     Ok(php::string_cast(&option(options, name))?
         .to_string_lossy()
         .into_owned())
@@ -35,13 +43,13 @@ fn string_option(options: &PhpArray, name: &str) -> Result<String, Error> {
 
 /// The place of the `collection_entry` prefix of an entry: before its own
 /// prefix and, when its options define one, its block prefix.
-fn prefix_offset(entry: &FormRef) -> i64 {
+pub(super) fn prefix_offset(entry: &FormRef) -> i64 {
     let block_prefix = entry.get_config().get_option("block_prefix", Value::Null);
     if block_prefix.is_truthy() { -3 } else { -2 }
 }
 
 /// `array_splice($view->vars['block_prefixes'], $offset, 0, 'collection_entry')`.
-fn insert_collection_entry(view: &FormViewRef, offset: i64) {
+pub(super) fn insert_collection_entry(view: &FormViewRef, offset: i64) {
     view.with_vars(|vars| {
         let mut prefixes: Vec<Value> = match vars.get(&Key::from("block_prefixes")) {
             Some(Value::Array(prefixes)) => prefixes.values().cloned().collect(),
@@ -116,7 +124,8 @@ impl FormTypeInterface for CollectionType {
             DeleteEmpty::from_value(&option(options, "delete_empty")),
             resize_prototype_options,
             option(options, "keep_as_list").is_truthy(),
-        );
+        )
+        .with_entry_name(EntryName::from_value(&option(options, "entry_name"))?);
 
         builder.add_event_subscriber(Arc::new(resize_listener))
     }
@@ -188,6 +197,7 @@ impl FormTypeInterface for CollectionType {
                 ("prototype_name", Value::from("__name__")),
                 ("entry_type", Value::from(text_type::CLASS)),
                 ("entry_options", Value::Array(PhpArray::new())),
+                ("entry_name", Value::Null),
                 ("prototype_options", Value::Array(PhpArray::new())),
                 ("delete_empty", Value::Bool(false)),
                 ("invalid_message", Value::from("The collection is invalid.")),
@@ -196,6 +206,7 @@ impl FormTypeInterface for CollectionType {
 
             resolver.set_normalizer("entry_options", entry_options_normalizer)?;
 
+            resolver.set_allowed_types("entry_name", ENTRY_NAME_TYPES)?;
             resolver.set_allowed_types("delete_empty", ["bool", "callable"])?;
             resolver.set_allowed_types("prototype_options", "array")?;
             resolver.set_allowed_types("keep_as_list", ["bool"])?;

@@ -4,9 +4,11 @@
 
 mod base_type_test_case;
 mod birthday_type_test;
+mod bounds_type_test;
 mod button_type_test;
 mod checkbox_type_test;
 mod choice_type_performance_test;
+mod choice_type_sort_choices_test;
 mod choice_type_test;
 mod choice_type_translation_test;
 mod collection_type_test;
@@ -29,6 +31,7 @@ mod money_type_test;
 mod number_type_test;
 mod password_type_test;
 mod percent_type_test;
+mod polymorphic_collection_type_test;
 mod repeated_type_test;
 mod submit_type_test;
 mod text_type_test;

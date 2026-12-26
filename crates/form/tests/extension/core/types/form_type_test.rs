@@ -1177,11 +1177,11 @@ fn testFormAttrOnRoot() -> Result<(), Error> {
     let view = two_children_view(&parent(arr!["form_attr" => true])?, PhpArray::new())?;
     assert!(!has_key(&attr(&view), "form"));
     assert_identical(
-        &view.var("id"),
+        &view.var("form_id"),
         &element(&attr(&child(&view, "child1")), "form"),
     );
     assert_identical(
-        &view.var("id"),
+        &view.var("form_id"),
         &element(&attr(&child(&view, "child2")), "form"),
     );
     Ok(())
@@ -1192,7 +1192,7 @@ fn testFormAttrOnChild() -> Result<(), Error> {
     let view = two_children_view(&parent(PhpArray::new())?, arr!["form_attr" => true])?;
     assert!(!has_key(&attr(&view), "form"));
     assert_identical(
-        &view.var("id"),
+        &view.var("form_id"),
         &element(&attr(&child(&view, "child1")), "form"),
     );
     assert!(!has_key(&attr(&child(&view, "child2")), "form"));
@@ -1232,12 +1232,155 @@ fn testFormAttrAsStringWithNoId() -> Result<(), Error> {
     assert!(!has_key(&attr(&view), "form"));
     assert_identical(&Value::from(string_id), &view.var("id"));
     assert_identical(
-        &view.var("id"),
+        &view.var("form_id"),
         &element(&attr(&child(&view, "child1")), "form"),
     );
     assert_identical(
-        &view.var("id"),
+        &view.var("form_id"),
         &element(&attr(&child(&view, "child2")), "form"),
+    );
+    Ok(())
+}
+
+/// The view of a form with one child `child1`.
+fn one_child_view(
+    name: &str,
+    options: PhpArray,
+    child1_options: PhpArray,
+) -> Result<symfony_form::FormViewRef, Error> {
+    let builder =
+        base::factory().create_named_builder(name, CASE.tested_type, Value::Null, options)?;
+    add(&builder, "child1", CASE.tested_type, child1_options)?;
+    builder.get_form()?.create_view(None)
+}
+
+/// The view of a form `parent` whose child `child1` has a child
+/// `grandchild` with `options`.
+fn grandchild_view(options: PhpArray) -> Result<symfony_form::FormViewRef, Error> {
+    let builder = parent(PhpArray::new())?;
+    let child1 = base::factory().create_named_builder(
+        "child1",
+        CASE.tested_type,
+        Value::Null,
+        PhpArray::new(),
+    )?;
+    add(&child1, "grandchild", CASE.tested_type, options)?;
+    builder.add(BuilderChild::Builder(child1), None, PhpArray::new())?;
+    builder.get_form()?.create_view(None)
+}
+
+/// `$view->vars['attr']['form']`.
+fn attr_form(view: &symfony_form::FormViewRef) -> Value {
+    element(&attr(view), "form")
+}
+
+/// The `form_id` of the view, and the `form` attribute of its `child1`.
+#[track_caller]
+fn assert_form_id(expected: &str, view: &symfony_form::FormViewRef) {
+    assert_identical(&Value::from(expected), &view.var("form_id"));
+    assert_identical(&Value::from(expected), &attr_form(&child(view, "child1")));
+}
+
+#[test]
+fn testFormAttrAsStringIsUsedAsIs() -> Result<(), Error> {
+    let view = one_child_view(
+        "parent",
+        arr!["form_attr" => "custom-identifier"],
+        PhpArray::new(),
+    )?;
+
+    assert_identical(&Value::from("custom-identifier"), &view.var("id"));
+    assert_identical(
+        &Value::from("custom-identifier_child1"),
+        &child(&view, "child1").var("id"),
+    );
+    assert_form_id("custom-identifier", &view);
+    Ok(())
+}
+
+#[test]
+fn testFormAttrAsStringOnADescendantIsUsedAsIs() -> Result<(), Error> {
+    let view = grandchild_view(arr!["form_attr" => "custom-identifier"])?;
+
+    assert_identical(&Value::from("parent"), &view.var("id"));
+    assert_identical(&Value::from("custom-identifier"), &view.var("form_id"));
+    assert_identical(
+        &Value::from("custom-identifier"),
+        &attr_form(&child(&child(&view, "child1"), "grandchild")),
+    );
+    Ok(())
+}
+
+#[test]
+fn testFormAttrAsStringOnTheRootWinsOverTheOneOfADescendant() -> Result<(), Error> {
+    let view = one_child_view(
+        "parent",
+        arr!["form_attr" => "chosen-by-the-root"],
+        arr!["form_attr" => "chosen-by-the-child"],
+    )?;
+
+    assert_form_id("chosen-by-the-root", &view);
+    Ok(())
+}
+
+/// The form attribute of the child is the `form_id` of the form `name`.
+fn assert_form_id_matches(name: &str) -> Result<(), Error> {
+    let view = one_child_view(name, arr!["form_attr" => true], PhpArray::new())?;
+
+    assert_identical(&view.var("form_id"), &attr_form(&child(&view, "child1")));
+    Ok(())
+}
+
+#[test]
+fn testFormIdMatchesTheReferenceWhenTheNameStartsWithAnUnderscore() -> Result<(), Error> {
+    assert_form_id_matches("_parent")
+}
+
+#[test]
+fn testFormIdMatchesTheReferenceWhenTheNameStartsWithADigit() -> Result<(), Error> {
+    assert_form_id_matches("2parent")
+}
+
+#[test]
+fn testFormIdIsTheExplicitIdFromAttr() -> Result<(), Error> {
+    let view = one_child_view(
+        "parent",
+        arr!["form_attr" => true, "attr" => arr!["id" => "chosen-by-the-app"]],
+        PhpArray::new(),
+    )?;
+
+    assert_form_id("chosen-by-the-app", &view);
+    Ok(())
+}
+
+#[test]
+fn testFormIdIsNotSetWhenNothingReferencesIt() -> Result<(), Error> {
+    let view = one_child_view("parent", PhpArray::new(), PhpArray::new())?;
+
+    assert_identical(&Value::Null, &view.var("form_id"));
+    Ok(())
+}
+
+#[test]
+fn testFormIdIsNotSetWhenAChildPointsAtAnotherForm() -> Result<(), Error> {
+    let view = one_child_view(
+        "parent",
+        PhpArray::new(),
+        arr!["attr" => arr!["form" => "another-form"]],
+    )?;
+
+    assert_identical(&Value::Null, &view.var("form_id"));
+    Ok(())
+}
+
+#[test]
+fn testFormIdIsSetWhenADescendantReferencesIt() -> Result<(), Error> {
+    let view = grandchild_view(arr!["form_attr" => true])?;
+
+    assert_identical(&Value::from("form_parent"), &view.var("form_id"));
+    assert_identical(
+        &Value::from("form_parent"),
+        &attr_form(&child(&child(&view, "child1"), "grandchild")),
     );
     Ok(())
 }

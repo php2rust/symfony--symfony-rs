@@ -10,7 +10,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::TranslatableInterface;
 
@@ -22,6 +22,8 @@ pub const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\Trans
 pub struct TranslatableObject {
     class: String,
     translatable: Arc<dyn TranslatableInterface>,
+    /// The object that is translatable, for its properties and methods.
+    object: Option<Object>,
 }
 
 impl fmt::Debug for TranslatableObject {
@@ -38,6 +40,18 @@ impl TranslatableObject {
         Self {
             class: class.to_owned(),
             translatable,
+            object: None,
+        }
+    }
+
+    /// `translatable` as `object`, an object with properties and methods
+    /// whose class implements `TranslatableInterface`: a case of an enum,
+    /// for example.
+    pub fn of_object(object: Object, translatable: Arc<dyn TranslatableInterface>) -> Self {
+        Self {
+            class: object.class().to_owned(),
+            translatable,
+            object: Some(object),
         }
     }
 
@@ -63,12 +77,32 @@ impl PhpObject for TranslatableObject {
     }
 
     fn properties(&self) -> PhpArray {
-        PhpArray::new()
+        self.object
+            .as_ref()
+            .map_or_default(|object| object.properties())
+    }
+
+    fn property(&self, name: &[u8]) -> Option<Value> {
+        self.object.as_ref()?.property(name)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.object
+            .as_ref()
+            .map_or_default(|object| object.methods())
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        self.object.as_ref()?.call_method(name, arguments)
     }
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(&self.class)
             || class.eq_ignore_ascii_case(TRANSLATABLE_INTERFACE)
+            || self
+                .object
+                .as_ref()
+                .is_some_and(|object| object.instance_of(class))
     }
 }

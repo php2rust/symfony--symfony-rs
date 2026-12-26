@@ -47,6 +47,13 @@ impl User {
 
     /// Declares the class for `new User()` (`data_class`).
     pub fn register() {
+        if symfony_type_info::class_table::get(USER).is_none() {
+            symfony_type_info::class_table::declare_interface(
+                PASSWORD_AUTHENTICATED_USER_INTERFACE,
+                &[],
+            );
+            symfony_type_info::class_table::declare_class(CLASS.clone());
+        }
         symfony_form::php::register_class(USER, Self::object);
     }
 

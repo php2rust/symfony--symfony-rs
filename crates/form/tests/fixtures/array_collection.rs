@@ -61,6 +61,15 @@ impl PhpObject for ArrayCollectionObject {
             .any(|known| known.eq_ignore_ascii_case(class))
     }
 
+    fn methods(&self) -> Vec<String> {
+        vec!["toArray".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("toArray")
+            .then(|| Ok(Value::Array(self.collection().to_array())))
+    }
+
     fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
         Some(key(offset).map(|key| self.collection().offset_exists(&key)))
     }

@@ -52,6 +52,7 @@ pub struct DebugCommand {
     types: Vec<String>,
     extensions: Vec<String>,
     guessers: Vec<String>,
+    data_class_types: Vec<String>,
 }
 
 impl std::fmt::Debug for DebugCommand {
@@ -125,13 +126,15 @@ fn did_you_mean(message: &mut String, alternatives: &[String]) {
 
 impl DebugCommand {
     /// `new DebugCommand($formRegistry, $namespaces, $types, $extensions,
-    /// $guessers)`: `namespaces` defaults to the core types' namespace.
+    /// $guessers, dataClassTypes: $dataClassTypes)`: `namespaces`
+    /// defaults to the core types' namespace.
     pub fn command(
         form_registry: Arc<dyn FormRegistryInterface>,
         namespaces: Option<Vec<String>>,
         types: Vec<String>,
         extensions: Vec<String>,
         guessers: Vec<String>,
+        data_class_types: Vec<String>,
     ) -> Result<Command> {
         Command::with_handler(
             Self {
@@ -142,6 +145,7 @@ impl DebugCommand {
                 types,
                 extensions,
                 guessers,
+                data_class_types,
             },
             None,
         )
@@ -163,6 +167,7 @@ impl DebugCommand {
 
             let mut all_types = get_core_types()?;
             all_types.extend(self.types.iter().cloned());
+            all_types.extend(self.data_class_types.iter().cloned());
             did_you_mean(
                 &mut message,
                 &find_alternatives(short_class_name, &all_types),
@@ -368,7 +373,7 @@ impl CommandHandler for DebugCommand {
         let options_resolver;
         let object = if let Some(class) = class.to_php_string().filter(|_| !class.is_null()) {
             let mut class = class.to_string_lossy().into_owned();
-            if !is_type_class(&class) {
+            if !is_type_class(&class) && !self.data_class_types.contains(&class) {
                 class = self.get_fqcn_type_class(&mut io, &class)?;
             }
             resolved_type = self
@@ -411,6 +416,7 @@ impl CommandHandler for DebugCommand {
                 .filter(|t| !options.core_types.contains(t))
                 .cloned()
                 .collect();
+            options.data_class_types.clone_from(&self.data_class_types);
             if show_deprecated {
                 options.core_types = self.filter_types_by_deprecated(&options.core_types)?;
                 options.service_types = self.filter_types_by_deprecated(&options.service_types)?;
@@ -420,6 +426,7 @@ impl CommandHandler for DebugCommand {
             for list in [
                 &mut options.core_types,
                 &mut options.service_types,
+                &mut options.data_class_types,
                 &mut options.extensions,
                 &mut options.guessers,
             ] {
@@ -445,6 +452,7 @@ impl CommandHandler for DebugCommand {
         if input.must_suggest_argument_values_for("class") {
             let mut values = get_core_types()?;
             values.extend(self.types.iter().cloned());
+            values.extend(self.data_class_types.iter().cloned());
             suggestions.suggest_values(
                 &values
                     .iter()

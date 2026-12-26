@@ -36,6 +36,8 @@ console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-var
 php-value = { workspace = true }
 # The form events: each form's config holds an event dispatcher.
 symfony-event-dispatcher = { path = "../event-dispatcher" }
+# The deprecated methods and options.
+symfony-deprecation-contracts = { workspace = true }
 # The options of the form types (ResolvedFormType).
 symfony-options-resolver = { path = "../options-resolver" }
 # StringUtil's patterns.
@@ -56,12 +58,20 @@ php-date = { workspace = true }
 # \IntlTimeZone, for TimezoneType's "intltimezone" input.
 php-intl = { workspace = true }
 php-intl-format = { workspace = true }
+# \Collator with NUMERIC_COLLATION, for ChoiceType's "sort_choices".
+icu_collator = "~2.3"
+icu_locale_core = "~2.3"
 # The validator extension: the Form constraint, its validator and the
 # violations the ViolationMapper maps onto forms.
 symfony-validator = { path = "../validator" }
 # The validator's class table: the Form class and its interfaces, which
 # the validator reads the Form constraint's metadata for.
 symfony-type-info = { path = "../type-info" }
+# The attributes of data classes (AsFormType, FormField) and entry type
+# providers.
+symfony-php-classes = { path = "../php-classes" }
+# The write access of the properties of a data class (EmptyDataGuesser).
+symfony-property-info = { path = "../property-info" }
 # TranslatableMessage labels in violation messages (ViolationMapper).
 symfony-translation = { path = "../translation" }
 # The CSRF extension: tokens and the token manager of the
@@ -90,6 +100,8 @@ php2rust-doctrine-collections = { workspace = true }
 # TranslationFilesTest: XliffUtils::validateSchema() over a DOM document.
 php-dom = { workspace = true }
 symfony-translation = { path = "../translation" }
+# TypeInfoFormTypeGuesserTest: the ArrayAdapter that keeps the guesses.
+symfony-cache = { path = "../cache" }
 # FormPassTest's container.
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-form = { path = ".", features = ["dependency-injection", "data-collector", "console"] }

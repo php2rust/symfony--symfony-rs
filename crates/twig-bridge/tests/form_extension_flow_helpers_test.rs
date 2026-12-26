@@ -103,16 +103,16 @@ fn testFlowAtFirstStep(set_up: Fixture) {
     assert_eq!(None, raw_extension.get_form_flow_previous_step(&view));
     assert_eq!(
         Some(step("organization")),
-        raw_extension.get_form_flow_first_step(&view)
+        raw_extension.get_form_flow_first_step(&view).unwrap()
     );
     assert_eq!(
         Some(step("confirmation")),
-        raw_extension.get_form_flow_last_step(&view)
+        raw_extension.get_form_flow_last_step(&view).unwrap()
     );
-    assert!(raw_extension.is_form_flow_first_step(&view));
+    assert!(raw_extension.is_form_flow_first_step(&view).unwrap());
     assert!(!raw_extension.is_form_flow_last_step(&view));
     assert!(raw_extension.can_form_flow_move_next(&view));
-    assert!(!raw_extension.can_form_flow_move_back(&view));
+    assert!(!raw_extension.can_form_flow_move_back(&view).unwrap());
 }
 
 #[rstest]
@@ -137,16 +137,16 @@ fn testFlowAtMiddleStep(set_up: Fixture) {
     );
     assert_eq!(
         Some(step("organization")),
-        raw_extension.get_form_flow_first_step(&view)
+        raw_extension.get_form_flow_first_step(&view).unwrap()
     );
     assert_eq!(
         Some(step("confirmation")),
-        raw_extension.get_form_flow_last_step(&view)
+        raw_extension.get_form_flow_last_step(&view).unwrap()
     );
-    assert!(!raw_extension.is_form_flow_first_step(&view));
+    assert!(!raw_extension.is_form_flow_first_step(&view).unwrap());
     assert!(!raw_extension.is_form_flow_last_step(&view));
     assert!(raw_extension.can_form_flow_move_next(&view));
-    assert!(raw_extension.can_form_flow_move_back(&view));
+    assert!(raw_extension.can_form_flow_move_back(&view).unwrap());
 }
 
 #[rstest]
@@ -168,16 +168,16 @@ fn testFlowAtLastStep(set_up: Fixture) {
     );
     assert_eq!(
         Some(step("organization")),
-        raw_extension.get_form_flow_first_step(&view)
+        raw_extension.get_form_flow_first_step(&view).unwrap()
     );
     assert_eq!(
         Some(step("confirmation")),
-        raw_extension.get_form_flow_last_step(&view)
+        raw_extension.get_form_flow_last_step(&view).unwrap()
     );
-    assert!(!raw_extension.is_form_flow_first_step(&view));
+    assert!(!raw_extension.is_form_flow_first_step(&view).unwrap());
     assert!(raw_extension.is_form_flow_last_step(&view));
     assert!(!raw_extension.can_form_flow_move_next(&view));
-    assert!(raw_extension.can_form_flow_move_back(&view));
+    assert!(raw_extension.can_form_flow_move_back(&view).unwrap());
 }
 
 #[rstest]
@@ -196,12 +196,12 @@ fn testFormWithoutFlow(set_up: Fixture) {
     assert_eq!(None, raw_extension.get_form_flow_step_index(&view));
     assert_eq!(None, raw_extension.get_form_flow_next_step(&view));
     assert_eq!(None, raw_extension.get_form_flow_previous_step(&view));
-    assert_eq!(None, raw_extension.get_form_flow_first_step(&view));
-    assert_eq!(None, raw_extension.get_form_flow_last_step(&view));
-    assert!(!raw_extension.is_form_flow_first_step(&view));
+    assert_eq!(None, raw_extension.get_form_flow_first_step(&view).unwrap());
+    assert_eq!(None, raw_extension.get_form_flow_last_step(&view).unwrap());
+    assert!(!raw_extension.is_form_flow_first_step(&view).unwrap());
     assert!(!raw_extension.is_form_flow_last_step(&view));
     assert!(!raw_extension.can_form_flow_move_next(&view));
-    assert!(!raw_extension.can_form_flow_move_back(&view));
+    assert!(!raw_extension.can_form_flow_move_back(&view).unwrap());
 }
 
 #[rstest]

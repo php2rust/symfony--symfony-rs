@@ -4,6 +4,7 @@
 
 mod base_validator_extension_test_case;
 mod birthday_type_validator_extension_test;
+mod bounds_type_validator_extension_test;
 mod checkbox_type_validator_extension_test;
 mod choice_type_validator_extension_test;
 mod collection_type_validator_extension_test;

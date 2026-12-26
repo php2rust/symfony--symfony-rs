@@ -12,6 +12,7 @@ use symfony_validator::constraint_violation::ViolationObject;
 
 use super::form_data_extractor_interface::FormDataExtractorInterface;
 use crate::choice_list::factory::caching_factory_decorator::object_id;
+use crate::data_class_type::DataClassType;
 use crate::exception::{Error, error_of};
 use crate::form_interface::FormRef;
 use crate::form_view::FormViewRef;
@@ -76,12 +77,19 @@ fn previous_exception(cause: &Value) -> Option<Value> {
 impl FormDataExtractorInterface for FormDataExtractor {
     fn extract_configuration(&self, form: &FormRef) -> Result<PhpArray, Error> {
         let config = form.get_config();
+        let resolved_type = config.get_type()?;
+        let inner_type = resolved_type.get_inner_type();
         let mut data = PhpArray::new();
         data.insert("id", Value::from(Self::build_id(form)));
         data.insert("name", Value::from(form.get_name()));
         data.insert(
             "type_class",
-            Value::from(config.get_type()?.get_inner_type().class()),
+            Value::from(
+                inner_type
+                    .as_any()
+                    .downcast_ref::<DataClassType>()
+                    .map_or_else(|| inner_type.class(), DataClassType::get_data_class),
+            ),
         );
         data.insert("synchronized", Value::Bool(form.is_synchronized()));
 

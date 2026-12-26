@@ -13,6 +13,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Object, Thrown, Value};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_password_hasher::UserPasswordHasherInterface;
 use symfony_password_hasher::hasher::password_hasher_aware_interface::PasswordHasherAwareInterface;
 use symfony_password_hasher::user::{PasswordAuthenticatedUserInterface, PhpClass, UserObject};
@@ -143,6 +144,15 @@ fn invalid_configuration(message: impl Into<String>) -> Error {
     Error::new(Class::InvalidConfiguration, message)
 }
 
+/// The deprecation of a method that `hashPassword()` replaces.
+fn trigger_deprecation_of(method: &str) {
+    let message = format!(
+        "The \"{}::{method}()\" method is deprecated, use \"hashPassword()\" instead.",
+        PasswordHasherListener::CLASS
+    );
+    trigger_deprecation(b"symfony/form", b"8.2", message.as_bytes());
+}
+
 impl PasswordHasherListener {
     /// `PasswordHasherListener::class`.
     pub const CLASS: &'static str = "Symfony\\Component\\Form\\Extension\\PasswordHasher\\EventListener\\PasswordHasherListener";
@@ -166,12 +176,64 @@ impl PasswordHasherListener {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// `registerPassword($event)`.
+    /// `hashPassword($event)`: hashes the password of a valid form, on
+    /// its `form.post_validate` event.
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidConfigurationException` for a mapped field or when the
+    /// parent's data is no user, and what the hasher and the property
+    /// accessor throw.
+    pub fn hash_password(&self, event: &FormEvent) -> Result<(), Error> {
+        let data = event.get_data();
+        if data.is_null() || matches!(data, Value::String(s) if s.is_empty()) {
+            return Ok(());
+        }
+
+        let form = event.get_form();
+
+        Self::assert_not_mapped(form)?;
+
+        if !form.get_root().is_valid()? {
+            return Ok(());
+        }
+
+        let property_path = form
+            .get_config()
+            .get_option("hash_property_path", Value::Null);
+        self.set_hashed_password(form, &property_path, data)
+    }
+
+    /// Sets the hash of `plain` at `property_path` of the form's user.
+    fn set_hashed_password(
+        &self,
+        form: &FormRef,
+        property_path: &Value,
+        plain: &Value,
+    ) -> Result<(), Error> {
+        let mut user = Self::get_user(form)?;
+        let Some(password_user) = PasswordUser::of(&user) else {
+            return Ok(());
+        };
+        let plain = crate::php::string_cast(plain)?
+            .to_string_lossy()
+            .into_owned();
+        let hash = self
+            .password_hasher
+            .hash_password(&password_user, &plain)
+            .map_err(|e| Error::php(Thrown::new(e.class().name(), e.message(), 0)))?;
+        self.set_value(&mut user, property_path, Value::from(hash.as_str()))
+    }
+
+    /// `registerPassword($event)`: deprecated since Symfony 8.2, use
+    /// [`PasswordHasherListener::hash_password`].
     ///
     /// # Errors
     ///
     /// An `InvalidConfigurationException` for a mapped field.
     pub fn register_password(&self, event: &mut FormEvent) -> Result<(), Error> {
+        trigger_deprecation_of("registerPassword");
+
         let data = event.get_data();
         if data.is_null() || matches!(data, Value::String(s) if s.is_empty()) {
             return Ok(());
@@ -192,7 +254,8 @@ impl PasswordHasherListener {
         Ok(())
     }
 
-    /// `hashPasswords($event)`.
+    /// `hashPasswords($event)`: deprecated since Symfony 8.2, use
+    /// [`PasswordHasherListener::hash_password`].
     ///
     /// # Errors
     ///
@@ -205,25 +268,11 @@ impl PasswordHasherListener {
             return Ok(());
         }
 
+        trigger_deprecation_of("hashPasswords");
         let passwords = std::mem::take(&mut *self.passwords());
         if form.is_valid()? {
             for password in passwords {
-                let mut user = Self::get_user(&password.form)?;
-                let Some(password_user) = PasswordUser::of(&user) else {
-                    continue;
-                };
-                let plain = crate::php::string_cast(&password.plain)?
-                    .to_string_lossy()
-                    .into_owned();
-                let hash = self
-                    .password_hasher
-                    .hash_password(&password_user, &plain)
-                    .map_err(|e| Error::php(Thrown::new(e.class().name(), e.message(), 0)))?;
-                self.set_value(
-                    &mut user,
-                    &password.property_path,
-                    Value::from(hash.as_str()),
-                )?;
+                self.set_hashed_password(&password.form, &password.property_path, &password.plain)?;
             }
         }
 

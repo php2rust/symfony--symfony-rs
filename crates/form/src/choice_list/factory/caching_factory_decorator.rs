@@ -17,7 +17,7 @@ use php_value::{PhpArray, PhpObject, Value};
 use sha2::{Digest, Sha256};
 
 use crate::choice_list::factory::cache::{
-    self, ChoiceAttr, ChoiceFieldName, ChoiceFilter, ChoiceLabel, ChoiceLoader,
+    self, ChoiceAttr, ChoiceFieldName, ChoiceFilter, ChoiceHelp, ChoiceLabel, ChoiceLoader,
     ChoiceTranslationParameters, ChoiceValue, GroupBy, PreferredChoice,
 };
 use crate::choice_list::factory::choice_list_factory_interface::{
@@ -249,6 +249,7 @@ impl ChoiceListFactoryInterface for CachingFactoryDecorator {
         let group_by = &options.group_by;
         let attr = &options.attr;
         let parameters = &options.label_translation_parameters;
+        let help = &options.help;
         let options = ViewOptions {
             preferred_choices: unwrap_option(
                 preferred,
@@ -287,6 +288,12 @@ impl ChoiceListFactoryInterface for CachingFactoryDecorator {
                 &mut cache,
             ),
             duplicate_preferred_choices: options.duplicate_preferred_choices,
+            help: unwrap_option(
+                help,
+                ChoiceHelp::option_of(help),
+                help.is_truthy(),
+                &mut cache,
+            ),
         };
 
         if !cache {
@@ -302,6 +309,7 @@ impl ChoiceListFactoryInterface for CachingFactoryDecorator {
                 options.attr.clone(),
                 options.label_translation_parameters.clone(),
                 Value::Bool(options.duplicate_preferred_choices),
+                options.help.clone(),
             ])),
             "",
         );

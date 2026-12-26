@@ -1,13 +1,15 @@
 //! Port of the type fixtures of `CollectionTypeTest`:
 //! Tests/Fixtures/AuthorType.php, BlockPrefixedFooTextType.php,
-//! CollectionWithPreSetDataType.php and
-//! CollectionWithRecursiveSetDataType.php.
+//! CollectionWithPreSetDataType.php,
+//! CollectionWithRecursiveSetDataType.php, Product.php and
+//! ProductType.php.
 //!
-//! Upstream: symfony/form Tests/Fixtures/AuthorType.php Tests/Fixtures/BlockPrefixedFooTextType.php Tests/Fixtures/CollectionWithPreSetDataType.php Tests/Fixtures/CollectionWithRecursiveSetDataType.php
+//! Upstream: symfony/form Tests/Fixtures/AuthorType.php Tests/Fixtures/BlockPrefixedFooTextType.php Tests/Fixtures/CollectionWithPreSetDataType.php Tests/Fixtures/CollectionWithRecursiveSetDataType.php Tests/Fixtures/Product.php Tests/Fixtures/ProductType.php
 
 use std::any::Any;
-use std::sync::Arc;
+use std::sync::{Arc, Once};
 
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo};
 use php_value::{PhpArray, Value};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{collection_type, text_type, textarea_type};
@@ -18,8 +20,10 @@ use symfony_form::form_interface::Child;
 use symfony_form::form_registry::register_type;
 use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
+use symfony_php_classes::{Body, UserClass};
 
 use super::author::{AUTHOR, Author};
+use super::classes;
 
 /// The namespace of the fixtures.
 macro_rules! fixture_class {
@@ -208,9 +212,78 @@ impl FormTypeInterface for CollectionWithRecursiveSetDataType {
     }
 }
 
-/// Registers the fixture types for `new $class()`, and `Author`.
+/// `Product::class`.
+pub const PRODUCT: &str = fixture_class!("Product");
+
+/// `class Product`: the promoted properties `?int $id` and
+/// `?string $name`, `null` by default.
+fn declare_product() {
+    static DECLARED: Once = Once::new();
+    DECLARED.call_once(|| {
+        let mut info = ClassInfo::new(PRODUCT);
+        let mut constructor = MethodInfo::new("__construct");
+        for (name, ty) in [("id", "?int"), ("name", "?string")] {
+            info = info.property(PropertyInfo::new(name).typed(ty));
+            constructor =
+                constructor.parameter(ParameterInfo::new(name).typed(ty).optional(Value::Null));
+        }
+        classes::declare(
+            UserClass::new(info.method(constructor))
+                .body("__construct", Body::rust(|_, _| Ok(Value::Null))),
+            &["id", "name"],
+        );
+    });
+}
+
+/// `new Product($id, $name)`.
+pub fn product(id: Option<i64>, name: &str) -> Value {
+    declare_product();
+    classes::new(
+        PRODUCT,
+        PhpArray::list([id.map_or(Value::Null, Value::Int), Value::from(name)]),
+    )
+}
+
+/// `ProductType`: the `name` of a `Product`.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct ProductType;
+
+impl ProductType {
+    pub const CLASS: &'static str = fixture_class!("ProductType");
+}
+
+impl FormTypeInterface for ProductType {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        _options: &PhpArray,
+    ) -> Result<(), Error> {
+        builder.add(BuilderChild::from("name"), None, PhpArray::new())?;
+        Ok(())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        resolver
+            .set_default("data_class", Value::from(PRODUCT))
+            .map(drop)
+            .map_err(|e| resolver_error(&e))
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// Registers the fixture types for `new $class()`, `Author` and
+/// `Product`.
 pub fn register() {
     Author::register();
+    declare_product();
+    register_type(ProductType::CLASS, || Arc::new(ProductType));
     register_type(AuthorType::CLASS, || Arc::new(AuthorType));
     register_type(BlockPrefixedFooTextType::CLASS, || {
         Arc::new(BlockPrefixedFooTextType)

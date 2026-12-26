@@ -5,11 +5,13 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form Exception/AccessException.php Exception/AlreadySubmittedException.php Exception/BadMethodCallException.php Exception/ErrorMappingException.php Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/InvalidConfigurationException.php Exception/LogicException.php Exception/OutOfBoundsException.php Exception/RuntimeException.php Exception/StringCastException.php Exception/TransformationFailedException.php Exception/UnexpectedTypeException.php
+//! Upstream: symfony/form Exception/AccessException.php Exception/AlreadySubmittedException.php Exception/BadMethodCallException.php Exception/ErrorMappingException.php Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/InvalidConfigurationException.php Exception/LogicException.php Exception/OutOfBoundsException.php Exception/RuntimeException.php Exception/StringCastException.php Exception/TransformationFailedException.php Exception/UnexpectedTypeException.php Extension/Core/DataMapper/MissingConstructorArgumentsException.php
 
 use std::fmt;
 
 use php_value::{PhpArray, Thrown, Value};
+
+use crate::form_interface::FormRef;
 
 /// The namespace of this component's exception classes.
 const NAMESPACE: &str = "Symfony\\Component\\Form\\Exception\\";
@@ -21,6 +23,42 @@ pub struct InvalidMessage {
     pub message: Option<String>,
     /// `getInvalidMessageParameters()`.
     pub parameters: PhpArray,
+}
+
+/// What a `MissingConstructorArgumentsException` carries.
+#[derive(Clone)]
+pub struct MissingConstructorArguments {
+    /// `$class`: the class whose constructor cannot be called.
+    pub class: String,
+    /// `$emptyForms`: the synchronized fields whose data is empty, by the
+    /// property they are mapped to.
+    pub empty_forms: Vec<(String, FormRef)>,
+    /// `getInvalidMessage()`, `getInvalidMessageParameters()`.
+    pub invalid_message: InvalidMessage,
+}
+
+impl fmt::Debug for MissingConstructorArguments {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let empty_forms: Vec<&str> = self.empty_forms.iter().map(|(n, _)| n.as_str()).collect();
+        f.debug_struct("MissingConstructorArguments")
+            .field("class", &self.class)
+            .field("empty_forms", &empty_forms)
+            .field("invalid_message", &self.invalid_message)
+            .finish()
+    }
+}
+
+impl PartialEq for MissingConstructorArguments {
+    fn eq(&self, other: &Self) -> bool {
+        self.class == other.class
+            && self.invalid_message == other.invalid_message
+            && self.empty_forms.len() == other.empty_forms.len()
+            && self
+                .empty_forms
+                .iter()
+                .zip(&other.empty_forms)
+                .all(|(a, b)| a.0 == b.0 && std::sync::Arc::ptr_eq(&a.1, &b.1))
+    }
 }
 
 /// The class of an [`Error`], with the data its getters return.
@@ -50,6 +88,10 @@ pub enum Class {
     /// `TransformationFailedException` (extends `RuntimeException`):
     /// `getInvalidMessage()`, `getInvalidMessageParameters()`.
     TransformationFailed(Box<InvalidMessage>),
+    /// `MissingConstructorArgumentsException` (extends
+    /// `TransformationFailedException`): the constructor of a data class
+    /// cannot be called because some of its arguments have no value.
+    MissingConstructorArguments(Box<MissingConstructorArguments>),
     /// `UnexpectedTypeException` (extends `InvalidArgumentException`).
     UnexpectedType,
     /// What user code or the engine threw, as it was thrown.
@@ -71,6 +113,9 @@ impl Class {
             Self::Runtime => "RuntimeException",
             Self::StringCast => "StringCastException",
             Self::TransformationFailed(_) => "TransformationFailedException",
+            Self::MissingConstructorArguments(_) => {
+                return "Symfony\\Component\\Form\\Extension\\Core\\DataMapper\\MissingConstructorArgumentsException".to_owned();
+            }
             Self::UnexpectedType => "UnexpectedTypeException",
             Self::Php(thrown) => return thrown.class.clone(),
         };
@@ -115,7 +160,7 @@ impl Class {
             ],
             Self::Runtime => RUNTIME.to_vec(),
             Self::StringCast => [&["StringCastException"][..], &RUNTIME].concat(),
-            Self::TransformationFailed(_) => {
+            Self::TransformationFailed(_) | Self::MissingConstructorArguments(_) => {
                 [&["TransformationFailedException"][..], &RUNTIME].concat()
             }
             Self::UnexpectedType => [&["UnexpectedTypeException"][..], &INVALID_ARGUMENT].concat(),
@@ -216,6 +261,7 @@ impl Error {
     pub fn invalid_message(&self) -> Option<&InvalidMessage> {
         match &self.class {
             Class::TransformationFailed(invalid) => Some(invalid),
+            Class::MissingConstructorArguments(missing) => Some(&missing.invalid_message),
             _ => None,
         }
     }
@@ -224,12 +270,15 @@ impl Error {
     /// `TransformationFailedException`; other classes have no such method
     /// and are left as they are.
     pub fn set_invalid_message(&mut self, message: Option<String>, parameters: PhpArray) {
-        if let Class::TransformationFailed(invalid) = &mut self.class {
-            **invalid = InvalidMessage {
-                message,
-                parameters,
-            };
-        }
+        let invalid = match &mut self.class {
+            Class::TransformationFailed(invalid) => &mut **invalid,
+            Class::MissingConstructorArguments(missing) => &mut missing.invalid_message,
+            _ => return,
+        };
+        *invalid = InvalidMessage {
+            message,
+            parameters,
+        };
     }
 
     /// `$e instanceof $class`: `class` is a full name

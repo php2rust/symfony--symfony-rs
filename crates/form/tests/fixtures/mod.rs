@@ -4,9 +4,11 @@
 
 pub mod array_choice_loader;
 pub mod array_collection;
+pub mod as_form_type;
 pub mod author;
 pub mod choice_sub_type;
 pub mod choice_type_extensions;
+pub mod classes;
 pub mod collection_types;
 pub mod custom_array_object;
 pub mod debug;

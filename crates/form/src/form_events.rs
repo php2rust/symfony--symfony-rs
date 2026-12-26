@@ -15,8 +15,13 @@ pub const PRE_SET_DATA: &str = "form.pre_set_data";
 /// `FormEvents::POST_SET_DATA`.
 pub const POST_SET_DATA: &str = "form.post_set_data";
 
+/// `FormEvents::POST_VALIDATE`: after the validation of the whole form
+/// tree by the validator extension, on each submitted form, children before
+/// their parents.
+pub const POST_VALIDATE: &str = "form.post_validate";
+
 /// `FormEvents::ALIASES`: the event classes and their names.
-pub const ALIASES: [(&str, &str); 5] = [
+pub const ALIASES: [(&str, &str); 6] = [
     (
         "Symfony\\Component\\Form\\Event\\PreSubmitEvent",
         PRE_SUBMIT,
@@ -33,5 +38,9 @@ pub const ALIASES: [(&str, &str); 5] = [
     (
         "Symfony\\Component\\Form\\Event\\PostSetDataEvent",
         POST_SET_DATA,
+    ),
+    (
+        "Symfony\\Component\\Form\\Event\\PostValidateEvent",
+        POST_VALIDATE,
     ),
 ];

@@ -9,6 +9,8 @@
 use php_date::DateTimeZone;
 use php_intl::IntlTimeZone;
 use php_value::{PhpArray, Value};
+use symfony_deprecation_contracts::collect;
+use symfony_form::FormRef;
 use symfony_form::choice_list::values::choice_list_of;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::timezone_type;
@@ -42,6 +44,30 @@ fn testTimezonesAreSelectable() -> Result<(), Error> {
 
     assert_contains_choice(&choices, "Africa/Kinshasa", "Africa / Kinshasa");
     assert_contains_choice(&choices, "America/New_York", "America / New York");
+    Ok(())
+}
+
+#[test]
+fn testRegionsOptionIsDeprecated() -> Result<(), Error> {
+    let (form, deprecations) = collect(|| {
+        base::factory().create(
+            CASE.tested_type,
+            Value::Null,
+            arr!["regions" => DateTimeZone::EUROPE],
+        )
+    });
+    form?;
+
+    let messages: Vec<_> = deprecations
+        .iter()
+        .map(|deprecation| String::from_utf8_lossy(&deprecation.message).into_owned())
+        .collect();
+    assert_eq!(
+        vec![
+            "Since symfony/form 8.2: The \"regions\" option is deprecated. It has had no effect since 5.0 and will be removed in 9.0."
+        ],
+        messages
+    );
     Ok(())
 }
 
@@ -156,6 +182,101 @@ fn testTimezonesAreSelectableWithIntl() -> Result<(), Error> {
         "Central European Time (Amsterdam)",
     );
     assert_contains_choice(&choices, "Etc/UTC", "Coordinated Universal Time");
+    Ok(())
+}
+
+/// `$form->getConfig()->getAttribute('choice_list')->getValues()`.
+fn choice_list_values(form: &FormRef) -> Result<Vec<Value>, Error> {
+    let choice_list = form.get_config().get_attribute("choice_list", Value::Null);
+    let Some(choice_list) = choice_list_of(&choice_list) else {
+        panic!("no choice list");
+    };
+    Ok(choice_list.get_values()?.values().cloned().collect())
+}
+
+/// `$this->factory->create(static::TESTED_TYPE, $data, ['intl' => $intl])`.
+fn create_intl(data: impl Into<Value>, intl: bool) -> Result<FormRef, Error> {
+    base::factory().create(CASE.tested_type, data.into(), arr!["intl" => intl])
+}
+
+#[test]
+fn testIntlTimezonesOfferTheCanonicalIdentifier() -> Result<(), Error> {
+    php_intl::Locale::set_default("en");
+    let values = choice_list_values(&create_intl(Value::Null, true)?)?;
+    let offered = |zone: &str| values.contains(&Value::from(zone));
+
+    assert!(offered("Asia/Kolkata"));
+    assert!(!offered("Asia/Calcutta"));
+
+    assert!(offered("Pacific/Chuuk"));
+    assert!(!offered("Pacific/Truk"));
+    Ok(())
+}
+
+/// `provideAliasedIdentifiers()`.
+const ALIASED_IDENTIFIERS: [(&str, bool, &str, &str); 5] = [
+    (
+        "alias offered before",
+        true,
+        "Asia/Calcutta",
+        "Asia/Kolkata",
+    ),
+    (
+        "canonical offered before",
+        true,
+        "Europe/Kiev",
+        "Europe/Kyiv",
+    ),
+    (
+        "offered identifier is left alone",
+        true,
+        "Asia/Kolkata",
+        "Asia/Kolkata",
+    ),
+    (
+        "identifier absent from the ICU data",
+        true,
+        "UTC",
+        "Etc/UTC",
+    ),
+    (
+        "identifier absent from the PHP list",
+        false,
+        "Etc/UTC",
+        "UTC",
+    ),
+];
+
+#[test]
+fn testAnAliasIsResolvedToTheOfferedIdentifier() -> Result<(), Error> {
+    php_intl::Locale::set_default("en");
+    for (name, intl, alias, offered) in ALIASED_IDENTIFIERS {
+        let form = create_intl(Value::Null, intl)?;
+        form.submit(Value::from(alias), true)?;
+
+        assert!(form.is_valid()?, "{name}");
+        assert_eq!(Value::from(offered), form.get_data()?, "{name}");
+
+        let view = create_intl(alias, intl)?.create_view(None)?;
+
+        assert_eq!(Value::from(offered), view.var("value"), "{name}");
+        let values = choice_list_values(&form)?;
+        assert!(values.contains(&Value::from(offered)), "{name}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testUnknownIdentifierIsNotSubmittable() -> Result<(), Error> {
+    php_intl::Locale::set_default("en");
+    // provideIntlOption()
+    for intl in [true, false] {
+        let form = create_intl(Value::Null, intl)?;
+        form.submit(Value::from("Not/AZone"), true)?;
+
+        assert!(!form.is_valid()?, "{intl}");
+        assert_identical(&Value::Null, &form.get_data()?);
+    }
     Ok(())
 }
 

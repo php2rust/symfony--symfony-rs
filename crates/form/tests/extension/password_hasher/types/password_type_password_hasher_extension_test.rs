@@ -4,24 +4,38 @@
 //!
 //! Upstream: symfony/form Tests/Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtensionTest.php
 
+#![allow(
+    clippy::expect_used,
+    reason = "test helpers; a panic is a test failure"
+)]
+
 use std::sync::Arc;
 
 use php_value::{PhpArray, Thrown, Value};
+use symfony_deprecation_contracts::collect;
 use symfony_form::abstract_extension::AbstractExtension;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::core_extension::CoreLoader;
 use symfony_form::extension::core::types::{
     form_type, integer_type, password_type, repeated_type, text_type,
 };
-use symfony_form::extension::password_hasher::{PasswordHasherListener, password_hasher_extension};
+use symfony_form::extension::password_hasher::event_listener::password_hasher_listener::UserPasswordHasherRef;
+use symfony_form::extension::password_hasher::{
+    FormTypePasswordHasherExtension, PasswordHasherListener, PasswordTypePasswordHasherExtension,
+    password_hasher_extension,
+};
+use symfony_form::extension::validator::validator_extension::validator_extension;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_event::listener;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryRef;
+use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
+use symfony_form::forms::create_form_factory_builder;
 use symfony_form::{Callable, form_events};
 use symfony_password_hasher::hasher::message_digest_password_hasher::MessageDigestPasswordHasher;
 use symfony_password_hasher::password_hasher_interface::MAX_PASSWORD_LENGTH;
 use symfony_password_hasher::{HasherConfig, PasswordHasherFactory, UserPasswordHasher};
+use symfony_validator::validator_builder::ValidatorBuilder;
 
 use crate::common::assert_exception;
 use crate::fixtures::user::{RepeatedPasswordField, USER, User};
@@ -30,27 +44,38 @@ use crate::fixtures::user::{RepeatedPasswordField, USER, User};
 /// hashes it.
 const HASHED_PASSWORD: &str = "ec2d1846a8e988d344750b904739e19b";
 
-/// `setUp()`: the factory with the core extension and
-/// `PasswordHasherExtension` over a `UserPasswordHasher` that hashes
-/// `User` passwords with MD5.
+/// `setUp()`: a `UserPasswordHasher` that hashes `User` passwords with
+/// MD5.
+fn password_hasher() -> UserPasswordHasherRef {
+    User::register();
+    Arc::new(UserPasswordHasher::new(Arc::new(
+        PasswordHasherFactory::new([(
+            USER,
+            HasherConfig::Hasher(Arc::new(MessageDigestPasswordHasher::new(
+                "md5", false, 5000,
+            ))),
+        )]),
+    )))
+}
+
+/// `setUp()`: the factory with the core extension,
+/// `ValidatorExtension` and `PasswordHasherExtension` over
+/// [`password_hasher`].
 fn factory() -> FormFactoryRef {
     factory_and_listener().0
 }
 
 /// [`factory`] and `$this->passwordHasherListener`.
 fn factory_and_listener() -> (FormFactoryRef, Arc<PasswordHasherListener>) {
-    User::register();
-    let password_hasher = UserPasswordHasher::new(Arc::new(PasswordHasherFactory::new([(
-        USER,
-        HasherConfig::Hasher(Arc::new(MessageDigestPasswordHasher::new(
-            "md5", false, 5000,
-        ))),
-    )])));
     let mut builder = FormFactoryBuilder::new(true);
     builder.add_extension(Arc::new(AbstractExtension::new(CoreLoader::new(
         None, None, None,
     ))));
-    let listener = Arc::new(PasswordHasherListener::new(Arc::new(password_hasher), None));
+    let listener = Arc::new(PasswordHasherListener::new(password_hasher(), None));
+    let validator = ValidatorBuilder::new().get_validator();
+    builder.add_extension(Arc::new(
+        validator_extension(validator, None, None, None).expect("a validator extension"),
+    ));
     builder.add_extension(Arc::new(password_hasher_extension(Arc::clone(&listener))));
     builder.add_type(Arc::new(RepeatedPasswordField));
     (builder.get_form_factory(), listener)
@@ -164,14 +189,13 @@ fn testResetDiscardsThePasswordsOfAnInterruptedSubmission() -> Result<(), Error>
     Ok(())
 }
 
-#[test]
-fn testPasswordThatFailedToHashIsNotHashedAgain() -> Result<(), Error> {
-    let factory = factory();
+/// A too long password is refused, and is not hashed with the next one.
+fn assert_failed_password_is_not_hashed_again(factory: &FormFactoryRef) -> Result<(), Error> {
     let too_long = "a".repeat(MAX_PASSWORD_LENGTH + 1);
 
     assert_exception(
         r"Symfony\Component\PasswordHasher\Exception\InvalidPasswordException",
-        plain_password_builder(&factory, &User::object())?
+        plain_password_builder(factory, &User::object())?
             .get_form()?
             .submit(
                 Value::Array(options(&[("plainPassword", Value::from(too_long))])),
@@ -179,7 +203,12 @@ fn testPasswordThatFailedToHashIsNotHashedAgain() -> Result<(), Error> {
             ),
     );
 
-    assert_hashes_the_next_password(&factory)
+    assert_hashes_the_next_password(factory)
+}
+
+#[test]
+fn testPasswordThatFailedToHashIsNotHashedAgain() -> Result<(), Error> {
+    assert_failed_password_is_not_hashed_again(&factory())
 }
 
 #[test]
@@ -383,6 +412,67 @@ fn testPasswordHashOnInvalidData() -> Result<(), Error> {
         "The \"hash_property_path\" option only supports \"Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface\" objects, \"array\" given."
     );
     Ok(())
+}
+
+/// The three deprecations of the use without the validator extension.
+const LEGACY_DEPRECATIONS: [&str; 3] = [
+    "Since symfony/form 8.2: The \"Symfony\\Component\\Form\\Extension\\PasswordHasher\\Type\\FormTypePasswordHasherExtension\" class is deprecated, passwords are hashed during the \"form.post_validate\" event instead.",
+    "Since symfony/form 8.2: The \"Symfony\\Component\\Form\\Extension\\PasswordHasher\\EventListener\\PasswordHasherListener::registerPassword()\" method is deprecated, use \"hashPassword()\" instead.",
+    "Since symfony/form 8.2: The \"Symfony\\Component\\Form\\Extension\\PasswordHasher\\EventListener\\PasswordHasherListener::hashPasswords()\" method is deprecated, use \"hashPassword()\" instead.",
+];
+
+/// A factory without the validator extension, with the two deprecated
+/// parts of the type extensions.
+fn legacy_factory() -> FormFactoryRef {
+    let listener = Arc::new(PasswordHasherListener::new(password_hasher(), None));
+    let form_type: FormTypeExtensionRef =
+        Arc::new(FormTypePasswordHasherExtension::new(Arc::clone(&listener)));
+    let password_type: FormTypeExtensionRef =
+        Arc::new(PasswordTypePasswordHasherExtension::new(listener));
+    create_form_factory_builder()
+        .add_type_extension(&form_type)
+        .add_type_extension(&password_type)
+        .get_form_factory()
+}
+
+/// Runs `test` and expects the [`LEGACY_DEPRECATIONS`].
+fn assert_legacy(test: impl FnOnce() -> Result<(), Error>) -> Result<(), Error> {
+    let (result, deprecations) = collect(test);
+    result?;
+    let messages: Vec<_> = deprecations
+        .iter()
+        .map(|deprecation| String::from_utf8_lossy(&deprecation.message).into_owned())
+        .collect();
+    for expected in LEGACY_DEPRECATIONS {
+        assert!(
+            messages.iter().any(|message| message == expected),
+            "{expected}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testLegacyPasswordHashWithoutValidator() -> Result<(), Error> {
+    assert_legacy(|| {
+        let factory = legacy_factory();
+        let user = User::object();
+
+        let form = plain_password_builder(&factory, &user)?.get_form()?;
+        form.submit(
+            Value::Array(options(&[("plainPassword", Value::from("PlainPassword"))])),
+            true,
+        )?;
+
+        assert!(form.is_valid()?);
+        assert_eq!(Value::from(HASHED_PASSWORD), User::get_password(&user));
+        Ok(())
+    })
+}
+
+#[test]
+fn testLegacyPasswordThatFailedToHashIsNotHashedAgain() -> Result<(), Error> {
+    assert_legacy(|| assert_failed_password_is_not_hashed_again(&legacy_factory()))
 }
 
 #[test]

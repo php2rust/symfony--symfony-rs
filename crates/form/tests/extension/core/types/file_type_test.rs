@@ -12,7 +12,10 @@ use symfony_form::exception::Error;
 use symfony_form::extension::core::core_extension::CoreLoader;
 use symfony_form::extension::core::types::file_type;
 use symfony_form::extension::http_foundation::HttpFoundationRequestHandler;
+use symfony_form::form_builder_interface::FormBuilderRef;
 use symfony_form::form_error_iterator::ErrorItem;
+use symfony_form::form_event::listener;
+use symfony_form::form_events;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::form_interface::FormRef;
@@ -23,6 +26,7 @@ use symfony_http_foundation::uploaded_file::UploadedFile;
 use symfony_translation_contracts::TranslatorTrait;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
+use crate::common::assert_array_is_rejected;
 
 const CASE: Case = Case::new(file_type::CLASS);
 
@@ -93,11 +97,16 @@ impl Handler {
 }
 
 /// `$this->factory->createBuilder(static::TESTED_TYPE, null, $options)
-/// ->setRequestHandler($requestHandler)->getForm()`.
-fn form_with(handler: Handler, options: PhpArray) -> Result<FormRef, Error> {
+/// ->setRequestHandler($requestHandler)`.
+fn builder_with(handler: Handler, options: PhpArray) -> Result<FormBuilderRef, Error> {
     let builder = factory().create_builder(CASE.tested_type, Value::Null, options)?;
     builder.set_request_handler(handler.request_handler())?;
-    builder.get_form()
+    Ok(builder)
+}
+
+/// `builder_with($requestHandler, $options)->getForm()`.
+fn form_with(handler: Handler, options: PhpArray) -> Result<FormRef, Error> {
+    builder_with(handler, options)?.get_form()
 }
 
 /// `$form->getErrors()[$index]->getMessage()`.
@@ -279,6 +288,59 @@ fn testSubmitNonArrayValueWhenMultiple() -> Result<(), Error> {
         assert_identical(&empty, &form.get_norm_data()?);
         assert_identical(&empty, &form.get_view_data()?);
     }
+    Ok(())
+}
+
+#[test]
+fn testSubmitArrayValueWhenNotMultipleButAllowed() -> Result<(), Error> {
+    for handler in HANDLERS {
+        let form = form_with(handler, arr!["allow_array_submission" => true])?;
+        form.submit(Value::from(list!["file.txt"]), true)?;
+
+        assert_array_is_rejected(&form);
+    }
+    Ok(())
+}
+
+#[test]
+fn testArraySetByPreSubmitListenersIsDiscardedWhenNotAllowed() -> Result<(), Error> {
+    for handler in HANDLERS {
+        let builder = builder_with(handler, PhpArray::new())?;
+        builder.add_event_listener(
+            form_events::PRE_SUBMIT,
+            listener(|event| event.set_data(Value::from(list!["file.txt"]))),
+            1,
+        )?;
+        let form = builder.get_form()?;
+        form.submit(Value::from("file.txt"), true)?;
+
+        assert_identical(&Value::Null, &form.get_data()?);
+    }
+    Ok(())
+}
+
+#[test]
+fn testPreSubmitListenersCanTurnArraysIntoFileUploads() -> Result<(), Error> {
+    let file = Handler::Native.uploaded_file(&fixture("foo"), "foo.jpg", UPLOAD_ERR_OK);
+
+    let builder = builder_with(Handler::Native, arr!["allow_array_submission" => true])?;
+    builder.add_event_listener(
+        form_events::PRE_SUBMIT,
+        listener(|event| {
+            let upload = match event.get_data() {
+                Value::Array(data) => data.get(&Key::from("upload")).cloned(),
+                _ => None,
+            };
+            event.set_data(upload.unwrap_or_default())
+        }),
+        0,
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(Value::from(arr!["upload" => file.clone()]), true)?;
+
+    assert!(form.is_synchronized());
+    assert_identical(&file, &form.get_data()?);
     Ok(())
 }
 

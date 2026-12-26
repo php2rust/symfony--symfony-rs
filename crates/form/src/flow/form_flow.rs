@@ -124,7 +124,7 @@ impl FormFlow {
             return self.move_back_to(step);
         }
 
-        if !self.move_to(|cursor| cursor.get_previous_step().map(str::to_owned))? {
+        if !self.move_to(FormFlowCursor::get_previous_step)? {
             return Err(Error::new(
                 Class::Runtime,
                 "Cannot determine previous step.",
@@ -139,7 +139,7 @@ impl FormFlow {
     ///
     /// `RuntimeException` when there is no next step.
     pub fn move_next(&self) -> Result<(), Error> {
-        if !self.move_to(|cursor| cursor.get_next_step().map(str::to_owned))? {
+        if !self.move_to(FormFlowCursor::get_next_step)? {
             return Err(Error::new(Class::Runtime, "Cannot determine next step."));
         }
         Ok(())
@@ -271,10 +271,19 @@ impl FormFlow {
 
         let mut data = self.get_data()?;
 
-        if self.config.get_step(step)?.is_skipped(&data)? {
+        let step_node = cursor.get_step_node(step)?;
+
+        if step_node.is_group_or_skipped(&data)? {
             return Err(Error::new(
                 Class::Runtime,
-                format!("Cannot move back to step \"{step}\" because it is a skipped step."),
+                format!(
+                    "Cannot move back to step \"{step}\" because it is {}.",
+                    if step_node.is_group() {
+                        "a group"
+                    } else {
+                        "a skipped step"
+                    }
+                ),
             ));
         }
 
@@ -305,7 +314,7 @@ impl FormFlow {
 
             cursor = cursor.with_current_step(&new_step)?;
 
-            if !self.config.get_step(&new_step)?.is_skipped(&data)? {
+            if !cursor.get_current_step_node().is_group_or_skipped(&data)? {
                 break;
             }
 
@@ -314,11 +323,9 @@ impl FormFlow {
 
                 if self.config.is_auto_reset() {
                     self.reset()?;
-
-                    return Ok(true);
                 }
 
-                break;
+                return Ok(true);
             }
         }
 

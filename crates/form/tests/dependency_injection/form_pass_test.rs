@@ -9,15 +9,31 @@
 //!
 //! Upstream: symfony/form Tests/DependencyInjection/FormPassTest.php
 
+#![allow(
+    clippy::expect_used,
+    reason = "test helpers; a panic is a test failure"
+)]
+
 use std::sync::Arc;
 
 use php_value::compare::loose_equals;
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
+use symfony_form::data_class_type;
 use symfony_form::dependency_injection::FormPass;
+use symfony_form::extension::core::types::textarea_type;
+
+use crate::common::assert_same;
+use crate::fixtures::as_form_type::{
+    self, ADDRESS_TRAIT, ADMIN_DATA, BAD_FIELD_TYPE, CAR_DATA, CONTACT_DATA, DATA_CLASS_OPTION,
+    DUPLICATE_FIELD, DUPLICATE_PARENT_FIELD, KEYNOTE_SPEAKER_DATA, NAME_PATH_CONFLICT,
+    OBJECT_OPTION, PARENT_WITH_PUBLIC_FIELD, PERSON_DATA, SPEAKER_DATA, USER_DATA, VEHICLE_DATA,
+};
 
 const CLASS: &str = "Symfony\\Component\\Form\\Tests\\DependencyInjection\\FormPassTest";
 const NAMESPACE: &str = "Symfony\\Component\\Form\\Tests\\DependencyInjection";
@@ -77,6 +93,25 @@ fn registry() -> Arc<ClassRegistry> {
         &without_extended_types_type_extension(),
         &[],
     ));
+    let parameters = [
+        "formRegistry",
+        "namespaces",
+        "types",
+        "extensions",
+        "guessers",
+        "fileLinkFormatter",
+        "dataClassTypes",
+    ];
+    registry.add_class(
+        ClassMetadata::class(DEBUG_COMMAND).with_method(
+            MethodMetadata::public("__construct").with_parameters(
+                parameters
+                    .map(|name| ParameterMetadata::new(name, None))
+                    .to_vec(),
+            ),
+        ),
+    );
+    as_form_type::reflect(&mut registry);
     Arc::new(registry)
 }
 
@@ -240,6 +275,275 @@ fn testAddTaggedTypesToDebugCommand() {
         ])),
         &argument(&container, "console.command.form_debug", 1),
     );
+}
+
+/// `$container->register($class, $class)->addResourceTag('form.data_class')`.
+fn register_data_class(container: &mut ContainerBuilder, class: &str) {
+    container
+        .register(class, Some(class))
+        .expect("register")
+        .add_resource_tag("form.data_class", PhpArray::new());
+}
+
+/// The abstract `VehicleData` service.
+fn register_vehicle_data(container: &mut ContainerBuilder) {
+    container
+        .register(&format!(".abstract.{VEHICLE_DATA}"), Some(VEHICLE_DATA))
+        .expect("register")
+        .set_abstract(true)
+        .add_resource_tag("form.data_class", PhpArray::new());
+}
+
+/// A container with `form.extension`.
+fn container_with_extension() -> ContainerBuilder {
+    let mut container = create_container_builder();
+    container
+        .set_definition("form.extension", create_extension_definition())
+        .expect("setDefinition");
+    container
+}
+
+/// `$container->getDefinition('.form.data_class_type.'.$class)`.
+fn data_class_definition(container: &ContainerBuilder, class: &str) -> Definition {
+    container
+        .get_definition(&format!(".form.data_class_type.{class}"))
+        .expect("getDefinition")
+}
+
+/// `[null, $options]`: a field with a guessed type.
+fn guessed(options: PhpArray) -> PhpArray {
+    list![Value::Null, options]
+}
+
+#[test]
+fn testDataClassTypes() {
+    let mut container = container_with_extension();
+    register_data_class(&mut container, USER_DATA);
+    register_data_class(&mut container, ADMIN_DATA);
+    register_vehicle_data(&mut container);
+    register_data_class(&mut container, CAR_DATA);
+
+    container.compile(false).expect("compile");
+
+    let user_type = data_class_definition(&container, USER_DATA);
+    assert_eq!(Some(data_class_type::CLASS.to_owned()), user_type.class());
+    assert_same(
+        &list![
+            USER_DATA,
+            FORM_TYPE,
+            "user_data",
+            arr![
+                "name" => guessed(PhpArray::new()),
+                "bio" => list![textarea_type::CLASS, arr!["label" => "Bio"]],
+                "publicName" => guessed(arr!["property_path" => "internalName"]),
+            ],
+            arr!["label" => "User"],
+        ],
+        &user_type.arguments(),
+    );
+
+    for (class, parent) in [
+        (ADMIN_DATA, USER_DATA),
+        (VEHICLE_DATA, FORM_TYPE),
+        (CAR_DATA, VEHICLE_DATA),
+    ] {
+        let definition = data_class_definition(&container, class);
+        assert_eq!(
+            Value::from(parent),
+            definition.argument(1_i64).expect("getArgument")
+        );
+    }
+}
+
+#[test]
+fn testDataClassTypesReadTheFieldsOfParentClassesWithoutAsFormType() {
+    let mut container = container_with_extension();
+    register_data_class(&mut container, SPEAKER_DATA);
+    register_data_class(&mut container, KEYNOTE_SPEAKER_DATA);
+
+    container.compile(false).expect("compile");
+
+    let plain = || guessed(PhpArray::new());
+    assert_same(
+        &list![
+            SPEAKER_DATA,
+            FORM_TYPE,
+            "speaker_data",
+            arr![
+                "email" => plain(),
+                "phoneNumber" => guessed(arr!["property_path" => "phone"]),
+                "city" => plain(),
+                "name" => plain(),
+                "company" => guessed(arr!["label" => "Organization"]),
+                "bio" => plain(),
+            ],
+            PhpArray::new(),
+        ],
+        &data_class_definition(&container, SPEAKER_DATA).arguments(),
+    );
+    assert_same(
+        &list![
+            KEYNOTE_SPEAKER_DATA,
+            SPEAKER_DATA,
+            "keynote_speaker_data",
+            arr!["talk" => plain()],
+            PhpArray::new(),
+        ],
+        &data_class_definition(&container, KEYNOTE_SPEAKER_DATA).arguments(),
+    );
+}
+
+#[test]
+fn testDataClassTypesTrackTheFilesOfTheClassesAndTraitsTheyRead() {
+    let directory =
+        std::env::temp_dir().join(format!("symfony-form-data-classes-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).expect("a directory");
+    let mut classes = (*registry()).clone();
+    let mut files = Vec::new();
+    for class in [SPEAKER_DATA, PERSON_DATA, CONTACT_DATA, ADDRESS_TRAIT] {
+        let name = class.rsplit('\\').next().unwrap_or(class);
+        let file = directory.join(format!("{name}.php"));
+        std::fs::write(&file, "").expect("a file");
+        let file = file.to_str().expect("a path").to_owned();
+        let metadata = classes.class(class).expect("a class");
+        classes.add_class((*metadata).clone().with_file(&file));
+        files.push(file);
+    }
+
+    let mut container = container_with_extension();
+    container.set_class_registry(Arc::new(classes));
+    register_data_class(&mut container, SPEAKER_DATA);
+
+    container.compile(false).expect("compile");
+
+    let resources: Vec<String> = container
+        .get_resources()
+        .iter()
+        .map(|resource| String::from_utf8_lossy(&resource.to_string()).into_owned())
+        .collect();
+    std::fs::remove_dir_all(&directory).expect("remove the directory");
+    for file in files {
+        assert!(resources.contains(&file), "{file} is not in {resources:?}");
+    }
+}
+
+#[test]
+fn testDataClassTypesListTheGuessedFieldsToTheTypeInfoCacheWarmer() {
+    const CACHE_WARMER: &str = "form.type_guesser.type_info.cache_warmer";
+    let mut container = container_with_extension();
+    container
+        .register(
+            CACHE_WARMER,
+            Some("Symfony\\Component\\Form\\CacheWarmer\\TypeInfoFormTypeGuesserCacheWarmer"),
+        )
+        .expect("register")
+        .set_arguments(list![PhpArray::new(), "form_type_guesser.php"])
+        .set_public(true);
+    register_data_class(&mut container, USER_DATA);
+    register_data_class(&mut container, ADMIN_DATA);
+    register_vehicle_data(&mut container);
+    register_data_class(&mut container, CAR_DATA);
+    register_data_class(&mut container, SPEAKER_DATA);
+    register_data_class(&mut container, KEYNOTE_SPEAKER_DATA);
+
+    container.compile(false).expect("compile");
+
+    let expected = arr![
+        USER_DATA => list!["name", "internalName"],
+        ADMIN_DATA => list!["role", "name", "internalName"],
+        VEHICLE_DATA => list!["name"],
+        CAR_DATA => list!["name"],
+        SPEAKER_DATA => list!["email", "phone", "city", "name", "company", "bio"],
+        KEYNOTE_SPEAKER_DATA =>
+            list!["talk", "email", "phone", "city", "name", "company", "bio"],
+    ];
+    match argument(&container, CACHE_WARMER, 0) {
+        Value::Array(fields) => assert_same(&expected, &fields),
+        other => panic!("{other:?} is not an array"),
+    }
+}
+
+#[test]
+fn testDataClassTypesAreAddedToTheDebugCommand() {
+    let mut container = container_with_extension();
+    container
+        .register("form.registry", Some(FORM_REGISTRY))
+        .expect("register");
+    let command = Definition::new(
+        Some(DEBUG_COMMAND),
+        PhpArray::list([reference("form.registry")]),
+    );
+    command.set_public(true);
+    container
+        .set_definition("console.command.form_debug", command)
+        .expect("setDefinition");
+    register_data_class(&mut container, USER_DATA);
+
+    container.compile(false).expect("compile");
+
+    let arguments = container
+        .get_definition("console.command.form_debug")
+        .expect("getDefinition")
+        .arguments();
+    let contains = |expected: PhpArray| {
+        let expected = Value::Array(expected);
+        arguments.values().any(|value| value.identical(&expected))
+    };
+    assert!(contains(list![USER_DATA]));
+    assert!(contains(list![
+        "Symfony\\Component\\Form\\Extension\\Core\\Type",
+        "Symfony\\Component\\Form\\Tests\\Fixtures\\AsFormType",
+    ]));
+}
+
+/// `invalidDataClassProvider()`.
+fn invalid_data_class_provider() -> [(&'static str, String); 7] {
+    [
+        (
+            "stdClass",
+            "The class \"stdClass\" is tagged \"form.data_class\" but has no #[AsFormType] attribute.".to_owned(),
+        ),
+        (
+            DATA_CLASS_OPTION,
+            format!("The \"data_class\" option cannot be set on the #[AsFormType] attribute of class \"{DATA_CLASS_OPTION}\", the class itself is the data class."),
+        ),
+        (
+            BAD_FIELD_TYPE,
+            format!("The form type \"{NAMESPACE}\\NotAClass\" declared on the #[FormField] attribute of property \"{BAD_FIELD_TYPE}::$name\" does not exist."),
+        ),
+        (
+            NAME_PATH_CONFLICT,
+            format!("The \"name\" argument of the #[FormField] attribute of property \"{NAME_PATH_CONFLICT}::$name\" cannot be combined with the \"property_path\" option."),
+        ),
+        (
+            DUPLICATE_FIELD,
+            format!("Duplicate field \"email\" declared on the #[FormField] attribute of property \"{DUPLICATE_FIELD}::$contact\"."),
+        ),
+        (
+            DUPLICATE_PARENT_FIELD,
+            format!("Duplicate field \"email\" declared on the #[FormField] attribute of property \"{PARENT_WITH_PUBLIC_FIELD}::$email\"."),
+        ),
+        (
+            OBJECT_OPTION,
+            format!("The \"choice_filter\" option declared on the #[FormField] attribute of property \"{OBJECT_OPTION}::$name\" contains a value of type \"stdClass\"; only scalar, array, enum and service reference values can be compiled. Use a form type class or a type extension for dynamic options."),
+        ),
+    ]
+}
+
+#[test]
+fn testInvalidDataClass() {
+    for (class, message) in invalid_data_class_provider() {
+        let mut container = container_with_extension();
+        register_data_class(&mut container, class);
+
+        let error = container.compile(false).expect_err("an exception");
+
+        assert_eq!(
+            "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+            error.class()
+        );
+        assert_eq!(message, error.message());
+    }
 }
 
 #[test]

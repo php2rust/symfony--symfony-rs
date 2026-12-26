@@ -9,6 +9,7 @@ use php_value::object::{ArrayIterator, ArrayObject};
 use php_value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::callable::Callable;
+use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::data_mapper::DataMapper;
 use symfony_form::extension::core::event_listener::{DeleteEmpty, ResizeFormListener};
@@ -167,21 +168,64 @@ fn testPostSetDataResizesForm() -> Result<(), Error> {
 #[test]
 fn testPostSetDataRequiresArrayOrTraversable() -> Result<(), Error> {
     let setup = Setup::new()?;
-    let data = Value::from("no array or traversable");
-    let event = FormEvent::new(Kind::PostSetData, setup.form()?, data);
-    let listener = listener(false, false);
-    assert_exception("UnexpectedTypeException", listener.post_set_data(&event));
+    setup
+        .builder
+        .add_event_subscriber(Arc::new(listener(false, false)))?;
+    let form = setup.form()?;
+
+    assert_exception(
+        "UnexpectedTypeException",
+        form.set_data(Value::from("no array or traversable")),
+    );
     Ok(())
 }
 
 #[test]
 fn testPostSetDataDealsWithNullData() -> Result<(), Error> {
     let setup = Setup::new()?;
-    let event = FormEvent::new(Kind::PostSetData, setup.form()?, Value::Null);
-    let listener = listener(false, false);
-    listener.post_set_data(&event)?;
+    setup
+        .builder
+        .add_event_subscriber(Arc::new(listener(false, false)))?;
+    let form = setup.form()?;
+    form.set_data(Value::Null)?;
 
-    assert_eq!(0, setup.builder.count()?);
+    assert_eq!(0, form.count());
+    Ok(())
+}
+
+/// The model transformer from a JSON text to an array.
+fn json_transformer() -> Arc<CallbackTransformer> {
+    Arc::new(CallbackTransformer::new(
+        |value| {
+            let json = value.to_php_string().unwrap_or_default();
+            Ok(php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap_or_default())
+        },
+        |value| {
+            Ok(
+                php_value::json::encode(value, 0, 512).map_or(Value::Bool(false), |encoded| {
+                    encoded.json.map_or(Value::Bool(false), Value::from)
+                }),
+            )
+        },
+    ))
+}
+
+#[test]
+fn testPostSetDataResizesFormFromViewData() -> Result<(), Error> {
+    let setup = Setup::new()?;
+    setup
+        .builder
+        .add_model_transformer(json_transformer(), false)?;
+    setup
+        .builder
+        .add_event_subscriber(Arc::new(listener(false, false)))?;
+
+    let form = setup.form()?;
+    form.set_data(Value::from(r#"{"1":"first","2":"second"}"#))?;
+
+    assert_eq!(2, form.count());
+    assert!(Value::from("first").identical(&child_data(&form, "1")?));
+    assert!(Value::from("second").identical(&child_data(&form, "2")?));
     Ok(())
 }
 
@@ -509,5 +553,31 @@ fn testOnSubmitDeleteEmptyCompoundEntriesIfAllowDelete() -> Result<(), Error> {
         &Value::from(arr!["0" => arr!["name" => "John"]]),
         &form.get_data()?,
     );
+    Ok(())
+}
+
+#[test]
+fn testOnSubmitDeleteEmptyKeepsExistingEntriesOfViewData() -> Result<(), Error> {
+    let setup = Setup::new()?;
+    setup
+        .builder
+        .add_model_transformer(json_transformer(), false)?;
+    setup
+        .builder
+        .add_event_subscriber(Arc::new(ResizeFormListener::new(
+            text_type::CLASS,
+            PhpArray::new(),
+            true,
+            false,
+            DeleteEmpty::Bool(true),
+            None,
+            false,
+        )))?;
+
+    let form = setup.form()?;
+    form.set_data(Value::from(r#"{"first":"a"}"#))?;
+    form.submit(Value::from(arr!["first" => "", "second" => ""]), true)?;
+
+    assert!(Value::from(r#"{"first":null}"#).identical(&form.get_data()?));
     Ok(())
 }

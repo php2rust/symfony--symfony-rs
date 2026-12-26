@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use php_value::object::Closure;
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 
@@ -34,7 +34,18 @@ impl PhpObject for FormClosure {
     }
 }
 
-/// A PHP callable: a closure object. Clones are the same object.
+/// The object and the method name of an `[$object, 'method']` array.
+fn object_method(value: &Value) -> Option<(&Object, String)> {
+    let pair = value.as_array().filter(|pair| pair.len() == 2)?;
+    let object = pair.get(&Key::Int(0))?.as_object()?;
+    match pair.get(&Key::Int(1))? {
+        Value::String(method) => Some((object, method.to_string_lossy().into_owned())),
+        _ => None,
+    }
+}
+
+/// A PHP callable: a closure object, or an object and its method. Clones
+/// are the same object.
 #[derive(Clone, Debug)]
 pub struct Callable(Value);
 
@@ -59,11 +70,18 @@ impl Callable {
         self.0.as_object()?.downcast_ref::<FormClosure>()?.1.clone()
     }
 
-    /// The callable a value holds: a closure, or an object with
-    /// `__invoke()`. `None` for anything else (`is_callable()` is false;
-    /// function names and `[$object, 'method']` arrays are not
-    /// supported).
+    /// The callable a value holds: a closure, an object with
+    /// `__invoke()`, or an `[$object, 'method']` array. `None` for anything
+    /// else (`is_callable()` is false; function names and
+    /// `[class name, 'method']` arrays are not supported).
     pub fn from_value(value: &Value) -> Option<Self> {
+        if let Some((object, method)) = object_method(value) {
+            return object
+                .methods()
+                .iter()
+                .any(|m| m.eq_ignore_ascii_case(&method))
+                .then(|| Self(value.clone()));
+        }
         let object = value.as_object()?;
         let callable = object.downcast_ref::<FormClosure>().is_some()
             || object.downcast_ref::<Closure>().is_some()
@@ -85,6 +103,12 @@ impl Callable {
     ///
     /// What the callable throws.
     pub fn call(&self, arguments: &[Value]) -> Result<Value, Error> {
+        if let Some((object, method)) = object_method(&self.0) {
+            return match object.call_method(&method, arguments) {
+                Some(result) => result.map_err(Error::php),
+                None => Ok(Value::Null),
+            };
+        }
         let Some(object) = self.0.as_object() else {
             return Ok(Value::Null);
         };

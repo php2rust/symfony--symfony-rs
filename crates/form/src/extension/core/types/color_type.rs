@@ -65,9 +65,11 @@ fn value_parameter(value: &Value) -> Value {
 fn pre_submit(
     translator: Option<&Arc<dyn TranslatorInterface>>,
     event: &mut FormEvent,
+    allow_array_submission: bool,
 ) -> Result<(), Error> {
     let value = event.get_data();
     match value {
+        Value::Array(_) if allow_array_submission => return Ok(()),
         Value::Null => return Ok(()),
         Value::String(string) if string.as_bytes().is_empty() => return Ok(()),
         Value::String(string) => {
@@ -121,9 +123,10 @@ impl FormTypeInterface for ColorType {
         }
 
         let translator = self.translator.clone();
+        let allow_array_submission = option(options, "allow_array_submission").is_truthy();
         builder.add_event_listener(
             form_events::PRE_SUBMIT,
-            listener(move |event| pre_submit(translator.as_ref(), event)),
+            listener(move |event| pre_submit(translator.as_ref(), event, allow_array_submission)),
             0,
         )
     }

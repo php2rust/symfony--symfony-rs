@@ -11,6 +11,7 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
+use php_value::compare::loose_equals;
 use php_value::{Key, PhpArray, PhpString, Thrown, Value, ops};
 
 use crate::callable::Callable;
@@ -150,7 +151,7 @@ enum Node {
     /// A `ChoiceView` object.
     View(Value),
     /// A `ChoiceGroupView`: its label and choices.
-    Group(PhpString, Keyed<Self>),
+    Group(Value, Keyed<Self>),
 }
 
 /// The views as a PHP array of view objects.
@@ -193,6 +194,7 @@ struct Context<'a> {
     index: Option<&'a Callable>,
     attr: Option<&'a MapOption>,
     label_translation_parameters: &'a MapOption,
+    help: Option<&'a MapOption>,
     is_preferred: Option<IsPreferred>,
     duplicate_preferred_choices: bool,
 }
@@ -237,6 +239,33 @@ fn map_option(
     }
 }
 
+/// Whether `value` is a `TranslatableInterface` object.
+fn is_translatable(value: &Value) -> bool {
+    value
+        .as_object()
+        .is_some_and(|object| object.instance_of(TRANSLATABLE_INTERFACE))
+}
+
+/// The help of a choice: the callable's result, or `$help[$key] ?? null`,
+/// as a string unless it is translatable.
+fn choice_help(
+    option: Option<&MapOption>,
+    arguments: &[Value],
+    key: &Value,
+) -> Result<Value, Error> {
+    let help = match option {
+        Some(MapOption::Callable(callable)) => callable.call(arguments)?,
+        Some(MapOption::Array(array)) => {
+            array.get(&array_key(key)?).cloned().unwrap_or(Value::Null)
+        }
+        None => Value::Null,
+    };
+    if matches!(help, Value::Null) || is_translatable(&help) {
+        return Ok(help);
+    }
+    Ok(Value::String(string_cast(&help)?))
+}
+
 /// `addChoiceView()`.
 fn add_choice_view(
     context: &mut Context<'_>,
@@ -271,13 +300,13 @@ fn add_choice_view(
             let dynamic_label = label.call(&arguments)?;
             match &dynamic_label {
                 Value::Bool(false) => dynamic_label,
-                Value::Object(object) if object.instance_of(TRANSLATABLE_INTERFACE) => {
-                    dynamic_label
-                }
+                label if is_translatable(label) => dynamic_label,
                 _ => Value::String(string_cast(&dynamic_label)?),
             }
         }
     };
+
+    let help = choice_help(context.help, &arguments, &key)?;
 
     let view = ChoiceView::new(
         choice.clone(),
@@ -294,6 +323,7 @@ fn add_choice_view(
             "labelTranslationParameters",
         )?,
     )
+    .with_help(help)
     .object();
 
     // $isPreferred may be null if no choices are preferred
@@ -345,7 +375,7 @@ fn add_choice_views_from_structured_values(
                     &mut other_views_for_group,
                 )?;
 
-                let label = PhpString::from(key.bytes().into_owned());
+                let label = Value::String(PhpString::from(key.bytes().into_owned()));
                 if !preferred_views_for_group.is_empty() {
                     preferred_views.set(
                         key.clone(),
@@ -381,14 +411,44 @@ fn add_choice_views_from_structured_values(
 
 /// A view or order array entry that PHP would use as a group but is not
 /// one: refused.
-fn not_a_group(label: &PhpString) -> Error {
+fn not_a_group(key: &Key) -> Error {
     Error::new(
         Class::Logic,
         format!(
             "The group \"{}\" has the key of a choice view; this is not supported.",
-            label.to_string_lossy()
+            String::from_utf8_lossy(&key.bytes())
         ),
     )
+}
+
+/// `getGroupKey($groupLabel, $views)`: the key of a group's view.
+///
+/// Translatable group labels cannot be used as array keys. An opaque key
+/// is generated for them instead, reusing the one of an equivalent label
+/// so that choices sharing the same group label end up in the same group
+/// view.
+fn group_key(group_label: &Value, views: &Keyed<Node>) -> Key {
+    if let Value::String(label) = group_label {
+        return Key::from_bytes(label.as_bytes());
+    }
+    for (key, view) in &views.0 {
+        if let Node::Group(label, _) = view
+            && is_translatable(label)
+            && loose_equals(label, group_label)
+        {
+            return key.clone();
+        }
+    }
+
+    // Prefixing with a NUL byte avoids clashing with the integer keys of ungrouped choices
+    let mut i = views.0.len();
+    loop {
+        let key = Key::from_bytes(format!("\0{i}").as_bytes());
+        if views.get(&key).is_none() {
+            return key;
+        }
+        i += 1;
+    }
 }
 
 /// `addChoiceViewsGroupedByCallable()`.
@@ -431,15 +491,17 @@ fn add_choice_views_grouped_by_callable(
         return Ok(());
     }
 
-    let group_labels = match &group_labels {
-        Value::Array(labels) => labels
-            .values()
-            .map(string_cast)
-            .collect::<Result<Vec<_>, _>>()?,
-        other => vec![string_cast(other)?],
+    let group_labels = match group_labels {
+        Value::Array(labels) => labels.values().cloned().collect(),
+        label => vec![label],
     };
     for group_label in group_labels {
-        let group_key = Key::from_bytes(group_label.as_bytes());
+        let group_label = if is_translatable(&group_label) {
+            group_label
+        } else {
+            Value::String(string_cast(&group_label)?)
+        };
+        let group_key = group_key(&group_label, preferred_views);
         // Initialize the group views if necessary. Unnecessarily built group
         // views will be cleaned up at the end of createView()
         if preferred_views.get(&group_key).is_none() {
@@ -449,7 +511,7 @@ fn add_choice_views_grouped_by_callable(
             );
             other_views.set(
                 group_key.clone(),
-                Node::Group(group_label.clone(), Keyed::default()),
+                Node::Group(group_label, Keyed::default()),
             );
         }
         if preferred_views_order.get(&group_key).is_none() {
@@ -460,11 +522,11 @@ fn add_choice_views_grouped_by_callable(
             preferred_views.get_mut(&group_key),
             preferred_views_order.get_mut(&group_key),
         ) else {
-            return Err(not_a_group(&group_label));
+            return Err(not_a_group(&group_key));
         };
         let mut other_group = match other_views.get_mut(&group_key) {
             Some(Node::Group(_, other)) => std::mem::take(other),
-            _ => return Err(not_a_group(&group_label)),
+            _ => return Err(not_a_group(&group_key)),
         };
         let result = add_choice_view(
             context,
@@ -518,6 +580,7 @@ struct Arguments {
     group_by: Option<Callable>,
     attr: Option<MapOption>,
     label_translation_parameters: MapOption,
+    help: Option<MapOption>,
 }
 
 impl Arguments {
@@ -561,6 +624,7 @@ impl Arguments {
             false,
         )?
         .unwrap_or(MapOption::Array(PhpArray::new()));
+        let help = map_argument(&options.help, 9, "help", true)?;
 
         Ok(Self {
             is_preferred,
@@ -569,6 +633,7 @@ impl Arguments {
             group_by,
             attr,
             label_translation_parameters,
+            help,
         })
     }
 }
@@ -632,6 +697,7 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
             group_by,
             attr,
             label_translation_parameters,
+            help,
         } = Arguments::parse(options)?;
 
         // The names are generated from an incrementing integer by default
@@ -642,6 +708,7 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
             index: index.as_ref(),
             attr: attr.as_ref(),
             label_translation_parameters: &label_translation_parameters,
+            help: help.as_ref(),
             is_preferred,
             duplicate_preferred_choices: options.duplicate_preferred_choices,
         };
