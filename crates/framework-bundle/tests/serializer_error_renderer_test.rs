@@ -300,7 +300,7 @@ fn the_service_constructor_takes_the_preferred_format_closure_and_a_json_header(
         .unwrap();
     let headers = flatten.get_headers();
     assert_eq!(
-        Some(&Value::from("application/json")),
+        Some(&Value::from("application/problem+json")),
         headers.get(&"Content-Type".into())
     );
     assert_eq!(Some(&Value::from("Accept")), headers.get(&"Vary".into()));

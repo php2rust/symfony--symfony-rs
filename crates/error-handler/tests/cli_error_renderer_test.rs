@@ -69,6 +69,11 @@ fn testComposerHintsOnlyChangeExceptionMessages() {
 fn testComposerHintsKeepAnonymousClassNamesNormalized(#[case] binary_name: Option<&str>) {
     set_server(BINARY_NAME, binary_name);
 
+    symfony_var_dumper::reflection::register_class(
+        "Exception@anonymous\0/app/src/a.php:12$0",
+        b"/app/src/a.php",
+        12,
+    );
     let exception = Thrown::new(
         "RuntimeException",
         "Cannot use \"Exception@anonymous\0/app/src/a.php:12$0\". Try running \"composer require acme/package\".",

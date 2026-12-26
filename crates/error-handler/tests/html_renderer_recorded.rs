@@ -187,7 +187,16 @@ fn pages_match_php() {
         let page = |rendered: &PhpString| {
             let page = page(rendered);
             match &source {
-                Some(source) => page.replace(source.as_str(), "%SOURCE%"),
+                Some(source) => {
+                    let page = page.replace(source.as_str(), "%SOURCE%");
+                    // The page also shows the directory and, in bold, the
+                    // name: those of the recorder's file.
+                    let (directory, name) = source.rsplit_once('/').expect("a path");
+                    page.replace(
+                        &format!("{directory}/<strong>{name}</strong>"),
+                        "/tmp/<strong>symfony-rs-source.php</strong>",
+                    )
+                }
                 None => page,
             }
         };

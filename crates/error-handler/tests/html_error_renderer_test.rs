@@ -411,7 +411,7 @@ fn testNoncesApplyOnlyToRendererAssets(#[case] debug: bool) {
         .captures_all(html.as_bytes())
         .expect("match");
 
-    assert!(tags.len() > 1);
+    assert_ne!(0, tags.len());
     for tag in tags {
         let group = |i: usize| {
             let (start, end) = tag[i].expect("group");

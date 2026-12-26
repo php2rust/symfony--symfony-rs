@@ -100,7 +100,7 @@ foreach ($cases as $name => $case) {
     // No file and no trace: no file excerpt (of this recorder) on the page.
     $exception = FlattenException::createFromThrowable(new \RuntimeException('Foo'));
     $exception->setTrace([], '/app/src/Kernel.php', 10);
-    $page = $render->invoke($renderer, $exception, 'views/exception.html.php');
+    $page = $render->invoke($renderer, $exception);
     $start = strpos($page, '<h2>Logs');
     $end = strpos($page, '<div aria-hidden="true" class="exc-ghost">');
     $out[$name] = ['logs' => $case['logs'], 'errors' => $case['errors'], 'tab' => substr($page, $start, $end - $start)];

@@ -135,11 +135,24 @@ pub struct PhpFileLoader {
     this: Weak<Self>,
 }
 
-/// The key of a path in the registry: `\` and `/` alike.
+/// The key of a path in the registry: `\` and `/` alike, without `.` and
+/// `..` (`import('../other.php')` names the file as PHP's `include` does).
 fn file_key(path: &[u8]) -> Vec<u8> {
-    path.iter()
-        .map(|&c| if c == b'\\' { b'/' } else { c })
-        .collect()
+    let mut parts: Vec<&[u8]> = Vec::new();
+    for part in path.split(|&c| c == b'\\' || c == b'/') {
+        match part {
+            b"." => {}
+            b".."
+                if parts
+                    .last()
+                    .is_some_and(|last| !matches!(*last, b"" | b"..")) =>
+            {
+                parts.pop();
+            }
+            part => parts.push(part),
+        }
+    }
+    parts.join(&b'/')
 }
 
 /// `!$type`.

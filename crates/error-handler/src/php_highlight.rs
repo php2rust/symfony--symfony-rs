@@ -8,12 +8,14 @@
 //!   tags, variables, numbers and names `#0000BB`, keywords and other
 //!   symbols `#007700`; whitespace keeps the current color;
 //! - a run of tokens of one color is one `<span style="color: ...">`;
-//! - the text is escaped with `&`, `<` and `>` as references.
+//! - the text is escaped with `&`, `<` and `>` as references, and a tab is
+//!   four spaces.
 //!
-//! The tokens are symfony-routing's `token_get_all()`. A double-quoted
-//! string or heredoc is split at its simple `$variable`s, which PHP
-//! colors as variables; complex interpolation (`{$...}`, `->`, `[...]`
-//! after a variable) stays in the string's color.
+//! The tokens are symfony-routing's `token_get_all()`, which gives a string
+//! as one token. An interpolated string is split here as PHP splits it, at
+//! its variables (`$name`, `$name[0]`, `$name->property`) and its
+//! expressions (`{$...}`, `${...}`), and a heredoc or nowdoc at its opening
+//! and closing marks, which have the color of keywords.
 //!
 //! Upstream: none
 
@@ -88,36 +90,7 @@ fn highlight(code: &[u8], attribute: impl Fn(&str) -> String) -> Vec<u8> {
         current: HTML,
         attribute,
     };
-    for token in token_get_all(code) {
-        match token {
-            Token::Char(c) => {
-                let color = if c == b'"' { STRING } else { KEYWORD };
-                out.write(Some(color), &[c]);
-            }
-            Token::Named(kind, text) => match kind {
-                Kind::InlineHtml => out.write(Some(HTML), text),
-                Kind::Whitespace => out.write(None, text),
-                Kind::Comment | Kind::DocComment => out.write(Some(COMMENT), text),
-                Kind::Text => out.string(text),
-                Kind::OpenTag
-                | Kind::CloseTag
-                | Kind::Variable
-                | Kind::Number
-                | Kind::String
-                | Kind::NameQualified
-                | Kind::NameFullyQualified
-                | Kind::NameRelative => out.write(Some(DEFAULT), text),
-                Kind::NsSeparator
-                | Kind::Class
-                | Kind::Namespace
-                | Kind::New
-                | Kind::Keyword
-                | Kind::DoubleColon
-                | Kind::ObjectOperator
-                | Kind::Attribute => out.write(Some(KEYWORD), text),
-            },
-        }
-    }
+    out.tokens(&token_get_all(code));
     if out.current != HTML {
         out.out.extend_from_slice(b"</span>");
     }
@@ -152,46 +125,173 @@ impl<F: Fn(&str) -> String> Highlighter<F> {
                 b'&' => self.out.extend_from_slice(b"&amp;"),
                 b'<' => self.out.extend_from_slice(b"&lt;"),
                 b'>' => self.out.extend_from_slice(b"&gt;"),
+                b'\t' => self.out.extend_from_slice(b"    "),
                 b => self.out.push(b),
             }
         }
     }
 
-    /// A string literal: a single-quoted one, a nowdoc or a string
-    /// without variables is one token; an interpolated one is split at
-    /// its `$variable`s.
-    fn string(&mut self, text: &[u8]) {
-        let interpolated = text.first() == Some(&b'"')
-            || (text.starts_with(b"<<<") && !text[3..].trim_ascii_start().starts_with(b"'"));
-        if !interpolated {
-            self.write(Some(STRING), text);
-            return;
+    fn tokens(&mut self, tokens: &[Token<'_>]) {
+        for token in tokens {
+            match *token {
+                Token::Char(c) => {
+                    let color = if c == b'"' { STRING } else { KEYWORD };
+                    self.write(Some(color), &[c]);
+                }
+                Token::Named(kind, text) => match kind {
+                    Kind::InlineHtml => self.write(Some(HTML), text),
+                    Kind::Whitespace => self.write(None, text),
+                    Kind::Comment | Kind::DocComment => self.write(Some(COMMENT), text),
+                    Kind::Text => self.string(text),
+                    Kind::OpenTag
+                    | Kind::CloseTag
+                    | Kind::Variable
+                    | Kind::Number
+                    | Kind::String
+                    | Kind::NameQualified
+                    | Kind::NameFullyQualified
+                    | Kind::NameRelative => self.write(Some(DEFAULT), text),
+                    Kind::NsSeparator
+                    | Kind::Class
+                    | Kind::Namespace
+                    | Kind::New
+                    | Kind::Keyword
+                    | Kind::DoubleColon
+                    | Kind::ObjectOperator
+                    | Kind::Attribute => self.write(Some(KEYWORD), text),
+                },
+            }
         }
+    }
+
+    /// A string literal: a single-quoted one is one token, and a
+    /// double-quoted one is split at what it interpolates.
+    fn string(&mut self, text: &[u8]) {
+        if text.first() == Some(&b'"') {
+            self.interpolated(text);
+        } else if text.starts_with(b"<<<") {
+            self.heredoc(text);
+        } else {
+            self.write(Some(STRING), text);
+        }
+    }
+
+    /// `<<<LABEL`, `<<<"LABEL"` or `<<<'LABEL'` with its line break, the
+    /// text, and the label again with its indentation.
+    fn heredoc(&mut self, text: &[u8]) {
+        let start = text
+            .iter()
+            .position(|&b| b == b'\n')
+            .map_or(text.len(), |at| at + 1);
+        let end = text
+            .iter()
+            .rposition(|&b| b == b'\n')
+            .map_or(text.len(), |at| at + 1);
+        self.write(Some(KEYWORD), &text[..start]);
+        if text[3..].trim_ascii_start().starts_with(b"'") {
+            if start < end {
+                self.write(Some(STRING), &text[start..end]);
+            }
+        } else {
+            self.interpolated(&text[start..end.max(start)]);
+        }
+        if end > start || text.len() > start {
+            self.write(Some(KEYWORD), &text[end.max(start)..]);
+        }
+    }
+
+    fn interpolated(&mut self, text: &[u8]) {
         let mut start = 0;
         let mut i = 0;
         while i < text.len() {
-            match text[i] {
-                b'\\' => i += 2,
-                b'$' if text
-                    .get(i + 1)
-                    .is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_' || *c >= 0x80) =>
-                {
-                    if start < i {
-                        self.write(Some(STRING), &text[start..i]);
-                    }
-                    let end = text[i + 1..]
-                        .iter()
-                        .position(|c| !(c.is_ascii_alphanumeric() || *c == b'_' || *c >= 0x80))
-                        .map_or(text.len(), |p| i + 1 + p);
-                    self.write(Some(DEFAULT), &text[i..end]);
-                    start = end;
-                    i = end;
+            let next = text.get(i + 1).copied().unwrap_or_default();
+            let end = match text[i] {
+                b'\\' => {
+                    i += 2;
+                    continue;
                 }
-                _ => i += 1,
+                b'$' if is_name_start(next) => variable_end(text, i),
+                b'$' if next == b'{' => expression_end(text, i + 1),
+                b'{' if next == b'$' => expression_end(text, i),
+                _ => {
+                    i += 1;
+                    continue;
+                }
+            };
+            if start < i {
+                self.write(Some(STRING), &text[start..i]);
             }
+            // `${` is one token, which token_get_all() does not know.
+            let code = if text[i] == b'$' && next == b'{' {
+                self.write(Some(KEYWORD), b"${");
+                &text[i + 2..end]
+            } else {
+                &text[i..end]
+            };
+            let code = [b"<?php ", code].concat();
+            self.tokens(token_get_all(&code).get(1..).unwrap_or_default());
+            start = end;
+            i = end;
         }
         if start < text.len() {
-            self.write(Some(STRING), &text[start.min(text.len())..]);
+            self.write(Some(STRING), &text[start..]);
         }
     }
+}
+
+const fn is_name_start(b: u8) -> bool {
+    b.is_ascii_alphabetic() || b == b'_' || b >= 0x80
+}
+
+/// The end of the name at `start`.
+fn name_end(text: &[u8], start: usize) -> usize {
+    text[start..]
+        .iter()
+        .position(|&b| !(is_name_start(b) || b.is_ascii_digit()))
+        .map_or(text.len(), |at| start + at)
+}
+
+/// The end of the variable at `start`, with one `[offset]`, `->property`
+/// or `?->property`.
+fn variable_end(text: &[u8], start: usize) -> usize {
+    let end = name_end(text, start + 1);
+    let rest = &text[end..];
+    if rest.first() == Some(&b'[') {
+        return rest
+            .iter()
+            .position(|&b| b == b']')
+            .map_or(end, |at| end + at + 1);
+    }
+    for operator in [&b"->"[..], b"?->"] {
+        if rest.starts_with(operator)
+            && rest.get(operator.len()).copied().is_some_and(is_name_start)
+        {
+            return name_end(text, end + operator.len());
+        }
+    }
+    end
+}
+
+/// The end of the expression whose `{` is at `start`: after its `}`.
+fn expression_end(text: &[u8], start: usize) -> usize {
+    let mut depth = 0_usize;
+    let mut quote = None;
+    let mut i = start;
+    while i < text.len() {
+        match (text[i], quote) {
+            (b'\\', Some(_)) => i += 1,
+            (b, Some(open)) if b == open => quote = None,
+            (b @ (b'"' | b'\''), None) => quote = Some(b),
+            (b'{', None) => depth += 1,
+            (b'}', None) => {
+                depth -= 1;
+                if depth == 0 {
+                    return i + 1;
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    text.len()
 }
