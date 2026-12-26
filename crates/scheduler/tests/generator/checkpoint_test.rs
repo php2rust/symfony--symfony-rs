@@ -8,8 +8,10 @@ use std::sync::{Arc, Mutex};
 use php_date::DateTimeImmutable;
 use php_value::{Key as ArrayKey, PhpArray, Value};
 use psr_cache::CacheItemPoolInterface;
-use symfony_cache::ArrayAdapter;
-use symfony_cache_contracts::{CacheInterface, ItemInterface, METADATA_EXPIRY};
+use symfony_cache::{ArrayAdapter, CacheItem};
+use symfony_cache_contracts::{
+    CacheInterface, Callback, ItemInterface, METADATA_EXPIRY, METADATA_SAVE_FAILED,
+};
 use symfony_lock::store::InMemoryStore;
 use symfony_lock::{Key, Lock, LockInterface, NoLock, PersistingStoreInterface};
 use symfony_scheduler::exception::Class;
@@ -308,6 +310,48 @@ fn testWithCacheThrowsWhenStateCannotBeSaved() {
     );
 
     let error = checkpoint.acquire(&base()).unwrap_err();
+    assert_eq!(error.class(), &Class::Runtime);
+    assert!(
+        error
+            .message()
+            .contains("Failed to save the \"cache\" scheduler checkpoint")
+    );
+}
+
+/// A cache that is only a `CacheInterface`, and that cannot save.
+struct UnsavableCache;
+
+impl CacheInterface for UnsavableCache {
+    type Item = CacheItem;
+
+    fn get(
+        &self,
+        key: &[u8],
+        callback: &mut Callback<'_, CacheItem>,
+        _beta: Option<f64>,
+        metadata: &mut PhpArray,
+    ) -> Result<Value, psr_cache::Throwable> {
+        let mut save = true;
+        metadata.insert(METADATA_SAVE_FAILED, Value::Bool(true));
+        callback(&mut ArrayAdapter::new().get_item(key)?, &mut save)
+    }
+
+    fn delete(&self, _key: &[u8]) -> Result<bool, psr_cache::Throwable> {
+        Ok(true)
+    }
+}
+
+#[test]
+fn testWithCacheInterfaceThrowsWhenStateCannotBeSaved() {
+    let checkpoint = Checkpoint::new(
+        "cache",
+        Some(no_lock()),
+        Some(StateCache::Cache(Arc::new(UnsavableCache))),
+    );
+
+    let error = checkpoint
+        .acquire(&date("2020-02-20 20:20:20Z"))
+        .unwrap_err();
     assert_eq!(error.class(), &Class::Runtime);
     assert!(
         error

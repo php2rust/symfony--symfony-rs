@@ -21,23 +21,19 @@ pub type BatchKey = Arc<dyn Any + Send + Sync>;
 
 /// `DeferredBatchMessage`.
 #[derive(Debug, Clone)]
-pub struct DeferredBatchMessage {
-    pub transport_name: String,
+pub struct DeferredBatchMessage<C = String> {
+    /// The transport name, or the request id in a parallel worker.
+    pub context: C,
     pub envelope: Envelope,
     pub acked: Acked,
     pub queued_at: f64,
 }
 
-impl DeferredBatchMessage {
-    /// `new DeferredBatchMessage($transportName, $envelope, $acked, $queuedAt)`.
-    pub fn new(
-        transport_name: impl Into<String>,
-        envelope: Envelope,
-        acked: &Acked,
-        queued_at: f64,
-    ) -> Self {
+impl<C> DeferredBatchMessage<C> {
+    /// `new DeferredBatchMessage($context, $envelope, $acked, $queuedAt)`.
+    pub fn new(context: impl Into<C>, envelope: Envelope, acked: &Acked, queued_at: f64) -> Self {
         Self {
-            transport_name: transport_name.into(),
+            context: context.into(),
             envelope,
             acked: Arc::clone(acked),
             queued_at,
@@ -51,15 +47,21 @@ impl DeferredBatchMessage {
 }
 
 /// The deferred messages by batch handler, in insertion order.
-pub type DeferredBatchMessages = Vec<(BatchKey, DeferredBatchMessage)>;
+pub type DeferredBatchMessages<C = String> = Vec<(BatchKey, DeferredBatchMessage<C>)>;
 
 /// `DeferredBatchMessageQueue`.
-#[derive(Debug, Default)]
-pub struct DeferredBatchMessageQueue {
-    messages: Option<DeferredBatchMessages>,
+#[derive(Debug)]
+pub struct DeferredBatchMessageQueue<C = String> {
+    messages: Option<DeferredBatchMessages<C>>,
 }
 
-impl DeferredBatchMessageQueue {
+impl<C> Default for DeferredBatchMessageQueue<C> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<C> DeferredBatchMessageQueue<C> {
     /// `new DeferredBatchMessageQueue()`.
     pub const fn new() -> Self {
         Self { messages: None }
@@ -70,16 +72,16 @@ impl DeferredBatchMessageQueue {
         self.messages.is_some()
     }
 
-    /// `add($batchHandler, $transportName, $envelope, $acked, $queuedAt)`.
+    /// `add($batchHandler, $context, $envelope, $acked, $queuedAt)`.
     pub fn add(
         &mut self,
         batch_handler: BatchKey,
-        transport_name: impl Into<String>,
+        context: impl Into<C>,
         envelope: Envelope,
         acked: &Acked,
         queued_at: f64,
     ) {
-        let message = DeferredBatchMessage::new(transport_name, envelope, acked, queued_at);
+        let message = DeferredBatchMessage::new(context, envelope, acked, queued_at);
         let messages = self.messages.get_or_insert_with(Vec::new);
         match messages
             .iter_mut()
@@ -92,7 +94,7 @@ impl DeferredBatchMessageQueue {
 
     /// `popFlushable($force, $now)`: everything for `true` or `false`; for
     /// a float, the messages queued at least that long ago.
-    pub fn pop_flushable(&mut self, force: super::Force, now: f64) -> DeferredBatchMessages {
+    pub fn pop_flushable(&mut self, force: super::Force, now: f64) -> DeferredBatchMessages<C> {
         let Some(messages) = self.messages.take() else {
             return Vec::new();
         };

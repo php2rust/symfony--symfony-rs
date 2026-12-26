@@ -23,14 +23,14 @@ use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::encoder::xml_encoder::{self, XmlEncoder};
 use symfony_serializer::normalizer::{
-    ArrayDenormalizer, DateTimeNormalizer, ObjectNormalizer, ObjectNormalizerArgs,
-    abstract_normalizer, abstract_object_normalizer,
+    ArrayDenormalizer, DateTimeNormalizer, DenormalizerInterface, ObjectNormalizer,
+    ObjectNormalizerArgs, abstract_normalizer, abstract_object_normalizer,
 };
 use symfony_serializer::php::attribute;
 use symfony_serializer::{Component, SerializerInterface as SymfonySerializerInterface};
 
 use super::class_model::{ClassModel, ModelObject};
-use super::normalizer::FlattenExceptionNormalizer;
+use super::normalizer::{FlattenExceptionNormalizer, MessageStampNormalizer};
 use super::{
     MESSENGER_SERIALIZATION_CONTEXT, MessageTypeAwareSerializerInterface, SerializerInterface,
     classes, stamp_models,
@@ -93,6 +93,9 @@ fn same_object<T: ?Sized, U: ?Sized>(a: &Arc<T>, b: &Arc<U>) -> bool {
 }
 
 impl Serializer {
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Messenger\\Transport\\Serialization\\Serializer";
+
     /// `new Serializer($serializer, $format, $context, $typeToClassMap)`:
     /// `None` is `Serializer::create()`'s serializer.
     ///
@@ -405,170 +408,44 @@ impl Serializer {
         Ok(encoded)
     }
 
-    /// The stamps of the `X-Message-Stamp-*` headers, and the first
-    /// failure among them.
+    /// `decodeStamps()`: the stamps of the headers, and why the first one
+    /// that did not decode failed.
     fn decode_stamps(&self, encoded_envelope: &PhpArray) -> (Vec<Stamp>, Option<Throwable>) {
-        let mut stamps = Vec::new();
-        let mut failure: Option<Throwable> = None;
-        let headers = match encoded_envelope.get(&"headers".into()) {
-            Some(Value::Array(headers)) => headers.clone(),
-            _ => PhpArray::new(),
-        };
-        for (name, value) in headers.iter() {
-            let name = String::from_utf8_lossy(&name.bytes()).into_owned();
-            let Some(class) = name.strip_prefix(STAMP_HEADER_PREFIX) else {
-                continue;
-            };
-            match self.decode_stamp_header(class, value) {
-                Ok(decoded) => stamps.extend(decoded),
-                Err(error) => {
-                    failure.get_or_insert(error);
+        let mut values = Vec::new();
+        if let Some(Value::Array(headers)) = encoded_envelope.get(&"headers".into()) {
+            for (name, value) in headers.iter() {
+                let name = String::from_utf8_lossy(&name.bytes()).into_owned();
+                if let Some(class) = name.strip_prefix(STAMP_HEADER_PREFIX) {
+                    values.push((class.to_owned(), value.clone()));
                 }
             }
         }
 
-        let stamps = stamps
-            .into_iter()
-            .map(|stamp| {
-                if let Some(serializer_stamp) = stamp_as::<SerializerStamp>(&stamp) {
-                    let mut context = serializer_stamp.get_context().clone();
-                    for key in CODE_AFFECTING_CONTEXT_OPTIONS {
-                        context.remove(&key.into());
-                    }
-                    return Arc::new(SerializerStamp::new(context)) as Stamp;
-                }
-                if let Some(validation_stamp) = stamp_as::<ValidationStamp>(&stamp)
-                    && let Value::Array(groups) = validation_stamp.get_groups()
-                    && let Some(inner) = groups.get(&"groups".into())
-                    && let Some(sequence) = group_sequence(inner)
-                {
-                    // without type information, a GroupSequence decodes
-                    // as an array
-                    return Arc::new(ValidationStamp::new(sequence)) as Stamp;
-                }
-                stamp
-            })
-            .collect();
-        (stamps, failure)
-    }
-
-    /// The stamps of one header.
-    fn decode_stamp_header(
-        &self,
-        class: &str,
-        value: &Value,
-    ) -> std::result::Result<Vec<Stamp>, Throwable> {
-        let failed = |message: String, code: i64, previous: Option<Throwable>| -> Throwable {
-            let mut exception = MessengerException::new(
-                ExceptionClass::MessageDecodingFailed(PhpArray::new()),
-                message,
-            )
-            .with_code(code);
-            if let Some(previous) = previous {
-                exception = exception.with_previous(previous);
-            }
-            Arc::new(exception)
-        };
-        if !is_subclass_of(class, STAMP_INTERFACE)? {
-            return Err(failed(
-                format!("Could not decode stamp: \"{class}\" is not a \"{STAMP_INTERFACE}\"."),
-                0,
-                None,
-            ));
-        }
-        // encoding strips these stamps, so they never come from a
-        // transport
-        if is_subclass_of(class, NON_SENDABLE_STAMP_INTERFACE)? {
-            return Ok(Vec::new());
-        }
-        let decoded = if class.eq_ignore_ascii_case(ValidationStamp::CLASS)
-            && self.format == xml_encoder::FORMAT
-            && self.inner.as_decoder().is_some()
-            && self.inner.as_denormalizer().is_some()
-        {
-            self.decode_xml_validation_stamps(value)
-        } else {
-            self.symfony()
-                .deserialize(
-                    value,
-                    &format!("{class}[]"),
-                    &self.format,
-                    &self.stamp_context,
-                )
-                .and_then(|decoded| objects_of(&decoded))
-        };
-        let objects = decoded.map_err(|error| {
-            if error.is_serializer_exception() {
-                let previous = serializer_throwable(&error);
-                failed(
-                    format!("Could not decode stamp: {}", error.get_message()),
-                    int_code(&previous),
-                    Some(previous),
-                )
-            } else {
-                serializer_throwable(&error)
-            }
-        })?;
-        let mut stamps = Vec::new();
-        for object in objects {
-            match stamp_models::from_object(&object) {
-                Ok(Some(stamp)) => stamps.push(stamp),
-                Ok(None) => {}
-                Err(thrown) => return Err(Arc::new(thrown)),
-            }
-        }
-        Ok(stamps)
-    }
-
-    /// The XML encoder decodes a list of one group as the group itself,
-    /// and an empty list as an empty string.
-    fn decode_xml_validation_stamps(
-        &self,
-        value: &Value,
-    ) -> symfony_serializer::Result<Vec<Object>> {
-        let (Some(decoder), Some(denormalizer)) =
-            (self.inner.as_decoder(), self.inner.as_denormalizer())
-        else {
-            return Ok(Vec::new());
-        };
-        let bytes = value
-            .to_php_string()
-            .map_or_else(Vec::new, |s| s.as_bytes().to_vec());
-        let data_list = decoder.decode(&bytes, &self.format, &self.stamp_context)?;
-        let items = match data_list {
-            Value::Array(items) => items,
-            Value::Null => PhpArray::new(),
-            other => PhpArray::list([other]),
-        };
-        let mut stamps = Vec::new();
-        for (_, data) in items.iter() {
-            let groups = match data {
-                Value::Array(data) => data.get(&"groups".into()).cloned(),
-                _ => None,
-            };
-            if let Some(Value::String(groups)) = groups {
-                let list = if groups.as_bytes().is_empty() {
-                    PhpArray::new()
-                } else {
-                    PhpArray::list([Value::String(groups)])
+        decode_stamp_values(&values, &|class, value| {
+            if class == ValidationStamp::CLASS
+                && self.format == xml_encoder::FORMAT
+                && let Some(decoder) = self.inner.as_decoder()
+                && let Some(denormalizer) = self.inner.as_denormalizer()
+            {
+                let bytes = value
+                    .to_php_string()
+                    .map_or_else(Vec::new, |s| s.as_bytes().to_vec());
+                let data = match decoder.decode(&bytes, &self.format, &self.stamp_context)? {
+                    Value::Array(data) => data,
+                    Value::Null => PhpArray::new(),
+                    other => PhpArray::list([other]),
                 };
-                let stamp = ModelObject::with_properties(
-                    ClassModel::of(ValidationStamp::CLASS)
-                        .unwrap_or_else(|| unreachable!("declared")),
-                    &PhpArray::from_iter([(Key::from("groups"), Value::Array(list))]),
-                );
-                stamps.push(Arc::new(stamp) as Object);
-            } else {
-                let stamp = denormalizer.denormalize(
-                    data.clone(),
-                    ValidationStamp::CLASS,
-                    Some(&self.format),
-                    &self.stamp_context,
-                )?;
-                stamps.extend(objects_of(&PhpArray::list([stamp]).into())?);
+                return denormalize_xml_validation_stamps(&data, denormalizer, &self.stamp_context);
             }
-        }
-        Ok(stamps)
+
+            let decoded = self.symfony().deserialize(
+                value,
+                &format!("{class}[]"),
+                &self.format,
+                &self.stamp_context,
+            )?;
+            objects_of(&decoded)
+        })
     }
 
     fn encode_stamps(&self, envelope: &Envelope) -> Result<PhpArray> {
@@ -633,6 +510,137 @@ impl Serializer {
         map.insert(message_class, ty.clone());
         ty
     }
+}
+
+/// `Serializer::decodeStampValues()` (internal): the stamps of an envelope
+/// read from a transport, from their encoded values by stamp class, and
+/// why the first one that did not decode failed. `decode` gives the
+/// objects of a class.
+pub(super) fn decode_stamp_values(
+    values: &[(String, Value)],
+    decode: &dyn Fn(&str, &Value) -> symfony_serializer::Result<Vec<Object>>,
+) -> (Vec<Stamp>, Option<Throwable>) {
+    let mut stamps = Vec::new();
+    let mut failure: Option<Throwable> = None;
+    for (class, value) in values {
+        match decode_stamp_value(class, value, decode) {
+            Ok(decoded) => stamps.extend(decoded),
+            Err(error) => {
+                failure.get_or_insert(error);
+            }
+        }
+    }
+
+    let stamps = stamps
+        .into_iter()
+        .map(|stamp| {
+            if let Some(serializer_stamp) = stamp_as::<SerializerStamp>(&stamp) {
+                let mut context = serializer_stamp.get_context().clone();
+                for key in CODE_AFFECTING_CONTEXT_OPTIONS {
+                    context.remove(&key.into());
+                }
+                return Arc::new(SerializerStamp::new(context)) as Stamp;
+            }
+            if let Some(validation_stamp) = stamp_as::<ValidationStamp>(&stamp)
+                && let Value::Array(groups) = validation_stamp.get_groups()
+                && let Some(sequence) = group_sequence(groups)
+            {
+                // without type information, a GroupSequence decodes as an
+                // array
+                return Arc::new(ValidationStamp::new(sequence)) as Stamp;
+            }
+            stamp
+        })
+        .collect();
+    (stamps, failure)
+}
+
+fn decode_stamp_value(
+    class: &str,
+    value: &Value,
+    decode: &dyn Fn(&str, &Value) -> symfony_serializer::Result<Vec<Object>>,
+) -> std::result::Result<Vec<Stamp>, Throwable> {
+    let failed = |message: String, code: i64, previous: Option<Throwable>| -> Throwable {
+        let mut exception = MessengerException::new(
+            ExceptionClass::MessageDecodingFailed(PhpArray::new()),
+            message,
+        )
+        .with_code(code);
+        if let Some(previous) = previous {
+            exception = exception.with_previous(previous);
+        }
+        Arc::new(exception)
+    };
+    if !is_subclass_of(class, STAMP_INTERFACE)? {
+        return Err(failed(
+            format!("Could not decode stamp: \"{class}\" is not a \"{STAMP_INTERFACE}\"."),
+            0,
+            None,
+        ));
+    }
+    // encoding strips these stamps, so they never come from a transport
+    if is_subclass_of(class, NON_SENDABLE_STAMP_INTERFACE)? {
+        return Ok(Vec::new());
+    }
+    let objects = decode(class, value).map_err(|error| {
+        if error.is_serializer_exception() {
+            let previous = serializer_throwable(&error);
+            failed(
+                format!("Could not decode stamp: {}", error.get_message()),
+                int_code(&previous),
+                Some(previous),
+            )
+        } else {
+            serializer_throwable(&error)
+        }
+    })?;
+    let mut stamps = Vec::new();
+    for object in objects {
+        match stamp_models::from_object(&object) {
+            Ok(Some(stamp)) => stamps.push(stamp),
+            Ok(None) => {}
+            Err(thrown) => return Err(Arc::new(thrown)),
+        }
+    }
+    Ok(stamps)
+}
+
+/// `Serializer::denormalizeXmlValidationStamps()` (internal): the XML
+/// encoder decodes a list of one group as the group itself, and an empty
+/// list as an empty string.
+pub(super) fn denormalize_xml_validation_stamps(
+    data: &PhpArray,
+    denormalizer: &dyn DenormalizerInterface,
+    context: &PhpArray,
+) -> symfony_serializer::Result<Vec<Object>> {
+    let mut stamps = Vec::new();
+    for (_, stamp_data) in data.iter() {
+        let groups = match stamp_data {
+            Value::Array(stamp_data) => stamp_data.get(&"groups".into()).cloned(),
+            _ => None,
+        };
+        if let Some(Value::String(groups)) = groups {
+            let list = if groups.as_bytes().is_empty() {
+                PhpArray::new()
+            } else {
+                PhpArray::list([Value::String(groups)])
+            };
+            let stamp = ModelObject::with_properties(
+                ClassModel::of(ValidationStamp::CLASS).unwrap_or_else(|| unreachable!("declared")),
+                &PhpArray::from_iter([(Key::from("groups"), Value::Array(list))]),
+            );
+            stamps.push(Arc::new(stamp) as Object);
+        } else {
+            let stamp = denormalizer.denormalize(
+                stamp_data.clone(),
+                ValidationStamp::CLASS,
+                Some(xml_encoder::FORMAT),
+                context,
+            )?;
+            stamps.extend(objects_of(&PhpArray::list([stamp]).into())?);
+        }
+    }
+    Ok(stamps)
 }
 
 /// The `serializedTypeName` of the first `#[AsMessage]` of `class` that
@@ -765,7 +773,7 @@ impl ThrowableInterface for SerializerError {
 }
 
 /// The objects of a denormalized list.
-fn objects_of(value: &Value) -> symfony_serializer::Result<Vec<Object>> {
+pub(super) fn objects_of(value: &Value) -> symfony_serializer::Result<Vec<Object>> {
     let Value::Array(items) = value else {
         return Err(symfony_serializer::Error::unexpected_value(format!(
             "Expected an array of objects, \"{}\" given.",
@@ -779,15 +787,19 @@ fn objects_of(value: &Value) -> symfony_serializer::Result<Vec<Object>> {
 }
 
 /// `new GroupSequence((array) $groups['groups'])`, as a value.
-fn group_sequence(groups: &Value) -> Option<Value> {
+fn group_sequence(groups: &PhpArray) -> Option<Value> {
     #[cfg(feature = "validator")]
     {
-        let list = match groups {
+        let list = match groups.get(&"groups".into())? {
+            Value::Null => return None,
             Value::Array(list) => Value::Array(list.clone()),
             other => Value::Array(PhpArray::list([other.clone()])),
         };
+        let cascade = groups
+            .get(&"cascadeCurrentGroup".into())
+            .is_some_and(Value::is_truthy);
         symfony_validator::constraints::group_sequence::GroupSequence::from_value(&list)
-            .map(|sequence| Value::Object(Arc::new(sequence)))
+            .map(|sequence| Value::Object(Arc::new(sequence.with_cascade_current_group(cascade))))
     }
     #[cfg(not(feature = "validator"))]
     {
@@ -799,7 +811,7 @@ fn group_sequence(groups: &Value) -> Option<Value> {
 /// The message as the value the serializer normalizes: a
 /// `MessageDecodingFailedException` as an exception object with its
 /// getters.
-fn message_value(message: &Object) -> Value {
+pub(super) fn message_value(message: &Object) -> Value {
     if let Some(exception) = (&**message as &dyn PhpObject).downcast_ref::<MessengerException>() {
         return Value::Object(Arc::new(exception_object(exception)));
     }
@@ -874,6 +886,7 @@ fn default_serializer() -> Result<Component> {
     )]
     let mut normalizers: Vec<Component> = vec![
         Arc::new(FlattenExceptionNormalizer::new()),
+        Arc::new(MessageStampNormalizer::new()),
         Arc::new(DateTimeNormalizer::new(&PhpArray::new())),
         Arc::new(ArrayDenormalizer::new()),
         Arc::new(object_normalizer),
@@ -907,7 +920,15 @@ impl SerializerInterface for Serializer {
 }
 
 impl MessageTypeAwareSerializerInterface for Serializer {
-    fn get_message_type(&self, encoded_envelope: &PhpArray) -> Option<String> {
+    fn get_message_type(
+        &self,
+        encoded_envelope: &PhpArray,
+        trigger_deprecation: bool,
+    ) -> Option<String> {
+        if trigger_deprecation {
+            super::message_type_deprecation(&format!("{}::getMessageType", Self::CLASS));
+        }
+
         header_string(encoded_envelope, "type").map(|ty| self.class_of_type(&ty).to_owned())
     }
 }

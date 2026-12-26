@@ -8,7 +8,7 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value, php_array};
 use symfony_console::input::input::Input;
 use symfony_console_dependency_injection::as_command_from_attribute;
-use symfony_dependency_injection::class_metadata::AttributeMetadata;
+use symfony_dependency_injection::class_metadata::{AttributeMetadata, ClassKind};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, ErrorKind, InvalidBehavior, Reference, Result,
@@ -21,6 +21,19 @@ const AS_COMMAND: &str = "Symfony\\Component\\Console\\Attribute\\AsCommand";
 const RUN_COMMAND_MESSAGE: &str = "Symfony\\Component\\Console\\Messenger\\RunCommandMessage";
 const REDISPATCH_MESSAGE: &str = "Symfony\\Component\\Messenger\\Message\\RedispatchMessage";
 const TRANSPORT_INTERFACE: &str = "Symfony\\Component\\Messenger\\Transport\\TransportInterface";
+
+const ENVELOPE: &str = "Symfony\\Component\\Messenger\\Envelope";
+const STAMP_INTERFACE: &str = "Symfony\\Component\\Messenger\\Stamp\\StampInterface";
+const LOCK_INTERFACE: &str = "Symfony\\Component\\Lock\\LockInterface";
+
+const MESSENGER_DEPENDENT_SERVICES: [&str; 6] = [
+    "scheduler.messenger.service_call_message_handler",
+    "scheduler.messenger_transport_factory",
+    "scheduler.event_listener",
+    "serializer.normalizer.scheduler_trigger",
+    "console.command.scheduler_debug",
+    "cache.scheduler",
+];
 
 /// `AddScheduleMessengerPass`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -152,6 +165,97 @@ fn command_name(
     })
 }
 
+/// Refuses a task whose class has no method to call.
+fn check_task_method(
+    container: &mut ContainerBuilder,
+    service_id: &str,
+    definition: &Definition,
+    method: &str,
+    configured: bool,
+) -> Result<()> {
+    let Some(class) = container.get_reflection_class(definition.class().as_deref(), false)? else {
+        return Ok(());
+    };
+    let registry = container.class_registry();
+    if registry.find_method(&class, method).is_some()
+        || registry.find_method(&class, "__call").is_some()
+    {
+        return Ok(());
+    }
+    Err(Error::invalid_argument(if configured {
+        format!(
+            "Invalid task service \"{service_id}\": method \"{}::{method}()\" does not exist.",
+            class.name
+        )
+    } else {
+        format!(
+            "Invalid task service \"{service_id}\": class \"{}\" has no \"__invoke()\" method, and the task sets no \"method\" option. To dispatch a message on a schedule, return a \"RecurringMessage\" from a schedule provider instead.",
+            class.name
+        )
+    }))
+}
+
+/// `createStampDefinitions($container, $stamps, $serviceId)`: the
+/// container holds classes, not objects, so a stamp is declared as a class
+/// name, on its own or mapped to the arguments its constructor takes.
+fn stamp_definitions(
+    container: &mut ContainerBuilder,
+    stamps: &PhpArray,
+    service_id: &str,
+) -> Result<PhpArray> {
+    let mut definitions = PhpArray::new();
+    for (key, value) in stamps.iter() {
+        let (class, arguments) = match key {
+            Key::Int(_) => (value.clone(), PhpArray::new()),
+            Key::Str(class) => (Value::from(class.clone()), to_array(Some(value))),
+        };
+
+        if let Value::Object(stamp) = &class {
+            return Err(Error::invalid_argument(format!(
+                "Option \"stamps\" of task \"{service_id}\" must list stamp classes, not instances: pass \"{class}::class\" instead, or \"{class}::class => [...$arguments]\" when the stamp takes constructor arguments.",
+                class = stamp.class()
+            )));
+        }
+
+        let name = match &class {
+            Value::String(name) => name.to_string_lossy().into_owned(),
+            other => other.debug_type(),
+        };
+        let instantiable = matches!(class, Value::String(_))
+            && match container.get_reflection_class(Some(&name), true)? {
+                Some(reflector) => {
+                    let registry = container.class_registry();
+                    registry.is_a(&reflector.name, STAMP_INTERFACE)
+                        && matches!(reflector.kind, ClassKind::Class)
+                        && !reflector.is_abstract
+                        && registry
+                            .find_method(&reflector, "__construct")
+                            .is_none_or(|(_, constructor)| constructor.is_public())
+                }
+                None => false,
+            };
+        if !instantiable {
+            return Err(Error::invalid_argument(format!(
+                "Option \"stamps\" of task \"{service_id}\" must list instantiable classes implementing \"{STAMP_INTERFACE}\", got \"{name}\"."
+            )));
+        }
+
+        let mut stamp_arguments = PhpArray::new();
+        for (key, value) in arguments.iter() {
+            let key = match key {
+                Key::Str(name) if !name.as_bytes().starts_with(b"$") => {
+                    Key::from(format!("${}", name.to_string_lossy()).as_str())
+                }
+                other => other.clone(),
+            };
+            stamp_arguments.insert(key, value.clone());
+        }
+        let definition = Definition::new(Some(&name), stamp_arguments);
+        definitions.push(definition.to_value()).ok();
+    }
+    Ok(definitions)
+}
+
 /// The message definition of one `scheduler.task` tag.
 fn task_message(
     container: &mut ContainerBuilder,
@@ -211,6 +315,13 @@ fn task_message(
         };
         Definition::new(Some(RUN_COMMAND_MESSAGE), php_array![input.as_str()])
     } else {
+        check_task_method(
+            container,
+            service_id,
+            definition,
+            &method,
+            get(attributes, "method").is_some(),
+        )?;
         Definition::new(
             Some(SERVICE_CALL_MESSAGE),
             php_array![
@@ -219,6 +330,14 @@ fn task_message(
                 Value::Array(to_array(get(attributes, "arguments")))
             ],
         )
+    };
+
+    let stamps = to_array(get(attributes, "stamps"));
+    let message = if stamps.is_empty() {
+        message
+    } else {
+        let stamps = stamp_definitions(container, &stamps, service_id)?;
+        Definition::new(Some(ENVELOPE), php_array![message.to_value(), stamps])
     };
 
     Ok(
@@ -305,14 +424,194 @@ fn entry<'a, V>(list: &'a mut Vec<(String, V)>, key: &str, value: impl FnOnce() 
     &mut list[index].1
 }
 
+/// The names of an environment list, as text.
+fn names(values: &PhpArray) -> Vec<String> {
+    values.values().map(string).collect()
+}
+
+/// Whether a task runs in the current environment; an environment that is
+/// not a known one is reported in the compiler's log.
+fn runs_in_environment(
+    container: &mut ContainerBuilder,
+    service_id: &str,
+    attributes: &PhpArray,
+    known_envs: &[String],
+    current_env: Option<&str>,
+) -> Result<bool> {
+    let envs = names(&to_array(get(attributes, "env")));
+    if envs.is_empty() {
+        return Ok(true);
+    }
+    let unknown: Vec<&str> = envs
+        .iter()
+        .filter(|env| !known_envs.contains(env))
+        .map(String::as_str)
+        .collect();
+    if !known_envs.is_empty() && !unknown.is_empty() {
+        container.log(
+            AddScheduleMessengerPass::CLASS,
+            &format!(
+                "Task \"{service_id}\" is restricted to environment(s) \"{}\", which are not among the known ones (\"{}\"); check for a typo.",
+                unknown.join("\", \""),
+                known_envs.join("\", \"")
+            ),
+        )?;
+    }
+    Ok(current_env.is_none_or(|current| envs.iter().any(|env| env == current)))
+}
+
+/// `$container->hasParameter($name) ? $container->getParameter($name) : null`.
+fn parameter(container: &ContainerBuilder, name: &str) -> Result<Option<Value>> {
+    if container.has_parameter(name) {
+        container.get_parameter(name).map(Some)
+    } else {
+        Ok(None)
+    }
+}
+
+/// The name of a service that the configuration of a schedule gives.
+fn service_name(config: Option<&PhpArray>, key: &str) -> Option<String> {
+    config.and_then(|config| get(config, key)).map(string)
+}
+
+/// The configuration of each schedule (`.scheduler.schedules`). A schedule
+/// that only a provider gives becomes one of `tasks_per_schedule`; one that
+/// nothing gives is reported in the compiler's log.
+fn schedules_config(
+    container: &mut ContainerBuilder,
+    tasks_per_schedule: &mut Vec<(String, Vec<Definition>)>,
+    schedule_provider_ids: &[(String, String)],
+) -> Result<Vec<(String, PhpArray)>> {
+    let mut configs = Vec::new();
+    let configured = to_array(parameter(container, ".scheduler.schedules")?.as_ref());
+    for (name, config) in configured.iter() {
+        let name = string(&name.to_value());
+        if !tasks_per_schedule.iter().any(|(n, _)| *n == name)
+            && !schedule_provider_ids.iter().any(|(n, _)| *n == name)
+        {
+            let mut known: Vec<&str> = tasks_per_schedule.iter().map(|(n, _)| n.as_str()).collect();
+            known.extend(schedule_provider_ids.iter().map(|(n, _)| n.as_str()));
+            known.sort_unstable();
+            known.dedup();
+            let message = format!(
+                "Schedule \"{name}\" is configured but no task or schedule provider uses it; check for a typo (known schedules: \"{}\").",
+                known.join("\", \"")
+            );
+            container.log(AddScheduleMessengerPass::CLASS, &message)?;
+            continue;
+        }
+
+        entry(tasks_per_schedule, &name, Vec::new);
+
+        let mut config = to_array(Some(config));
+        if get(&config, "stateful").is_some_and(Value::is_truthy) {
+            if get(&config, "cache_pool").is_none() {
+                config.insert("cache_pool", "cache.scheduler".into());
+            }
+            if get(&config, "lock_factory").is_none() && container.has("lock.factory") {
+                config.insert("lock_factory", "lock.factory".into());
+            }
+        }
+        configs.push((name, config));
+    }
+    Ok(configs)
+}
+
+/// The `Schedule` definition with its tasks and its configuration.
+fn schedule_definition(
+    name: &str,
+    tasks: &[Definition],
+    config: Option<&PhpArray>,
+) -> Result<Definition> {
+    let schedule = Definition::with_class(Schedule::CLASS);
+    if !tasks.is_empty() {
+        let arguments = PhpArray::list(tasks.iter().map(Definition::to_value));
+        schedule.add_method_call("add", arguments, false)?;
+    }
+    if let Some(cache_pool) = service_name(config, "cache_pool") {
+        schedule.add_method_call("stateful", php_array![Reference::new(&cache_pool)], false)?;
+    }
+    if let Some(lock_factory) = service_name(config, "lock_factory") {
+        let lock = Definition::new(
+            Some(LOCK_INTERFACE),
+            php_array![format!("scheduler_{name}")],
+        );
+        lock.set_factory(php_array![Reference::new(&lock_factory), "createLock"]);
+        schedule.add_method_call("lock", php_array![lock.to_value()], false)?;
+    }
+    if config
+        .and_then(|config| get(config, "process_only_last_missed_run"))
+        .is_some_and(Value::is_truthy)
+    {
+        schedule.add_method_call("processOnlyLastMissedRun", php_array![true], false)?;
+    }
+    Ok(schedule)
+}
+
+/// Without Messenger, there is nothing to register: the scheduler only
+/// provides Messenger transports. Gives whether that is the case.
+fn drop_without_messenger(container: &mut ContainerBuilder) -> Result<bool> {
+    if !container.has_definition("scheduler.messenger_transport_factory")
+        || container.has_definition("messenger.transport_factory")
+    {
+        return Ok(false);
+    }
+    for tag in ["scheduler.task", "scheduler.schedule_provider"] {
+        if container
+            .find_tagged_service_ids(tag, false)?
+            .iter()
+            .next()
+            .is_some()
+        {
+            return Err(Error::logic(
+                "Scheduler support cannot be enabled as the Messenger component is not enabled.",
+            ));
+        }
+    }
+    for id in MESSENGER_DEPENDENT_SERVICES {
+        container.remove_definition(id);
+    }
+    Ok(true)
+}
+
+/// Defines the `scheduler_<name>` transport of a schedule.
+fn set_transport(container: &mut ContainerBuilder, transport_name: &str, name: &str) -> Result<()> {
+    let transport_definition = Definition::with_class(TRANSPORT_INTERFACE);
+    transport_definition
+        .set_factory(php_array![
+            Reference::new("messenger.transport_factory"),
+            "createTransport"
+        ])
+        .set_arguments(php_array![
+            format!("schedule://{name}"),
+            php_array!["transport_name" => transport_name],
+            Reference::new("messenger.default_serializer")
+        ])
+        .add_tag("messenger.receiver", php_array!["alias" => transport_name]);
+    container
+        .set_definition(
+            &format!("messenger.transport.{transport_name}"),
+            transport_definition,
+        )
+        .map(drop)
+}
+
 impl CompilerPassInterface for AddScheduleMessengerPass {
     fn class(&self) -> &str {
         Self::CLASS
     }
 
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        if drop_without_messenger(container)? {
+            return Ok(());
+        }
+
         if !container.has("event_dispatcher") {
             container.remove_definition("scheduler.event_listener");
+        }
+
+        if !container.has("cache.app") {
+            container.remove_definition("cache.scheduler");
         }
 
         let mut receivers: Vec<String> = Vec::new();
@@ -343,6 +642,13 @@ impl CompilerPassInterface for AddScheduleMessengerPass {
             schedule_provider_ids.push((name, service_id.to_owned()));
         }
 
+        let known_envs = names(&to_array(
+            parameter(container, ".container.known_envs")?.as_ref(),
+        ));
+        let current_env = parameter(container, "kernel.environment")?
+            .as_ref()
+            .map(string);
+
         let mut tasks_per_schedule: Vec<(String, Vec<Definition>)> = Vec::new();
         let tasks: Vec<(String, PhpArray)> = container
             .find_tagged_service_ids("scheduler.task", false)?
@@ -353,19 +659,32 @@ impl CompilerPassInterface for AddScheduleMessengerPass {
             for tag_attributes in tags.values().filter_map(Value::as_array) {
                 let schedule_name =
                     get(tag_attributes, "schedule").map_or_else(|| "default".to_owned(), string);
+                // keep the schedule known even when every one of its tasks is
+                // filtered out, so that its receiver still exists and
+                // workers can be started in any environment
+                entry(&mut tasks_per_schedule, &schedule_name, Vec::new);
+                if !runs_in_environment(
+                    container,
+                    &service_id,
+                    tag_attributes,
+                    &known_envs,
+                    current_env.as_deref(),
+                )? {
+                    continue;
+                }
                 let task = task_definition(container, &service_id, tag_attributes)?;
                 entry(&mut tasks_per_schedule, &schedule_name, Vec::new).push(task);
             }
         }
 
+        let configs = schedules_config(container, &mut tasks_per_schedule, &schedule_provider_ids)?;
+
         for (schedule_name, tasks) in tasks_per_schedule {
             let id = format!("scheduler.provider.{schedule_name}");
-            let schedule = Definition::with_class(Schedule::CLASS);
-            let mut arguments = PhpArray::new();
-            for task in &tasks {
-                arguments.push(task.to_value()).ok();
-            }
-            schedule.add_method_call("add", arguments, false)?;
+            let config = configs
+                .iter()
+                .find_map(|(name, config)| (*name == schedule_name).then_some(config));
+            let schedule = schedule_definition(&schedule_name, &tasks, config)?;
 
             if let Some((_, provider_id)) = schedule_provider_ids
                 .iter()
@@ -398,25 +717,7 @@ impl CompilerPassInterface for AddScheduleMessengerPass {
                 continue;
             }
 
-            let transport_definition = Definition::with_class(TRANSPORT_INTERFACE);
-            transport_definition
-                .set_factory(php_array![
-                    Reference::new("messenger.transport_factory"),
-                    "createTransport"
-                ])
-                .set_arguments(php_array![
-                    format!("schedule://{name}"),
-                    php_array!["transport_name" => transport_name.as_str()],
-                    Reference::new("messenger.default_serializer")
-                ])
-                .add_tag(
-                    "messenger.receiver",
-                    php_array!["alias" => transport_name.as_str()],
-                );
-            container.set_definition(
-                &format!("messenger.transport.{transport_name}"),
-                transport_definition,
-            )?;
+            set_transport(container, &transport_name, name)?;
         }
         Ok(())
     }

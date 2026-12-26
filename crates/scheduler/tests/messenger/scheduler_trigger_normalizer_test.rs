@@ -8,7 +8,7 @@ use php_value::{PhpArray, Value};
 use rstest::{fixture, rstest};
 use symfony_scheduler::messenger::SchedulerTriggerNormalizer;
 use symfony_scheduler::trigger::{
-    CallbackTrigger, PeriodicalTrigger, TRIGGER_INTERFACE, TriggerObject,
+    CallbackTrigger, PeriodicalTrigger, SerializedTrigger, TRIGGER_INTERFACE, TriggerObject,
 };
 use symfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
 
@@ -105,6 +105,12 @@ fn testDenormalize(normalizer: SchedulerTriggerNormalizer) {
             &PhpArray::new(),
         )
         .unwrap();
+    assert!(
+        TriggerObject::of(&trigger)
+            .unwrap()
+            .downcast_ref::<SerializedTrigger>()
+            .is_some()
+    );
     assert_eq!(
         "every 5 seconds",
         TriggerObject::of(&trigger).unwrap().to_php_string()

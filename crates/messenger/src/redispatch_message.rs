@@ -29,6 +29,14 @@ impl TransportNames {
         }
     }
 
+    /// The names without the empty ones; none means "the senders that are
+    /// configured for the message".
+    pub fn not_empty(&self) -> Vec<String> {
+        let mut names = self.names();
+        names.retain(|name| !name.is_empty());
+        names
+    }
+
     fn value(&self) -> Value {
         match self {
             Self::Name(name) => Value::from(name.as_str()),
@@ -95,10 +103,12 @@ impl PhpObject for RedispatchMessage {
             || message.class().to_owned(),
             |text| text.to_string_lossy().into_owned(),
         );
-        Some(PhpString::from(format!(
-            "{message} via {}",
-            self.transport_names.names().join(", ")
-        )))
+        let names = self.transport_names.not_empty();
+        Some(PhpString::from(if names.is_empty() {
+            message
+        } else {
+            format!("{message} via {}", names.join(", "))
+        }))
     }
 
     fn is_stringable(&self) -> bool {

@@ -583,3 +583,16 @@ fn group_sequence(properties: &PhpArray) -> Result<Object, Thrown> {
         sequence.with_cascade_current_group(cascade_current_group),
     ))
 }
+
+/// `unserialize($serialized, ['allowed_classes' => [$class]])`: `None`
+/// for invalid data.
+///
+/// # Errors
+///
+/// What building an object throws.
+pub(crate) fn unserialize_only(serialized: &[u8], class: &str) -> Result<Option<Value>, Thrown> {
+    let table = table(Some(&[class]));
+    let enums = enums();
+    php_value::error_handler::collect(|| Unserializer::new(&table, &enums).unserialize(serialized))
+        .0
+}

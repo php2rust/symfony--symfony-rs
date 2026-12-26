@@ -2,11 +2,11 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/messenger Stamp/BusNameStamp.php Stamp/ConsumedByWorkerStamp.php Stamp/DispatchAfterCurrentBusStamp.php Stamp/FlushBatchHandlersStamp.php Stamp/HandlerArgumentsStamp.php Stamp/MessageDecodingFailedStamp.php Stamp/ReceivedStamp.php Stamp/RouterContextStamp.php Stamp/SentForRetryStamp.php Stamp/SentStamp.php Stamp/SentToFailureTransportStamp.php Stamp/SerializedMessageStamp.php Stamp/SerializerStamp.php Stamp/TransportMessageIdStamp.php Stamp/TransportNamesStamp.php Stamp/ValidationStamp.php
+//! Upstream: symfony/messenger Stamp/BusNameStamp.php Stamp/CausationStamp.php Stamp/CorrelationStamp.php Stamp/ConsumedByWorkerStamp.php Stamp/DispatchAfterCurrentBusStamp.php Stamp/FlushBatchHandlersStamp.php Stamp/HandlerArgumentsStamp.php Stamp/MessageDecodingFailedStamp.php Stamp/MessageIdStamp.php Stamp/OutboxStamp.php Stamp/ReceivedStamp.php Stamp/RedispatchStamp.php Stamp/RouterContextStamp.php Stamp/SentForRetryStamp.php Stamp/SentStamp.php Stamp/SentToFailureTransportStamp.php Stamp/SerializedMessageStamp.php Stamp/SerializerStamp.php Stamp/TransportMessageIdStamp.php Stamp/TransportNamesStamp.php Stamp/ValidationStamp.php
 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 
-use super::{StampInterface, private_properties, stamp_instance_of};
+use super::{PROPAGATED_STAMP_INTERFACE, StampInterface, private_properties, stamp_instance_of};
 use crate::transport::serialization::classes::{declared, type_error, uninitialized};
 
 /// A property as a PHP value.
@@ -155,8 +155,8 @@ pub(super) fn assign<T: FromValue>(
 macro_rules! stamp_class {
     (
         $(#[$meta:meta])*
-        $name:ident, non_sendable: $non_sendable:expr,
-        { $( $(#[$field_meta:meta])* $field:ident: $ty:ty => $php:literal, $getter:ident; )* }
+        $name:ident, non_sendable: $non_sendable:expr, $(implements: $interface:expr,)?
+        { $( $(#[$field_meta:meta])* $field:ident: $ty:ty => $php:literal, $getter:ident $(= $default:expr)?; )* }
     ) => {
         $(#[$meta])*
         #[derive(Debug, Clone, PartialEq)]
@@ -193,7 +193,7 @@ macro_rules! stamp_class {
                     }
                 }
                 Ok(Self {
-                    $( $field: $field.ok_or_else(|| uninitialized(Self::CLASS, $php))?, )*
+                    $( $field: $field $(.or_else(|| Some($default)))? .ok_or_else(|| uninitialized(Self::CLASS, $php))?, )*
                 })
             }
         }
@@ -211,7 +211,7 @@ macro_rules! stamp_class {
             }
 
             fn instance_of(&self, class: &str) -> bool {
-                stamp_instance_of(class, $non_sendable)
+                stamp_instance_of(class, $non_sendable) $(|| class == $interface)?
             }
         }
 
@@ -298,7 +298,6 @@ impl ReceivedStamp {
 
 stamp_class! {
     /// The router context of the request that dispatched the message.
-    #[derive(Eq)]
     RouterContextStamp, non_sendable: false, {
         base_url: String => "baseUrl", get_base_url;
         method: String => "method", get_method;
@@ -308,6 +307,8 @@ stamp_class! {
         https_port: i64 => "httpsPort", get_https_port;
         path_info: String => "pathInfo", get_path_info;
         query_string: String => "queryString", get_query_string;
+        /// Stamps serialized before this property existed get an empty array.
+        parameters: PhpArray => "parameters", get_parameters = PhpArray::new();
     }
 }
 
@@ -337,7 +338,15 @@ impl RouterContextStamp {
             https_port,
             path_info: path_info.into(),
             query_string: query_string.into(),
+            parameters: PhpArray::new(),
         }
+    }
+
+    /// The same with `$parameters`.
+    #[must_use]
+    pub fn with_parameters(mut self, parameters: PhpArray) -> Self {
+        self.parameters = parameters;
+        self
     }
 }
 
@@ -459,6 +468,86 @@ impl ValidationStamp {
     /// `new ValidationStamp($groups)`.
     pub const fn new(groups: Value) -> Self {
         Self { groups }
+    }
+}
+
+stamp_class! {
+    /// The id of the message whose handling caused this one to be
+    /// dispatched.
+    #[derive(Eq)]
+    CausationStamp, non_sendable: false, { id: String => "id", get_id; }
+}
+
+impl CausationStamp {
+    /// `new CausationStamp($id)`.
+    pub fn new(id: impl Into<String>) -> Self {
+        Self { id: id.into() }
+    }
+}
+
+stamp_class! {
+    /// Ties together the messages of one flow, whatever the buses and
+    /// transports they travel through: every message dispatched while the
+    /// message that carries it is handled gets it too.
+    #[derive(Eq)]
+    CorrelationStamp, non_sendable: false, implements: PROPAGATED_STAMP_INTERFACE, {
+        id: String => "id", get_id;
+    }
+}
+
+impl CorrelationStamp {
+    /// `new CorrelationStamp($id)`.
+    pub fn new(id: impl Into<String>) -> Self {
+        Self { id: id.into() }
+    }
+}
+
+stamp_class! {
+    /// The id of the message itself, which stays the same across retries
+    /// and transports ([`TransportMessageIdStamp`] is one delivery in one
+    /// transport).
+    #[derive(Eq)]
+    MessageIdStamp, non_sendable: false, { id: String => "id", get_id; }
+}
+
+impl MessageIdStamp {
+    /// `new MessageIdStamp($id)`.
+    pub fn new(id: impl Into<String>) -> Self {
+        Self { id: id.into() }
+    }
+}
+
+stamp_class! {
+    /// The transport that a message stored in an outbox must be forwarded
+    /// to, and its sender stamps (`serialize()`, base64) by class.
+    OutboxStamp, non_sendable: false, {
+        transport_name: String => "transportName", get_transport_name;
+        sender_stamps: PhpArray => "senderStamps", get_sender_stamps;
+    }
+}
+
+impl OutboxStamp {
+    /// `new OutboxStamp($transportName, $senderStamps)`.
+    pub fn new(transport_name: impl Into<String>, sender_stamps: PhpArray) -> Self {
+        Self {
+            transport_name: transport_name.into(),
+            sender_stamps,
+        }
+    }
+}
+
+stamp_class! {
+    /// Makes a worker send the message it received to its senders instead
+    /// of handling it. A transport that yields messages created in this
+    /// process adds it with [`TrustStamp::trusted()`](super::TrustStamp).
+    #[derive(Eq, Default)]
+    RedispatchStamp, non_sendable: true, {}
+}
+
+impl RedispatchStamp {
+    /// `new RedispatchStamp()`.
+    pub const fn new() -> Self {
+        Self {}
     }
 }
 

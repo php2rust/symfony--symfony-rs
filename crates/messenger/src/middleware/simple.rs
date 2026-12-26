@@ -86,7 +86,21 @@ impl MiddlewareInterface for AddBusNameStampMiddleware {
 
 /// `FailedMessageProcessingMiddleware`.
 #[derive(Debug, Clone, Default)]
-pub struct FailedMessageProcessingMiddleware;
+pub struct FailedMessageProcessingMiddleware {
+    failure_transport_names: Option<Vec<String>>,
+}
+
+impl FailedMessageProcessingMiddleware {
+    /// `new FailedMessageProcessingMiddleware($failureTransportNames)`: the
+    /// names of the failure transports, or `None` to trust the
+    /// `SentToFailureTransportStamp` of messages received from any
+    /// transport.
+    pub const fn new(failure_transport_names: Option<Vec<String>>) -> Self {
+        Self {
+            failure_transport_names,
+        }
+    }
+}
 
 impl MiddlewareInterface for FailedMessageProcessingMiddleware {
     fn debug_type(&self) -> String {
@@ -94,8 +108,12 @@ impl MiddlewareInterface for FailedMessageProcessingMiddleware {
     }
 
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
-        // look for "received" messages decorated with the SentToFailureTransportStamp
-        if envelope.last(ReceivedStamp::CLASS).is_some()
+        // look for messages received from a failure transport and decorated with the SentToFailureTransportStamp
+        if let Some(received_stamp) = envelope.last_of::<ReceivedStamp>(ReceivedStamp::CLASS)
+            && self
+                .failure_transport_names
+                .as_ref()
+                .is_none_or(|names| names.contains(received_stamp.get_transport_name()))
             && let Some(sent_to_failure_stamp) =
                 envelope.last_of::<SentToFailureTransportStamp>(SentToFailureTransportStamp::CLASS)
         {

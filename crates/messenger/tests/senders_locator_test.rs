@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
+use rstest::rstest;
 use symfony_messenger::Envelope;
 use symfony_messenger::container::ServiceMap;
+use symfony_messenger::handler::MessageClass;
 use symfony_messenger::stamp::{TransportNamesStamp, stamp};
 use symfony_messenger::transport::sender::{
     AsMessage, AsMessageMap, Sender, SenderInterface, Senders, SendersLocator,
@@ -58,7 +60,7 @@ fn same_senders(expected: &[(&str, &Sender)], actual: &Senders) -> bool {
 fn attributes() -> AsMessageMap {
     let transport = |names: &[&str]| AsMessage {
         transport: names.iter().map(|&n| n.to_owned()).collect(),
-        serialized_type_name: None,
+        ..AsMessage::default()
     };
     AsMessageMap(vec![
         (
@@ -87,6 +89,77 @@ fn dummy_message_with_attribute(message: &str) -> php_value::Object {
         &[DUMMY_MESSAGE_INTERFACE],
         message,
     )
+}
+
+/// A fixture class, as `class_parents()` and `class_implements()` tell.
+fn message_class(name: &str) -> MessageClass {
+    let (parents, interfaces): (&[&str], &[&str]) = match name {
+        "ChildDummyMessage" => (&["DummyMessage"], &["DummyMessageInterface"]),
+        "DummyMessage" | "DummyMessageWithAttribute" => (&[], &["DummyMessageInterface"]),
+        "DummyMessageWithParentWithAttribute" => {
+            (&["DummyMessageWithAttribute"], &["DummyMessageInterface"])
+        }
+        "DummyMessageWithInterfaceWithAttribute" => (
+            &[],
+            &[
+                "DummyMessageInterfaceWithAttribute1",
+                "DummyMessageInterfaceWithAttribute2",
+            ],
+        ),
+        _ => (&[], &[]),
+    };
+    MessageClass {
+        name: fixture(name),
+        parents: parents.iter().map(|parent| fixture(parent)).collect(),
+        interfaces: interfaces.iter().map(|name| fixture(name)).collect(),
+    }
+}
+
+#[rstest]
+#[case("DummyMessage", &[("DummyMessage", &["first"][..]), ("**", &["fallback"][..])], &["first"])]
+#[case("DummyMessage", &[("DummyMessage", &["first", "second"][..])], &["first", "second"])]
+#[case("ChildDummyMessage", &[("DummyMessage", &["parent"][..])], &["parent"])]
+#[case("DummyMessage", &[("*", &["namespace"][..]), ("**", &["fallback"][..])], &["namespace"])]
+#[case("SecondMessage", &[("DummyMessage", &["first"][..]), ("**", &["fallback"][..])], &["fallback"])]
+#[case("DummyMessageWithAttribute", &[], &["first_sender", "second_sender"])]
+#[case(
+    "DummyMessageWithParentWithAttribute",
+    &[],
+    &["third_sender", "first_sender", "second_sender"]
+)]
+#[case(
+    "DummyMessageWithInterfaceWithAttribute",
+    &[],
+    &["first_sender", "third_sender", "second_sender"]
+)]
+#[case(
+    "DummyMessageWithAttribute",
+    &[("DummyMessageInterface", &["configured"][..])],
+    &["configured"]
+)]
+#[case("DummyMessageWithAttribute", &[("**", &["fallback"][..])], &["fallback"])]
+fn testItGetsSenderAliasesForMessageClass(
+    #[case] class: &str,
+    #[case] senders_map: &[(&str, &[&str])],
+    #[case] expected_aliases: &[&str],
+) {
+    // `**` is the fallback `*`, `*` the wildcard of the fixtures' namespace
+    let senders_map: Vec<(String, Vec<String>)> = senders_map
+        .iter()
+        .map(|(name, aliases)| {
+            let r#type = if *name == "**" {
+                "*".to_owned()
+            } else {
+                fixture(name)
+            };
+            (r#type, aliases.iter().map(|&a| a.to_owned()).collect())
+        })
+        .collect();
+
+    assert_eq!(
+        expected_aliases,
+        SendersLocator::get_sender_aliases(&message_class(class), &senders_map, &attributes())
+    );
 }
 
 #[test]

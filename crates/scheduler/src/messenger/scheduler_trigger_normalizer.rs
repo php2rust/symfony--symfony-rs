@@ -6,7 +6,6 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
 use php_value::Value;
 use symfony_messenger::transport::serialization::MESSENGER_SERIALIZATION_CONTEXT;
 use symfony_serializer::normalizer::{
@@ -14,8 +13,7 @@ use symfony_serializer::normalizer::{
 };
 use symfony_serializer::{Context, Result, SerializerComponent};
 
-use crate::exception::{Error, Result as SchedulerResult};
-use crate::trigger::{TRIGGER_INTERFACE, TriggerInterface, TriggerObject};
+use crate::trigger::{SerializedTrigger, TRIGGER_INTERFACE, TriggerObject};
 
 /// `SchedulerTriggerNormalizer` (final).
 #[derive(Debug, Default, Clone, Copy)]
@@ -35,37 +33,6 @@ fn messenger_context(context: &Context) -> bool {
     context
         .get(&MESSENGER_SERIALIZATION_CONTEXT.into())
         .is_some_and(Value::is_truthy)
-}
-
-/// The anonymous trigger `denormalize()` gives.
-#[derive(Debug)]
-struct DeserializedTrigger {
-    description: String,
-}
-
-impl DeserializedTrigger {
-    /// The class name PHP gives an anonymous class, without its file part.
-    const CLASS: &'static str = "TriggerInterface@anonymous";
-}
-
-impl TriggerInterface for DeserializedTrigger {
-    fn to_php_string(&self) -> String {
-        self.description.clone()
-    }
-
-    fn get_next_run_date(
-        &self,
-        _run: &DateTimeImmutable,
-    ) -> SchedulerResult<Option<DateTimeImmutable>> {
-        Err(Error::other(
-            "LogicException",
-            "Not possible to get next run date from a deserialized trigger.",
-        ))
-    }
-
-    fn class(&self) -> &str {
-        Self::CLASS
-    }
 }
 
 impl SupportedTypesInterface for SchedulerTriggerNormalizer {
@@ -106,9 +73,9 @@ impl DenormalizerInterface for SchedulerTriggerNormalizer {
                 .to_php_string()
                 .map_or_else(String::new, |text| text.to_string_lossy().into_owned()),
         };
-        Ok(TriggerObject::value(Arc::new(DeserializedTrigger {
+        Ok(TriggerObject::value(Arc::new(SerializedTrigger::new(
             description,
-        })))
+        ))))
     }
 
     fn supports_denormalization(

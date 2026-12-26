@@ -59,6 +59,16 @@ impl AsCronTask {
                 ty: "array|string|null",
                 default: Some(Value::Null),
             },
+            Promoted {
+                name: "env",
+                ty: "array|string",
+                default: Some(Value::Array(PhpArray::new())),
+            },
+            Promoted {
+                name: "stamps",
+                ty: "array|string",
+                default: Some(Value::Array(PhpArray::new())),
+            },
         ];
         Ok(Self {
             properties: construct(Self::CLASS, &parameters, arguments)?,

@@ -12,14 +12,20 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, ops};
+use php_value::{Object, PhpArray, PhpString, Value, clock, ops};
+use symfony_clock::php::{DateTimeImmutable, date_default_timezone_get};
+use symfony_clock::{DatePoint, PsrClockInterface};
 use symfony_console::ConsoleError;
+use symfony_console::command::command::Command;
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::dumper::Dumper;
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::Cell;
+use symfony_console::input::SuggestedValues;
+use symfony_console::input::input::Input;
+use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
 use symfony_console::output::output::OUTPUT_RAW;
 use symfony_console::question::question::Question;
 use symfony_console::style::symfony_style::{StyleWithErrorStyle, SymfonyStyle};
@@ -31,46 +37,55 @@ use symfony_var_dumper::{VarCloner, caster};
 
 use super::{Result, console_error};
 use crate::Envelope;
-use crate::container::ServiceProviderInterface;
 use crate::exception::{ExceptionClass, MessengerException};
-use crate::stamp::simple::{
-    MessageDecodingFailedStamp, SentToFailureTransportStamp, TransportMessageIdStamp,
+use crate::failure::{FailedMessageFilter, FailedMessageRepository};
+use crate::stamp::simple::{MessageDecodingFailedStamp, SentToFailureTransportStamp};
+use crate::stamp::{
+    ErrorDetailsStamp, FlattenExceptionObject, NON_SENDABLE_STAMP_INTERFACE, RedeliveryStamp,
 };
-use crate::stamp::{ErrorDetailsStamp, FlattenExceptionObject, RedeliveryStamp};
-use crate::transport::receiver::ReceiverInterface;
 use crate::transport::serialization::php_serializer::PhpSerializer;
 
 /// `AbstractFailedMessagesCommand::DEFAULT_TRANSPORT_OPTION`.
 pub(crate) const DEFAULT_TRANSPORT_OPTION: &str = "choose";
 
-const MESSAGE_DECODING_FAILED_EXCEPTION: &str =
+pub(crate) const MESSAGE_DECODING_FAILED_EXCEPTION: &str =
     "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException";
 
-/// The failure transports of a command: `ServiceProviderInterface<ReceiverInterface>`.
-pub type FailureTransports = Arc<dyn ServiceProviderInterface<dyn ReceiverInterface>>;
+pub use crate::failure::FailureTransports;
+
+/// Adds the options that [`FailedMessagesBase::get_filter`] reads.
+pub(crate) fn add_filter_options(command: &mut Command) -> Result<&mut Command> {
+    command
+        .add_option(
+            "class-filter",
+            Shortcut::None,
+            Some(VALUE_REQUIRED),
+            "Filter by a specific class name",
+            Value::Null,
+            SuggestedValues::None,
+        )?
+        .add_option(
+            "failed-after",
+            Shortcut::None,
+            Some(VALUE_REQUIRED),
+            "Only select messages that failed at or after this date; messages with no known failure time are never selected",
+            Value::Null,
+            SuggestedValues::None,
+        )?
+        .add_option(
+            "failed-before",
+            Shortcut::None,
+            Some(VALUE_REQUIRED),
+            "Only select messages that failed at or before this date; messages with no known failure time are never selected",
+            Value::Null,
+            SuggestedValues::None,
+        )
+}
 
 /// `AbstractFailedMessagesCommand`'s state and methods.
 pub(crate) struct FailedMessagesBase {
-    global_failure_receiver_name: Option<String>,
-    pub(crate) failure_transports: FailureTransports,
-    php_serializer: Option<Arc<PhpSerializer>>,
-}
-
-/// `$this->phpSerializer?->acceptPhpIncompleteClass(); try { ... }
-/// finally { $this->phpSerializer?->rejectPhpIncompleteClass(); }`.
-pub(crate) struct IncompleteClassScope<'a>(Option<&'a PhpSerializer>);
-
-impl Drop for IncompleteClassScope<'_> {
-    fn drop(&mut self) {
-        if let Some(serializer) = self.0 {
-            serializer.reject_php_incomplete_class();
-        }
-    }
-}
-
-/// A messenger exception, as the console reports it.
-pub(crate) fn error(class: ExceptionClass, message: impl Into<PhpString>) -> ConsoleError {
-    console_error(MessengerException::new(class, message).into())
+    pub(crate) repository: FailedMessageRepository,
+    clock: Option<Arc<dyn PsrClockInterface>>,
 }
 
 /// The console's `RuntimeException`.
@@ -90,38 +105,27 @@ pub(crate) fn string(value: &Value) -> PhpString {
 
 impl FailedMessagesBase {
     /// `parent::__construct($globalFailureReceiverName, $failureTransports,
-    /// $phpSerializer)`.
+    /// $phpSerializer, $clock)`.
     pub(crate) fn new(
         global_failure_receiver_name: Option<String>,
         failure_transports: FailureTransports,
         php_serializer: Option<Arc<PhpSerializer>>,
+        clock: Option<Arc<dyn PsrClockInterface>>,
     ) -> Self {
         Self {
-            global_failure_receiver_name,
-            failure_transports,
-            php_serializer,
+            repository: FailedMessageRepository::new(
+                failure_transports,
+                global_failure_receiver_name,
+                php_serializer,
+                None,
+            ),
+            clock,
         }
     }
 
     /// `getGlobalFailureReceiverName()`.
     pub(crate) fn get_global_failure_receiver_name(&self) -> Option<&str> {
-        self.global_failure_receiver_name.as_deref()
-    }
-
-    /// Accepts `__PHP_Incomplete_Class` until the scope ends.
-    pub(crate) fn accept_php_incomplete_class(&self) -> IncompleteClassScope<'_> {
-        let serializer = self.php_serializer.as_deref();
-        if let Some(serializer) = serializer {
-            serializer.accept_php_incomplete_class();
-        }
-        IncompleteClassScope(serializer)
-    }
-
-    /// `getMessageId($envelope)`.
-    pub(crate) fn get_message_id(envelope: &Envelope) -> Value {
-        envelope
-            .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
-            .map_or(Value::Null, |stamp| stamp.get_id().clone())
+        self.repository.get_global_transport_name()
     }
 
     /// `displaySingleMessage($envelope, $io, $errorIo)`.
@@ -142,7 +146,7 @@ impl FailedMessagesBase {
             Cell::from(OutputFormatter::escape(&message_class)),
         ])];
 
-        let id = Self::get_message_id(envelope);
+        let id = FailedMessageRepository::get_message_id(envelope);
         if !matches!(id, Value::Null) {
             rows.push(Row::cells([
                 Cell::from("Message Id"),
@@ -237,6 +241,21 @@ impl FailedMessagesBase {
             let mut dump = Dumper::with_cloner(styles.io().output(), create_cloner());
             let message = dump.dump(&Value::Object(envelope.get_message().clone()));
             styles.io().writeln_all(&[message], OUTPUT_RAW)?;
+            styles.io().title("Stamps:")?;
+            let stamps: Vec<Value> = envelope
+                .without_stamps_of_type(NON_SENDABLE_STAMP_INTERFACE)
+                .without_all(ErrorDetailsStamp::CLASS)
+                .all()
+                .iter()
+                .flat_map(|(_, stamps)| stamps)
+                .map(|stamp| Value::Object(Arc::clone(stamp) as Object))
+                .collect();
+            let stamps = if stamps.is_empty() {
+                "(no data)".to_owned()
+            } else {
+                dump.dump(&Value::Array(PhpArray::list(stamps)))
+            };
+            styles.io().writeln_all(&[stamps], OUTPUT_RAW)?;
             styles.io().title("Exception:")?;
             let flatten_exception =
                 last_error_details_stamp.and_then(ErrorDetailsStamp::get_flatten_exception_arc);
@@ -259,61 +278,96 @@ impl FailedMessagesBase {
         Ok(())
     }
 
-    /// `printPendingMessagesMessage($receiver, $io)`.
+    /// `printPendingMessagesMessage($failureTransportName, $io)`.
     pub(crate) fn print_pending_messages_message(
-        receiver: &dyn ReceiverInterface,
+        &self,
+        failure_transport_name: Option<&str>,
         io: &mut SymfonyStyle<'_>,
     ) -> Result<()> {
-        if let Some(receiver) = receiver.as_message_count_aware() {
-            if receiver.get_message_count().map_err(console_error)? == 1 {
-                io.writeln_all(
-                    &["There is <info>1</info> message pending in the failure transport."],
-                    0,
-                )?;
-            } else {
-                let count = receiver.get_message_count().map_err(console_error)?;
-                io.writeln_all(
-                    &[format!(
-                        "There are <info>{count}</info> messages pending in the failure transport."
-                    )],
-                    0,
-                )?;
+        let count = self
+            .repository
+            .count(failure_transport_name)
+            .map_err(console_error)?;
+        match count {
+            None => Ok(()),
+            Some(1) => io.writeln_all(
+                &["There is <info>1</info> message pending in the failure transport."],
+                0,
+            ),
+            Some(count) => io.writeln_all(
+                &[format!(
+                    "There are <info>{count}</info> messages pending in the failure transport."
+                )],
+                0,
+            ),
+        }
+    }
+
+    /// `getFilter($input, $hasIds)`: `has_ids` tells whether explicit
+    /// message ids were given, which the filters cannot be combined with.
+    pub(crate) fn get_filter(&self, input: &Input, has_ids: bool) -> Result<FailedMessageFilter> {
+        let class = input.get_option("class-filter")?;
+        let class =
+            (!matches!(class, Value::Null)).then(|| string(&class).to_string_lossy().into_owned());
+        let filter = FailedMessageFilter::new(
+            class,
+            self.get_date_option(input, "failed-after")?,
+            self.get_date_option(input, "failed-before")?,
+        );
+
+        if has_ids && !filter.is_empty() {
+            return Err(runtime(
+                "You cannot specify message ids when using the \"--class-filter\", \"--failed-after\" or \"--failed-before\" options.",
+            ));
+        }
+
+        Ok(filter)
+    }
+
+    /// `getDateOption($input, $option)`.
+    fn get_date_option(&self, input: &Input, option: &str) -> Result<Option<DateTimeImmutable>> {
+        let value = input.get_option(option)?;
+        if matches!(value, Value::Null) {
+            return Ok(None);
+        }
+        let value = string(&value).to_string_lossy().into_owned();
+
+        let now = match &self.clock {
+            Some(clock) => Ok(clock.now()),
+            None => DateTimeImmutable::create_from_timestamp(clock::microtime())
+                .map(|now| now.set_timezone(&date_default_timezone_get())),
+        };
+        match now.and_then(|now| DatePoint::new(&value, None, Some(&now))) {
+            Ok(date) => Ok(Some(date.into_inner())),
+            Err(e) => {
+                let mut exception = MessengerException::new(
+                    ExceptionClass::InvalidArgument,
+                    format!(
+                        "The value of the \"--{option}\" option is not a valid date: \"{value}\"."
+                    ),
+                );
+                exception.previous = Some(crate::exception::thrown(
+                    "DateMalformedStringException",
+                    e.to_string(),
+                ));
+                Err(console_error(exception.into()))
             }
         }
-        Ok(())
     }
 
-    fn provided_services(&self) -> String {
-        self.failure_transports
-            .get_provided_services()
-            .join("\", \"")
-    }
-
-    /// `getReceiver($name)`.
-    pub(crate) fn get_receiver(&self, name: Option<&str>) -> Result<Arc<dyn ReceiverInterface>> {
-        let Some(name) = name.or(self.global_failure_receiver_name.as_deref()) else {
-            return Err(error(
-                ExceptionClass::InvalidArgument,
-                format!(
-                    "No default failure transport is defined. Available transports are: \"{}\".",
-                    self.provided_services()
-                ),
-            ));
-        };
-
-        if !self.failure_transports.has(name) {
-            return Err(error(
-                ExceptionClass::InvalidArgument,
-                format!(
-                    "The \"{name}\" failure transport was not found. Available transports are: \"{}\".",
-                    self.provided_services()
-                ),
-            ));
-        }
-
-        self.failure_transports
-            .get(name)
-            .ok_or_else(|| super::not_found(name))
+    /// The ids of the messages that a filter selects.
+    pub(crate) fn matching_ids(
+        &self,
+        failure_transport_name: Option<&str>,
+        filter: &FailedMessageFilter,
+    ) -> Result<Vec<Value>> {
+        Ok(self
+            .repository
+            .all(failure_transport_name, Some(filter), None)
+            .map_err(console_error)?
+            .iter()
+            .map(FailedMessageRepository::get_message_id)
+            .collect())
     }
 
     /// `printWarningAvailableFailureTransports($io, $failureTransportName)`.
@@ -322,7 +376,7 @@ impl FailedMessagesBase {
         io: &mut SymfonyStyle<'_>,
         failure_transport_name: Option<&str>,
     ) -> Result<()> {
-        let failure_transports = self.failure_transports.get_provided_services();
+        let failure_transports = self.repository.get_transport_names();
         if failure_transports.len() > 1 {
             let available: Vec<String> = failure_transports
                 .iter()
@@ -353,7 +407,7 @@ impl FailedMessagesBase {
         &self,
         io: &mut SymfonyStyle<'_>,
     ) -> Result<String> {
-        let failed_transports = self.failure_transports.get_provided_services();
+        let failed_transports = self.repository.get_transport_names();
         let mut question = Question::choice(
             "Select failed transport:",
             PhpArray::list(failed_transports.into_iter().map(Value::from)),
@@ -373,8 +427,8 @@ impl FailedMessagesBase {
     ) -> Result<()> {
         if input.must_suggest_option_values_for("transport") {
             let names: Vec<Value> = self
-                .failure_transports
-                .get_provided_services()
+                .repository
+                .get_transport_names()
                 .into_iter()
                 .map(Value::from)
                 .collect();
@@ -391,17 +445,21 @@ impl FailedMessagesBase {
             } else {
                 Some(transport)
             };
-            let receiver = self.get_receiver(transport.as_deref())?;
 
-            let Some(receiver) = receiver.as_listable_receiver() else {
+            if !self
+                .repository
+                .supports_listing(transport.as_deref())
+                .map_err(console_error)?
+            {
                 return Ok(());
-            };
+            }
 
-            let ids: Vec<Value> = receiver
-                .all(Some(50))
+            let ids: Vec<Value> = self
+                .repository
+                .all(transport.as_deref(), None, Some(50))
                 .map_err(console_error)?
                 .iter()
-                .map(Self::get_message_id)
+                .map(FailedMessageRepository::get_message_id)
                 .collect();
             suggestions.suggest_values(&ids);
         }

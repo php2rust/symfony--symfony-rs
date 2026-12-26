@@ -9,10 +9,11 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
 use symfony_messenger::redispatch_message::RedispatchMessage;
-use symfony_messenger::stamp::Stamp;
+use symfony_messenger::stamp::{RedispatchStamp, Stamp, TransportNamesStamp, TrustStamp};
 use symfony_messenger::transport::TransportInterface;
 use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_messenger::transport::sender::SenderInterface;
@@ -28,6 +29,7 @@ pub type SharedGenerator = Box<dyn MessageGeneratorInterface + Send>;
 /// `SchedulerTransport`.
 pub struct SchedulerTransport {
     message_generator: Mutex<SharedGenerator>,
+    use_messenger_routing: Option<bool>,
 }
 
 impl fmt::Debug for SchedulerTransport {
@@ -39,10 +41,16 @@ impl fmt::Debug for SchedulerTransport {
 impl SchedulerTransport {
     pub const CLASS: &'static str = "Symfony\\Component\\Scheduler\\Messenger\\SchedulerTransport";
 
-    /// `new SchedulerTransport($messageGenerator)`.
-    pub fn new(message_generator: SharedGenerator) -> Self {
+    /// `new SchedulerTransport($messageGenerator, $useMessengerRouting)`:
+    /// whether a message goes to the transports that Messenger's routing
+    /// configures for it, rather than to its handler. `None` means that
+    /// the application did not choose, which is deprecated since Symfony
+    /// 8.2; PHP's default is `false`.
+    pub fn new(message_generator: SharedGenerator, use_messenger_routing: Option<bool>) -> Self {
+        super::scheduled_stamp::register_classes();
         Self {
             message_generator: Mutex::new(message_generator),
+            use_messenger_routing,
         }
     }
 
@@ -65,16 +73,33 @@ impl ReceiverInterface for SchedulerTransport {
             let mut envelopes = Vec::new();
             for item in generator.messages() {
                 let (context, mut message) = item.map_err(SchedulerThrowable::throwable)?;
-                let stamp: Stamp = Arc::new(ScheduledStamp::new(context));
+                let mut stamps: Vec<Stamp> = vec![
+                    Arc::new(ScheduledStamp::new(context)),
+                    Arc::new(TrustStamp::trusted()),
+                ];
                 if let Some(redispatch) = RedispatchMessage::of(&message) {
-                    message = RedispatchMessage::new(
-                        Envelope::wrap(Arc::clone(&redispatch.envelope), vec![Arc::clone(&stamp)])
-                            .into_object(),
-                        redispatch.transport_names.clone(),
-                    )
-                    .into_object();
+                    stamps.push(Arc::new(RedispatchStamp::new()));
+
+                    // unlike the RedispatchStamp, this stamp is kept by the
+                    // failure transport, for messenger:failed:retry --redispatch
+                    let transport_names = redispatch.transport_names.not_empty();
+                    if !transport_names.is_empty() {
+                        stamps.push(Arc::new(TransportNamesStamp::new(transport_names)));
+                    }
+
+                    message = Arc::clone(&redispatch.envelope);
+                } else {
+                    match self.use_messenger_routing {
+                        None => trigger_deprecation(
+                            b"symfony/scheduler",
+                            b"8.2",
+                            b"Not setting the \"scheduler.use_messenger_routing\" configuration option is deprecated, it will default to \"true\" in version 9.0.",
+                        ),
+                        Some(true) => stamps.push(Arc::new(RedispatchStamp::new())),
+                        Some(false) => {}
+                    }
                 }
-                envelopes.push(Envelope::wrap(message, vec![stamp]));
+                envelopes.push(Envelope::wrap(message, stamps));
             }
             Ok(envelopes)
         })

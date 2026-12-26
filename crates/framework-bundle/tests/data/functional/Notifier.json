@@ -118438,7 +118438,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Attribute for configuring message routing.\n *\n * @author Pierre Rineau pierre.rineau@processus.org>\n */",
+            "doc": "/**\n * Configures the transports and the serialized type name of a message class.\n *\n * @author Pierre Rineau pierre.rineau@processus.org>\n */",
             "attributes": [
                 [
                     "Attribute",
@@ -118488,6 +118488,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "serializedTypeNameAliases",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -118511,6 +118523,117 @@
                     "static": false,
                     "readonly": false,
                     "type": "?string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "serializedTypeNameAliases",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Messenger\\BatchDispatcher",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/messenger/BatchDispatcher.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Dispatches messages on a bus and sends them to their transports in batches.\n *\n * Each message goes through the middleware of the bus on its own, but sending it is deferred until all the messages went through.\n * Each sender then gets all its messages at once: the ones implementing BatchSenderInterface send them with as few requests as their transport allows, the others send them one by one.\n *\n * @author Joppe De Cuyper <hello@joppe.dev>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "bus",
+                            "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "dispatch",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "messages",
+                            "type": "iterable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "stamps",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * When a message fails to go through the bus, its exception is thrown and none of the messages is sent.\n     *\n     * @param iterable<object|Envelope> $messages The messages or the messages pre-wrapped in envelopes\n     * @param StampInterface[]          $stamps   Stamps added to every message\n     *\n     * @return list<Envelope> The envelopes, in the order of the messages\n     *\n     * @throws BatchSendFailedException When some messages could not be sent, to tell which ones were\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "run",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "callback",
+                            "type": "callable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Calls the callback with a bus whose messages are sent in a batch once the callback returns.\n     *\n     * The bus returns the envelopes before they are sent, so they carry no TransportMessageIdStamp yet.\n     * When the callback throws, none of the messages is sent. Once the callback returned, the bus sends its messages right away.\n     *\n     * @param callable(MessageBusInterface): mixed $callback\n     *\n     * @return list<Envelope> The envelopes, in the order the callback dispatched them\n     *\n     * @throws BatchSendFailedException When some messages could not be sent, to tell which ones were\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "bus",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -118762,7 +118885,9 @@
             "interfaces": [
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
             ],
-            "traits": [],
+            "traits": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\PriorityTaggedServiceTrait"
+            ],
             "doc": "/**\n * @author Samuel Roze <samuel.roze@gmail.com>\n */",
             "attributes": [],
             "methods": [
@@ -118815,6 +118940,111 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "sortHandlersByConstraints",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "bus",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "handlers",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "handlerToOriginalServiceIdMapping",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Reorders the handlers of a message on a bus so that their \"before\"/\"after\" constraints are met.\n     *\n     * A declared priority is never crossed; a handler without one goes where its constraints put it.\n     *\n     * @param list<array{0: string, 1: array, 2: int|null, 3: array}> $handlers                          Definition id, options, declared priority and \"before\"/\"after\" constraints of each handler, in their default order\n     * @param array<string, string>                                   $handlerToOriginalServiceIdMapping\n     *\n     * @return list<array{0: string, 1: array, 2: int|null, 3: array}>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "checkTargetMethods",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "constraints",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "aliases",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "bus",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Rejects a \"service::method\" target naming a method the service does not handle the message with.\n     *\n     * A target whose service part is absent stays ignored: the package declaring it may not be installed.\n     * One that is present has to name one of its handlers, otherwise the constraint would silently do nothing.\n     *\n     * @param array<string, array{before?: list<string>, after?: list<string>}> $constraints\n     * @param array<string, list<string>>                                       $aliases\n     */",
                     "attributes": []
                 },
                 {
@@ -118917,6 +119147,141 @@
                     "attributes": []
                 },
                 {
+                    "name": "findTaggedMiddleware",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "busIds",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param list<string> $busIds\n     *\n     * @return array<string, array<string, array{before?: list<string>, after?: list<string>}>> The constraints of the tagged middleware, by bus (\"*\" for all buses) and service id\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "addTaggedMiddleware",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "busId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "middleware",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tagged",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "taggedForAllBuses",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param list<array{id: string, arguments?: array}>                        $middleware\n     * @param array<string, array{before?: list<string>, after?: list<string>}> $tagged            The middleware tagged for this bus\n     * @param array<string, array{before?: list<string>, after?: list<string>}> $taggedForAllBuses The middleware tagged for all buses\n     *\n     * @return list<array{id: string, arguments?: array}>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveAliasedTargets",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "constraints",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "keysById",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "serviceIds",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Makes each target that is a container alias designate what the service it points to designates.\n     *\n     * @param array<string, array{before?: list<string>, after?: list<string>}> $constraints\n     * @param array<string, list<string>>                                       $keysById\n     * @param array<string, string>                                             $serviceIds  The service id of each constrained key\n     *\n     * @return array<string, list<string>>\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "registerBusMiddleware",
                     "returns": null,
                     "visibility": "private",
@@ -119007,6 +119372,96 @@
                     "attributes": []
                 },
                 {
+                    "name": "triggerUntrustedRoutingDeprecations",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "signedMessageTypes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "trustedTransports",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @param list<class-string>  $signedMessageTypes\n     * @param array<string, bool> $trustedTransports\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "registerDebugCommandRouting",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "registerDebugCommandMiddleware",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "busIds",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "canHandleTheSameMessage",
                     "returns": null,
                     "visibility": "private",
@@ -119035,9 +119490,75 @@
                     "return": "bool",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "findAndSortTaggedServices",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "tagName",
+                            "type": "Symfony\\Component\\DependencyInjection\\Argument\\TaggedIteratorArgument|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "exclude",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Finds all services with the given tag name and order them by their priority.\n     *\n     * The order of additions must be respected for services having the same priority,\n     * and knowing that the \\SplPriorityQueue class does not respect the FIFO method,\n     * we should not use that class.\n     *\n     * @see https://bugs.php.net/53710\n     * @see https://bugs.php.net/60926\n     *\n     * @return Reference[]\n     */",
+                    "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "configuredSendersMap",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "handlerTransports",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
             "constants": []
         },
         {
@@ -119050,7 +119571,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * A message wrapped in an envelope with stamps (configurations, markers, ...).\n *\n * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>\n */",
+            "doc": "/**\n * A message wrapped in an envelope with stamps (configurations, markers, ...).\n *\n * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>\n *\n * @template-covariant TMessage of object = object\n */",
             "attributes": [],
             "methods": [
                 {
@@ -119083,7 +119604,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param object|Envelope  $message\n     * @param StampInterface[] $stamps\n     */",
+                    "doc": "/**\n     * @param TMessage         $message\n     * @param StampInterface[] $stamps\n     */",
                     "attributes": []
                 },
                 {
@@ -119116,7 +119637,7 @@
                         }
                     ],
                     "return": "self",
-                    "doc": "/**\n     * Makes sure the message is in an Envelope and adds the given stamps.\n     *\n     * @param StampInterface[] $stamps\n     */",
+                    "doc": "/**\n     * Makes sure the message is in an Envelope and adds the given stamps.\n     *\n     * @template TNewMessage of object\n     *\n     * @param TNewMessage|Envelope<TNewMessage> $message\n     * @param StampInterface[]                  $stamps\n     *\n     * @return Envelope<TNewMessage>\n     */",
                     "attributes": []
                 },
                 {
@@ -119178,7 +119699,7 @@
                             "attributes": []
                         }
                     ],
-                    "return": "self",
+                    "return": "static",
                     "doc": "/**\n     * Removes all stamps that implement the given type.\n     */",
                     "attributes": []
                 },
@@ -119234,7 +119755,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "object",
-                    "doc": null,
+                    "doc": "/**\n     * @return TMessage\n     */",
                     "attributes": []
                 },
                 {
@@ -119325,8 +119846,8 @@
                                     [
                                         [
                                             [
-                                                "int",
-                                                0
+                                                "string",
+                                                "bWV0aG9k"
                                             ],
                                             [
                                                 "string",
@@ -119335,12 +119856,22 @@
                                         ],
                                         [
                                             [
-                                                "int",
-                                                1
+                                                "string",
+                                                "cHJpb3JpdHk="
                                             ],
                                             [
                                                 "int",
                                                 200
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "YmVmb3Jl"
+                                            ],
+                                            [
+                                                "string",
+                                                "U3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXEV2ZW50TGlzdGVuZXJcU2VuZEZhaWxlZE1lc3NhZ2VGb3JSZXRyeUxpc3RlbmVy"
                                             ]
                                         ]
                                     ]
@@ -119476,8 +120007,8 @@
                                     [
                                         [
                                             [
-                                                "int",
-                                                0
+                                                "string",
+                                                "bWV0aG9k"
                                             ],
                                             [
                                                 "string",
@@ -119486,12 +120017,22 @@
                                         ],
                                         [
                                             [
-                                                "int",
-                                                1
+                                                "string",
+                                                "cHJpb3JpdHk="
                                             ],
                                             [
                                                 "int",
                                                 0
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "YWZ0ZXI="
+                                            ],
+                                            [
+                                                "string",
+                                                "U3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXEV2ZW50TGlzdGVuZXJcU2VuZEZhaWxlZE1lc3NhZ2VGb3JSZXRyeUxpc3RlbmVy"
                                             ]
                                         ]
                                     ]
@@ -119817,8 +120358,8 @@
                                     [
                                         [
                                             [
-                                                "int",
-                                                0
+                                                "string",
+                                                "bWV0aG9k"
                                             ],
                                             [
                                                 "string",
@@ -119827,12 +120368,22 @@
                                         ],
                                         [
                                             [
-                                                "int",
-                                                1
+                                                "string",
+                                                "cHJpb3JpdHk="
                                             ],
                                             [
                                                 "int",
                                                 100
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "YmVmb3Jl"
+                                            ],
+                                            [
+                                                "string",
+                                                "U3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXEV2ZW50TGlzdGVuZXJcU2VuZEZhaWxlZE1lc3NhZ2VUb0ZhaWx1cmVUcmFuc3BvcnRMaXN0ZW5lcg=="
                                             ]
                                         ]
                                     ]
@@ -119845,45 +120396,6 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "array",
-                    "doc": null,
-                    "attributes": []
-                },
-                {
-                    "name": "shouldRetry",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "e",
-                            "type": "Throwable",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "envelope",
-                            "type": "Symfony\\Component\\Messenger\\Envelope",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "retryStrategy",
-                            "type": "Symfony\\Component\\Messenger\\Retry\\RetryStrategyInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 },
@@ -120247,9 +120759,19 @@
                     "visibility": "private",
                     "static": false,
                     "abstract": false,
-                    "parameters": [],
+                    "parameters": [
+                        {
+                            "name": "transportNames",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
                     "return": "bool",
-                    "doc": null,
+                    "doc": "/**\n     * @param string[] $transportNames\n     */",
                     "attributes": []
                 }
             ],
@@ -120465,6 +120987,17 @@
                     "return": "array",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "getStampParameters",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the parameters of the handler typed with Envelope or with a stamp class, keyed by name.\n     *\n     * The first parameter, which receives the message, is never listed, and neither are variadic parameters.\n     * Each entry contains the class, whether the parameter accepts null, whether it has a default value and its position.\n     *\n     * @internal\n     *\n     * @return array<string, array{class-string<Envelope|StampInterface>, bool, bool, int}>\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -120495,6 +121028,18 @@
                     "attributes": [],
                     "default": [
                         "null"
+                    ]
+                },
+                {
+                    "name": "stampParameters",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
                     ]
                 },
                 {
@@ -120588,6 +121133,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "listTypesForClass",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "listWildcards",
                     "returns": null,
                     "visibility": "private",
@@ -120640,6 +121206,18 @@
                 }
             ],
             "properties": [
+                {
+                    "name": "typeCache",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
                 {
                     "name": "handlers",
                     "visibility": "private",
@@ -120700,7 +121278,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": null,
+            "doc": "/**\n * @deprecated since Symfony 8.2, dispatch the message wrapped in the RedispatchMessage with a TransportNamesStamp instead\n */",
             "attributes": [],
             "methods": [
                 {
@@ -120792,10 +121370,34 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "messageTypes",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "unwrapExceptions",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param iterable<mixed, MiddlewareInterface> $middlewareHandlers\n     */",
+                    "doc": "/**\n     * @param iterable<mixed, MiddlewareInterface> $middlewareHandlers\n     * @param list<class-string>                   $messageTypes       The types of the messages the application can dispatch on this bus, any type when empty\n     * @param bool                                 $unwrapExceptions   Whether the application gets the exception of the failing handler instead of a HandlerFailedException\n     */",
                     "attributes": []
                 },
                 {
@@ -120830,6 +121432,27 @@
                     "return": "Symfony\\Component\\Messenger\\Envelope",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "isDispatchable",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -120839,6 +121462,24 @@
                     "static": false,
                     "readonly": false,
                     "type": "IteratorAggregate",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "messageTypes",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "unwrapExceptions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
                     "attributes": [],
                     "default": null
                 }
@@ -120855,7 +121496,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Samuel Roze <samuel.roze@gmail.com>\n */",
+            "doc": "/**\n * Dispatches messages to their handlers, directly or through a transport.\n *\n * @author Samuel Roze <samuel.roze@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -120940,7 +121581,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": "/**\n     * @param object|Envelope $envelope       The message or the message pre-wrapped in an envelope\n     * @param string[]|string $transportNames Transport names to be used for the message\n     */",
+                    "doc": "/**\n     * @param object|Envelope $envelope       The message or the message pre-wrapped in an envelope\n     * @param string[]|string $transportNames Transport names to be used for the message, or an empty\n     *                                        array/string to use the senders configured for the message\n     */",
                     "attributes": []
                 },
                 {
@@ -121136,10 +121777,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "failureTransportNames",
+                            "type": "?array",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param string[]|null $failureTransportNames The names of the failure transports, or null to trust the SentToFailureTransportStamp of messages received from any transport\n     */",
                     "attributes": []
                 },
                 {
@@ -121182,6 +121834,15 @@
                     "type": "Psr\\Container\\ContainerInterface",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "failureTransportNames",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": null
                 }
             ],
             "constants": []
@@ -121198,9 +121859,194 @@
                 "Symfony\\Component\\Messenger\\Middleware\\MiddlewareInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Allow to configure messages to be handled after the current bus is finished.\n *\n * I.e, messages dispatched from a handler with a DispatchAfterCurrentBus stamp\n * will actually be handled once the current message being dispatched is fully\n * handled.\n *\n * For instance, using this middleware before the DoctrineTransactionMiddleware\n * means sub-dispatched messages with a DispatchAfterCurrentBus stamp would be\n * handled after the Doctrine transaction has been committed.\n *\n * @author Tobias Nyholm <tobias.nyholm@gmail.com>\n */",
+            "doc": "/**\n * Allow to configure messages to be handled after the current bus is finished.\n *\n * I.e, messages dispatched from a handler with a DispatchAfterCurrentBus stamp\n * will actually be handled once the current message being dispatched is fully\n * handled.\n *\n * For instance, using this middleware before the DoctrineTransactionMiddleware\n * means sub-dispatched messages with a DispatchAfterCurrentBus stamp would be\n * handled after the Doctrine transaction has been committed.\n *\n * While an inbox records the current message, a message sent only to outboxes is dispatched at once.\n * The outbox forwards it after the transaction is committed.\n * Any other message is refused.\n * The inbox commits its record before such a message is dispatched.\n * When that dispatch fails, a retry skips the handlers and the message is lost.\n *\n * @author Tobias Nyholm <tobias.nyholm@gmail.com>\n */",
             "attributes": [],
             "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "sendersLocator",
+                            "type": "?Symfony\\Component\\Messenger\\Transport\\Sender\\SendersLocatorInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "inboxMiddleware",
+                            "type": "?Symfony\\Component\\Messenger\\Middleware\\InboxMiddleware",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "handle",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "envelope",
+                            "type": "Symfony\\Component\\Messenger\\Envelope",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "stack",
+                            "type": "Symfony\\Component\\Messenger\\Middleware\\StackInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Messenger\\Envelope",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isSentToOutboxesOnly",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "envelope",
+                            "type": "Symfony\\Component\\Messenger\\Envelope",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "queue",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "isRootDispatchCallRunning",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "inboxTransportName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "sendersLocator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Messenger\\Transport\\Sender\\SendersLocatorInterface",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "inboxMiddleware",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Messenger\\Middleware\\InboxMiddleware",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Messenger\\Middleware\\FailedMessageProcessingMiddleware",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/messenger/Middleware/FailedMessageProcessingMiddleware.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Messenger\\Middleware\\MiddlewareInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * @author Ryan Weaver <ryan@symfonycasts.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "failureTransportNames",
+                            "type": "?array",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string[]|null $failureTransportNames The names of the failure transports, or null to trust the SentToFailureTransportStamp of messages received from any transport\n     */",
+                    "attributes": []
+                },
                 {
                     "name": "handle",
                     "returns": null,
@@ -121234,79 +122080,17 @@
             ],
             "properties": [
                 {
-                    "name": "queue",
+                    "name": "failureTransportNames",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "array",
+                    "type": "?array",
                     "attributes": [],
                     "default": [
-                        "array",
-                        []
-                    ]
-                },
-                {
-                    "name": "isRootDispatchCallRunning",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "bool",
-                    "attributes": [],
-                    "default": [
-                        "bool",
-                        false
+                        "null"
                     ]
                 }
             ],
-            "constants": []
-        },
-        {
-            "name": "Symfony\\Component\\Messenger\\Middleware\\FailedMessageProcessingMiddleware",
-            "kind": "class",
-            "internal": false,
-            "file": "ROOT/vendor/symfony/messenger/Middleware/FailedMessageProcessingMiddleware.php",
-            "abstract": false,
-            "final": false,
-            "parent": null,
-            "interfaces": [
-                "Symfony\\Component\\Messenger\\Middleware\\MiddlewareInterface"
-            ],
-            "traits": [],
-            "doc": "/**\n * @author Ryan Weaver <ryan@symfonycasts.com>\n */",
-            "attributes": [],
-            "methods": [
-                {
-                    "name": "handle",
-                    "returns": null,
-                    "visibility": "public",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "envelope",
-                            "type": "Symfony\\Component\\Messenger\\Envelope",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "stack",
-                            "type": "Symfony\\Component\\Messenger\\Middleware\\StackInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "Symfony\\Component\\Messenger\\Envelope",
-                    "doc": null,
-                    "attributes": []
-                }
-            ],
-            "properties": [],
             "constants": []
         },
         {
@@ -121357,6 +122141,17 @@
                         {
                             "name": "clock",
                             "type": "?Psr\\Clock\\ClockInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "dispatcher",
+                            "type": "?Psr\\EventDispatcher\\EventDispatcherInterface",
                             "default": [
                                 "null"
                             ],
@@ -121438,8 +122233,8 @@
                     "abstract": false,
                     "parameters": [
                         {
-                            "name": "handler",
-                            "type": "Closure",
+                            "name": "handlerDescriptor",
+                            "type": "Symfony\\Component\\Messenger\\Handler\\HandlerDescriptor",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -121447,8 +122242,8 @@
                             "attributes": []
                         },
                         {
-                            "name": "message",
-                            "type": "object",
+                            "name": "envelope",
+                            "type": "Symfony\\Component\\Messenger\\Envelope",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -121463,19 +122258,10 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
-                        },
-                        {
-                            "name": "handlerArgumentsStamp",
-                            "type": "?Symfony\\Component\\Messenger\\Stamp\\HandlerArgumentsStamp",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
                         }
                     ],
                     "return": "mixed",
-                    "doc": "/**\n     * @param-immediately-invoked-callable $handler\n     */",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -121525,6 +122311,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Psr\\Clock\\ClockInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "dispatcher",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\EventDispatcher\\EventDispatcherInterface",
                     "attributes": [],
                     "default": null
                 },
@@ -121956,6 +122751,45 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Messenger\\Envelope",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getOutboxSenders",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "envelope",
+                            "type": "Symfony\\Component\\Messenger\\Envelope",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "relayStamp",
+                            "type": "Symfony\\Component\\Messenger\\Stamp\\OutboxStamp",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "context",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
                     "doc": null,
                     "attributes": []
                 },
@@ -122669,6 +123503,237 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Messenger\\Transport\\Sender\\BatchCollector",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/messenger/Transport/Sender/BatchCollector.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Messenger\\MessageBusInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Dispatches the messages of a batch, deferring their sending until the batch is flushed.\n *\n * @author Joppe De Cuyper <hello@joppe.dev>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "bus",
+                            "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "dispatch",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "stamps",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Messenger\\Envelope",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "defer",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "envelope",
+                            "type": "Symfony\\Component\\Messenger\\Envelope",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "senders",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "eventDispatcher",
+                            "type": "?Psr\\EventDispatcher\\EventDispatcherInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * @param array<SenderInterface> $senders\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "close",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "flush",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Sends the deferred messages, each sender getting all its messages at once.\n     *\n     * @return list<Envelope> The envelopes, in the order the messages were dispatched\n     *\n     * @throws BatchSendFailedException\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "sendOneByOne",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "sender",
+                            "type": "Symfony\\Component\\Messenger\\Transport\\Sender\\SenderInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "envelopes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param non-empty-array<Envelope> $envelopes\n     *\n     * @return array<Envelope>\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "closed",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "nextId",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "envelopes",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "pending",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "bus",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Messenger\\Transport\\Sender\\SendersLocator",
             "kind": "class",
             "internal": false,
@@ -122735,15 +123800,45 @@
                     "attributes": []
                 },
                 {
-                    "name": "getTransportNamesFromAttribute",
+                    "name": "getSenderAliases",
                     "returns": null,
-                    "visibility": "private",
-                    "static": false,
+                    "visibility": "public",
+                    "static": true,
                     "abstract": false,
                     "parameters": [
                         {
-                            "name": "envelope",
-                            "type": "Symfony\\Component\\Messenger\\Envelope",
+                            "name": "messageClass",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "sendersMap",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param array<string, list<string>> $sendersMap\n     *\n     * @return list<string>\n     *\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getTransportNamesFromAttribute",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "messageClass",
+                            "type": "string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -122778,6 +123873,18 @@
                 }
             ],
             "properties": [
+                {
+                    "name": "senderAliasesByClass",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
                 {
                     "name": "sendersMap",
                     "visibility": "private",
@@ -122849,7 +123956,7 @@
                 "Symfony\\Component\\Messenger\\Transport\\TransportFactoryInterface"
             ],
             "traits": [],
-            "doc": "/**\n * @author Ryan Weaver <ryan@symfonycasts.com>\n *\n * @implements TransportFactoryInterface<SyncTransport>\n */",
+            "doc": "/**\n * Creates sync transports.\n *\n * The \"retry\" and \"failure_transport\" boolean options, given in the DSN query or in\n * the transport options, enable the retry strategy and the failure transport that are\n * configured for the transport. Both locators are keyed by transport name.\n *\n * @author Ryan Weaver <ryan@symfonycasts.com>\n *\n * @implements TransportFactoryInterface<SyncTransport>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -122864,6 +123971,50 @@
                             "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
                             "default": null,
                             "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "retryStrategyLocator",
+                            "type": "?Psr\\Container\\ContainerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "failureSenderLocator",
+                            "type": "?Psr\\Container\\ContainerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "eventDispatcher",
+                            "type": "?Psr\\EventDispatcher\\EventDispatcherInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "logger",
+                            "type": "?Psr\\Log\\LoggerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
@@ -122957,6 +124108,45 @@
                     "return": "bool",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "parseBoolean",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "option",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -122966,6 +124156,42 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "retryStrategyLocator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "failureSenderLocator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "eventDispatcher",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\EventDispatcher\\EventDispatcherInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "logger",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Log\\LoggerInterface",
                     "attributes": [],
                     "default": null
                 }

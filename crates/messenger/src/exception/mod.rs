@@ -8,6 +8,7 @@
 //!
 //! Upstream: none
 
+mod batch_send_failed;
 #[cfg(feature = "lock")]
 mod lock_exception;
 mod messenger_exception;
@@ -16,9 +17,9 @@ mod throwable;
 mod validation_failed;
 mod wrapped;
 
+pub use batch_send_failed::BatchSendFailedException;
 #[cfg(feature = "lock")]
 pub use lock_exception::LockThrowable;
-#[cfg(feature = "console")]
 pub(crate) use messenger_exception::FlattenRef;
 pub use messenger_exception::{ExceptionClass, MessengerException};
 pub use throwable::{

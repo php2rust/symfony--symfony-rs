@@ -14,7 +14,7 @@ mod service_call_message;
 mod service_call_message_handler;
 mod throwable;
 
-pub use scheduled_stamp::ScheduledStamp;
+pub use scheduled_stamp::{ScheduledStamp, register_classes};
 pub use scheduler_transport::SchedulerTransport;
 pub use scheduler_transport_factory::{ScheduleProviders, SchedulerTransportFactory};
 #[cfg(feature = "serializer")]

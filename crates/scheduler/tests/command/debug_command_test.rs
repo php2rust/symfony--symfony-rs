@@ -11,13 +11,15 @@ use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_cache_contracts::CacheInterface;
+use symfony_clock::test::ClockSensitiveTrait;
+use symfony_clock::{MockClock, PsrClockInterface};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_scheduler::command::{DebugCommand, Schedules};
 use symfony_scheduler::generator::StateCache;
 use symfony_scheduler::trigger::CallbackTrigger;
 use symfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 
-use crate::support::std_class;
+use crate::support::{date, std_class};
 
 /// The `ServiceProviderInterface` mock with one schedule.
 fn schedules(schedule: &Arc<Schedule>) -> Schedules {
@@ -28,7 +30,15 @@ fn schedules(schedule: &Arc<Schedule>) -> Schedules {
 }
 
 fn display(schedules: Schedules, input: PhpArray) -> String {
-    let command = DebugCommand::command(schedules).unwrap();
+    display_with_clock(schedules, input, None)
+}
+
+fn display_with_clock(
+    schedules: Schedules,
+    input: PhpArray,
+    clock: Option<Arc<dyn PsrClockInterface>>,
+) -> String {
+    let command = DebugCommand::command(schedules, clock).unwrap();
     let mut tester = CommandTester::new(command);
 
     tester
@@ -97,9 +107,9 @@ fn testExecuteWithScheduleWithoutTriggerDoesNotDisplayMessage() {
             "schedule_name\n",
             "-------------\n",
             "\n",
-            " --------- ---------- ---------- \n",
-            "  Trigger   Provider   Next Run  \n",
-            " --------- ---------- ---------- \n",
+            " --------- ---------- ------------- ------------- \n",
+            "  Trigger   Provider   Next Run On   Next Run In  \n",
+            " --------- ---------- ------------- ------------- \n",
             "\n",
         ),
         display(schedules(&schedule), PhpArray::new())
@@ -120,11 +130,11 @@ fn testExecuteWithScheduleWithoutTriggerShowingNoNextRunWithAllOption() {
             "schedule_name\n",
             "-------------\n",
             "\n",
-            " --------- ---------- ---------- \n",
-            "  Trigger   Provider   Next Run  \n",
-            " --------- ---------- ---------- \n",
-            "  test      stdClass   -         \n",
-            " --------- ---------- ---------- \n",
+            " --------- ---------- ------------- ------------- \n",
+            "  Trigger   Provider   Next Run On   Next Run In  \n",
+            " --------- ---------- ------------- ------------- \n",
+            "  test      stdClass   -             -            \n",
+            " --------- ---------- ------------- ------------- \n",
             "\n",
         ),
         display(schedules(&schedule), php_array!["--all" => true])
@@ -146,11 +156,11 @@ fn testExecuteWithSchedule() {
                 "schedule_name\n",
                 "-------------\n",
                 "\n",
-                " ------------------------------- ---------- --------------------------------- \n",
-                "  Trigger                         Provider   Next Run                         \n",
-                " ------------------------------- ---------- --------------------------------- \n",
-                "  every first day of next month   stdClass   {}  \n",
-                " ------------------------------- ---------- --------------------------------- \n",
+                " ------------------------------- ---------- --------------------------------- ------------- \n",
+                "  Trigger                         Provider   Next Run On                       Next Run In  \n",
+                " ------------------------------- ---------- --------------------------------- ------------- \n",
+                "  every first day of next month   stdClass   {}   [^\\n]+  \n",
+                " ------------------------------- ---------- --------------------------------- ------------- \n",
                 "\n/",
             ),
             DATE
@@ -168,14 +178,17 @@ fn sorting(rows: [&str; 3]) -> String {
         "schedule_name\n",
         "-------------\n",
         "\n",
-        " ----------------- ---------- --------------------------------- \n",
-        "  Trigger           Provider   Next Run                         \n",
-        " ----------------- ---------- --------------------------------- \n",
+        " ----------------- ---------- --------------------------------- ------------- \n",
+        "  Trigger           Provider   Next Run On                       Next Run In  \n",
+        " ----------------- ---------- --------------------------------- ------------- \n",
     ));
     for row in rows {
-        writeln!(pattern, "  {row}stdClass   {DATE}  ").unwrap();
+        let minutes = row.trim_start_matches("every ").chars().next().unwrap();
+        writeln!(pattern, "  {row}stdClass   {DATE}   {minutes} min        ").unwrap();
     }
-    pattern.push_str(" ----------------- ---------- --------------------------------- \n\n/");
+    pattern.push_str(
+        " ----------------- ---------- --------------------------------- ------------- \n\n/",
+    );
     pattern
 }
 
@@ -215,13 +228,13 @@ fn testExecuteWithSortAndAllListsNullNextRunFirst() {
                 "schedule_name\n",
                 "-------------\n",
                 "\n",
-                " ----------------- ---------- --------------------------------- \n",
-                "  Trigger           Provider   Next Run                         \n",
-                " ----------------- ---------- --------------------------------- \n",
-                "  terminated        stdClass   -                                \n",
-                "  every 1 minute    stdClass   {date}  \n",
-                "  every 2 minutes   stdClass   {date}  \n",
-                " ----------------- ---------- --------------------------------- \n",
+                " ----------------- ---------- --------------------------------- ------------- \n",
+                "  Trigger           Provider   Next Run On                       Next Run In  \n",
+                " ----------------- ---------- --------------------------------- ------------- \n",
+                "  terminated        stdClass   -                                 -            \n",
+                "  every 1 minute    stdClass   {date}   1 min        \n",
+                "  every 2 minutes   stdClass   {date}   2 min        \n",
+                " ----------------- ---------- --------------------------------- ------------- \n",
                 "\n/",
             ),
             date = DATE
@@ -281,6 +294,81 @@ fn testExecuteWithStatefulScheduleUsesStoredCheckpoint() {
     assert!(
         display.contains("Mon, 15 Jan 2024 11:00:00 +0000"),
         "{display}"
+    );
+    // the run is long overdue, so the remaining time is negative and measured from now, not from the checkpoint
+    assert_matches(r"/Mon, 15 Jan 2024 11:00:00 \+0000\s+-\d+ y,/", &display);
+}
+
+#[test]
+fn testExecuteRendersTheTimeUntilTheNextRun() {
+    let schedule = Schedule::new(None);
+    schedule.add([every("1 hour")]).unwrap();
+
+    let display = display(
+        schedules(&schedule),
+        php_array!["--date" => "2026-08-15 12:00:00 UTC"],
+    );
+
+    assert!(display.contains("Next Run In"), "{display}");
+    assert_matches(r"/Sat, 15 Aug 2026 13:00:00 \+0000\s+1 h\s/", &display);
+}
+
+#[test]
+fn testExecuteRendersSubSecondsAsFractionalSeconds() {
+    let schedule = Schedule::new(None);
+    schedule
+        .add([RecurringMessage::every(
+            "1 hour",
+            std_class(),
+            Some(date("2026-08-15 12:00:00 UTC").into()),
+            None,
+        )
+        .unwrap()])
+        .unwrap();
+
+    let display = display(
+        schedules(&schedule),
+        php_array!["--date" => "2026-08-15 12:00:00.25 UTC"],
+    );
+
+    assert_matches(
+        r"/Sat, 15 Aug 2026 13:00:00 \+0000\s+59 min, 59.75 s\s/",
+        &display,
+    );
+}
+
+/// The next run at `next_run`, in one hour.
+fn assert_runs_in_one_hour(next_run: &str, display: &str) {
+    let date = date(next_run).format("r").replace('+', r"\+");
+    assert_matches(&format!(r"/{date}\s+1 h\s/"), display);
+}
+
+#[rstest]
+#[case::now(PhpArray::new(), "2030-01-01 07:00:00")]
+#[case::relative_date(php_array!["--date" => "+1 day"], "2030-01-02 07:00:00")]
+fn testExecuteResolvesTheDateWithTheClock(#[case] input: PhpArray, #[case] next_run: &str) {
+    let _clock = php_value::clock::mock(date("2030-01-01 06:00:00").get_timestamp());
+
+    let schedule = Schedule::new(None);
+    schedule.add([every("1 hour")]).unwrap();
+
+    assert_runs_in_one_hour(next_run, &display(schedules(&schedule), input));
+}
+
+#[rstest]
+#[case::now(PhpArray::new(), "2030-01-01 07:00:00")]
+#[case::relative_date(php_array!["--date" => "+1 day"], "2030-01-02 07:00:00")]
+fn testExecuteResolvesTheDateWithTheGivenClock(#[case] input: PhpArray, #[case] next_run: &str) {
+    let _clock = ClockSensitiveTrait::before_test();
+    ClockSensitiveTrait::mock_time("2020-01-01 00:00:00").unwrap();
+
+    let schedule = Schedule::new(None);
+    schedule.add([every("1 hour")]).unwrap();
+
+    let clock = MockClock::new("2030-01-01 06:00:00", None).unwrap();
+    assert_runs_in_one_hour(
+        next_run,
+        &display_with_clock(schedules(&schedule), input, Some(Arc::new(clock))),
     );
 }
 

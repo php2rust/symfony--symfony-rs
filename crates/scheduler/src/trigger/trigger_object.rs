@@ -12,8 +12,8 @@ use super::trigger_interface::Trigger;
 pub const TRIGGER_INTERFACE: &str = "Symfony\\Component\\Scheduler\\Trigger\\TriggerInterface";
 
 /// A [`Trigger`] as a PHP object: its class, `__toString()` and
-/// `instanceof TriggerInterface`. Its properties are not PHP values in
-/// this port.
+/// `instanceof TriggerInterface`. Its properties are those of
+/// [`TriggerInterface::properties`](super::TriggerInterface::properties).
 #[derive(Debug, Clone)]
 pub struct TriggerObject(pub Trigger);
 
@@ -38,7 +38,7 @@ impl PhpObject for TriggerObject {
     }
 
     fn properties(&self) -> PhpArray {
-        PhpArray::new()
+        self.0.properties()
     }
 
     fn to_php_string(&self) -> Option<PhpString> {

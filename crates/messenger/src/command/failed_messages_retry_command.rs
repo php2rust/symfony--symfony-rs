@@ -7,48 +7,53 @@
 //! to the command's thread, which shows it, asks, and sends the choice
 //! back; the worker waits for the answer, as PHP's single thread does.
 //!
-//! The console has no signal registry: [`FailedMessagesRetryCommand::handle_signal`]
-//! and [`FailedMessagesRetryCommand::get_subscribed_signals`] are what an
-//! application calls (`SignalableCommandInterface`), and `--keepalive`
-//! keeps the alarm interval in the command instead of in the
-//! application.
+//! Signals and the alarm of `--keepalive` go through the console's pcntl
+//! emulation: the command's thread handles the pending ones while it
+//! waits for the worker.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/messenger Command/FailedMessagesRetryCommand.php
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::mpsc::{self, Sender};
+use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use php_value::numeric::int_cast;
 use php_value::{PhpArray, Value};
 use psr_log::{LoggerInterface, context};
-use symfony_console::ConsoleError;
+use symfony_clock::PsrClockInterface;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::command::signalable_command_interface::SignalableCommandInterface;
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::formatter::output_formatter::OutputFormatter;
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::IS_ARRAY;
 use symfony_console::input::input_option::{Shortcut, VALUE_NONE, VALUE_REQUIRED};
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::{StyleWithErrorStyle, SymfonyStyle};
-use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
+use symfony_console::{ConsoleError, pcntl};
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener, ScopedEventDispatcher};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcher;
 
 use super::abstract_failed_messages_command::{
-    DEFAULT_TRANSPORT_OPTION, FailedMessagesBase, FailureTransports, runtime, string,
+    DEFAULT_TRANSPORT_OPTION, FailedMessagesBase, FailureTransports, add_filter_options, runtime,
+    string,
 };
+use super::consume_messages_command::forced_exit_code;
 use super::{Result, console_error};
 use crate::Envelope;
 use crate::event::{WorkerMessageReceivedEvent, WorkerMessageSkipEvent};
 use crate::event_listener::StopWorkerOnMessageLimitListener;
 use crate::exception::{ThrowableError, thrown};
+use crate::failure::FailedMessageRepository;
 use crate::message_bus::MessageBusInterface;
-use crate::stamp::SentToFailureTransportStamp;
+use crate::stamp::{SentToFailureTransportStamp, TrustStamp};
 use crate::transport::receiver::{Receiver, SingleMessageReceiver};
 use crate::transport::serialization::php_serializer::PhpSerializer;
 use crate::worker::{RunOptions, Worker, WorkerOptions};
@@ -84,8 +89,21 @@ enum Choice {
 enum Request {
     /// A received envelope: show it, ask, and answer.
     Ask(Envelope, Sender<Option<Choice>>),
+    /// What to print as an error.
+    Error(String),
     /// The worker stopped.
     Done(crate::exception::Result<()>),
+}
+
+/// `$this->scopedDispatcher`.
+type Dispatcher = ScopedEventDispatcher<Arc<dyn EventDispatcherInterface>>;
+
+/// How to retry the messages.
+#[expect(clippy::struct_excessive_bools, reason = "two options of the command")]
+struct RunWith {
+    dispatcher: Arc<Dispatcher>,
+    should_force: bool,
+    should_redispatch: bool,
 }
 
 /// The state that `handleSignal()` shares with a running command.
@@ -93,84 +111,33 @@ enum Request {
 struct State {
     should_stop: AtomicBool,
     force_exit: AtomicBool,
+    redispatch_failed: AtomicBool,
     worker: Mutex<Option<Worker>>,
     /// The application's alarm interval (`--keepalive`).
     alarm_interval: Mutex<Option<i64>>,
-}
-
-/// `FailedMessagesRetryCommand`.
-pub struct FailedMessagesRetryCommand {
-    base: FailedMessagesBase,
-    message_bus: Arc<dyn MessageBusInterface>,
-    event_dispatcher: Arc<dyn EventDispatcherInterface>,
     logger: Option<Arc<dyn LoggerInterface>>,
     signals: Option<Vec<i64>>,
-    state: Arc<State>,
 }
 
-/// The constructor's optional arguments.
-#[derive(Default)]
-pub struct RetryOptions {
-    pub logger: Option<Arc<dyn LoggerInterface>>,
-    pub php_serializer: Option<Arc<PhpSerializer>>,
-    pub signals: Option<Vec<i64>>,
-}
-
-impl FailedMessagesRetryCommand {
-    /// `new FailedMessagesRetryCommand($globalReceiverName,
-    /// $failureTransports, $messageBus, $eventDispatcher, $logger,
-    /// $phpSerializer, $signals)`.
-    ///
-    /// # Errors
-    ///
-    /// What configuring the command throws.
-    pub fn command(
-        global_receiver_name: Option<String>,
-        failure_transports: FailureTransports,
-        message_bus: Arc<dyn MessageBusInterface>,
-        event_dispatcher: Arc<dyn EventDispatcherInterface>,
-        options: RetryOptions,
-    ) -> Result<Command> {
-        Command::with_handler(
-            Self {
-                base: FailedMessagesBase::new(
-                    global_receiver_name,
-                    failure_transports,
-                    options.php_serializer,
-                ),
-                message_bus,
-                event_dispatcher,
-                logger: options.logger,
-                signals: options.signals,
-                state: Arc::default(),
-            },
-            None,
-        )
-    }
-
-    /// `getSubscribedSignals()`.
-    pub fn get_subscribed_signals(&self) -> Vec<i64> {
-        self.signals
+/// `getSubscribedSignals()` and `handleSignal()`: an application calls
+/// them while the command runs, so they work on the shared state.
+impl SignalableCommandInterface for State {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>> {
+        Ok(self
+            .signals
             .clone()
-            .unwrap_or_else(|| vec![SIGTERM, SIGINT, SIGQUIT, SIGALRM])
+            .unwrap_or_else(|| vec![SIGTERM, SIGINT, SIGQUIT, SIGALRM]))
     }
 
-    /// `handleSignal($signal, $previousExitCode)`: the exit code, or
-    /// `None` for `false`.
-    ///
-    /// # Errors
-    ///
-    /// What the worker's keepalive throws.
-    pub fn handle_signal(&self, signal: i64) -> Result<Option<i64>> {
+    fn handle_signal(&self, signal: i64, previous_exit_code: Option<i64>) -> Result<Option<i64>> {
         let worker = self
-            .state
             .worker
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
         let Some(worker) = worker else {
             if signal != SIGALRM {
-                self.state.should_stop.store(true, Ordering::SeqCst);
+                self.should_stop.store(true, Ordering::SeqCst);
             }
 
             return Ok(None);
@@ -195,13 +162,26 @@ impl FailedMessagesRetryCommand {
             }
 
             let interval = *self
-                .state
                 .alarm_interval
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner);
             worker.keepalive(interval).map_err(console_error)?;
 
             return Ok(None);
+        }
+
+        if signal == SIGINT && self.should_stop.load(Ordering::SeqCst) {
+            if let Some(logger) = &self.logger {
+                logger.info(
+                    "Received signal {signal} again, forcing exit.",
+                    context([
+                        ("signal", Value::Int(signal)),
+                        ("transport_names", transport_names()),
+                    ]),
+                );
+            }
+
+            return Ok(forced_exit_code(signal, previous_exit_code));
         }
 
         if let Some(logger) = &self.logger {
@@ -215,40 +195,119 @@ impl FailedMessagesRetryCommand {
         }
 
         worker.stop();
-        self.state.should_stop.store(true, Ordering::SeqCst);
+        self.should_stop.store(true, Ordering::SeqCst);
 
-        Ok(self.state.force_exit.load(Ordering::SeqCst).then_some(0))
+        Ok(self.force_exit.load(Ordering::SeqCst).then_some(0))
+    }
+}
+
+/// `FailedMessagesRetryCommand`.
+pub struct FailedMessagesRetryCommand {
+    base: FailedMessagesBase,
+    message_bus: Arc<dyn MessageBusInterface>,
+    event_dispatcher: Arc<dyn EventDispatcherInterface>,
+    logger: Option<Arc<dyn LoggerInterface>>,
+    state: Arc<State>,
+}
+
+/// The constructor's optional arguments.
+#[derive(Default)]
+pub struct RetryOptions {
+    pub logger: Option<Arc<dyn LoggerInterface>>,
+    pub php_serializer: Option<Arc<PhpSerializer>>,
+    pub signals: Option<Vec<i64>>,
+    pub clock: Option<Arc<dyn PsrClockInterface>>,
+}
+
+impl FailedMessagesRetryCommand {
+    /// `new FailedMessagesRetryCommand($globalReceiverName,
+    /// $failureTransports, $messageBus, $eventDispatcher, $logger,
+    /// $phpSerializer, $signals, $clock)`.
+    ///
+    /// # Errors
+    ///
+    /// What configuring the command throws.
+    pub fn command(
+        global_receiver_name: Option<String>,
+        failure_transports: FailureTransports,
+        message_bus: Arc<dyn MessageBusInterface>,
+        event_dispatcher: Arc<dyn EventDispatcherInterface>,
+        options: RetryOptions,
+    ) -> Result<Command> {
+        Command::with_handler(
+            Self {
+                base: FailedMessagesBase::new(
+                    global_receiver_name,
+                    failure_transports,
+                    options.php_serializer,
+                    options.clock,
+                ),
+                message_bus,
+                event_dispatcher,
+                state: Arc::new(State {
+                    logger: options.logger.clone(),
+                    signals: options.signals,
+                    ..State::default()
+                }),
+                logger: options.logger,
+            },
+            None,
+        )
+    }
+
+    /// `getSubscribedSignals()`.
+    pub fn get_subscribed_signals(&self) -> Vec<i64> {
+        self.state.get_subscribed_signals().unwrap_or_default()
+    }
+
+    /// `handleSignal($signal, $previousExitCode)`: the exit code, or
+    /// `None` for `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the worker's keepalive throws.
+    pub fn handle_signal(
+        &self,
+        signal: i64,
+        previous_exit_code: Option<i64>,
+    ) -> Result<Option<i64>> {
+        self.state.handle_signal(signal, previous_exit_code)
     }
 
     fn should_stop(&self) -> bool {
         self.state.should_stop.load(Ordering::SeqCst)
     }
 
-    /// `runInteractive($failureTransportName, $io, $errorIo, $shouldForce)`.
+    fn redispatch_failed(&self) -> bool {
+        self.state.redispatch_failed.load(Ordering::SeqCst)
+    }
+
+    /// `runInteractive($failureTransportName, $io, $errorIo, $shouldForce, $shouldRedispatch)`.
     fn run_interactive(
         &self,
         failure_transport_name: Option<&str>,
         styles: &mut StyleWithErrorStyle<'_>,
-        should_force: bool,
+        options: &RunWith,
     ) -> Result<()> {
         let name = failure_transport_name.unwrap_or_default();
         let receiver = self
             .base
-            .failure_transports
-            .get(name)
-            .ok_or_else(|| super::not_found(name))?;
+            .repository
+            .get_receiver(failure_transport_name)
+            .map_err(console_error)?;
         let mut count = 0;
-        if let Some(listable) = receiver.as_listable_receiver() {
+        if receiver.as_listable_receiver().is_some() {
             // for listable receivers, find the messages one-by-one
             // this avoids using get(), which for some less-robust
             // transports (like Doctrine), will cause the message
             // to be temporarily "acked", even if the user aborts
             // handling the message
             while !self.should_stop() {
-                let envelopes = {
-                    let _scope = self.base.accept_php_incomplete_class();
-                    listable.all(Some(1)).map_err(console_error)?
-                };
+                let envelopes = self
+                    .base
+                    .repository
+                    .all(failure_transport_name, None, Some(1))
+                    .map_err(console_error)?;
                 count += envelopes.len();
 
                 // break the loop if all messages are consumed
@@ -256,20 +315,15 @@ impl FailedMessagesRetryCommand {
                     break;
                 }
 
-                self.retry_specific_envelopes(
-                    envelopes,
-                    failure_transport_name,
-                    styles,
-                    should_force,
-                )?;
+                self.retry_specific_envelopes(envelopes, failure_transport_name, styles, options)?;
             }
         } else {
             // get() and ask messages one-by-one
-            count = self.run_worker(name, receiver, styles, should_force)?;
+            count = self.run_worker(name, receiver, styles, options)?;
         }
 
         // avoid success message if nothing was processed
-        if 1 <= count && !self.should_stop() {
+        if 1 <= count && !self.should_stop() && !self.redispatch_failed() {
             styles
                 .io()
                 .success(&["All failed messages have been handled or removed!"])?;
@@ -278,13 +332,14 @@ impl FailedMessagesRetryCommand {
     }
 
     /// `runWorker($failureTransportName, $receiver, $io, $errorIo,
-    /// $shouldForce)`: the number of messages received.
+    /// $shouldForce, $shouldRedispatch)`: the number of messages received.
+    #[expect(clippy::too_many_lines, reason = "one upstream method")]
     fn run_worker(
         &self,
         failure_transport_name: &str,
         receiver: Receiver,
         styles: &mut StyleWithErrorStyle<'_>,
-        should_force: bool,
+        options: &RunWith,
     ) -> Result<usize> {
         let count = Arc::new(AtomicUsize::new(0));
         let (requests, asked) = mpsc::channel::<Request>();
@@ -293,6 +348,9 @@ impl FailedMessagesRetryCommand {
             let count = Arc::clone(&count);
             let requests = Mutex::new(requests.clone());
             let receiver = Arc::clone(&receiver);
+            let state = Arc::clone(&self.state);
+            let message_bus = Arc::clone(&self.message_bus);
+            let should_redispatch = options.should_redispatch;
             let failure_transport_name = failure_transport_name.to_owned();
             Listener::closure(move |event, _, dispatcher| {
                 let Some(event) = event.downcast_mut::<WorkerMessageReceivedEvent>() else {
@@ -317,7 +375,35 @@ impl FailedMessagesRetryCommand {
                 };
 
                 if choice == Choice::Retry {
-                    return Ok(());
+                    if !should_redispatch {
+                        return Ok(());
+                    }
+                    event.should_handle(Some(false));
+
+                    let redispatched = message_bus.dispatch(
+                        FailedMessageRepository::prepare_for_redispatch(&envelope).into_object(),
+                        Vec::new(),
+                    );
+                    if let Err(e) = redispatched {
+                        // the message is left on the failure transport so that
+                        // it can be redispatched once the cause is fixed
+                        state.redispatch_failed.store(true, Ordering::SeqCst);
+                        let _ = requests
+                            .lock()
+                            .unwrap_or_else(PoisonError::into_inner)
+                            .send(Request::Error(format!(
+                                "The message could not be redispatched and was kept in the failure transport: {}",
+                                e.message().to_string_lossy()
+                            )));
+
+                        return Ok(());
+                    }
+
+                    // ack the original envelope: the failure transport needs the
+                    // stamps that were stripped from the redispatched one
+                    return receiver
+                        .ack(&envelope)
+                        .map_err(|e| Box::new(ThrowableError(e)) as _);
                 }
 
                 if choice == Choice::Skip {
@@ -327,8 +413,14 @@ impl FailedMessagesRetryCommand {
                             || failure_transport_name.clone(),
                             |stamp| stamp.get_original_receiver_name().to_owned(),
                         );
+                    // the worker adds the ReceivedStamp after this listener: without a TrustStamp, the message would look dispatched in this process
+                    let skipped = if envelope.last(TrustStamp::CLASS).is_some() {
+                        envelope.clone()
+                    } else {
+                        envelope.with_stamp(TrustStamp::untrusted())
+                    };
                     dispatcher.dispatch(
-                        &mut WorkerMessageSkipEvent::new(envelope.clone(), receiver_name),
+                        &mut WorkerMessageSkipEvent::new(skipped, receiver_name),
                         None,
                     )?;
                 }
@@ -339,11 +431,13 @@ impl FailedMessagesRetryCommand {
                     .map_err(|e| Box::new(ThrowableError(e)) as _)
             })
         };
-        self.event_dispatcher
+        options
+            .dispatcher
             .add_listener(WorkerMessageReceivedEvent::CLASS, listener.clone(), 0)
             .map_err(dispatcher_error)?;
 
-        let contracts_dispatcher: Arc<dyn ContractsEventDispatcher> = self.event_dispatcher.clone();
+        let contracts_dispatcher: Arc<dyn ContractsEventDispatcher> =
+            Arc::clone(&options.dispatcher) as _;
         let worker = Worker::new(
             vec![(failure_transport_name.to_owned(), receiver)],
             Arc::clone(&self.message_bus),
@@ -369,7 +463,7 @@ impl FailedMessagesRetryCommand {
                 let _ = done.send(Request::Done(result));
             });
             drop(requests);
-            self.answer(&asked, styles, should_force)
+            self.answer(&asked, styles, options.should_force)
         });
 
         *self
@@ -377,7 +471,8 @@ impl FailedMessagesRetryCommand {
             .worker
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = None;
-        self.event_dispatcher
+        options
+            .dispatcher
             .remove_listener(WorkerMessageReceivedEvent::CLASS, &listener)
             .map_err(dispatcher_error)?;
 
@@ -393,7 +488,15 @@ impl FailedMessagesRetryCommand {
         styles: &mut StyleWithErrorStyle<'_>,
         should_force: bool,
     ) -> Result<()> {
-        while let Ok(request) = asked.recv() {
+        loop {
+            let request = match asked.recv_timeout(Duration::from_millis(50)) {
+                Ok(request) => request,
+                Err(RecvTimeoutError::Timeout) => {
+                    pcntl::tick()?;
+                    continue;
+                }
+                Err(RecvTimeoutError::Disconnected) => return Ok(()),
+            };
             match request {
                 Request::Ask(envelope, answer) => {
                     FailedMessagesBase::display_single_message(&envelope, styles)?;
@@ -409,10 +512,10 @@ impl FailedMessagesRetryCommand {
                     let _ = answer.send(choice.as_ref().ok().copied());
                     choice?;
                 }
+                Request::Error(message) => styles.error_io().error(&[&message])?,
                 Request::Done(result) => return result.map_err(console_error),
             }
         }
-        Ok(())
     }
 
     /// `$errorIo->choice('Please select an action', ['retry', 'delete',
@@ -432,28 +535,33 @@ impl FailedMessagesRetryCommand {
     }
 
     /// `retrySpecificIds($failureTransportName, $ids, $io, $errorIo,
-    /// $shouldForce)`.
+    /// $shouldForce, $shouldRedispatch)`.
     fn retry_specific_ids(
         &self,
         failure_transport_name: Option<&str>,
         ids: &[Value],
         styles: &mut StyleWithErrorStyle<'_>,
-        should_force: bool,
+        options: &RunWith,
     ) -> Result<()> {
-        let receiver = self.base.get_receiver(failure_transport_name)?;
+        let receiver = self
+            .base
+            .repository
+            .get_receiver(failure_transport_name)
+            .map_err(console_error)?;
 
-        let Some(listable) = receiver.as_listable_receiver() else {
+        if receiver.as_listable_receiver().is_none() {
             return Err(runtime(format!(
                 "The \"{}\" receiver does not support retrying messages by id.",
                 failure_transport_name.unwrap_or_default()
             )));
-        };
+        }
 
         for id in ids {
-            let envelope = {
-                let _scope = self.base.accept_php_incomplete_class();
-                listable.find(id).map_err(console_error)?
-            };
+            let envelope = self
+                .base
+                .repository
+                .find(id, failure_transport_name)
+                .map_err(console_error)?;
             let Some(envelope) = envelope else {
                 return Err(runtime(format!(
                     "The message \"{}\" was not found.",
@@ -467,7 +575,7 @@ impl FailedMessagesRetryCommand {
                 failure_transport_name.unwrap_or_default(),
                 single_receiver,
                 styles,
-                should_force,
+                options,
             )?;
 
             if self.should_stop() {
@@ -478,15 +586,19 @@ impl FailedMessagesRetryCommand {
     }
 
     /// `retrySpecificEnvelopes($envelopes, $failureTransportName, $io,
-    /// $errorIo, $shouldForce)`.
+    /// $errorIo, $shouldForce, $shouldRedispatch)`.
     fn retry_specific_envelopes(
         &self,
         envelopes: Vec<Envelope>,
         failure_transport_name: Option<&str>,
         styles: &mut StyleWithErrorStyle<'_>,
-        should_force: bool,
+        options: &RunWith,
     ) -> Result<()> {
-        let receiver = self.base.get_receiver(failure_transport_name)?;
+        let receiver = self
+            .base
+            .repository
+            .get_receiver(failure_transport_name)
+            .map_err(console_error)?;
 
         for envelope in envelopes {
             let single_receiver: Receiver =
@@ -495,7 +607,7 @@ impl FailedMessagesRetryCommand {
                 failure_transport_name.unwrap_or_default(),
                 single_receiver,
                 styles,
-                should_force,
+                options,
             )?;
 
             if self.should_stop() {
@@ -509,6 +621,10 @@ impl FailedMessagesRetryCommand {
 impl CommandHandler for FailedMessagesRetryCommand {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Messenger\\Command\\FailedMessagesRetryCommand"
+    }
+
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        Some(Arc::clone(&self.state) as Arc<dyn SignalableCommandInterface>)
     }
 
     fn attribute(&self) -> Option<AsCommand> {
@@ -540,6 +656,14 @@ impl CommandHandler for FailedMessagesRetryCommand {
                 SuggestedValues::None,
             )?
             .add_option(
+                "redispatch",
+                Shortcut::None,
+                Some(VALUE_NONE),
+                "Redispatch messages to their configured transport instead of handling them synchronously",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .add_option(
                 "transport",
                 Shortcut::None,
                 Some(VALUE_REQUIRED),
@@ -555,10 +679,12 @@ impl CommandHandler for FailedMessagesRetryCommand {
                 Value::Int(DEFAULT_KEEPALIVE_INTERVAL),
                 SuggestedValues::None,
             )?
+            ;
+        add_filter_options(command)?
             .set_help(concat!(
                 "The <info>%command.name%</info> retries message in the failure transport.\n",
                 "\n",
-                "    <info>php %command.full_name%</info>\n",
+                "    <info>%command.invocation%</info>\n",
                 "\n",
                 "The command will interactively ask if each message should be retried,\n",
                 "discarded or skipped.\n",
@@ -566,18 +692,37 @@ impl CommandHandler for FailedMessagesRetryCommand {
                 "Some transports support retrying a specific message id, which comes\n",
                 "from the <info>messenger:failed:show</info> command.\n",
                 "\n",
-                "    <info>php %command.full_name% {id}</info>\n",
+                "    <info>%command.invocation% {id}</info>\n",
                 "\n",
                 "Or pass multiple ids at once to process multiple messages:\n",
                 "\n",
-                "<info>php %command.full_name% {id1} {id2} {id3}</info>\n",
+                "<info>%command.invocation% {id1} {id2} {id3}</info>\n",
+                "\n",
+                "Add \"--redispatch\" to send selected messages through the bus again, allowing\n",
+                "their configured transport to process them instead of this command:\n",
+                "\n",
+                "    <info>%command.invocation% {id1} {id2} --force --redispatch</info>\n",
+                "\n",
+                "Instead of ids, messages can be selected by class name, by failure time, or by both:\n",
+                "\n",
+                "    <info>%command.invocation% --class-filter='App\\Message\\SendEmail'</info>\n",
+                "    <info>%command.invocation% --failed-after='-1 hour'</info>\n",
+                "    <info>%command.invocation% --failed-after='2024-05-01 08:00' --failed-before='2024-05-01 09:30'</info>\n",
+                "\n",
+                "The \"--failed-after\" and \"--failed-before\" options accept any expression supported by\n",
+                "DateTimeImmutable and both bounds are inclusive. The failure time comes from the message\n",
+                "history, so messages that were never redelivered are never selected by these options.\n",
+                "\n",
+                "Filters cannot be combined with message ids. Add \"--force\" to retry every matching message\n",
+                "without being asked about each of them.\n",
+                "",
             ));
         Ok(())
     }
 
     fn initialize(
         &mut self,
-        _command: &mut Command,
+        command: &mut Command,
         input: &mut Input,
         _output: &mut dyn OutputInterface,
     ) -> Result<()> {
@@ -591,17 +736,29 @@ impl CommandHandler for FailedMessagesRetryCommand {
                 .alarm_interval
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner) = Some(interval);
+            if let Some(application) = command.get_application() {
+                application.set_alarm_interval(Some(interval))?;
+            }
         }
         Ok(())
     }
 
+    #[expect(clippy::too_many_lines, reason = "one upstream method")]
     fn execute(
         &mut self,
         _command: &mut Command,
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        self.event_dispatcher
+        let mut ids: Vec<Value> = match input.get_argument("id")? {
+            Value::Array(ids) => ids.iter().map(|(_, id)| id.clone()).collect(),
+            Value::Null => Vec::new(),
+            id => vec![id],
+        };
+        let filter = self.base.get_filter(input, !ids.is_empty())?;
+
+        let dispatcher = ScopedEventDispatcher::new(Arc::clone(&self.event_dispatcher));
+        dispatcher
             .add_subscriber(Arc::new(
                 StopWorkerOnMessageLimitListener::new(1, None).map_err(console_error)?,
             ))
@@ -609,11 +766,10 @@ impl CommandHandler for FailedMessagesRetryCommand {
 
         let very_verbose = output.is_very_verbose();
         let transport_option = input.get_option("transport")?;
-        let should_force = input.get_option("force")?.is_truthy();
-        let ids: Vec<Value> = match input.get_argument("id")? {
-            Value::Array(ids) => ids.iter().map(|(_, id)| id.clone()).collect(),
-            Value::Null => Vec::new(),
-            id => vec![id],
+        let options = RunWith {
+            dispatcher: Arc::new(dispatcher),
+            should_force: input.get_option("force")?.is_truthy(),
+            should_redispatch: input.get_option("redispatch")?.is_truthy(),
         };
         let interactive = input.is_interactive();
         let mut styles = SymfonyStyle::with_error_style(input, output)?;
@@ -651,16 +807,39 @@ impl CommandHandler for FailedMessagesRetryCommand {
                 failure_transport_name
             };
 
-        let receiver = self.base.get_receiver(failure_transport_name.as_deref())?;
-        FailedMessagesBase::print_pending_messages_message(&*receiver, styles.io())?;
+        self.base
+            .print_pending_messages_message(failure_transport_name.as_deref(), styles.io())?;
 
         styles.io().writeln_all(
             &[format!(
-                "To retry all the messages, run <comment>messenger:consume {}</comment>",
+                "To retry all the messages, run <comment>{} {}</comment>",
+                format_escaped(Invoked::Name("messenger:consume"), None),
                 OutputFormatter::escape(failure_transport_name.as_deref().unwrap_or_default())
             )],
             0,
         )?;
+
+        if !filter.is_empty() {
+            if !self
+                .base
+                .repository
+                .supports_listing(failure_transport_name.as_deref())
+                .map_err(console_error)?
+            {
+                return Err(runtime(format!(
+                    "The \"{}\" receiver does not support filtering messages.",
+                    failure_transport_name.unwrap_or_default()
+                )));
+            }
+
+            ids = self
+                .base
+                .matching_ids(failure_transport_name.as_deref(), &filter)?;
+
+            if ids.is_empty() {
+                return Err(runtime("No failed messages were found with this filter."));
+            }
+        }
 
         if ids.is_empty() {
             if !interactive {
@@ -669,7 +848,7 @@ impl CommandHandler for FailedMessagesRetryCommand {
                 ));
             }
 
-            self.run_interactive(failure_transport_name.as_deref(), &mut styles, should_force)?;
+            self.run_interactive(failure_transport_name.as_deref(), &mut styles, &options)?;
 
             return Ok(0);
         }
@@ -678,10 +857,10 @@ impl CommandHandler for FailedMessagesRetryCommand {
             failure_transport_name.as_deref(),
             &ids,
             &mut styles,
-            should_force,
+            &options,
         )?;
 
-        if !self.should_stop() {
+        if !self.should_stop() && !self.redispatch_failed() {
             styles.io().success(&["All done!"])?;
         }
 

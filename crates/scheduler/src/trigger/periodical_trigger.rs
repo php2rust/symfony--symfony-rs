@@ -16,12 +16,13 @@ use std::sync::{Mutex, PoisonError};
 use php_date::{DateError, DateTimeImmutable, RelativeInterval};
 use php_value::date_interval::DateInterval;
 use php_value::numeric::float_to_string;
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_clock::DatePoint;
 
 use super::stateful_trigger_interface::StatefulTriggerInterface;
 use super::trigger_interface::TriggerInterface;
 use crate::exception::{Error, Result};
-use crate::php::timestamp;
+use crate::php::{default_timezone, timestamp};
 
 /// The `string|int|float|\DateInterval $interval` argument.
 #[derive(Debug, Clone)]
@@ -91,10 +92,13 @@ impl From<&DateTimeImmutable> for DateInput {
 }
 
 impl DateInput {
-    /// `\is_string($date) ? new \DateTimeImmutable($date) : $date`.
+    /// `\is_string($date) ? new DatePoint($date, $timezone) : $date`: a
+    /// relative date is read with the clock, in the default time zone.
     pub(crate) fn resolve(self) -> Result<DateTimeImmutable> {
         match self {
-            Self::String(text) => DateTimeImmutable::new(&text, None).map_err(|e| date_error(&e)),
+            Self::String(text) => DatePoint::new(&text, Some(&default_timezone()), None)
+                .map(DatePoint::into_inner)
+                .map_err(|e| date_error(&e)),
             Self::Date(date) => Ok(date),
         }
     }
@@ -161,7 +165,6 @@ pub struct PeriodicalTrigger {
     schedule_bounds: String,
 }
 
-/// `(float) $date->format('U.u')`.
 /// `preg_match('#^\s*(?:\d+\s*(?:sec|second|min|minute|hour)s?\s*)+$#', $s)`.
 fn is_seconds_text(text: &str) -> bool {
     let is_space = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c');
@@ -198,6 +201,11 @@ fn seconds_of(moved: std::result::Result<DateTimeImmutable, DateError>) -> Resul
 
 fn epoch() -> Result<DateTimeImmutable> {
     DateTimeImmutable::create_from_timestamp(0).map_err(|e| date_error(&e))
+}
+
+/// The name of a private property in PHP's property table.
+fn private_name(name: &str) -> PhpString {
+    PhpString::from(format!("\0{}\0{name}", PeriodicalTrigger::CLASS))
 }
 
 impl PeriodicalTrigger {
@@ -318,6 +326,33 @@ impl PeriodicalTrigger {
         Ok(())
     }
 
+    /// The trigger `unserialize()` rebuilds from its properties: `None`
+    /// when one is missing, or when its interval does not convert to
+    /// seconds (such an interval is not among the properties).
+    pub fn from_properties(properties: &PhpArray) -> Option<Self> {
+        let get = |name: &str| properties.get(&Key::from(private_name(name)));
+        let text = |name: &str| match get(name)? {
+            Value::String(text) => Some(text.to_string_lossy().into_owned()),
+            _ => None,
+        };
+        let interval_in_seconds = match get("intervalInSeconds")? {
+            Value::Float(seconds) if *seconds > 0.0 => *seconds,
+            _ => return None,
+        };
+        let from = match get("from")? {
+            Value::Null => None,
+            from => Some(php_date::object::date_of(from)?),
+        };
+        Some(Self {
+            from: Mutex::new(from),
+            until: php_date::object::date_of(get("until")?)?,
+            interval_in_seconds,
+            interval: None,
+            description: text("description")?,
+            schedule_bounds: text("scheduleBounds")?,
+        })
+    }
+
     /// The `$intervalInSeconds` property (0 when the interval walks the
     /// calendar), for the tests' `ReflectionProperty`.
     pub const fn interval_in_seconds(&self) -> f64 {
@@ -338,9 +373,9 @@ impl PeriodicalTrigger {
     }
 
     fn at(timestamp: f64, from: &DateTimeImmutable) -> Result<DateTimeImmutable> {
-        DateTimeImmutable::create_from_format("U.u", &format!("{timestamp:.6}"), None)
+        DateTimeImmutable::create_from_timestamp(timestamp)
             .map(|d| d.set_timezone(&from.get_timezone()))
-            .map_err(|e| Error::other("Unsupported", format!("{e:?}")))
+            .map_err(|e| date_error(&e))
     }
 }
 
@@ -355,6 +390,26 @@ impl TriggerInterface for PeriodicalTrigger {
 
     fn as_stateful(&self) -> Option<&dyn StatefulTriggerInterface> {
         Some(self)
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        let from = self
+            .from
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        let values = [
+            ("intervalInSeconds", Value::Float(self.interval_in_seconds)),
+            ("from", from.map_or(Value::Null, Value::new_object)),
+            ("until", Value::new_object(self.until.clone())),
+            ("description", Value::from(self.description.as_str())),
+            ("scheduleBounds", Value::from(self.schedule_bounds.as_str())),
+        ];
+        for (name, value) in values {
+            properties.insert(private_name(name), value);
+        }
+        properties
     }
 
     fn get_next_run_date(&self, run: &DateTimeImmutable) -> Result<Option<DateTimeImmutable>> {

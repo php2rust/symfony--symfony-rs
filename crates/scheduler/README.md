@@ -1,7 +1,7 @@
 # Symfony Scheduler
 
-Private workspace crate: a port of `symfony/scheduler` v8.1.15
-(`79e7835b`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/scheduler` v8.2.2
+(`fff61ab0`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 
@@ -26,18 +26,18 @@ assert_eq!(schedule.get_recurring_messages().len(), 1);
 |---|---|---|
 | `PeriodicalTrigger`: seconds (int, float, numeric strings and `N unit` texts), ISO durations, `DateInterval`, relative texts (`createFromDateString()`, stepped as `DatePeriod` does), `from`/`until`, the "does not move the run date forward" error | `Trigger/PeriodicalTrigger.php` | PeriodicalTriggerTest |
 | `CronExpressionTrigger`: five-field expressions and the `@` aliases, hashed expressions (`#`, `#(a-b)`, `#daily`...) from PHP's `Randomizer(new Xoshiro256StarStar(hash('sha256', $context, true)))`, time zones | `Trigger/CronExpressionTrigger.php` | CronExpressionTriggerTest, RecurringMessageTest |
-| `CallbackTrigger`, `JitterTrigger`, `ExcludeTimeTrigger`, `AbstractDecoratedTrigger` (`inner()`, `decorators()`), `StatefulTriggerInterface` | `Trigger/*.php` | the trigger tests |
+| `CallbackTrigger`, `JitterTrigger`, `ExcludeTimeTrigger`, `ExcludeTimeOfDayTrigger` (a window on every day, over midnight and clock changes), `SerializedTrigger`, `AbstractDecoratedTrigger` (`inner()`, `decorators()`), `StatefulTriggerInterface` | `Trigger/*.php` | the trigger tests |
 | `StaticMessageProvider`, `CallbackMessageProvider` (arrays and generators) | `Trigger/*MessageProvider.php` | CallbackMessageProviderTest |
 | `RecurringMessage`: `every()`, `cron()`, `trigger()`, `withJitter()`, ids (`crc32c`, and `xxh128` of `serialize()` for static messages), descriptions, Messenger envelopes (feature `messenger`, default) | `RecurringMessage.php` | RecurringMessageTest |
-| `Schedule`: messages by id, restart flag, lock, state cache, only-last-missed runs, `before()`/`after()`/`onFailure()` listeners | `Schedule.php`, `ScheduleProviderInterface.php` | ScheduleTest, MessageGeneratorTest |
+| `Schedule`: messages by id, restart flag, lock, state cache, only-last-missed runs, `duplicate()` (PHP's `clone`), the deprecated `with()` and dispatcher argument, `before()`/`after()`/`onFailure()` listeners | `Schedule.php`, `ScheduleProviderInterface.php` | ScheduleTest, MessageGeneratorTest |
 | `Checkpoint`: the state `[time, index, from, time in UTC, from in UTC]` in a cache pool or a `CacheInterface`, the lock (acquire, refresh, release), the save error | `Generator/Checkpoint.php`, `Generator/CheckpointInterface.php` | CheckpointTest |
 | `MessageGenerator` (a lazy iterator; the generator's `finally` runs when a run's messages are used up or the iterator is dropped), `TriggerHeap`, `MessageContext` | `Generator/*.php` | MessageGeneratorTest |
 | `Scheduler::run()` with `PreRunEvent`, `PostRunEvent`, `FailureEvent`; `stop()` | `Scheduler.php`, `Event/*.php` | SchedulerTest |
-| Feature `messenger` (default): `SchedulerTransport` (a receiver over a message generator; `RedispatchMessage` envelopes get the stamp too), `SchedulerTransportFactory` (`schedule://<name>` DSNs), `ScheduledStamp`, `DispatchSchedulerEventListener` (worker events to `PreRunEvent`, `PostRunEvent`, `FailureEvent`; a cancelled message is rejected), scheduler errors as messenger `\Throwable`s | `Messenger/SchedulerTransport*.php`, `Messenger/ScheduledStamp.php`, `EventListener/DispatchSchedulerEventListener.php` | SchedulerTransportTest, SchedulerTransportFactoryTest, DispatchSchedulerEventListenerTest |
+| Feature `messenger` (default): `SchedulerTransport` (a receiver over a message generator; trusted envelopes, `RedispatchMessage` unwrapped, `$useMessengerRouting`), `SchedulerTransportFactory` (`schedule://<name>` DSNs), `ScheduledStamp` (serialized with the description of its trigger), `DispatchSchedulerEventListener` (worker events to `PreRunEvent`, `PostRunEvent`, `FailureEvent`; a cancelled message is rejected), scheduler errors as messenger `\Throwable`s | `Messenger/SchedulerTransport*.php`, `Messenger/ScheduledStamp.php`, `EventListener/DispatchSchedulerEventListener.php` | SchedulerTransportTest, SchedulerTransportFactoryTest, ScheduledStampTest, DispatchSchedulerEventListenerTest |
 | `ServiceCallMessage` (`@service::method`) | `Messenger/ServiceCallMessage.php` | AddScheduleMessengerPassTest |
 | Feature `serializer`: `SchedulerTriggerNormalizer` (a trigger as its description in messenger messages; `TriggerObject` holds a trigger as a PHP value) | `Messenger/Serializer/Normalizer/SchedulerTriggerNormalizer.php` | SchedulerTriggerNormalizerTest |
-| Feature `dependency-injection`: `AddScheduleMessengerPass` (`scheduler.task` tags to recurring messages: `RunCommandMessage` for commands with `ArrayInput` arguments, `ServiceCallMessage`, `RedispatchMessage` for `transports`; one provider per schedule; `scheduler_<name>` transports) | `DependencyInjection/AddScheduleMessengerPass.php` | AddScheduleMessengerPassTest, RegisterProviderTest |
-| Feature `console`: `debug:scheduler` (`DebugCommand`: `--date`, `--all`, `--sort`, the checkpoint of a stateful schedule) | `Command/DebugCommand.php` | DebugCommandTest |
+| Feature `dependency-injection`: `AddScheduleMessengerPass` (`scheduler.task` tags to recurring messages: `RunCommandMessage` for commands with `ArrayInput` arguments, `ServiceCallMessage`, `RedispatchMessage` for `transports`, an `Envelope` for `stamps`; tasks of other environments (`env`) left out; one provider per schedule, `.scheduler.schedules` for state and lock; `scheduler_<name>` transports; the services without Messenger removed) | `DependencyInjection/AddScheduleMessengerPass.php` | AddScheduleMessengerPassTest, RegisterProviderTest |
+| Feature `console`: `debug:scheduler` (`DebugCommand`: `--date`, `--all`, `--sort`, the checkpoint of a stateful schedule, the time until the next run) | `Command/DebugCommand.php` | DebugCommandTest |
 | The attributes `AsSchedule`, `AsCronTask`, `AsPeriodicTask` as PHP objects (their promoted parameters), and `ServiceCallMessageHandler` (positional and named arguments, `__call()` when the method is not declared) | `Attribute/*.php`, `Messenger/ServiceCallMessageHandler.php` | FrameworkBundle SchedulerTest |
 | Feature `dependency-injection`, `services`: the container constructors of `Schedule`, `RecurringMessage::every()`/`cron()` (`withJitter()`, `getId()`), `ServiceCallMessage`, `SchedulerTransportFactory`, `ServiceCallMessageHandler`, `AddScheduleMessengerPass` and the attributes | `Resources/config/scheduler.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
 | The exceptions as one error with a class | `Exception/*.php` | the tests above |
@@ -57,7 +57,14 @@ Differences:
 - `Scheduler` takes its handlers as Rust closures by message class;
   `stop()` from a handler goes through `Scheduler::stopper()`.
 - `SchedulerTransport::get()` gives the messages of one run of the
-  generator as a list, where PHP yields them one by one. `ScheduledStamp`'s
-  `messageContext` property holds only the name and the id.
+  generator as a list, where PHP yields them one by one.
+- PHP's autoloader finds the stamp when a payload is read. Here
+  `messenger::register_classes()` declares it to the messenger
+  serializers (the transport, its factory, the listener and the stamp call
+  it). Of the triggers in payloads written before 8.2, a
+  `PeriodicalTrigger` with an interval in seconds can be read back.
+- `debug:scheduler` as a container service reads the schedules when it is
+  created.
+- Not ported yet: `SchedulerBundle` with its configuration.
 - `AddScheduleMessengerPass` reads `#[AsCommand]` from the container's
   class metadata, as the other passes of this workspace do.

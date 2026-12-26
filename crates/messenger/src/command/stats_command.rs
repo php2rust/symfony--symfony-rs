@@ -175,15 +175,15 @@ impl CommandHandler for StatsCommand {
             .set_help(concat!(
                 "The <info>%command.name%</info> command counts the messages for all the transports:\n",
                 "\n",
-                "    <info>php %command.full_name%</info>\n",
+                "    <info>%command.invocation%</info>\n",
                 "\n",
                 "Or specific transports only:\n",
                 "\n",
-                "    <info>php %command.full_name% <transportNames></info>\n",
+                "    <info>%command.invocation% <transportNames></info>\n",
                 "\n",
                 "The <info>--format</info> option specifies the format of the command output:\n",
                 "\n",
-                "  <info>php %command.full_name% --format=json</info>\n",
+                "  <info>%command.invocation% --format=json</info>\n",
             ));
         Ok(())
     }

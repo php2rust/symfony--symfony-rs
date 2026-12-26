@@ -18,7 +18,7 @@ use php_value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, Ttl};
 use symfony_cache::CacheItem;
 use symfony_cache::adapter::AdapterInterface;
-use symfony_cache_contracts::CacheInterface;
+use symfony_cache_contracts::{CacheInterface, METADATA_SAVE_FAILED};
 use symfony_lock::LockInterface;
 
 use super::checkpoint_interface::CheckpointInterface;
@@ -32,7 +32,7 @@ const CACHE_EXPIRY: i64 = 5 * 365 * 86400;
 #[derive(Clone)]
 pub enum StateCache {
     /// A cache that is also a `CacheItemPoolInterface` (every Symfony
-    /// adapter): the state is saved with `save()`, which reports failures.
+    /// adapter).
     Pool(Arc<dyn AdapterInterface>),
     /// A cache that is only a `CacheInterface`.
     Cache(Arc<dyn CacheInterface<Item = CacheItem>>),
@@ -53,8 +53,9 @@ impl StateCache {
         Self::Pool(Arc::new(pool))
     }
 
-    /// `$cache->get($key, $callback, $beta)`.
-    fn get(&self, key: &str, state: &PhpArray, beta: Option<f64>) -> Result<Value> {
+    /// `$cache->get($key, $callback, $beta, $metadata)`: the value and the
+    /// metadata.
+    fn get(&self, key: &str, state: &PhpArray, beta: Option<f64>) -> Result<(Value, PhpArray)> {
         self.get_with(key, beta, |item: &mut CacheItem, _: &mut bool| {
             item.expires_after(Some(Ttl::Seconds(CACHE_EXPIRY)));
             Ok(Value::Array(state.clone()))
@@ -72,6 +73,7 @@ impl StateCache {
             *save = false;
             Ok(Value::Null)
         })
+        .map(|(value, _)| value)
     }
 
     fn get_with(
@@ -82,7 +84,7 @@ impl StateCache {
             &mut CacheItem,
             &mut bool,
         ) -> std::result::Result<Value, psr_cache::Throwable>,
-    ) -> Result<Value> {
+    ) -> Result<(Value, PhpArray)> {
         let mut metadata = PhpArray::new();
         let result = match self {
             Self::Pool(pool) => match pool.as_cache() {
@@ -99,7 +101,8 @@ impl StateCache {
             },
             Self::Cache(cache) => cache.get(key.as_bytes(), &mut callback, beta, &mut metadata),
         };
-        result.map_err(|e| Error::cache(&e))
+        let value = result.map_err(|e| Error::cache(&e))?;
+        Ok((value, metadata))
     }
 }
 
@@ -202,7 +205,7 @@ impl Checkpoint {
                 Value::new_object(from),
             ])
         };
-        let cached = cache.get(&self.name, &local, None)?;
+        let (cached, _) = cache.get(&self.name, &local, None)?;
         // `+ [2 => $now, 3 => null, 4 => null]`
         let mut cached = match cached {
             Value::Array(array) => array,
@@ -299,6 +302,10 @@ impl CheckpointInterface for Checkpoint {
             state.from.get_or_insert_with(|| time.clone()).clone()
         };
 
+        let Some(cache) = &self.cache else {
+            return Ok(());
+        };
+
         // A serialized date can come back one hour off when clocks go
         // back, so the UTC copies keep the exact times. Older versions
         // read only the first three elements.
@@ -311,25 +318,15 @@ impl CheckpointInterface for Checkpoint {
             Value::new_object(from.set_timezone(&utc)),
         ]);
 
-        let pool = match &self.cache {
-            None => return Ok(()),
-            Some(cache @ StateCache::Cache(_)) => {
-                cache.get(&self.name, &state, Some(f64::INFINITY))?;
-                return Ok(());
-            }
-            Some(StateCache::Pool(pool)) => pool,
-        };
+        let (_, metadata) = cache.get(&self.name, &state, Some(f64::INFINITY))?;
 
-        let mut item = pool
-            .get_item(self.name.as_bytes())
-            .map_err(|e| Error::cache(&e))?;
-        item.set(Value::Array(state));
-        item.expires_after(Some(Ttl::Seconds(CACHE_EXPIRY)));
-
-        // Cache pools report backend failures only through the return
-        // value of save(). Going on would load the default state on every
-        // tick and skip all runs, or dispatch runs again after a restart.
-        if !pool.save(&item) {
+        // Cache pools report backend failures only through the metadata of
+        // get(). Going on would load the default state on every tick and
+        // skip all runs, or dispatch runs again after a restart.
+        if metadata
+            .get(&Key::from(METADATA_SAVE_FAILED))
+            .is_some_and(|failed| !matches!(failed, Value::Null))
+        {
             return Err(Error::runtime(format!(
                 "Failed to save the \"{}\" scheduler checkpoint, the cache backend may be unavailable.",
                 self.name

@@ -4,23 +4,29 @@
 //!
 //! Upstream: symfony/messenger Transport/Serialization/SerializerInterface.php Transport/Serialization/MessageTypeAwareSerializerInterface.php
 
+pub mod claim_check_serializer;
 #[cfg(feature = "serializer")]
 pub mod class_model;
 pub mod classes;
+pub mod interop_serializer;
 #[cfg(feature = "serializer")]
 pub mod normalizer;
 pub mod php_serializer;
 #[cfg(feature = "serializer")]
 pub mod serializer;
 pub mod signing_serializer;
+pub mod stamp_header_mapper;
 #[cfg(feature = "serializer")]
 pub mod stamp_models;
 
+pub use claim_check_serializer::{ClaimCheckPool, ClaimCheckSerializer};
+pub use interop_serializer::{InteropSerializer, MessageType};
 pub use php_serializer::PhpSerializer;
 use php_value::PhpArray;
 #[cfg(feature = "serializer")]
 pub use serializer::Serializer;
-pub use signing_serializer::SigningSerializer;
+pub use signing_serializer::{SigningKeys, SigningSerializer};
+pub use stamp_header_mapper::{IdentityStampHeaderMapper, StampHeaderMapperInterface};
 
 use crate::Envelope;
 
@@ -57,7 +63,28 @@ pub trait SerializerInterface: Send + Sync {
 /// class of the carried message from the encoded envelope, without making
 /// the payload.
 pub trait MessageTypeAwareSerializerInterface: SerializerInterface {
-    /// `getMessageType($encodedEnvelope)`: the FQCN of the message, or
-    /// `None` when the envelope is not recognizable.
-    fn get_message_type(&self, encoded_envelope: &PhpArray) -> Option<String>;
+    /// `getMessageType($encodedEnvelope, $triggerDeprecation)`: the FQCN of
+    /// the message, or `None` when the envelope is not recognizable.
+    ///
+    /// Deprecated since Symfony 8.2, as `SigningSerializer` reads no
+    /// message type when it signs every message: a caller passes `true`
+    /// for the deprecation notice that PHP triggers by default.
+    fn get_message_type(
+        &self,
+        encoded_envelope: &PhpArray,
+        trigger_deprecation: bool,
+    ) -> Option<String>;
+}
+
+/// The deprecation notice of `getMessageType()`.
+fn message_type_deprecation(method: &str) {
+    symfony_deprecation_contracts::trigger_deprecation(
+        b"symfony/messenger",
+        b"8.2",
+        format!(
+            "The \"{method}()\" method is deprecated, \"{}\" does not need it when it signs every message.",
+            SigningSerializer::CLASS
+        )
+        .as_bytes(),
+    );
 }

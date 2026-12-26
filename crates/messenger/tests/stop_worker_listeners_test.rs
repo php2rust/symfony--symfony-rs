@@ -1,18 +1,23 @@
-//! Upstream: symfony/messenger Tests/EventListener/StopWorkerOnCustomStopExceptionListenerTest.php Tests/EventListener/StopWorkerOnFailureLimitListenerTest.php Tests/EventListener/StopWorkerOnMemoryLimitListenerTest.php Tests/EventListener/StopWorkerOnMessageLimitListenerTest.php Tests/EventListener/StopWorkerOnTimeLimitListenerTest.php
+//! Upstream: symfony/messenger Tests/EventListener/StopWorkerOnIdleListenerTest.php Tests/EventListener/StopWorkerOnCustomStopExceptionListenerTest.php Tests/EventListener/StopWorkerOnFailureLimitListenerTest.php Tests/EventListener/StopWorkerOnMemoryLimitListenerTest.php Tests/EventListener/StopWorkerOnMessageLimitListenerTest.php Tests/EventListener/StopWorkerOnTimeLimitListenerTest.php
 
 use std::sync::Arc;
 
 use php_value::{Value, clock};
 use psr_log::{LogLevel, LoggerInterface, context};
-use symfony_messenger::Envelope;
+use symfony_clock::MockClock;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
 use symfony_messenger::event::{WorkerMessageFailedEvent, WorkerRunningEvent, WorkerStartedEvent};
 use symfony_messenger::event_listener::{
     StopWorkerOnCustomStopExceptionListener, StopWorkerOnFailureLimitListener,
-    StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
+    StopWorkerOnIdleListener, StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
     StopWorkerOnTimeLimitListener,
 };
 use symfony_messenger::exception::{HandlerFailedException, MessengerException, Throwable, thrown};
+use symfony_messenger::transport::receiver::Receiver;
+use symfony_messenger::worker::{RunOptions, WorkerOptions};
+use symfony_messenger::{Envelope, MessageBus, Worker};
 
+use crate::dummy_receiver::DummyReceiver;
 use crate::support::{
     RecordingLogger, TestException, dummy_message, plain_worker, std_class, stop_counting_worker,
 };
@@ -240,4 +245,72 @@ fn testWorkerStopsWhenTimeLimitIsReached() {
         )],
         logger.at(LogLevel::Info)
     );
+}
+
+#[test]
+fn testWorkerStopsWhenIdle() {
+    let (worker, stops) = stop_counting_worker();
+
+    let listener = StopWorkerOnIdleListener::new(None);
+    listener.on_worker_running(&WorkerRunningEvent::new(worker, true));
+
+    assert_eq!(1, stops.stops());
+}
+
+#[test]
+fn testWorkerKeepsRunningWhileMessagesAreReceived() {
+    let (worker, stops) = stop_counting_worker();
+
+    let listener = StopWorkerOnIdleListener::new(None);
+    listener.on_worker_running(&WorkerRunningEvent::new(worker, false));
+
+    assert_eq!(0, stops.stops());
+}
+
+#[test]
+fn testWorkerLogsWhenStoppedOnIdle() {
+    let logger = logger();
+
+    let listener = StopWorkerOnIdleListener::new(Some(as_logger(&logger)));
+    listener.on_worker_running(&WorkerRunningEvent::new(plain_worker(), true));
+
+    assert_eq!(
+        vec![(
+            "Worker stopped because no message was available".to_owned(),
+            Vec::new()
+        )],
+        logger.at(LogLevel::Info)
+    );
+}
+
+#[test]
+fn testWorkerDrainsTheReceiverAndStopsWithoutSleeping() {
+    let envelope = |text: &str| Envelope::new(dummy_message(text), Vec::new());
+    let receiver = Arc::new(DummyReceiver::of(vec![
+        vec![envelope("API")],
+        vec![envelope("IPA")],
+        Vec::new(),
+    ]));
+
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_subscriber(Arc::new(StopWorkerOnIdleListener::new(None)))
+        .unwrap();
+
+    let clock = Arc::new(MockClock::new("now", None).unwrap());
+    let started_at = clock.now();
+
+    let worker = Worker::new(
+        vec![("transport".to_owned(), Arc::clone(&receiver) as Receiver)],
+        Arc::new(MessageBus::new(Vec::new())),
+        WorkerOptions {
+            event_dispatcher: Some(Arc::new(dispatcher)),
+            clock: Some(Arc::clone(&clock) as _),
+            ..WorkerOptions::default()
+        },
+    );
+    worker.run(&RunOptions::default()).unwrap();
+
+    assert_eq!(2, receiver.get_acknowledge_count());
+    assert_eq!(started_at.format("U.u"), clock.now().format("U.u"));
 }

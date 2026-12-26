@@ -31,6 +31,10 @@ enum Outcome {
     Nacked(Throwable),
 }
 
+/// `\Closure(): bool`: asks to flush the batch handler in a dispatch of its
+/// own; `false` when it should flush the batch now.
+pub type AckDeferFlushFn = Box<dyn Fn() -> bool + Send + Sync>;
+
 struct State {
     ack: Option<AckFn>,
     error: Outcome,
@@ -41,6 +45,7 @@ struct State {
 pub struct Acknowledger {
     pub clock: SharedClock,
     handler_class: String,
+    defer_flush: Option<AckDeferFlushFn>,
     state: Mutex<State>,
 }
 
@@ -64,12 +69,30 @@ impl Acknowledger {
         Self {
             clock: clock.unwrap_or_else(Clock::get),
             handler_class: handler_class.into(),
+            defer_flush: None,
             state: Mutex::new(State {
                 ack: Some(ack.unwrap_or_else(|| Box::new(|_, _| Ok(())))),
                 error: Outcome::Pending,
                 result: Value::Null,
             }),
         }
+    }
+
+    /// The same with `$deferFlush`.
+    #[must_use]
+    pub fn with_defer_flush(mut self, defer_flush: AckDeferFlushFn) -> Self {
+        self.defer_flush = Some(defer_flush);
+        self
+    }
+
+    /// `deferFlush()`: asks to flush the batch handler in a dispatch of
+    /// its own, right after the dispatch of the message. A batch handler
+    /// can call it when its batch is full, so that the batch does not
+    /// depend on the dispatch of the message that filled it.
+    pub fn defer_flush(&self) -> bool {
+        self.defer_flush
+            .as_ref()
+            .is_some_and(|defer_flush| defer_flush())
     }
 
     fn lock(&self) -> MutexGuard<'_, State> {

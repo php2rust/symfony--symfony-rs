@@ -225,6 +225,12 @@
         ],
         "properties": [
             {
+                "name": "parameters",
+                "visibility": "private",
+                "type": "array",
+                "promoted": false
+            },
+            {
                 "name": "baseUrl",
                 "visibility": "private",
                 "type": "string",
@@ -313,6 +319,11 @@
                 "name": "queryString",
                 "type": "string",
                 "optional": false
+            },
+            {
+                "name": "parameters",
+                "type": "array",
+                "optional": true
             }
         ],
         "getters": [
@@ -347,6 +358,10 @@
             {
                 "name": "getQueryString",
                 "returns": "string"
+            },
+            {
+                "name": "getParameters",
+                "returns": "array"
             }
         ]
     },

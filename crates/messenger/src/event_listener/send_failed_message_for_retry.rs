@@ -11,39 +11,16 @@ use php_value::Value;
 use psr_log::{Context, ContextValue, LoggerInterface};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
-use super::subscriber;
+use super::{SendFailedMessageToFailureTransportListener, subscriber};
 use crate::Envelope;
 use crate::container::ContainerInterface;
 use crate::event::{WorkerMessageFailedEvent, WorkerMessageRetriedEvent};
 use crate::exception::{
-    ExceptionClass, HandlerFailedException, MessengerException, Result, Throwable, ThrowableError,
-    WrappedExceptions as _, downcast, from_dispatcher_error,
+    ExceptionClass, MessengerException, Result, ThrowableError, from_dispatcher_error,
 };
-use crate::retry::RetryStrategyInterface;
+use crate::retry::{RetryDecider, RetryStrategyInterface};
 use crate::stamp::{DelayStamp, RedeliveryStamp, SentForRetryStamp, Stamp};
 use crate::transport::sender::SenderInterface;
-
-const RECOVERABLE_EXCEPTION_INTERFACE: &str =
-    "Symfony\\Component\\Messenger\\Exception\\RecoverableExceptionInterface";
-const UNRECOVERABLE_EXCEPTION_INTERFACE: &str =
-    "Symfony\\Component\\Messenger\\Exception\\UnrecoverableExceptionInterface";
-
-/// `$e instanceof RecoverableExceptionInterface && (!method_exists($e,
-/// 'forceRetry') || $e->forceRetry())`.
-fn forces_retry(e: &Throwable) -> bool {
-    e.is_a(RECOVERABLE_EXCEPTION_INTERFACE)
-        && downcast::<MessengerException>(e)
-            .and_then(MessengerException::force_retry)
-            .unwrap_or(true)
-}
-
-/// `$e->getRetryDelay()` of a `RecoverableExceptionInterface`.
-fn retry_delay(e: &Throwable) -> Option<i64> {
-    if !e.is_a(RECOVERABLE_EXCEPTION_INTERFACE) {
-        return None;
-    }
-    downcast::<MessengerException>(e).and_then(MessengerException::retry_delay)
-}
 
 /// `SendFailedMessageForRetryListener`.
 pub struct SendFailedMessageForRetryListener {
@@ -131,9 +108,9 @@ impl SendFailedMessageForRetryListener {
             ]
         };
 
-        let should_retry = retry_strategy
-            .as_ref()
-            .is_some_and(|strategy| self.should_retry(&throwable, &envelope, strategy.as_ref()));
+        let should_retry = retry_strategy.as_ref().is_some_and(|strategy| {
+            RetryDecider::should_retry(&throwable, &envelope, strategy.as_ref())
+        });
 
         let mut retry_count = RedeliveryStamp::get_retry_count_from_envelope(&envelope);
         if let (true, Some(retry_strategy)) = (should_retry, &retry_strategy) {
@@ -141,7 +118,10 @@ impl SendFailedMessageForRetryListener {
 
             retry_count += 1;
 
-            let delay = Self::get_waiting_time(&envelope, &throwable, retry_strategy.as_ref())?;
+            let delay = match RetryDecider::get_delay_from_exception(&throwable) {
+                Some(delay) => delay,
+                None => retry_strategy.get_waiting_time(&envelope, Some(&throwable))?,
+            };
 
             if let Some(logger) = &self.logger {
                 let mut context = message_context();
@@ -249,71 +229,6 @@ impl SendFailedMessageForRetryListener {
         envelope
     }
 
-    fn should_retry(
-        &self,
-        e: &Throwable,
-        envelope: &Envelope,
-        retry_strategy: &dyn RetryStrategyInterface,
-    ) -> bool {
-        let _ = self;
-        if forces_retry(e) {
-            return true;
-        }
-
-        // if one or more nested Exceptions is an instance of RecoverableExceptionInterface we should retry
-        // if ALL nested Exceptions are an instance of UnrecoverableExceptionInterface we should not retry
-        if let Some(failed) = downcast::<HandlerFailedException>(e) {
-            let mut should_not_retry = true;
-            for (_, nested_exception) in failed.get_wrapped_exceptions(None, false) {
-                if forces_retry(&nested_exception) {
-                    return true;
-                }
-
-                if !nested_exception.is_a(UNRECOVERABLE_EXCEPTION_INTERFACE) {
-                    should_not_retry = false;
-                    break;
-                }
-            }
-            if should_not_retry {
-                return false;
-            }
-        }
-
-        if e.is_a(UNRECOVERABLE_EXCEPTION_INTERFACE) {
-            return false;
-        }
-
-        retry_strategy.is_retryable(envelope, Some(e))
-    }
-
-    fn get_waiting_time(
-        envelope: &Envelope,
-        throwable: &Throwable,
-        retry_strategy: &dyn RetryStrategyInterface,
-    ) -> Result<i64> {
-        let mut delay = retry_delay(throwable);
-
-        if let Some(failed) = downcast::<HandlerFailedException>(throwable) {
-            for (_, nested_exception) in failed.get_wrapped_exceptions(None, false) {
-                if !nested_exception.is_a(RECOVERABLE_EXCEPTION_INTERFACE) {
-                    continue;
-                }
-                let retry_delay = retry_delay(&nested_exception).unwrap_or(-1);
-                if 0 > retry_delay {
-                    continue;
-                }
-                if retry_delay < delay.unwrap_or(i64::MAX) {
-                    delay = Some(retry_delay);
-                }
-            }
-        }
-
-        match delay {
-            Some(delay) => Ok(delay),
-            None => retry_strategy.get_waiting_time(envelope, Some(throwable)),
-        }
-    }
-
     fn get_retry_strategy_for_transport(
         &self,
         alias: &str,
@@ -344,5 +259,6 @@ impl SendFailedMessageForRetryListener {
 
 subscriber!(SendFailedMessageForRetryListener, SendFailedMessageForRetryListener::CLASS, [
     // must have higher priority than SendFailedMessageToFailureTransportListener
-    WorkerMessageFailedEvent => "onMessageFailed" => on_message_failed, 100;
+    WorkerMessageFailedEvent => "onMessageFailed" => on_message_failed,
+        keyed 100, before [SendFailedMessageToFailureTransportListener::CLASS], after [];
 ]);

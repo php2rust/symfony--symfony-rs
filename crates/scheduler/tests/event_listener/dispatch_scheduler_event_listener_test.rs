@@ -6,7 +6,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_date::DateTimeImmutable;
-use php_value::Value;
+use php_value::{Object, Value};
+use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_messenger::Envelope;
 use symfony_messenger::container::{ContainerInterface, ServiceMap};
@@ -14,13 +15,14 @@ use symfony_messenger::event::{
     WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
 };
 use symfony_messenger::exception::{Result as MessengerResult, thrown};
-use symfony_messenger::stamp::HandledStamp;
+use symfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
+use symfony_messenger::stamp::{HandledStamp, Stamp};
 use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_scheduler::event::{FailureEvent, PostRunEvent, PreRunEvent};
 use symfony_scheduler::event_listener::DispatchSchedulerEventListener;
 use symfony_scheduler::generator::MessageContext;
 use symfony_scheduler::messenger::{ScheduleProviders, ScheduledStamp};
-use symfony_scheduler::{RecurringMessage, ScheduleProviderInterface};
+use symfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 
 use crate::support::{SomeScheduleProvider, StubTrigger, object, std_class};
 
@@ -179,6 +181,150 @@ fn testDispatchSchedulerEvents() {
         Some(("Exception".to_owned(), "failed".to_owned())),
         seen.failure
     );
+}
+
+/// The scheduled message, in the `RedispatchMessage` of an application.
+type Wrap = fn(&Object, ScheduledStamp) -> RedispatchMessage;
+
+#[rstest]
+#[case::wrapped_envelope(|message: &Object, stamp: ScheduledStamp| {
+    let stamp: Stamp = Arc::new(stamp);
+    let envelope = Envelope::new(Arc::clone(message), vec![stamp]);
+    RedispatchMessage::new(Arc::new(envelope), TransportNames::List(Vec::new()))
+})]
+#[case::wrapped_message(|message: &Object, _: ScheduledStamp| {
+    RedispatchMessage::new(Arc::clone(message), TransportNames::Name("async".to_owned()))
+})]
+fn testRedispatchedMessagesAreUnwrappedForListeners(#[case] wrap: Wrap) {
+    let trigger = StubTrigger::null().shared();
+    let message = object("default");
+
+    let mut schedule_provider_locator = ServiceMap::default();
+    let provider: Arc<dyn ScheduleProviderInterface> =
+        Arc::new(SomeScheduleProvider::new(vec![RecurringMessage::trigger(
+            Arc::clone(&trigger),
+            Arc::clone(&message),
+        )]));
+    schedule_provider_locator.set("default", provider);
+
+    let stamp = ScheduledStamp::new(MessageContext::new(
+        "default",
+        "default",
+        trigger,
+        DateTimeImmutable::now(),
+        None,
+    ));
+    let envelope =
+        Envelope::new(wrap(&message, stamp.clone()).into_object(), Vec::new()).with_stamp(stamp);
+
+    let event_dispatcher = Arc::new(EventDispatcher::new());
+    let listener = DispatchSchedulerEventListener::new(
+        Arc::new(schedule_provider_locator),
+        Arc::clone(&event_dispatcher) as _,
+        None,
+    );
+    let seen: Arc<Mutex<Vec<(&str, Object)>>> = Arc::default();
+    for class in [PreRunEvent::CLASS, PostRunEvent::CLASS, FailureEvent::CLASS] {
+        let seen = Arc::clone(&seen);
+        event_dispatcher
+            .add_listener(
+                class,
+                Listener::closure(move |event, _, _| {
+                    let message = if let Some(event) = event.downcast_mut::<PreRunEvent>() {
+                        Arc::clone(event.get_message())
+                    } else if let Some(event) = event.downcast_mut::<PostRunEvent>() {
+                        Arc::clone(event.get_message())
+                    } else {
+                        let event = event.downcast_mut::<FailureEvent>().unwrap();
+                        Arc::clone(event.get_message())
+                    };
+                    seen.lock().unwrap().push((class, message));
+                    Ok(())
+                }),
+                0,
+            )
+            .unwrap();
+    }
+    listener
+        .on_message_received(&mut WorkerMessageReceivedEvent::new(
+            envelope.clone(),
+            "default",
+        ))
+        .unwrap();
+    listener
+        .on_message_handled(&WorkerMessageHandledEvent::new(
+            envelope.with_stamp(HandledStamp::new(Value::from("result"), "handlerName")),
+            "default",
+        ))
+        .unwrap();
+    listener
+        .on_message_failed(&WorkerMessageFailedEvent::new(
+            envelope,
+            "default",
+            thrown("Exception", "failed"),
+        ))
+        .unwrap();
+
+    let seen = seen.lock().unwrap();
+    let classes: Vec<_> = seen.iter().map(|(class, _)| *class).collect();
+    assert_eq!(
+        vec![PreRunEvent::CLASS, PostRunEvent::CLASS, FailureEvent::CLASS],
+        classes
+    );
+    assert!(seen.iter().all(|(_, seen)| Arc::ptr_eq(&message, seen)));
+}
+
+/// A provider that always gives the same schedule.
+struct FixedProvider(Arc<Schedule>);
+
+impl ScheduleProviderInterface for FixedProvider {
+    fn get_schedule(&self) -> Arc<Schedule> {
+        Arc::clone(&self.0)
+    }
+}
+
+#[test]
+fn testTheListenersOfAScheduleRunForItsOwnMessagesOnly() {
+    let trigger = StubTrigger::null().shared();
+    let called: Arc<Mutex<Vec<&str>>> = Arc::default();
+
+    let mut schedule_provider_locator: ServiceMap<dyn ScheduleProviderInterface> =
+        ServiceMap::default();
+    for name in ["first", "second"] {
+        let called = Arc::clone(&called);
+        let schedule = Schedule::new(None);
+        schedule
+            .add([RecurringMessage::trigger(
+                Arc::clone(&trigger),
+                object(name),
+            )])
+            .unwrap();
+        schedule
+            .before(
+                Listener::closure(move |_, _, _| {
+                    called.lock().unwrap().push(name);
+                    Ok(())
+                }),
+                0,
+            )
+            .unwrap();
+        schedule_provider_locator.set(name, Arc::new(FixedProvider(schedule)));
+    }
+
+    let listener = DispatchSchedulerEventListener::new(
+        Arc::new(schedule_provider_locator),
+        Arc::new(EventDispatcher::new()),
+        None,
+    );
+
+    let context = MessageContext::new("first", "first", trigger, DateTimeImmutable::now(), None);
+    let envelope = Envelope::new(std_class(), Vec::new()).with_stamp(ScheduledStamp::new(context));
+
+    listener
+        .on_message_received(&mut WorkerMessageReceivedEvent::new(envelope, "default"))
+        .unwrap();
+
+    assert_eq!(vec!["first"], *called.lock().unwrap());
 }
 
 #[test]

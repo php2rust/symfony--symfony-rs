@@ -22,6 +22,22 @@ use crate::exception::Result;
 /// `HandlerArgumentsStamp` arguments.
 pub type HandlerFn = Arc<dyn Fn(&[Value]) -> Result<Value> + Send + Sync>;
 
+/// A parameter of a handler typed with `Envelope` or with a stamp class
+/// (an entry of `getStampParameters()`).
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "what PHP's reflection tells about a parameter"
+)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StampParameter {
+    pub name: String,
+    pub class: String,
+    pub allows_null: bool,
+    pub has_default: bool,
+    /// The position among the handler's parameters; the message is 0.
+    pub position: usize,
+}
+
 /// `HandlerDescriptor`.
 #[derive(Clone)]
 pub struct HandlerDescriptor {
@@ -29,6 +45,7 @@ pub struct HandlerDescriptor {
     name: String,
     batch_handler: Option<Arc<dyn BatchHandlerInterface>>,
     options: PhpArray,
+    stamp_parameters: Vec<StampParameter>,
 }
 
 impl fmt::Debug for HandlerDescriptor {
@@ -51,6 +68,7 @@ impl HandlerDescriptor {
             name: name.into(),
             batch_handler: None,
             options,
+            stamp_parameters: Vec::new(),
         }
     }
 
@@ -74,7 +92,25 @@ impl HandlerDescriptor {
             name: format!("{}::__invoke", batch_handler.debug_type()),
             batch_handler: Some(batch_handler),
             options,
+            stamp_parameters: Vec::new(),
         }
+    }
+
+    /// The parameters that PHP finds by reflection: those after the first
+    /// one that are typed with `Envelope` or with a stamp class, and are
+    /// not variadic.
+    #[must_use]
+    pub fn with_stamp_parameters(
+        mut self,
+        parameters: impl IntoIterator<Item = StampParameter>,
+    ) -> Self {
+        self.stamp_parameters = parameters.into_iter().collect();
+        self
+    }
+
+    /// `getStampParameters()`.
+    pub fn get_stamp_parameters(&self) -> &[StampParameter] {
+        &self.stamp_parameters
     }
 
     /// `getHandler()`.

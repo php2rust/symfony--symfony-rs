@@ -4,16 +4,24 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::{Object, PhpArray, PhpObject, Value};
+use symfony_messenger::container::ServiceMap;
 use symfony_messenger::exception::{
     DelayedMessageHandlingException, Result, WrappedExceptions, downcast, thrown,
 };
+use symfony_messenger::inbox::InboxInterface;
 use symfony_messenger::middleware::{
-    DispatchAfterCurrentBusMiddleware, Middleware, MiddlewareInterface, StackInterface,
+    DispatchAfterCurrentBusMiddleware, InboxMiddleware, Middleware, MiddlewareInterface,
+    SendMessageMiddleware, StackInterface,
 };
-use symfony_messenger::stamp::{DispatchAfterCurrentBusStamp, stamp};
+use symfony_messenger::stamp::{
+    DispatchAfterCurrentBusStamp, MessageIdStamp, ReceivedStamp, stamp,
+};
+use symfony_messenger::transport::in_memory::InMemoryTransport;
+use symfony_messenger::transport::outbox_sender::OutboxSender;
+use symfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
 use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
-use crate::support::{CallbackMiddleware, dummy_message};
+use crate::support::{CallbackMiddleware, DummyInbox, dummy_message};
 
 const DUMMY_EVENT: &str = "Symfony\\Component\\Messenger\\Tests\\Middleware\\DummyEvent";
 
@@ -424,4 +432,152 @@ fn testErrorWhileHandlingAQueuedMessageDoesNotBreakNextDispatches() {
     message_bus.dispatch(Arc::clone(&message), vec![]).unwrap();
     assert_eq!(4, handling.calls());
     assert!(same_series(&[&message, &event, &message, &event], &seen));
+}
+
+/// Dispatches a message in the handling of a message received from
+/// `orders`, whose inbox records it when it has an id.
+struct InboxFixture {
+    event_bus: Arc<MessageBus>,
+    message_bus: Arc<MessageBus>,
+    /// `\count($outbox->getSent())` while the message is handled.
+    stored_during_the_handling: Arc<Mutex<Option<usize>>>,
+}
+
+impl InboxFixture {
+    /// The senders of `DummyEvent`, and the transport that is counted.
+    fn new(sender: Option<(&str, Sender)>, counted: &Arc<InMemoryTransport>) -> Self {
+        let mut senders_map = Vec::new();
+        let mut senders = ServiceMap::<dyn SenderInterface>::default();
+        if let Some((name, sender)) = sender {
+            senders_map.push((DUMMY_EVENT.to_owned(), vec![name.to_owned()]));
+            senders.set(name, sender);
+        }
+        let senders_locator = Arc::new(SendersLocator::new(senders_map, Arc::new(senders)));
+        let mut inboxes = ServiceMap::<dyn InboxInterface>::default();
+        inboxes.set(
+            "orders",
+            Arc::new(DummyInbox::default()) as Arc<dyn InboxInterface>,
+        );
+        let inbox_middleware = InboxMiddleware::new(Arc::new(inboxes), vec![], None);
+        let middleware: Middleware = Arc::new(DispatchAfterCurrentBusMiddleware::with_inbox(
+            Some(Arc::clone(&senders_locator) as _),
+            Some(Arc::new(inbox_middleware)),
+        ));
+
+        let send = SendMessageMiddleware::new(senders_locator, None, true);
+        let event_bus = bus(vec![Arc::clone(&middleware), Arc::new(send)]);
+        let stored_during_the_handling = Arc::new(Mutex::new(None));
+        let stored = Arc::clone(&stored_during_the_handling);
+        let transport = Arc::clone(counted);
+        let message_bus = bus(vec![
+            middleware,
+            Arc::new(DispatchingMiddleware {
+                bus: Arc::clone(&event_bus),
+                messages: vec![after_current_bus(&event("Event"))],
+            }),
+            CallbackMiddleware::new(move |envelope, stack| {
+                *stored.lock().unwrap() = Some(transport.get_sent()?.len());
+                next(envelope, stack)
+            }),
+        ]);
+        Self {
+            event_bus,
+            message_bus,
+            stored_during_the_handling,
+        }
+    }
+
+    /// Dispatches the message received from `orders`.
+    fn dispatch(&self, message_id: Option<&str>) -> Result<Envelope> {
+        let mut stamps = vec![stamp(ReceivedStamp::new("orders"))];
+        stamps.extend(message_id.map(|id| stamp(MessageIdStamp::new(id))));
+        self.message_bus.dispatch(dummy_message("Hello"), stamps)
+    }
+
+    fn stored_during_the_handling(&self) -> Option<usize> {
+        *self.stored_during_the_handling.lock().unwrap()
+    }
+}
+
+fn transport() -> Arc<InMemoryTransport> {
+    Arc::new(InMemoryTransport::new(None, None))
+}
+
+/// `new OutboxSender(new InMemoryTransport(), $outbox, 'orders', 'outbox')`.
+fn outbox_sender(outbox: &Arc<InMemoryTransport>) -> Sender {
+    let outbox = Arc::clone(outbox) as Sender;
+    Arc::new(OutboxSender::new(
+        transport(),
+        outbox,
+        "orders",
+        "outbox",
+        None,
+    ))
+}
+
+#[test]
+fn testAMessageForAnOutboxIsStoredAtOnceWhileTheInboxRecordsTheCurrentMessage() {
+    let outbox = transport();
+    let fixture = InboxFixture::new(Some(("orders", outbox_sender(&outbox))), &outbox);
+
+    fixture.dispatch(Some("id-1")).unwrap();
+
+    assert_eq!(Some(1), fixture.stored_during_the_handling());
+    let sent = outbox.get_sent().unwrap();
+    assert!(sent[0].last(DispatchAfterCurrentBusStamp::CLASS).is_none());
+}
+
+#[test]
+fn testAMessageForAnOutboxIsDelayedWhenTheInboxDoesNotRecordTheCurrentMessage() {
+    let outbox = transport();
+    let fixture = InboxFixture::new(Some(("orders", outbox_sender(&outbox))), &outbox);
+
+    fixture.dispatch(None).unwrap();
+
+    assert_eq!(Some(0), fixture.stored_during_the_handling());
+    assert_eq!(1, outbox.get_sent().unwrap().len());
+}
+
+const LOGIC_EXCEPTION: &str = "Symfony\\Component\\Messenger\\Exception\\LogicException";
+
+#[test]
+fn testAMessageForATransportWithoutOutboxIsRefusedWhileTheInboxRecordsTheCurrentMessage() {
+    let invoices = transport();
+    let sender = Arc::clone(&invoices) as Sender;
+    let fixture = InboxFixture::new(Some(("invoices", sender)), &invoices);
+
+    let error = fixture
+        .dispatch(Some("id-1"))
+        .expect_err("An exception should have been thrown.");
+
+    assert_eq!(LOGIC_EXCEPTION, error.class());
+    assert_eq!(
+        "Cannot dispatch message \"Symfony\\Component\\Messenger\\Tests\\Middleware\\DummyEvent\" after the current message. The inbox of the \"orders\" transport records the current message in a database transaction. A message dispatched after that transaction would be lost if its dispatch failed. Send that message to a transport that has an outbox. Or dispatch the message without \"Symfony\\Component\\Messenger\\Stamp\\DispatchAfterCurrentBusStamp\", to handle it in the same transaction.",
+        error.message().to_string_lossy()
+    );
+    assert_eq!(0, invoices.get_sent().unwrap().len());
+
+    fixture
+        .event_bus
+        .dispatch(after_current_bus(&event("Event")), vec![])
+        .unwrap();
+    assert_eq!(
+        1,
+        invoices.get_sent().unwrap().len(),
+        "the refused dispatch ended the root dispatch"
+    );
+}
+
+#[test]
+fn testAMessageHandledInTheProcessIsRefusedWhileTheInboxRecordsTheCurrentMessage() {
+    let error = InboxFixture::new(None, &transport())
+        .dispatch(Some("id-1"))
+        .unwrap_err();
+
+    assert_eq!(LOGIC_EXCEPTION, error.class());
+    let message = error.message().to_string_lossy().into_owned();
+    assert!(
+        message.contains("The inbox of the \"orders\" transport records the current message"),
+        "{message}"
+    );
 }

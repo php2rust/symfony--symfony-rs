@@ -20,9 +20,11 @@ use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
 use symfony_rate_limiter::RateLimiterFactoryInterface;
 
 use crate::Envelope;
+use crate::cooldown::{CooldownStatus, CooldownStrategyInterface};
 use crate::event::{
     WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
     WorkerRateLimitedEvent, WorkerRunningEvent, WorkerStartedEvent, WorkerStoppedEvent,
+    WorkerTransportCoolingDownEvent,
 };
 use crate::exception::{
     DelayedMessageHandlingException, ExceptionClass, HandlerFailedException, MessengerException,
@@ -36,8 +38,8 @@ use crate::execution::{
 };
 use crate::message_bus::MessageBusInterface;
 use crate::stamp::{
-    AckStamp, ConsumedByWorkerStamp, FlushBatchHandlersStamp, HandledStamp, NoAutoAckStamp,
-    ReceivedStamp, TransportMessageIdStamp, stamp_as,
+    AckStamp, BusNameStamp, ConsumedByWorkerStamp, FlushBatchHandlersStamp, HandledStamp,
+    NoAutoAckStamp, ReceivedStamp, TransportMessageIdStamp, stamp_as,
 };
 use crate::transport::receiver::Receiver;
 
@@ -99,6 +101,14 @@ pub struct RunOptions {
     pub queues: Option<Vec<String>>,
     /// `fetch_size`.
     pub fetch_size: Option<i64>,
+    /// `stop_when_empty`: whether to stop once the receivers have no
+    /// message left (a receiver that is cooling down or fails to fetch
+    /// counts as having none), after the messages in flight and the pending
+    /// batches are handled.
+    pub stop_when_empty: bool,
+    /// `bus_name`: the bus that handles the messages, in place of the one
+    /// they name.
+    pub bus_name: Option<String>,
 }
 
 impl Default for RunOptions {
@@ -108,6 +118,8 @@ impl Default for RunOptions {
             time_limit: None,
             queues: None,
             fetch_size: None,
+            stop_when_empty: false,
+            bus_name: None,
         }
     }
 }
@@ -122,6 +134,8 @@ pub struct WorkerOptions {
     /// `new Clock()` when `None`.
     pub clock: Option<Arc<dyn ClockInterface>>,
     pub message_execution_strategy: Option<Arc<dyn MessageExecutionStrategyInterface>>,
+    /// The cooldown strategies by transport name.
+    pub cooldown_strategies: Vec<(String, Arc<dyn CooldownStrategyInterface>)>,
 }
 
 /// The `\stdClass` that tracks one delivery of a message.
@@ -134,6 +148,40 @@ impl Receipt {
     fn new() -> Self {
         Self(NEXT_RECEIPT.fetch_add(1, Ordering::Relaxed))
     }
+}
+
+/// The messages of a run that wait for their turn, by transport name.
+#[derive(Default)]
+struct Waiting {
+    /// `$bufferedEnvelopes`: what is left of a batch when the execution
+    /// strategy paused the consumption.
+    envelopes: Vec<(String, VecDeque<Envelope>)>,
+    /// `$waitingReceipts`.
+    receipts: Vec<(String, VecDeque<Receipt>)>,
+}
+
+impl Waiting {
+    fn receipts_of(&mut self, transport_name: &str) -> &mut VecDeque<Receipt> {
+        let at = self
+            .receipts
+            .iter()
+            .position(|(name, _)| name == transport_name)
+            .unwrap_or_else(|| {
+                self.receipts
+                    .push((transport_name.to_owned(), VecDeque::new()));
+                self.receipts.len() - 1
+            });
+        &mut self.receipts[at].1
+    }
+}
+
+/// How the turn over the receivers ended.
+enum Turn {
+    /// `continue 2`: the receivers are polled again at once.
+    Again,
+    Done {
+        envelope_handled: bool,
+    },
 }
 
 /// `[$transportName, $envelope, $e, $combine, $receipt]`.
@@ -151,6 +199,9 @@ struct State {
     unacks: Option<DeferredBatchMessageQueue>,
     keepalives: Vec<(Receipt, String, Envelope)>,
     batch_receipts: Vec<(Weak<dyn std::any::Any + Send + Sync>, Receipt)>,
+    /// The statuses of the transports the worker skips because they are
+    /// cooling down.
+    cooling_down_transports: Vec<(String, CooldownStatus)>,
 }
 
 struct Inner {
@@ -165,6 +216,7 @@ struct Inner {
     state: Mutex<State>,
     completion_callback: MessageExecutionCallback,
     message_execution_strategy: Arc<dyn MessageExecutionStrategyInterface>,
+    cooldown_strategies: Vec<(String, Arc<dyn CooldownStrategyInterface>)>,
 }
 
 /// `Worker`.
@@ -233,6 +285,7 @@ impl Worker {
                 state: Mutex::default(),
                 completion_callback,
                 message_execution_strategy,
+                cooldown_strategies: options.cooldown_strategies,
             }
         }))
     }
@@ -251,7 +304,7 @@ impl Worker {
         }
     }
 
-    /// `(float) $this->clock->now()->format('U.u')`.
+    /// `$this->clock->now()` in seconds.
     fn now(&self) -> f64 {
         self.0.clock.now().format("U.u").parse().unwrap_or_default()
     }
@@ -291,6 +344,7 @@ impl Worker {
 
         lock(&self.0.metadata).set_queue_names(options.queues.clone());
 
+        self.info("Starting worker.", self.transport_names_context());
         self.dispatch(&mut WorkerStartedEvent::new(
             self.clone(),
             end_time,
@@ -323,7 +377,35 @@ impl Worker {
         queue_names: Option<&[String]>,
         end_time: Option<f64>,
     ) -> Result<()> {
-        while !self.0.should_stop.load(Ordering::SeqCst) {
+        let mut waiting = Waiting::default();
+        let result = self.consume(options, queue_names, end_time, &mut waiting);
+
+        // the rest of the batches is not handled when the worker stops or fails
+        for (_, receipts) in waiting.receipts {
+            for receipt in receipts {
+                self.remove_keepalive(receipt);
+            }
+        }
+        result?;
+
+        self.flush(Force::Bool(true))?;
+        self.dispatch(&mut WorkerStoppedEvent::new(self.clone()))
+    }
+
+    fn should_stop(&self) -> bool {
+        self.0.should_stop.load(Ordering::SeqCst)
+    }
+
+    fn consume(
+        &self,
+        options: &RunOptions,
+        queue_names: Option<&[String]>,
+        end_time: Option<f64>,
+        waiting: &mut Waiting,
+    ) -> Result<()> {
+        let strategy = &self.0.message_execution_strategy;
+        let completion = OnHandled::Callback(self.0.completion_callback.clone());
+        while !self.should_stop() {
             if let Some(end_time) = end_time
                 && self.now() >= end_time
             {
@@ -334,126 +416,347 @@ impl Worker {
                 break;
             }
 
-            let mut envelope_handled = false;
             let envelope_handled_start = self.now();
-            let fetch_size = options.fetch_size.unwrap_or(1).max(1);
-            let mut stopped = false;
 
-            for (transport_name, receiver) in &self.0.receivers {
-                let envelopes = match (queue_names, receiver.as_queue_receiver()) {
-                    (Some(queue_names), Some(receiver)) => {
-                        receiver.get_from_queues(queue_names, Some(fetch_size))?
-                    }
-                    _ => receiver.get(Some(fetch_size))?,
-                };
-
-                let mut receipts = VecDeque::new();
-
-                if receiver.as_keepalive_receiver().is_some() {
-                    // the transport delivered the whole batch: keep alive the messages that wait for their turn too
-                    let mut state = lock(&self.0.state);
-                    for envelope in &envelopes {
-                        let receipt = Receipt::new();
-                        receipts.push_back(receipt);
-                        state
-                            .keepalives
-                            .push((receipt, transport_name.clone(), envelope.clone()));
-                    }
-                }
-
-                let handled = self.handle_envelopes(
-                    transport_name,
-                    envelopes,
-                    &mut receipts,
-                    &mut envelope_handled,
-                );
-                // the rest of the batch is not handled when the worker stops or fails
-                for unhandled in receipts {
-                    self.remove_keepalive(unhandled);
-                }
-                if handled? {
-                    stopped = true;
+            if strategy.should_pause_consumption() && strategy.wait(&completion, None)? {
+                if self.should_stop() {
                     break;
                 }
 
-                // after handling a single receiver, quit and start the loop again
-                // this should prevent multiple lower priority receivers from
-                // blocking too long before the higher priority are checked
-                if envelope_handled {
-                    break;
-                }
+                continue;
             }
-            if stopped {
-                break;
-            }
+
+            let envelope_handled = match self.consume_receivers(options, queue_names, waiting)? {
+                Turn::Again => continue,
+                Turn::Done { envelope_handled } => envelope_handled,
+            };
 
             if !envelope_handled && self.flush(Force::Bool(false))? {
                 continue;
             }
 
-            if !self.flush(Force::After(30.0))? && !envelope_handled {
-                let mut event = WorkerRunningEvent::new(self.clone(), true);
-                self.dispatch(&mut event)?;
+            if self.flush(Force::After(30.0))? || envelope_handled {
+                continue;
+            }
 
-                if self.0.should_stop.load(Ordering::SeqCst) || event.should_skip_sleep() {
+            if options.stop_when_empty {
+                // the messages in flight and the pending batches can dispatch new messages
+                if self.flush(Force::Bool(true))? {
                     continue;
                 }
 
-                #[expect(
-                    clippy::cast_possible_truncation,
-                    clippy::cast_precision_loss,
-                    reason = "PHP's (int) cast of a float of microseconds"
-                )]
-                let mut sleep =
-                    (options.sleep as f64 - 1e6 * (self.now() - envelope_handled_start)) as i64;
-                if 0 < sleep {
-                    if let Some(end_time) = end_time {
-                        #[expect(
-                            clippy::cast_possible_truncation,
-                            reason = "PHP's (int) ceil() of a float of microseconds"
-                        )]
-                        let remaining = (1e6 * (end_time - self.now())).ceil() as i64;
-                        sleep = sleep.min(remaining);
-                    }
+                self.log_empty();
+                break;
+            }
 
-                    if 0 < sleep {
-                        #[expect(clippy::cast_precision_loss, reason = "PHP's $sleep / 1e6")]
-                        let seconds = sleep as f64 / 1e6;
-                        self.0
-                            .clock
-                            .sleep(seconds.into())
-                            .map_err(|e| thrown("DateMalformedStringException", e.to_string()))?;
-                    }
+            let mut event = WorkerRunningEvent::new(self.clone(), true);
+            self.dispatch(&mut event)?;
+
+            if self.should_stop() || event.should_skip_sleep() {
+                continue;
+            }
+
+            self.sleep(options.sleep, envelope_handled_start, end_time, &completion)?;
+        }
+
+        Ok(())
+    }
+
+    /// The `foreach` over the receivers.
+    fn consume_receivers(
+        &self,
+        options: &RunOptions,
+        queue_names: Option<&[String]>,
+        waiting: &mut Waiting,
+    ) -> Result<Turn> {
+        let fetch_size = options.fetch_size.unwrap_or(1).max(1);
+        // drain buffered envelopes first: they are already off the broker and must not
+        // be starved by fetching new messages from higher-priority receivers
+        let (buffered, others): (Vec<_>, Vec<_>) =
+            self.0.receivers.iter().partition(|(name, _)| {
+                waiting
+                    .envelopes
+                    .iter()
+                    .any(|(transport, _)| transport == name)
+            });
+
+        for (transport_name, receiver) in buffered.into_iter().chain(others) {
+            let is_connection_keepalive = receiver.is_connection_keepalive_receiver();
+            let envelopes = if let Some(at) = waiting
+                .envelopes
+                .iter()
+                .position(|(transport, _)| transport == transport_name)
+            {
+                let (_, envelopes) = waiting.envelopes.remove(at);
+                // the buffer is drained: poll the receivers again, in their order of priority
+                if envelopes.is_empty() {
+                    return Ok(Turn::Again);
                 }
+                envelopes
+            } else {
+                if self.is_cooling_down(transport_name)? {
+                    continue;
+                }
+
+                let envelopes = self.fetch(transport_name, receiver, queue_names, fetch_size)?;
+
+                if receiver.as_keepalive_receiver().is_some() && !is_connection_keepalive {
+                    // the transport delivered the whole batch: keep alive the messages that wait for their turn too
+                    let receipts = envelopes
+                        .iter()
+                        .map(|envelope| self.keep_alive(transport_name, envelope))
+                        .collect::<Vec<_>>();
+                    waiting.receipts_of(transport_name).extend(receipts);
+                }
+                VecDeque::from(envelopes)
+            };
+
+            if self.handle_envelopes(
+                transport_name,
+                envelopes,
+                is_connection_keepalive,
+                options,
+                waiting,
+            )? {
+                // after handling a single receiver, quit and start the loop again
+                // this should prevent multiple lower priority receivers from
+                // blocking too long before the higher priority are checked
+                return Ok(Turn::Done {
+                    envelope_handled: true,
+                });
             }
         }
 
-        self.flush(Force::Bool(true))?;
-        self.dispatch(&mut WorkerStoppedEvent::new(self.clone()))
+        Ok(Turn::Done {
+            envelope_handled: false,
+        })
     }
 
-    /// The `foreach ($envelopes ...)` of one receiver: `true` when the
-    /// worker was stopped.
+    /// The `for` over the envelopes of one receiver: whether there was
+    /// one.
     fn handle_envelopes(
         &self,
         transport_name: &str,
-        envelopes: Vec<Envelope>,
-        receipts: &mut VecDeque<Receipt>,
-        envelope_handled: &mut bool,
+        mut envelopes: VecDeque<Envelope>,
+        is_connection_keepalive: bool,
+        options: &RunOptions,
+        waiting: &mut Waiting,
     ) -> Result<bool> {
-        for envelope in envelopes {
-            *envelope_handled = true;
-            let receipt = receipts.pop_front().unwrap_or_else(Receipt::new);
+        let mut envelope_handled = false;
+        while let Some(envelope) = envelopes.pop_front() {
+            envelope_handled = true;
+            let receipt = if is_connection_keepalive {
+                self.keep_alive(transport_name, &envelope)
+            } else {
+                waiting
+                    .receipts_of(transport_name)
+                    .pop_front()
+                    .unwrap_or_else(Receipt::new)
+            };
 
             self.rate_limit(transport_name)?;
-            self.handle_message(envelope, transport_name, receipt)?;
+            self.handle_message(
+                envelope,
+                transport_name,
+                receipt,
+                options.bus_name.as_deref(),
+            )?;
             self.dispatch(&mut WorkerRunningEvent::new(self.clone(), false))?;
 
-            if self.0.should_stop.load(Ordering::SeqCst) {
-                return Ok(true);
+            if self.0.message_execution_strategy.should_pause_consumption() {
+                waiting
+                    .envelopes
+                    .push((transport_name.to_owned(), envelopes));
+                break;
+            }
+
+            if self.should_stop() {
+                break;
             }
         }
-        Ok(false)
+        Ok(envelope_handled)
+    }
+
+    /// Adds a message to the ones that `keepalive()` keeps alive.
+    fn keep_alive(&self, transport_name: &str, envelope: &Envelope) -> Receipt {
+        let receipt = Receipt::new();
+        lock(&self.0.state)
+            .keepalives
+            .push((receipt, transport_name.to_owned(), envelope.clone()));
+        receipt
+    }
+
+    fn cooldown_strategy(
+        &self,
+        transport_name: &str,
+    ) -> Option<&Arc<dyn CooldownStrategyInterface>> {
+        self.0
+            .cooldown_strategies
+            .iter()
+            .find(|(name, _)| name == transport_name)
+            .map(|(_, strategy)| strategy)
+    }
+
+    /// Whether to skip a transport because it is cooling down.
+    fn is_cooling_down(&self, transport_name: &str) -> Result<bool> {
+        let status = self
+            .cooldown_strategy(transport_name)
+            .map(|strategy| strategy.check_status(transport_name))
+            .transpose()?
+            .filter(CooldownStatus::is_cooling_down);
+        let is_known = lock(&self.0.state)
+            .cooling_down_transports
+            .iter()
+            .any(|(name, _)| name == transport_name);
+        let Some(status) = status else {
+            if is_known {
+                lock(&self.0.state)
+                    .cooling_down_transports
+                    .retain(|(name, _)| name != transport_name);
+            }
+            return Ok(false);
+        };
+
+        if !is_known {
+            self.dispatch(&mut WorkerTransportCoolingDownEvent::new(
+                transport_name,
+                status.clone(),
+            ))?;
+        }
+        let mut state = lock(&self.0.state);
+        match state
+            .cooling_down_transports
+            .iter_mut()
+            .find(|(name, _)| name == transport_name)
+        {
+            Some((_, known)) => *known = status,
+            None => state
+                .cooling_down_transports
+                .push((transport_name.to_owned(), status)),
+        }
+        drop(state);
+        Ok(true)
+    }
+
+    fn fetch(
+        &self,
+        transport_name: &str,
+        receiver: &Receiver,
+        queue_names: Option<&[String]>,
+        fetch_size: i64,
+    ) -> Result<Vec<Envelope>> {
+        let envelopes = match (queue_names, receiver.as_queue_receiver()) {
+            (Some(queue_names), Some(receiver)) => {
+                receiver.get_from_queues(queue_names, Some(fetch_size))
+            }
+            _ => receiver.get(Some(fetch_size)),
+        };
+        match envelopes {
+            Err(e) if e.is_a(ExceptionClass::Transport.fqcn()) => {
+                let Some(strategy) = self.cooldown_strategy(transport_name) else {
+                    return Err(e);
+                };
+
+                self.warning(
+                    "Fetching messages from transport {transport} failed: {error}",
+                    context([
+                        ("transport", ContextValue::from(transport_name)),
+                        ("error", ContextValue::Value(Value::String(e.message()))),
+                        (
+                            "exception",
+                            ContextValue::Exception(Arc::new(ThrowableError(Arc::clone(&e)))),
+                        ),
+                    ]),
+                );
+                strategy.record_failure(transport_name, None, &e)?;
+
+                Ok(Vec::new())
+            }
+            envelopes => envelopes,
+        }
+    }
+
+    fn log_empty(&self) {
+        let transports: Vec<String> = lock(&self.0.state)
+            .cooling_down_transports
+            .iter()
+            .map(|(name, _)| name.clone())
+            .collect();
+        if transports.is_empty() {
+            self.info(
+                "Worker stopped because no message was available",
+                psr_log::Context::new(),
+            );
+        } else {
+            self.info(
+                "Worker stopped because no message was available outside of the transports that are cooling down: {transports}",
+                context([("transports", transports.join(", "))]),
+            );
+        }
+    }
+
+    /// Sleeps the rest of the `sleep` microseconds, until the end time or
+    /// the end of a cooldown at most.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_precision_loss,
+        reason = "PHP's casts between floats and ints of microseconds"
+    )]
+    fn sleep(
+        &self,
+        sleep: i64,
+        start: f64,
+        end_time: Option<f64>,
+        completion: &OnHandled,
+    ) -> Result<()> {
+        let mut sleep = (sleep as f64 - 1e6 * (self.now() - start)) as i64;
+        if sleep <= 0 {
+            return Ok(());
+        }
+
+        if let Some(end_time) = end_time {
+            sleep = sleep.min((1e6 * (end_time - self.now())).ceil() as i64);
+        }
+
+        let ends: Vec<f64> = lock(&self.0.state)
+            .cooling_down_transports
+            .iter()
+            .filter_map(|(_, status)| status.get_end()?.format("U.u").parse().ok())
+            .collect();
+        for end in ends {
+            sleep = (sleep as f64).min((1e6 * (end - self.now())).ceil()) as i64;
+        }
+
+        if sleep <= 0 {
+            return Ok(());
+        }
+
+        let sleep_start = self.now();
+        // messages in flight are acknowledged as soon as they are handled, instead of after the sleep
+        if self
+            .0
+            .message_execution_strategy
+            .wait(completion, Some(sleep as f64 / 1e6))?
+        {
+            return Ok(());
+        }
+        sleep -= (1e6 * (self.now() - sleep_start)) as i64;
+        if 0 < sleep {
+            self.0
+                .clock
+                .sleep((sleep as f64 / 1e6).into())
+                .map_err(|e| thrown("DateMalformedStringException", e.to_string()))?;
+        }
+        Ok(())
+    }
+
+    /// `['transport_names' => $this->metadata->getTransportNames()]`.
+    fn transport_names_context(&self) -> psr_log::Context {
+        let transport_names = lock(&self.0.metadata).get_transport_names().to_vec();
+        context([(
+            "transport_names",
+            Value::Array(string_list(transport_names)),
+        )])
     }
 
     fn handle_message(
@@ -461,15 +764,26 @@ impl Worker {
         envelope: Envelope,
         transport_name: &str,
         receipt: Receipt,
+        bus_name: Option<&str>,
     ) -> Result<()> {
         let mut event = WorkerMessageReceivedEvent::new(envelope, transport_name);
         self.dispatch(&mut event)?;
         let should_handle = event.should_handle(None);
-        let envelope = event.into_envelope();
+        let mut envelope = event.into_envelope();
 
         if !should_handle {
             self.remove_keepalive(receipt);
             return Ok(());
+        }
+
+        if let Some(bus_name) = bus_name
+            && envelope
+                .last_of::<BusNameStamp>(BusNameStamp::CLASS)
+                .is_none_or(|stamp| stamp.get_bus_name() != bus_name)
+        {
+            envelope = envelope
+                .without_all(BusNameStamp::CLASS)
+                .with_stamp(BusNameStamp::new(bus_name));
         }
 
         let weak = Arc::downgrade(&self.0);
@@ -559,7 +873,8 @@ impl Worker {
                     envelope = envelope.without_all(HandledStamp::CLASS);
                 }
 
-                let mut failed_event = WorkerMessageFailedEvent::new(envelope, &transport_name, e);
+                let mut failed_event =
+                    WorkerMessageFailedEvent::new(envelope, &transport_name, Arc::clone(&e));
                 self.dispatch(&mut failed_event)?;
                 let will_retry = failed_event.will_retry();
                 let envelope = failed_event.into_envelope();
@@ -572,6 +887,11 @@ impl Worker {
                     } else {
                         receiver.reject(&envelope)?;
                     }
+                }
+
+                // the strategy gets the envelope stamped by the listeners of the failed event, the retry listener included
+                if let Some(strategy) = self.cooldown_strategy(&transport_name) {
+                    strategy.record_failure(&transport_name, Some(&envelope), &e)?;
                 }
 
                 continue;
@@ -593,6 +913,10 @@ impl Worker {
 
             self.remove_keepalive(receipt);
             receiver.ack(&envelope)?;
+
+            if let Some(strategy) = self.cooldown_strategy(&transport_name) {
+                strategy.record_success(&transport_name, &envelope)?;
+            }
         }
 
         Ok(had_acks)
@@ -659,7 +983,7 @@ impl Worker {
             if deferred_message.is_acked() {
                 continue;
             }
-            let transport_name = deferred_message.transport_name.clone();
+            let transport_name = deferred_message.context.clone();
             let envelope = deferred_message.envelope.clone();
             let held_acks = lock(&self.0.state).acks.len();
             let dispatched = self.0.bus.dispatch(
@@ -740,14 +1064,7 @@ impl Worker {
 
     /// `stop()`.
     pub fn stop(&self) {
-        let transport_names = lock(&self.0.metadata).get_transport_names().to_vec();
-        self.info(
-            "Stopping worker.",
-            context([(
-                "transport_names",
-                Value::Array(string_list(transport_names)),
-            )]),
-        );
+        self.info("Stopping worker.", self.transport_names_context());
 
         self.0.should_stop.store(true, Ordering::SeqCst);
     }

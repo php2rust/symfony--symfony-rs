@@ -10,13 +10,15 @@
 use std::sync::Arc;
 
 use php_value::Value;
+use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::exception::Result;
 use crate::message_bus::MessageBusInterface;
 use crate::redispatch_message::RedispatchMessage;
 use crate::stamp::{HandledStamp, Stamp, TransportNamesStamp};
 
-/// `RedispatchMessageHandler` (final).
+/// `RedispatchMessageHandler` (final), deprecated since Symfony 8.2:
+/// dispatch the wrapped message with a `TransportNamesStamp` instead.
 pub struct RedispatchMessageHandler {
     bus: Arc<dyn MessageBusInterface>,
 }
@@ -38,10 +40,26 @@ impl RedispatchMessageHandler {
     ///
     /// What the bus throws.
     pub fn invoke(&self, message: &RedispatchMessage) -> Result<Value> {
-        let stamp: Stamp = Arc::new(TransportNamesStamp::new(message.transport_names.names()));
-        let envelope = self
-            .bus
-            .dispatch(Arc::clone(&message.envelope), vec![stamp])?;
+        trigger_deprecation(
+            b"symfony/messenger",
+            b"8.2",
+            format!(
+                "Dispatching a \"{}\" to a bus is deprecated, dispatch the message it wraps with a \"{}\" instead.",
+                RedispatchMessage::CLASS,
+                TransportNamesStamp::CLASS
+            )
+            .as_bytes(),
+        );
+
+        // no transport name means "use the senders configured for the
+        // message" instead of "use no sender"
+        let transport_names = message.transport_names.not_empty();
+        let stamps = if transport_names.is_empty() {
+            Vec::new()
+        } else {
+            vec![Arc::new(TransportNamesStamp::new(transport_names)) as Stamp]
+        };
+        let envelope = self.bus.dispatch(Arc::clone(&message.envelope), stamps)?;
         Ok(envelope
             .last_of::<HandledStamp>(HandledStamp::CLASS)
             .map_or(Value::Null, |handled| handled.get_result().clone()))

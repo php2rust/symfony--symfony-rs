@@ -1,8 +1,12 @@
 //! Upstream: symfony/messenger Tests/DependencyInjection/MessengerPassTest.php
 //!
 //! The fixture classes are class metadata in the container's registry.
-//! `AmqpReceiver` is declared there as a `ReceiverInterface` too: upstream
-//! runs this test inside the monorepo, where the AMQP bridge is loaded.
+//! `AmqpReceiver` and `DoctrineReceiver` are declared there as a
+//! `ReceiverInterface` too: upstream runs this test inside the monorepo,
+//! where the bridges are loaded.
+
+mod ordering;
+mod routing;
 
 use std::sync::Arc;
 
@@ -42,6 +46,10 @@ const HANDLE_MESSAGE_MIDDLEWARE: &str =
 const AMQP_RECEIVER: &str = "Symfony\\Component\\Messenger\\Bridge\\Amqp\\Transport\\AmqpReceiver";
 const DI_RUNTIME_EXCEPTION: &str =
     "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException";
+const DOCTRINE_RECEIVER: &str =
+    "Symfony\\Component\\Messenger\\Bridge\\Doctrine\\Transport\\DoctrineReceiver";
+const SIGNING_SERIALIZER: &str =
+    "Symfony\\Component\\Messenger\\Transport\\Serialization\\SigningSerializer";
 const SERIALIZER: &str = "Symfony\\Component\\Messenger\\Transport\\Serialization\\Serializer";
 
 fn fixture(name: &str) -> String {
@@ -52,11 +60,11 @@ fn here(name: &str) -> String {
     format!("{HERE}{name}")
 }
 
-fn s(value: &str) -> Value {
+pub(crate) fn s(value: &str) -> Value {
     Value::from(value)
 }
 
-fn map(entries: &[(&str, Value)]) -> PhpArray {
+pub(crate) fn map(entries: &[(&str, Value)]) -> PhpArray {
     let mut array = PhpArray::new();
     for (k, v) in entries {
         array.insert(Key::from(*k), v.clone());
@@ -73,7 +81,7 @@ fn reference(id: &str) -> Value {
 }
 
 /// `#[AsMessageHandler(...)]` with named arguments.
-fn as_message_handler(arguments: &[(&str, Value)]) -> AttributeMetadata {
+pub(crate) fn as_message_handler(arguments: &[(&str, Value)]) -> AttributeMetadata {
     AttributeMetadata {
         class: AsMessageHandler::CLASS.to_owned(),
         arguments: map(arguments),
@@ -85,7 +93,7 @@ fn method(name: &str, parameter: &str, type_: Option<&str>) -> MethodMetadata {
     MethodMetadata::public(name).with_parameters(vec![ParameterMetadata::new(parameter, type_)])
 }
 
-fn handler(class: &str, message: &str) -> ClassMetadata {
+pub(crate) fn handler(class: &str, message: &str) -> ClassMetadata {
     ClassMetadata::class(class).with_method(method("__invoke", "message", Some(message)))
 }
 
@@ -107,6 +115,7 @@ fn method_with_attributes(
 }
 
 /// The fixture classes.
+#[expect(clippy::too_many_lines, reason = "a list of the classes")]
 fn registry() -> Arc<ClassRegistry> {
     let dummy_message = fixture("DummyMessage");
     let second_message = fixture("SecondMessage");
@@ -151,10 +160,28 @@ fn registry() -> Arc<ClassRegistry> {
         r.add_class(ClassMetadata::class(&fixture(message)));
     }
     r.add_class(ClassMetadata::class(&fixture("ChildDummyMessage")).with_parent(&dummy_message));
+    r.add_class(with_attributes(
+        ClassMetadata::class(&fixture("DummyMessageWithAttribute"))
+            .with_interfaces(&[&fixture("DummyMessageInterface")]),
+        vec![AttributeMetadata {
+            class: "Symfony\\Component\\Messenger\\Attribute\\AsMessage".to_owned(),
+            arguments: map(&[("transport", list(&["first_sender", "second_sender"]))]),
+        }],
+    ));
 
     r.add_class(handler(
         &fixture("DummyCommandHandler"),
         &fixture("DummyCommand"),
+    ));
+    r.add_class(ClassMetadata::class(&fixture("AnEnvelopeStamp")));
+    r.add_class(with_attributes(
+        ClassMetadata::class(&fixture("DummyHandlerWithStampArgument")).with_method(
+            MethodMetadata::public("__invoke").with_parameters(vec![
+                ParameterMetadata::new("message", Some(&dummy_message)),
+                ParameterMetadata::new("stamp", Some(&fixture("AnEnvelopeStamp"))),
+            ]),
+        ),
+        vec![as_message_handler(&[])],
     ));
     r.add_class(handler(
         &fixture("DummyQueryHandler"),
@@ -251,6 +278,15 @@ fn tagged_fixture_classes(r: &mut ClassRegistry) {
 fn test_file_classes(r: &mut ClassRegistry) {
     let dummy_message = fixture("DummyMessage");
     r.add_class(handler(&here("DummyHandler"), &dummy_message));
+    r.add_class(
+        ClassMetadata::class(&here("DummyHandlerWithTwoMethods"))
+            .with_method(method("early", "message", Some(&dummy_message)))
+            .with_method(method("late", "message", Some(&dummy_message))),
+    );
+    r.add_class(with_attributes(
+        handler(&here("OrderedDummyHandler"), &dummy_message),
+        vec![as_message_handler(&[("before", s("a"))])],
+    ));
     r.add_class(with_attributes(
         ClassMetadata::class(&here("TaggedDummyBatchHandler"))
             .with_interfaces(&[BATCH_HANDLER_INTERFACE])
@@ -261,7 +297,11 @@ fn test_file_classes(r: &mut ClassRegistry) {
                 ])),
         vec![as_message_handler(&[("fromTransport", s("async"))])],
     ));
-    for receiver in [here("DummyReceiver"), AMQP_RECEIVER.to_owned()] {
+    for receiver in [
+        here("DummyReceiver"),
+        AMQP_RECEIVER.to_owned(),
+        DOCTRINE_RECEIVER.to_owned(),
+    ] {
         r.add_class(
             ClassMetadata::class(&receiver)
                 .with_interfaces(&[RECEIVER_INTERFACE])
@@ -439,6 +479,14 @@ fn container_builder(bus_id: &str) -> ContainerBuilder {
         .unwrap()
         .add_argument(reference("service_container"));
 
+    register_configurator(&mut container);
+
+    container
+}
+
+/// `$container->registerAttributeForAutoconfiguration(AsMessageHandler::class,
+/// ...)`.
+pub(crate) fn register_configurator(container: &mut ContainerBuilder) {
     container.register_attribute_for_autoconfiguration_with_reflector(
         AsMessageHandler::CLASS,
         configurator(true),
@@ -447,8 +495,6 @@ fn container_builder(bus_id: &str) -> ContainerBuilder {
             "ReflectionMethod".to_owned(),
         ]),
     );
-
-    container
 }
 
 fn bus(container: &mut ContainerBuilder, id: &str) {
@@ -784,6 +830,26 @@ fn testTaggedMessageHandlerWithUnionTypes() {
         &fixture("UnionTypeTwoMessage"),
         &[H::Method(&class, "handleUnionTypeMessage")],
         &[],
+    );
+}
+
+#[test]
+fn testTaggedMessageHandlerWithStampArgument() {
+    let mut container = container_builder("message_bus");
+    let class = fixture("DummyHandlerWithStampArgument");
+    autoconfigured(&mut container, &class);
+
+    attribute_passes(&mut container);
+    messenger_pass(&mut container).unwrap();
+
+    let mapping = handlers_mapping(&container, "message_bus");
+    assert_eq!(1, mapping.len());
+    assert_handler_descriptor(
+        &container,
+        &mapping,
+        &fixture("DummyMessage"),
+        &[H::Service(&class)],
+        &[PhpArray::new()],
     );
 }
 
@@ -1376,6 +1442,12 @@ fn testItRegistersMultipleReceiversAndSetsTheReceiverNamesOnTheCommand() {
     );
     receiver(
         &mut container,
+        DOCTRINE_RECEIVER,
+        DOCTRINE_RECEIVER,
+        map(&[("alias", s("doctrine")), ("priority", Value::Int(1))]),
+    );
+    receiver(
+        &mut container,
         &here("DummyReceiver"),
         &here("DummyReceiver"),
         map(&[("alias", s("dummy"))]),
@@ -1384,7 +1456,7 @@ fn testItRegistersMultipleReceiversAndSetsTheReceiverNamesOnTheCommand() {
     messenger_pass(&mut container).unwrap();
 
     assert_eq!(
-        list(&["amqp", "dummy"]),
+        list(&["doctrine", "amqp", "dummy"]),
         argument(&container, "console.command.messenger_consume_messages", 4)
     );
 }
@@ -1410,6 +1482,12 @@ fn testItSetsTheReceiverNamesOnTheSetupTransportsCommand() {
     );
     receiver(
         &mut container,
+        DOCTRINE_RECEIVER,
+        DOCTRINE_RECEIVER,
+        map(&[("alias", s("doctrine")), ("priority", Value::Int(1))]),
+    );
+    receiver(
+        &mut container,
         &here("DummyReceiver"),
         &here("DummyReceiver"),
         map(&[("alias", s("dummy"))]),
@@ -1418,7 +1496,7 @@ fn testItSetsTheReceiverNamesOnTheSetupTransportsCommand() {
     messenger_pass(&mut container).unwrap();
 
     assert_eq!(
-        list(&["amqp", "dummy"]),
+        list(&["doctrine", "amqp", "dummy"]),
         argument(&container, "console.command.messenger_setup_transports", 1)
     );
 }
@@ -1885,7 +1963,7 @@ fn testItRegistersTheDebugCommand() {
 }
 
 /// `messenger.signing_serializer` with this mapping as its third
-/// argument.
+/// argument: the configuration of Symfony 8.1.
 fn signing_serializer(container: &mut ContainerBuilder, mapping: &[(&str, &[&str])]) {
     let mut array = PhpArray::new();
     for (message, serializers) in mapping {
@@ -1913,7 +1991,7 @@ fn assert_signing_child(container: &ContainerBuilder, serializer: &str) {
 }
 
 #[test]
-fn testCreatesSigningSerializerChildrenFromMapping() {
+fn configured_mapping_creates_signing_serializer_children() {
     let mut container = container_builder("message_bus");
     container
         .register(
@@ -1945,7 +2023,7 @@ fn testCreatesSigningSerializerChildrenFromMapping() {
 }
 
 #[test]
-fn testAllSignedMessagesAreMapped() {
+fn all_signed_messages_are_in_the_configured_signing_serializer() {
     let mut container = container_builder("message_bus");
     handler_tag(
         &mut container,
@@ -1975,7 +2053,7 @@ fn testAllSignedMessagesAreMapped() {
 }
 
 #[test]
-fn testDecoratesAllSerializersFromMappingRegardlessOfSignedTypes() {
+fn configured_mapping_decorates_all_serializers() {
     let mut container = container_builder("message_bus");
     handler_tag(
         &mut container,
@@ -2057,37 +2135,7 @@ fn testFailedCommandsRegisteredWithServiceLocatorArgumentReplaced() {
 }
 
 #[test]
-fn testCollectsSignedMessageTypesFromTaggedHandlers() {
-    let mut container = container_builder("message_bus");
-    handler_tag(
-        &mut container,
-        &here("DummyHandler"),
-        None,
-        &[("sign", Value::Bool(true))],
-    );
-    let dummy_message = fixture("DummyMessage");
-    signing_serializer(
-        &mut container,
-        &[(&dummy_message, &["messenger.default_serializer"])],
-    );
-
-    resolve_class(&mut container);
-    messenger_pass(&mut container).unwrap();
-
-    assert_eq!(
-        list(&[&dummy_message]),
-        argument(&container, "messenger.signing_serializer", 2)
-    );
-    assert!(
-        container
-            .get_definition(".signing.messenger.default_serializer")
-            .unwrap()
-            .is_child()
-    );
-}
-
-#[test]
-fn testRemovesSigningSerializerWhenNoSignedHandlers() {
+fn configured_signing_serializer_is_removed_without_signed_handlers() {
     let mut container = container_builder("message_bus");
     handler_tag(&mut container, &here("DummyHandler"), None, &[]);
     signing_serializer(
@@ -2099,6 +2147,167 @@ fn testRemovesSigningSerializerWhenNoSignedHandlers() {
     messenger_pass(&mut container).unwrap();
 
     assert!(!container.has_definition("messenger.signing_serializer"));
+}
+
+/// `registerSigningSerializers($container)`.
+fn register_signing_serializers(container: &mut ContainerBuilder) {
+    container
+        .register("messenger.signing_serializer", Some(SIGNING_SERIALIZER))
+        .unwrap()
+        .set_abstract(true)
+        .set_arguments(PhpArray::list([
+            Value::Null,
+            s("signing-key"),
+            s("sha256"),
+            Value::Bool(false),
+        ]));
+    container
+        .register(SIGNED_MESSAGE_TYPES, Some(SIGNING_SERIALIZER))
+        .unwrap()
+        .set_abstract(true)
+        .set_factory(list(&[SIGNING_SERIALIZER, "forMessageTypes"]))
+        .set_arguments(PhpArray::list([
+            Value::Null,
+            s("signing-key"),
+            Value::Array(PhpArray::new()),
+            s("sha256"),
+        ]));
+    for (id, parent) in [
+        (ASYNC_SIGNING_SERIALIZER, SIGNED_MESSAGE_TYPES),
+        (SIGNED_SIGNING_SERIALIZER, "messenger.signing_serializer"),
+    ] {
+        let child = Definition::child(parent);
+        child
+            .replace_argument(0, reference("messenger.default_serializer"))
+            .unwrap();
+        container.set_definition(id, child).unwrap();
+    }
+}
+
+const SIGNED_MESSAGE_TYPES: &str = ".messenger.signing_serializer.message_types";
+const ASYNC_SIGNING_SERIALIZER: &str = ".messenger.transport.async.signing_serializer";
+const SIGNED_SIGNING_SERIALIZER: &str = ".messenger.transport.signed.signing_serializer";
+
+fn parent_of(container: &ContainerBuilder, id: &str) -> Option<String> {
+    container.get_definition(id).unwrap().parent()
+}
+
+fn assert_signs_nothing(container: &ContainerBuilder) {
+    assert!(!container.has_definition(ASYNC_SIGNING_SERIALIZER));
+    assert_eq!(
+        "messenger.default_serializer",
+        container
+            .get_alias(ASYNC_SIGNING_SERIALIZER)
+            .unwrap()
+            .to_string()
+    );
+    assert_eq!(
+        Some("messenger.signing_serializer".to_owned()),
+        parent_of(container, SIGNED_SIGNING_SERIALIZER)
+    );
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        argument(container, SIGNED_MESSAGE_TYPES, 2)
+    );
+}
+
+#[test]
+fn testKeepsTheSigningSerializersOfTransportsWhenAMessageTypeRequiresASignature() {
+    let mut container = container_builder("message_bus");
+    container
+        .register(
+            "messenger.middleware.handle_message",
+            Some(HANDLE_MESSAGE_MIDDLEWARE),
+        )
+        .unwrap()
+        .set_abstract(true);
+    handler_tag(
+        &mut container,
+        &here("DummyHandler"),
+        None,
+        &[("sign", Value::Bool(true))],
+    );
+    register_signing_serializers(&mut container);
+
+    resolve_class(&mut container);
+    messenger_pass(&mut container).unwrap();
+
+    assert_eq!(
+        list(&[&fixture("DummyMessage")]),
+        argument(&container, SIGNED_MESSAGE_TYPES, 2)
+    );
+    assert!(parent_of(&container, ASYNC_SIGNING_SERIALIZER).is_some());
+    assert_eq!(
+        Some("messenger.signing_serializer".to_owned()),
+        parent_of(&container, SIGNED_SIGNING_SERIALIZER)
+    );
+    assert_eq!(
+        PhpArray::list([
+            Value::Null,
+            s("signing-key"),
+            s("sha256"),
+            Value::Bool(false)
+        ]),
+        PhpArray::list(
+            container
+                .get_definition("messenger.signing_serializer")
+                .unwrap()
+                .arguments()
+                .values()
+                .cloned()
+        )
+    );
+}
+
+#[test]
+fn testAllSignedMessagesAreMapped() {
+    let mut container = container_builder("message_bus");
+    for handler in [here("DummyHandler"), fixture("DummyCommandHandler")] {
+        handler_tag(
+            &mut container,
+            &handler,
+            None,
+            &[("sign", Value::Bool(true))],
+        );
+    }
+    register_signing_serializers(&mut container);
+
+    resolve_class(&mut container);
+    messenger_pass(&mut container).unwrap();
+
+    assert_eq!(
+        list(&[&fixture("DummyMessage"), &fixture("DummyCommand")]),
+        argument(&container, SIGNED_MESSAGE_TYPES, 2)
+    );
+}
+
+#[test]
+fn testReplacesTheSigningSerializersThatHaveNothingToSignWithTheirInnerSerializer() {
+    let mut container = container_builder("message_bus");
+    handler_tag(&mut container, &here("DummyHandler"), None, &[]);
+    register_signing_serializers(&mut container);
+
+    resolve_class(&mut container);
+    messenger_pass(&mut container).unwrap();
+
+    assert_signs_nothing(&container);
+}
+
+#[test]
+fn testAHandlerOfEveryMessageThatAsksForASignatureDoesNotMakeTransportsSignEveryMessage() {
+    let mut container = container_builder("message_bus");
+    let handler = here("MissingArgumentTypeHandler");
+    handler_tag(
+        &mut container,
+        &handler,
+        Some(&handler),
+        &[("handles", s("*")), ("sign", Value::Bool(true))],
+    );
+    register_signing_serializers(&mut container);
+
+    messenger_pass(&mut container).unwrap();
+
+    assert_signs_nothing(&container);
 }
 
 /// `messenger.transport.symfony_serializer` and the message resources.
@@ -2168,6 +2377,111 @@ fn testItRegistersMultipleTypeMappingsFromMessageTags() {
             ("type.b", s("App\\Message\\MessageB")),
         ])),
         type_map(&container)
+    );
+}
+
+/// The type mapping of `App\Message\MyMessage`, tagged with these aliases.
+fn aliased_message(name: Option<&str>, aliases: Value) -> ContainerBuilder {
+    let mut tag = PhpArray::new();
+    if let Some(name) = name {
+        tag.insert("serializedTypeName", s(name));
+    }
+    tag.insert("serializedTypeNameAliases", aliases);
+    type_mapping_container(&[("App\\Message\\MyMessage", tag, false)])
+}
+
+fn assert_type_map(mut container: ContainerBuilder, names: &[&str]) {
+    messenger_pass(&mut container).unwrap();
+
+    let entries: Vec<_> = names
+        .iter()
+        .map(|name| (*name, s("App\\Message\\MyMessage")))
+        .collect();
+    assert_eq!(Value::Array(map(&entries)), type_map(&container));
+}
+
+#[test]
+fn testItRegistersTypeMappingWithSerializedTypeNameAliases() {
+    assert_type_map(
+        aliased_message(
+            Some("my.custom.type"),
+            list(&["my.legacy.type", "MyMessage"]),
+        ),
+        &["my.legacy.type", "MyMessage", "my.custom.type"],
+    );
+}
+
+#[test]
+fn testItThrowsExceptionOnDuplicateSerializedTypeNameAlias() {
+    let mut container = type_mapping_container(&[
+        (
+            "App\\Message\\MessageA",
+            map(&[("serializedTypeName", s("my.duplicate.type"))]),
+            false,
+        ),
+        (
+            "App\\Message\\MessageB",
+            map(&[
+                ("serializedTypeName", s("type.b")),
+                ("serializedTypeNameAliases", list(&["my.duplicate.type"])),
+            ]),
+            false,
+        ),
+    ]);
+
+    expect_runtime(
+        messenger_pass(&mut container),
+        "The serialized type name \"my.duplicate.type\" is already mapped to class \"App\\Message\\MessageA\", cannot map it to \"App\\Message\\MessageB\" as well.",
+    );
+}
+
+#[test]
+fn testItThrowsExceptionOnAliasShadowingAnotherMessageClass() {
+    let mut container = type_mapping_container(&[
+        ("App\\Message\\MessageA", PhpArray::new(), false),
+        (
+            "App\\Message\\MessageB",
+            map(&[
+                ("serializedTypeName", s("type.b")),
+                (
+                    "serializedTypeNameAliases",
+                    list(&["App\\Message\\MessageA"]),
+                ),
+            ]),
+            false,
+        ),
+    ]);
+
+    expect_runtime(
+        messenger_pass(&mut container),
+        "The serialized type name \"App\\Message\\MessageA\" set on class \"App\\Message\\MessageB\" is the name of another message class, which uses it as its own serialized type.",
+    );
+}
+
+#[test]
+fn testItAllowsAMessageToAliasItsOwnClassName() {
+    assert_type_map(
+        aliased_message(Some("my.custom.type"), list(&["App\\Message\\MyMessage"])),
+        &["App\\Message\\MyMessage", "my.custom.type"],
+    );
+}
+
+#[test]
+fn testItThrowsExceptionOnNonArraySerializedTypeNameAliases() {
+    expect_runtime(
+        messenger_pass(&mut aliased_message(
+            Some("my.custom.type"),
+            s("my.legacy.type"),
+        )),
+        "The \"serializedTypeNameAliases\" attribute of the \"messenger.message\" tag of class \"App\\Message\\MyMessage\" must be an array of strings, \"string\" given.",
+    );
+}
+
+#[test]
+fn testItThrowsExceptionOnSerializedTypeNameAliasesWithoutSerializedTypeName() {
+    expect_runtime(
+        messenger_pass(&mut aliased_message(None, list(&["my.legacy.type"]))),
+        "A serialized type name must be set on class \"App\\Message\\MyMessage\" to use serialized type name aliases.",
     );
 }
 

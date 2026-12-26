@@ -1,44 +1,57 @@
 //! Upstream: symfony/messenger Tests/Command/StopWorkersCommandTest.php
 
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 use php_value::{PhpArray, Value};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_messenger::command::StopWorkersCommand;
 
-use crate::stop_worker_on_restart_signal_listener_test::{Calls, MockPool};
+use crate::stop_worker_on_restart_signal_listener_test::MockPool;
 
-fn pool(saved: bool, calls: &Arc<Calls>) -> Arc<MockPool> {
-    Arc::new(MockPool {
-        hit: false,
-        value: Value::Null,
-        saved,
-        calls: Arc::clone(calls),
-    })
+const RESTART_REQUESTED: &str = "workers.restart_requested_timestamp";
+
+fn command(pool: &Arc<MockPool>) -> CommandTester {
+    CommandTester::new(StopWorkersCommand::command(Arc::clone(pool) as _).unwrap())
 }
 
 #[test]
 fn testItSetsCacheItem() {
-    let calls = Arc::new(Calls::default());
-    let command = StopWorkersCommand::command(pool(true, &calls)).unwrap();
+    let pool = Arc::new(MockPool::default());
 
-    let mut tester = CommandTester::new(command);
-    tester
+    command(&pool)
         .execute(PhpArray::new(), ExecuteOptions::default())
         .unwrap();
 
-    assert_eq!(1, calls.set.load(Ordering::SeqCst));
-    assert_eq!(1, calls.get_item.load(Ordering::SeqCst));
-    assert_eq!(1, calls.save.load(Ordering::SeqCst));
+    assert_eq!([RESTART_REQUESTED], *pool.saved_keys());
+}
+
+#[test]
+fn testItStopsTheWorkersOfTheGivenTransports() {
+    let pool = Arc::new(MockPool::default());
+
+    let mut tester = command(&pool);
+    let mut input = PhpArray::new();
+    let receivers = ["scheduler_default", "async"].map(Value::from);
+    input.insert("receivers", Value::Array(PhpArray::list(receivers)));
+    tester.execute(input, ExecuteOptions::default()).unwrap();
+
+    assert_eq!(
+        [
+            "workers.restart_requested_timestamp.scheduler_default",
+            "workers.restart_requested_timestamp.async",
+        ],
+        *pool.saved_keys()
+    );
+    let display = tester.get_display(false).unwrap();
+    let display: Vec<&str> = display.split_whitespace().collect();
+    assert!(display.join(" ").contains(
+        "Signal successfully sent to stop the workers that consume \"scheduler_default\", \"async\"."
+    ));
 }
 
 #[test]
 fn testSuccessMessageGoesToStdout() {
-    let calls = Arc::new(Calls::default());
-    let command = StopWorkersCommand::command(pool(true, &calls)).unwrap();
-
-    let mut tester = CommandTester::new(command);
+    let mut tester = command(&Arc::new(MockPool::default()));
     tester.set_capture_stderr_separately(true);
     tester
         .execute(PhpArray::new(), ExecuteOptions::default())
@@ -53,8 +66,10 @@ fn testSuccessMessageGoesToStdout() {
 
 #[test]
 fn testItFailsWhenTheSignalCannotBeSaved() {
-    let calls = Arc::new(Calls::default());
-    let mut tester = CommandTester::new(StopWorkersCommand::command(pool(false, &calls)).unwrap());
+    let mut tester = command(&Arc::new(MockPool {
+        refused: Some(RESTART_REQUESTED),
+        ..MockPool::default()
+    }));
     tester.set_capture_stderr_separately(true);
 
     assert_eq!(

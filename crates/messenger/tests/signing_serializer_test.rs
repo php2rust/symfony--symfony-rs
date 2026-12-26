@@ -15,7 +15,7 @@ use php_value::serialize::{Classes, serialize, unserialize};
 use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, base64};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
-use symfony_messenger::stamp::{BusNameStamp, DelayStamp, RedeliveryStamp, Stamp};
+use symfony_messenger::stamp::{BusNameStamp, DelayStamp, ReceivedStamp, RedeliveryStamp, Stamp};
 use symfony_messenger::transport::serialization::classes::{
     self, declared, spl_autoload_register, spl_autoload_unregister,
 };
@@ -126,7 +126,7 @@ impl SerializerInterface for Inner {
 }
 
 impl MessageTypeAwareSerializerInterface for Inner {
-    fn get_message_type(&self, encoded_envelope: &PhpArray) -> Option<String> {
+    fn get_message_type(&self, encoded_envelope: &PhpArray, _: bool) -> Option<String> {
         self.message_type.as_ref()?(encoded_envelope)
     }
 }
@@ -165,14 +165,11 @@ fn headers(encoded: &PhpArray) -> PhpArray {
     }
 }
 
+/// `new SigningSerializer($inner, 'secret-key', $signedTypes)`.
 fn signing(inner: Arc<dyn SerializerInterface>, signed_types: &[&str]) -> SigningSerializer {
     load();
-    SigningSerializer::new(
-        inner,
-        "secret-key",
-        signed_types.iter().map(|&t| t.to_owned()).collect(),
-        None,
-    )
+    let signed_types = signed_types.iter().map(|&t| t.to_owned()).collect();
+    SigningSerializer::with_signed_message_types(inner, "secret-key", signed_types, None).unwrap()
 }
 
 /// `createSerializer()`.
@@ -632,49 +629,79 @@ fn testDecodeRejectsUnsignedEnumCaseOfASignedType() {
     );
 }
 
-#[test]
-fn testDecodeFailureThrownByTheInnerSerializerIsThrown() {
-    let inner = Inner::new(
-        Box::new(|_| {
-            Err(Arc::new(MessengerException::new(
-                ExceptionClass::MessageDecodingFailed(PhpArray::new()),
-                "Cannot decode.",
-            )) as Throwable)
-        }),
+/// `new SigningSerializer($inner, 'secret-key')`.
+fn sign_all(inner: Arc<dyn SerializerInterface>) -> SigningSerializer {
+    load();
+    SigningSerializer::new(inner, "secret-key", None, false).unwrap()
+}
+
+/// `new SigningSerializer($inner, 'secret-key', 'sha256', true)`.
+fn accepting_unverified(inner: Arc<dyn SerializerInterface>) -> SigningSerializer {
+    load();
+    SigningSerializer::new(inner, "secret-key", Some("sha256"), true).unwrap()
+}
+
+/// An inner serializer that throws `exception`, and encodes to `the-body`.
+fn throwing(exception: Throwable) -> Arc<Inner> {
+    Arc::new(Inner::new(
+        Box::new(move |_| Err(Arc::clone(&exception))),
         returns(array(&[("body", Value::from("the-body"))])),
-    );
-    let serializer = signing(Arc::new(inner), &[DUMMY_MESSAGE]);
-    let error = serializer
-        .decode(
-            &serializer
-                .encode(&Envelope::new(dummy_message("hello"), vec![]))
-                .unwrap(),
-        )
-        .unwrap_err();
+    ))
+}
+
+/// `new MessageDecodingFailedException('Cannot decode.')`.
+fn cannot_decode() -> Throwable {
+    Arc::new(MessengerException::new(
+        ExceptionClass::MessageDecodingFailed(PhpArray::new()),
+        "Cannot decode.",
+    ))
+}
+
+/// `new Envelope(new DummyMessage('hello'), [new ReceivedStamp('async')])`.
+fn received() -> Envelope {
+    let stamp: Stamp = Arc::new(ReceivedStamp::new("async"));
+    Envelope::new(dummy_message("hello"), vec![stamp])
+}
+
+#[test]
+fn testDecodeFailureThrownByTheInnerSerializerCarriesTheSignedEnvelope() {
+    let serializer = signing(throwing(cannot_decode()), &[DUMMY_MESSAGE]);
+    let encoded = serializer
+        .encode(&Envelope::new(dummy_message("hello"), vec![]))
+        .unwrap();
+
+    let envelope = serializer.decode(&encoded).unwrap();
+    let failure = decoding_failure(&envelope).expect("a MessageDecodingFailedException");
+
+    assert_eq!("Cannot decode.", failure.message.to_string_lossy());
+    assert_eq!(Some(&encoded), failure.encoded_envelope());
+}
+
+#[test]
+fn testDecodeFailureThrownByTheInnerSerializerOfAnUnverifiedMessageIsThrown() {
+    let serializer = accepting_unverified(throwing(cannot_decode()));
+    let encoded = serializer.encode(&received()).unwrap();
+
+    let error = serializer.decode(&encoded).unwrap_err();
+
     assert!(error.is_a("Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException"));
     assert_eq!("Cannot decode.", error.message().to_string_lossy());
 }
 
 #[test]
-fn testExceptionThrownByTheInnerSerializerIsThrownAsADecodingFailure() {
+fn testExceptionThrownByTheInnerSerializerOfAnUnverifiedMessageIsThrownAsADecodingFailure() {
     let exception: Throwable = Arc::new(Thrown::new(
         "RuntimeException",
         "Cannot fetch the key.",
         123,
     ));
-    let thrown = Arc::clone(&exception);
-    let inner = Inner::new(
-        Box::new(move |_| Err(Arc::clone(&thrown))),
-        returns(array(&[("body", Value::from("the-body"))])),
-    );
-    let serializer = signing(Arc::new(inner), &[DUMMY_MESSAGE]);
+    let serializer = accepting_unverified(throwing(Arc::clone(&exception)));
+    let encoded = serializer.encode(&received()).unwrap();
+
     let error = serializer
-        .decode(
-            &serializer
-                .encode(&Envelope::new(dummy_message("hello"), vec![]))
-                .unwrap(),
-        )
+        .decode(&encoded)
         .expect_err("An exception should have been thrown.");
+
     assert!(error.is_a("Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException"));
     assert_eq!("Cannot fetch the key.", error.message().to_string_lossy());
     assert_eq!(Value::Int(123), error.code());
@@ -789,13 +816,13 @@ fn signatures_match_php() {
         let label = format!("{} ({})", text(case, "name"), text(case, "algorithm"));
         let key = base64::decode(text(case, "key").as_bytes());
         let inner = Inner::new(hello(), returns(php_array(&text(case, "input"))));
-        let serializer = SigningSerializer::new(
+        let result = SigningSerializer::with_signed_message_types(
             Arc::new(inner),
-            key,
+            PhpString::from(key),
             vec!["stdClass".to_owned()],
             Some(&text(case, "algorithm")),
-        );
-        let result = serializer.encode(&std_class_envelope());
+        )
+        .and_then(|serializer| serializer.encode(&std_class_envelope()));
         if let Some(thrown) = case.get("thrown") {
             let error = result.expect_err(&label);
             assert_eq!(text(thrown, "class"), error.class(), "{label}");
@@ -827,12 +854,7 @@ fn decode_verdicts_match_php() {
             Box::new(|_| Ok(std_class_envelope())),
             returns(PhpArray::new()),
         );
-        let serializer = SigningSerializer::new(
-            Arc::new(inner),
-            "secret-key",
-            vec!["stdClass".to_owned()],
-            None,
-        );
+        let serializer = signing(Arc::new(inner), &["stdClass"]);
         let envelope = serializer.decode(&input).expect(&label);
         assert_eq!(text(case, "class"), envelope.message_class(), "{label}");
         if let Some(failure) = decoding_failure(&envelope) {
@@ -891,22 +913,32 @@ fn testDecodeRejectsUnsignedIncompleteObjectNamedAfterASignedType() {
 }
 
 mod with_symfony_serializer {
-    use std::sync::{Arc, LazyLock};
+    use std::sync::{Arc, LazyLock, Mutex};
 
     use hmac::{Hmac, KeyInit, Mac};
     use php_value::serialize::serialize;
-    use php_value::{PhpArray, Value, php_array};
+    use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+    use rstest::rstest;
     use symfony_messenger::Envelope;
-    use symfony_messenger::exception::{ExceptionClass, MessengerException};
+    use symfony_messenger::exception::{
+        ExceptionClass, MessengerException, Result, Throwable, ThrowableInterface as _,
+    };
     use symfony_messenger::stamp::{
-        BusNameStamp, DelayStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp,
+        BusNameStamp, DelayStamp, ReceivedStamp, RedeliveryStamp, RedispatchStamp,
+        SentToFailureTransportStamp, Stamp, TrustStamp,
+    };
+    use symfony_messenger::transport::serialization::classes::{
+        spl_autoload_register, spl_autoload_unregister,
     };
     use symfony_messenger::transport::serialization::{
-        Serializer, SerializerInterface, SigningSerializer,
+        MessageTypeAwareSerializerInterface, PhpSerializer, Serializer, SerializerInterface,
+        SigningKeys, SigningSerializer,
     };
 
-    use super::{assert_invalid_signature, headers, load};
-    use crate::php_serializer_test::decoding_failure;
+    use super::{
+        Inner, accepting_unverified, assert_invalid_signature, headers, load, sign_all, throwing,
+    };
+    use crate::php_serializer_test::{decoding_failure, dummy_message};
     use crate::serializer_test::{
         CHILD_DUMMY, DUMMY, WITH_SERIALIZED_TYPE_NAME, dummy, message_of, object, stamp_header,
     };
@@ -923,13 +955,12 @@ mod with_symfony_serializer {
     }
 
     fn signing(inner: Serializer, signed_types: &[&str]) -> SigningSerializer {
-        load();
-        SigningSerializer::new(
-            Arc::new(inner),
-            "secret-key",
-            signed_types.iter().map(|&t| t.to_owned()).collect(),
-            None,
-        )
+        super::signing(Arc::new(inner), signed_types)
+    }
+
+    /// `createSignAllSerializer(new Serializer())`.
+    fn create_sign_all_serializer() -> SigningSerializer {
+        sign_all(Arc::new(json(&[])))
     }
 
     /// `createJsonSerializer($signedTypes, $typeToClassMap)`.
@@ -1019,7 +1050,7 @@ mod with_symfony_serializer {
 
     #[test]
     fn testDecodeAcceptsSignedHeadersInAnyOrder() {
-        let serializer = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+        let serializer = create_sign_all_serializer();
         let mut encoded = serializer.encode(&with_bus("hello")).unwrap();
         let reversed: Vec<_> = headers(&encoded)
             .iter()
@@ -1084,7 +1115,7 @@ mod with_symfony_serializer {
 
     #[test]
     fn testDecodeIgnoresHeadersThatDoNotDescribeTheMessage() {
-        let serializer = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+        let serializer = create_sign_all_serializer();
         let mut encoded = serializer.encode(&hello()).unwrap();
         set_header(
             &mut encoded,
@@ -1100,7 +1131,7 @@ mod with_symfony_serializer {
 
     #[test]
     fn testDecodeRejectsAGraftedStampHeader() {
-        let serializer = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+        let serializer = create_sign_all_serializer();
         let mut encoded = serializer.encode(&hello()).unwrap();
         set_header(
             &mut encoded,
@@ -1152,7 +1183,7 @@ mod with_symfony_serializer {
 
     #[test]
     fn testDecodeRejectsATamperedTypeHeader() {
-        let serializer = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+        let serializer = create_sign_all_serializer();
         let mut encoded = serializer.encode(&hello()).unwrap();
         set_header(&mut encoded, "type", Value::from(CHILD_DUMMY_MESSAGE));
 
@@ -1234,12 +1265,13 @@ mod with_symfony_serializer {
         );
         set_header(&mut invalid, "Sign-Algo", Value::from("sha256"));
         load();
-        let another_key = SigningSerializer::new(
+        let another_key = SigningSerializer::with_signed_message_types(
             Arc::new(json(&[])),
             "another-key",
             vec![DUMMY_MESSAGE.to_owned()],
             None,
         )
+        .unwrap()
         .encode(&Envelope::new(dummy("forged"), vec![]))
         .unwrap();
         vec![
@@ -1272,7 +1304,7 @@ mod with_symfony_serializer {
 
     #[test]
     fn testEncodeMarksTheSignatureAsCoveringTheHeaders() {
-        let serializer = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+        let serializer = create_sign_all_serializer();
 
         let encoded = serializer.encode(&hello()).unwrap();
 
@@ -1319,5 +1351,1165 @@ mod with_symfony_serializer {
                 .last_of::<RedeliveryStamp>(RedeliveryStamp::CLASS)
                 .map(|s| s.get_retry_count())
         );
+    }
+
+    /// The signature of `hello` on `the_bus`, before the signed headers
+    /// were listed.
+    const SIGNATURE: &str = "v2:2848ec5ccbd264b23a447faa609df7def2eb2f1ff3fad580f26630025da2c3a0";
+
+    /// `createSignAllFailureSerializer()`.
+    fn create_sign_all_failure_serializer() -> SigningSerializer {
+        accepting_unverified(Arc::new(json(&[])))
+    }
+
+    /// `$envelope->last(TrustStamp::class)?->isTrusted()`.
+    fn is_trusted(envelope: &Envelope) -> Option<bool> {
+        envelope
+            .last_of::<TrustStamp>(TrustStamp::CLASS)
+            .map(|stamp| stamp.is_trusted())
+    }
+
+    fn received_from(transport: &str) -> Stamp {
+        Arc::new(ReceivedStamp::new(transport))
+    }
+
+    /// `new Envelope(new DummyMessage('hello'), $stamps)`.
+    fn hello_with(stamps: Vec<Stamp>) -> Envelope {
+        Envelope::new(dummy("hello"), stamps)
+    }
+
+    /// `signWith($encoded, $signingKey, $verified)`.
+    fn sign_with(encoded: &PhpArray, signing_key: &str, verified: bool) -> PhpArray {
+        load();
+        let encoded = encoded.clone();
+        let inner = Inner::new(
+            Box::new(|_| unreachable!("not decoded")),
+            Box::new(move |_| Ok(encoded.clone())),
+        );
+        let stamps = if verified {
+            vec![]
+        } else {
+            vec![received_from("async")]
+        };
+        SigningSerializer::new(Arc::new(inner), signing_key, None, false)
+            .unwrap()
+            .encode(&hello_with(stamps))
+            .unwrap()
+    }
+
+    /// `createTenantSerializer()`: adds headers of its own, and keeps the
+    /// ones it is given.
+    struct TenantSerializer {
+        serializer: Serializer,
+        headers: PhpArray,
+        decoded_headers: Mutex<Option<PhpArray>>,
+    }
+
+    impl TenantSerializer {
+        fn new(type_to_class_map: &[(&str, &str)], headers: PhpArray) -> Arc<Self> {
+            Arc::new(Self {
+                serializer: json(type_to_class_map),
+                headers,
+                decoded_headers: Mutex::new(None),
+            })
+        }
+
+        fn acme() -> Arc<Self> {
+            Self::new(&[], php_array!["tenant" => "acme"])
+        }
+
+        /// Whether `decode()` was given exactly these headers.
+        fn assert_decoded(&self, expected: Option<&PhpArray>) {
+            let decoded = self.decoded_headers.lock().unwrap().clone();
+            assert_eq!(expected, decoded.as_ref());
+        }
+    }
+
+    impl SerializerInterface for TenantSerializer {
+        fn decode(&self, encoded_envelope: &PhpArray) -> Result<Envelope> {
+            *self.decoded_headers.lock().unwrap() = Some(headers(encoded_envelope));
+            self.serializer.decode(encoded_envelope)
+        }
+
+        fn encode(&self, envelope: &Envelope) -> Result<PhpArray> {
+            let mut encoded = self.serializer.encode(envelope)?;
+            let mut headers = headers(&encoded);
+            headers.union(&self.headers);
+            encoded.insert("headers", Value::Array(headers));
+            Ok(encoded)
+        }
+
+        fn as_message_type_aware(&self) -> Option<&dyn MessageTypeAwareSerializerInterface> {
+            Some(self)
+        }
+    }
+
+    impl MessageTypeAwareSerializerInterface for TenantSerializer {
+        fn get_message_type(&self, encoded_envelope: &PhpArray, _: bool) -> Option<String> {
+            self.serializer.get_message_type(encoded_envelope, false)
+        }
+    }
+
+    /// The messages that `decode()` and `getMessageType()` were called for.
+    fn recording_inner(calls: &Arc<Mutex<Vec<&'static str>>>) -> Arc<Inner> {
+        let (types, decodes) = (Arc::clone(calls), Arc::clone(calls));
+        Arc::new(Inner::aware(
+            Box::new(move |encoded| {
+                types.lock().unwrap().push("getMessageType");
+                match headers(encoded).get(&"type".into()) {
+                    Some(Value::String(r#type)) => Some(r#type.to_string_lossy().into_owned()),
+                    _ => None,
+                }
+            }),
+            Box::new(move |_| {
+                decodes.lock().unwrap().push("decode");
+                Ok(hello())
+            }),
+            Box::new(|_| unreachable!("not encoded")),
+        ))
+    }
+
+    #[test]
+    fn testEncodeListsTheSignedHeaders() {
+        let serializer = sign_all(TenantSerializer::acme());
+
+        let encoded = serializer.encode(&with_bus("hello")).unwrap();
+
+        assert_eq!("[\"tenant\"]", header_text(&encoded, "Sign-Headers"));
+        assert_eq!("application/json", header_text(&encoded, "Content-Type"));
+    }
+
+    #[test]
+    fn testEncodeListsTheSignedHeadersWithoutEscapingThem() {
+        let inner = TenantSerializer::new(&[], php_array!["tenant/id" => "acme", "région" => "eu"]);
+        let serializer = sign_all(inner);
+
+        let encoded = serializer.encode(&hello()).unwrap();
+
+        assert_eq!(
+            "[\"tenant/id\",\"région\"]",
+            header_text(&encoded, "Sign-Headers")
+        );
+        let decoded = serializer.decode(&encoded).unwrap();
+        assert!(text(&decoded).identical(&Value::from("hello")));
+    }
+
+    #[test]
+    fn testEncodeSignsAsBeforeTheSignedHeadersWereListedWhenOnlyTheHeadersThatDescribeTheMessageAreWritten()
+     {
+        let encoded = create_sign_all_serializer()
+            .encode(&with_bus("hello"))
+            .unwrap();
+
+        assert_eq!(None, header(&encoded, "Sign-Headers"));
+        assert_eq!(SIGNATURE, header_text(&encoded, "Body-Sign"));
+    }
+
+    type Tamper = fn(&mut PhpArray);
+
+    #[test]
+    fn testDecodeRejectsATamperedHeaderOfTheInnerSerializer() {
+        let tampers: [(&str, Tamper); 5] = [
+            ("changed", |encoded| {
+                set_header(encoded, "tenant", Value::from("other"));
+            }),
+            ("removed", |encoded| unset_header(encoded, "tenant")),
+            ("removed from the list of signed headers", |encoded| {
+                set_header(encoded, "Sign-Headers", Value::from("[]"));
+            }),
+            ("nested in the list of signed headers", |encoded| {
+                set_header(encoded, "Sign-Headers", Value::from("[[\"tenant\"]]"));
+            }),
+            ("without the list of signed headers", |encoded| {
+                unset_header(encoded, "Sign-Headers");
+                unset_header(encoded, "tenant");
+            }),
+        ];
+        for (name, tamper) in tampers {
+            let inner = TenantSerializer::acme();
+            let serializer = sign_all(Arc::clone(&inner) as _);
+            let mut encoded = serializer.encode(&hello()).unwrap();
+            tamper(&mut encoded);
+
+            let envelope = serializer.decode(&encoded).unwrap();
+
+            assert!(decoding_failure(&envelope).is_some(), "{name}");
+            assert_invalid_signature(&envelope);
+            inner.assert_decoded(None);
+        }
+    }
+
+    #[test]
+    fn testDecodePassesOnlyTheSignedHeadersToTheInnerSerializer() {
+        let inner = TenantSerializer::acme();
+        let serializer = sign_all(Arc::clone(&inner) as _);
+        let mut encoded = serializer.encode(&hello()).unwrap();
+        set_header(&mut encoded, "x-added", Value::from("added on the way"));
+
+        let envelope = serializer.decode(&encoded).unwrap();
+
+        assert!(text(&envelope).identical(&Value::from("hello")));
+        assert_eq!(Some(true), is_trusted(&envelope));
+        inner.assert_decoded(Some(&php_array![
+            "type" => DUMMY_MESSAGE,
+            "Content-Type" => "application/json",
+            "tenant" => "acme",
+        ]));
+    }
+
+    #[test]
+    fn testDecodeVerifiesAMessageWhoseTransportMovedTheContentType() {
+        let inner = TenantSerializer::acme();
+        let serializer = sign_all(Arc::clone(&inner) as _);
+        let mut encoded = serializer.encode(&hello()).unwrap();
+        unset_header(&mut encoded, "Content-Type");
+
+        let envelope = serializer.decode(&encoded).unwrap();
+
+        assert!(text(&envelope).identical(&Value::from("hello")));
+        assert_eq!(Some(true), is_trusted(&envelope));
+        inner.assert_decoded(Some(
+            &php_array!["type" => DUMMY_MESSAGE, "tenant" => "acme"],
+        ));
+    }
+
+    /// `hello` on `the_bus`, signed before the signed headers were listed.
+    fn signed_before() -> PhpArray {
+        php_array![
+            "body" => "{\"message\":\"hello\"}",
+            "headers" => php_array![
+                "type" => DUMMY_MESSAGE,
+                stamp_header(BusNameStamp::CLASS).as_str() => "[{\"busName\":\"the_bus\"}]",
+                "Content-Type" => "application/json",
+                "Body-Sign" => SIGNATURE,
+                "Sign-Algo" => "sha256",
+            ],
+        ]
+    }
+
+    #[test]
+    fn testDecodePassesOnlyTheSignedHeadersOfAMessageSignedBeforeTheSignedHeadersWereListed() {
+        let inner = TenantSerializer::acme();
+        let serializer = sign_all(Arc::clone(&inner) as _);
+        let mut encoded = signed_before();
+        set_header(&mut encoded, "tenant", Value::from("added on the way"));
+
+        let envelope = serializer.decode(&encoded).unwrap();
+
+        assert_eq!(Some("the_bus".to_owned()), bus_name(&envelope));
+        assert_eq!(Some(true), is_trusted(&envelope));
+        inner.assert_decoded(Some(&php_array![
+            "type" => DUMMY_MESSAGE,
+            stamp_header(BusNameStamp::CLASS).as_str() => "[{\"busName\":\"the_bus\"}]",
+            "Content-Type" => "application/json",
+        ]));
+    }
+
+    /// `new SentToFailureTransportStamp('async'), new DelayStamp(0), new RedeliveryStamp(0)`.
+    fn failure_transport_stamps() -> [Stamp; 3] {
+        [
+            Arc::new(SentToFailureTransportStamp::new("async")),
+            Arc::new(DelayStamp::new(0)),
+            Arc::new(RedeliveryStamp::new(0, None)),
+        ]
+    }
+
+    #[test]
+    fn testDecodeFailureOfASignedMessageCarriesOnlyItsSignedHeaders() {
+        let tenant = || php_array!["tenant" => "acme"];
+        let mut encoded = sign_all(TenantSerializer::new(&[("dummy", DUMMY_MESSAGE)], tenant()))
+            .encode(&hello())
+            .unwrap();
+        set_header(&mut encoded, "x-added", Value::from("added on the way"));
+        let serializer = accepting_unverified(TenantSerializer::acme());
+
+        let failed = serializer.decode(&encoded).unwrap();
+
+        let failure = decoding_failure(&failed).expect("a MessageDecodingFailedException");
+        assert_eq!(None, header(failure.encoded_envelope().unwrap(), "x-added"));
+
+        let reencoded = serializer
+            .encode(&failed.with(failure_transport_stamps()))
+            .unwrap();
+
+        assert_eq!(None, header(&reencoded, "x-added"));
+        let decoded = serializer.decode(&reencoded).unwrap();
+        assert_eq!(Some(true), is_trusted(&decoded));
+    }
+
+    /// `createThrowingSerializer($exception)`'s exceptions.
+    fn cannot_fetch_the_key(code: i64) -> Throwable {
+        Arc::new(Thrown::new(
+            "RuntimeException",
+            "Cannot fetch the key.",
+            code,
+        ))
+    }
+
+    #[rstest]
+    #[case::decoding_failure(Arc::new(failure_of("Cannot fetch the key.", PhpArray::new()).with_code(123)))]
+    #[case::other_exception(cannot_fetch_the_key(123))]
+    fn testDecodeReturnsATrustedUnrecoverableFailureWhenTheInnerSerializerThrowsOnAVerifiedMessage(
+        #[case] exception: Throwable,
+    ) {
+        let signed_encoded = sign_all(TenantSerializer::acme()).encode(&hello()).unwrap();
+        let mut encoded = signed_encoded.clone();
+        set_header(&mut encoded, "x-added", Value::from("added on the way"));
+        let serializer = sign_all(throwing(Arc::clone(&exception)));
+
+        let envelope = serializer.decode(&encoded).unwrap();
+        let failure = decoding_failure(&envelope).expect("a MessageDecodingFailedException");
+
+        assert_eq!("Cannot fetch the key.", failure.message.to_string_lossy());
+        assert_eq!(Value::Int(123), failure.code());
+        let previous = failure.previous.as_ref().expect("a previous exception");
+        assert!(previous.is_a(ExceptionClass::UnrecoverableMessageHandling.fqcn()));
+        assert!(Arc::ptr_eq(&exception, &previous.previous().unwrap()));
+        assert_eq!(Some(&signed_encoded), failure.encoded_envelope());
+        assert_eq!(Some(true), is_trusted(&envelope));
+    }
+
+    #[test]
+    fn testDecodeReturnsAnUntrustedUnrecoverableFailureWhenTheInnerSerializerThrowsOnAMessageWithABodyOnlySignature()
+     {
+        let exception = cannot_fetch_the_key(0);
+        let encoded = sign_body_only(json(&[]).encode(&hello()).unwrap());
+        let serializer = SigningSerializer::for_message_types(
+            throwing(Arc::clone(&exception)),
+            "secret-key",
+            vec![DUMMY_MESSAGE.to_owned()],
+            None,
+        )
+        .unwrap();
+
+        let envelope = serializer.decode(&encoded).unwrap();
+        let failure = decoding_failure(&envelope).expect("a MessageDecodingFailedException");
+
+        let previous = failure.previous.as_ref().expect("a previous exception");
+        assert!(previous.is_a(ExceptionClass::UnrecoverableMessageHandling.fqcn()));
+        assert!(Arc::ptr_eq(&exception, &previous.previous().unwrap()));
+        assert_eq!(Some(&encoded), failure.encoded_envelope());
+        assert_eq!(None, is_trusted(&envelope));
+    }
+
+    #[test]
+    fn testSignAllSignsEveryMessage() {
+        let serializer = create_sign_all_serializer();
+
+        let encoded = serializer.encode(&hello()).unwrap();
+
+        assert!(header_text(&encoded, "Body-Sign").starts_with("v2:"));
+        assert_eq!("sha256", header_text(&encoded, "Sign-Algo"));
+
+        let decoded = serializer.decode(&encoded).unwrap();
+
+        assert!(text(&decoded).identical(&Value::from("hello")));
+        assert_eq!(Some(true), is_trusted(&decoded));
+    }
+
+    /// `provideMessagesRefusedByATransportThatSignsEverything()`.
+    fn messages_refused_by_a_transport_that_signs_everything()
+    -> Vec<(&'static str, PhpArray, &'static str)> {
+        let message = php_array![
+            "body" => "{\"message\":\"forged\"}",
+            "headers" => php_array![
+                "type" => "Unknown\\Missing\\MessageClass",
+                "X-Message-Stamp-Unknown\\Missing\\StampClass" => "[{}]",
+                stamp_header(BusNameStamp::CLASS).as_str() => "[{\"busName\":\"the_bus\"}]",
+            ],
+        ];
+        let signed = sign_with(&message, "secret-key", true);
+        let signed_with_another_key = sign_with(&message, "another-key", true);
+        let with = |encoded: &PhpArray, name: &str, value: Value| {
+            let mut encoded = encoded.clone();
+            set_header(&mut encoded, name, value);
+            encoded
+        };
+        let signature = header(&signed, "Body-Sign").unwrap();
+        let no_signature = "The message requires a signature but none was found.";
+
+        vec![
+            ("without signature", message.clone(), no_signature),
+            (
+                "with a signature that is not a string",
+                with(&message, "Body-Sign", Value::Array(php_array![signature])),
+                no_signature,
+            ),
+            (
+                "signed with another key",
+                signed_with_another_key.clone(),
+                "Invalid message signature.",
+            ),
+            (
+                "with a tampered type",
+                with(&signed, "type", Value::from("Unknown\\Missing\\OtherClass")),
+                "Invalid message signature.",
+            ),
+            (
+                "with a body-only signature",
+                sign_body_only(message.clone()),
+                "The signature of the message does not cover its headers.",
+            ),
+            (
+                "with another algorithm",
+                with(&signed_with_another_key, "Sign-Algo", Value::from("md5")),
+                "Expected \"sha256\" signature algorithm, \"md5\" given.",
+            ),
+            (
+                "with an algorithm that is not a string",
+                with(
+                    &signed_with_another_key,
+                    "Sign-Algo",
+                    Value::Array(php_array!["md5"]),
+                ),
+                "Invalid message signature.",
+            ),
+            (
+                "signed as unverified",
+                sign_with(&message, "secret-key", false),
+                "The message is signed as unverified: only a failure transport accepts it.",
+            ),
+        ]
+    }
+
+    #[test]
+    fn testSignAllRefusesAMessageWithoutReadingIt() {
+        for (name, encoded_envelope, expected_error) in
+            messages_refused_by_a_transport_that_signs_everything()
+        {
+            let calls = Arc::default();
+            let serializer = sign_all(recording_inner(&calls));
+            let requested = Arc::new(Mutex::new(Vec::<String>::new()));
+            let seen = Arc::clone(&requested);
+            let autoloader = spl_autoload_register(
+                move |class| {
+                    seen.lock().unwrap().push(class.to_owned());
+                    Ok(())
+                },
+                true,
+            );
+
+            let envelope = serializer.decode(&encoded_envelope);
+            spl_autoload_unregister(autoloader);
+            let envelope = envelope.unwrap();
+
+            let requested = requested.lock().unwrap();
+            assert!(
+                !requested.iter().any(|class| class.starts_with("Unknown\\")),
+                "{name}: {requested:?}"
+            );
+            assert_eq!(Vec::<&str>::new(), *calls.lock().unwrap(), "{name}");
+            assert_invalid_signature(&envelope);
+            let failure = decoding_failure(&envelope).unwrap();
+            assert_eq!(expected_error, failure.message.to_string_lossy(), "{name}");
+            assert_eq!(
+                Some(&encoded_envelope),
+                failure.encoded_envelope(),
+                "{name}"
+            );
+            assert_eq!(0, envelope.all().len(), "{name}");
+        }
+    }
+
+    #[test]
+    fn testSignAllRefusesAnUnsignedDecodeFailureThatCarriesASignedEnvelope() {
+        let serializer = sign_all(Arc::new(PhpSerializer::new()));
+        let signed = serializer
+            .encode(&Envelope::new(dummy_message("hello"), vec![]))
+            .unwrap();
+        let wrapper = PhpSerializer::new()
+            .encode(&Envelope::new(
+                Arc::new(failure_of("Cannot decode.", signed)),
+                vec![Arc::new(BusNameStamp::new("other_bus")) as Stamp],
+            ))
+            .unwrap();
+
+        let envelope = serializer.decode(&wrapper).unwrap();
+
+        assert_invalid_signature(&envelope);
+        assert_eq!(
+            Some(&wrapper),
+            decoding_failure(&envelope).unwrap().encoded_envelope()
+        );
+        assert_eq!(0, envelope.all().len());
+    }
+
+    /// `$serializer->decode($serializer->encode($envelope))`.
+    fn round_trip(serializer: &dyn SerializerInterface, envelope: &Envelope) -> Envelope {
+        serializer
+            .decode(&serializer.encode(envelope).unwrap())
+            .unwrap()
+    }
+
+    /// Asserts the signature, and whether it marks the message as verified.
+    fn assert_signed(encoded: &PhpArray, expect_verified: bool) {
+        assert!(header_text(encoded, "Body-Sign").starts_with("v2:"));
+        let expected = (!expect_verified).then(|| Value::from("unverified"));
+        assert_eq!(expected, header(encoded, "Sign-Trust"));
+    }
+
+    /// `provideEnvelopesSignedAsUnverifiedUnlessTrusted()`.
+    fn envelopes_signed_as_unverified_unless_trusted(
+        serializer: &SigningSerializer,
+    ) -> Vec<(&'static str, Envelope, bool)> {
+        let scheduled = || received_from("scheduler_default");
+        let redispatched = || Arc::new(RedispatchStamp::new());
+        let untrusted = || Arc::new(TrustStamp::untrusted());
+        let unverified = sign_with(&json(&[]).encode(&hello()).unwrap(), "secret-key", false);
+        vec![
+            ("dispatched in process", hello(), true),
+            (
+                "verified on receipt",
+                round_trip(serializer, &hello()).with([received_from("async")]),
+                true,
+            ),
+            (
+                "verified on receipt, then redispatched",
+                round_trip(serializer, &hello()),
+                true,
+            ),
+            (
+                "received without verification",
+                round_trip(&json(&[]), &hello()).with([received_from("async")]),
+                false,
+            ),
+            (
+                "redispatched without verification",
+                hello_with(vec![untrusted()]),
+                false,
+            ),
+            (
+                // what `unserialize()` gives for the stamp of a verified message
+                "received with a forged trust stamp",
+                hello_with(vec![
+                    received_from("async"),
+                    Arc::new(TrustStamp::from_properties(&PhpArray::new()).unwrap()),
+                ]),
+                false,
+            ),
+            (
+                "received signed as unverified by a failure transport",
+                create_sign_all_failure_serializer()
+                    .decode(&unverified)
+                    .unwrap()
+                    .with([received_from("failed")]),
+                false,
+            ),
+            (
+                "created in process and received from a transport that trusts it",
+                hello_with(vec![scheduled(), Arc::new(TrustStamp::trusted())]),
+                true,
+            ),
+            (
+                "received from a transport that redispatches it without trusting it",
+                hello_with(vec![scheduled(), redispatched()]),
+                false,
+            ),
+            (
+                "redispatched after a failed verification",
+                hello_with(vec![received_from("async"), untrusted(), redispatched()]),
+                false,
+            ),
+        ]
+    }
+
+    #[test]
+    fn testSignAllSignsEveryEnvelopeAndMarksTheOnesItDidNotVerify() {
+        let serializer = create_sign_all_serializer();
+        for (name, envelope, expect_verified) in
+            envelopes_signed_as_unverified_unless_trusted(&serializer)
+        {
+            let encoded = serializer.encode(&envelope).unwrap();
+
+            assert_eq!(
+                expect_verified,
+                header(&encoded, "Sign-Trust").is_none(),
+                "{name}"
+            );
+            assert_signed(&encoded, expect_verified);
+            assert_eq!("sha256", header_text(&encoded, "Sign-Algo"));
+        }
+    }
+
+    #[test]
+    fn testSignAllSignsTheEnvelopesVerifiedPerMessageTypeAsUnverifiedUnlessTheSignatureCoveredTheHeaders()
+     {
+        let per_type = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+        let body_only = sign_body_only(json(&[]).encode(&hello()).unwrap());
+
+        for (envelope, expect_verified) in [
+            (round_trip(&per_type, &hello()), true),
+            (per_type.decode(&body_only).unwrap(), false),
+        ] {
+            let encoded = create_sign_all_serializer()
+                .encode(&envelope.with([received_from("async")]))
+                .unwrap();
+
+            assert_signed(&encoded, expect_verified);
+        }
+    }
+
+    #[test]
+    fn testSignAllSignsEveryDecodeFailureAndMarksTheOnesWhoseEnvelopeItDidNotVerify() {
+        let encoded = json(&[]).encode(&hello()).unwrap();
+        let serializer = create_sign_all_serializer();
+
+        for (carried_envelope, expect_verified) in [
+            (sign_with(&encoded, "secret-key", true), true),
+            (encoded.clone(), false),
+            (sign_with(&encoded, "another-key", true), false),
+            (sign_body_only(encoded.clone()), false),
+            (sign_with(&encoded, "secret-key", false), false),
+        ] {
+            let failure = failure_of("Cannot decode.", carried_envelope);
+            let encoded = serializer
+                .encode(&Envelope::new(Arc::new(failure), vec![]))
+                .unwrap();
+
+            assert_signed(&encoded, expect_verified);
+        }
+    }
+
+    fn assert_decode_failure_of_a_message_refused_for_its_signature_is_never_signed(
+        serializer: &SigningSerializer,
+        encoded_envelope: &PhpArray,
+    ) {
+        let refused = serializer.decode(encoded_envelope).unwrap();
+        assert_invalid_signature(&refused);
+
+        let failure_serializer = create_sign_all_failure_serializer();
+        let encoded = failure_serializer
+            .encode(&refused.with(failure_transport_stamps()))
+            .unwrap();
+
+        for name in ["Body-Sign", "Sign-Algo", "Sign-Trust"] {
+            assert_eq!(None, header(&encoded, name));
+        }
+
+        assert_invalid_signature(&failure_serializer.decode(&encoded).unwrap());
+    }
+
+    /// `['JSON' => new Serializer(), 'PHP' => new PhpSerializer()]` with
+    /// `hello`, unsigned and signed as unverified.
+    fn refused_messages() -> Vec<(Arc<dyn SerializerInterface>, PhpArray)> {
+        load();
+        let formats: [(Arc<dyn SerializerInterface>, Envelope); 2] = [
+            (Arc::new(json(&[])), hello()),
+            (
+                Arc::new(PhpSerializer::new()),
+                Envelope::new(dummy_message("hello"), vec![]),
+            ),
+        ];
+        formats
+            .into_iter()
+            .flat_map(|(inner, envelope)| {
+                let encoded = inner.encode(&envelope).unwrap();
+                let unverified = sign_with(&encoded, "secret-key", false);
+                [(Arc::clone(&inner), encoded), (inner, unverified)]
+            })
+            .collect()
+    }
+
+    #[test]
+    fn testDecodeFailureOfAMessageRefusedForItsSignatureIsNeverSigned() {
+        for (inner, encoded) in refused_messages() {
+            assert_decode_failure_of_a_message_refused_for_its_signature_is_never_signed(
+                &sign_all(inner),
+                &encoded,
+            );
+        }
+    }
+
+    #[test]
+    fn testDecodeFailureOfAMessageRefusedForItsSignaturePerMessageTypeIsNeverSigned() {
+        for (inner, encoded) in refused_messages() {
+            assert_decode_failure_of_a_message_refused_for_its_signature_is_never_signed(
+                &super::signing(inner, &[DUMMY_MESSAGE]),
+                &encoded,
+            );
+        }
+    }
+
+    #[test]
+    fn testSignAllFailureTransportAcceptsAMessageSignedAsUnverified() {
+        let encoded = create_sign_all_serializer()
+            .encode(&hello_with(vec![received_from("async")]))
+            .unwrap();
+
+        let envelope = create_sign_all_failure_serializer()
+            .decode(&encoded)
+            .unwrap();
+
+        assert!(text(&envelope).identical(&Value::from("hello")));
+        assert_eq!(Some(false), is_trusted(&envelope));
+    }
+
+    #[test]
+    fn testSignAllFailureTransportAcceptsAVerifiedMessageAsVerified() {
+        let encoded = create_sign_all_serializer().encode(&hello()).unwrap();
+
+        let envelope = create_sign_all_failure_serializer()
+            .decode(&encoded)
+            .unwrap();
+
+        assert_eq!(Some(true), is_trusted(&envelope));
+    }
+
+    #[test]
+    fn testSignAllFailureTransportAcceptsAMessageSignedAsUnverifiedWithoutReadingItsType() {
+        let calls = Arc::default();
+        let encoded = sign_with(&json(&[]).encode(&hello()).unwrap(), "secret-key", false);
+
+        let envelope = accepting_unverified(recording_inner(&calls))
+            .decode(&encoded)
+            .unwrap();
+
+        assert_eq!(["decode"], **calls.lock().unwrap());
+        assert!(text(&envelope).identical(&Value::from("hello")));
+        assert_eq!(Some(false), is_trusted(&envelope));
+    }
+
+    fn assert_unverified_mark_is_covered_by_the_signature(serializer: &SigningSerializer) {
+        let verified = serializer.encode(&hello()).unwrap();
+        let unverified = serializer
+            .encode(&hello_with(vec![received_from("async")]))
+            .unwrap();
+
+        assert_signed(&verified, true);
+        assert_signed(&unverified, false);
+        assert_eq!(
+            Some(true),
+            is_trusted(&serializer.decode(&verified).unwrap())
+        );
+
+        let mut marked = verified;
+        set_header(&mut marked, "Sign-Trust", Value::from("unverified"));
+        let mut unmarked = unverified.clone();
+        unset_header(&mut unmarked, "Sign-Trust");
+        let mut remarked = unverified;
+        set_header(&mut remarked, "Sign-Trust", Value::from("verified"));
+
+        for tampered in [marked, unmarked, remarked] {
+            assert_invalid_signature(&serializer.decode(&tampered).unwrap());
+        }
+    }
+
+    #[test]
+    fn testAddingOrRemovingTheUnverifiedMarkInvalidatesTheSignature() {
+        assert_unverified_mark_is_covered_by_the_signature(&create_sign_all_failure_serializer());
+    }
+
+    #[test]
+    fn testAddingOrRemovingTheUnverifiedMarkInvalidatesTheSignatureOfAMessageType() {
+        assert_unverified_mark_is_covered_by_the_signature(&create_json_serializer(
+            &[DUMMY_MESSAGE],
+            &[],
+        ));
+    }
+
+    fn assert_message_signed_before_the_unverified_mark_existed_counts_as_verified(
+        serializer: &SigningSerializer,
+    ) {
+        let envelope = serializer.decode(&signed_before()).unwrap();
+
+        assert!(text(&envelope).identical(&Value::from("hello")));
+        assert_eq!(Some("the_bus".to_owned()), bus_name(&envelope));
+        assert_eq!(Some(true), is_trusted(&envelope));
+    }
+
+    #[test]
+    fn testMessageSignedBeforeTheUnverifiedMarkExistedCountsAsVerified() {
+        for serializer in [
+            create_sign_all_serializer(),
+            create_sign_all_failure_serializer(),
+        ] {
+            assert_message_signed_before_the_unverified_mark_existed_counts_as_verified(
+                &serializer,
+            );
+        }
+    }
+
+    #[test]
+    fn testMessageSignedBeforeTheUnverifiedMarkExistedCountsAsVerifiedForAMessageType() {
+        assert_message_signed_before_the_unverified_mark_existed_counts_as_verified(
+            &create_json_serializer(&[DUMMY_MESSAGE], &[]),
+        );
+    }
+
+    #[rstest]
+    #[case::dispatched_in_process(vec![], true)]
+    #[case::verified_on_receipt(
+        vec![received_from("async"), Arc::new(TrustStamp::trusted()) as Stamp],
+        true
+    )]
+    #[case::received_without_verification(vec![received_from("async")], false)]
+    #[case::redispatched_without_verification(
+        vec![Arc::new(TrustStamp::untrusted()) as Stamp],
+        false
+    )]
+    #[case::created_in_process_and_received_from_a_transport_that_trusts_it(
+        vec![received_from("scheduler_default"), Arc::new(TrustStamp::trusted()) as Stamp],
+        true
+    )]
+    #[case::received_from_a_transport_that_redispatches_it_without_trusting_it(
+        vec![received_from("scheduler_default"), Arc::new(RedispatchStamp::new()) as Stamp],
+        false
+    )]
+    fn testEncodeMarksAMessageOfASignedTypeAsUnverifiedUnlessTrusted(
+        #[case] stamps: Vec<Stamp>,
+        #[case] expect_verified: bool,
+    ) {
+        let encoded = create_json_serializer(&[DUMMY_MESSAGE], &[])
+            .encode(&hello_with(stamps))
+            .unwrap();
+
+        assert_signed(&encoded, expect_verified);
+    }
+
+    /// `new DummyMessageWithSerializedTypeName('hello')`.
+    fn with_serialized_type_name(stamps: Vec<Stamp>) -> Envelope {
+        Envelope::new(
+            object(&WITH_SERIALIZED_TYPE_NAME, &[("message", "hello")]),
+            stamps,
+        )
+    }
+
+    #[test]
+    fn testEncodeDoesNotSignAMessageOfAnUnsignedTypeEvenWhenUnverified() {
+        let encoded = create_json_serializer(&[DUMMY_MESSAGE], &[])
+            .encode(&with_serialized_type_name(vec![
+                received_from("async"),
+                Arc::new(TrustStamp::untrusted()),
+            ]))
+            .unwrap();
+
+        assert_eq!(None, header(&encoded, "Body-Sign"));
+        assert_eq!(None, header(&encoded, "Sign-Trust"));
+    }
+
+    #[test]
+    fn testDecodeRefusesAMessageSignedAsUnverifiedWhoseTypeRequiresASignature() {
+        let serializer = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+
+        let envelope = round_trip(&serializer, &hello_with(vec![received_from("async")]));
+
+        assert_invalid_signature(&envelope);
+        assert_eq!(
+            format!(
+                "Message \"{DUMMY_MESSAGE}\" requires a verified signature, but it is signed as unverified."
+            ),
+            decoding_failure(&envelope)
+                .unwrap()
+                .message
+                .to_string_lossy()
+        );
+    }
+
+    #[test]
+    fn testDecodeAcceptsAMessageSignedAsUnverifiedWhoseTypeDoesNotRequireASignature() {
+        let encoded = create_sign_all_serializer()
+            .encode(&hello_with(vec![received_from("async")]))
+            .unwrap();
+
+        let envelope = create_json_serializer(&[CHILD_DUMMY_MESSAGE], &[])
+            .decode(&encoded)
+            .unwrap();
+
+        assert!(text(&envelope).identical(&Value::from("hello")));
+        assert_eq!(Some(false), is_trusted(&envelope));
+    }
+
+    #[test]
+    fn testDecodeMarksOnlyASignatureThatCoversTheHeadersAsVerified() {
+        let serializer = create_json_serializer(&[DUMMY_MESSAGE], &[]);
+        let body_only = sign_body_only(json(&[]).encode(&hello()).unwrap());
+
+        assert_eq!(Some(true), is_trusted(&round_trip(&serializer, &hello())));
+        assert_eq!(None, is_trusted(&serializer.decode(&body_only).unwrap()));
+    }
+
+    /// `new SigningSerializer(new Serializer(), $signingKeys)`.
+    fn with_keys(signing_keys: &[&str], type_to_class_map: &[(&str, &str)]) -> SigningSerializer {
+        load();
+        let signing_keys: Vec<Value> = signing_keys.iter().map(|&key| Value::from(key)).collect();
+        let inner = Arc::new(json(type_to_class_map));
+        SigningSerializer::new(inner, signing_keys, None, false).unwrap()
+    }
+
+    #[test]
+    fn testEncodeSignsWithTheFirstOfSeveralKeys() {
+        let encoded = with_keys(&["new-key", "old-key"], &[])
+            .encode(&hello())
+            .unwrap();
+
+        let expected = with_keys(&["new-key"], &[]).encode(&hello()).unwrap();
+        assert_eq!(expected, encoded);
+    }
+
+    #[test]
+    fn testDecodeAcceptsASignatureFromAnyOfSeveralKeys() {
+        let serializer = with_keys(&["new-key", "old-key"], &[]);
+        let signed_with = |key: &str| with_keys(&[key], &[]).encode(&hello()).unwrap();
+
+        let decoded = serializer.decode(&signed_with("old-key")).unwrap();
+        assert!(text(&decoded).identical(&Value::from("hello")));
+
+        assert_invalid_signature(&serializer.decode(&signed_with("other-key")).unwrap());
+    }
+
+    #[test]
+    fn testSignAllAcceptsASignatureFromAnyOfSeveralKeys() {
+        let encoded = sign_with(&json(&[]).encode(&hello()).unwrap(), "old-key", true);
+
+        let decoded = with_keys(&["new-key", "old-key"], &[])
+            .decode(&encoded)
+            .unwrap();
+
+        assert!(text(&decoded).identical(&Value::from("hello")));
+        assert_eq!(Some(true), is_trusted(&decoded));
+    }
+
+    #[test]
+    fn testDecodeAcceptsABodyOnlySignatureFromAnyOfSeveralKeys() {
+        load();
+        let serializer = SigningSerializer::with_signed_message_types(
+            Arc::new(json(&[])),
+            vec![Value::from("new-key"), Value::from("secret-key")],
+            vec![DUMMY_MESSAGE.to_owned()],
+            None,
+        )
+        .unwrap();
+
+        let decoded = serializer
+            .decode(&sign_body_only(json(&[]).encode(&hello()).unwrap()))
+            .unwrap();
+
+        assert!(text(&decoded).identical(&Value::from("hello")));
+    }
+
+    #[test]
+    fn testEncodeSignsWithTheFirstKeyTheDecodeFailureOfAMessageSignedWithAnotherKey() {
+        let type_to_class_map = [("dummy", DUMMY_MESSAGE)];
+        let serializer = with_keys(&["new-key", "old-key"], &[]);
+        let failed = serializer
+            .decode(
+                &with_keys(&["old-key"], &type_to_class_map)
+                    .encode(&hello())
+                    .unwrap(),
+            )
+            .unwrap();
+        assert!(decoding_failure(&failed).is_some());
+
+        let encoded = serializer
+            .encode(&failed.with([
+                Arc::new(DelayStamp::new(0)) as Stamp,
+                Arc::new(RedeliveryStamp::new(0, None)),
+            ]))
+            .unwrap();
+
+        let decoded = with_keys(&["new-key"], &type_to_class_map)
+            .decode(&encoded)
+            .unwrap();
+        assert!(text(&decoded).identical(&Value::from("hello")));
+    }
+
+    fn assert_invalid_argument<T: std::fmt::Debug>(expected: &str, result: Result<T>) {
+        let error = result.unwrap_err();
+        assert_eq!(ExceptionClass::InvalidArgument.fqcn(), error.class());
+        assert_eq!(expected, error.message().to_string_lossy());
+    }
+
+    #[test]
+    fn testConstructorRejectsAnEmptyListOfKeys() {
+        assert_invalid_argument(
+            "At least one signing key is required.",
+            SigningSerializer::new(
+                Arc::new(PhpSerializer::new()),
+                Vec::<Value>::new(),
+                None,
+                false,
+            ),
+        );
+    }
+
+    #[rstest]
+    #[case::empty_string("".into())]
+    #[case::empty_string_in_a_list(vec![Value::from("secret-key"), Value::from("")].into())]
+    fn testConstructorRejectsEmptyKeys(#[case] signing_key: SigningKeys) {
+        assert_invalid_argument(
+            "A non-empty signing key is required.",
+            SigningSerializer::new(Arc::new(PhpSerializer::new()), signing_key, None, false),
+        );
+    }
+
+    /// `createEmptyLazyKey()`: a `\Stringable` that gives an empty string.
+    #[derive(Debug)]
+    struct EmptyLazyKey;
+
+    impl PhpObject for EmptyLazyKey {
+        fn class(&self) -> &'static str {
+            "Stringable@anonymous"
+        }
+
+        fn properties(&self) -> PhpArray {
+            PhpArray::new()
+        }
+
+        fn is_stringable(&self) -> bool {
+            true
+        }
+
+        fn to_php_string(&self) -> Option<PhpString> {
+            Some(PhpString::from(""))
+        }
+    }
+
+    #[test]
+    fn testEncodeRejectsAnEmptyLazyKey() {
+        let key: Object = Arc::new(EmptyLazyKey);
+        let serializer =
+            SigningSerializer::new(Arc::new(PhpSerializer::new()), key, None, false).unwrap();
+
+        assert_invalid_argument(
+            "A non-empty signing key is required.",
+            serializer.encode(&Envelope::new(dummy_message("hello"), vec![])),
+        );
+    }
+
+    /// `hash_hmac('sha256', $data, $key)`.
+    fn hmac_sha256(data: &[u8], key: &[u8]) -> String {
+        let mut mac = Hmac::<sha2::Sha256>::new_from_slice(key).unwrap();
+        mac.update(data);
+        crate::support::hex(&mac.finalize().into_bytes())
+    }
+
+    #[test]
+    fn testDecodeRejectsAMessageSignedWithAnEmptyLazyKey() {
+        load();
+        let mut encoded = PhpSerializer::new()
+            .encode(&Envelope::new(dummy_message("forged"), vec![]))
+            .unwrap();
+        let body = encoded.get(&"body".into()).cloned().unwrap();
+        let payload = Value::Array(php_array![body, PhpArray::new()]);
+        let signature = hmac_sha256(
+            serialize(&payload).as_bytes(),
+            hmac_sha256(b"v2:", b"").as_bytes(),
+        );
+        encoded.insert(
+            "headers",
+            Value::Array(php_array!["Body-Sign" => format!("v2:{signature}").as_str()]),
+        );
+        let keys = vec![
+            Value::from("secret-key"),
+            Value::Object(Arc::new(EmptyLazyKey)),
+        ];
+        let serializer =
+            SigningSerializer::new(Arc::new(PhpSerializer::new()), keys, None, false).unwrap();
+
+        let error = serializer.decode(&encoded).unwrap_err();
+
+        assert!(error.is_a(ExceptionClass::MessageDecodingFailed(PhpArray::new()).fqcn()));
+        assert_eq!(
+            "A non-empty signing key is required.",
+            error.message().to_string_lossy()
+        );
+    }
+
+    #[test]
+    fn testConstructorTakesTheAlgorithmAsThirdArgument() {
+        load();
+        let inner = Arc::new(json(&[]));
+        let serializer =
+            SigningSerializer::new(inner, "secret-key", Some("sha512"), false).unwrap();
+
+        let encoded = serializer.encode(&hello()).unwrap();
+
+        assert_eq!("sha512", header_text(&encoded, "Sign-Algo"));
+        let signature = header_text(&encoded, "Body-Sign");
+        let hash = signature.strip_prefix("v2:").unwrap();
+        assert_eq!(128, hash.len());
+        assert!(hash.bytes().all(|byte| byte.is_ascii_hexdigit()));
+        let decoded = serializer.decode(&encoded).unwrap();
+        assert_eq!(Some(true), is_trusted(&decoded));
+    }
+
+    /// The deprecation notices of `callback`.
+    fn deprecations<R>(callback: impl FnOnce() -> R) -> (R, Vec<String>) {
+        let (result, deprecations) = symfony_deprecation_contracts::collect(callback);
+        let messages = deprecations
+            .into_iter()
+            .map(|deprecation| String::from_utf8(deprecation.message).unwrap())
+            .collect();
+        (result, messages)
+    }
+
+    #[test]
+    fn testPassingMessageTypesIsDeprecated() {
+        load();
+        let (serializer, messages) = deprecations(|| {
+            SigningSerializer::with_signed_message_types(
+                Arc::new(json(&[])),
+                "secret-key",
+                vec![DUMMY_MESSAGE.to_owned()],
+                Some("sha512"),
+            )
+            .unwrap()
+        });
+
+        assert_eq!(
+            [
+                "Since symfony/messenger 8.2: Passing a list of message types to \"Symfony\\Component\\Messenger\\Transport\\Serialization\\SigningSerializer::__construct()\" is deprecated, pass the algorithm instead to sign every message."
+            ],
+            *messages
+        );
+        let encoded = serializer.encode(&hello()).unwrap();
+        assert_eq!("sha512", header_text(&encoded, "Sign-Algo"));
+        let encoded = serializer
+            .encode(&with_serialized_type_name(vec![]))
+            .unwrap();
+        assert_eq!(None, header(&encoded, "Body-Sign"));
+    }
+
+    /// `SigningSerializer::forMessageTypes(new Serializer(), 'secret-key', [DummyMessage::class])`.
+    fn for_dummy_messages() -> SigningSerializer {
+        load();
+        SigningSerializer::for_message_types(
+            Arc::new(json(&[])),
+            "secret-key",
+            vec![DUMMY_MESSAGE.to_owned()],
+            None,
+        )
+        .unwrap()
+    }
+
+    fn signing_per_type_is_deprecated() -> String {
+        format!(
+            "Since symfony/messenger 8.2: Signing only the messages that require a signature, such as \"{CHILD_DUMMY_MESSAGE}\", is deprecated. Set the \"sign\" option of their transport to sign every message. In 9.0, their handlers will refuse the messages of transports that do not sign every message."
+        )
+    }
+
+    fn child() -> Envelope {
+        Envelope::new(object(&CHILD_DUMMY, &[("message", "hello")]), vec![])
+    }
+
+    #[test]
+    fn testSigningAMessageBecauseOfItsTypeIsDeprecated() {
+        let serializer = for_dummy_messages();
+
+        let (result, messages) = deprecations(|| serializer.encode(&child()));
+
+        result.unwrap();
+        assert_eq!([signing_per_type_is_deprecated()], *messages);
+    }
+
+    #[test]
+    fn testVerifyingAMessageSignedBecauseOfItsTypeIsDeprecated() {
+        let encoded = create_sign_all_serializer().encode(&child()).unwrap();
+        let serializer = for_dummy_messages();
+
+        let (envelope, messages) = deprecations(|| serializer.decode(&encoded));
+
+        assert_eq!([signing_per_type_is_deprecated()], *messages);
+        assert_eq!(Some(true), is_trusted(&envelope.unwrap()));
     }
 }

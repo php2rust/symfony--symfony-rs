@@ -5,6 +5,9 @@
 use php_date::{DateTimeImmutable, RelativeInterval};
 use php_value::date_interval::DateInterval;
 use rstest::rstest;
+use symfony_clock::Clock;
+use symfony_clock::php::date_default_timezone_get;
+use symfony_clock::test::ClockSensitiveTrait;
 use symfony_scheduler::exception::Class;
 use symfony_scheduler::trigger::{DateInput, Frequency, PeriodicalTrigger, TriggerInterface};
 
@@ -304,4 +307,48 @@ fn testFloatInterval() {
         run = trigger.get_next_run_date(&run).unwrap().unwrap();
     }
     assert_eq!("10:00:01.000000", run.format("H:i:s.u"));
+}
+
+#[rstest]
+#[case::from_now(3600.into(), "now", "+1 day", Some("2020-01-01 07:00:00"))]
+#[case::from_a_time_of_day("1 day".into(), "08:00", "3000-01-01", Some("2020-01-01 08:00:00"))]
+#[case::until_a_relative_date(3600.into(), "2020-01-01 05:00:00", "+30 minutes", None)]
+fn testRelativeDatesAreResolvedWithTheClock(
+    #[case] interval: Frequency,
+    #[case] from: &str,
+    #[case] until: &str,
+    #[case] expected: Option<&str>,
+) {
+    let _clock = ClockSensitiveTrait::before_test();
+    ClockSensitiveTrait::mock_time("2020-01-01 06:00:00").unwrap();
+
+    let trigger = trigger(interval, from, until);
+
+    assert_eq!(
+        expected.map(date),
+        trigger
+            .get_next_run_date(&date("2020-01-01 06:00:00"))
+            .unwrap()
+    );
+}
+
+#[test]
+fn testRelativeDatesAreReadInTheDefaultTimezone() {
+    let _clock = ClockSensitiveTrait::before_test();
+    ClockSensitiveTrait::mock_time(date_in("2030-01-01 06:00:00", "Pacific/Kiritimati")).unwrap();
+
+    let next_run = PeriodicalTrigger::new(3600, Some("now".into()), None)
+        .unwrap()
+        .get_next_run_date(&Clock::get().now())
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        date_in("2030-01-01 07:00:00", "Pacific/Kiritimati"),
+        next_run
+    );
+    assert_eq!(
+        date_default_timezone_get().get_name(),
+        next_run.get_timezone().get_name()
+    );
 }

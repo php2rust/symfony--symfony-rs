@@ -13,13 +13,13 @@ use php_value::{Key, PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 
-use super::receiver::ReceiverInterface;
+use super::receiver::{ListableReceiverInterface, MessageCountAwareInterface, ReceiverInterface};
 use super::sender::SenderInterface;
 use super::serialization::SerializerInterface;
 use super::{Transport, TransportFactoryInterface, TransportInterface};
 use crate::Envelope;
 use crate::exception::{ExceptionClass, MessengerException, Result};
-use crate::stamp::{DelayStamp, TransportMessageIdStamp};
+use crate::stamp::{DelayStamp, ReceivedStamp, TransportMessageIdStamp, TrustStamp};
 
 /// An envelope as the transport keeps it: itself, or the serializer's
 /// array (with the serializer that decodes it).
@@ -179,6 +179,14 @@ impl InMemoryTransport {
 }
 
 impl ReceiverInterface for InMemoryTransport {
+    fn as_listable_receiver(&self) -> Option<&dyn ListableReceiverInterface> {
+        Some(self)
+    }
+
+    fn as_message_count_aware(&self) -> Option<&dyn MessageCountAwareInterface> {
+        Some(self)
+    }
+
     fn get(&self, fetch_size: Option<i64>) -> Result<Vec<Envelope>> {
         let fetch_size = usize::try_from(fetch_size.unwrap_or(1).max(1)).unwrap_or(usize::MAX);
         let now = self.now();
@@ -220,6 +228,49 @@ impl ReceiverInterface for InMemoryTransport {
     }
 }
 
+impl MessageCountAwareInterface for InMemoryTransport {
+    fn get_message_count(&self) -> Result<i64> {
+        Ok(i64::try_from(self.state().queue.len()).unwrap_or(i64::MAX))
+    }
+}
+
+impl ListableReceiverInterface for InMemoryTransport {
+    /// `all($limit)`: the queued envelopes in order, delayed ones included.
+    fn all(&self, limit: Option<i64>) -> Result<Vec<Envelope>> {
+        let queue = self.state().queue.clone();
+        let length = match limit {
+            None => queue.len(),
+            // array_slice(): a negative length stops that far from the end
+            Some(limit) => usize::try_from(limit).unwrap_or_else(|_| {
+                queue
+                    .len()
+                    .saturating_sub(usize::try_from(limit.unsigned_abs()).unwrap_or(usize::MAX))
+            }),
+        };
+        queue
+            .iter()
+            .take(length)
+            .map(|(id, encoded)| Self::decode_queued(id, encoded))
+            .collect()
+    }
+
+    fn find(&self, id: &Value) -> Result<Option<Envelope>> {
+        if !matches!(id, Value::Int(_) | Value::String(_)) {
+            return Ok(None);
+        }
+        let queued = Key::from_value(id).and_then(|id| {
+            self.state()
+                .queue
+                .iter()
+                .find(|(key, _)| *key == id)
+                .cloned()
+        });
+        queued
+            .map(|(id, encoded)| Self::decode_queued(&id, &encoded))
+            .transpose()
+    }
+}
+
 impl SenderInterface for InMemoryTransport {
     fn send(&self, envelope: Envelope) -> Result<Envelope> {
         let id = {
@@ -229,10 +280,19 @@ impl SenderInterface for InMemoryTransport {
             id
         };
         let envelope = envelope.with_stamp(TransportMessageIdStamp::new(Value::Int(id)));
-        let encoded = self.encode(&envelope)?;
+        let mut envelope = envelope;
+        let mut encoded = self.encode(&envelope)?;
         {
             let mut state = self.state();
             state.sent.push(encoded.clone());
+            if self.serializer.is_none()
+                && envelope.last(TrustStamp::CLASS).is_none()
+                && envelope.last(ReceivedStamp::CLASS).is_none()
+            {
+                // the envelope is handed back as is: a ReceivedStamp must not hide that it was dispatched in this process
+                envelope = envelope.with_stamp(TrustStamp::trusted());
+                encoded = Encoded::Envelope(envelope.clone());
+            }
             state.queue.push((Key::Int(id), encoded));
         }
 

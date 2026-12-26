@@ -7,7 +7,7 @@ use symfony_messenger::exception::{Result, thrown};
 use symfony_messenger::stamp::{DelayStamp, HandledStamp, Stamp};
 use symfony_messenger::traceable_message_bus::{Caller, DispatchedMessage};
 use symfony_messenger::{
-    Envelope, HandleTrait, MessageBus, MessageBusInterface, TraceableMessageBus,
+    BatchDispatcher, Envelope, HandleTrait, MessageBus, MessageBusInterface, TraceableMessageBus,
 };
 
 use crate::support::{MockBus, an_envelope_stamp, dummy_message, same_stamp};
@@ -272,4 +272,41 @@ fn testItTracesTheCallerWhenADecoratingBusIsCalledFromAnInternalFunction() {
         here(line),
         traceable_bus.get_dispatched_messages()[0].caller
     );
+}
+
+/// `new TraceableMessageBus($bus)`, whose bus gives an envelope of
+/// `message`.
+fn traceable(message: &Object) -> Arc<TraceableMessageBus> {
+    let bus = MockBus::returning(Envelope::new(Arc::clone(message), vec![]));
+    Arc::new(TraceableMessageBus::new(bus, None))
+}
+
+#[test]
+fn testItTracesTheCallerOfTheBatchDispatcher() {
+    let message = dummy_message("Hello");
+    let traceable_bus = traceable(&message);
+
+    let dispatcher = BatchDispatcher::new(Arc::clone(&traceable_bus) as _);
+    let line = line!() + 1;
+    dispatcher.dispatch([message], &[]).unwrap();
+
+    let messages = traceable_bus.get_dispatched_messages();
+    assert_eq!(1, messages.len());
+    assert_eq!(here(line), messages[0].caller);
+}
+
+#[test]
+fn testItTracesTheCallerOfTheBatchDispatcherBus() {
+    let message = dummy_message("Hello");
+    let traceable_bus = traceable(&message);
+
+    let dispatcher = BatchDispatcher::new(Arc::clone(&traceable_bus) as _);
+    let line = line!() + 2; // the line of the dispatch() call in the closure
+    dispatcher
+        .run(|bus| bus.dispatch(message, vec![]).map(drop))
+        .unwrap();
+
+    let messages = traceable_bus.get_dispatched_messages();
+    assert_eq!(1, messages.len());
+    assert_eq!(here(line), messages[0].caller);
 }

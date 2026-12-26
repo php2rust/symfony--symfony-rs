@@ -11,7 +11,9 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
+use symfony_deprecation_contracts::trigger_deprecation;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_lock::LockInterface;
 
 use crate::event::{FailureEvent, PostRunEvent, PreRunEvent};
@@ -20,7 +22,7 @@ use crate::generator::checkpoint::StateCache;
 use crate::recurring_message::RecurringMessage;
 use crate::schedule_provider_interface::ScheduleProviderInterface;
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "the two flags of the PHP class"
@@ -29,6 +31,7 @@ struct State {
     messages: Vec<(String, RecurringMessage)>,
     lock: Option<Arc<dyn LockInterface>>,
     cache: Option<StateCache>,
+    listeners: Option<Arc<EventDispatcher>>,
     should_restart: bool,
     only_last_missed: bool,
 }
@@ -36,7 +39,6 @@ struct State {
 /// `Schedule`.
 pub struct Schedule {
     me: Weak<Self>,
-    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     state: Mutex<State>,
 }
 
@@ -57,27 +59,79 @@ impl Schedule {
     /// `Schedule::class`.
     pub const CLASS: &'static str = "Symfony\\Component\\Scheduler\\Schedule";
 
-    /// `new Schedule($dispatcher)`.
+    /// `new Schedule($dispatcher)`: to pass a dispatcher is deprecated
+    /// since Symfony 8.2, and the schedule does not use it.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "the argument of the PHP constructor"
+    )]
     pub fn new(dispatcher: Option<Arc<dyn EventDispatcherInterface>>) -> Arc<Self> {
+        if dispatcher.is_some() {
+            trigger_deprecation(
+                b"symfony/scheduler",
+                b"8.2",
+                format!(
+                    "Passing an event dispatcher to \"{}::__construct()\" is deprecated, the argument will be removed in 9.0.",
+                    Self::CLASS
+                )
+                .as_bytes(),
+            );
+        }
+        Self::with_state(State::default())
+    }
+
+    fn with_state(state: State) -> Arc<Self> {
         Arc::new_cyclic(|me| Self {
             me: me.clone(),
-            dispatcher,
-            state: Mutex::new(State::default()),
+            state: Mutex::new(state),
         })
+    }
+
+    /// `clone $schedule`: the messages, the lock, the state and a copy of
+    /// the listeners.
+    #[must_use]
+    pub fn duplicate(&self) -> Arc<Self> {
+        let mut state = self.state().clone();
+        state.listeners = state.listeners.as_deref().map(|listeners| {
+            let copy = EventDispatcher::new();
+            for (event, listeners) in listeners.get_listeners_with_priority() {
+                for (listener, priority) in listeners {
+                    // an own dispatcher refuses no listener
+                    copy.add_listener(&event, listener, priority).ok();
+                }
+            }
+            Arc::new(copy)
+        });
+        Self::with_state(state)
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// `with($message, ...$messages)`: a new schedule with the same
-    /// dispatcher and only these messages.
+    /// `with($message, ...$messages)`: a new schedule with only these
+    /// messages. Deprecated since Symfony 8.2: use [`Self::duplicate`] or
+    /// [`Self::add`] on a new schedule.
     ///
     /// # Errors
     ///
     /// A `LogicException` for a message whose id is already there.
+    #[expect(
+        clippy::unused_self,
+        reason = "the PHP method, whose schedule is not kept"
+    )]
     pub fn with(&self, messages: impl IntoIterator<Item = RecurringMessage>) -> Result<Arc<Self>> {
-        let schedule = Self::new(self.dispatcher.clone());
+        trigger_deprecation(
+            b"symfony/scheduler",
+            b"8.2",
+            format!(
+                "The \"{class}::with()\" method is deprecated and will be removed in 9.0, clone the schedule or use \"add()\" on a new \"{class}\" instead.",
+                class = Self::CLASS
+            )
+            .as_bytes(),
+        );
+
+        let schedule = Self::new(None);
         schedule.do_add(messages)?;
         Ok(schedule)
     }
@@ -167,20 +221,9 @@ impl Schedule {
             .collect()
     }
 
-    fn add_listener(
-        &self,
-        method: &str,
-        event: &str,
-        listener: Listener,
-        priority: i64,
-    ) -> Result<&Self> {
-        let Some(dispatcher) = &self.dispatcher else {
-            return Err(Error::logic(format!(
-                "To register a listener with \"{}::{method}()\", you need to set an event dispatcher on the Schedule.",
-                Self::CLASS
-            )));
-        };
-        dispatcher
+    fn add_listener(&self, event: &str, listener: Listener, priority: i64) -> Result<&Self> {
+        let listeners = Arc::clone(self.state().listeners.get_or_insert_default());
+        listeners
             .add_listener(event, listener, priority)
             .map_err(|e| Error::other("BadMethodCallException", e.to_string()))?;
         Ok(self)
@@ -190,27 +233,33 @@ impl Schedule {
     ///
     /// # Errors
     ///
-    /// A `LogicException` without a dispatcher.
+    /// What the dispatcher of the schedule throws.
     pub fn before(&self, listener: Listener, priority: i64) -> Result<&Self> {
-        self.add_listener("before", PreRunEvent::CLASS, listener, priority)
+        self.add_listener(PreRunEvent::CLASS, listener, priority)
     }
 
     /// `after($listener, $priority)`: a `PostRunEvent` listener.
     ///
     /// # Errors
     ///
-    /// A `LogicException` without a dispatcher.
+    /// What the dispatcher of the schedule throws.
     pub fn after(&self, listener: Listener, priority: i64) -> Result<&Self> {
-        self.add_listener("after", PostRunEvent::CLASS, listener, priority)
+        self.add_listener(PostRunEvent::CLASS, listener, priority)
     }
 
     /// `onFailure($listener, $priority)`: a `FailureEvent` listener.
     ///
     /// # Errors
     ///
-    /// A `LogicException` without a dispatcher.
+    /// What the dispatcher of the schedule throws.
     pub fn on_failure(&self, listener: Listener, priority: i64) -> Result<&Self> {
-        self.add_listener("onFailure", FailureEvent::CLASS, listener, priority)
+        self.add_listener(FailureEvent::CLASS, listener, priority)
+    }
+
+    /// `getEventDispatcher()`: the dispatcher holding the listeners
+    /// registered on this schedule, if any.
+    pub fn get_event_dispatcher(&self) -> Option<Arc<EventDispatcher>> {
+        self.state().listeners.clone()
     }
 
     /// `shouldRestart()`.
@@ -228,18 +277,7 @@ impl Schedule {
     pub fn arc(&self) -> Arc<Self> {
         self.me.upgrade().unwrap_or_else(|| {
             // Only reached while the schedule is dropped: a detached copy.
-            let state = self.state();
-            Arc::new_cyclic(|me| Self {
-                me: me.clone(),
-                dispatcher: self.dispatcher.clone(),
-                state: Mutex::new(State {
-                    messages: state.messages.clone(),
-                    lock: state.lock.clone(),
-                    cache: state.cache.clone(),
-                    should_restart: state.should_restart,
-                    only_last_missed: state.only_last_missed,
-                }),
-            })
+            Self::with_state(self.state().clone())
         })
     }
 }

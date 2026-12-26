@@ -9,7 +9,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpString, Value, clock, ops};
-use psr_cache::{CACHE_EXCEPTION, CacheItemInterface as _, CacheItemPoolInterface};
+use psr_cache::{CACHE_EXCEPTION, CacheItemInterface, CacheItemPoolInterface};
 use psr_log::LoggerInterface;
 use symfony_error_handler::Throwable as FlattenThrowable;
 
@@ -60,6 +60,19 @@ pub trait RestartSignalPool: Send + Sync {
     /// What the pool throws.
     fn hit(&self, key: &str) -> Result<Option<Value>>;
 
+    /// The values of the items that `getItems($keys)` hits.
+    ///
+    /// # Errors
+    ///
+    /// What the pool throws.
+    fn hits(&self, keys: &[String]) -> Result<Vec<Value>> {
+        let mut hits = Vec::new();
+        for key in keys {
+            hits.extend(self.hit(key)?);
+        }
+        Ok(hits)
+    }
+
     /// `$item = getItem($key); $item->set($value); save($item)`.
     ///
     /// # Errors
@@ -68,7 +81,7 @@ pub trait RestartSignalPool: Send + Sync {
     fn set_and_save(&self, key: &str, value: Value) -> Result<bool>;
 }
 
-fn cache_exception(error: psr_cache::Throwable) -> Throwable {
+pub(crate) fn cache_exception(error: psr_cache::Throwable) -> Throwable {
     Arc::new(CacheException(error))
 }
 
@@ -79,6 +92,16 @@ impl<P: CacheItemPoolInterface + ?Sized> RestartSignalPool for P {
             return Ok(None);
         }
         Ok(Some(item.get()))
+    }
+
+    fn hits(&self, keys: &[String]) -> Result<Vec<Value>> {
+        let keys: Vec<&[u8]> = keys.iter().map(String::as_bytes).collect();
+        let items = self.get_items(&keys).map_err(cache_exception)?;
+        Ok(items
+            .iter()
+            .filter(|item| item.is_hit())
+            .map(CacheItemInterface::get)
+            .collect())
     }
 
     fn set_and_save(&self, key: &str, value: Value) -> Result<bool> {
@@ -107,6 +130,15 @@ impl StopWorkerOnRestartSignalListener {
         "Symfony\\Component\\Messenger\\EventListener\\StopWorkerOnRestartSignalListener";
     pub const RESTART_REQUESTED_TIMESTAMP_KEY: &'static str = "workers.restart_requested_timestamp";
 
+    /// The key of the restart signal of one transport's workers.
+    pub(crate) fn transport_key(transport_name: &str) -> String {
+        format!(
+            "{}.{}",
+            Self::RESTART_REQUESTED_TIMESTAMP_KEY,
+            String::from_utf8_lossy(&php_value::url::rawurlencode(transport_name.as_bytes()))
+        )
+    }
+
     /// `new StopWorkerOnRestartSignalListener($cachePool, $logger)`.
     pub fn new(
         cache_pool: Arc<dyn RestartSignalPool>,
@@ -133,7 +165,7 @@ impl StopWorkerOnRestartSignalListener {
     ///
     /// What the cache pool throws.
     pub fn on_worker_running(&self, event: &WorkerRunningEvent) -> Result<()> {
-        if self.should_restart()? {
+        if self.should_restart(event.get_worker().get_metadata().get_transport_names())? {
             event.get_worker().stop();
             if let Some(logger) = &self.logger {
                 logger.info(
@@ -145,16 +177,19 @@ impl StopWorkerOnRestartSignalListener {
         Ok(())
     }
 
-    fn should_restart(&self) -> Result<bool> {
-        let Some(requested_at) = self.cache_pool.hit(Self::RESTART_REQUESTED_TIMESTAMP_KEY)? else {
-            // no restart has ever been scheduled
-            return Ok(false);
-        };
+    fn should_restart(&self, transport_names: &[String]) -> Result<bool> {
+        let mut keys = vec![Self::RESTART_REQUESTED_TIMESTAMP_KEY.to_owned()];
+        keys.extend(transport_names.iter().map(|name| Self::transport_key(name)));
+
         let started_at = *self
             .worker_started_at
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        Ok(ops::less(&Value::Float(started_at), &requested_at))
+        Ok(self
+            .cache_pool
+            .hits(&keys)?
+            .iter()
+            .any(|requested_at| ops::less(&Value::Float(started_at), requested_at)))
     }
 }
 

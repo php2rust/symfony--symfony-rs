@@ -2,7 +2,7 @@
 
 use php_value::{PhpArray, Value};
 use symfony_messenger::Envelope;
-use symfony_messenger::stamp::TransportMessageIdStamp;
+use symfony_messenger::stamp::{TransportMessageIdStamp, TrustStamp, stamp};
 use symfony_messenger::transport::in_memory::{InMemoryTransport, InMemoryTransportFactory};
 use symfony_messenger::transport::{TransportFactoryInterface, transport_is};
 
@@ -55,7 +55,10 @@ fn testCreateTransportWithoutSerializer() {
     transport.send(message.clone()).unwrap();
 
     assert!(envelope_lists_equal(
-        &[message.with_stamp(TransportMessageIdStamp::new(Value::Int(1)))],
+        &[message.with([
+            stamp(TransportMessageIdStamp::new(Value::Int(1))),
+            stamp(TrustStamp::trusted())
+        ])],
         &transport.get(None).unwrap()
     ));
 }

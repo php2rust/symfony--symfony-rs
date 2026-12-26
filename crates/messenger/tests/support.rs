@@ -7,18 +7,23 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
 use php_value::reflection::ClassInfo;
+use php_value::serialize::serialize;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
-use psr_log::{Context, LogLevel, LoggerInterface};
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use symfony_error_handler::Throwable as FlattenThrowable;
-use symfony_messenger::exception::{Result as MessengerResult, Throwable, ThrowableInterface};
-use symfony_messenger::handler::HandlerFn;
+use symfony_messenger::container::ContainerInterface;
+use symfony_messenger::exception::{
+    Result as MessengerResult, Throwable, ThrowableError, ThrowableInterface,
+};
+use symfony_messenger::handler::{HandlerDescriptor, HandlerFn, HandlersLocator};
+use symfony_messenger::inbox::InboxInterface;
 use symfony_messenger::middleware::{
-    Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
+    HandleMessageMiddleware, Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
 use symfony_messenger::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
 use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::transport::serialization::SerializerInterface;
+use symfony_messenger::transport::serialization::{SerializerInterface, classes};
 use symfony_messenger::worker::WorkerOptions;
 use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 
@@ -638,4 +643,223 @@ pub fn plain_worker() -> Worker {
         Arc::new(MessageBus::new(Vec::new())),
         WorkerOptions::default(),
     )
+}
+
+/// `new Envelope($message, $stamps)`, as an object.
+pub fn enveloped(message: Object, stamps: Vec<Stamp>) -> Object {
+    Envelope::new(message, stamps).into_object()
+}
+
+/// `assertEquals($stamp, unserialize(serialize($stamp)))`: equal objects
+/// have the same serialization.
+pub fn assert_unserializable(stamp: impl StampInterface) -> Object {
+    crate::php_serializer_test::load_fixtures();
+    let class = stamp.class().to_owned();
+    let serialized = serialize(&Value::Object(Arc::new(stamp)));
+
+    let unserialized = classes::unserialize(serialized.as_bytes()).unwrap();
+    let Some(Value::Object(object)) = unserialized else {
+        panic!("not an object: {unserialized:?}");
+    };
+
+    assert_eq!(class, object.class());
+    assert_eq!(serialized, serialize(&Value::Object(Arc::clone(&object))));
+    object
+}
+
+/// `getThrowingStackMock($throwable)`: a stack whose middleware throws.
+pub fn throwing_stack(throwable: &Throwable) -> StackMiddleware {
+    let throwable = Arc::clone(throwable);
+    let next = CallbackMiddleware::new(move |_, _| Err(Arc::clone(&throwable)));
+    StackMiddleware::of(next)
+}
+
+/// The exception of the `exception` entry of a log context.
+pub fn logged_exception(context: &Context) -> Throwable {
+    context
+        .iter()
+        .find_map(|(key, value)| match value {
+            ContextValue::Exception(e) if key == "exception" => {
+                e.downcast_ref::<ThrowableError>().map(|e| Arc::clone(&e.0))
+            }
+            _ => None,
+        })
+        .expect("a logged exception")
+}
+
+/// `DummyInbox`.
+#[derive(Default)]
+pub struct DummyInbox {
+    pub records: Mutex<Vec<(String, String)>>,
+}
+
+impl DummyInbox {
+    pub fn records(&self) -> Vec<(String, String)> {
+        self.records.lock().unwrap().clone()
+    }
+}
+
+impl InboxInterface for DummyInbox {
+    fn record(&self, consumer: &str, message_id: &str) -> MessengerResult<bool> {
+        let record = (consumer.to_owned(), message_id.to_owned());
+        let mut records = self.records.lock().unwrap();
+        if records.contains(&record) {
+            return Ok(false);
+        }
+        records.push(record);
+        Ok(true)
+    }
+
+    fn forget(&self, consumer: &str, message_id: &str) -> MessengerResult<()> {
+        self.records
+            .lock()
+            .unwrap()
+            .retain(|(c, id)| c != consumer || id != message_id);
+        Ok(())
+    }
+}
+
+pub const THIRD_MESSAGE: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\ThirdMessage";
+
+/// `new ThirdMessage()`.
+pub fn third_message() -> Object {
+    Arc::new(Plain(THIRD_MESSAGE))
+}
+
+/// `createMock(MessageBusInterface::class)`: records the envelopes, and
+/// gives the envelope back or throws.
+#[derive(Default)]
+pub struct RecordingBus {
+    pub dispatched: Mutex<Vec<Envelope>>,
+    pub throws: Option<Throwable>,
+}
+
+impl RecordingBus {
+    pub fn dispatched(&self) -> Vec<Envelope> {
+        self.dispatched.lock().unwrap().clone()
+    }
+
+    /// The only dispatched envelope.
+    pub fn one(&self) -> Envelope {
+        let dispatched = self.dispatched();
+        assert_eq!(1, dispatched.len());
+        dispatched[0].clone()
+    }
+}
+
+impl MessageBusInterface for RecordingBus {
+    fn dispatch(&self, message: Object, stamps: Vec<Stamp>) -> MessengerResult<Envelope> {
+        let envelope = Envelope::wrap(message, stamps);
+        self.dispatched.lock().unwrap().push(envelope.clone());
+        match &self.throws {
+            Some(throwable) => Err(Arc::clone(throwable)),
+            None => Ok(envelope),
+        }
+    }
+}
+
+/// `RecordingMiddleware`: records the envelopes, then calls the next
+/// middleware.
+#[derive(Default)]
+pub struct RecordingMiddleware {
+    pub envelopes: Mutex<Vec<Envelope>>,
+}
+
+impl RecordingMiddleware {
+    pub fn envelopes(&self) -> Vec<Envelope> {
+        self.envelopes.lock().unwrap().clone()
+    }
+}
+
+impl MiddlewareInterface for RecordingMiddleware {
+    fn handle(&self, envelope: Envelope, stack: &dyn StackInterface) -> MessengerResult<Envelope> {
+        self.envelopes.lock().unwrap().push(envelope.clone());
+        stack.next().handle(envelope, stack)
+    }
+}
+
+/// `new Container()` whose services are set after it was given away.
+pub struct Late<T: ?Sized>(Mutex<Vec<(String, Arc<T>)>>);
+
+/// The same with senders.
+pub type LateSenders = Late<dyn SenderInterface>;
+
+impl<T: ?Sized> Default for Late<T> {
+    fn default() -> Self {
+        Self(Mutex::new(Vec::new()))
+    }
+}
+
+impl<T: ?Sized> Late<T> {
+    /// `set($id, $service)`, also in place of another one.
+    pub fn set(&self, id: &str, service: Arc<T>) {
+        let mut services = self.0.lock().unwrap();
+        services.retain(|(name, _)| name != id);
+        services.push((id.to_owned(), service));
+    }
+}
+
+impl<T: ?Sized + Send + Sync> ContainerInterface<T> for Late<T> {
+    fn has(&self, id: &str) -> bool {
+        self.get(id).is_some()
+    }
+
+    fn get(&self, id: &str) -> Option<Arc<T>> {
+        let services = self.0.lock().unwrap();
+        let service = services.iter().find(|(name, _)| name == id);
+        service.map(|(_, service)| Arc::clone(service))
+    }
+}
+
+/// A sender map: `[$class => $aliases, ...]`.
+pub fn senders_map(map: &[(&str, &[&str])]) -> Vec<(String, Vec<String>)> {
+    map.iter()
+        .map(|(class, aliases)| {
+            let aliases = aliases.iter().map(|&alias| alias.to_owned()).collect();
+            ((*class).to_owned(), aliases)
+        })
+        .collect()
+}
+
+/// `new HandleMessageMiddleware(new HandlersLocator($handlers))`.
+pub fn handle_middleware(handlers: Vec<(&str, Vec<HandlerDescriptor>)>) -> Middleware {
+    let handlers = handlers
+        .into_iter()
+        .map(|(class, handlers)| (class.to_owned(), handlers))
+        .collect();
+    Arc::new(HandleMessageMiddleware::new(
+        Arc::new(HandlersLocator::new(handlers)),
+        false,
+        None,
+    ))
+}
+
+/// `static function () {}`, as a handler.
+pub fn no_op_handler() -> HandlerDescriptor {
+    HandlerDescriptor::closure(|_| Ok(Value::Null), PhpArray::new())
+}
+
+/// A handler that throws `$exception`.
+pub fn throwing_handler(exception: &Throwable) -> HandlerDescriptor {
+    let exception = Arc::clone(exception);
+    HandlerDescriptor::closure(move |_| Err(Arc::clone(&exception)), PhpArray::new())
+}
+
+/// A plain value of a log context.
+pub fn logged(context: &Context, name: &str) -> Option<Value> {
+    context.iter().find_map(|(key, value)| match value {
+        ContextValue::Value(value) if key == name => Some(value.clone()),
+        ContextValue::String(value) if key == name => Some(Value::from(value.as_str())),
+        _ => None,
+    })
+}
+
+/// `bin2hex($bytes)`.
+pub fn hex(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+
+    bytes.iter().fold(String::new(), |mut hex, byte| {
+        write!(hex, "{byte:02x}").unwrap();
+        hex
+    })
 }

@@ -1,5 +1,6 @@
 //! Upstream: symfony/messenger Tests/Handler/AcknowledgerTest.php Tests/Handler/BatchHandlerTest.php Tests/Handler/HandlerDescriptorTest.php Tests/Handler/HandlersLocatorTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
@@ -73,6 +74,16 @@ fn batch_handler_test_handler(
     process_error: Option<Throwable>,
     acks_before_process_error: usize,
 ) -> BatchHandler {
+    batch_handler_of_size(error, process_error, acks_before_process_error, 10)
+}
+
+/// The same with `$batchSize`.
+fn batch_handler_of_size(
+    error: Option<Throwable>,
+    process_error: Option<Throwable>,
+    acks_before_process_error: usize,
+    batch_size: usize,
+) -> BatchHandler {
     BatchHandler::new(
         "Symfony\\Component\\Messenger\\Tests\\Handler\\BatchHandlerTestHandler",
         Box::new(move |jobs| {
@@ -90,6 +101,7 @@ fn batch_handler_test_handler(
             Ok(())
         }),
     )
+    .with_batch_size(batch_size)
 }
 
 #[test]
@@ -149,7 +161,68 @@ fn testProcessFailureNacksTheJobsLeftInTheBatch() {
     );
 }
 
+/// `new Acknowledger('handler', static function () {}, null, $deferFlush)`.
+fn deferring(defer_flush: impl Fn() -> bool + Send + Sync + 'static) -> Arc<Acknowledger> {
+    Arc::new(
+        Acknowledger::new("handler", Some(Box::new(|_, _| Ok(()))), None)
+            .with_defer_flush(Box::new(defer_flush)),
+    )
+}
+
+#[test]
+fn testFullBatchIsLeftToTheWorkerWhenTheAcknowledgerDefersTheFlush() {
+    let handler = batch_handler_of_size(None, None, 0, 2);
+    let deferred = Arc::new(AtomicUsize::new(0));
+    let defer_flush = || {
+        let deferred = Arc::clone(&deferred);
+        deferring(move || {
+            deferred.fetch_add(1, Ordering::SeqCst);
+            true
+        })
+    };
+    let first = defer_flush();
+    let second = defer_flush();
+    let handle =
+        |ack: &Arc<Acknowledger>| handler.handle(std_class(), Some(Arc::clone(ack))).unwrap();
+
+    assert_eq!(Value::Int(1), handle(&first));
+    assert_eq!(Value::Int(2), handle(&second));
+    assert_eq!(1, deferred.load(Ordering::SeqCst));
+    assert!(!first.is_acknowledged());
+    assert!(!second.is_acknowledged());
+
+    handler.flush(false).unwrap();
+
+    assert!(first.is_acknowledged());
+    assert!(second.is_acknowledged());
+}
+
+#[test]
+fn testFullBatchIsFlushedRightAwayWhenTheAcknowledgerCannotDeferTheFlush() {
+    let handler = batch_handler_of_size(None, None, 0, 1);
+    let first = Arc::new(Acknowledger::new(
+        "handler",
+        Some(Box::new(|_, _| Ok(()))),
+        None,
+    ));
+    let second = deferring(|| false);
+
+    for ack in [&first, &second] {
+        let result = handler.handle(std_class(), Some(Arc::clone(ack))).unwrap();
+        assert_eq!(Value::Int(0), result);
+    }
+    assert!(first.is_acknowledged());
+    assert!(second.is_acknowledged());
+}
+
 // HandlerDescriptorTest
+
+#[test]
+fn testHandlersWithoutStampParameters() {
+    let descriptor = HandlerDescriptor::closure(|_| Ok(Value::Null), PhpArray::new());
+
+    assert_eq!(0, descriptor.get_stamp_parameters().len());
+}
 
 #[test]
 fn testTheAliasIsPartOfTheName() {

@@ -7,9 +7,10 @@ use php_value::{PhpArray, Value};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_messenger::Envelope;
-use symfony_messenger::command::SetupTransportsCommand;
+use symfony_messenger::command::{InboxLocator, SetupTransportsCommand};
 use symfony_messenger::container::ServiceMap;
 use symfony_messenger::exception::{Result, thrown};
+use symfony_messenger::inbox::InboxInterface;
 use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_messenger::transport::sender::SenderInterface;
 use symfony_messenger::transport::{SetupableTransportInterface, TransportInterface};
@@ -99,6 +100,7 @@ fn testReceiverNames() {
             ("other_transport", &Arc::new(StubTransport::default())),
         ]),
         names(&["amqp", "other_transport"]),
+        None,
     )
     .unwrap();
     let mut tester = CommandTester::new(command);
@@ -122,6 +124,7 @@ fn testReceiverNameArgument() {
     let command = SetupTransportsCommand::command(
         locator(&[("amqp", &setupable())]),
         names(&["amqp", "other_transport"]),
+        None,
     )
     .unwrap();
     let mut tester = CommandTester::new(command);
@@ -139,7 +142,8 @@ fn testReceiverNameArgument() {
 #[test]
 fn testReceiverNameArgumentNotFound() {
     let command =
-        SetupTransportsCommand::command(locator(&[]), names(&["amqp", "other_transport"])).unwrap();
+        SetupTransportsCommand::command(locator(&[]), names(&["amqp", "other_transport"]), None)
+            .unwrap();
     let mut tester = CommandTester::new(command);
 
     let e = tester
@@ -158,9 +162,12 @@ fn testThrowsExceptionOnTransportSetup() {
         ..StubTransport::default()
     });
 
-    let command =
-        SetupTransportsCommand::command(locator(&[("amqp", &amqp_transport)]), names(&["amqp"]))
-            .unwrap();
+    let command = SetupTransportsCommand::command(
+        locator(&[("amqp", &amqp_transport)]),
+        names(&["amqp"]),
+        None,
+    )
+    .unwrap();
     let mut tester = CommandTester::new(command);
 
     let e = tester
@@ -174,6 +181,88 @@ fn testThrowsExceptionOnTransportSetup() {
     );
 }
 
+/// `createMock(SetupableTransportInterface::class)`, as the inbox of a
+/// transport.
+impl InboxInterface for StubTransport {
+    fn record(&self, _consumer: &str, _message_id: &str) -> Result<bool> {
+        unreachable!("not called by the command")
+    }
+
+    fn as_setupable(&self) -> Option<&dyn SetupableTransportInterface> {
+        ReceiverInterface::as_setupable(self)
+    }
+
+    fn forget(&self, _consumer: &str, _message_id: &str) -> Result<()> {
+        unreachable!("not called by the command")
+    }
+}
+
+fn inbox_locator(name: &str, inbox: &Arc<StubTransport>) -> InboxLocator {
+    let mut map: ServiceMap<dyn InboxInterface> = ServiceMap::default();
+    map.set(name, Arc::clone(inbox) as Arc<dyn InboxInterface>);
+    Arc::new(map)
+}
+
+#[test]
+fn testInboxesAreSetUpWithTheirTransport() {
+    let inbox = setupable();
+
+    let command = SetupTransportsCommand::command(
+        locator(&[
+            ("orders", &Arc::new(StubTransport::default())),
+            ("invoices", &setupable()),
+        ]),
+        names(&["orders", "invoices"]),
+        Some(inbox_locator("orders", &inbox)),
+    )
+    .unwrap();
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(PhpArray::new(), ExecuteOptions::default())
+        .unwrap();
+    let display = tester.get_display(false).unwrap();
+
+    assert_eq!(1, inbox.setups.load(Ordering::SeqCst));
+    for expected in [
+        "The \"orders\" transport does not support setup.",
+        "The inbox of the \"orders\" transport was set up successfully.",
+        "The \"invoices\" transport was set up successfully.",
+    ] {
+        assert!(display.contains(expected), "{display}");
+    }
+    assert!(
+        !display.contains("The inbox of the \"invoices\" transport"),
+        "{display}"
+    );
+}
+
+#[test]
+fn testThrowsExceptionOnInboxSetup() {
+    let inbox = Arc::new(StubTransport {
+        setupable: true,
+        fails: Some("Table is locked"),
+        ..StubTransport::default()
+    });
+
+    let command = SetupTransportsCommand::command(
+        locator(&[("orders", &setupable())]),
+        names(&["orders"]),
+        Some(inbox_locator("orders", &inbox)),
+    )
+    .unwrap();
+    let mut tester = CommandTester::new(command);
+
+    let e = tester
+        .execute(transport_argument("orders"), ExecuteOptions::default())
+        .unwrap_err();
+    assert_eq!(1, inbox.setups.load(Ordering::SeqCst));
+    assert_eq!("RuntimeException", e.class());
+    assert_eq!(
+        "An error occurred while setting up the inbox of the \"orders\" transport: Table is locked",
+        e.message()
+    );
+}
+
 #[test]
 fn testComplete() {
     // provideCompletionSuggestions()
@@ -182,6 +271,7 @@ fn testComplete() {
         let command = SetupTransportsCommand::command(
             Arc::new(ServiceMap::default()),
             names(&["amqp", "other_transport"]),
+            None,
         )
         .unwrap();
         let tester = CommandCompletionTester::new(command);

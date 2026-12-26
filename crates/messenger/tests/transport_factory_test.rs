@@ -69,6 +69,7 @@ impl TransportFactoryInterface for StubFactory {
 type Case = (&'static str, Vec<bool>, &'static str, Option<&'static str>);
 
 fn provide_throws_exception_on_unsupported_transport() -> Vec<Case> {
+    const AMP_SQL: &str = "No transport supports the given Messenger DSN. Run \"composer require symfony/amp-sql-messenger\" to install AMPHP SQL transport.";
     const AMQP: &str = "No transport supports the given Messenger DSN. Run \"composer require symfony/amqp-messenger\" to install AMQP transport.";
     const NONE: &str = "No transport supports the given Messenger DSN.";
     vec![
@@ -127,6 +128,24 @@ fn provide_throws_exception_on_unsupported_transport() -> Vec<Case> {
             vec![false],
             "amqp://myuser:12/34@broker:5672/vhost",
             Some(AMQP),
+        ),
+        (
+            "with package suggestion amp-sqlite:///var/messenger.db",
+            vec![false],
+            "amp-sqlite:///var/messenger.db",
+            Some(AMP_SQL),
+        ),
+        (
+            "with package suggestion amp-mysql://localhost/app",
+            vec![false],
+            "amp-mysql://localhost/app",
+            Some(AMP_SQL),
+        ),
+        (
+            "with package suggestion amp-postgres://localhost/app",
+            vec![false],
+            "amp-postgres://localhost/app",
+            Some(AMP_SQL),
         ),
     ]
 }

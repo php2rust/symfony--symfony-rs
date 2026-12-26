@@ -497,7 +497,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/mattermost-notifier | 12 | 12 | 0 | 0 |
 | symfony/message-bird-notifier | 13 | 13 | 0 | 0 |
 | symfony/message-media-notifier | 13 | 13 | 0 | 0 |
-| symfony/messenger | 649 | 643 | 6 | 0 |
+| symfony/messenger | 1,580 | 1,399 | 73 | 108 |
 | symfony/microsoft-graph-mailer | 22 | 22 | 0 | 0 |
 | symfony/microsoft-teams-notifier | 110 | 110 | 0 | 0 |
 | symfony/mime | 508 | 488 | 17 | 3 |
@@ -536,7 +536,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/routing | 1,145 | 1,084 | 3 | 58 |
 | symfony/runtime | 32 | 29 | 3 | 0 |
 | symfony/scaleway-mailer | 7 | 7 | 0 | 0 |
-| symfony/scheduler | 117 | 117 | 0 | 0 |
+| symfony/scheduler | 206 | 192 | 0 | 14 |
 | symfony/security-bundle | 364 | 364 | 0 | 0 |
 | symfony/security-core | 264 | 261 | 1 | 2 |
 | symfony/security-csrf | 111 | 111 | 0 | 0 |
@@ -589,7 +589,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **33,751** | **31,985** | **1,279** | **487** |
+| **Total** | **34,771** | **32,816** | **1,346** | **609** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

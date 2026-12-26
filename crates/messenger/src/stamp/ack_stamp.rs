@@ -13,14 +13,20 @@ use php_value::{PhpArray, PhpObject};
 use super::{StampInterface, stamp_instance_of};
 use crate::Envelope;
 use crate::exception::{Result, Throwable};
+use crate::handler::HandlerDescriptor;
 
 /// `\Closure(Envelope, ?\Throwable)`.
 pub type AckStampFn = Arc<dyn Fn(Envelope, Option<Throwable>) -> Result<()> + Send + Sync>;
+
+/// `\Closure(HandlerDescriptor)`: asks to flush the batch handler in a
+/// dispatch of its own.
+pub type DeferFlushFn = Arc<dyn Fn(&HandlerDescriptor) + Send + Sync>;
 
 /// `AckStamp`.
 #[derive(Clone)]
 pub struct AckStamp {
     ack: AckStampFn,
+    defer_flush: Option<DeferFlushFn>,
 }
 
 impl fmt::Debug for AckStamp {
@@ -36,7 +42,31 @@ impl AckStamp {
     pub fn new(
         ack: impl Fn(Envelope, Option<Throwable>) -> Result<()> + Send + Sync + 'static,
     ) -> Self {
-        Self { ack: Arc::new(ack) }
+        Self {
+            ack: Arc::new(ack),
+            defer_flush: None,
+        }
+    }
+
+    /// The same with `$deferFlush`.
+    #[must_use]
+    pub fn with_defer_flush(
+        mut self,
+        defer_flush: impl Fn(&HandlerDescriptor) + Send + Sync + 'static,
+    ) -> Self {
+        self.defer_flush = Some(Arc::new(defer_flush));
+        self
+    }
+
+    /// `deferFlush($handlerDescriptor)`: asks to flush the batch handler
+    /// in a dispatch of its own, right after the dispatch of the message;
+    /// `false` when it should flush the batch now.
+    pub fn defer_flush(&self, handler_descriptor: &HandlerDescriptor) -> bool {
+        let Some(defer_flush) = &self.defer_flush else {
+            return false;
+        };
+        defer_flush(handler_descriptor);
+        true
     }
 
     /// `ack($envelope, $e)`.

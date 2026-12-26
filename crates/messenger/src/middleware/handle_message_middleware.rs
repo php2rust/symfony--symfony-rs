@@ -5,21 +5,24 @@
 //!
 //! Upstream: symfony/messenger Middleware/HandleMessageMiddleware.php
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{Key, Object, PhpString, Value};
 use psr_log::{LoggerInterface, context};
 use symfony_clock::SharedClock;
+use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
 
 use super::{MiddlewareInterface, StackInterface};
 use crate::Envelope;
+use crate::event::{HandlerFailureEvent, HandlerStartingEvent, HandlerSuccessEvent};
 use crate::exception::{
     ExceptionClass, HandlerFailedException, MessengerException, Result, Throwable,
+    from_dispatcher_error,
 };
-use crate::handler::{Acknowledger, HandlerDescriptor, HandlerFn, HandlersLocatorInterface};
+use crate::handler::{Acknowledger, HandlerDescriptor, HandlersLocatorInterface};
 use crate::stamp::{
     AckStamp, FlushBatchHandlersStamp, HandledStamp, HandlerArgumentsStamp, NoAutoAckStamp, Stamp,
-    stamp, stamp_as,
+    TrustStamp, stamp, stamp_as,
 };
 
 /// `HandleMessageMiddleware`.
@@ -27,7 +30,21 @@ pub struct HandleMessageMiddleware {
     handlers_locator: Arc<dyn HandlersLocatorInterface>,
     allow_no_handlers: bool,
     clock: Option<SharedClock>,
+    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     logger: Option<Arc<dyn LoggerInterface + Send + Sync>>,
+}
+
+/// `$dispatcher?->dispatch($event)`.
+fn dispatch(
+    dispatcher: Option<&Arc<dyn EventDispatcherInterface>>,
+    mut event: impl EventObject,
+) -> Result<()> {
+    if let Some(dispatcher) = dispatcher {
+        dispatcher
+            .dispatch(&mut event, None)
+            .map_err(from_dispatcher_error)?;
+    }
+    Ok(())
 }
 
 impl HandleMessageMiddleware {
@@ -41,8 +58,19 @@ impl HandleMessageMiddleware {
             handlers_locator,
             allow_no_handlers,
             clock,
+            dispatcher: None,
             logger: None,
         }
+    }
+
+    /// The same with `$dispatcher`.
+    #[must_use]
+    pub fn with_event_dispatcher(
+        mut self,
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    ) -> Self {
+        self.dispatcher = dispatcher;
+        self
     }
 
     /// `setLogger($logger)`.
@@ -63,82 +91,180 @@ impl HandleMessageMiddleware {
             .any(|stamp| stamp.get_handler_name() == name)
     }
 
-    /// `callHandler()`.
+    /// `callHandler($handlerDescriptor, $envelope, $ack)`. The arguments of
+    /// the stamp parameters go to their positions. A parameter that PHP
+    /// leaves to its default value before a later one gets `null`: the
+    /// handler gives it its default.
     fn call_handler(
-        handler: &HandlerFn,
-        message: &Object,
+        descriptor: &HandlerDescriptor,
+        envelope: &Envelope,
         ack: Option<&Arc<Acknowledger>>,
-        arguments_stamp: Option<&HandlerArgumentsStamp>,
     ) -> Result<Value> {
-        let mut arguments = vec![Value::Object(Arc::clone(message))];
+        let mut arguments = vec![Value::Object(Arc::clone(envelope.get_message()))];
         if let Some(ack) = ack {
             arguments.push(Value::Object(Arc::clone(ack) as Object));
         }
-        if let Some(stamp) = arguments_stamp {
-            arguments.extend(stamp.get_additional_arguments().values().cloned());
+        let mut names = Vec::new();
+        if let Some(stamp) = envelope.last_of::<HandlerArgumentsStamp>(HandlerArgumentsStamp::CLASS)
+        {
+            for (key, value) in stamp.get_additional_arguments() {
+                if let Key::Str(name) = key {
+                    names.push(name.clone());
+                }
+                arguments.push(value.clone());
+            }
         }
-        handler(&arguments)
+
+        let given = arguments.len();
+        for parameter in descriptor.get_stamp_parameters() {
+            let position = parameter.position;
+            if position < given
+                || names
+                    .iter()
+                    .any(|name| name.as_bytes() == parameter.name.as_bytes())
+            {
+                continue;
+            }
+
+            let argument = if parameter.class == Envelope::CLASS {
+                Value::Object(envelope.clone().into_object())
+            } else if let Some(stamp) = envelope.last(&parameter.class) {
+                Value::Object(stamp as Object)
+            } else if parameter.has_default {
+                continue;
+            } else if parameter.allows_null {
+                Value::Null
+            } else {
+                return Err(MessengerException::new(
+                    ExceptionClass::Logic,
+                    format!(
+                        "Handler \"{}\" requires a \"{}\" stamp for argument \"${}\", but the envelope carries none.",
+                        descriptor.get_name(),
+                        parameter.class,
+                        parameter.name
+                    ),
+                )
+                .into());
+            };
+            if arguments.len() <= position {
+                arguments.resize(position + 1, Value::Null);
+            }
+            arguments[position] = argument;
+        }
+
+        (descriptor.get_handler())(&arguments)
     }
 
-    /// One handler: the new envelope, or what the handler threw.
+    /// Refuses a handler that requires a signature for a message that is
+    /// not trusted, and warns for one that no transport verified.
+    fn check_signature(
+        envelope: &Envelope,
+        descriptor: &HandlerDescriptor,
+        class: &str,
+    ) -> Result<()> {
+        if !descriptor.get_option("sign").is_truthy() || TrustStamp::is_envelope_trusted(envelope) {
+            return Ok(());
+        }
+
+        let name = descriptor.get_name();
+        if envelope.last(TrustStamp::CLASS).is_some() {
+            return Err(MessengerException::new(
+                ExceptionClass::InvalidMessageSignature,
+                format!("Handler \"{name}\" requires a verified signature, but message \"{class}\" comes from data that was not verified."),
+            )
+            .into());
+        }
+
+        // transports that bypass the signing serializer add no TrustStamp
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/messenger",
+            b"8.2",
+            format!(
+                "Handler \"{name}\" requires a signature, but message \"{class}\" comes from a transport that did not verify it. Handling such a message is deprecated, and the handler will refuse it in 9.0. Set the \"sign\" option of the transport to sign every message, or make the transport add \"{}::trusted()\" to the messages it creates in this process.",
+                TrustStamp::CLASS
+            )
+            .as_bytes(),
+        );
+        Ok(())
+    }
+
+    /// The acknowledger of one batch handler.
+    fn acknowledger(
+        &self,
+        envelope: &Envelope,
+        descriptor: &HandlerDescriptor,
+        handler_class: String,
+        ack_stamp: AckStamp,
+        handled_stamps: &Arc<Mutex<Vec<Stamp>>>,
+    ) -> Acknowledger {
+        let handled_before = lock(handled_stamps).len();
+        let envelope = envelope.clone();
+        let handled_stamps = Arc::clone(handled_stamps);
+        let dispatcher = self.dispatcher.clone();
+        let flush_stamp = ack_stamp.clone();
+        let flush_descriptor = descriptor.clone();
+        let descriptor = descriptor.clone();
+        Acknowledger::new(
+            handler_class,
+            Some(Box::new(move |e: Option<Throwable>, result: Value| {
+                let Some(e) = e else {
+                    let envelope =
+                        envelope.with_stamp(HandledStamp::from_descriptor(&descriptor, result));
+                    dispatch(
+                        dispatcher.as_ref(),
+                        HandlerSuccessEvent::new(envelope.clone(), descriptor.clone()),
+                    )?;
+                    return ack_stamp.ack(envelope, None);
+                };
+
+                dispatch(
+                    dispatcher.as_ref(),
+                    HandlerFailureEvent::new(envelope.clone(), descriptor.clone(), Arc::clone(&e)),
+                )?;
+                // a retry must skip the handlers that succeeded after this batch handler
+                // a nack sent during the dispatch must not wait for them, since outer middlewares may undo their work
+                let later: Vec<Stamp> = lock(&handled_stamps)
+                    .iter()
+                    .skip(handled_before)
+                    .cloned()
+                    .collect();
+                let envelope = envelope.with(later);
+                let failed = HandlerFailedException::new(
+                    envelope.clone(),
+                    vec![(Key::Str(PhpString::from(descriptor.get_name())), e)],
+                );
+                ack_stamp.ack(envelope, Some(failed.into_throwable()))
+            })),
+            self.clock.clone(),
+        )
+        .with_defer_flush(Box::new(move || flush_stamp.defer_flush(&flush_descriptor)))
+    }
+
+    /// Runs one handler; the envelope gets its stamps. Gives whether the
+    /// outcome waits for the batch.
     fn handle_one(
         &self,
         envelope: &mut Envelope,
         descriptor: &HandlerDescriptor,
-        message: &Object,
         handled_stamps: &Arc<Mutex<Vec<Stamp>>>,
         class: &str,
         last_ack: &mut Option<Arc<Acknowledger>>,
-    ) -> Result<()> {
-        let handler = descriptor.get_handler();
-        let arguments_stamp =
-            envelope.last_of::<HandlerArgumentsStamp>(HandlerArgumentsStamp::CLASS);
+    ) -> Result<bool> {
+        Self::check_signature(envelope, descriptor, class)?;
+
         let mut ack_pending = false;
         let ack_stamp = envelope.last_of::<AckStamp>(AckStamp::CLASS);
         let result = match (descriptor.get_batch_handler(), ack_stamp) {
             (Some(batch_handler), Some(ack_stamp)) => {
-                let handled_before = handled_stamps
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .len();
-                let ack_envelope = envelope.clone();
-                let ack_descriptor = descriptor.clone();
-                let ack_handled = Arc::clone(handled_stamps);
-                let ack = Arc::new(Acknowledger::new(
+                let ack = Arc::new(self.acknowledger(
+                    envelope,
+                    descriptor,
                     batch_handler.debug_type(),
-                    Some(Box::new(move |e: Option<Throwable>, result: Value| {
-                        let (envelope, e) = match e {
-                            Some(e) => {
-                                // a retry must skip the handlers that succeeded after this batch handler
-                                let later: Vec<Stamp> = ack_handled
-                                    .lock()
-                                    .unwrap_or_else(PoisonError::into_inner)
-                                    .iter()
-                                    .skip(handled_before)
-                                    .cloned()
-                                    .collect();
-                                let envelope = ack_envelope.with(later);
-                                let failed = HandlerFailedException::new(
-                                    envelope.clone(),
-                                    vec![(Key::Str(PhpString::from(ack_descriptor.get_name())), e)],
-                                );
-                                (envelope, Some(failed.into_throwable()))
-                            }
-                            None => (
-                                ack_envelope.with_stamp(HandledStamp::from_descriptor(
-                                    &ack_descriptor,
-                                    result,
-                                )),
-                                None,
-                            ),
-                        };
-                        ack_stamp.ack(envelope, e)
-                    })),
-                    self.clock.clone(),
+                    ack_stamp,
+                    handled_stamps,
                 ));
                 *last_ack = Some(Arc::clone(&ack));
-                let result =
-                    Self::call_handler(handler, message, Some(&ack), arguments_stamp.as_ref())?;
+                let result = Self::call_handler(descriptor, envelope, Some(&ack))?;
                 let size = match &result {
                     Value::Int(size) if *size >= 0 => None,
                     Value::Int(size) => Some(size.to_string()),
@@ -164,17 +290,14 @@ impl HandleMessageMiddleware {
                     ack.get_result()
                 }
             }
-            _ => Self::call_handler(handler, message, None, arguments_stamp.as_ref())?,
+            _ => Self::call_handler(descriptor, envelope, None)?,
         };
         let handled_stamp = HandledStamp::from_descriptor(descriptor, result);
         let handler_name = handled_stamp.get_handler_name().to_owned();
         let handled_stamp = stamp(handled_stamp);
         *envelope = envelope.with([Arc::clone(&handled_stamp)]);
         if !ack_pending {
-            handled_stamps
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .push(handled_stamp);
+            lock(handled_stamps).push(handled_stamp);
         }
         if let Some(logger) = &self.logger {
             logger.info(
@@ -185,7 +308,20 @@ impl HandleMessageMiddleware {
                 ]),
             );
         }
-        Ok(())
+        Ok(ack_pending)
+    }
+}
+
+fn lock(stamps: &Mutex<Vec<Stamp>>) -> MutexGuard<'_, Vec<Stamp>> {
+    stamps.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// `Acknowledger::__destruct()`: throws when no batch handler holds the
+/// acknowledger and it was never called.
+fn release(ack: Option<Arc<Acknowledger>>) -> Result<()> {
+    match ack.and_then(Arc::into_inner) {
+        Some(ack) => ack.destruct(),
+        None => Ok(()),
     }
 }
 
@@ -214,15 +350,39 @@ impl MiddlewareInterface for HandleMessageMiddleware {
                 continue;
             }
             handled_any = true;
-            if let Err(e) = self.handle_one(
+
+            dispatch(
+                self.dispatcher.as_ref(),
+                HandlerStartingEvent::new(envelope.clone(), descriptor.clone()),
+            )?;
+
+            release(last_ack.take())?;
+
+            let outcome = self.handle_one(
                 &mut envelope,
                 &descriptor,
-                &message,
                 &handled_stamps,
                 &class,
                 &mut last_ack,
-            ) {
-                set_exception(&mut exceptions, &descriptor.get_name(), e);
+            );
+            if let Err(e) = &outcome {
+                set_exception(&mut exceptions, &descriptor.get_name(), Arc::clone(e));
+            }
+
+            // a batch handler resolves its outcome through the acknowledger, at flush time
+            // at the earliest, and the event is then dispatched by the callback above
+            if last_ack.as_ref().is_none_or(|ack| !ack.is_acknowledged()) {
+                match outcome {
+                    Err(e) => dispatch(
+                        self.dispatcher.as_ref(),
+                        HandlerFailureEvent::new(envelope.clone(), descriptor, e),
+                    )?,
+                    Ok(false) => dispatch(
+                        self.dispatcher.as_ref(),
+                        HandlerSuccessEvent::new(envelope.clone(), descriptor),
+                    )?,
+                    Ok(true) => {}
+                }
             }
         }
 
@@ -263,13 +423,7 @@ impl MiddlewareInterface for HandleMessageMiddleware {
         }
 
         let envelope = stack.next().handle(envelope, stack)?;
-        // `Acknowledger::__destruct()` throws when no batch handler holds
-        // the acknowledger and it was never called.
-        if let Some(ack) = last_ack
-            && let Some(ack) = Arc::into_inner(ack)
-        {
-            ack.destruct()?;
-        }
+        release(last_ack)?;
         Ok(envelope)
     }
 }

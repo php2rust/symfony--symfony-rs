@@ -5,19 +5,27 @@
 //! PHP keeps the stack object of the waiting dispatch; here the queue
 //! keeps a fork of it, which no one else moves on.
 //!
+//! While an inbox records the current message, a message sent only to
+//! outboxes is dispatched at once: the outbox forwards it after the
+//! transaction is committed. Any other message is refused, because the
+//! inbox commits its record before such a message is dispatched: when that
+//! dispatch fails, a retry skips the handlers and the message is lost.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/messenger Middleware/DispatchAfterCurrentBusMiddleware.php
 
 use std::fmt;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use super::{MiddlewareInterface, StackInterface};
+use super::{InboxMiddleware, MiddlewareInterface, StackInterface};
 use crate::Envelope;
 use crate::exception::{
-    DelayedMessageHandlingException, HandlerFailedException, Result, Throwable, downcast,
+    DelayedMessageHandlingException, ExceptionClass, HandlerFailedException, MessengerException,
+    Result, Throwable, downcast,
 };
 use crate::stamp::{DispatchAfterCurrentBusStamp, HandledStamp};
+use crate::transport::sender::SendersLocatorInterface;
 
 /// `QueuedEnvelope`.
 struct QueuedEnvelope {
@@ -29,12 +37,17 @@ struct QueuedEnvelope {
 struct State {
     queue: Vec<QueuedEnvelope>,
     is_root_dispatch_call_running: bool,
+    /// The name of the transport whose inbox records the message of the
+    /// root dispatch.
+    inbox_transport_name: Option<String>,
 }
 
 /// `DispatchAfterCurrentBusMiddleware`.
 #[derive(Default)]
 pub struct DispatchAfterCurrentBusMiddleware {
     state: Mutex<State>,
+    senders_locator: Option<Arc<dyn SendersLocatorInterface>>,
+    inbox_middleware: Option<Arc<InboxMiddleware>>,
 }
 
 impl fmt::Debug for DispatchAfterCurrentBusMiddleware {
@@ -49,6 +62,31 @@ impl DispatchAfterCurrentBusMiddleware {
         Self::default()
     }
 
+    /// `new DispatchAfterCurrentBusMiddleware($sendersLocator,
+    /// $inboxMiddleware)`.
+    pub fn with_inbox(
+        senders_locator: Option<Arc<dyn SendersLocatorInterface>>,
+        inbox_middleware: Option<Arc<InboxMiddleware>>,
+    ) -> Self {
+        Self {
+            state: Mutex::default(),
+            senders_locator,
+            inbox_middleware,
+        }
+    }
+
+    /// `isSentToOutboxesOnly($envelope)`.
+    fn is_sent_to_outboxes_only(&self, envelope: &Envelope) -> Result<bool> {
+        let Some(locator) = &self.senders_locator else {
+            return Ok(false);
+        };
+        let senders = locator.get_senders(envelope)?;
+        Ok(!senders.is_empty()
+            && senders
+                .iter()
+                .all(|(_, sender)| sender.as_outbox_sender().is_some()))
+    }
+
     fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -60,6 +98,7 @@ impl DispatchAfterCurrentBusMiddleware {
             let dropped = !state.queue.is_empty();
             state.queue.clear();
             state.is_root_dispatch_call_running = false;
+            state.inbox_transport_name = None;
             dropped
         };
         if has_dropped_messages && let Some(failed) = downcast::<HandlerFailedException>(&exception)
@@ -84,14 +123,31 @@ impl MiddlewareInterface for DispatchAfterCurrentBusMiddleware {
     fn handle(&self, mut envelope: Envelope, stack: &dyn StackInterface) -> Result<Envelope> {
         if envelope.last(DispatchAfterCurrentBusStamp::CLASS).is_some() {
             let mut state = self.lock();
-            if state.is_root_dispatch_call_running {
+            if state.is_root_dispatch_call_running && state.inbox_transport_name.is_none() {
                 state.queue.push(QueuedEnvelope {
                     envelope: envelope.without_all(DispatchAfterCurrentBusStamp::CLASS),
                     stack: stack.fork(),
                 });
                 return Ok(envelope);
             }
+            let inbox_transport_name = state
+                .inbox_transport_name
+                .clone()
+                .filter(|_| state.is_root_dispatch_call_running);
             drop(state);
+            if let Some(name) = inbox_transport_name
+                && !self.is_sent_to_outboxes_only(&envelope)?
+            {
+                return Err(MessengerException::new(
+                    ExceptionClass::Logic,
+                    format!(
+                        "Cannot dispatch message \"{}\" after the current message. The inbox of the \"{name}\" transport records the current message in a database transaction. A message dispatched after that transaction would be lost if its dispatch failed. Send that message to a transport that has an outbox. Or dispatch the message without \"{}\", to handle it in the same transaction.",
+                        envelope.message_class(),
+                        DispatchAfterCurrentBusStamp::CLASS
+                    ),
+                )
+                .into());
+            }
             envelope = envelope.without_all(DispatchAfterCurrentBusStamp::CLASS);
         }
 
@@ -107,12 +163,22 @@ impl MiddlewareInterface for DispatchAfterCurrentBusMiddleware {
         }
 
         // First time we get here, mark as inside a "root dispatch" call:
-        self.lock().is_root_dispatch_call_running = true;
+        let inbox_transport_name = self
+            .inbox_middleware
+            .as_ref()
+            .and_then(|middleware| middleware.get_consumer(&envelope));
+        {
+            let mut state = self.lock();
+            state.is_root_dispatch_call_running = true;
+            state.inbox_transport_name = inbox_transport_name;
+        }
         // Execute the whole middleware stack & message handling for main dispatch:
         let returned_envelope = match stack.next().handle(envelope, stack) {
             Ok(envelope) => envelope,
             Err(exception) => return Err(self.root_failed(exception)),
         };
+
+        self.lock().inbox_transport_name = None;
 
         // "Root dispatch" call is finished, dispatch stored messages.
         let mut exceptions = Vec::new();

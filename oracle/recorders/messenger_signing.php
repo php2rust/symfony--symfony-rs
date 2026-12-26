@@ -18,6 +18,12 @@
 // Only the official php:8.4.27-cli-bookworm image is needed: the classes
 // are loaded from upstream/symfony/messenger.
 
+// The recorded constructor calls are deprecated since 8.2; the texts of the
+// deprecations are not part of the recording.
+function trigger_deprecation(string $package, string $version, string $message, mixed ...$args): void
+{
+}
+
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Symfony\\Component\\Messenger\\';
     if (str_starts_with($class, $prefix)) {

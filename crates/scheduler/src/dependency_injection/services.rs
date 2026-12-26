@@ -2,8 +2,9 @@
 //! (feature `dependency-injection`): `AddScheduleMessengerPass` (for
 //! `FrameworkBundle::build()`), the services of `FrameworkBundle`'s
 //! `scheduler.php` (`SchedulerTransportFactory`,
-//! `ServiceCallMessageHandler`) and what `AddScheduleMessengerPass`
-//! defines for each schedule (`Schedule` with its `add()` call,
+//! `ServiceCallMessageHandler`, `DispatchSchedulerEventListener`,
+//! `DebugCommand`) and what `AddScheduleMessengerPass`
+//! defines for each schedule (`Schedule` with its method calls,
 //! `RecurringMessage::every()` and `cron()`, `ServiceCallMessage`).
 //!
 //! A schedule service is a [`ScheduleObject`], a schedule provider a
@@ -16,15 +17,26 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use symfony_cache::dependency_injection::pool_of;
+use symfony_clock::PsrClockInterface;
+use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
+use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
+use symfony_lock::dependency_injection::{LOCK_INTERFACE, lock_of};
 use symfony_messenger::container::ContainerInterface;
-use symfony_messenger::dependency_injection::services::{HandlerObject, TransportFactoryObject};
+use symfony_messenger::dependency_injection::services::{
+    HandlerObject, TransportFactoryObject, receiver_of,
+};
+use symfony_messenger::transport::receiver::ReceiverInterface;
 
 use super::AddScheduleMessengerPass;
 use crate::attribute::{AsCronTask, AsPeriodicTask, AsSchedule};
+use crate::command::{DebugCommand, Schedules};
+use crate::event_listener::{DispatchSchedulerEventListener, Receivers};
+use crate::generator::StateCache;
 use crate::messenger::{SchedulerTransportFactory, ServiceCallMessage, ServiceCallMessageHandler};
 use crate::recurring_message::RecurringMessage;
 use crate::schedule::Schedule;
@@ -83,7 +95,9 @@ impl PhpObject for ScheduleProviderObject {
     }
 }
 
-/// A `Schedule` service: `add(...$messages)` and `getSchedule()`.
+/// A `Schedule` service: `add(...$messages)`, `stateful($state)`,
+/// `lock($lock)`, `processOnlyLastMissedRun($onlyLastMissed)` and
+/// `getSchedule()`.
 pub struct ScheduleObject(Arc<Schedule>);
 
 impl fmt::Debug for ScheduleObject {
@@ -96,6 +110,44 @@ impl ScheduleObject {
     /// The schedule `schedule` as a PHP value.
     pub fn value(schedule: Arc<Schedule>) -> Value {
         Value::new_object(Self(schedule))
+    }
+
+    /// The `TypeError` of a method argument of another type.
+    fn refused(method: &str, position: usize, name: &str, expected: &str, given: &Value) -> Thrown {
+        Thrown::new(
+            "TypeError",
+            format!(
+                "{}::{method}(): Argument #{position} (${name}) must be of type {expected}, {} given",
+                Schedule::CLASS,
+                given.debug_type()
+            ),
+            0,
+        )
+    }
+
+    /// `stateful($state)`.
+    fn stateful(&self, arguments: &[Value]) -> Result<(), Thrown> {
+        let state = arguments.first().cloned().unwrap_or_default();
+        let pool = pool_of(&state).ok_or_else(|| {
+            Self::refused(
+                "stateful",
+                1,
+                "state",
+                "Symfony\\Contracts\\Cache\\CacheInterface",
+                &state,
+            )
+        })?;
+        self.0.stateful(StateCache::Pool(pool));
+        Ok(())
+    }
+
+    /// `lock($lock)`.
+    fn lock(&self, arguments: &[Value]) -> Result<(), Thrown> {
+        let lock = arguments.first().cloned().unwrap_or_default();
+        let lock = lock_of(&lock)
+            .ok_or_else(|| Self::refused("lock", 1, "lock", LOCK_INTERFACE, &lock))?;
+        self.0.lock(lock);
+        Ok(())
     }
 
     fn add(&self, arguments: &[Value]) -> Result<Value, Thrown> {
@@ -137,17 +189,31 @@ impl PhpObject for ScheduleObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["add".to_owned(), "getSchedule".to_owned()]
+        [
+            "add",
+            "stateful",
+            "lock",
+            "processOnlyLastMissedRun",
+            "getSchedule",
+        ]
+        .map(str::to_owned)
+        .into()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        if name.eq_ignore_ascii_case("add") {
-            Some(self.add(arguments))
-        } else if name.eq_ignore_ascii_case("getSchedule") {
-            Some(Ok(Self::value(Arc::clone(&self.0))))
-        } else {
-            None
-        }
+        let this = |()| Self::value(Arc::clone(&self.0));
+        Some(match name.to_ascii_lowercase().as_str() {
+            "add" => self.add(arguments),
+            "stateful" => self.stateful(arguments).map(this),
+            "lock" => self.lock(arguments).map(this),
+            "processonlylastmissedrun" => {
+                self.0
+                    .process_only_last_missed_run(arguments.first().is_some_and(Value::is_truthy));
+                Ok(this(()))
+            }
+            "getschedule" => Ok(this(())),
+            _ => return None,
+        })
     }
 }
 
@@ -403,7 +469,8 @@ impl ContainerInterface<dyn ScheduleProviderInterface> for LocatorProviders {
     }
 }
 
-/// `new SchedulerTransportFactory($scheduleProviders, $clock)`.
+/// `new SchedulerTransportFactory($scheduleProviders, $clock,
+/// $useMessengerRouting)`.
 fn new_scheduler_transport_factory(arguments: &PhpArray) -> DiResult<Value> {
     let Some(locator) = locator_of(argument(arguments, 0, "scheduleProviders")) else {
         return Err(type_error(
@@ -417,13 +484,108 @@ fn new_scheduler_transport_factory(arguments: &PhpArray) -> DiResult<Value> {
     let clock = argument(arguments, 1, "clock")
         .as_ref()
         .and_then(symfony_clock::object::clock_of);
+    // `?bool $useMessengerRouting = false`: null is not the default
+    let given = ["useMessengerRouting", "$useMessengerRouting"]
+        .into_iter()
+        .map(Key::from)
+        .chain([Key::Int(2)])
+        .find_map(|key| arguments.get(&key));
+    let use_messenger_routing = match given {
+        None => Some(false),
+        Some(Value::Null) => None,
+        Some(value) => Some(value.is_truthy()),
+    };
     Ok(TransportFactoryObject::value(
         SchedulerTransportFactory::CLASS,
         Arc::new(SchedulerTransportFactory::new(
             Arc::new(LocatorProviders(locator)),
             clock,
+            use_messenger_routing,
         )),
     ))
+}
+
+/// The receivers of a service locator argument.
+struct LocatorReceivers(Value);
+
+impl ContainerInterface<dyn ReceiverInterface> for LocatorReceivers {
+    fn has(&self, id: &str) -> bool {
+        symfony_dependency_injection::object::downcast::<ServiceLocator>(&self.0)
+            .is_some_and(|locator| locator.has(id))
+    }
+
+    fn get(&self, id: &str) -> Option<Arc<dyn ReceiverInterface>> {
+        let locator = symfony_dependency_injection::object::downcast::<ServiceLocator>(&self.0)?;
+        receiver_of(&locator.get(id).ok()?)
+    }
+}
+
+/// `new DispatchSchedulerEventListener($scheduleProviderLocator,
+/// $eventDispatcher, $receiverLocator)`.
+fn new_event_listener(arguments: &PhpArray) -> DiResult<Value> {
+    const METHOD: &str =
+        "Symfony\\Component\\Scheduler\\EventListener\\DispatchSchedulerEventListener::__construct";
+    let Some(providers) = locator_of(argument(arguments, 0, "scheduleProviderLocator")) else {
+        return Err(type_error(
+            METHOD,
+            1,
+            "scheduleProviderLocator",
+            "Psr\\Container\\ContainerInterface",
+            &argument(arguments, 0, "scheduleProviderLocator").unwrap_or_default(),
+        ));
+    };
+    let dispatcher = argument(arguments, 1, "eventDispatcher").unwrap_or_default();
+    let dispatcher = dispatcher_of(&dispatcher).ok_or_else(|| {
+        type_error(
+            METHOD,
+            2,
+            "eventDispatcher",
+            "Psr\\EventDispatcher\\EventDispatcherInterface",
+            &dispatcher,
+        )
+    })?;
+    let receivers = locator_of(argument(arguments, 2, "receiverLocator"))
+        .map(|locator| Arc::new(LocatorReceivers(locator)) as Receivers);
+    let listener = DispatchSchedulerEventListener::new(
+        Arc::new(LocatorProviders(providers)),
+        dispatcher,
+        receivers,
+    );
+    Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
+}
+
+/// `new DebugCommand($schedules, $clock)`.
+fn new_debug_command(arguments: &PhpArray) -> DiResult<Value> {
+    let locator = argument(arguments, 0, "schedules").unwrap_or_default();
+    let Some(services) = symfony_dependency_injection::object::downcast::<ServiceLocator>(&locator)
+    else {
+        return Err(type_error(
+            "Symfony\\Component\\Scheduler\\Command\\DebugCommand::__construct",
+            1,
+            "schedules",
+            "Symfony\\Contracts\\Service\\ServiceProviderInterface",
+            &locator,
+        ));
+    };
+    let mut schedules = Schedules::new();
+    for (name, _) in services.get_provided_services() {
+        let provider = services.get(&name)?;
+        let provider = provider_of(&provider).ok_or_else(|| {
+            DiError::runtime(format!(
+                "The schedule \"{name}\" must be of type {SCHEDULE_PROVIDER_INTERFACE}, {} given.",
+                provider.debug_type()
+            ))
+        })?;
+        schedules.push((name, provider));
+    }
+    let clock = argument(arguments, 1, "clock")
+        .as_ref()
+        .and_then(symfony_clock::object::clock_of)
+        .map(|clock| clock as Arc<dyn PsrClockInterface>);
+    let command = DebugCommand::command(schedules, clock).map_err(|error| {
+        DiError::new(ErrorKind::Other(error.class().to_owned()), error.message())
+    })?;
+    Ok(SharedCommand::new(command).to_value())
 }
 
 /// `new ServiceCallMessageHandler($serviceLocator)`.
@@ -534,6 +696,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         SchedulerTransportFactory::CLASS,
         new_scheduler_transport_factory,
     );
+    add(
+        registry,
+        DispatchSchedulerEventListener::CLASS,
+        new_event_listener,
+    );
+    add(registry, DebugCommand::CLASS, new_debug_command);
     add(
         registry,
         ServiceCallMessageHandler::CLASS,

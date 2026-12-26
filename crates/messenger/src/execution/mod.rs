@@ -6,6 +6,10 @@
 //! Upstream: symfony/messenger Execution/MessageExecutionCallback.php Execution/MessageExecutionStrategyInterface.php
 
 mod deferred_batch_message_queue;
+mod dispatch_task;
+pub mod message;
+pub mod parallel_execution_failure_sanitizer;
+mod parallel_execution_strategy;
 mod sync_message_execution_strategy;
 
 use std::sync::Arc;
@@ -14,6 +18,8 @@ use std::sync::atomic::AtomicBool;
 pub use deferred_batch_message_queue::{
     BatchKey, DeferredBatchMessage, DeferredBatchMessageQueue, combine_acks,
 };
+pub use dispatch_task::{DispatchTask, TaskChannel, WorkerFactory, WorkerServices};
+pub use parallel_execution_strategy::ParallelExecutionStrategy;
 use php_value::Key;
 pub use sync_message_execution_strategy::SyncMessageExecutionStrategy;
 pub(crate) use sync_message_execution_strategy::fail_last_handled;
@@ -156,12 +162,14 @@ pub trait MessageExecutionStrategyInterface: Send + Sync {
     /// `shouldPauseConsumption()`.
     fn should_pause_consumption(&self) -> bool;
 
-    /// `wait($onHandled)`.
+    /// `wait($onHandled, $timeout)`: `timeout` is the number of seconds to
+    /// wait at most for a message to be handled, or `None` to wait until one
+    /// is.
     ///
     /// # Errors
     ///
     /// What `$onHandled` throws.
-    fn wait(&self, on_handled: &OnHandled) -> Result<bool>;
+    fn wait(&self, on_handled: &OnHandled, timeout: Option<f64>) -> Result<bool>;
 
     /// `flush($onHandled, $force)`.
     ///

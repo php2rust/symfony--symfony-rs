@@ -20,12 +20,14 @@ use symfony_clock::Clock;
 use super::class_model::{ClassModel, ModelObject};
 use super::classes;
 use crate::stamp::{
-    BusNameStamp, ConsumedByWorkerStamp, DelayStamp, DispatchAfterCurrentBusStamp,
-    ErrorDetailsStamp, FlushBatchHandlersStamp, HandledStamp, HandlerArgumentsStamp,
-    MessageDecodingFailedStamp, NON_SENDABLE_STAMP_INTERFACE, ReceivedStamp, RedeliveryStamp,
+    BatchStamp, BusNameStamp, CausationStamp, ChainStamp, ConsumedByWorkerStamp, CorrelationStamp,
+    DelayStamp, DispatchAfterCurrentBusStamp, DispatchOnFailureStamp, ErrorDetailsStamp,
+    FailedMessageStamp, FlushBatchHandlersStamp, HandledStamp, HandlerArgumentsStamp,
+    MessageDecodingFailedStamp, MessageIdStamp, NON_SENDABLE_STAMP_INTERFACE, OutboxStamp,
+    PROPAGATED_STAMP_INTERFACE, ReceivedStamp, RedeliveryStamp, RedispatchStamp,
     RouterContextStamp, STAMP_INTERFACE, SentForRetryStamp, SentStamp, SentToFailureTransportStamp,
     SerializedMessageStamp, SerializerStamp, Stamp, TransportMessageIdStamp, TransportNamesStamp,
-    ValidationStamp,
+    TrustStamp, UnverifiedDecodingFailureStamp, ValidationStamp,
 };
 
 const PRIVATE: Visibility = Visibility::Private;
@@ -35,6 +37,13 @@ const FLATTEN_EXCEPTION: &str = "Symfony\\Component\\ErrorHandler\\Exception\\Fl
 
 fn stamp(class: &str) -> ClassModel {
     ClassModel::new(class).implements(STAMP_INTERFACE)
+}
+
+/// A stamp with one promoted `$id`.
+fn id_stamp(class: &str) -> ClassModel {
+    stamp(class)
+        .promoted(PRIVATE, "string", "id")
+        .getter("getId", "string", "id")
 }
 
 /// The sendable stamps: what a transport carries.
@@ -47,6 +56,8 @@ fn sendable() -> Vec<ClassModel> {
         stamp(BusNameStamp::CLASS)
             .promoted(PRIVATE, "string", "busName")
             .getter("getBusName", "string", "busName"),
+        id_stamp(CausationStamp::CLASS),
+        id_stamp(CorrelationStamp::CLASS).implements(PROPAGATED_STAMP_INTERFACE),
         stamp(DelayStamp::CLASS)
             .promoted(PRIVATE, "int", "delay")
             .getter("getDelay", "int", "delay"),
@@ -74,6 +85,13 @@ fn sendable() -> Vec<ClassModel> {
             .getter("getResult", "mixed", "result")
             .getter("getHandlerName", "string", "handlerName"),
         stamp(MessageDecodingFailedStamp::CLASS),
+        id_stamp(MessageIdStamp::CLASS),
+        stamp(OutboxStamp::CLASS)
+            .promoted(PRIVATE, "string", "transportName")
+            .promoted(PRIVATE, "array", "senderStamps")
+            .optional(Value::Array(PhpArray::new()))
+            .getter("getTransportName", "string", "transportName")
+            .getter("getSenderStamps", "array", "senderStamps"),
         redelivery_stamp(),
         router_context_stamp(),
         stamp(SentToFailureTransportStamp::CLASS)
@@ -150,14 +168,29 @@ fn router_context_stamp() -> ClassModel {
         ("string", "pathInfo", "getPathInfo"),
         ("string", "queryString", "getQueryString"),
     ];
-    let mut model = stamp(RouterContextStamp::CLASS);
+    let mut model = stamp(RouterContextStamp::CLASS).property(PRIVATE, "array", "parameters");
     for (ty, name, _) in fields {
         model = model.promoted(PRIVATE, ty, name);
     }
+    model = model
+        .parameter("array", "parameters", Some(Value::Array(PhpArray::new())))
+        .method(MethodInfo::new("__construct"), move |this, arguments| {
+            for ((_, name, _), value) in fields.iter().zip(arguments) {
+                this.set(name, value.clone());
+            }
+            this.set(
+                "parameters",
+                arguments
+                    .get(fields.len())
+                    .cloned()
+                    .unwrap_or_else(|| Value::Array(PhpArray::new())),
+            );
+            Ok(Value::Null)
+        });
     for (ty, name, getter) in fields {
         model = model.getter(getter, ty, name);
     }
-    model
+    model.getter("getParameters", "array", "parameters")
 }
 
 /// `DeduplicateStamp`: `key` is declared before the promoted `ttl` and
@@ -209,6 +242,10 @@ fn non_sendable() -> Vec<ClassModel> {
         SentForRetryStamp::CLASS,
         SentStamp::CLASS,
         SerializedMessageStamp::CLASS,
+        BatchStamp::CLASS,
+        RedispatchStamp::CLASS,
+        TrustStamp::CLASS,
+        UnverifiedDecodingFailureStamp::CLASS,
         "Symfony\\Component\\Messenger\\Stamp\\AckStamp",
         "Symfony\\Component\\Messenger\\Stamp\\NoAutoAckStamp",
     ]
@@ -234,6 +271,17 @@ pub fn declare() {
     ONCE.call_once(|| {
         for model in sendable().into_iter().chain(non_sendable()) {
             model.declare();
+        }
+        // MessageStampNormalizer reads the messages of these stamps, which
+        // are no models
+        for class in [
+            ChainStamp::CLASS,
+            DispatchOnFailureStamp::CLASS,
+            FailedMessageStamp::CLASS,
+        ] {
+            symfony_type_info::class_table::declare_class(
+                php_value::reflection::ClassInfo::new(class).implements(STAMP_INTERFACE),
+            );
         }
         #[cfg(feature = "validator")]
         group_sequence().declare();

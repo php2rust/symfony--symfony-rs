@@ -309,8 +309,9 @@ fn testGetMessagesFromScheduleProviderWithRestart() {
     ];
     let clock = mock_clock(&make_date_time("22:12:00"));
 
-    let schedule = Schedule::new(None)
-        .with([create_message(&first, &["22:13:00", "22:14:00"])])
+    let schedule = Schedule::new(None);
+    schedule
+        .add([create_message(&first, &["22:13:00", "22:14:00"])])
         .unwrap();
     schedule.stateful(array_cache());
     let provider = Arc::new(RestartingScheduleProvider(Arc::clone(&schedule)));

@@ -6,6 +6,10 @@
 //!
 //! Upstream: symfony/messenger Retry/RetryStrategyInterface.php Retry/MultiplierRetryStrategy.php
 
+mod retry_decider;
+
+pub use retry_decider::RetryDecider;
+
 use crate::Envelope;
 use crate::exception::{ExceptionClass, MessengerException, Result, Throwable, thrown};
 use crate::stamp::RedeliveryStamp;
@@ -47,7 +51,7 @@ impl Default for MultiplierRetryStrategy {
 }
 
 /// PHP's `%s` of a float (`1.5`, `0.5`, `-1`).
-fn php_float(value: f64) -> String {
+pub(crate) fn php_float(value: f64) -> String {
     php_value::numeric::float_to_string(value)
 }
 
@@ -106,7 +110,7 @@ impl MultiplierRetryStrategy {
     clippy::cast_possible_truncation,
     reason = "PHP's (int) of a float below PHP_INT_MAX"
 )]
-fn int_min_max(value: f64) -> i64 {
+pub(crate) fn int_min_max(value: f64) -> i64 {
     // PHP compares PHP_INT_MAX as the float 2^63.
     if value >= 9_223_372_036_854_775_808.0 {
         i64::MAX
@@ -116,7 +120,7 @@ fn int_min_max(value: f64) -> i64 {
 }
 
 /// `random_int($min, $max)`, uniform, from the OS.
-fn random_int(min: i64, max: i64) -> Result<i64> {
+pub(crate) fn random_int(min: i64, max: i64) -> Result<i64> {
     let span = max.abs_diff(min);
     if span == u64::MAX {
         return Ok(i64::from_le_bytes(random_bytes()?));
