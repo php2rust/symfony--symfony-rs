@@ -4,7 +4,9 @@
 //!
 //! Upstream: symfony/messenger Transport/TransportInterface.php Transport/TransportFactoryInterface.php Transport/TransportFactory.php Transport/SetupableTransportInterface.php Transport/CloseableTransportInterface.php
 
+pub mod batch_collector;
 pub mod in_memory;
+pub mod outbox_sender;
 pub mod receiver;
 pub mod sender;
 pub mod serialization;
@@ -98,6 +100,8 @@ impl TransportFactoryInterface for TransportFactory {
         let starts = |prefixes: &[&str]| prefixes.iter().any(|p| dsn.starts_with(p));
         let package_suggestion = if starts(&["amqp://", "amqps://"]) {
             " Run \"composer require symfony/amqp-messenger\" to install AMQP transport."
+        } else if starts(&["amp-sqlite://", "amp-mysql://", "amp-postgres://"]) {
+            " Run \"composer require symfony/amp-sql-messenger\" to install AMPHP SQL transport."
         } else if starts(&["doctrine://"]) {
             " Run \"composer require symfony/doctrine-messenger\" to install Doctrine transport."
         } else if starts(&["redis://", "rediss://"]) {
@@ -108,6 +112,8 @@ impl TransportFactoryInterface for TransportFactory {
             " Run \"composer require symfony/amazon-sqs-messenger\" to install Amazon SQS transport."
         } else if starts(&["beanstalkd://"]) {
             " Run \"composer require symfony/beanstalkd-messenger\" to install Beanstalkd transport."
+        } else if starts(&["mongodb://", "mongodb+srv://"]) {
+            " Run \"composer require symfony/mongodb-messenger\" to install MongoDB transport."
         } else {
             ""
         };

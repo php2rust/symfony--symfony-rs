@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use php_value::Value;
+use symfony_clock::PsrClockInterface;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
@@ -20,10 +21,10 @@ use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::{StyleWithErrorStyle, SymfonyStyle};
 
 use super::abstract_failed_messages_command::{
-    DEFAULT_TRANSPORT_OPTION, FailedMessagesBase, FailureTransports, runtime, string,
+    DEFAULT_TRANSPORT_OPTION, FailedMessagesBase, FailureTransports, add_filter_options, runtime,
+    string,
 };
 use super::{Result, console_error};
-use crate::transport::receiver::ListableReceiverInterface;
 use crate::transport::serialization::php_serializer::PhpSerializer;
 
 /// `FailedMessagesRemoveCommand`.
@@ -42,7 +43,7 @@ fn to_list(value: Value) -> Vec<Value> {
 
 impl FailedMessagesRemoveCommand {
     /// `new FailedMessagesRemoveCommand($globalFailureReceiverName,
-    /// $failureTransports, $phpSerializer)`.
+    /// $failureTransports, $phpSerializer, $clock)`.
     ///
     /// # Errors
     ///
@@ -51,6 +52,7 @@ impl FailedMessagesRemoveCommand {
         global_failure_receiver_name: Option<String>,
         failure_transports: FailureTransports,
         php_serializer: Option<Arc<PhpSerializer>>,
+        clock: Option<Arc<dyn PsrClockInterface>>,
     ) -> Result<Command> {
         Command::with_handler(
             Self {
@@ -58,28 +60,30 @@ impl FailedMessagesRemoveCommand {
                     global_failure_receiver_name,
                     failure_transports,
                     php_serializer,
+                    clock,
                 ),
             },
             None,
         )
     }
 
-    /// `removeMessagesById($ids, $receiver, $io, $errorIo, $shouldForce,
+    /// `removeMessagesById($ids, $failureTransportName, $io, $errorIo, $shouldForce,
     /// $shouldDisplayMessages)`.
     #[expect(clippy::fn_params_excessive_bools, reason = "upstream's parameters")]
     fn remove_messages_by_id(
         &self,
         ids: &[Value],
-        receiver: &dyn ListableReceiverInterface,
+        failure_transport_name: Option<&str>,
         styles: &mut StyleWithErrorStyle<'_>,
         should_force: bool,
         should_display_messages: bool,
     ) -> Result<()> {
         for id in ids {
-            let envelope = {
-                let _scope = self.base.accept_php_incomplete_class();
-                receiver.find(id).map_err(console_error)?
-            };
+            let envelope = self
+                .base
+                .repository
+                .find(id, failure_transport_name)
+                .map_err(console_error)?;
             let id = string(id).to_string_lossy().into_owned();
 
             let Some(envelope) = envelope else {
@@ -98,7 +102,10 @@ impl FailedMessagesRemoveCommand {
                     .error_io()
                     .confirm("Do you want to permanently remove this message?", false)?
             {
-                receiver.reject(&envelope).map_err(console_error)?;
+                self.base
+                    .repository
+                    .remove(&envelope, failure_transport_name)
+                    .map_err(console_error)?;
 
                 styles
                     .io()
@@ -112,37 +119,26 @@ impl FailedMessagesRemoveCommand {
         Ok(())
     }
 
-    /// `getMessageIdsByClassFilter($classFilter, $receiver)`.
-    fn get_message_ids_by_class_filter(
-        &self,
-        class_filter: &str,
-        receiver: &dyn ListableReceiverInterface,
-    ) -> Result<Vec<Value>> {
-        let _scope = self.base.accept_php_incomplete_class();
-        Ok(receiver
-            .all(None)
-            .map_err(console_error)?
-            .iter()
-            .filter(|envelope| envelope.message_class() == class_filter)
-            .map(FailedMessagesBase::get_message_id)
-            .collect())
-    }
-
-    /// `removeAllMessages($receiver, $io, $errorIo, $shouldForce,
+    /// `removeAllMessages($failureTransportName, $io, $errorIo, $shouldForce,
     /// $shouldDisplayMessages)`.
     #[expect(clippy::fn_params_excessive_bools, reason = "upstream's parameters")]
     fn remove_all_messages(
-        receiver: &dyn ListableReceiverInterface,
+        &self,
+        failure_transport_name: Option<&str>,
         styles: &mut StyleWithErrorStyle<'_>,
         should_force: bool,
         should_display_messages: bool,
     ) -> Result<()> {
         if !should_force {
-            let question = match receiver.as_message_count_aware() {
-                Some(receiver) => format!(
-                    "Do you want to permanently remove all ({}) messages?",
-                    receiver.get_message_count().map_err(console_error)?
-                ),
+            let pending = self
+                .base
+                .repository
+                .count(failure_transport_name)
+                .map_err(console_error)?;
+            let question = match pending {
+                Some(pending) => {
+                    format!("Do you want to permanently remove all ({pending}) messages?")
+                }
                 None => "Do you want to permanently remove all failed messages?".to_owned(),
             };
 
@@ -152,12 +148,20 @@ impl FailedMessagesRemoveCommand {
         }
 
         let mut count = 0;
-        for envelope in receiver.all(None).map_err(console_error)? {
+        let envelopes = self
+            .base
+            .repository
+            .all(failure_transport_name, None, None)
+            .map_err(console_error)?;
+        for envelope in envelopes {
             if should_display_messages {
                 FailedMessagesBase::display_single_message(&envelope, styles)?;
             }
 
-            receiver.reject(&envelope).map_err(console_error)?;
+            self.base
+                .repository
+                .remove(&envelope, failure_transport_name)
+                .map_err(console_error)?;
             count += 1;
         }
 
@@ -223,25 +227,31 @@ impl CommandHandler for FailedMessagesRemoveCommand {
                 "Display messages before removing it (if multiple ids are given)",
                 Value::Null,
                 SuggestedValues::None,
-            )?
-            .add_option(
-                "class-filter",
-                Shortcut::None,
-                Some(VALUE_REQUIRED),
-                "Filter by a specific class name",
-                Value::Null,
-                SuggestedValues::None,
-            )?
+            )?;
+        add_filter_options(command)?
             .set_help(concat!(
                 "The <info>%command.name%</info> removes given messages that are pending in the failure transport.\n",
                 "\n",
-                "    <info>php %command.full_name% {id1} [{id2} ...]</info>\n",
+                "    <info>%command.invocation% {id1} [{id2} ...]</info>\n",
                 "\n",
                 "The specific ids can be found via the messenger:failed:show command.\n",
                 "\n",
                 "You can remove all failed messages from the failure transport by using the \"--all\" option:\n",
                 "\n",
-                "    <info>php %command.full_name% --all</info>",
+                "    <info>%command.invocation% --all</info>\n",
+                "\n",
+                "Instead of ids, messages can be selected by class name, by failure time, or by both:\n",
+                "\n",
+                "    <info>%command.invocation% --class-filter='App\\Message\\SendEmail'</info>\n",
+                "    <info>%command.invocation% --failed-after='-1 hour'</info>\n",
+                "    <info>%command.invocation% --failed-after='2024-05-01 08:00' --failed-before='2024-05-01 09:30'</info>\n",
+                "\n",
+                "The \"--failed-after\" and \"--failed-before\" options accept any expression supported by\n",
+                "DateTimeImmutable and both bounds are inclusive. The failure time comes from the message\n",
+                "history, so messages that were never redelivered are never selected by these options.\n",
+                "\n",
+                "Filters cannot be combined with message ids nor with the \"--all\" option, and the number of\n",
+                "matching messages is confirmed before anything is removed.",
             ));
         Ok(())
     }
@@ -256,7 +266,8 @@ impl CommandHandler for FailedMessagesRemoveCommand {
         let should_force = input.get_option("force")?.is_truthy();
         let mut ids = to_list(input.get_argument("id")?);
         let should_delete_all_messages = input.get_option("all")?.is_truthy();
-        let class_filter = input.get_option("class-filter")?;
+        let filter = self.base.get_filter(input, !ids.is_empty())?;
+        let has_filters = !filter.is_empty();
         let show_messages = input.get_option("show-messages")?.is_truthy();
         let mut styles = SymfonyStyle::with_error_style(input, output)?;
 
@@ -273,20 +284,30 @@ impl CommandHandler for FailedMessagesRemoveCommand {
                 failure_transport_name
             };
 
-        let receiver = self.base.get_receiver(failure_transport_name.as_deref())?;
-
         let mut ids_count = ids.len();
 
-        let Some(receiver) = receiver.as_listable_receiver() else {
+        if !self
+            .base
+            .repository
+            .supports_listing(failure_transport_name.as_deref())
+            .map_err(console_error)?
+        {
             return Err(runtime(format!(
                 "The \"{}\" receiver does not support removing specific messages.",
                 failure_transport_name.unwrap_or_default()
             )));
-        };
+        }
 
-        if ids_count == 0 && !matches!(class_filter, Value::Null) {
-            let class_filter = string(&class_filter).to_string_lossy().into_owned();
-            ids = self.get_message_ids_by_class_filter(&class_filter, receiver)?;
+        if should_delete_all_messages && has_filters {
+            return Err(runtime(
+                "You cannot use the \"--all\" option together with the \"--class-filter\", \"--failed-after\" or \"--failed-before\" options.",
+            ));
+        }
+
+        if has_filters {
+            ids = self
+                .base
+                .matching_ids(failure_transport_name.as_deref(), &filter)?;
             ids_count = ids.len();
 
             if ids_count == 0 {
@@ -317,8 +338,8 @@ impl CommandHandler for FailedMessagesRemoveCommand {
         let should_display_messages = show_messages || ids_count == 1;
 
         if should_delete_all_messages {
-            Self::remove_all_messages(
-                receiver,
+            self.remove_all_messages(
+                failure_transport_name.as_deref(),
                 &mut styles,
                 should_force,
                 should_display_messages,
@@ -326,7 +347,7 @@ impl CommandHandler for FailedMessagesRemoveCommand {
         } else {
             self.remove_messages_by_id(
                 &ids,
-                receiver,
+                failure_transport_name.as_deref(),
                 &mut styles,
                 should_force,
                 should_display_messages,

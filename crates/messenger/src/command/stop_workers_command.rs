@@ -7,15 +7,20 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, clock};
+use php_value::Value;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
+use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
+use symfony_console::input::input_argument::IS_ARRAY;
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 
+use super::consume_messages_command::lossy;
 use super::{Result, console_error};
-use crate::event_listener::{RestartSignalPool, StopWorkerOnRestartSignalListener};
+use crate::event_listener::RestartSignalPool;
+use crate::exception::ExceptionClass;
+use crate::worker_restarter::WorkerRestarter;
 
 /// `StopWorkersCommand`.
 pub struct StopWorkersCommand {
@@ -55,10 +60,20 @@ impl CommandHandler for StopWorkersCommand {
     }
 
     fn configure(&mut self, command: &mut Command) -> Result<()> {
-        command.set_definition_items(Vec::new())?.set_help(concat!(
+        command.add_argument(
+            "receivers",
+            Some(IS_ARRAY),
+            "Names of the receivers/transports whose workers to stop, all workers when omitted",
+            Value::Null,
+            SuggestedValues::None,
+        )?.set_help(concat!(
             "The <info>%command.name%</info> command sends a signal to stop any <info>messenger:consume</info> processes that are running.\n",
             "\n",
-            "    <info>php %command.full_name%</info>\n",
+            "    <info>%command.invocation%</info>\n",
+            "\n",
+            "Pass the names of some receivers/transports to only stop the workers that consume them:\n",
+            "\n",
+            "    <info>%command.invocation% scheduler_default</info>\n",
             "\n",
             "Each worker command will finish the message they are currently processing\n",
             "and then exit. Worker commands are *not* automatically restarted: that\n",
@@ -73,23 +88,31 @@ impl CommandHandler for StopWorkersCommand {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        let receivers: Vec<String> = match input.get_argument("receivers")? {
+            Value::Array(names) => names.values().map(lossy).collect(),
+            _ => Vec::new(),
+        };
         let mut io = SymfonyStyle::new(input, output)?;
 
-        let saved = self
-            .restart_signal_cache_pool
-            .set_and_save(
-                StopWorkerOnRestartSignalListener::RESTART_REQUESTED_TIMESTAMP_KEY,
-                Value::Float(clock::microtime()),
-            )
-            .map_err(console_error)?;
-        if !saved {
+        let restarter = WorkerRestarter::new(Arc::clone(&self.restart_signal_cache_pool));
+        if let Err(e) = restarter.invoke(&receivers) {
+            if !e.is_a(ExceptionClass::Runtime.fqcn()) {
+                return Err(console_error(e));
+            }
             io.get_error_style()?
-                .error(&["Failed to send the signal to stop the running workers."])?;
+                .error(&[&e.message().to_string_lossy()])?;
 
             return Ok(FAILURE);
         }
 
-        io.success(&["Signal successfully sent to stop any running workers."])?;
+        if receivers.is_empty() {
+            io.success(&["Signal successfully sent to stop any running workers."])?;
+        } else {
+            io.success(&[&format!(
+                "Signal successfully sent to stop the workers that consume \"{}\".",
+                receivers.join("\", \"")
+            )])?;
+        }
 
         Ok(SUCCESS)
     }

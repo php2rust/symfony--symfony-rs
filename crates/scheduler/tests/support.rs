@@ -130,7 +130,7 @@ mod flaky {
     use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
     use symfony_cache::adapter::AdapterInterface;
     use symfony_cache::{ArrayAdapter, CacheItem};
-    use symfony_cache_contracts::{CacheInterface, Callback, ItemInterface};
+    use symfony_cache_contracts::{CacheInterface, Callback, ItemInterface, METADATA_SAVE_FAILED};
 
     use super::FlakyAdapter;
 
@@ -199,8 +199,8 @@ mod flaky {
                 let mut save = true;
                 let value = callback(&mut item, &mut save)?;
                 item.set(value);
-                if save {
-                    self.save(&item);
+                if save && !self.save(&item) {
+                    metadata.insert(METADATA_SAVE_FAILED, Value::Bool(true));
                 }
             }
             Ok(item.get())

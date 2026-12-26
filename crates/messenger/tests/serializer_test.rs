@@ -3,8 +3,7 @@
 //! The fixture classes are [`ClassModel`]s: the serializer reads them
 //! with reflection. A PHP exception knows the file and line where it was
 //! created; here the tests give each exception the line of its `new` in
-//! the upstream test. `testEncodedWithStampsIsDecodable` is pending: its
-//! `DeduplicateStamp` needs symfony/lock.
+//! the upstream test.
 //!
 //! Upstream: symfony/messenger Tests/Transport/Serialization/SerializerTest.php
 
@@ -18,7 +17,8 @@ use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Throwable, ThrowableInterface,
 };
 use symfony_messenger::stamp::{
-    BusNameStamp, DeduplicateStamp, ErrorDetailsStamp, HandledStamp, NON_SENDABLE_STAMP_INTERFACE,
+    BusNameStamp, ChainStamp, DeduplicateStamp, DelayStamp, DispatchOnFailureStamp,
+    ErrorDetailsStamp, FailedMessageStamp, HandledStamp, NON_SENDABLE_STAMP_INTERFACE,
     ReceivedStamp, RedeliveryStamp, STAMP_INTERFACE, SerializedMessageStamp, SerializerStamp,
     Stamp, ValidationStamp,
 };
@@ -35,7 +35,7 @@ use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use symfony_serializer::{Component, Context, SerializerComponent};
 use symfony_validator::constraints::group_sequence::GroupSequence;
 
-use crate::support::{DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE};
+use crate::support::{DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, SECOND_MESSAGE};
 
 const TEST_FILE: &str = "/messenger/Tests/Transport/Serialization/SerializerTest.php";
 const FIXTURES: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\";
@@ -147,6 +147,14 @@ pub(crate) static CHILD_DUMMY: LazyLock<Arc<ClassModel>> = LazyLock::new(|| {
         .extends(&DUMMY)
         .declare()
 });
+
+/// `SecondMessage`.
+pub(crate) static SECOND: LazyLock<Arc<ClassModel>> =
+    LazyLock::new(|| ClassModel::new(SECOND_MESSAGE).declare());
+
+/// `ThirdMessage`.
+pub(crate) static THIRD: LazyLock<Arc<ClassModel>> =
+    LazyLock::new(|| ClassModel::new(crate::support::THIRD_MESSAGE).declare());
 
 /// An object of `model` with `properties`.
 pub(crate) fn object(model: &Arc<ClassModel>, properties: &[(&str, &str)]) -> Object {
@@ -310,6 +318,218 @@ fn testEncodedWithStampsIsDecodable() {
     for (class, stamps) in envelope.all() {
         assert_stamps_equal(stamps, decoded.all_of(class));
     }
+}
+
+/// `new SecondMessage()`.
+fn second() -> Object {
+    object(&SECOND, &[])
+}
+
+/// `new Envelope($message, $stamps)`, as an object.
+fn enveloped(message: Object, stamps: Vec<Stamp>) -> Object {
+    envelope(message, stamps).into_object()
+}
+
+fn chain(messages: impl IntoIterator<Item = Object>) -> Stamp {
+    stamp(ChainStamp::new(messages).unwrap())
+}
+
+fn on_failure(message: Object) -> Stamp {
+    stamp(DispatchOnFailureStamp::new(message))
+}
+
+/// `provideMessageStamps()`, for one format.
+fn message_stamps() -> Vec<(&'static str, Stamp)> {
+    let delay = || stamp(DelayStamp::new(1000));
+    let other_bus = || stamp(BusNameStamp::new("other_bus"));
+    vec![
+        ("one message", chain([dummy("second")])),
+        ("messages", chain([second(), dummy("third")])),
+        (
+            "envelopes",
+            chain([
+                enveloped(dummy("second"), vec![delay()]),
+                enveloped(
+                    second(),
+                    vec![
+                        other_bus(),
+                        validation(&["foo"]),
+                        validation(&[]),
+                        validation(&["foo", "bar"]),
+                    ],
+                ),
+                enveloped(dummy("fourth"), vec![chain([dummy("fifth")])]),
+            ]),
+        ),
+        (
+            "chain with a failure message",
+            chain([enveloped(dummy("second"), vec![on_failure(second())])]),
+        ),
+        ("failure message", on_failure(dummy("failure"))),
+        (
+            "failure envelope with one stamp",
+            on_failure(enveloped(second(), vec![delay()])),
+        ),
+        (
+            "failure envelope",
+            on_failure(enveloped(
+                dummy("failure"),
+                vec![other_bus(), validation(&["foo"]), chain([second()])],
+            )),
+        ),
+        (
+            "failed message",
+            stamp(FailedMessageStamp::new(dummy("failed"))),
+        ),
+        (
+            "failed message without properties",
+            stamp(FailedMessageStamp::new(second())),
+        ),
+    ]
+}
+
+#[rstest]
+#[case(serializer())]
+#[case(xml_serializer())]
+fn testEncodedWithMessageStampIsDecodable(#[case] serializer: Serializer) {
+    for (name, stamp) in message_stamps() {
+        let encoded = serializer
+            .encode(&envelope(dummy("first"), vec![Arc::clone(&stamp)]))
+            .unwrap();
+        let decoded = serializer.decode(&encoded).unwrap();
+
+        assert!(!is_decoding_failure(&decoded), "{name}: {decoded:?}");
+        assert_object_equals(&dummy("first"), decoded.get_message());
+        assert_stamps_equal(&[Arc::clone(&stamp)], decoded.all_of(stamp.class()));
+    }
+}
+
+/// What `new Serializer()` decodes for `hello`, with a stamp header of the
+/// JSON of `[$data]`.
+fn decode_with_stamp_header(class: &str, data: PhpArray) -> Envelope {
+    LazyLock::force(&DUMMY);
+    LazyLock::force(&SECOND);
+    let data = Value::Array(PhpArray::list([Value::Array(data)]));
+    let header = php_value::json::encode(&data, 0, 512)
+        .unwrap()
+        .json
+        .unwrap();
+    serializer()
+        .decode(&php_array![
+            "body" => "{\"message\":\"hello\"}",
+            "headers" => php_array![
+                "type" => DUMMY_MESSAGE,
+                stamp_header(class) => header.as_str(),
+            ],
+        ])
+        .unwrap()
+}
+
+/// `['type' => SecondMessage::class, 'message' => [], 'stamps' => [['type'
+/// => $class, 'stamp' => $stamp]]]`.
+fn second_with_stamp(class: &str, stamp: PhpArray) -> PhpArray {
+    php_array![
+        "type" => SECOND_MESSAGE,
+        "message" => php_array![],
+        "stamps" => php_array![php_array!["type" => class, "stamp" => stamp]],
+    ]
+}
+
+/// `['messages' => [$message]]`.
+fn chain_of(message: PhpArray) -> PhpArray {
+    php_array!["messages" => php_array![message]]
+}
+
+fn assert_not_a_stamp(envelope: &Envelope) {
+    assert_eq!(
+        format!("Could not decode stamp: \"{DUMMY_MESSAGE}\" is not a \"{STAMP_INTERFACE}\"."),
+        failure(envelope).unwrap().message.to_string_lossy()
+    );
+}
+
+fn injected() -> PhpArray {
+    second_with_stamp(DUMMY_MESSAGE, php_array!["message" => "injected"])
+}
+
+#[test]
+fn testDecodingFailsWithAFailureMessageThatIsNotAStamp() {
+    let envelope = decode_with_stamp_header(DispatchOnFailureStamp::CLASS, injected());
+
+    assert_not_a_stamp(&envelope);
+}
+
+#[test]
+fn testDecodingFailsWithAChainedMessageThatIsNotAStamp() {
+    let envelope = decode_with_stamp_header(ChainStamp::CLASS, chain_of(injected()));
+
+    assert_not_a_stamp(&envelope);
+}
+
+/// `$envelope->last(ChainStamp::class)->getMessages()`.
+fn chained_messages(envelope: &Envelope) -> Vec<Object> {
+    let stamp = envelope.last_of::<ChainStamp>(ChainStamp::CLASS);
+    stamp.expect("a ChainStamp").get_messages().to_vec()
+}
+
+#[test]
+fn testDecodingDropsTheNonSendableStampsOfAChainedMessage() {
+    let message = second_with_stamp(
+        ReceivedStamp::CLASS,
+        php_array!["transportName" => "injected"],
+    );
+    let envelope = decode_with_stamp_header(ChainStamp::CLASS, chain_of(message));
+
+    assert_eq!(DUMMY_MESSAGE, envelope.message_class());
+    let messages = chained_messages(&envelope);
+    let [message] = messages.as_slice() else {
+        panic!("one message expected");
+    };
+    assert_object_equals(&second(), message);
+}
+
+#[test]
+fn testDecodedChainedSerializerStampSkipsCodeAffectingContextOptions() {
+    let callback = format!("{TESTS}DummySymfonySerializerCallback");
+    let context = php_array![
+        "callbacks" => php_array!["message" => php_array![callback.as_str(), "shout"]],
+        "datetime_format" => "Y-m-d",
+    ];
+    let message = second_with_stamp(SerializerStamp::CLASS, php_array!["context" => context]);
+    let envelope = decode_with_stamp_header(ChainStamp::CLASS, chain_of(message));
+
+    let messages = chained_messages(&envelope);
+    let message: &Envelope = messages[0].downcast_ref().unwrap();
+    let stamp = message
+        .last_of::<SerializerStamp>(SerializerStamp::CLASS)
+        .unwrap();
+    assert_eq!(
+        &php_array!["datetime_format" => "Y-m-d"],
+        stamp.get_context()
+    );
+}
+
+#[test]
+fn testTypeToClassMapAliasesDecodeToSameClassWhileEncodeUsesCanonicalName() {
+    LazyLock::force(&DUMMY);
+    let serializer = with_map(&[
+        ("legacy.type", DUMMY_MESSAGE),
+        ("current.type", DUMMY_MESSAGE),
+    ]);
+
+    for r#type in ["legacy.type", "current.type"] {
+        let decoded = serializer
+            .decode(&php_array![
+                "body" => "{\"message\":\"Hello\"}",
+                "headers" => php_array!["type" => r#type],
+            ])
+            .unwrap();
+        assert_eq!(DUMMY_MESSAGE, decoded.message_class());
+    }
+
+    let encoded = serializer
+        .encode(&envelope(dummy("Hello"), vec![]))
+        .unwrap();
+    assert_eq!(Some(Value::from("current.type")), header(&encoded, "type"));
 }
 
 #[test]
@@ -657,18 +877,26 @@ fn testGetMessageType() {
         aware.get_message_type(
             &serializer
                 .encode(&envelope(dummy("Hello"), vec![]))
-                .unwrap()
+                .unwrap(),
+            false
         )
     );
-    assert_eq!(None, aware.get_message_type(&php_array!["body" => "{}"]));
     assert_eq!(
         None,
-        aware.get_message_type(&php_array!["body" => "{}", "headers" => php_array![]])
+        aware.get_message_type(&php_array!["body" => "{}"], false)
     );
     assert_eq!(
         None,
         aware.get_message_type(
-            &php_array!["body" => "{}", "headers" => php_array!["type" => php_array![DUMMY_MESSAGE]]]
+            &php_array!["body" => "{}", "headers" => php_array![]],
+            false
+        )
+    );
+    assert_eq!(
+        None,
+        aware.get_message_type(
+            &php_array!["body" => "{}", "headers" => php_array!["type" => php_array![DUMMY_MESSAGE]]],
+            false
         )
     );
 }
@@ -691,7 +919,7 @@ fn testGetMessageTypeResolvesLogicalTypeViaTypeToClassMap() {
         serializer
             .as_message_type_aware()
             .unwrap()
-            .get_message_type(&encoded)
+            .get_message_type(&encoded, false)
     );
 }
 

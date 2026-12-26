@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use super::subscriber;
+use super::{SendFailedMessageForRetryListener, subscriber};
 use crate::event::WorkerMessageFailedEvent;
 use crate::stamp::{ErrorDetailsStamp, Stamp};
 
@@ -45,5 +45,6 @@ impl AddErrorDetailsStampListener {
 
 subscriber!(AddErrorDetailsStampListener, AddErrorDetailsStampListener::CLASS, [
     // must have higher priority than SendFailedMessageForRetryListener
-    WorkerMessageFailedEvent => "onMessageFailed" => on_message_failed, 200;
+    WorkerMessageFailedEvent => "onMessageFailed" => on_message_failed,
+        keyed 200, before [SendFailedMessageForRetryListener::CLASS], after [];
 ]);

@@ -27,6 +27,7 @@ pub type ScheduleProviders = Arc<dyn ContainerInterface<dyn ScheduleProviderInte
 pub struct SchedulerTransportFactory {
     schedule_providers: ScheduleProviders,
     clock: SharedClock,
+    use_messenger_routing: Option<bool>,
 }
 
 impl fmt::Debug for SchedulerTransportFactory {
@@ -40,12 +41,20 @@ impl SchedulerTransportFactory {
     pub const CLASS: &'static str =
         "Symfony\\Component\\Scheduler\\Messenger\\SchedulerTransportFactory";
 
-    /// `new SchedulerTransportFactory($scheduleProviders, $clock)`; the
-    /// clock is a new `Clock` when `None`.
-    pub fn new(schedule_providers: ScheduleProviders, clock: Option<SharedClock>) -> Self {
+    /// `new SchedulerTransportFactory($scheduleProviders, $clock,
+    /// $useMessengerRouting)`; the clock is a new `Clock` when `None`, and
+    /// the transports get `$useMessengerRouting` (see
+    /// [`SchedulerTransport::new`]).
+    pub fn new(
+        schedule_providers: ScheduleProviders,
+        clock: Option<SharedClock>,
+        use_messenger_routing: Option<bool>,
+    ) -> Self {
+        super::scheduled_stamp::register_classes();
         Self {
             schedule_providers,
             clock: clock.unwrap_or_else(|| Arc::new(Clock::new(None, None))),
+            use_messenger_routing,
         }
     }
 
@@ -79,12 +88,15 @@ impl SchedulerTransportFactory {
             .ok_or_else(|| {
                 Error::invalid_argument(format!("The schedule \"{schedule_name}\" is not found."))
             })?;
-        Ok(SchedulerTransport::new(Box::new(MessageGenerator::new(
-            provider,
-            schedule_name,
-            Some(Arc::clone(&self.clock)),
-            None,
-        ))))
+        Ok(SchedulerTransport::new(
+            Box::new(MessageGenerator::new(
+                provider,
+                schedule_name,
+                Some(Arc::clone(&self.clock)),
+                None,
+            )),
+            self.use_messenger_routing,
+        ))
     }
 }
 

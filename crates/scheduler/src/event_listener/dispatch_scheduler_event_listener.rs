@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::{Object, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface as ListenerDispatcher, EventObject, EventSubscriber,
     Subscription, UndefinedMethod,
@@ -18,11 +18,13 @@ use symfony_messenger::container::ContainerInterface;
 use symfony_messenger::event::{
     WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
 };
+use symfony_messenger::redispatch_message::RedispatchMessage;
 use symfony_messenger::stamp::{HandledStamp, stamp_as};
 use symfony_messenger::transport::receiver::ReceiverInterface;
 
 use crate::event::{FailureEvent, PostRunEvent, PreRunEvent};
-use crate::messenger::{ScheduleProviders, ScheduledStamp, SchedulerThrowable};
+use crate::messenger::{ScheduleProviders, ScheduledStamp, SchedulerThrowable, register_classes};
+use crate::schedule::Schedule;
 
 /// The receivers by transport name (a service locator).
 pub type Receivers = Arc<dyn ContainerInterface<dyn ReceiverInterface>>;
@@ -52,6 +54,7 @@ impl DispatchSchedulerEventListener {
         event_dispatcher: Arc<dyn EventDispatcherInterface>,
         receiver_locator: Option<Receivers>,
     ) -> Self {
+        register_classes();
         Self {
             schedule_provider_locator,
             event_dispatcher,
@@ -78,16 +81,17 @@ impl DispatchSchedulerEventListener {
         else {
             return Ok(());
         };
+        let schedule = provider.get_schedule();
         let result = envelope
             .last_of::<HandledStamp>(HandledStamp::CLASS)
             .map_or(Value::Null, |handled| handled.get_result().clone());
         let mut post_run = PostRunEvent::new(
-            provider.get_schedule(),
+            Arc::clone(&schedule),
             stamp.message_context,
-            Arc::clone(envelope.get_message()),
+            Self::get_message(envelope),
             result,
         );
-        self.event_dispatcher.dispatch(&mut post_run, None)
+        self.dispatch(&schedule, &mut post_run)
     }
 
     /// `onMessageReceived($event)`.
@@ -109,12 +113,13 @@ impl DispatchSchedulerEventListener {
         else {
             return Ok(());
         };
+        let schedule = provider.get_schedule();
         let mut pre_run = PreRunEvent::new(
-            provider.get_schedule(),
+            Arc::clone(&schedule),
             stamp.message_context,
-            Arc::clone(envelope.get_message()),
+            Self::get_message(&envelope),
         );
-        self.event_dispatcher.dispatch(&mut pre_run, None)?;
+        self.dispatch(&schedule, &mut pre_run)?;
 
         if pre_run.should_cancel(None) {
             event.should_handle(Some(false));
@@ -147,13 +152,41 @@ impl DispatchSchedulerEventListener {
         else {
             return Ok(());
         };
+        let schedule = provider.get_schedule();
         let mut failure = FailureEvent::new(
-            provider.get_schedule(),
+            Arc::clone(&schedule),
             stamp.message_context,
-            Arc::clone(envelope.get_message()),
+            Self::get_message(envelope),
             SchedulerThrowable::error_of(event.get_throwable()),
         );
-        self.event_dispatcher.dispatch(&mut failure, None)
+        self.dispatch(&schedule, &mut failure)
+    }
+
+    /// Notifies the listeners of the application, then the ones registered
+    /// on the schedule itself.
+    fn dispatch(
+        &self,
+        schedule: &Schedule,
+        event: &mut dyn EventObject,
+    ) -> Result<(), DispatchError> {
+        self.event_dispatcher.dispatch(event, None)?;
+        match schedule.get_event_dispatcher() {
+            Some(listeners) => listeners.dispatch(event, None),
+            None => Ok(()),
+        }
+    }
+
+    /// The message of the envelope, unwrapped when a scheduler transport
+    /// redispatches it, so that listeners always get the scheduled message.
+    fn get_message(envelope: &Envelope) -> Object {
+        let message = envelope.get_message();
+        let Some(redispatch) = RedispatchMessage::of(message) else {
+            return Arc::clone(message);
+        };
+        redispatch.envelope.downcast_ref::<Envelope>().map_or_else(
+            || Arc::clone(&redispatch.envelope),
+            |envelope| Arc::clone(envelope.get_message()),
+        )
     }
 
     fn get_scheduled_stamp(&self, envelope: &Envelope) -> Option<ScheduledStamp> {

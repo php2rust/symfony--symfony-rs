@@ -1,5 +1,10 @@
 //! Upstream: symfony/messenger Tests/WorkerTest.php
 
+mod batches;
+mod cooldown;
+mod execution;
+mod parallel;
+
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -26,8 +31,8 @@ use symfony_messenger::exception::{
     WrappedExceptions, downcast, thrown, wrapped_exceptions,
 };
 use symfony_messenger::handler::{
-    Acknowledger, BatchHandler, BatchHandlerInterface, HandlerDescriptor, HandlersLocator, Job,
-    acknowledger_of,
+    Acknowledger, BatchHandler, BatchHandlerInterface, BatchProcess, HandlerDescriptor,
+    HandlersLocator, Job, acknowledger_of,
 };
 use symfony_messenger::middleware::{
     HandleMessageMiddleware, Middleware, MiddlewareInterface, StackInterface,
@@ -46,7 +51,7 @@ use symfony_rate_limiter::{RateLimiterFactory, RateLimiterFactoryInterface};
 
 use crate::dummy_receiver::{DummyReceiver, FailingReceiver, Keepalive, receiver};
 use crate::support::{
-    DUMMY_MESSAGE, DummyStamp, MockSender, RecordingLogger, dummy_message, fixture_message,
+    DUMMY_MESSAGE, DummyStamp, MockSender, RecordingLogger, dummy_message, fixture_message, logged,
     same_envelopes,
 };
 
@@ -1076,6 +1081,23 @@ const DUMMY_BATCH_HANDLER: &str = "Symfony\\Component\\Messenger\\Tests\\DummyBa
 const ANONYMOUS_BATCH_HANDLER: &str =
     "Symfony\\Component\\Messenger\\Handler\\BatchHandlerInterface@anonymous";
 
+/// `$logs === $expected`, for the records of the level "info".
+fn assert_logs(logger: &RecordingLogger, expected: &[(&str, psr_log::Context)]) {
+    let records = logger.at(LogLevel::Info);
+    assert_eq!(expected.len(), records.len());
+    for ((message, context), (logged_message, logged_context)) in expected.iter().zip(&records) {
+        assert_eq!(message, logged_message);
+        assert_eq!(context.len(), logged_context.len(), "{message}");
+        for (key, _) in context {
+            assert_eq!(
+                logged(context, key),
+                logged(logged_context, key),
+                "{message}"
+            );
+        }
+    }
+}
+
 /// `$message->getMessage()` of a `DummyMessage`.
 fn text_of(message: &Object) -> String {
     message
@@ -1219,6 +1241,80 @@ fn create_batch_handler(
     process: impl Fn(&[Job]) -> Result<()> + Send + Sync + 'static,
 ) -> Arc<BatchHandler> {
     Arc::new(BatchHandler::new(ANONYMOUS_BATCH_HANDLER, Box::new(process)).with_batch_size(3))
+}
+
+/// `createSynchronousBatchHandler($batchSize, $process)`: a batch handler
+/// without the trait, which flushes inside the call that fills the batch.
+struct SynchronousBatch {
+    batch_size: usize,
+    process: BatchProcess,
+    jobs: Mutex<Vec<Job>>,
+}
+
+fn create_synchronous_batch_handler(
+    batch_size: usize,
+    process: impl Fn(&[Job]) -> Result<()> + Send + Sync + 'static,
+    options: PhpArray,
+) -> HandlerDescriptor {
+    let handler = Arc::new(SynchronousBatch {
+        batch_size,
+        process: Box::new(process),
+        jobs: Mutex::default(),
+    });
+    let invoked = Arc::clone(&handler);
+    HandlerDescriptor::batch(
+        handler,
+        Arc::new(move |arguments: &[Value]| invoked.invoke(arguments)),
+        options,
+    )
+}
+
+impl SynchronousBatch {
+    /// `__invoke(DummyMessage $message, ?Acknowledger $ack = null)`.
+    fn invoke(&self, arguments: &[Value]) -> Result<Value> {
+        let (Some(Value::Object(message)), Some(ack)) = (
+            arguments.first(),
+            arguments.get(1).and_then(acknowledger_of),
+        ) else {
+            panic!("a message and its acknowledger");
+        };
+        let count = {
+            let mut jobs = self.jobs.lock().unwrap();
+            jobs.push((Arc::clone(message), ack));
+            jobs.len()
+        };
+        if count < self.batch_size {
+            return Ok(Value::Int(i64::try_from(count).unwrap()));
+        }
+        self.flush(true)?;
+
+        Ok(Value::Int(0))
+    }
+}
+
+impl BatchHandlerInterface for SynchronousBatch {
+    fn flush(&self, force: bool) -> Result<()> {
+        if !force {
+            return Ok(());
+        }
+        let jobs = std::mem::take(&mut *self.jobs.lock().unwrap());
+        if jobs.is_empty() {
+            return Ok(());
+        }
+        (self.process)(&jobs)
+    }
+
+    fn debug_type(&self) -> String {
+        ANONYMOUS_BATCH_HANDLER.to_owned()
+    }
+}
+
+/// `foreach ($jobs as [$message, $ack]) $ack->ack($message->getMessage());`.
+fn ack_with_text(jobs: &[Job]) -> Result<()> {
+    for (message, ack) in jobs {
+        ack.ack(Value::from(text_of(message)))?;
+    }
+    Ok(())
 }
 
 /// `createTransactionMiddleware()`: like `doctrine_transaction`, rolls back
@@ -1371,16 +1467,19 @@ fn testBatchProcessing() {
     assert!(Arc::ptr_eq(&expected_messages[1], &processed[1]));
 }
 
-/// `TraceableMessageBus` for `getDispatchedMessages()`: counts the
-/// dispatches it passes on.
+/// `TraceableMessageBus` for `getDispatchedMessages()`: records which of
+/// the dispatches it passes on flush the batch handlers.
 struct CountingBus {
     bus: Arc<dyn MessageBusInterface>,
-    dispatched: AtomicUsize,
+    flushes: Mutex<Vec<bool>>,
 }
 
 impl MessageBusInterface for CountingBus {
     fn dispatch(&self, message: Object, stamps: Vec<Stamp>) -> Result<Envelope> {
-        self.dispatched.fetch_add(1, Ordering::SeqCst);
+        let is_flush = Envelope::wrap(Arc::clone(&message), stamps.clone())
+            .last(FlushBatchHandlersStamp::CLASS)
+            .is_some();
+        self.flushes.lock().unwrap().push(is_flush);
         self.bus.dispatch(message, stamps)
     }
 }
@@ -1404,7 +1503,7 @@ fn testCompletedBatchIsNotRedispatchedWhileWorkerIsIdle() {
             false,
             Some(Arc::clone(&clock) as Arc<dyn ClockInterface>),
         ))]),
-        dispatched: AtomicUsize::new(0),
+        flushes: Mutex::default(),
     });
 
     let worker = Worker::new(
@@ -1426,7 +1525,9 @@ fn testCompletedBatchIsNotRedispatchedWhileWorkerIsIdle() {
             .all(|(a, b)| Arc::ptr_eq(a, b))
     );
     assert_eq!(10, receiver.get_acknowledge_count());
-    assert_eq!(10, bus.dispatched.load(Ordering::SeqCst));
+    let flushes = bus.flushes.lock().unwrap();
+    assert_eq!(11, flushes.len());
+    assert_eq!(Some(10), flushes.iter().position(|flush| *flush));
 }
 
 /// Throws "Flush dispatch failed." after a flush dispatch.
@@ -1492,7 +1593,16 @@ fn testBatchAckDoesNotHideTheFailureOfAnotherHandler() {
     let receiver = DummyReceiver::of(vec![vec![envelope("Hey")], vec![envelope("Bob")]]).shared();
 
     let bus = bus_of(vec![handle_middleware(vec![
-        DummyBatch::new(2, Some(1)).descriptor(),
+        create_synchronous_batch_handler(
+            2,
+            |jobs| {
+                for (message, ack) in jobs {
+                    ack.ack(Value::Object(Arc::clone(message)))?;
+                }
+                Ok(())
+            },
+            PhpArray::new(),
+        ),
         HandlerDescriptor::closure(
             |arguments| {
                 if "Bob" == text_arg(arguments) {
@@ -1717,12 +1827,10 @@ fn testRetrySkipsTheBatchHandlerThatAlreadySucceeded() {
 
 #[test]
 fn testBatchHandlersFlushedDuringAFailedDispatchRunAgainOnRetry() {
-    let first = Coordinated::new(2, false);
-    let second = Coordinated::new(2, false);
     let receiver = DummyReceiver::of(vec![vec![envelope("Hey")], vec![envelope("Bob")]]).shared();
     let bus = bus_of(vec![handle_middleware(vec![
-        first.descriptor(alias("first")),
-        second.descriptor(alias("second")),
+        create_synchronous_batch_handler(2, ack_with_text, alias("first")),
+        create_synchronous_batch_handler(2, ack_with_text, alias("second")),
         HandlerDescriptor::closure(
             |arguments| {
                 if "Bob" == text_arg(arguments) {
@@ -2096,22 +2204,26 @@ fn testAcksOfABatchFlushedDuringAFailedDispatchBecomeFailures() {
     let transaction = Arc::new(TransactionMiddleware::default());
 
     let pending = Arc::clone(&transaction);
-    let batch_handler = create_batch_handler(move |jobs| {
-        for (message, ack) in jobs {
-            pending.pending.lock().unwrap().push(text_of(message));
+    let batch_handler = create_synchronous_batch_handler(
+        3,
+        move |jobs| {
+            for (message, ack) in jobs {
+                pending.pending.lock().unwrap().push(text_of(message));
 
-            if "Joe" == text_of(message) {
-                ack.nack(thrown("RuntimeException", "Batch failed."))?;
-            } else {
-                ack.ack(Value::from("batch result"))?;
+                if "Joe" == text_of(message) {
+                    ack.nack(thrown("RuntimeException", "Batch failed."))?;
+                } else {
+                    ack.ack(Value::from("batch result"))?;
+                }
             }
-        }
-        Ok(())
-    });
+            Ok(())
+        },
+        PhpArray::new(),
+    );
 
     let bus = bus_of(vec![
         Arc::clone(&transaction) as Middleware,
-        handle_middleware(vec![batch_handler.descriptor(PhpArray::new()), bob_fails()]),
+        handle_middleware(vec![batch_handler, bob_fails()]),
     ]);
 
     let dispatcher = dispatcher();

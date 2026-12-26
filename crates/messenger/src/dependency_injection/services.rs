@@ -35,7 +35,7 @@ use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 
 use crate::container::ContainerInterface;
-use crate::exception::{ExceptionClass, MessengerException};
+use crate::exception::{ExceptionClass, MessengerException, Throwable};
 use crate::handler::handler_descriptor::{HandlerDescriptor, HandlerFn};
 use crate::handler::handlers_locator::{HandlersLocator, HandlersLocatorInterface};
 use crate::middleware::{
@@ -48,6 +48,7 @@ use crate::transport::sender::{SenderInterface, SendersLocator, SendersLocatorIn
 use crate::transport::serialization::SerializerInterface;
 use crate::{Envelope, MessageBus, MessageBusInterface, TraceableMessageBus};
 
+mod stamps;
 mod transport;
 
 pub use transport::{
@@ -235,7 +236,7 @@ impl MiddlewareObject {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         if let MiddlewareState::Pending(build, logger) = &mut *state {
             let middleware = build.take().map_or_else(
-                || Arc::new(FailedMessageProcessingMiddleware) as Middleware,
+                || Arc::new(FailedMessageProcessingMiddleware::new(None)) as Middleware,
                 |build| build(logger.take()),
             );
             *state = MiddlewareState::Built(middleware);
@@ -320,6 +321,20 @@ impl MiddlewareInterface for NotAMiddleware {
     }
 }
 
+/// A middleware service that the container cannot create: the bus throws
+/// the container's exception when it reaches this middleware.
+struct NotCreated(Throwable);
+
+impl MiddlewareInterface for NotCreated {
+    fn handle(
+        &self,
+        _envelope: Envelope,
+        _stack: &dyn StackInterface,
+    ) -> crate::exception::Result<Envelope> {
+        Err(Arc::clone(&self.0))
+    }
+}
+
 /// The middleware of a container value: a middleware service, or one
 /// that throws PHP's error for another value.
 fn middleware_or_error(value: &Value) -> Middleware {
@@ -350,10 +365,18 @@ fn new_message_bus(arguments: &PhpArray) -> Result<Value> {
         .is_some()
     {
         MessageBus::aggregate(Arc::new(move || {
-            iterable_values(&handlers)
-                .iter()
-                .map(middleware_or_error)
-                .collect()
+            symfony_dependency_injection::object::downcast::<RewindableGenerator>(&handlers)
+                .map_or_default(|generator| {
+                    generator
+                        .get_iterator()
+                        .map(|item| match item {
+                            Ok((_, value)) => middleware_or_error(&value),
+                            Err(e) => Arc::new(NotCreated(Arc::new(
+                                symfony_dependency_injection::exception::to_thrown(e),
+                            ))),
+                        })
+                        .collect()
+                })
         }))
     } else if handlers.is_null() {
         MessageBus::new(Vec::new())
@@ -523,10 +546,28 @@ pub fn serializer_of(value: &Value) -> Option<Arc<dyn SerializerInterface>> {
     Some(Arc::clone(&object.serializer))
 }
 
-/// `new SigningSerializer($inner, $signingKey, $signedMessageTypes,
-/// $algorithm)`.
+/// The items of an array as strings.
+fn strings(values: &PhpArray) -> Vec<String> {
+    values
+        .values()
+        .filter_map(Value::to_php_string)
+        .map(|value| value.to_string_lossy().into_owned())
+        .collect()
+}
+
+/// A `?array` argument with strings.
+fn optional_strings(arguments: &PhpArray, index: i64, name: &str) -> Option<Vec<String>> {
+    match argument(arguments, index, name) {
+        Value::Array(values) => Some(strings(&values)),
+        _ => None,
+    }
+}
+
+/// `new SigningSerializer($inner, $signingKey, $algorithm,
+/// $acceptUnverified)`, or with a list of message types for `$algorithm`
+/// (deprecated).
 fn new_signing_serializer(arguments: &PhpArray) -> Result<Value> {
-    use crate::transport::serialization::SigningSerializer;
+    use crate::transport::serialization::{SigningKeys, SigningSerializer};
 
     let error = |position: i64, name: &str, expected: &str, given: &Value| {
         let method = format!("{}::__construct", SigningSerializer::CLASS);
@@ -538,24 +579,41 @@ fn new_signing_serializer(arguments: &PhpArray) -> Result<Value> {
             "Symfony\\Component\\Messenger\\Transport\\Serialization\\SerializerInterface";
         error(1, "inner", interface, &inner_value)
     })?;
-    let types = match argument(arguments, 2, "signedMessageTypes") {
-        Value::Array(types) => types
-            .values()
-            .filter_map(Value::to_php_string)
-            .map(|class| class.to_string_lossy().into_owned())
-            .collect(),
-        other => return Err(error(3, "signedMessageTypes", "array", &other)),
+    let keys = match argument(arguments, 1, "signingKey") {
+        Value::String(key) => SigningKeys::from(key),
+        Value::Object(key) if key.instance_of("Stringable") => SigningKeys::from(key),
+        Value::Array(keys) => SigningKeys::from(&keys),
+        other => return Err(error(2, "signingKey", "Stringable|array|string", &other)),
     };
-    let algorithm = argument(arguments, 3, "algorithm").to_php_string();
-    let algorithm = algorithm.map(|algorithm| algorithm.to_string_lossy().into_owned());
-    let new = |key| SigningSerializer::new(inner, key, types, algorithm.as_deref());
-    let serializer = match argument(arguments, 1, "signingKey") {
-        Value::String(key) => new(key),
-        Value::Object(key) if key.instance_of("Stringable") => {
-            new(php_value::PhpString::default()).with_stringable_key(key)
+    let accept_unverified = argument(arguments, 3, "acceptUnverified");
+    let text = |value: &Value| match value {
+        Value::String(text) => Some(text.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    let serializer = match argument(arguments, 2, "algorithm") {
+        Value::Array(types) => SigningSerializer::with_signed_message_types(
+            inner,
+            keys,
+            strings(&types),
+            text(&accept_unverified).as_deref(),
+        ),
+        _ if matches!(accept_unverified, Value::String(_)) => {
+            return Err(Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "Argument 4 passed to \"{}::__construct()\" must be of type bool, string given.",
+                    SigningSerializer::CLASS
+                ),
+            ));
         }
-        other => return Err(error(2, "signingKey", "Stringable|string", &other)),
-    };
+        algorithm => SigningSerializer::new(
+            inner,
+            keys,
+            text(&algorithm).as_deref(),
+            accept_unverified.is_truthy(),
+        ),
+    }
+    .map_err(|e| Error::new(ErrorKind::Other(e.class()), e.message().to_string_lossy()))?;
     Ok(SerializerObject::value(
         SigningSerializer::CLASS,
         Arc::new(serializer),
@@ -617,10 +675,9 @@ fn new_decode_failed_message(arguments: &PhpArray) -> Value {
             locator,
             convert: serializer_of,
         });
-    simple_middleware(
-        DecodeFailedMessageMiddleware::CLASS,
-        Arc::new(DecodeFailedMessageMiddleware::new(container)),
-    )
+    let middleware = DecodeFailedMessageMiddleware::new(container)
+        .with_failure_transport_names(optional_strings(arguments, 1, "failureTransportNames"));
+    simple_middleware(DecodeFailedMessageMiddleware::CLASS, Arc::new(middleware))
 }
 
 /// A senders locator service.
@@ -998,10 +1055,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(DispatchAfterCurrentBusMiddleware::new()),
         ))
     });
-    add(registry, FAILED_MESSAGE_PROCESSING, |_| {
+    add(registry, FAILED_MESSAGE_PROCESSING, |a| {
+        let names = optional_strings(a, 0, "failureTransportNames");
         Ok(simple_middleware(
             FAILED_MESSAGE_PROCESSING,
-            Arc::new(FailedMessageProcessingMiddleware),
+            Arc::new(FailedMessageProcessingMiddleware::new(names)),
         ))
     });
     add(registry, DecodeFailedMessageMiddleware::CLASS, |a| {
@@ -1036,6 +1094,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         crate::transport::serialization::SigningSerializer::CLASS,
         new_signing_serializer,
     );
+    stamps::register_classes(registry);
     #[cfg(feature = "serializer")]
     add(registry, SERIALIZER, transport::new_serializer);
     #[cfg(feature = "lock")]

@@ -101,7 +101,7 @@ symfony/matrix-notifier	v8.1.15	63f99df2d66d095cd3932f3f90a882c36c708599	https:/
 symfony/mattermost-notifier	v8.1.0	351d08817a1618ed0c6bd41424a718574ca89079	https://github.com/symfony/mattermost-notifier.git
 symfony/message-bird-notifier	v8.1.0	cd0c6884121fbec8bc38efdce7e4a87bfc30a488	https://github.com/symfony/message-bird-notifier.git
 symfony/message-media-notifier	v8.1.0	03a385f5e34f19e227ac6b31cc19fd2e7e3d4efe	https://github.com/symfony/message-media-notifier.git
-symfony/messenger	v8.1.15	d7f83780c24cc728357b1039efa647d322050f74	https://github.com/symfony/messenger.git
+symfony/messenger	v8.2.2	992005f5d5151a54027bc852dccf2870d1353229	https://github.com/symfony/messenger.git
 symfony/microsoft-graph-mailer	v8.1.15	51f2fe97c78fe684578f96a773a58dcb5943e03c	https://github.com/symfony/microsoft-graph-mailer.git
 symfony/microsoft-teams-notifier	v8.1.14	d34d3e57ee31275e23806de5c2e5dd90b664cb8e	https://github.com/symfony/microsoft-teams-notifier.git
 symfony/mime	v8.2.2	22111da90250ee557ebd67161ae7e66cb7b95f90	https://github.com/symfony/mime.git
@@ -140,7 +140,7 @@ symfony/rocket-chat-notifier	v8.1.14	98157bf7dcb5d88ee0532118c633e6ac0fb2925b	ht
 symfony/routing	v8.2.2	a5496397cbc2be35e9fa19dd5bfccbf35ef73006	https://github.com/symfony/routing.git
 symfony/runtime	v8.2.1	f73948381537bee9c97662d36ffe17d5658c9131	https://github.com/symfony/runtime.git
 symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
-symfony/scheduler	v8.1.15	79e7835b45dc8001125fffb820cc50f000366d32	https://github.com/symfony/scheduler.git
+symfony/scheduler	v8.2.2	fff61ab08b04fed223ebc31eb44a681c5b0d9329	https://github.com/symfony/scheduler.git
 symfony/security-bundle	v8.1.15	2e9c9c680d0df6f4d8d39af3f33b2ad3b471c4be	https://github.com/symfony/security-bundle.git
 symfony/security-core	v8.2.2	f2000fe26901772676bf4f12553b94d87a79ff13	https://github.com/symfony/security-core.git
 symfony/security-csrf	v8.2.0	1accd7935b9e0113141e21903ebb8e8748825e1d	https://github.com/symfony/security-csrf.git

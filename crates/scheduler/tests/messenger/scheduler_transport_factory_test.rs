@@ -57,6 +57,7 @@ fn make_transport_factory_with_stubs() -> SchedulerTransportFactory {
             Arc::new(SomeScheduleProvider::new(Vec::new())),
         )]),
         Some(mock_clock()),
+        Some(false),
     )
 }
 
@@ -74,22 +75,28 @@ fn testCreateTransport() {
         RecurringMessage::trigger(Arc::clone(&trigger), object("default"));
     let custom_recurring_message = RecurringMessage::trigger(trigger, object("custom"));
 
-    let default = SchedulerTransport::new(Box::new(MessageGenerator::new(
-        Arc::new(SomeScheduleProvider::new(vec![
-            default_recurring_message.clone(),
-        ])),
-        "default",
-        Some(Arc::clone(&clock)),
-        None,
-    )));
-    let custom = SchedulerTransport::new(Box::new(MessageGenerator::new(
-        Arc::new(SomeScheduleProvider::new(vec![
-            custom_recurring_message.clone(),
-        ])),
-        "custom",
-        Some(Arc::clone(&clock)),
-        None,
-    )));
+    let default = SchedulerTransport::new(
+        Box::new(MessageGenerator::new(
+            Arc::new(SomeScheduleProvider::new(vec![
+                default_recurring_message.clone(),
+            ])),
+            "default",
+            Some(Arc::clone(&clock)),
+            None,
+        )),
+        Some(false),
+    );
+    let custom = SchedulerTransport::new(
+        Box::new(MessageGenerator::new(
+            Arc::new(SomeScheduleProvider::new(vec![
+                custom_recurring_message.clone(),
+            ])),
+            "custom",
+            Some(Arc::clone(&clock)),
+            None,
+        )),
+        Some(false),
+    );
 
     let factory = SchedulerTransportFactory::new(
         providers(vec![
@@ -103,6 +110,7 @@ fn testCreateTransport() {
             ),
         ]),
         Some(clock),
+        Some(false),
     );
 
     assert_eq!(

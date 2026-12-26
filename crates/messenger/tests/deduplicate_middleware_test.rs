@@ -6,18 +6,27 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use php_value::{PhpArray, Value};
+use rstest::rstest;
 use symfony_lock::exception::Result as LockResult;
 use symfony_lock::persisting_store_interface::PersistingStoreInterface;
-use symfony_lock::store::{FlockStore, SemaphoreStore};
-use symfony_lock::{Exception as LockException, Key, LockFactory, Store};
-use symfony_messenger::Envelope;
+use symfony_lock::store::{FlockStore, InMemoryStore, SemaphoreStore};
+use symfony_lock::{Exception as LockException, Key, LockFactory, LockInterface as _, Store};
+use symfony_messenger::container::ServiceMap;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable, thrown};
+use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
 use symfony_messenger::middleware::{
-    Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
+    DeduplicateMiddleware, HandleMessageMiddleware, Middleware, MiddlewareInterface,
+    SendMessageMiddleware, StackInterface, StackMiddleware,
 };
-use symfony_messenger::stamp::{DeduplicateStamp, ReceivedStamp, Stamp};
+use symfony_messenger::stamp::{
+    DeduplicateStamp, ReceivedStamp, RedispatchStamp, Stamp, TrustStamp,
+};
+use symfony_messenger::transport::in_memory::InMemoryTransport;
+use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
-use crate::support::{CallbackMiddleware, dummy_message, get_stack_mock};
+use crate::support::{CallbackMiddleware, DUMMY_MESSAGE, dummy_message, get_stack_mock};
 
 /// Calls of a [`MockStore`] method, and what it does.
 type Answer = Box<dyn Fn() -> LockResult<bool> + Send + Sync>;
@@ -276,4 +285,138 @@ fn testSendExceptionIsKeptWhenTheLockCannotBeReleased() {
     assert_eq!(1, store.count("save"));
     assert_eq!(1, store.count("delete"));
     assert_eq!(1, store.count("exists"));
+}
+
+/// `createRedispatchedEnvelope($onlyDeduplicateInQueue)`: its stamps.
+fn redispatched(only_deduplicate_in_queue: bool) -> Vec<Stamp> {
+    vec![
+        dedup_stamp(only_deduplicate_in_queue),
+        Arc::new(ReceivedStamp::new("scheduler_default")),
+        Arc::new(TrustStamp::trusted()),
+        Arc::new(RedispatchStamp::new()),
+    ]
+}
+
+/// `new DeduplicateStamp('id', 300.0, $onlyDeduplicateInQueue)`.
+fn dedup_stamp(only_deduplicate_in_queue: bool) -> Stamp {
+    Arc::new(DeduplicateStamp::with_options(
+        "id",
+        Some(300.0),
+        only_deduplicate_in_queue,
+    ))
+}
+
+fn in_memory_lock_factory() -> LockFactory {
+    LockFactory::new(Arc::new(InMemoryStore::new()))
+}
+
+#[rstest]
+#[case(false)]
+#[case(true)]
+fn testTrustedRedispatchIsDeduplicated(#[case] only_deduplicate_in_queue: bool) {
+    let transport = Arc::new(InMemoryTransport::new(None, None));
+    let mut senders = ServiceMap::<dyn SenderInterface>::default();
+    senders.set("async", Arc::clone(&transport) as Arc<dyn SenderInterface>);
+    let senders_map = vec![(DUMMY_MESSAGE.to_owned(), vec!["async".to_owned()])];
+    let bus = MessageBus::new(vec![
+        Arc::new(DeduplicateMiddleware::new(in_memory_lock_factory())),
+        Arc::new(SendMessageMiddleware::new(
+            Arc::new(SendersLocator::new(senders_map, Arc::new(senders))),
+            None,
+            true,
+        )),
+        Arc::new(HandleMessageMiddleware::new(
+            Arc::new(HandlersLocator::new(vec![])),
+            true,
+            None,
+        )),
+    ]);
+    let sent = || transport.get_sent().unwrap();
+    let redispatch = || {
+        bus.dispatch(
+            dummy_message("Hello"),
+            redispatched(only_deduplicate_in_queue),
+        )
+        .unwrap()
+    };
+
+    bus.dispatch(
+        dummy_message("Hello"),
+        vec![dedup_stamp(only_deduplicate_in_queue)],
+    )
+    .unwrap();
+    redispatch();
+    assert_eq!(1, sent().len());
+
+    let received = sent()[0].with_stamp(ReceivedStamp::new("async"));
+    bus.dispatch(received.into_object(), vec![]).unwrap();
+    redispatch();
+    redispatch();
+    assert_eq!(2, sent().len());
+}
+
+#[test]
+fn testTrustedRedispatchHandledInProcessReleasesTheLockOnceHandled() {
+    let store: Store = Arc::new(InMemoryStore::new());
+    let acquire = {
+        let store = Arc::clone(&store);
+        move || {
+            LockFactory::new(Arc::clone(&store))
+                .create_lock("id", Some(300.0), true)
+                .acquire(false)
+                .unwrap()
+        }
+    };
+    let locked_while_handled = Arc::new(Mutex::new(None));
+    let locked = Arc::clone(&locked_while_handled);
+    let acquire_in_handler = acquire.clone();
+    let handler = HandlerDescriptor::closure(
+        move |_| {
+            *locked.lock().unwrap() = Some(!acquire_in_handler());
+            Ok(Value::Null)
+        },
+        PhpArray::new(),
+    );
+    let bus = MessageBus::new(vec![
+        Arc::new(DeduplicateMiddleware::new(LockFactory::new(store))),
+        Arc::new(SendMessageMiddleware::new(
+            Arc::new(SendersLocator::new(
+                vec![],
+                Arc::new(ServiceMap::<dyn SenderInterface>::default()),
+            )),
+            None,
+            true,
+        )),
+        Arc::new(HandleMessageMiddleware::new(
+            Arc::new(HandlersLocator::new(vec![(
+                DUMMY_MESSAGE.to_owned(),
+                vec![handler],
+            )])),
+            false,
+            None,
+        )),
+    ]);
+
+    bus.dispatch(dummy_message("Hello"), redispatched(false))
+        .unwrap();
+
+    assert_eq!(Some(true), *locked_while_handled.lock().unwrap());
+    assert!(acquire());
+}
+
+#[rstest]
+#[case::no_trust_stamp(None)]
+// what `unserialize()` gives
+#[case::trust_stamp_read_from_a_message(
+    Some(TrustStamp::from_properties(&PhpArray::new()).unwrap())
+)]
+fn testUntrustedRedispatchIsHandledAsReceived(#[case] trust_stamp: Option<TrustStamp>) {
+    let decorator = DeduplicateMiddleware::new(in_memory_lock_factory());
+    handle(&decorator, dedup_envelope(), true);
+
+    let mut stamps: Vec<Stamp> = vec![received(), Arc::new(RedispatchStamp::new())];
+    if let Some(trust_stamp) = trust_stamp {
+        stamps.push(Arc::new(trust_stamp));
+    }
+    handle(&decorator, dedup_envelope().with(stamps), true);
 }

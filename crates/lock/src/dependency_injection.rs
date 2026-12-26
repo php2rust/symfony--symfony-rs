@@ -17,6 +17,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry,
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 
+use crate::LockInterface;
 use crate::exception::Exception;
 use crate::lock::Store;
 use crate::lock_factory::LockFactory;
@@ -27,6 +28,15 @@ use crate::store::{FlockStore, InMemoryStore};
 pub const LOCK_FACTORY: &str = "Symfony\\Component\\Lock\\LockFactory";
 /// `PersistingStoreInterface::class`.
 pub const PERSISTING_STORE_INTERFACE: &str = "Symfony\\Component\\Lock\\PersistingStoreInterface";
+
+/// `Lock::class`.
+pub const LOCK: &str = "Symfony\\Component\\Lock\\Lock";
+
+/// `LockInterface::class`.
+pub const LOCK_INTERFACE: &str = "Symfony\\Component\\Lock\\LockInterface";
+
+/// `SharedLockInterface::class`.
+const SHARED_LOCK_INTERFACE: &str = "Symfony\\Component\\Lock\\SharedLockInterface";
 
 /// `StoreFactory::class`.
 pub const STORE_FACTORY: &str = "Symfony\\Component\\Lock\\Store\\StoreFactory";
@@ -73,7 +83,8 @@ pub fn store_of(value: &Value) -> Option<Store> {
     Some(Arc::clone(&object.store))
 }
 
-/// A `LockFactory` service: `setLogger($logger)`.
+/// A `LockFactory` service: `setLogger($logger)` and
+/// `createLock($resource, $ttl, $autoRelease)`.
 pub struct LockFactoryObject(Mutex<LockFactory>);
 
 impl fmt::Debug for LockFactoryObject {
@@ -103,7 +114,7 @@ impl PhpObject for LockFactoryObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["setLogger".to_owned()]
+        vec!["setLogger".to_owned(), "createLock".to_owned()]
     }
 
     fn call_method(
@@ -111,6 +122,9 @@ impl PhpObject for LockFactoryObject {
         name: &str,
         arguments: &[Value],
     ) -> Option<std::result::Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("createLock") {
+            return Some(self.create_lock(arguments));
+        }
         if !name.eq_ignore_ascii_case("setLogger") {
             return None;
         }
@@ -130,6 +144,76 @@ impl PhpObject for LockFactoryObject {
             )),
         })
     }
+}
+
+impl LockFactoryObject {
+    /// `createLock($resource, $ttl = 300.0, $autoRelease = true)`.
+    fn create_lock(&self, arguments: &[Value]) -> std::result::Result<Value, Thrown> {
+        let refused = |position: usize, name: &str, ty: &str, given: &Value| {
+            Thrown::new(
+                "TypeError",
+                format!(
+                    "{LOCK_FACTORY}::createLock(): Argument #{position} (${name}) must be of type {ty}, {} given",
+                    given.debug_type()
+                ),
+                0,
+            )
+        };
+        let resource = match arguments.first() {
+            Some(Value::String(resource)) => resource.to_string_lossy().into_owned(),
+            other => {
+                let given = other.cloned().unwrap_or_default();
+                return Err(refused(1, "resource", "string", &given));
+            }
+        };
+        let ttl = match arguments.get(1) {
+            None => crate::lock_factory::DEFAULT_TTL,
+            Some(Value::Null) => None,
+            Some(ttl @ (Value::Int(_) | Value::Float(_))) => Some(php_value::ops::to_float(ttl)),
+            Some(other) => return Err(refused(2, "ttl", "?float", other)),
+        };
+        let auto_release = arguments.get(2).is_none_or(Value::is_truthy);
+        let lock = self.factory().create_lock(&resource, ttl, auto_release);
+        Ok(LockObject::value(Arc::new(lock)))
+    }
+}
+
+/// A `Lock` that `LockFactory::createLock()` gives in a container.
+pub struct LockObject(Arc<dyn LockInterface>);
+
+impl fmt::Debug for LockObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("LockObject").finish_non_exhaustive()
+    }
+}
+
+impl LockObject {
+    /// The lock `lock` as a PHP value.
+    pub fn value(lock: Arc<dyn LockInterface>) -> Value {
+        Value::new_object(Self(lock))
+    }
+}
+
+impl PhpObject for LockObject {
+    fn class(&self) -> &str {
+        LOCK
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [LOCK_INTERFACE, SHARED_LOCK_INTERFACE]
+            .iter()
+            .any(|interface| interface.eq_ignore_ascii_case(class))
+    }
+}
+
+/// The lock a PHP value holds, if it is a lock service.
+pub fn lock_of(value: &Value) -> Option<Arc<dyn LockInterface>> {
+    let object = value.as_object()?.downcast_ref::<LockObject>()?;
+    Some(Arc::clone(&object.0))
 }
 
 /// The lock factory a PHP value holds, if it is a `LockFactory` service.

@@ -1389,8 +1389,10 @@ Stack rows (searched November 19):
       in-memory transports and their factories: 138 upstream tests.
       Messages and stamps are php-value objects; handlers
       are closures named by their caller (crate README, "Differences").
-      Next: the worker and its listeners,
-      serializers, commands, the DI pass.
+      Since December 26: v8.2.2, all components except MessengerBundle
+      with its configuration (108 pending tests) and
+      RemoveMissingDependenciesPass. Scheduler is at v8.2.2 too, except
+      SchedulerBundle (14 pending tests).
 - [ ] Lock (`symfony-lock`, December 11, v8.1.12): 90 upstream tests
       ported, 11 n/a (ext-sysvsem), 285 pending (stores that need a
       server). Keys, locks, the factory, the in-memory, flock, combined

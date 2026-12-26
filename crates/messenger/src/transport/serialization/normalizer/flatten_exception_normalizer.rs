@@ -20,7 +20,7 @@ use symfony_serializer::normalizer::{
 };
 use symfony_serializer::{Context, Result, SerializerComponent};
 
-use super::super::MESSENGER_SERIALIZATION_CONTEXT;
+use super::in_messenger_context;
 use crate::stamp::FlattenExceptionObject;
 
 /// `XmlEncoder::FORMAT`.
@@ -250,13 +250,6 @@ fn sanitize_trace(trace: &[PhpArray]) -> PhpArray {
         frame.remove(&Key::from("args"));
         Value::Array(frame)
     }))
-}
-
-/// `$context[Serializer::MESSENGER_SERIALIZATION_CONTEXT] ?? false`.
-fn in_messenger_context(context: &Context) -> bool {
-    context
-        .get(&Key::from(MESSENGER_SERIALIZATION_CONTEXT))
-        .is_some_and(Value::is_truthy)
 }
 
 fn exception_of(data: &Value) -> Option<&FlattenExceptionObject> {

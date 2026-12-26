@@ -294,7 +294,15 @@ impl SerializerInterface for PhpSerializer {
 }
 
 impl MessageTypeAwareSerializerInterface for PhpSerializer {
-    fn get_message_type(&self, encoded_envelope: &PhpArray) -> Option<String> {
+    fn get_message_type(
+        &self,
+        encoded_envelope: &PhpArray,
+        trigger_deprecation: bool,
+    ) -> Option<String> {
+        if trigger_deprecation {
+            super::message_type_deprecation(&format!("{}::getMessageType", Self::CLASS));
+        }
+
         let body = match encoded_envelope.get(&"body".into()) {
             Some(Value::String(body)) if !body.as_bytes().is_empty() => body.as_bytes().to_vec(),
             _ => return None,

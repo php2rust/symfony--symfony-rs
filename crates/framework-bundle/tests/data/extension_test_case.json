@@ -126642,8 +126642,8 @@
                                     [
                                         [
                                             [
-                                                "int",
-                                                0
+                                                "string",
+                                                "bWV0aG9k"
                                             ],
                                             [
                                                 "string",
@@ -126652,12 +126652,22 @@
                                         ],
                                         [
                                             [
-                                                "int",
-                                                1
+                                                "string",
+                                                "cHJpb3JpdHk="
                                             ],
                                             [
                                                 "int",
                                                 0
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "YWZ0ZXI="
+                                            ],
+                                            [
+                                                "string",
+                                                "U3ltZm9ueVxDb21wb25lbnRcTWVzc2VuZ2VyXEV2ZW50TGlzdGVuZXJcU2VuZEZhaWxlZE1lc3NhZ2VGb3JSZXRyeUxpc3RlbmVy"
                                             ]
                                         ]
                                     ]
@@ -126697,7 +126707,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * @author Samuel Roze <samuel.roze@gmail.com>\n */",
+            "doc": "/**\n * Dispatches messages to their handlers, directly or through a transport.\n *\n * @author Samuel Roze <samuel.roze@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -126767,10 +126777,21 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "failureTransportNames",
+                            "type": "?array",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param string[]|null $failureTransportNames The names of the failure transports, or null to trust the SentToFailureTransportStamp of messages received from any transport\n     */",
                     "attributes": []
                 },
                 {
@@ -126811,6 +126832,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "failureTransportNames",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
                     "attributes": [],
                     "default": null
                 }
@@ -127676,7 +127706,7 @@
                 "Symfony\\Component\\Messenger\\Transport\\TransportFactoryInterface"
             ],
             "traits": [],
-            "doc": "/**\n * @author Ryan Weaver <ryan@symfonycasts.com>\n *\n * @implements TransportFactoryInterface<SyncTransport>\n */",
+            "doc": "/**\n * Creates sync transports.\n *\n * The \"retry\" and \"failure_transport\" boolean options, given in the DSN query or in\n * the transport options, enable the retry strategy and the failure transport that are\n * configured for the transport. Both locators are keyed by transport name.\n *\n * @author Ryan Weaver <ryan@symfonycasts.com>\n *\n * @implements TransportFactoryInterface<SyncTransport>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -127691,6 +127721,50 @@
                             "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
                             "default": null,
                             "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "retryStrategyLocator",
+                            "type": "?Psr\\Container\\ContainerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "failureSenderLocator",
+                            "type": "?Psr\\Container\\ContainerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "eventDispatcher",
+                            "type": "?Psr\\EventDispatcher\\EventDispatcherInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "logger",
+                            "type": "?Psr\\Log\\LoggerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
@@ -127784,6 +127858,45 @@
                     "return": "bool",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "parseBoolean",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "option",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -127793,6 +127906,42 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Messenger\\MessageBusInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "retryStrategyLocator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "failureSenderLocator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "eventDispatcher",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\EventDispatcher\\EventDispatcherInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "logger",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Log\\LoggerInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -234384,6 +234533,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "useMessengerRouting",
+                            "type": "?bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -234485,6 +234646,15 @@
                     "type": "Symfony\\Component\\Scheduler\\Generator\\MessageGeneratorInterface",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "useMessengerRouting",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?bool",
+                    "attributes": [],
+                    "default": null
                 }
             ],
             "constants": []
@@ -234527,6 +234697,18 @@
                                 "object",
                                 "Symfony\\Component\\Clock\\Clock",
                                 []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "useMessengerRouting",
+                            "type": "?bool",
+                            "default": [
+                                "bool",
+                                false
                             ],
                             "optional": true,
                             "variadic": false,
@@ -234624,6 +234806,15 @@
                     "static": false,
                     "readonly": true,
                     "type": "Psr\\Clock\\ClockInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "useMessengerRouting",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?bool",
                     "attributes": [],
                     "default": null
                 }
@@ -234889,7 +235080,7 @@
                     "parameters": [
                         {
                             "name": "dispatcher",
-                            "type": "?Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                            "type": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
                             "default": [
                                 "null"
                             ],
@@ -234899,6 +235090,17 @@
                             "attributes": []
                         }
                     ],
+                    "return": null,
+                    "doc": "/**\n     * @param EventDispatcherInterface|null $dispatcher Passing a dispatcher is deprecated since Symfony 8.2\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__clone",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
                     "return": null,
                     "doc": null,
                     "attributes": []
@@ -234930,7 +235132,7 @@
                         }
                     ],
                     "return": "static",
-                    "doc": null,
+                    "doc": "/**\n     * @deprecated since Symfony 8.2, clone the schedule or use \"add()\" on a new Schedule instead\n     */",
                     "attributes": []
                 },
                 {
@@ -235273,6 +235475,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "getEventDispatcher",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+                    "doc": "/**\n     * Returns the dispatcher holding the listeners registered on this schedule, if any.\n     *\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "shouldRestart",
                     "returns": null,
                     "visibility": "public",
@@ -235365,13 +235578,15 @@
                     ]
                 },
                 {
-                    "name": "dispatcher",
+                    "name": "listeners",
                     "visibility": "private",
                     "static": false,
-                    "readonly": true,
-                    "type": "?Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\EventDispatcher\\EventDispatcher",
                     "attributes": [],
-                    "default": null
+                    "default": [
+                        "null"
+                    ]
                 }
             ],
             "constants": []

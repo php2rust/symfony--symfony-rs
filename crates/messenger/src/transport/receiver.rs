@@ -3,7 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/messenger Transport/Receiver/ReceiverInterface.php Transport/Receiver/ListableReceiverInterface.php Transport/Receiver/MessageCountAwareInterface.php Transport/Receiver/QueueReceiverInterface.php Transport/Receiver/KeepaliveReceiverInterface.php Transport/Receiver/SingleMessageReceiver.php
+//! Upstream: symfony/messenger Transport/Receiver/ReceiverInterface.php Transport/Receiver/ListableReceiverInterface.php Transport/Receiver/MessageCountAwareInterface.php Transport/Receiver/QueueReceiverInterface.php Transport/Receiver/KeepaliveReceiverInterface.php Transport/Receiver/ConnectionKeepaliveReceiverInterface.php Transport/Receiver/SingleMessageReceiver.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -44,6 +44,14 @@ pub trait ReceiverInterface: Send + Sync {
     /// `$receiver instanceof KeepaliveReceiverInterface`, as one.
     fn as_keepalive_receiver(&self) -> Option<&dyn KeepaliveReceiverInterface> {
         None
+    }
+
+    /// `$receiver instanceof ConnectionKeepaliveReceiverInterface`: a
+    /// receiver whose keepalive applies to its connection, so that the
+    /// worker fetches each message of a batch only when it is ready to
+    /// handle it.
+    fn is_connection_keepalive_receiver(&self) -> bool {
+        false
     }
 
     /// `$receiver instanceof ListableReceiverInterface`, as one.

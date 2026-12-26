@@ -12,7 +12,7 @@ use symfony_dependency_injection::class_metadata::AttributeMetadata;
 
 /// `#[AsMessageHandler(bus, fromTransport, handles, method, priority,
 /// sign)]`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct AsMessageHandler {
     /// The bus the handler receives messages from; all buses when `None`.
     pub bus: Option<String>,
@@ -23,19 +23,28 @@ pub struct AsMessageHandler {
     /// The method that handles the message (a class attribute only).
     pub method: Option<String>,
     /// The priority among the handlers of one message.
-    pub priority: i64,
+    pub priority: Option<i64>,
     /// Whether the messages are signed when sent on a transport.
     pub sign: bool,
+    /// Name of the transport to route the handled messages to.
+    pub transport: Option<String>,
+    /// Handlers this one runs before: `null`, a string or a list of strings.
+    pub before: Value,
+    /// Handlers this one runs after: `null`, a string or a list of strings.
+    pub after: Value,
 }
 
 /// The constructor's parameters, in order.
-const PARAMETERS: [&str; 6] = [
+const PARAMETERS: [&str; 9] = [
     "bus",
     "fromTransport",
     "handles",
     "method",
     "priority",
     "sign",
+    "transport",
+    "before",
+    "after",
 ];
 
 impl AsMessageHandler {
@@ -67,8 +76,13 @@ impl AsMessageHandler {
                 Some("fromTransport") => handler.from_transport = string(),
                 Some("handles") => handler.handles = string(),
                 Some("method") => handler.method = string(),
-                Some("priority") => handler.priority = php_value::ops::to_int(value),
+                Some("priority") => {
+                    handler.priority = (!value.is_null()).then(|| php_value::ops::to_int(value));
+                }
                 Some("sign") => handler.sign = value.is_truthy(),
+                Some("transport") => handler.transport = string(),
+                Some("before") => handler.before = value.clone(),
+                Some("after") => handler.after = value.clone(),
                 _ => {}
             }
         }
@@ -84,8 +98,14 @@ impl AsMessageHandler {
         vars.insert(Key::from("fromTransport"), string(&self.from_transport));
         vars.insert(Key::from("handles"), string(&self.handles));
         vars.insert(Key::from("method"), string(&self.method));
-        vars.insert(Key::from("priority"), Value::Int(self.priority));
+        vars.insert(
+            Key::from("priority"),
+            self.priority.map_or(Value::Null, Value::Int),
+        );
         vars.insert(Key::from("sign"), Value::Bool(self.sign));
+        vars.insert(Key::from("transport"), string(&self.transport));
+        vars.insert(Key::from("before"), self.before.clone());
+        vars.insert(Key::from("after"), self.after.clone());
         vars
     }
 }

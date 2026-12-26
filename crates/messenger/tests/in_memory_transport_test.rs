@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::Value;
+use php_value::{Value, clock, php_array};
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 use symfony_clock::{MockClock, MockNow, PsrClockInterface};
 use symfony_event_dispatcher::{
@@ -12,20 +12,30 @@ use symfony_event_dispatcher::{
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_messenger::container::ServiceMap;
 use symfony_messenger::event::WorkerRunningEvent;
-use symfony_messenger::event_listener::SendFailedMessageToFailureTransportListener;
+use symfony_messenger::event_listener::{
+    SendFailedMessageToFailureTransportListener, StopWorkerOnMessageLimitListener,
+};
 use symfony_messenger::exception::{ExceptionClass, MessengerException};
-use symfony_messenger::middleware::DecodeFailedMessageMiddleware;
-use symfony_messenger::stamp::{DelayStamp, TransportMessageIdStamp};
+use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use symfony_messenger::middleware::{
+    DecodeFailedMessageMiddleware, HandleMessageMiddleware, SendMessageMiddleware,
+};
+use symfony_messenger::stamp::{
+    DelayStamp, ReceivedStamp, RedispatchStamp, Stamp, TransportMessageIdStamp, TrustStamp,
+};
 use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
-use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::transport::serialization::SerializerInterface;
+use symfony_messenger::transport::receiver::{
+    ListableReceiverInterface, MessageCountAwareInterface, Receiver, ReceiverInterface,
+};
+use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 use symfony_messenger::worker::{RunOptions, WorkerOptions};
 use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 
+use crate::php_serializer_test::load_fixtures;
 use crate::support::{
-    StubSerializer, an_envelope_stamp, dummy_message, envelope_lists_equal, envelopes_equal,
-    same_envelopes, std_class, string_array,
+    DUMMY_MESSAGE, StubSerializer, an_envelope_stamp, dummy_message, envelope_lists_equal,
+    envelopes_equal, same_envelopes, same_stamp, std_class, string_array,
 };
 
 fn transport() -> InMemoryTransport {
@@ -435,4 +445,236 @@ fn testReset() {
         transport.get_sent().unwrap().is_empty(),
         "Should be empty after reset"
     );
+}
+
+#[test]
+fn testQueueWithSubSecondDelayWithoutAClock() {
+    let _clock = clock::mock(1_577_836_800);
+    let transport = transport();
+    let envelope = transport
+        .send(Envelope::new(std_class(), Vec::new()).with_stamp(DelayStamp::new(500)))
+        .unwrap();
+
+    clock::usleep(100_000);
+    assert!(transport.get(None).unwrap().is_empty());
+
+    clock::usleep(500_000);
+    assert!(same_envelopes(&[envelope], &transport.get(None).unwrap()));
+}
+
+#[test]
+fn testARedispatchedMessageIsHandledWhenConsumedFromTheTransportItWasSentTo() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let transport = Arc::new(transport());
+    let mut senders = ServiceMap::<dyn SenderInterface>::default();
+    senders.set(
+        "transport",
+        Arc::clone(&transport) as Arc<dyn SenderInterface>,
+    );
+    let senders_map = vec![(DUMMY_MESSAGE.to_owned(), vec!["transport".to_owned()])];
+    let counter = Arc::clone(&calls);
+    let handler = HandlerDescriptor::closure(
+        move |_| {
+            counter.fetch_add(1, Ordering::SeqCst);
+            Ok(Value::Null)
+        },
+        php_array![],
+    );
+    let bus = Arc::new(MessageBus::new(vec![
+        Arc::new(SendMessageMiddleware::new(
+            Arc::new(SendersLocator::new(senders_map, Arc::new(senders))),
+            None,
+            true,
+        )),
+        Arc::new(HandleMessageMiddleware::new(
+            Arc::new(HandlersLocator::new(vec![(
+                DUMMY_MESSAGE.to_owned(),
+                vec![handler],
+            )])),
+            false,
+            None,
+        )),
+    ]));
+    let dispatcher = EventDispatcher::new();
+    let message_limit = StopWorkerOnMessageLimitListener::new(1, None).unwrap();
+    dispatcher.add_subscriber(Arc::new(message_limit)).unwrap();
+
+    let stamps: Vec<Stamp> = vec![
+        Arc::new(ReceivedStamp::new("scheduler_default")),
+        Arc::new(TrustStamp::trusted()),
+        Arc::new(RedispatchStamp::new()),
+    ];
+    bus.dispatch(dummy_message("Hello."), stamps).unwrap();
+    Worker::new(
+        vec![("transport".to_owned(), Arc::clone(&transport) as Receiver)],
+        bus,
+        WorkerOptions {
+            event_dispatcher: Some(Arc::new(dispatcher)),
+            ..WorkerOptions::default()
+        },
+    )
+    .run(&RunOptions {
+        sleep: 0,
+        ..RunOptions::default()
+    })
+    .unwrap();
+
+    assert_eq!(1, calls.load(Ordering::SeqCst));
+    assert_eq!(0, transport.get_message_count().unwrap());
+}
+
+/// `$transport->send(new Envelope(new \stdClass(), $stamps))`.
+fn send(transport: &InMemoryTransport, stamps: Vec<Stamp>) -> Envelope {
+    transport.send(Envelope::new(std_class(), stamps)).unwrap()
+}
+
+/// `new DelayStamp(10_000)`.
+fn delayed() -> Vec<Stamp> {
+    vec![Arc::new(DelayStamp::new(10_000))]
+}
+
+#[test]
+fn testGetMessageCount() {
+    let transport = transport();
+    assert_eq!(0, transport.get_message_count().unwrap());
+
+    let envelope1 = send(&transport, vec![]);
+    let envelope2 = send(&transport, delayed());
+    assert_eq!(2, transport.get_message_count().unwrap());
+
+    transport.ack(&envelope1).unwrap();
+    assert_eq!(1, transport.get_message_count().unwrap());
+
+    transport.reject(&envelope2).unwrap();
+    assert_eq!(0, transport.get_message_count().unwrap());
+}
+
+#[test]
+fn testAll() {
+    let transport = transport();
+    let all = |limit| transport.all(limit).unwrap();
+    assert!(all(None).is_empty());
+
+    let envelope1 = send(&transport, vec![]);
+    let envelope2 = send(&transport, delayed());
+    let envelope3 = send(&transport, vec![]);
+    assert!(same_envelopes(
+        &[envelope1.clone(), envelope2.clone(), envelope3.clone()],
+        &all(None)
+    ));
+    assert!(same_envelopes(
+        &[envelope1.clone(), envelope2.clone()],
+        &all(Some(2))
+    ));
+
+    transport.ack(&envelope1).unwrap();
+    transport.reject(&envelope3).unwrap();
+    assert!(same_envelopes(&[envelope2], &all(None)));
+    assert!(
+        transport.get(None).unwrap().is_empty(),
+        "Delayed messages are listed but not received"
+    );
+}
+
+#[test]
+fn testAllWithSerialization() {
+    let envelope = Envelope::new(std_class(), Vec::new());
+    let envelope_decoded = Envelope::wrap(dummy_message("Hello."), Vec::new());
+    let serializer = foo_ba_serializer(&envelope, &envelope_decoded);
+    let serialize_transport = InMemoryTransport::new(Some(serializer), None);
+    serialize_transport.send(envelope).unwrap();
+
+    let expected = with_id(&envelope_decoded, 1);
+    assert!(envelope_lists_equal(
+        std::slice::from_ref(&expected),
+        &serialize_transport.all(None).unwrap()
+    ));
+    let found = serialize_transport.find(&Value::Int(1)).unwrap().unwrap();
+    assert!(envelopes_equal(&expected, &found));
+}
+
+#[test]
+fn testFind() {
+    let transport = transport();
+    let find = |id: Value| transport.find(&id).unwrap();
+    assert!(find(Value::Int(1)).is_none());
+
+    let envelope1 = send(&transport, vec![]);
+    let envelope2 = send(&transport, vec![]);
+    assert!(same_envelopes(
+        &[envelope1.clone(), envelope2.clone()],
+        &[
+            find(Value::Int(1)).unwrap(),
+            find(Value::from("2")).unwrap()
+        ]
+    ));
+    assert!(find(Value::Int(3)).is_none());
+    assert!(find(Value::from("foo")).is_none());
+    assert!(find(Value::Array(php_array![])).is_none());
+
+    transport.ack(&envelope1).unwrap();
+    assert!(find(Value::Int(1)).is_none());
+    transport.reject(&envelope2).unwrap();
+    assert!(find(Value::Int(2)).is_none());
+}
+
+/// `$envelope->last(TrustStamp::class)`.
+fn trust(envelope: &Envelope) -> Option<Stamp> {
+    envelope.last(TrustStamp::CLASS)
+}
+
+/// `$envelope->last(TrustStamp::class)?->isTrusted()`.
+fn is_trusted(envelope: &Envelope) -> Option<bool> {
+    envelope
+        .last_of::<TrustStamp>(TrustStamp::CLASS)
+        .map(|stamp| stamp.is_trusted())
+}
+
+#[test]
+fn testEnvelopesDispatchedInThisProcessAreHandedBackTrusted() {
+    let transport = transport();
+    send(&transport, vec![]);
+
+    assert_eq!(Some(true), is_trusted(&transport.get(None).unwrap()[0]));
+    assert_eq!(Some(true), is_trusted(&transport.all(None).unwrap()[0]));
+    let found = transport.find(&Value::Int(1)).unwrap().unwrap();
+    assert_eq!(Some(true), is_trusted(&found));
+    assert!(trust(&transport.get_sent().unwrap()[0]).is_none());
+}
+
+#[test]
+fn testEnvelopesReceivedFromATransportAreHandedBackWithTheirOwnTrust() {
+    let transport = transport();
+    let untrusted: Stamp = Arc::new(TrustStamp::untrusted());
+    let trusted: Stamp = Arc::new(TrustStamp::trusted());
+    let received_from = |transport: &str| Arc::new(ReceivedStamp::new(transport));
+    send(&transport, vec![received_from("async")]);
+    send(
+        &transport,
+        vec![received_from("async"), Arc::clone(&untrusted)],
+    );
+    send(
+        &transport,
+        vec![received_from("scheduler_default"), Arc::clone(&trusted)],
+    );
+
+    let envelopes = transport.get(Some(3)).unwrap();
+    let [received, received_untrusted, received_trusted] = envelopes.as_slice() else {
+        panic!("three envelopes expected");
+    };
+
+    assert!(trust(received).is_none());
+    assert!(same_stamp(&untrusted, &trust(received_untrusted).unwrap()));
+    assert!(same_stamp(&trusted, &trust(received_trusted).unwrap()));
+}
+
+#[test]
+fn testEnvelopesAreNotTrustedWhenTheyAreSerialized() {
+    load_fixtures();
+    let transport = InMemoryTransport::new(Some(Arc::new(PhpSerializer::new())), None);
+    transport
+        .send(Envelope::new(dummy_message("Hello."), Vec::new()))
+        .unwrap();
+
+    assert!(trust(&transport.get(None).unwrap()[0]).is_none());
 }

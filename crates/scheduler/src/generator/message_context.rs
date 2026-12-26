@@ -6,8 +6,9 @@
 //! Upstream: symfony/scheduler Generator/MessageContext.php
 
 use php_date::DateTimeImmutable;
+use php_value::{PhpArray, PhpObject, Value};
 
-use crate::trigger::Trigger;
+use crate::trigger::{Trigger, TriggerObject};
 
 /// `MessageContext` (readonly properties).
 #[derive(Debug, Clone)]
@@ -43,5 +44,25 @@ impl MessageContext {
             triggered_at,
             next_trigger_at,
         }
+    }
+}
+
+impl PhpObject for MessageContext {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let date = |date: &DateTimeImmutable| Value::new_object(date.clone());
+        let mut properties = PhpArray::new();
+        properties.insert("name", Value::from(self.name.as_str()));
+        properties.insert("id", Value::from(self.id.as_str()));
+        properties.insert("trigger", TriggerObject::value(self.trigger.clone()));
+        properties.insert("triggeredAt", date(&self.triggered_at));
+        properties.insert(
+            "nextTriggerAt",
+            self.next_trigger_at.as_ref().map_or(Value::Null, date),
+        );
+        properties
     }
 }

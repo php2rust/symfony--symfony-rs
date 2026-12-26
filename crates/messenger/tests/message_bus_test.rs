@@ -2,12 +2,20 @@
 
 use std::sync::Arc;
 
-use symfony_messenger::middleware::{Middleware, MiddlewareInterface, StackInterface};
+use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
+use symfony_messenger::exception::{HandlerFailedException, MessengerException, Throwable, thrown};
+use symfony_messenger::failure::FailedMessageRepository;
+use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use symfony_messenger::middleware::{
+    HandleMessageMiddleware, Middleware, MiddlewareInterface, StackInterface,
+};
 use symfony_messenger::stamp::{BusNameStamp, DelayStamp, ReceivedStamp, stamp};
 use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
 use crate::support::{
-    CallbackMiddleware, an_envelope_stamp, dummy_message, envelopes_equal, std_class,
+    CallbackMiddleware, DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, Plain, an_envelope_stamp,
+    child_dummy_message, dummy_message, envelopes_equal, std_class,
 };
 
 fn next(
@@ -171,6 +179,154 @@ fn testConstructDataStructure() {
             new_envelope.get_message()
         ));
     }
+}
+
+/// `new MessageBus([], $messageTypes)`.
+fn bus_of_types(message_types: &[&str]) -> MessageBus {
+    MessageBus::default().with_message_types(message_types.iter().map(|&t| t.to_owned()).collect())
+}
+
+const DUMMY_COMMAND: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyCommand";
+
+#[test]
+fn testItDispatchesTheMessagesOfItsTypes() {
+    let bus = bus_of_types(&[DUMMY_MESSAGE_INTERFACE]);
+    let message = child_dummy_message("Hello");
+
+    let envelope = bus.dispatch(Arc::clone(&message), vec![]).unwrap();
+
+    assert!(Arc::ptr_eq(&message, envelope.get_message()));
+}
+
+#[test]
+fn testItRejectsTheMessagesOfOtherTypes() {
+    let error = bus_of_types(&[DUMMY_MESSAGE_INTERFACE, DUMMY_COMMAND])
+        .dispatch(std_class(), vec![])
+        .unwrap_err();
+
+    assert_eq!(
+        "Symfony\\Component\\Messenger\\Exception\\InvalidArgumentException",
+        error.class()
+    );
+    assert_eq!(
+        format!(
+            "This bus only dispatches messages of type \"{DUMMY_MESSAGE_INTERFACE}\" or \"{DUMMY_COMMAND}\", \"stdClass\" given."
+        ),
+        error.message().to_string_lossy()
+    );
+}
+
+/// The bus of `DummyMessageInterface` dispatches `envelope`.
+fn assert_dispatched(envelope: &Envelope) {
+    let dispatched = bus_of_types(&[DUMMY_MESSAGE_INTERFACE])
+        .dispatch(envelope.clone().into_object(), vec![])
+        .unwrap();
+
+    assert!(Arc::ptr_eq(
+        envelope.get_message(),
+        dispatched.get_message()
+    ));
+}
+
+#[test]
+fn testItDispatchesReceivedMessagesOfAnyType() {
+    let received = stamp(ReceivedStamp::new("transport"));
+    assert_dispatched(&Envelope::new(std_class(), vec![received]));
+}
+
+#[test]
+fn testItDispatchesRedispatchedDecodingFailuresOfAnyType() {
+    let encoded = php_array!["body" => "body", "headers" => php_array![]];
+    let failure = MessengerException::wrap_decoding_failure(encoded, "Could not decode.");
+    assert_dispatched(&FailedMessageRepository::prepare_for_redispatch(&failure));
+}
+
+/// The bus of one message class, whose handlers are `handlers`.
+fn handling_bus(class: &str, handlers: Vec<HandlerDescriptor>) -> MessageBus {
+    let locator = HandlersLocator::new(vec![(class.to_owned(), handlers)]);
+    MessageBus::new(vec![Arc::new(HandleMessageMiddleware::new(
+        Arc::new(locator),
+        false,
+        None,
+    ))])
+}
+
+/// `static fn () => throw $exception`.
+fn throwing_handler(exception: &Throwable, options: PhpArray) -> HandlerDescriptor {
+    let exception = Arc::clone(exception);
+    HandlerDescriptor::closure(move |_| Err(Arc::clone(&exception)), options)
+}
+
+fn not_found() -> Throwable {
+    thrown("DomainException", "Not found.")
+}
+
+#[test]
+fn testItThrowsTheExceptionOfTheFailingHandler() {
+    let exception = not_found();
+    let bus = handling_bus(
+        DUMMY_MESSAGE,
+        vec![throwing_handler(&exception, PhpArray::new())],
+    )
+    .with_unwrap_exceptions(true);
+
+    let error = bus
+        .dispatch(dummy_message("Hello"), vec![])
+        .expect_err("The exception of the handler is thrown.");
+
+    assert!(Arc::ptr_eq(&exception, &error));
+}
+
+#[test]
+fn testANestedDispatchThrowsTheExceptionOfTheInnerHandler() {
+    let exception = not_found();
+    let inner_bus = handling_bus(
+        DUMMY_COMMAND,
+        vec![throwing_handler(&exception, PhpArray::new())],
+    )
+    .with_unwrap_exceptions(true);
+    let handler = HandlerDescriptor::closure(
+        move |_| {
+            inner_bus
+                .dispatch(Arc::new(Plain(DUMMY_COMMAND)), vec![])
+                .map(|_| Value::Null)
+        },
+        PhpArray::new(),
+    );
+    let bus = handling_bus(DUMMY_MESSAGE, vec![handler]).with_unwrap_exceptions(true);
+
+    let error = bus
+        .dispatch(dummy_message("Hello"), vec![])
+        .expect_err("The exception of the inner handler is thrown.");
+
+    assert!(Arc::ptr_eq(&exception, &error));
+}
+
+#[rstest]
+#[case::unwrapping_disabled(false, &["first"], false)]
+#[case::several_failing_handlers(true, &["first", "second"], false)]
+#[case::received_message(true, &["first"], true)]
+fn testHandlerFailedExceptionIsKept(
+    #[case] unwrap_exceptions: bool,
+    #[case] handler_names: &[&str],
+    #[case] received: bool,
+) {
+    let handlers = handler_names
+        .iter()
+        .map(|&name| throwing_handler(&not_found(), php_array!["alias" => name]))
+        .collect();
+    let stamps = if received {
+        vec![stamp(ReceivedStamp::new("transport"))]
+    } else {
+        vec![]
+    };
+
+    let error = handling_bus(DUMMY_MESSAGE, handlers)
+        .with_unwrap_exceptions(unwrap_exceptions)
+        .dispatch(dummy_message("Hello"), stamps)
+        .unwrap_err();
+
+    assert_eq!(HandlerFailedException::CLASS, error.class());
 }
 
 // StackMiddlewareTest

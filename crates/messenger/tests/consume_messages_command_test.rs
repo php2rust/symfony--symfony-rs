@@ -1,12 +1,13 @@
 //! Upstream: symfony/messenger Tests/Command/ConsumeMessagesCommandTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_value::{Object, PhpArray, Value};
 use psr_log::{LoggerInterface, context};
 use rstest::rstest;
 use symfony_console::application::{Application, SharedCommand};
+use symfony_console::command::signalable_command_interface::SignalableCommandInterface;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::ServicesResetter;
@@ -14,11 +15,14 @@ use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface, Listener, ListenerIntrospectionInterface,
 };
-use symfony_messenger::command::{ConsumeMessagesCommand, ConsumeOptions, SIGALRM, SIGTERM};
+use symfony_messenger::command::{
+    ConsumeMessagesCommand, ConsumeOptions, SIGALRM, SIGINT, SIGQUIT, SIGTERM,
+};
 use symfony_messenger::container::{ContainerInterface, ServiceMap};
+use symfony_messenger::cooldown::{CooldownStatus, CooldownStrategyInterface};
 use symfony_messenger::event::WorkerRunningEvent;
 use symfony_messenger::event_listener::ResetServicesListener;
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result};
+use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable, thrown};
 use symfony_messenger::stamp::{BusNameStamp, Stamp};
 use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
 use symfony_messenger::{
@@ -26,7 +30,9 @@ use symfony_messenger::{
 };
 
 use crate::dummy_receiver::DummyReceiver;
-use crate::support::{RecordingLogger, std_class};
+use crate::failed_messages_retry_command_test::{SignalingBus, exit_codes};
+use crate::failed_messages_show_command_test::run_by_symfony_cli;
+use crate::support::{RecordingBus, RecordingLogger, std_class};
 
 /// `createMock(ReceiverInterface::class)` whose `get()` returns the same
 /// envelopes each time and counts the calls.
@@ -183,10 +189,13 @@ fn testConfigurationWithDefaultReceiver() {
     let input_argument = command.get_definition().get_argument("receivers").unwrap();
     assert!(!input_argument.is_required());
     assert!(names(&["amqp"]).identical(input_argument.get_default()));
+    assert!(command.get_definition().has_option("concurrency"));
+    assert!(!command.get_definition().has_option("parallel-limit"));
 }
 
-/// `testBasicRun` and `testRunWithBusOption`: one envelope, one dispatch.
-fn basic_run(envelope: Envelope, bus_option: bool) {
+/// `testBasicRun` and `testRunWithBusOption`: one envelope, one
+/// dispatch. The display.
+fn basic_run(envelope: Envelope, bus_option: bool) -> String {
     let receiver = StubReceiver::new(vec![envelope]);
     let bus = Arc::new(MockBus::default());
 
@@ -219,16 +228,33 @@ fn basic_run(envelope: Envelope, bus_option: bool) {
         display.contains("[OK] Consuming messages from transport \"dummy-receiver\""),
         "{display}"
     );
+    display
 }
 
 #[test]
 fn testBasicRun() {
-    basic_run(dummy_bus_envelope(), false);
+    run_by_symfony_cli();
+    let display = basic_run(dummy_bus_envelope(), false);
+
+    let words: Vec<&str> = display
+        .lines()
+        .map(|line| {
+            let line = line.trim_start();
+            line.strip_prefix("//").unwrap_or(line)
+        })
+        .flat_map(str::split_whitespace)
+        .collect();
+    assert!(
+        words
+            .join(" ")
+            .contains("via the symfony console messenger:stop-workers"),
+        "{display}"
+    );
 }
 
 #[test]
 fn testRunWithBusOption() {
-    basic_run(Envelope::new(std_class(), Vec::new()), true);
+    let _ = basic_run(Envelope::new(std_class(), Vec::new()), true);
 }
 
 #[test]
@@ -365,6 +391,7 @@ fn testRunTwiceInTheSameProcess() {
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "the cases of the provider")]
 fn testRunWithInvalidOption() {
     let cases = [
         (
@@ -396,6 +423,54 @@ fn testRunWithInvalidOption() {
             "--no-reset",
             "-1",
             "Option \"no-reset\" must be a positive integer, \"-1\" passed.",
+        ),
+        (
+            "Zero concurrency",
+            "--concurrency",
+            "0",
+            "Option \"concurrency\" must be a positive integer, \"0\" passed.",
+        ),
+        (
+            "Negative concurrency",
+            "--concurrency",
+            "-1",
+            "Option \"concurrency\" must be a positive integer, \"-1\" passed.",
+        ),
+        (
+            "Non-numeric concurrency",
+            "--concurrency",
+            "abc",
+            "Option \"concurrency\" must be a positive integer, \"abc\" passed.",
+        ),
+        (
+            "Zero fetch size",
+            "--fetch-size",
+            "0",
+            "Option \"fetch-size\" must be a positive integer, \"0\" passed.",
+        ),
+        (
+            "Negative fetch size",
+            "--fetch-size",
+            "-1",
+            "Option \"fetch-size\" must be a positive integer, \"-1\" passed.",
+        ),
+        (
+            "Non-numeric fetch size",
+            "--fetch-size",
+            "abc",
+            "Option \"fetch-size\" must be a positive integer, \"abc\" passed.",
+        ),
+        (
+            "Fractional fetch size",
+            "--fetch-size",
+            "1.5",
+            "Option \"fetch-size\" must be a positive integer, \"1.5\" passed.",
+        ),
+        (
+            "Fetch size in scientific notation",
+            "--fetch-size",
+            "1e2",
+            "Option \"fetch-size\" must be a positive integer, \"1e2\" passed.",
         ),
     ];
     for (name, option, value, expected_message) in cases {
@@ -452,41 +527,6 @@ fn testRunWithFetchSizeOption() {
 
     assert_eq!(0, tester.get_status_code().unwrap());
     assert_eq!(vec![8], receiver.get_fetch_sizes());
-}
-
-#[test]
-fn testRunWithInvalidFetchSizeOption() {
-    for (name, fetch_size) in [
-        ("zero", "0"),
-        ("fraction", "1.5"),
-        ("scientific notation", "1e2"),
-    ] {
-        let command = in_application(
-            routable(&[]),
-            receivers(&[("dummy-receiver", StubReceiver::new(Vec::new()) as Receiver)]),
-            dispatcher(),
-            ConsumeOptions::default(),
-        );
-        let mut tester = CommandTester::new(command);
-
-        let e = tester
-            .execute(
-                input(&[
-                    ("receivers", names(&["dummy-receiver"])),
-                    ("--fetch-size", Value::from(fetch_size)),
-                ]),
-                ExecuteOptions::default(),
-            )
-            .unwrap_err();
-        assert_eq!("InvalidArgumentException", e.class(), "{name}");
-        assert_eq!(
-            format!(
-                "The \"--fetch-size\" option must be a positive integer, \"{fetch_size}\" given."
-            ),
-            e.message(),
-            "{name}"
-        );
-    }
 }
 
 /// A dispatcher whose listener stops the running worker.
@@ -587,7 +627,7 @@ fn testRunStopsWhenSignalWasReceivedBeforeTheWorkerWasCreated() {
             .lock()
             .handler::<ConsumeMessagesCommand>()
             .unwrap()
-            .handle_signal(signal)
+            .handle_signal(signal, Some(0))
             .unwrap()
     };
     assert_eq!(None, handle_signal(SIGTERM));
@@ -651,7 +691,7 @@ fn testRunWithMemoryLimit() {
 
     let records = logger.records();
     let expected = context([("limit", Value::Int(1_572_864))]);
-    assert!(records[1].2.contains(&expected[0]), "{records:?}");
+    assert!(records[2].2.contains(&expected[0]), "{records:?}");
 }
 
 /// Receivers that each give one envelope for the bus `dummy-bus`.
@@ -1028,4 +1068,237 @@ fn testRunWithReceiversThatAreNotInTheReceiverNames() {
         display.contains("[OK] Consuming messages from transports \"other, two, one\""),
         "{display}"
     );
+}
+
+/// `createMock(CooldownStrategyInterface::class)`: records its calls.
+#[derive(Default)]
+struct RecordingCooldownStrategy {
+    checks: Mutex<Vec<String>>,
+    failures: Mutex<Vec<(String, bool, Throwable)>>,
+}
+
+impl CooldownStrategyInterface for RecordingCooldownStrategy {
+    fn check_status(&self, transport_name: &str) -> Result<CooldownStatus> {
+        self.checks.lock().unwrap().push(transport_name.to_owned());
+        Ok(CooldownStatus::inactive())
+    }
+
+    fn record_success(&self, _transport_name: &str, _envelope: &Envelope) -> Result<()> {
+        panic!("recordSuccess() was not expected to be called")
+    }
+
+    fn record_failure(
+        &self,
+        transport_name: &str,
+        envelope: Option<&Envelope>,
+        throwable: &Throwable,
+    ) -> Result<()> {
+        self.failures.lock().unwrap().push((
+            transport_name.to_owned(),
+            envelope.is_some(),
+            Arc::clone(throwable),
+        ));
+        Ok(())
+    }
+}
+
+#[test]
+fn testRunUsesTheCooldownStrategyOfTheReceiver() {
+    let receiver = DummyReceiver::of(vec![vec![dummy_bus_envelope()]]).shared();
+    let exception = thrown("RuntimeException", "Failure.");
+    let bus = Arc::new(RecordingBus {
+        throws: Some(Arc::clone(&exception)),
+        ..RecordingBus::default()
+    });
+    let cooldown_strategy = Arc::new(RecordingCooldownStrategy::default());
+    let mut cooldown_strategies: ServiceMap<dyn CooldownStrategyInterface> = ServiceMap::default();
+    cooldown_strategies.set("dummy-receiver", Arc::clone(&cooldown_strategy) as _);
+
+    let command = in_application(
+        routable(&[("dummy-bus", bus as _)]),
+        receivers(&[("dummy-receiver", Arc::clone(&receiver) as Receiver)]),
+        dispatcher(),
+        ConsumeOptions {
+            cooldown_strategy_locator: Some(Arc::new(cooldown_strategies)),
+            ..ConsumeOptions::default()
+        },
+    );
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(
+            input(&[
+                ("receivers", names(&["dummy-receiver"])),
+                ("--limit", Value::Int(1)),
+            ]),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    assert_eq!(0, tester.get_status_code().unwrap());
+    assert_eq!(1, receiver.get_reject_count());
+    assert_eq!(
+        vec!["dummy-receiver".to_owned()],
+        *cooldown_strategy.checks.lock().unwrap()
+    );
+    let failures = cooldown_strategy.failures.lock().unwrap();
+    assert_eq!(1, failures.len());
+    assert_eq!("dummy-receiver", failures[0].0);
+    assert!(failures[0].1);
+    assert!(Arc::ptr_eq(&exception, &failures[0].2));
+}
+
+#[test]
+fn testParallelExecutionRequiresConfiguredConsoleEntryPoint() {
+    let command = in_application(
+        routable(&[]),
+        receivers(&[("dummy-receiver", StubReceiver::new(Vec::new()) as Receiver)]),
+        dispatcher(),
+        ConsumeOptions::default(),
+    );
+
+    let e = CommandTester::new(command)
+        .execute(
+            input(&[
+                ("receivers", names(&["dummy-receiver"])),
+                ("--concurrency", Value::Int(2)),
+            ]),
+            ExecuteOptions::default(),
+        )
+        .unwrap_err();
+
+    assert_eq!(
+        "Symfony\\Component\\Console\\Exception\\RuntimeException",
+        e.class()
+    );
+    assert_eq!(
+        "Parallel message execution requires the console entry point to be configured.",
+        e.message()
+    );
+}
+
+#[test]
+fn testRunWithStopWhenEmptyOption() {
+    let receiver = DummyReceiver::of(vec![
+        vec![dummy_bus_envelope()],
+        vec![dummy_bus_envelope()],
+        Vec::new(),
+    ])
+    .shared();
+
+    let command = in_application(
+        routable(&[("dummy-bus", Arc::new(MessageBus::new(Vec::new())) as _)]),
+        receivers(&[("dummy-receiver", Arc::clone(&receiver) as Receiver)]),
+        dispatcher(),
+        ConsumeOptions::default(),
+    );
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(
+            input(&[
+                ("receivers", names(&["dummy-receiver"])),
+                ("--stop-when-empty", Value::Bool(true)),
+            ]),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    assert_eq!(0, tester.get_status_code().unwrap());
+    assert_eq!(2, receiver.get_acknowledge_count());
+    let display = tester.get_display(false).unwrap();
+    assert!(
+        display.contains("exit once it has found no message left in the"),
+        "{display}"
+    );
+}
+
+#[test]
+fn testHandleSignalWithoutRunningWorker() {
+    let command = ConsumeMessagesCommand::command(
+        routable(&[]),
+        receivers(&[]),
+        dispatcher(),
+        ConsumeOptions::default(),
+    )
+    .unwrap();
+
+    assert_eq!(None, command.handle_signal(SIGTERM, Some(0)).unwrap());
+}
+
+/// Consumes one message with a bus that runs `$onMessage`: the exit code
+/// of the command.
+fn run_signaled(
+    on_message: impl Fn(&dyn SignalableCommandInterface, &symfony_messenger::Worker)
+    + Send
+    + Sync
+    + 'static,
+) -> i64 {
+    let receiver = DummyReceiver::of(vec![vec![dummy_bus_envelope()]]).shared();
+    let bus = SignalingBus::new(on_message);
+    let mut tester = bus.tester(
+        ConsumeMessagesCommand::command(
+            routable(&[("dummy-bus", Arc::clone(&bus) as _)]),
+            receivers(&[("dummy-receiver", receiver as Receiver)]),
+            bus.dispatcher(),
+            ConsumeOptions::default(),
+        )
+        .unwrap(),
+        "messenger:consume",
+    );
+    tester
+        .execute(
+            input(&[("receivers", names(&["dummy-receiver"]))]),
+            ExecuteOptions::default(),
+        )
+        .unwrap()
+}
+
+#[test]
+fn testFirstSignalStopsTheWorkerGracefully() {
+    let status = run_signaled(|command, _| {
+        assert_eq!(vec![None], exit_codes(command, &[(SIGTERM, Some(0))]));
+    });
+
+    assert_eq!(0, status);
+}
+
+#[test]
+fn testSecondSignalForcesTheWorkerToQuit() {
+    run_signaled(|command, _| {
+        assert_eq!(
+            vec![None, Some(128 + SIGINT), Some(3), None],
+            exit_codes(
+                command,
+                &[
+                    (SIGTERM, Some(0)),
+                    (SIGINT, Some(0)),
+                    (SIGINT, Some(3)),
+                    (SIGINT, None),
+                ],
+            )
+        );
+    });
+}
+
+#[test]
+fn testOnlySigintReceivedWhileStoppingForcesTheWorkerToQuit() {
+    run_signaled(|command, _| {
+        assert_eq!(
+            vec![None, None, None, None, None, Some(128 + SIGINT)],
+            exit_codes(
+                command,
+                &[SIGALRM, SIGINT, SIGTERM, SIGQUIT, SIGALRM, SIGINT]
+                    .map(|signal| (signal, Some(0))),
+            )
+        );
+    });
+}
+
+#[test]
+fn testSignalStaysGracefulWhenTheWorkerWasStoppedWithoutASignal() {
+    let status = run_signaled(|command, worker| {
+        worker.stop();
+        assert_eq!(vec![None], exit_codes(command, &[(SIGINT, Some(0))]));
+    });
+
+    assert_eq!(0, status);
 }

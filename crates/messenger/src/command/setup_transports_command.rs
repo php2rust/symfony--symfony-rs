@@ -21,16 +21,23 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::{Result, not_found, thrown};
 use crate::container::ContainerInterface;
-use crate::transport::TransportInterface;
+use crate::inbox::InboxInterface;
+use crate::transport::{SetupableTransportInterface, TransportInterface};
 
 /// `SetupTransportsCommand`.
 pub struct SetupTransportsCommand {
     transport_locator: Arc<dyn ContainerInterface<dyn TransportInterface>>,
     transport_names: Vec<String>,
+    inbox_locator: Option<InboxLocator>,
 }
 
+/// `$inboxLocator`: the inboxes, by name of the transport they record the
+/// messages of.
+pub type InboxLocator = Arc<dyn ContainerInterface<dyn InboxInterface>>;
+
 impl SetupTransportsCommand {
-    /// `new SetupTransportsCommand($transportLocator, $transportNames)`.
+    /// `new SetupTransportsCommand($transportLocator, $transportNames,
+    /// $inboxLocator)`.
     ///
     /// # Errors
     ///
@@ -38,14 +45,40 @@ impl SetupTransportsCommand {
     pub fn command(
         transport_locator: Arc<dyn ContainerInterface<dyn TransportInterface>>,
         transport_names: Vec<String>,
+        inbox_locator: Option<InboxLocator>,
     ) -> Result<Command> {
         Command::with_handler(
             Self {
                 transport_locator,
                 transport_names,
+                inbox_locator,
             },
             None,
         )
+    }
+}
+
+/// Sets up a transport or an inbox, which `what` names.
+fn set_up(
+    setupable: &dyn SetupableTransportInterface,
+    what: &str,
+    io: &mut SymfonyStyle<'_>,
+) -> Result<()> {
+    match setupable.setup() {
+        Ok(()) => io.success(&[&format!("The {what} was set up successfully.")]),
+        Err(e) if e.is_a("Exception") => {
+            let mut error = Thrown::new(
+                "RuntimeException",
+                format!(
+                    "An error occurred while setting up the {what}: {}",
+                    e.message().to_string_lossy()
+                ),
+                0,
+            );
+            error.previous = Some(Box::new(thrown(&e)));
+            Err(ConsoleError::Thrown(error))
+        }
+        Err(e) => Err(ConsoleError::Thrown(thrown(&e))),
     }
 }
 
@@ -77,11 +110,11 @@ impl CommandHandler for SetupTransportsCommand {
             .set_help(concat!(
                 "The <info>%command.name%</info> command setups the transports:\n",
                 "\n",
-                "    <info>php %command.full_name%</info>\n",
+                "    <info>%command.invocation%</info>\n",
                 "\n",
                 "Or a specific transport only:\n",
                 "\n",
-                "    <info>php %command.full_name% <transport></info>",
+                "    <info>%command.invocation% <transport></info>",
             ));
         Ok(())
     }
@@ -117,30 +150,30 @@ impl CommandHandler for SetupTransportsCommand {
                 .transport_locator
                 .get(transport_name)
                 .ok_or_else(|| not_found(transport_name))?;
-            let Some(setupable) = transport.as_setupable() else {
-                io.note(&[&format!(
-                    "The \"{transport_name}\" transport does not support setup."
-                )])?;
-                continue;
-            };
-
-            match setupable.setup() {
-                Ok(()) => io.success(&[&format!(
-                    "The \"{transport_name}\" transport was set up successfully."
-                )])?,
-                Err(e) if e.is_a("Exception") => {
-                    let mut error = Thrown::new(
-                        "RuntimeException",
-                        format!(
-                            "An error occurred while setting up the \"{transport_name}\" transport: {}",
-                            e.message().to_string_lossy()
-                        ),
-                        0,
-                    );
-                    error.previous = Some(Box::new(thrown(&e)));
-                    return Err(ConsoleError::Thrown(error));
+            match transport.as_setupable() {
+                Some(setupable) => {
+                    set_up(
+                        setupable,
+                        &format!("\"{transport_name}\" transport"),
+                        &mut io,
+                    )?;
                 }
-                Err(e) => return Err(ConsoleError::Thrown(thrown(&e))),
+                None => io.note(&[&format!(
+                    "The \"{transport_name}\" transport does not support setup."
+                )])?,
+            }
+
+            if let Some(inbox) = self
+                .inbox_locator
+                .as_ref()
+                .and_then(|locator| locator.get(transport_name))
+                && let Some(setupable) = inbox.as_setupable()
+            {
+                set_up(
+                    setupable,
+                    &format!("inbox of the \"{transport_name}\" transport"),
+                    &mut io,
+                )?;
             }
         }
 

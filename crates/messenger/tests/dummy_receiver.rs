@@ -22,6 +22,9 @@ pub enum Keepalive {
     Throw,
 }
 
+/// `null`, a list of envelopes, or a `\Throwable` that `get()` throws.
+type Delivery = std::result::Result<Option<Vec<Envelope>>, Throwable>;
+
 type Hook = Box<dyn Fn() + Send + Sync>;
 
 /// `DummyReceiver`, with the behavior of its subclasses switched on by
@@ -32,7 +35,7 @@ type Hook = Box<dyn Fn() + Send + Sync>;
     reason = "one flag per `DummyReceiver` subclass"
 )]
 pub struct DummyReceiver {
-    deliveries: Mutex<VecDeque<Option<Vec<Envelope>>>>,
+    deliveries: Mutex<VecDeque<Delivery>>,
     acknowledged: Mutex<Vec<Envelope>>,
     rejected: Mutex<Vec<Envelope>>,
     fetch_sizes: Mutex<Vec<i64>>,
@@ -40,6 +43,7 @@ pub struct DummyReceiver {
     pub queue_names: Mutex<Vec<Vec<String>>>,
     pub get_from_queues_fetch_sizes: Mutex<Vec<i64>>,
     keepalive: Option<Keepalive>,
+    connection_keepalive: bool,
     pub keepalive_envelopes: Mutex<Vec<Envelope>>,
     closeable: bool,
     close_exception: Option<Throwable>,
@@ -56,9 +60,23 @@ impl DummyReceiver {
     /// delivery.
     pub fn new(deliveries: Vec<Option<Vec<Envelope>>>) -> Self {
         Self {
-            deliveries: Mutex::new(deliveries.into()),
+            deliveries: Mutex::new(deliveries.into_iter().map(Ok).collect()),
             ..Self::default()
         }
+    }
+
+    /// The same, where a delivery can also be a failure to fetch.
+    pub fn failing(deliveries: Vec<std::result::Result<Vec<Envelope>, Throwable>>) -> Self {
+        Self {
+            deliveries: Mutex::new(deliveries.into_iter().map(|d| d.map(Some)).collect()),
+            ..Self::default()
+        }
+    }
+
+    /// `ConnectionKeepaliveReceiverInterface` on a `DummyKeepaliveReceiver`.
+    pub fn with_connection_keepalive(mut self) -> Self {
+        self.connection_keepalive = true;
+        self.with_keepalive(Keepalive::Record)
     }
 
     /// `new DummyReceiver([[...], [...]])`.
@@ -153,7 +171,12 @@ impl ReceiverInterface for DummyReceiver {
             .unwrap()
             .push(fetch_size.unwrap_or(1));
 
-        let delivery = self.deliveries.lock().unwrap().pop_front().flatten();
+        let delivery = self
+            .deliveries
+            .lock()
+            .unwrap()
+            .pop_front()
+            .unwrap_or(Ok(None))?;
 
         if let Some(hook) = self.on_get.lock().unwrap().as_ref() {
             hook();
@@ -188,6 +211,10 @@ impl ReceiverInterface for DummyReceiver {
         self.keepalive
             .is_some()
             .then_some(self as &dyn KeepaliveReceiverInterface)
+    }
+
+    fn is_connection_keepalive_receiver(&self) -> bool {
+        self.connection_keepalive
     }
 
     fn as_closeable(&self) -> Option<&dyn CloseableTransportInterface> {

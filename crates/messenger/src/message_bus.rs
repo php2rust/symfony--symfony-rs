@@ -8,12 +8,16 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Object;
+use php_value::{Object, Value};
 
 use crate::Envelope;
-use crate::exception::Result;
+use crate::exception::{
+    ExceptionClass, HandlerFailedException, MessengerException, Result, WrappedExceptions as _,
+    downcast,
+};
+use crate::handler::HandlersLocator;
 use crate::middleware::{Middleware, StackMiddleware};
-use crate::stamp::Stamp;
+use crate::stamp::{ReceivedStamp, Stamp};
 
 /// `MessageBusInterface`.
 pub trait MessageBusInterface: Send + Sync {
@@ -47,6 +51,8 @@ enum Aggregate {
 /// `MessageBus`.
 pub struct MessageBus {
     middleware: Mutex<Aggregate>,
+    message_types: Vec<String>,
+    unwrap_exceptions: bool,
 }
 
 impl fmt::Debug for MessageBus {
@@ -64,27 +70,52 @@ impl Default for MessageBus {
 impl MessageBus {
     /// `new MessageBus($middlewareHandlers)` for an array (or an
     /// `\IteratorAggregate`).
-    pub fn new(middleware: Vec<Middleware>) -> Self {
+    pub const fn new(middleware: Vec<Middleware>) -> Self {
+        Self::of(Aggregate::List(middleware))
+    }
+
+    const fn of(middleware: Aggregate) -> Self {
         Self {
-            middleware: Mutex::new(Aggregate::List(middleware)),
+            middleware: Mutex::new(middleware),
+            message_types: Vec::new(),
+            unwrap_exceptions: false,
         }
+    }
+
+    /// The same with `$messageTypes`: the types of the messages the
+    /// application can dispatch on this bus, any type when empty.
+    #[must_use]
+    pub fn with_message_types(mut self, message_types: Vec<String>) -> Self {
+        self.message_types = message_types;
+        self
+    }
+
+    /// The same with `$unwrapExceptions`: whether the application gets the
+    /// exception of the failing handler instead of a
+    /// `HandlerFailedException`.
+    #[must_use]
+    pub const fn with_unwrap_exceptions(mut self, unwrap_exceptions: bool) -> Self {
+        self.unwrap_exceptions = unwrap_exceptions;
+        self
+    }
+
+    fn is_dispatchable(&self, message: &Object) -> bool {
+        self.message_types
+            .iter()
+            .any(|r#type| HandlersLocator::is_instance(message, r#type))
     }
 
     /// The same for an `\Iterator` (a generator): read on the first
     /// dispatch, then kept.
     pub fn lazy(middleware: impl Iterator<Item = Middleware> + Send + 'static) -> Self {
-        Self {
-            middleware: Mutex::new(Aggregate::Lazy(Some(Box::new(middleware)))),
-        }
+        Self::of(Aggregate::Lazy(Some(Box::new(middleware))))
     }
 
     /// The same for an `\IteratorAggregate` (a container's
     /// `RewindableGenerator`): `aggregate` gives the middleware at each
     /// dispatch.
     pub fn aggregate(aggregate: MiddlewareAggregate) -> Self {
-        Self {
-            middleware: Mutex::new(Aggregate::Aggregated(aggregate)),
-        }
+        Self::of(Aggregate::Aggregated(aggregate))
     }
 
     fn middleware(&self) -> Vec<Middleware> {
@@ -111,11 +142,40 @@ impl MessageBus {
 impl MessageBusInterface for MessageBus {
     fn dispatch(&self, message: Object, stamps: Vec<Stamp>) -> Result<Envelope> {
         let envelope = Envelope::wrap(message, stamps);
+        // a received message is left alone: a decoding failure reaches the bus as a placeholder, and the worker needs the HandlerFailedException
+        let from_application = envelope.last(ReceivedStamp::CLASS).is_none();
+
+        if from_application
+            && !self.message_types.is_empty()
+            && crate::middleware::decoding_failure(&envelope).is_none()
+            && !self.is_dispatchable(envelope.get_message())
+        {
+            return Err(MessengerException::new(
+                ExceptionClass::InvalidArgument,
+                format!(
+                    "This bus only dispatches messages of type \"{}\", \"{}\" given.",
+                    self.message_types.join("\" or \""),
+                    Value::Object(Arc::clone(envelope.get_message())).debug_type()
+                ),
+            )
+            .into());
+        }
+
         let mut iterator = self.middleware().into_iter();
         let Some(first) = iterator.next() else {
             return Ok(envelope);
         };
         let stack = StackMiddleware::new(Some(Box::new(iterator)));
-        first.handle(envelope, &stack)
+
+        first.handle(envelope, &stack).map_err(|e| {
+            if from_application
+                && self.unwrap_exceptions
+                && let Some(failed) = downcast::<HandlerFailedException>(&e)
+                && let [(_, exception)] = &failed.get_wrapped_exceptions(None, false)[..]
+            {
+                return Arc::clone(exception);
+            }
+            e
+        })
     }
 }

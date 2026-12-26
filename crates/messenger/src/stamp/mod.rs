@@ -6,7 +6,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/messenger Stamp/StampInterface.php Stamp/NonSendableStampInterface.php
+//! Upstream: symfony/messenger Stamp/StampInterface.php Stamp/NonSendableStampInterface.php Stamp/PropagatedStampInterface.php Stamp/SenderStampInterface.php
 
 use std::sync::Arc;
 
@@ -15,29 +15,37 @@ use php_value::{PhpArray, PhpObject, Value};
 use crate::transport::serialization::classes::StampBuild;
 
 mod ack_stamp;
+mod batch_stamp;
 #[cfg(feature = "lock")]
 mod deduplicate_stamp;
 mod delay_stamp;
 mod error_details_stamp;
 mod handled_stamp;
+mod message_stamps;
 mod no_auto_ack_stamp;
 mod redelivery_stamp;
 pub(crate) mod simple;
+mod trust_stamp;
 
-pub use ack_stamp::AckStamp;
+pub use ack_stamp::{AckStamp, DeferFlushFn};
+pub use batch_stamp::BatchStamp;
 #[cfg(feature = "lock")]
 pub use deduplicate_stamp::{DeduplicateStamp, KeyArg};
 pub use delay_stamp::DelayStamp;
 pub use error_details_stamp::{ErrorDetailsStamp, FlattenExceptionObject};
 pub use handled_stamp::HandledStamp;
+pub use message_stamps::{ChainStamp, DispatchOnFailureStamp, FailedMessageStamp};
 pub use no_auto_ack_stamp::NoAutoAckStamp;
 pub use redelivery_stamp::RedeliveryStamp;
 pub use simple::{
-    BusNameStamp, ConsumedByWorkerStamp, DispatchAfterCurrentBusStamp, FlushBatchHandlersStamp,
-    HandlerArgumentsStamp, MessageDecodingFailedStamp, ReceivedStamp, RouterContextStamp,
-    SentForRetryStamp, SentStamp, SentToFailureTransportStamp, SerializedMessageStamp,
-    SerializerStamp, TransportMessageIdStamp, TransportNamesStamp, ValidationStamp,
+    BusNameStamp, CausationStamp, ConsumedByWorkerStamp, CorrelationStamp,
+    DispatchAfterCurrentBusStamp, FlushBatchHandlersStamp, HandlerArgumentsStamp,
+    MessageDecodingFailedStamp, MessageIdStamp, OutboxStamp, ReceivedStamp, RedispatchStamp,
+    RouterContextStamp, SentForRetryStamp, SentStamp, SentToFailureTransportStamp,
+    SerializedMessageStamp, SerializerStamp, TransportMessageIdStamp, TransportNamesStamp,
+    ValidationStamp,
 };
+pub use trust_stamp::{TrustStamp, UnverifiedDecodingFailureStamp};
 
 /// `StampInterface`.
 pub const STAMP_INTERFACE: &str = "Symfony\\Component\\Messenger\\Stamp\\StampInterface";
@@ -45,6 +53,16 @@ pub const STAMP_INTERFACE: &str = "Symfony\\Component\\Messenger\\Stamp\\StampIn
 /// `NonSendableStampInterface`: a stamp that senders drop.
 pub const NON_SENDABLE_STAMP_INTERFACE: &str =
     "Symfony\\Component\\Messenger\\Stamp\\NonSendableStampInterface";
+
+/// `PropagatedStampInterface`: a stamp that is copied onto every message
+/// dispatched while the message that carries it is handled.
+pub const PROPAGATED_STAMP_INTERFACE: &str =
+    "Symfony\\Component\\Messenger\\Stamp\\PropagatedStampInterface";
+
+/// `SenderStampInterface`: a non-sendable stamp that tells a sender how to
+/// send the message. An outbox stores it with the message.
+pub const SENDER_STAMP_INTERFACE: &str =
+    "Symfony\\Component\\Messenger\\Stamp\\SenderStampInterface";
 
 /// A stamp: any PHP object of a class that implements `StampInterface`.
 pub trait StampInterface: PhpObject {
@@ -71,6 +89,7 @@ pub fn stamp(stamp: impl StampInterface) -> Stamp {
 
 /// Messenger's stamps that `unserialize()` rebuilds (all but the
 /// non-sendable `AckStamp` and `NoAutoAckStamp`, which hold closures).
+#[expect(clippy::too_many_lines, reason = "a list of the stamps")]
 pub(crate) fn register_builtin_stamps(register: &mut dyn FnMut(&str, StampBuild)) {
     register(
         BusNameStamp::CLASS,
@@ -107,6 +126,46 @@ pub(crate) fn register_builtin_stamps(register: &mut dyn FnMut(&str, StampBuild)
     register(
         SentForRetryStamp::CLASS,
         StampBuild::of(SentForRetryStamp::from_properties),
+    );
+    register(
+        CausationStamp::CLASS,
+        StampBuild::of(CausationStamp::from_properties),
+    );
+    register(
+        ChainStamp::CLASS,
+        StampBuild::of(ChainStamp::from_properties),
+    );
+    register(
+        CorrelationStamp::CLASS,
+        StampBuild::of(CorrelationStamp::from_properties),
+    );
+    register(
+        DispatchOnFailureStamp::CLASS,
+        StampBuild::of(DispatchOnFailureStamp::from_properties),
+    );
+    register(
+        FailedMessageStamp::CLASS,
+        StampBuild::of(FailedMessageStamp::from_properties),
+    );
+    register(
+        MessageIdStamp::CLASS,
+        StampBuild::of(MessageIdStamp::from_properties),
+    );
+    register(
+        OutboxStamp::CLASS,
+        StampBuild::of(OutboxStamp::from_properties),
+    );
+    register(
+        RedispatchStamp::CLASS,
+        StampBuild::of(RedispatchStamp::from_properties),
+    );
+    register(
+        TrustStamp::CLASS,
+        StampBuild::of(TrustStamp::from_properties),
+    );
+    register(
+        UnverifiedDecodingFailureStamp::CLASS,
+        StampBuild::of(UnverifiedDecodingFailureStamp::from_properties),
     );
     register(SentStamp::CLASS, StampBuild::of(SentStamp::from_properties));
     register(

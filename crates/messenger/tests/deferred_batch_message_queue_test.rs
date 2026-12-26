@@ -16,7 +16,7 @@ fn std_class_key() -> BatchKey {
 
 /// `assertEquals(new DeferredBatchMessage(...), $actual)`.
 fn assert_deferred(expected: &DeferredBatchMessage, actual: &DeferredBatchMessage) {
-    assert_eq!(expected.transport_name, actual.transport_name);
+    assert_eq!(expected.context, actual.context);
     assert!(envelopes_equal(&expected.envelope, &actual.envelope));
     assert_eq!(expected.is_acked(), actual.is_acked());
     assert!((expected.queued_at - actual.queued_at).abs() < f64::EPSILON);

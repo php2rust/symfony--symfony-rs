@@ -25,6 +25,8 @@ symfony-lock = { path = "../lock" }
 symfony-cache = { path = "../cache" }
 symfony-cache-contracts = { path = "../cache-contracts" }
 psr-cache = { workspace = true }
+# Schedule::with() and the messages without "scheduler.use_messenger_routing".
+symfony-deprecation-contracts = { workspace = true }
 # The PreRun, PostRun and Failure events.
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
@@ -64,6 +66,9 @@ dependency-injection = [
     "console",
     "dep:symfony-dependency-injection",
     "dep:symfony-console-dependency-injection",
+    "symfony-cache/dependency-injection",
+    "symfony-event-dispatcher/dependency-injection",
+    "symfony-lock/dependency-injection",
 ]
 
 [dev-dependencies]

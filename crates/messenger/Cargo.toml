@@ -80,7 +80,8 @@ data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep
 # only).
 routing = ["dep:symfony-routing"]
 # The console commands (symfony/console is in upstream's require-dev only).
-console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
+# debug:messenger reads the declared classes of the messages.
+console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", "dep:symfony-var-dumper", "dep:symfony-type-info"]
 
 [lints]
 workspace = true

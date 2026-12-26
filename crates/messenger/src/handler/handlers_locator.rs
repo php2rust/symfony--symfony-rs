@@ -18,6 +18,41 @@ pub trait HandlersLocatorInterface: Send + Sync {
     fn get_handlers(&self, envelope: &Envelope) -> Vec<HandlerDescriptor>;
 }
 
+/// A message class or interface, as PHP's `class_parents()` and
+/// `class_implements()` describe it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MessageClass {
+    pub name: String,
+    /// The parent classes, the nearest first.
+    pub parents: Vec<String>,
+    pub interfaces: Vec<String>,
+}
+
+impl MessageClass {
+    /// The class of a message.
+    pub fn of(message: &php_value::Object) -> Self {
+        let (parents, interfaces) = message.class_info().map_or_else(Default::default, |info| {
+            (info.parents.clone(), info.interfaces.clone())
+        });
+        Self {
+            name: message.class().to_owned(),
+            parents,
+            interfaces,
+        }
+    }
+
+    /// The class, its parents and its interfaces, each once.
+    pub fn hierarchy(&self) -> Vec<String> {
+        let mut classes = vec![self.name.clone()];
+        for class in self.parents.iter().chain(&self.interfaces) {
+            if !classes.contains(class) {
+                classes.push(class.clone());
+            }
+        }
+        classes
+    }
+}
+
 /// `HandlersLocator`: handlers by type (a class, an interface, `Ns\*` or
 /// `*`).
 #[derive(Debug, Clone, Default)]
@@ -31,17 +66,16 @@ impl HandlersLocator {
         Self { handlers }
     }
 
-    /// `listTypes($envelope)`: the message class, its parents, its
-    /// interfaces, its namespace wildcards, then `*`; each once.
+    /// `listTypes($envelope)`: the types of the class of the message.
     pub fn list_types(envelope: &Envelope) -> Vec<String> {
-        let message = envelope.get_message();
-        let class = message.class().to_owned();
-        let mut types = vec![class.clone()];
-        if let Some(info) = message.class_info() {
-            types.extend(info.parents.iter().cloned());
-            types.extend(info.interfaces.iter().cloned());
-        }
-        types.extend(list_wildcards(&class));
+        Self::list_types_for_class(&MessageClass::of(envelope.get_message()))
+    }
+
+    /// `listTypesForClass($class)`: the message class, its parents, its
+    /// interfaces, its namespace wildcards, then `*`; each once.
+    pub fn list_types_for_class(class: &MessageClass) -> Vec<String> {
+        let mut types = class.hierarchy();
+        types.extend(list_wildcards(&class.name));
         types.push("*".to_owned());
         let mut unique: Vec<String> = Vec::with_capacity(types.len());
         for r#type in types {
@@ -50,6 +84,19 @@ impl HandlersLocator {
             }
         }
         unique
+    }
+
+    /// `$message instanceof $type`.
+    pub(crate) fn is_instance(message: &php_value::Object, r#type: &str) -> bool {
+        let r#type = r#type.trim_start_matches('\\');
+        message.class().eq_ignore_ascii_case(r#type)
+            || message.instance_of(r#type)
+            || message.class_info().is_some_and(|info| {
+                info.parents
+                    .iter()
+                    .chain(&info.interfaces)
+                    .any(|name| name.eq_ignore_ascii_case(r#type))
+            })
     }
 
     /// `shouldHandle()`: a received message goes only to the handlers of

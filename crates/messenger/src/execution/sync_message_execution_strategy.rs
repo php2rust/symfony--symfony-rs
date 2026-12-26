@@ -20,8 +20,11 @@ use crate::exception::{
     ExceptionClass, HandlerFailedException, MessengerException, Result, Throwable,
     WrappedExceptions, WrappedList, downcast,
 };
+use crate::handler::handler_descriptor::HandlerDescriptor;
 use crate::message_bus::MessageBusInterface;
-use crate::stamp::{AckStamp, FlushBatchHandlersStamp, HandledStamp, NoAutoAckStamp, stamp_as};
+use crate::stamp::{
+    AckStamp, FlushBatchHandlersStamp, HandledStamp, NoAutoAckStamp, Stamp, stamp, stamp_as,
+};
 
 /// An ack held while a dispatch runs.
 type HeldAck = (
@@ -67,60 +70,19 @@ impl SyncMessageExecutionStrategy {
         e: &HandlerFailedException,
         acks: &Mutex<Vec<(Envelope, Option<Throwable>)>>,
     ) -> HandlerFailedException {
-        let envelope = e.get_envelope().clone();
-        let mut exceptions: WrappedList = e.exceptions().to_vec();
         *lock(&self.held_acks) = Some(Vec::new());
-        let flush = self.bus.dispatch(
-            envelope
-                .without_all(AckStamp::CLASS)
-                .with_stamp(FlushBatchHandlersStamp::new(true))
-                .into_object(),
-            Vec::new(),
-        );
-        match flush {
-            Ok(_) => self.release_held_acks(false),
-            Err(flush_error) => {
-                // the failed flush may have undone what the batch did, so a retry runs it again
-                self.release_held_acks(true);
-                lock(acks).clear();
-                let flush_exceptions = match downcast::<HandlerFailedException>(&flush_error) {
-                    Some(failed) => failed.exceptions().to_vec(),
-                    None => vec![(Key::Int(0), flush_error)],
-                };
-                wrapped_union(&mut exceptions, flush_exceptions);
-            }
-        }
-
-        let pending: Vec<String> = envelope
-            .all_of(NoAutoAckStamp::CLASS)
-            .iter()
-            .filter_map(|stamp| stamp_as::<NoAutoAckStamp>(stamp))
-            .map(|stamp| stamp.get_handler_descriptor().get_name())
-            .collect();
-        let mut stamps: Vec<_> = envelope
-            .all_of(HandledStamp::CLASS)
-            .iter()
-            .filter(|stamp| {
-                stamp_as::<HandledStamp>(stamp)
-                    .is_none_or(|handled| !pending.iter().any(|p| p == handled.get_handler_name()))
-            })
-            .cloned()
-            .collect();
-        for (ack_envelope, ack_error) in lock(acks).iter() {
-            match ack_error {
-                None => stamps.extend(ack_envelope.last(HandledStamp::CLASS)),
-                Some(ack_error) => {
-                    if let Some(failed) = downcast::<HandlerFailedException>(ack_error) {
-                        wrapped_union(&mut exceptions, failed.exceptions().to_vec());
-                    }
-                }
-            }
-        }
-
-        HandlerFailedException::new(
-            envelope.without_all(HandledStamp::CLASS).with(stamps),
-            exceptions,
-        )
+        let flush_error = self
+            .bus
+            .dispatch(
+                e.get_envelope()
+                    .without_all(AckStamp::CLASS)
+                    .with_stamp(FlushBatchHandlersStamp::new(true))
+                    .into_object(),
+                Vec::new(),
+            )
+            .err();
+        self.release_held_acks(flush_error.is_some());
+        join_batch_outcomes(e, flush_error, std::mem::take(&mut *lock(acks)))
     }
 
     /// `releaseHeldAcks($dispatchFailed)`: passes on the acks held during
@@ -137,6 +99,57 @@ impl SyncMessageExecutionStrategy {
             on_acknowledge(transport_name, envelope, e, Some(combine));
         }
     }
+}
+
+/// Joins what the batch handlers of a message reported during their flush to
+/// the failure of the message.
+pub(super) fn join_batch_outcomes(
+    e: &HandlerFailedException,
+    flush_error: Option<Throwable>,
+    mut acks: Vec<(Envelope, Option<Throwable>)>,
+) -> HandlerFailedException {
+    let envelope = e.get_envelope();
+    let mut exceptions: WrappedList = e.exceptions().to_vec();
+    if let Some(flush_error) = flush_error {
+        // the failed flush may have undone what the batch did, so a retry runs it again
+        acks.clear();
+        let flush_exceptions = match downcast::<HandlerFailedException>(&flush_error) {
+            Some(failed) => failed.exceptions().to_vec(),
+            None => vec![(Key::Int(0), flush_error)],
+        };
+        wrapped_union(&mut exceptions, flush_exceptions);
+    }
+
+    let pending: Vec<String> = envelope
+        .all_of(NoAutoAckStamp::CLASS)
+        .iter()
+        .filter_map(|stamp| stamp_as::<NoAutoAckStamp>(stamp))
+        .map(|stamp| stamp.get_handler_descriptor().get_name())
+        .collect();
+    let mut stamps: Vec<_> = envelope
+        .all_of(HandledStamp::CLASS)
+        .iter()
+        .filter(|stamp| {
+            stamp_as::<HandledStamp>(stamp)
+                .is_none_or(|handled| !pending.iter().any(|p| p == handled.get_handler_name()))
+        })
+        .cloned()
+        .collect();
+    for (ack_envelope, ack_error) in acks {
+        match ack_error {
+            None => stamps.extend(ack_envelope.last(HandledStamp::CLASS)),
+            Some(ack_error) => {
+                if let Some(failed) = downcast::<HandlerFailedException>(&ack_error) {
+                    wrapped_union(&mut exceptions, failed.exceptions().to_vec());
+                }
+            }
+        }
+    }
+
+    HandlerFailedException::new(
+        envelope.without_all(HandledStamp::CLASS).with(stamps),
+        exceptions,
+    )
 }
 
 /// The envelope without its last `HandledStamp`, and a failure of that
@@ -167,6 +180,7 @@ pub(crate) fn fail_last_handled(envelope: Envelope) -> (Envelope, Option<Throwab
 }
 
 impl MessageExecutionStrategyInterface for SyncMessageExecutionStrategy {
+    #[expect(clippy::too_many_lines, reason = "one upstream method")]
     fn execute(
         &self,
         envelope: Envelope,
@@ -227,9 +241,19 @@ impl MessageExecutionStrategyInterface for SyncMessageExecutionStrategy {
             }
         };
 
+        let flushes: Arc<Mutex<Vec<Stamp>>> = Arc::default();
+        let defer_flush = {
+            let flushes = Arc::clone(&flushes);
+            move |handler_descriptor: &HandlerDescriptor| {
+                lock(&flushes).push(stamp(NoAutoAckStamp::new(handler_descriptor.clone())));
+            }
+        };
+
         *lock(&self.held_acks) = Some(Vec::new());
         let dispatched = self.bus.dispatch(
-            envelope.with_stamp(AckStamp::new(ack)).into_object(),
+            envelope
+                .with_stamp(AckStamp::new(ack).with_defer_flush(defer_flush))
+                .into_object(),
             Vec::new(),
         );
         let envelope = match dispatched {
@@ -264,7 +288,23 @@ impl MessageExecutionStrategyInterface for SyncMessageExecutionStrategy {
                 on_acknowledge(name, batch_envelope, e, None);
             }
         }
-        // the ack closure references this list, so emptying it frees the envelopes
+
+        let flushes = std::mem::take(&mut *lock(&flushes));
+        if !flushes.is_empty() {
+            *lock(&self.held_acks) = Some(Vec::new());
+            let flush_result = self.bus.dispatch(
+                envelope
+                    .without_all(AckStamp::CLASS)
+                    .without_all(NoAutoAckStamp::CLASS)
+                    .with_stamp(FlushBatchHandlersStamp::new(true))
+                    .with(flushes)
+                    .into_object(),
+                Vec::new(),
+            );
+            // the messages that the batch didn't settle wait for the next flush of the worker
+            self.release_held_acks(flush_result.is_err());
+        }
+
         on_handled.call(envelope, transport_name, &acked, None)
     }
 
@@ -272,7 +312,7 @@ impl MessageExecutionStrategyInterface for SyncMessageExecutionStrategy {
         false
     }
 
-    fn wait(&self, _on_handled: &OnHandled) -> Result<bool> {
+    fn wait(&self, _on_handled: &OnHandled, _timeout: Option<f64>) -> Result<bool> {
         Ok(false)
     }
 

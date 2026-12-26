@@ -27,7 +27,10 @@ use symfony_messenger::transport::serialization::{
     MessageTypeAwareSerializerInterface, PhpSerializer, SerializerInterface,
 };
 
-use crate::support::{DUMMY_MESSAGE, envelopes_equal};
+use crate::harness::{DUMMY_COMMAND, dummy_command};
+use crate::support::{
+    DUMMY_MESSAGE, SECOND_MESSAGE, THIRD_MESSAGE, envelopes_equal, second_message, third_message,
+};
 
 pub(crate) const DUMMY_MESSAGE_ENUM: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessageEnum";
@@ -160,6 +163,9 @@ pub(crate) fn load_fixtures() {
             let message = message.ok_or_else(|| uninitialized(DUMMY_MESSAGE, "message"))?;
             Ok(dummy_message(message))
         });
+        classes::register_class(SECOND_MESSAGE, |_| Ok(second_message()));
+        classes::register_class(THIRD_MESSAGE, |_| Ok(third_message()));
+        classes::register_class(DUMMY_COMMAND, |_| Ok(dummy_command()));
         classes::register_stamp(DUMMY_STAMP_HOLDING_AN_OBJECT, |properties| {
             let mut object = None;
             for (name, value) in declared(properties, DUMMY_STAMP_HOLDING_AN_OBJECT) {
@@ -625,8 +631,9 @@ fn testNonUtf8IsBase64Encoded(serializer: &PhpSerializer) {
 }
 
 fn testGetMessageType(serializer: &PhpSerializer) {
-    let type_of =
-        |envelope: Envelope| serializer.get_message_type(&serializer.encode(&envelope).unwrap());
+    let type_of = |envelope: Envelope| {
+        serializer.get_message_type(&serializer.encode(&envelope).unwrap(), false)
+    };
     assert_eq!(
         Some(DUMMY_MESSAGE.to_owned()),
         type_of(Envelope::new(dummy_message("Hello"), vec![]))
@@ -657,7 +664,7 @@ fn message_type_of_body_without_autoloading(
         },
         true,
     );
-    let message_type = serializer.get_message_type(&body(addslashes(body_text)));
+    let message_type = serializer.get_message_type(&body(addslashes(body_text)), false);
     spl_autoload_unregister(id);
     assert_eq!(
         Vec::<String>::new(),
@@ -766,7 +773,8 @@ fn testGetMessageTypeWithLegacySerializableProperty(serializer: &PhpSerializer) 
         vec![],
     );
     let encoded = serializer.encode(&envelope).unwrap();
-    let (message_type, errors) = error_handler::collect(|| serializer.get_message_type(&encoded));
+    let (message_type, errors) =
+        error_handler::collect(|| serializer.get_message_type(&encoded, false));
     assert_eq!(
         Some(DUMMY_MESSAGE_WITH_LEGACY_SERIALIZABLE.to_owned()),
         message_type
@@ -778,21 +786,27 @@ fn testGetMessageTypeWithLegacySerializableProperty(serializer: &PhpSerializer) 
 }
 
 fn testGetMessageTypeReturnsNullForUndeterminableBody(serializer: &PhpSerializer) {
-    assert_eq!(None, serializer.get_message_type(&PhpArray::new()));
-    assert_eq!(None, serializer.get_message_type(&body("")));
+    assert_eq!(None, serializer.get_message_type(&PhpArray::new(), false));
+    assert_eq!(None, serializer.get_message_type(&body(""), false));
     assert_eq!(
         None,
-        serializer.get_message_type(&body("definitely not serialized data"))
+        serializer.get_message_type(&body("definitely not serialized data"), false)
     );
     assert_eq!(
         None,
-        serializer.get_message_type(&body(addslashes(serialize(&Value::Int(123)).as_bytes())))
+        serializer.get_message_type(
+            &body(addslashes(serialize(&Value::Int(123)).as_bytes())),
+            false
+        )
     );
     assert_eq!(
         None,
-        serializer.get_message_type(&body(addslashes(
-            serialize(&object(dummy_message("Hello"))).as_bytes()
-        )))
+        serializer.get_message_type(
+            &body(addslashes(
+                serialize(&object(dummy_message("Hello"))).as_bytes()
+            )),
+            false
+        )
     );
 }
 
@@ -958,7 +972,7 @@ fn testGetMessageTypeRejectsOrMatchesPhpForAdversarialBody(serializer: &PhpSeria
     for (name, body_text, expected) in adversarial_bodies() {
         assert_eq!(
             expected,
-            serializer.get_message_type(&body(addslashes(&body_text))),
+            serializer.get_message_type(&body(addslashes(&body_text)), false),
             "{name}"
         );
     }

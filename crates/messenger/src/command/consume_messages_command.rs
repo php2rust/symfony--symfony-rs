@@ -2,11 +2,9 @@
 //! `messenger:consume`.
 //!
 //! The bus is a [`RoutableMessageBusInterface`] (a `RoutableMessageBus`,
-//! or a test's mock of it). As in `messenger:failed:retry`, the console
-//! has no signal registry: [`ConsumeMessagesCommand::handle_signal`] and
-//! [`ConsumeMessagesCommand::get_subscribed_signals`] are what an
-//! application calls, and `--keepalive` keeps the alarm interval in the
-//! command.
+//! or a test's mock of it). Signals and the alarm of
+//! `--keepalive` go through the console's pcntl emulation, whose pending
+//! signals `DispatchPcntlSignalListener` handles between two messages.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -23,8 +21,10 @@ use psr_log::{LoggerInterface, context};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::command::signalable_command_interface::SignalableCommandInterface;
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::IS_ARRAY;
@@ -34,7 +34,7 @@ use symfony_console::input::input_option::{
 use symfony_console::output::output::{OutputInterface, VERBOSITY_VERBOSE};
 use symfony_console::question::question::Question;
 use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_event_dispatcher::{EventDispatcherInterface, EventSubscriber};
+use symfony_event_dispatcher::{EventDispatcherInterface, EventSubscriber, ScopedEventDispatcher};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcher;
 use symfony_rate_limiter::RateLimiterFactoryInterface;
 
@@ -42,9 +42,13 @@ use super::abstract_failed_messages_command::string;
 use super::failed_messages_retry_command::{SIGALRM, SIGINT, SIGQUIT, SIGTERM};
 use super::{Result, console_error};
 use crate::container::ContainerInterface;
+use crate::cooldown::CooldownStrategyInterface;
 use crate::event_listener::{
     ResetServicesListener, StopWorkerOnFailureLimitListener, StopWorkerOnMemoryLimitListener,
     StopWorkerOnMessageLimitListener,
+};
+use crate::execution::{
+    MessageExecutionStrategyInterface, ParallelExecutionStrategy, WorkerFactory,
 };
 use crate::message_bus::MessageBusInterface;
 use crate::routable_message_bus::RoutableMessageBusInterface;
@@ -64,6 +68,90 @@ struct State {
     worker: Mutex<Option<Worker>>,
     /// The application's alarm interval (`--keepalive`).
     alarm_interval: Mutex<Option<i64>>,
+    logger: Option<Arc<dyn LoggerInterface>>,
+    signals: Option<Vec<i64>>,
+}
+
+/// `getSubscribedSignals()` and `handleSignal()`: an application calls
+/// them while the command runs, so they work on the shared state.
+impl SignalableCommandInterface for State {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>> {
+        Ok(self
+            .signals
+            .clone()
+            .unwrap_or_else(|| vec![SIGTERM, SIGINT, SIGQUIT, SIGALRM]))
+    }
+
+    fn handle_signal(&self, signal: i64, previous_exit_code: Option<i64>) -> Result<Option<i64>> {
+        let worker = self
+            .worker
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        let Some(worker) = worker else {
+            if signal != SIGALRM {
+                self.should_stop.store(true, Ordering::SeqCst);
+            }
+
+            return Ok(None);
+        };
+
+        let transport_names = || {
+            Value::Array(PhpArray::list(
+                worker
+                    .get_metadata()
+                    .get_transport_names()
+                    .iter()
+                    .map(|name| Value::from(name.as_str())),
+            ))
+        };
+
+        if signal == SIGALRM {
+            if let Some(logger) = &self.logger {
+                logger.debug(
+                    "Sending keepalive request.",
+                    context([("transport_names", transport_names())]),
+                );
+            }
+
+            let interval = *self
+                .alarm_interval
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            worker.keepalive(interval).map_err(console_error)?;
+
+            return Ok(None);
+        }
+
+        if signal == SIGINT && self.should_stop.load(Ordering::SeqCst) {
+            if let Some(logger) = &self.logger {
+                logger.info(
+                    "Received signal {signal} again, forcing exit.",
+                    context([
+                        ("signal", Value::Int(signal)),
+                        ("transport_names", transport_names()),
+                    ]),
+                );
+            }
+
+            return Ok(forced_exit_code(signal, previous_exit_code));
+        }
+
+        if let Some(logger) = &self.logger {
+            logger.info(
+                "Received signal {signal}.",
+                context([
+                    ("signal", Value::Int(signal)),
+                    ("transport_names", transport_names()),
+                ]),
+            );
+        }
+
+        worker.stop();
+        self.should_stop.store(true, Ordering::SeqCst);
+
+        Ok(None)
+    }
 }
 
 /// The constructor's optional arguments.
@@ -75,6 +163,11 @@ pub struct ConsumeOptions {
     pub bus_ids: Vec<String>,
     pub rate_limiter_locator: Option<Arc<dyn ContainerInterface<dyn RateLimiterFactoryInterface>>>,
     pub signals: Option<Vec<i64>>,
+    /// In place of `$console`, the entry point of the workers that
+    /// `--concurrency` starts: boots the application of one worker.
+    pub worker_factory: Option<WorkerFactory>,
+    pub cooldown_strategy_locator:
+        Option<Arc<dyn ContainerInterface<dyn CooldownStrategyInterface>>>,
 }
 
 /// `ConsumeMessagesCommand`.
@@ -107,7 +200,7 @@ fn list(value: &Value) -> Vec<Value> {
     }
 }
 
-fn lossy(value: &Value) -> String {
+pub(super) fn lossy(value: &Value) -> String {
     string(value).to_string_lossy().into_owned()
 }
 
@@ -161,6 +254,15 @@ fn convert_to_bytes(memory_limit: &str) -> i64 {
     ops::float_to_int(max)
 }
 
+/// `0 === $previousExitCode ? 128 + $signal : $previousExitCode`.
+#[expect(
+    clippy::single_option_map,
+    reason = "shared by the two commands that handle signals"
+)]
+pub(super) fn forced_exit_code(signal: i64, previous_exit_code: Option<i64>) -> Option<i64> {
+    previous_exit_code.map(|code| if 0 == code { 128 + signal } else { code })
+}
+
 impl ConsumeMessagesCommand {
     /// `new ConsumeMessagesCommand($routableBus, $receiverLocator,
     /// $eventDispatcher, ...)`.
@@ -172,15 +274,19 @@ impl ConsumeMessagesCommand {
         routable_bus: Arc<dyn RoutableMessageBusInterface>,
         receiver_locator: Arc<dyn ContainerInterface<dyn ReceiverInterface>>,
         event_dispatcher: Arc<dyn EventDispatcherInterface>,
-        options: ConsumeOptions,
+        mut options: ConsumeOptions,
     ) -> Result<Command> {
         Command::with_handler(
             Self {
                 routable_bus,
                 receiver_locator,
                 event_dispatcher,
+                state: Arc::new(State {
+                    logger: options.logger.clone(),
+                    signals: options.signals.take(),
+                    ..State::default()
+                }),
                 options,
-                state: Arc::default(),
             },
             None,
         )
@@ -188,74 +294,21 @@ impl ConsumeMessagesCommand {
 
     /// `getSubscribedSignals()`.
     pub fn get_subscribed_signals(&self) -> Vec<i64> {
-        self.options
-            .signals
-            .clone()
-            .unwrap_or_else(|| vec![SIGTERM, SIGINT, SIGQUIT, SIGALRM])
+        self.state.get_subscribed_signals().unwrap_or_default()
     }
 
-    /// `handleSignal($signal, $previousExitCode)`: always `false`
-    /// (`None`).
+    /// `handleSignal($signal, $previousExitCode)`: the exit code, or
+    /// `None` for `false`.
     ///
     /// # Errors
     ///
     /// What the worker's keepalive throws.
-    pub fn handle_signal(&self, signal: i64) -> Result<Option<i64>> {
-        let worker = self
-            .state
-            .worker
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
-        let Some(worker) = worker else {
-            if signal != SIGALRM {
-                self.state.should_stop.store(true, Ordering::SeqCst);
-            }
-
-            return Ok(None);
-        };
-
-        let transport_names = || {
-            Value::Array(PhpArray::list(
-                worker
-                    .get_metadata()
-                    .get_transport_names()
-                    .iter()
-                    .map(|name| Value::from(name.as_str())),
-            ))
-        };
-
-        if signal == SIGALRM {
-            if let Some(logger) = &self.options.logger {
-                logger.debug(
-                    "Sending keepalive request.",
-                    context([("transport_names", transport_names())]),
-                );
-            }
-
-            let interval = *self
-                .state
-                .alarm_interval
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
-            worker.keepalive(interval).map_err(console_error)?;
-
-            return Ok(None);
-        }
-
-        if let Some(logger) = &self.options.logger {
-            logger.info(
-                "Received signal {signal}.",
-                context([
-                    ("signal", Value::Int(signal)),
-                    ("transport_names", transport_names()),
-                ]),
-            );
-        }
-
-        worker.stop();
-
-        Ok(None)
+    pub fn handle_signal(
+        &self,
+        signal: i64,
+        previous_exit_code: Option<i64>,
+    ) -> Result<Option<i64>> {
+        self.state.handle_signal(signal, previous_exit_code)
     }
 
     /// The receiver names the arguments give: the configured names
@@ -362,7 +415,14 @@ impl ConsumeMessagesCommand {
             stops_when.push(format!("been running for {}s", lossy(&time_limit)));
         }
 
-        stops_when.push("received a stop signal via the messenger:stop-workers command".to_owned());
+        if input.get_option("stop-when-empty")?.is_truthy() {
+            stops_when.push("found no message left in the transports".to_owned());
+        }
+
+        stops_when.push(format!(
+            "received a stop signal via the {} command",
+            format_escaped(Invoked::Name("messenger:stop-workers"), None)
+        ));
         Ok((subscribers, stops_when))
     }
 
@@ -440,60 +500,51 @@ impl ConsumeMessagesCommand {
         Ok(())
     }
 
-    /// The worker's `run()` options: `sleep`, `time_limit`, `queues` and
-    /// `fetch_size`.
-    fn run_options(
-        time_limit: &Value,
-        sleep: &Value,
-        queues: &Value,
-        fetch_size_option: &Value,
-    ) -> Result<RunOptions> {
+    /// The worker's `run()` options.
+    fn run_options(input: &Input, concurrency: i64) -> Result<RunOptions> {
+        let time_limit = input.get_option("time-limit")?;
+        let queues = input.get_option("queues")?;
+        let bus_name = input.get_option("bus")?;
+        let fetch_size = input.get_option("fetch-size")?;
         let mut options = RunOptions {
-            sleep: ops::float_to_int(ops::to_float(sleep) * 1_000_000.0),
-            time_limit: (!matches!(*time_limit, Value::Null)).then(|| {
+            sleep: ops::float_to_int(ops::to_float(&input.get_option("sleep")?) * 1_000_000.0),
+            time_limit: (!matches!(time_limit, Value::Null)).then(|| {
                 #[expect(clippy::cast_precision_loss, reason = "(int) $timeLimit as seconds")]
-                let seconds = ops::to_int(time_limit) as f64;
+                let seconds = ops::to_int(&time_limit) as f64;
                 seconds
             }),
+            stop_when_empty: input.get_option("stop-when-empty")?.is_truthy(),
             ..RunOptions::default()
         };
         if queues.is_truthy() {
-            options.queues = Some(list(queues).iter().map(lossy).collect());
+            options.queues = Some(list(&queues).iter().map(lossy).collect());
         }
 
-        let mut min_range = PhpArray::new();
-        min_range.insert("min_range", Value::Int(1));
-        let mut fetch_size_options = PhpArray::new();
-        fetch_size_options.insert("options", Value::Array(min_range));
-        let Ok(Value::Int(fetch_size)) = filter_var(
-            fetch_size_option,
-            FILTER_VALIDATE_INT,
-            &Value::Array(fetch_size_options),
-        ) else {
-            return Err(ConsoleError::Other {
-                class: "InvalidArgumentException".to_owned(),
-                message: format!(
-                    "The \"--fetch-size\" option must be a positive integer, \"{}\" given.",
-                    lossy(fetch_size_option)
-                ),
-            });
-        };
-
-        options.fetch_size = Some(fetch_size);
+        options.fetch_size = Some(if matches!(fetch_size, Value::Null) {
+            concurrency
+        } else {
+            ops::to_int(&fetch_size)
+        });
+        if bus_name.is_truthy() {
+            options.bus_name = Some(lossy(&bus_name));
+        }
         Ok(options)
     }
 
-    /// The receivers to consume, and their rate limiters.
-    #[expect(clippy::type_complexity, reason = "two lists by name")]
+    /// The receivers to consume, their rate limiters and their cooldown
+    /// strategies.
+    #[expect(clippy::type_complexity, reason = "three lists by name")]
     fn receivers(
         &self,
         receiver_names: &mut Vec<String>,
     ) -> Result<(
         Vec<(String, Receiver)>,
         Vec<(String, Arc<dyn RateLimiterFactoryInterface>)>,
+        Vec<(String, Arc<dyn CooldownStrategyInterface>)>,
     )> {
         let mut receivers = Vec::new();
         let mut rate_limiters = Vec::new();
+        let mut cooldown_strategies = Vec::new();
         for receiver_name in receiver_names.clone() {
             if !self.receiver_locator.has(&receiver_name) {
                 let mut message = format!("The receiver \"{receiver_name}\" does not exist.");
@@ -524,16 +575,59 @@ impl ConsumeMessagesCommand {
                 && locator.has(&receiver_name)
                 && let Some(limiter) = locator.get(&receiver_name)
             {
-                rate_limiters.push((receiver_name, limiter));
+                rate_limiters.push((receiver_name.clone(), limiter));
+            }
+
+            if let Some(strategy) = self
+                .options
+                .cooldown_strategy_locator
+                .as_ref()
+                .and_then(|locator| locator.get(&receiver_name))
+            {
+                cooldown_strategies.push((receiver_name, strategy));
             }
         }
-        Ok((receivers, rate_limiters))
+        Ok((receivers, rate_limiters, cooldown_strategies))
+    }
+
+    /// The strategy of `--concurrency`.
+    fn parallel_strategy(
+        &self,
+        input: &Input,
+        concurrency: i64,
+        reset_interval: i64,
+    ) -> Result<Option<Arc<dyn MessageExecutionStrategyInterface>>> {
+        if concurrency <= 1 {
+            return Ok(None);
+        }
+
+        let Some(factory) = &self.options.worker_factory else {
+            return Err(ConsoleError::Runtime(
+                "Parallel message execution requires the console entry point to be configured."
+                    .to_owned(),
+            ));
+        };
+
+        let memory_limit = input.get_option("memory-limit")?;
+        Ok(Some(Arc::new(ParallelExecutionStrategy::new(
+            Arc::clone(factory),
+            usize::try_from(concurrency).unwrap_or(usize::MAX),
+            reset_interval,
+            memory_limit
+                .is_truthy()
+                .then(|| convert_to_bytes(&lossy(&memory_limit))),
+            self.options.logger.clone(),
+        ))))
     }
 }
 
 impl CommandHandler for ConsumeMessagesCommand {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Messenger\\Command\\ConsumeMessagesCommand"
+    }
+
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        Some(Arc::clone(&self.state) as Arc<dyn SignalableCommandInterface>)
     }
 
     fn attribute(&self) -> Option<AsCommand> {
@@ -595,6 +689,14 @@ impl CommandHandler for ConsumeMessagesCommand {
                 SuggestedValues::None,
             )?
             .add_option(
+                "stop-when-empty",
+                Shortcut::None,
+                Some(VALUE_NONE),
+                "Stop the worker once the transports have no message left instead of waiting for new ones",
+                Value::Null,
+                SuggestedValues::None,
+            )?
+            .add_option(
                 "sleep",
                 Shortcut::None,
                 Some(VALUE_REQUIRED),
@@ -651,11 +753,19 @@ impl CommandHandler for ConsumeMessagesCommand {
                 SuggestedValues::None,
             )?
             .add_option(
+                "concurrency",
+                Shortcut::None,
+                Some(VALUE_REQUIRED),
+                "The number of concurrent messages to process",
+                Value::Int(1),
+                SuggestedValues::None,
+            )?
+            .add_option(
                 "fetch-size",
                 Shortcut::None,
                 Some(VALUE_REQUIRED),
-                "The number of messages to fetch per call to the transport",
-                Value::Int(1),
+                "The number of messages to fetch per call to the transport (defaults to --concurrency)",
+                Value::Null,
                 SuggestedValues::None,
             )?
             .set_help(include_str!("consume_messages_command_help.txt"));
@@ -664,7 +774,7 @@ impl CommandHandler for ConsumeMessagesCommand {
 
     fn initialize(
         &mut self,
-        _command: &mut Command,
+        command: &mut Command,
         input: &mut Input,
         _output: &mut dyn OutputInterface,
     ) -> Result<()> {
@@ -678,6 +788,9 @@ impl CommandHandler for ConsumeMessagesCommand {
                 .alarm_interval
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner) = Some(interval);
+            if let Some(application) = command.get_application() {
+                application.set_alarm_interval(Some(interval))?;
+            }
         }
 
         if input.get_option("exclude-receivers")?.is_truthy()
@@ -687,6 +800,31 @@ impl CommandHandler for ConsumeMessagesCommand {
                 "The \"--exclude-receivers\" option can only be used with the \"--all\" option."
                     .to_owned(),
             ));
+        }
+
+        let concurrency = input.get_option("concurrency")?;
+        if !numeric(&concurrency) || 0 >= ops::to_int(&concurrency) {
+            return Err(invalid_option(format!(
+                "Option \"concurrency\" must be a positive integer, \"{}\" passed.",
+                lossy(&concurrency)
+            )));
+        }
+
+        let fetch_size = input.get_option("fetch-size")?;
+        if !matches!(fetch_size, Value::Null) {
+            let mut min_range = PhpArray::new();
+            min_range.insert("min_range", Value::Int(1));
+            let mut options = PhpArray::new();
+            options.insert("options", Value::Array(min_range));
+            if !matches!(
+                filter_var(&fetch_size, FILTER_VALIDATE_INT, &Value::Array(options)),
+                Ok(Value::Int(_))
+            ) {
+                return Err(invalid_option(format!(
+                    "Option \"fetch-size\" must be a positive integer, \"{}\" passed.",
+                    lossy(&fetch_size)
+                )));
+            }
         }
         Ok(())
     }
@@ -769,7 +907,8 @@ impl CommandHandler for ConsumeMessagesCommand {
 
         let mut receiver_names = self.selected_receiver_names(input, all, &exclude_receivers)?;
 
-        let (receivers, rate_limiters) = self.receivers(&mut receiver_names)?;
+        let (receivers, rate_limiters, cooldown_strategies) =
+            self.receivers(&mut receiver_names)?;
 
         let no_reset = input.get_option("no-reset")?;
         let reset_interval = match &no_reset {
@@ -793,11 +932,7 @@ impl CommandHandler for ConsumeMessagesCommand {
         }
 
         let (subscribers, stops_when) = self.subscribers(input, reset_interval)?;
-        let time_limit = input.get_option("time-limit")?;
         let bus_name = input.get_option("bus")?;
-        let sleep = input.get_option("sleep")?;
-        let queues = input.get_option("queues")?;
-        let fetch_size_option = input.get_option("fetch-size")?;
         let verbosity = output.get_verbosity();
 
         Self::print_start(
@@ -817,7 +952,20 @@ impl CommandHandler for ConsumeMessagesCommand {
             Arc::clone(&self.routable_bus) as Arc<dyn MessageBusInterface>
         };
 
-        let contracts_dispatcher: Arc<dyn ContractsEventDispatcher> = self.event_dispatcher.clone();
+        let concurrency = ops::to_int(&input.get_option("concurrency")?);
+        let strategy = self.parallel_strategy(input, concurrency, reset_interval.unwrap_or(0))?;
+
+        let contracts_dispatcher: Arc<dyn ContractsEventDispatcher> = if subscribers.is_empty() {
+            self.event_dispatcher.clone()
+        } else {
+            let scoped = ScopedEventDispatcher::new(Arc::clone(&self.event_dispatcher));
+            for subscriber in subscribers {
+                scoped
+                    .add_subscriber(subscriber)
+                    .map_err(dispatcher_error)?;
+            }
+            Arc::new(scoped)
+        };
         let worker = Worker::new(
             receivers,
             bus,
@@ -825,6 +973,8 @@ impl CommandHandler for ConsumeMessagesCommand {
                 event_dispatcher: Some(contracts_dispatcher),
                 logger: self.options.logger.clone(),
                 rate_limiters: Some(rate_limiters),
+                message_execution_strategy: strategy.clone(),
+                cooldown_strategies,
                 ..WorkerOptions::default()
             },
         );
@@ -836,13 +986,7 @@ impl CommandHandler for ConsumeMessagesCommand {
         if self.state.should_stop.load(Ordering::SeqCst) {
             worker.stop();
         }
-        let options = Self::run_options(&time_limit, &sleep, &queues, &fetch_size_option)?;
-
-        for subscriber in &subscribers {
-            self.event_dispatcher
-                .add_subscriber(Arc::clone(subscriber))
-                .map_err(dispatcher_error)?;
-        }
+        let options = Self::run_options(input, concurrency)?;
 
         let result = worker.run(&options);
         *self
@@ -852,10 +996,8 @@ impl CommandHandler for ConsumeMessagesCommand {
             .unwrap_or_else(PoisonError::into_inner) = None;
         self.state.should_stop.store(false, Ordering::SeqCst);
 
-        for subscriber in &subscribers {
-            self.event_dispatcher
-                .remove_subscriber(subscriber)
-                .map_err(dispatcher_error)?;
+        if let Some(strategy) = strategy {
+            strategy.shutdown();
         }
         result.map_err(console_error)?;
 

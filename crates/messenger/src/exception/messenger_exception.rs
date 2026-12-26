@@ -4,7 +4,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/messenger Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/InvalidMessageSignatureException.php Exception/LogicException.php Exception/MessageDecodingFailedException.php Exception/NoHandlerForMessageException.php Exception/NoSenderForMessageException.php Exception/RecoverableExceptionInterface.php Exception/RecoverableMessageHandlingException.php Exception/RejectRedeliveredMessageException.php Exception/RuntimeException.php Exception/StopWorkerException.php Exception/StopWorkerExceptionInterface.php Exception/TransportException.php Exception/UnrecoverableExceptionInterface.php Exception/UnrecoverableMessageHandlingException.php
+//! Upstream: symfony/messenger Exception/ClaimCheckNotFoundException.php Exception/ClaimCheckStorageException.php Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/InvalidMessageSignatureException.php Exception/LogicException.php Exception/MessageDecodingFailedException.php Exception/NoHandlerForMessageException.php Exception/NoSenderForMessageException.php Exception/RecoverableExceptionInterface.php Exception/RecoverableMessageHandlingException.php Exception/RejectRedeliveredMessageException.php Exception/RuntimeException.php Exception/StopWorkerException.php Exception/StopWorkerExceptionInterface.php Exception/TransportException.php Exception/UnrecoverableExceptionInterface.php Exception/UnrecoverableMessageHandlingException.php
 
 use std::sync::Arc;
 
@@ -19,6 +19,8 @@ const NS: &str = "Symfony\\Component\\Messenger\\Exception\\";
 /// The class of a [`MessengerException`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum ExceptionClass {
+    ClaimCheckNotFound,
+    ClaimCheckStorage,
     InvalidArgument,
     InvalidMessageSignature,
     Logic,
@@ -42,6 +44,8 @@ impl ExceptionClass {
     /// The short class name.
     const fn short_name(&self) -> &'static str {
         match self {
+            Self::ClaimCheckNotFound => "ClaimCheckNotFoundException",
+            Self::ClaimCheckStorage => "ClaimCheckStorageException",
             Self::InvalidArgument => "InvalidArgumentException",
             Self::InvalidMessageSignature => "InvalidMessageSignatureException",
             Self::Logic => "LogicException",
@@ -69,7 +73,9 @@ impl ExceptionClass {
                 (&["LogicException"], "LogicException")
             }
             Self::InvalidMessageSignature | Self::Runtime => (&[], "RuntimeException"),
-            Self::RecoverableMessageHandling { .. }
+            Self::ClaimCheckNotFound
+            | Self::ClaimCheckStorage
+            | Self::RecoverableMessageHandling { .. }
             | Self::RejectRedeliveredMessage
             | Self::StopWorker
             | Self::Transport
@@ -102,6 +108,8 @@ impl ExceptionClass {
             };
         }
         match self {
+            Self::ClaimCheckNotFound => fqcn!("ClaimCheckNotFoundException"),
+            Self::ClaimCheckStorage => fqcn!("ClaimCheckStorageException"),
             Self::InvalidArgument => fqcn!("InvalidArgumentException"),
             Self::InvalidMessageSignature => fqcn!("InvalidMessageSignatureException"),
             Self::Logic => fqcn!("LogicException"),
@@ -125,6 +133,8 @@ impl ExceptionClass {
     pub fn from_fqcn(fqcn: &str) -> Option<Self> {
         let short = fqcn.trim_start_matches('\\').strip_prefix(NS)?;
         Some(match short {
+            "ClaimCheckNotFoundException" => Self::ClaimCheckNotFound,
+            "ClaimCheckStorageException" => Self::ClaimCheckStorage,
             "InvalidArgumentException" => Self::InvalidArgument,
             "InvalidMessageSignatureException" => Self::InvalidMessageSignature,
             "LogicException" => Self::Logic,
@@ -211,6 +221,14 @@ impl MessengerException {
             ExceptionClass::MessageDecodingFailed(encoded) => Some(encoded),
             _ => None,
         }
+    }
+
+    /// `new ClaimCheckNotFoundException($id)`.
+    pub fn claim_check_not_found(id: &str) -> Self {
+        Self::new(
+            ExceptionClass::ClaimCheckNotFound,
+            format!("Claim check \"{id}\" was not found."),
+        )
     }
 
     /// `new StopWorkerException()`: "Worker should stop.".

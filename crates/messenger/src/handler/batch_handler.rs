@@ -146,10 +146,10 @@ impl BatchHandler {
         };
         let count = {
             let mut state = self.lock();
-            state.jobs.push((message, ack));
+            state.jobs.push((message, Arc::clone(&ack)));
             state.jobs.len()
         };
-        if !self.should_flush() {
+        if !self.should_flush() || ack.defer_flush() {
             return Ok(Value::Int(i64::try_from(count).unwrap_or(i64::MAX)));
         }
         self.flush(true)?;

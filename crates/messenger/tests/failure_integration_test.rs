@@ -1,5 +1,7 @@
 //! Upstream: symfony/messenger Tests/FailureIntegrationTest.php
 
+mod signing;
+
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, Once, OnceLock, Weak};
@@ -51,7 +53,7 @@ use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, RoutableMessa
 use symfony_validator::validator::ValidatorInterface;
 use symfony_validator::{ConstraintViolation, ConstraintViolationList};
 
-use crate::support::{DUMMY_MESSAGE, dummy_message, std_class};
+use crate::support::{DUMMY_MESSAGE, StubSerializer, dummy_message, std_class};
 use crate::validation_middleware_test::MockValidator;
 
 /// `DummyFailureTestSenderAndReceiver`.
@@ -298,8 +300,14 @@ fn api_envelope() -> Envelope {
 }
 
 #[test]
-#[expect(clippy::too_many_lines, reason = "upstream's test, step by step")]
 fn testRequeueMechanism() {
+    for names in [None, Some(&["the_failure_transport"][..])] {
+        assert_requeue_mechanism(names);
+    }
+}
+
+#[expect(clippy::too_many_lines, reason = "upstream's test, step by step")]
+fn assert_requeue_mechanism(failure_transport_names: Option<&[&str]>) {
     let transport1 = DummyFailureTestSenderAndReceiver::new();
     let transport2 = DummyFailureTestSenderAndReceiver::new();
     let failure_transport = DummyFailureTestSenderAndReceiver::new();
@@ -347,7 +355,10 @@ fn testRequeueMechanism() {
 
     let dispatcher = Arc::new(EventDispatcher::new());
     let bus: Arc<dyn MessageBusInterface> = Arc::new(MessageBus::new(vec![
-        Arc::new(FailedMessageProcessingMiddleware),
+        Arc::new(FailedMessageProcessingMiddleware::new(
+            failure_transport_names
+                .map(|names| names.iter().map(|name| (*name).to_owned()).collect()),
+        )),
         Arc::new(SendMessageMiddleware::new(
             Arc::new(sender_locator),
             None,
@@ -463,6 +474,17 @@ fn testRequeueMechanism() {
 
 #[test]
 fn testMultipleFailedTransportsWithoutGlobalFailureTransport() {
+    for names in [
+        None,
+        Some(&["the_failure_transport1", "the_failure_transport2"][..]),
+    ] {
+        assert_multiple_failed_transports_without_global_failure_transport(names);
+    }
+}
+
+fn assert_multiple_failed_transports_without_global_failure_transport(
+    failure_transport_names: Option<&[&str]>,
+) {
     let transport1 = DummyFailureTestSenderAndReceiver::new();
     let transport2 = DummyFailureTestSenderAndReceiver::new();
     let failure_transport1 = DummyFailureTestSenderAndReceiver::new();
@@ -500,7 +522,10 @@ fn testMultipleFailedTransportsWithoutGlobalFailureTransport() {
 
     let dispatcher = Arc::new(EventDispatcher::new());
     let bus: Arc<dyn MessageBusInterface> = Arc::new(MessageBus::new(vec![
-        Arc::new(FailedMessageProcessingMiddleware),
+        Arc::new(FailedMessageProcessingMiddleware::new(
+            failure_transport_names
+                .map(|names| names.iter().map(|name| (*name).to_owned()).collect()),
+        )),
         Arc::new(SendMessageMiddleware::new(
             Arc::new(sender_locator),
             None,
@@ -1028,17 +1053,20 @@ fn php_serializer() -> Arc<PhpSerializer> {
 
 /// `new SigningSerializer($inner, $key, [DummyMessage::class])`.
 fn signing(inner: Arc<dyn SerializerInterface>, key: &str) -> Arc<SigningSerializer> {
-    Arc::new(SigningSerializer::new(
-        inner,
-        key,
-        vec![DUMMY_MESSAGE.to_owned()],
-        None,
-    ))
+    Arc::new(
+        SigningSerializer::with_signed_message_types(
+            inner,
+            key,
+            vec![DUMMY_MESSAGE.to_owned()],
+            None,
+        )
+        .unwrap(),
+    )
 }
 
 /// `assertEquals(new DummyMessage($text), $message)`, whichever serializer
 /// built `$message`.
-fn assert_dummy_message(text: &str, message: &Object) {
+pub(crate) fn assert_dummy_message(text: &str, message: &Object) {
     assert_eq!(DUMMY_MESSAGE, message.class());
     assert_eq!(
         Some(&Value::from(text)),
@@ -1255,7 +1283,7 @@ fn testMessageRejectedForItsSignatureIsSentToTheFailureTransportWithoutRetry() {
         let handler = DummyTestHandler::new(false);
         let bus: Arc<dyn MessageBusInterface> = Arc::new(MessageBus::new(vec![
             decode_failed(vec![("transport", serializer as _)]),
-            Arc::new(FailedMessageProcessingMiddleware),
+            Arc::new(FailedMessageProcessingMiddleware::new(None)),
             Arc::new(HandleMessageMiddleware::new(
                 handlers(vec![(DUMMY_MESSAGE, vec![handler.descriptor(&[])])]),
                 false,
@@ -1575,7 +1603,7 @@ fn testMessageWhoseSerializerThrowsIsSentToTheFailureTransportWithoutRetryAndRep
                 ("transport", Arc::clone(&serializer)),
                 ("failed", failure_serializer),
             ]),
-            Arc::new(FailedMessageProcessingMiddleware),
+            Arc::new(FailedMessageProcessingMiddleware::new(None)),
             handle_dummy_message(move |_| {
                 counter.fetch_add(1, Ordering::SeqCst);
                 Ok(Value::Null)
@@ -1959,14 +1987,32 @@ impl ContainerInterface<dyn SerializerInterface> for FreshSerializerLocator {
 fn testMessageThatFailedToDecodeIsHandledOnItsOwnBus() {
     use SerializerClass::{Json, Php};
     // provideMessagesThatFailToDecodeUntilTheirClassIsDeployed()
-    for (name, message_class, serializer_class, failure_serializer_class, max_retries) in [
-        ("PHP, retried", "App\\PhpMessageRetried", Php, Php, 1),
+    for (
+        name,
+        message_class,
+        serializer_class,
+        failure_serializer_class,
+        max_retries,
+        sign_all,
+        failure_transport_signs_all,
+    ) in [
+        (
+            "PHP, retried",
+            "App\\PhpMessageRetried",
+            Php,
+            Php,
+            1,
+            false,
+            false,
+        ),
         (
             "PHP, from a PHP failure transport",
             "App\\PhpMessageFromPhpFailureTransport",
             Php,
             Php,
             0,
+            false,
+            false,
         ),
         (
             "PHP, from a JSON failure transport",
@@ -1974,14 +2020,26 @@ fn testMessageThatFailedToDecodeIsHandledOnItsOwnBus() {
             Php,
             Json,
             0,
+            false,
+            false,
         ),
-        ("JSON, retried", "App\\JsonMessageRetried", Json, Json, 1),
+        (
+            "JSON, retried",
+            "App\\JsonMessageRetried",
+            Json,
+            Json,
+            1,
+            false,
+            false,
+        ),
         (
             "JSON, from a JSON failure transport",
             "App\\JsonMessageFromJsonFailureTransport",
             Json,
             Json,
             0,
+            false,
+            false,
         ),
         (
             "JSON, from a PHP failure transport",
@@ -1989,9 +2047,83 @@ fn testMessageThatFailedToDecodeIsHandledOnItsOwnBus() {
             Json,
             Php,
             0,
+            false,
+            false,
+        ),
+        (
+            "PHP signing every message, retried",
+            "App\\PhpSignedMessageRetried",
+            Php,
+            Php,
+            1,
+            true,
+            true,
+        ),
+        (
+            "PHP signing every message, from a failure transport",
+            "App\\PhpSignedMessageFromFailureTransport",
+            Php,
+            Php,
+            0,
+            true,
+            true,
+        ),
+        (
+            "PHP signing every message, from a failure transport that does not sign",
+            "App\\PhpSignedMessageFromUnsignedFailureTransport",
+            Php,
+            Php,
+            0,
+            true,
+            false,
+        ),
+        (
+            "PHP not signing, from a failure transport that signs every message",
+            "App\\PhpUnsignedMessageFromSignedFailureTransport",
+            Php,
+            Php,
+            0,
+            false,
+            true,
+        ),
+        (
+            "JSON signing every message, retried",
+            "App\\JsonSignedMessageRetried",
+            Json,
+            Json,
+            1,
+            true,
+            true,
+        ),
+        (
+            "JSON signing every message, from a failure transport",
+            "App\\JsonSignedMessageFromFailureTransport",
+            Json,
+            Json,
+            0,
+            true,
+            true,
+        ),
+        (
+            "JSON signing every message, from a failure transport that does not sign",
+            "App\\JsonSignedMessageFromUnsignedFailureTransport",
+            Json,
+            Json,
+            0,
+            true,
+            false,
+        ),
+        (
+            "JSON not signing, from a failure transport that signs every message",
+            "App\\JsonUnsignedMessageFromSignedFailureTransport",
+            Json,
+            Json,
+            0,
+            false,
+            true,
         ),
     ] {
-        let encoded_envelope = encoded_as(
+        let mut encoded_envelope = encoded_as(
             message_class,
             serializer_class,
             &Envelope::new(
@@ -2000,13 +2132,44 @@ fn testMessageThatFailedToDecodeIsHandledOnItsOwnBus() {
             ),
         );
 
+        if sign_all {
+            let encoded = encoded_envelope;
+            let inner = StubSerializer::new(
+                move |_| Ok(encoded.clone()),
+                |_| panic!("decode() was not expected to be called"),
+            );
+            encoded_envelope = SigningSerializer::new(inner, "signing-key", None, false)
+                .unwrap()
+                .encode(&Envelope::new(message("API"), Vec::new()))
+                .unwrap();
+        }
+        let create_serializer = |class: SerializerClass,
+                                 sign_all: bool,
+                                 accept_unverified: bool|
+         -> Arc<dyn SerializerInterface> {
+            if sign_all {
+                Arc::new(
+                    SigningSerializer::new(
+                        class.create(),
+                        "signing-key",
+                        Some("sha256"),
+                        accept_unverified,
+                    )
+                    .unwrap(),
+                )
+            } else {
+                class.create()
+            }
+        };
+
         let mut queues = (vec![encoded_envelope], Vec::new());
         let calls: Arc<Mutex<Vec<&str>>> = Arc::default();
         let handled: Arc<Mutex<Vec<Envelope>>> = Arc::default();
 
         let mut run_workers = |message_limit: usize| {
-            let serializer = serializer_class.create();
-            let failure_serializer = failure_serializer_class.create();
+            let serializer = create_serializer(serializer_class, sign_all, false);
+            let failure_serializer =
+                create_serializer(failure_serializer_class, failure_transport_signs_all, true);
             let transport = SerializingFailureTestSenderAndReceiver::new(
                 Arc::clone(&serializer),
                 queues.0.clone(),
@@ -2027,7 +2190,7 @@ fn testMessageThatFailedToDecodeIsHandledOnItsOwnBus() {
                 Arc::new(DecodeFailedMessageMiddleware::new(Arc::clone(
                     &serializer_locator,
                 ))),
-                Arc::new(FailedMessageProcessingMiddleware),
+                Arc::new(FailedMessageProcessingMiddleware::new(None)),
                 Arc::new(HandleMessageMiddleware::new(
                     handlers(vec![(
                         DUMMY_MESSAGE,
@@ -2043,7 +2206,7 @@ fn testMessageThatFailedToDecodeIsHandledOnItsOwnBus() {
             let event_bus: Arc<dyn MessageBusInterface> = Arc::new(MessageBus::new(vec![
                 Arc::new(AddBusNameStampMiddleware::new("event.bus")),
                 Arc::new(DecodeFailedMessageMiddleware::new(serializer_locator)),
-                Arc::new(FailedMessageProcessingMiddleware),
+                Arc::new(FailedMessageProcessingMiddleware::new(None)),
                 Arc::new(HandleMessageMiddleware::new(
                     handlers(Vec::new()),
                     true,
@@ -2139,7 +2302,7 @@ fn testMessageThatFailedToDecodeGetsItsDefaultStampsWhenReplayed() {
             Arc::new(DecodeFailedMessageMiddleware::new(Arc::new(
                 FreshSerializerLocator(serializer_class),
             ))),
-            Arc::new(FailedMessageProcessingMiddleware),
+            Arc::new(FailedMessageProcessingMiddleware::new(None)),
             Arc::new(HandleMessageMiddleware::new(
                 handlers(vec![(
                     DUMMY_MESSAGE,

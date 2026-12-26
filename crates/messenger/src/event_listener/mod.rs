@@ -9,6 +9,7 @@
 //! Upstream: none
 
 mod add_error_details_stamp;
+mod dispatch_on_failure;
 #[cfg(feature = "console")]
 mod dispatch_pcntl_signal;
 #[cfg(feature = "lock")]
@@ -20,6 +21,7 @@ mod stop_worker;
 mod stop_worker_on_restart_signal;
 
 pub use add_error_details_stamp::AddErrorDetailsStampListener;
+pub use dispatch_on_failure::DispatchOnFailureListener;
 #[cfg(feature = "console")]
 pub use dispatch_pcntl_signal::DispatchPcntlSignalListener;
 #[cfg(feature = "lock")]
@@ -27,11 +29,13 @@ pub use release_deduplication_lock_on_failure::ReleaseDeduplicationLockOnFailure
 pub use reset_services::ResetServicesListener;
 pub use send_failed_message_for_retry::SendFailedMessageForRetryListener;
 pub use send_failed_message_to_failure_transport::SendFailedMessageToFailureTransportListener;
+pub(crate) use stop_worker::resident_memory;
 pub use stop_worker::{
     StopWorkerOnCustomStopExceptionListener, StopWorkerOnFailureLimitListener,
-    StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
+    StopWorkerOnIdleListener, StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
     StopWorkerOnTimeLimitListener,
 };
+pub(crate) use stop_worker_on_restart_signal::cache_exception;
 pub use stop_worker_on_restart_signal::{
     CacheException, RestartSignalPool, StopWorkerOnRestartSignalListener,
 };
@@ -89,7 +93,11 @@ impl ListenerResult for crate::exception::Result<()> {
 macro_rules! subscriber {
     (
         $listener:ty, $class:expr,
-        [ $( $event:ty => $php:literal => $method:ident $(, $priority:expr)? ; )* ]
+        [ $(
+            $event:ty => $php:literal => $method:ident
+            $(, $priority:literal)?
+            $(, keyed $keyed:literal, before [$($before:expr),*], after [$($after:expr),*])? ;
+        )* ]
     ) => {
         impl symfony_event_dispatcher::Callable for $listener {
             fn class(&self) -> &'static str {
@@ -126,7 +134,10 @@ macro_rules! subscriber {
                 vec![$(
                     (
                         <$event>::CLASS,
-                        subscriber!(@subscription $php $(, $priority)?),
+                        subscriber!(
+                            @subscription $php $(, $priority)?
+                            $(, keyed $keyed, before [$($before),*], after [$($after),*])?
+                        ),
                     ),
                 )*]
             }
@@ -135,7 +146,15 @@ macro_rules! subscriber {
     (@subscription $php:literal) => {
         symfony_event_dispatcher::Subscription::Method($php)
     };
-    (@subscription $php:literal, $priority:expr) => {
+    (@subscription $php:literal, keyed $priority:literal, before [$($before:expr),*], after [$($after:expr),*]) => {
+        symfony_event_dispatcher::Subscription::Keyed(symfony_event_dispatcher::SubscribedMethod {
+            method: $php,
+            priority: Some($priority),
+            before: vec![$($before),*],
+            after: vec![$($after),*],
+        })
+    };
+    (@subscription $php:literal, $priority:literal) => {
         symfony_event_dispatcher::Subscription::Prioritized($php, $priority)
     };
 }

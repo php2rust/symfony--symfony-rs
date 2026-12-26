@@ -27,6 +27,61 @@
         ]
     },
     {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\CausationStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "id",
+                "type": "string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getId",
+                "returns": "string"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\CorrelationStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\PropagatedStampInterface",
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "id",
+                "type": "string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getId",
+                "returns": "string"
+            }
+        ]
+    },
+    {
         "class": "Symfony\\Component\\Messenger\\Stamp\\DelayStamp",
         "interfaces": [
             "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
@@ -177,6 +232,75 @@
         "getters": []
     },
     {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\MessageIdStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "id",
+                "type": "string",
+                "optional": false
+            }
+        ],
+        "getters": [
+            {
+                "name": "getId",
+                "returns": "string"
+            }
+        ]
+    },
+    {
+        "class": "Symfony\\Component\\Messenger\\Stamp\\OutboxStamp",
+        "interfaces": [
+            "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
+        ],
+        "properties": [
+            {
+                "name": "transportName",
+                "visibility": "private",
+                "type": "string",
+                "promoted": true
+            },
+            {
+                "name": "senderStamps",
+                "visibility": "private",
+                "type": "array",
+                "promoted": true
+            }
+        ],
+        "constructor": [
+            {
+                "name": "transportName",
+                "type": "string",
+                "optional": false
+            },
+            {
+                "name": "senderStamps",
+                "type": "array",
+                "optional": true
+            }
+        ],
+        "getters": [
+            {
+                "name": "getTransportName",
+                "returns": "string"
+            },
+            {
+                "name": "getSenderStamps",
+                "returns": "array"
+            }
+        ]
+    },
+    {
         "class": "Symfony\\Component\\Messenger\\Stamp\\RedeliveryStamp",
         "interfaces": [
             "Symfony\\Component\\Messenger\\Stamp\\StampInterface"
@@ -225,6 +349,12 @@
         ],
         "properties": [
             {
+                "name": "parameters",
+                "visibility": "private",
+                "type": "array",
+                "promoted": false
+            },
+            {
                 "name": "baseUrl",
                 "visibility": "private",
                 "type": "string",
@@ -313,6 +443,11 @@
                 "name": "queryString",
                 "type": "string",
                 "optional": false
+            },
+            {
+                "name": "parameters",
+                "type": "array",
+                "optional": true
             }
         ],
         "getters": [
@@ -347,6 +482,10 @@
             {
                 "name": "getQueryString",
                 "returns": "string"
+            },
+            {
+                "name": "getParameters",
+                "returns": "array"
             }
         ]
     },

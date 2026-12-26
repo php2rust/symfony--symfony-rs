@@ -2,7 +2,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/messenger Event/AbstractWorkerMessageEvent.php Event/WorkerMessageFailedEvent.php Event/WorkerMessageHandledEvent.php Event/WorkerMessageReceivedEvent.php Event/WorkerMessageRetriedEvent.php Event/WorkerMessageSkipEvent.php Event/WorkerRateLimitedEvent.php Event/WorkerRunningEvent.php Event/WorkerStartedEvent.php Event/WorkerStoppedEvent.php
+//! Upstream: symfony/messenger Event/AbstractWorkerMessageEvent.php Event/WorkerMessageFailedEvent.php Event/WorkerMessageHandledEvent.php Event/WorkerMessageReceivedEvent.php Event/WorkerMessageRetriedEvent.php Event/WorkerMessageSkipEvent.php Event/WorkerRateLimitedEvent.php Event/WorkerRunningEvent.php Event/WorkerStartedEvent.php Event/WorkerStoppedEvent.php Event/WorkerTransportCoolingDownEvent.php
 
 use std::sync::Arc;
 
@@ -10,6 +10,7 @@ use symfony_event_dispatcher_contracts::EventObject;
 use symfony_rate_limiter::LimiterInterface;
 
 use crate::Envelope;
+use crate::cooldown::CooldownStatus;
 use crate::exception::Throwable;
 use crate::stamp::Stamp;
 use crate::worker::Worker;
@@ -302,6 +303,43 @@ impl WorkerStoppedEvent {
 }
 
 impl EventObject for WorkerStoppedEvent {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+}
+
+/// `WorkerTransportCoolingDownEvent` (final): the worker starts skipping a
+/// transport because its cooldown strategy says it is cooling down.
+#[derive(Debug, Clone)]
+pub struct WorkerTransportCoolingDownEvent {
+    transport_name: String,
+    status: CooldownStatus,
+}
+
+impl WorkerTransportCoolingDownEvent {
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Messenger\\Event\\WorkerTransportCoolingDownEvent";
+
+    /// `new WorkerTransportCoolingDownEvent($transportName, $status)`.
+    pub fn new(transport_name: impl Into<String>, status: CooldownStatus) -> Self {
+        Self {
+            transport_name: transport_name.into(),
+            status,
+        }
+    }
+
+    /// `getTransportName()`.
+    pub fn get_transport_name(&self) -> &str {
+        &self.transport_name
+    }
+
+    /// `getStatus()`.
+    pub const fn get_status(&self) -> &CooldownStatus {
+        &self.status
+    }
+}
+
+impl EventObject for WorkerTransportCoolingDownEvent {
     fn class(&self) -> &'static str {
         Self::CLASS
     }

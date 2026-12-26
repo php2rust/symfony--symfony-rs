@@ -4,25 +4,47 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Object, PhpArray, Value};
+use symfony_clock::{MockClock, PsrClockInterface};
+use symfony_console::application::Application;
 use symfony_console::command::command::Command;
+use symfony_console::command::signalable_command_interface::SignalableCommandInterface;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, EventSubscriber};
+use symfony_event_dispatcher::{
+    EventDispatcher, EventDispatcherInterface, EventSubscriber, Listener,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::command::{
-    FailedMessagesRetryCommand, FailureTransports, RetryOptions, SIGALRM, SIGTERM,
+    FailedMessagesRetryCommand, FailureTransports, RetryOptions, SIGALRM, SIGINT, SIGQUIT, SIGTERM,
 };
 use symfony_messenger::container::ServiceMap;
+use symfony_messenger::event::WorkerStartedEvent;
 use symfony_messenger::event_listener::SendFailedMessageToFailureTransportListener;
-use symfony_messenger::exception::Result;
+use symfony_messenger::exception::{MessengerException, Result, thrown};
+use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
 use symfony_messenger::message_bus::{MessageBus, MessageBusInterface};
-use symfony_messenger::stamp::{SentToFailureTransportStamp, Stamp, TransportMessageIdStamp};
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::middleware::{
+    DecodeFailedMessageMiddleware, FailedMessageProcessingMiddleware, HandleMessageMiddleware,
+    Middleware, SendMessageMiddleware,
+};
+use symfony_messenger::stamp::{
+    ConsumedByWorkerStamp, ReceivedStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp,
+    TransportMessageIdStamp, TrustStamp,
+};
+use symfony_messenger::transport::in_memory::InMemoryTransport;
+use symfony_messenger::transport::receiver::ReceiverInterface as _;
+use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
+use symfony_messenger::worker::Worker;
 
 use crate::failed_messages_show_command_test::{
-    MockReceiver, assert_called_with, input, locator, with_id,
+    IDS_AND_FILTER, INVALID_ARGUMENT_EXCEPTION, MockReceiver, RUNTIME_EXCEPTION, another_class,
+    assert_called_with, holding, input, listed, locator, run_by_symfony_cli, thrown_by, with_id,
 };
-use crate::support::{MockSender, std_class};
+use crate::harness::message_text;
+use crate::support::{
+    DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, MockSender, RecordingBus, senders_map, std_class,
+};
 
 /// `createMock(MessageBusInterface::class)` whose `dispatch()` returns
 /// `new Envelope(new \stdClass())`.
@@ -119,6 +141,12 @@ fn force_run(global: &str, transport: Option<&str>) {
     assert!(display.contains("[OK]"), "{display}");
     if transport.is_none() {
         assert!(
+            display.contains(
+                "To retry all the messages, run symfony console messenger:consume failure_receiver"
+            ),
+            "{display}"
+        );
+        assert!(
             !display.contains("Available failure transports are:"),
             "{display}"
         );
@@ -127,6 +155,7 @@ fn force_run(global: &str, transport: Option<&str>) {
 
 #[test]
 fn testBasicRunWithServiceLocator() {
+    run_by_symfony_cli();
     force_run("failure_receiver", None);
 }
 
@@ -417,7 +446,7 @@ fn testRunStopsWhenSignalWasReceivedBeforeTheWorkerWasCreated() {
         command
             .handler_mut::<FailedMessagesRetryCommand>()
             .unwrap()
-            .handle_signal(SIGTERM)
+            .handle_signal(SIGTERM, Some(0))
             .unwrap()
     );
 
@@ -459,7 +488,7 @@ fn testRunIgnoresKeepaliveSignalReceivedBeforeTheWorkerWasCreated() {
         command
             .handler_mut::<FailedMessagesRetryCommand>()
             .unwrap()
-            .handle_signal(SIGALRM)
+            .handle_signal(SIGALRM, Some(0))
             .unwrap()
     );
 
@@ -479,4 +508,689 @@ fn testRunIgnoresKeepaliveSignalReceivedBeforeTheWorkerWasCreated() {
     assert_eq!(1, bus.dispatched.load(Ordering::SeqCst));
     let display = tester.get_display(false).unwrap();
     assert!(display.contains("[OK]"), "{display}");
+}
+
+/// `['id' => [...], '--force' => true, ...]`.
+fn forced(id_list: &[&str], redispatch: bool) -> PhpArray {
+    let id_list: Vec<Value> = id_list.iter().map(|id| Value::from(*id)).collect();
+    let mut entries = vec![("id", ids(&id_list)), ("--force", Value::Bool(true))];
+    if redispatch {
+        entries.push(("--redispatch", Value::Bool(true)));
+    }
+    input(&entries)
+}
+
+fn failed_id() -> Stamp {
+    Arc::new(TransportMessageIdStamp::new(Value::from("failed-id")))
+}
+
+/// Runs `['id' => ['failed-id'], '--force' => true]` on a transport that
+/// finds `$envelope`, and expects its success.
+fn retry(envelope: Envelope, bus: Arc<dyn MessageBusInterface>, redispatch: bool) {
+    let receiver = Arc::new(MockReceiver::finding(Some(envelope)));
+    let mut tester = CommandTester::new(command(
+        "failure_receiver",
+        locator(&[("failure_receiver", &receiver)]),
+        bus,
+        &dispatcher(),
+    ));
+    tester
+        .execute(
+            forced(&["failed-id"], redispatch),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    assert_eq!(1, receiver.acked());
+    assert_eq!(0, receiver.rejected());
+    assert_called_with(&[Value::from("failed-id")], &receiver.finds());
+    let display = tester.get_display(false).unwrap();
+    assert!(display.contains("[OK]"), "{display}");
+}
+
+#[test]
+fn testRedispatchRunWithServiceLocator() {
+    let message = std_class();
+    let redelivery_stamp: Stamp = Arc::new(RedeliveryStamp::new(2, None));
+    let bus = Arc::new(RecordingBus::default());
+
+    retry(
+        Envelope::new(
+            Arc::clone(&message),
+            vec![
+                Arc::new(ReceivedStamp::new("async")),
+                Arc::new(ConsumedByWorkerStamp::new()),
+                Arc::new(SentToFailureTransportStamp::new("async")),
+                failed_id(),
+                Arc::clone(&redelivery_stamp),
+            ],
+        ),
+        Arc::clone(&bus) as _,
+        true,
+    );
+
+    let dispatched = bus.one();
+    assert!(Arc::ptr_eq(&message, dispatched.get_message()));
+    for class in [
+        ReceivedStamp::CLASS,
+        ConsumedByWorkerStamp::CLASS,
+        SentToFailureTransportStamp::CLASS,
+        TransportMessageIdStamp::CLASS,
+    ] {
+        assert!(dispatched.last(class).is_none(), "{class}");
+    }
+    assert!(crate::support::same_stamp(
+        &redelivery_stamp,
+        &dispatched.last(RedeliveryStamp::CLASS).unwrap()
+    ));
+}
+
+/// A `DummyMessage('a')` that failed to decode, in the failure transport.
+fn undecoded(serializer: &Arc<dyn SerializerInterface>) -> Envelope {
+    let encoded = serializer
+        .encode(&Envelope::new(
+            crate::php_serializer_test::dummy_message("a"),
+            Vec::new(),
+        ))
+        .unwrap();
+
+    MessengerException::wrap_decoding_failure(encoded, "Could not decode.").with([
+        Arc::new(SentToFailureTransportStamp::new("async")) as Stamp,
+        failed_id(),
+    ])
+}
+
+fn php_serializer() -> Arc<dyn SerializerInterface> {
+    crate::signing_serializer_test::load();
+    Arc::new(PhpSerializer::new())
+}
+
+/// The middleware that decode a failure and process it again.
+fn decoding(
+    serializer: &Arc<dyn SerializerInterface>,
+    failure_transport_names: Option<&[&str]>,
+) -> Vec<Middleware> {
+    let names = failure_transport_names.map(|names| {
+        names
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect::<Vec<_>>()
+    });
+    let mut serializers: ServiceMap<dyn SerializerInterface> = ServiceMap::default();
+    serializers.set("async", Arc::clone(serializer));
+    vec![
+        Arc::new(
+            DecodeFailedMessageMiddleware::new(Arc::new(serializers))
+                .with_failure_transport_names(names.clone()),
+        ),
+        Arc::new(FailedMessageProcessingMiddleware::new(names)),
+    ]
+}
+
+/// `new SendMessageMiddleware(new SendersLocator([DummyMessage::class =>
+/// ['async']], ...))`.
+pub(crate) fn sending_to(transport: &Arc<InMemoryTransport>) -> Middleware {
+    let mut senders: ServiceMap<dyn SenderInterface> = ServiceMap::default();
+    senders.set("async", Arc::clone(transport) as Arc<dyn SenderInterface>);
+    Arc::new(SendMessageMiddleware::new(
+        Arc::new(SendersLocator::new(
+            senders_map(&[(DUMMY_MESSAGE, &["async"])]),
+            Arc::new(senders),
+        )),
+        None,
+        true,
+    ))
+}
+
+#[test]
+fn testRedispatchDecodesADecodingFailureWithTheSerializerOfItsOriginalTransport() {
+    for names in [None, Some(&["failure_receiver"][..])] {
+        let serializer = php_serializer();
+        let transport = Arc::new(InMemoryTransport::new(None, None));
+        let mut middleware = decoding(&serializer, names);
+        middleware.push(sending_to(&transport));
+
+        retry(
+            undecoded(&serializer),
+            Arc::new(MessageBus::new(middleware)),
+            true,
+        );
+
+        let sent = transport.get_sent().unwrap();
+        assert_eq!(1, sent.len());
+        assert_eq!("a", message_text(sent[0].get_message()));
+        assert_eq!(0, sent[0].all_of(SentToFailureTransportStamp::CLASS).len());
+    }
+}
+
+#[test]
+fn testRedispatchDecodesADecodingFailureOnARestrictedBus() {
+    let serializer = php_serializer();
+    let transport = Arc::new(InMemoryTransport::new(None, None));
+    let mut middleware = decoding(&serializer, Some(&["failure_receiver"]));
+    middleware.push(sending_to(&transport));
+
+    retry(
+        undecoded(&serializer),
+        Arc::new(
+            MessageBus::new(middleware)
+                .with_message_types(vec![DUMMY_MESSAGE_INTERFACE.to_owned()]),
+        ),
+        true,
+    );
+
+    let sent = transport.get_sent().unwrap();
+    assert_eq!(1, sent.len());
+    assert_eq!("a", message_text(sent[0].get_message()));
+}
+
+#[test]
+fn testRetryRunsTheHandlersOfTheOriginalTransportOfADecodingFailure() {
+    for names in [None, Some(&["failure_receiver"][..])] {
+        let serializer = php_serializer();
+        let outcomes: Arc<Mutex<Vec<String>>> = Arc::default();
+        let seen = Arc::clone(&outcomes);
+        let handler = HandlerDescriptor::closure(
+            move |args| {
+                let Some(Value::Object(message)) = args.first() else {
+                    panic!("no message");
+                };
+                seen.lock().unwrap().push(message_text(message));
+                Ok(Value::Null)
+            },
+            input(&[("from_transport", Value::from("async"))]),
+        );
+        let mut middleware = decoding(&serializer, names);
+        middleware.push(Arc::new(HandleMessageMiddleware::new(
+            Arc::new(HandlersLocator::new(vec![(
+                DUMMY_MESSAGE.to_owned(),
+                vec![handler],
+            )])),
+            false,
+            None,
+        )));
+
+        retry(
+            undecoded(&serializer),
+            Arc::new(MessageBus::new(middleware)),
+            false,
+        );
+
+        assert_eq!(vec!["a".to_owned()], *outcomes.lock().unwrap());
+    }
+}
+
+#[test]
+fn testRedispatchKeepsTheMessageWhenTheBusThrows() {
+    let receiver = Arc::new(MockReceiver::finding(Some(Envelope::new(
+        std_class(),
+        vec![
+            Arc::new(SentToFailureTransportStamp::new("async")),
+            failed_id(),
+        ],
+    ))));
+    let bus = RecordingBus {
+        throws: Some(thrown("RuntimeException", "Transport is down")),
+        ..RecordingBus::default()
+    };
+    let mut tester = CommandTester::new(command(
+        "failure_receiver",
+        locator(&[("failure_receiver", &receiver)]),
+        Arc::new(bus),
+        &dispatcher(),
+    ));
+    tester
+        .execute(
+            forced(&["failed-id", "other-id"], true),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    // every id is still attempted, and the run does not report success
+    assert_eq!(2, receiver.finds().len());
+    assert_eq!(0, receiver.acked());
+    assert_eq!(0, receiver.rejected());
+    let display = tester.get_display(false).unwrap();
+    assert!(display.contains("Transport is down"), "{display}");
+    assert!(!display.contains("[OK] All done!"), "{display}");
+}
+
+/// `createFailedEnvelope($id, $failedAt)`.
+fn create_failed_envelope(id: i64, failed_at: &str) -> Envelope {
+    listed(std_class(), id, Some(failed_at))
+}
+
+/// Runs the command, forced, on a transport that holds `$envelopes`, and
+/// expects it to retry `$expectedIds`.
+fn retry_filtered(
+    envelopes: Vec<Envelope>,
+    expected_ids: &[i64],
+    clock: Option<Arc<dyn PsrClockInterface>>,
+    options: &[(&str, &str)],
+) {
+    let receiver = Arc::new(holding(envelopes, expected_ids));
+    let bus = Arc::new(MockBus::default());
+    let mut tester = CommandTester::new(
+        FailedMessagesRetryCommand::command(
+            Some("failure_receiver".to_owned()),
+            locator(&[("failure_receiver", &receiver)]),
+            Arc::clone(&bus) as _,
+            dispatcher(),
+            RetryOptions {
+                clock,
+                ..RetryOptions::default()
+            },
+        )
+        .unwrap(),
+    );
+    let mut options: Vec<(&str, Value)> = options
+        .iter()
+        .map(|(name, value)| (*name, Value::from(*value)))
+        .collect();
+    options.push(("--force", Value::Bool(true)));
+    tester
+        .execute(input(&options), ExecuteOptions::default())
+        .unwrap();
+
+    assert_eq!(1, receiver.alls().len());
+    assert_eq!(expected_ids.len(), receiver.finds().len());
+    assert_eq!(expected_ids.len(), receiver.acked());
+    assert_eq!(expected_ids.len(), bus.dispatched.load(Ordering::SeqCst));
+    let display = tester.get_display(false).unwrap();
+    assert!(display.contains("[OK]"), "{display}");
+}
+
+#[test]
+fn testRetryMessagesFilteredByClass() {
+    retry_filtered(
+        vec![
+            listed(std_class(), 10, None),
+            listed(another_class(), 20, None),
+            listed(std_class(), 30, None),
+        ],
+        &[10, 30],
+        None,
+        &[("--class-filter", "stdClass")],
+    );
+}
+
+#[test]
+fn testRetryMessagesFilteredByFailureTime() {
+    retry_filtered(
+        vec![
+            create_failed_envelope(10, "2024-05-01 10:00:00"),
+            create_failed_envelope(20, "2024-05-02 10:00:00"),
+            create_failed_envelope(30, "2024-05-03 10:00:00"),
+        ],
+        &[20],
+        None,
+        &[
+            ("--failed-after", "2024-05-02 00:00:00"),
+            ("--failed-before", "2024-05-02 23:59:59"),
+        ],
+    );
+}
+
+#[test]
+fn testRetryMessagesFilteredByRelativeFailureTime() {
+    retry_filtered(
+        vec![
+            create_failed_envelope(10, "-1 year"),
+            create_failed_envelope(20, "-1 minute"),
+        ],
+        &[20],
+        None,
+        &[("--failed-after", "-1 hour")],
+    );
+}
+
+#[test]
+fn testRetryMessagesFilteredByRelativeFailureTimeFollowsTheClock() {
+    retry_filtered(
+        vec![
+            create_failed_envelope(10, "2024-05-02 10:00:00 UTC"),
+            create_failed_envelope(20, "2024-05-02 11:30:00 UTC"),
+        ],
+        &[20],
+        Some(Arc::new(
+            MockClock::new("2024-05-02 12:00:00 UTC", None).unwrap(),
+        )),
+        &[("--failed-after", "-1 hour")],
+    );
+}
+
+#[test]
+fn testRetryMessagesFilteredByClassAndFailureTime() {
+    retry_filtered(
+        vec![
+            create_failed_envelope(10, "2024-05-02 10:00:00"),
+            listed(another_class(), 20, Some("2024-05-02 11:00:00")),
+            create_failed_envelope(30, "2024-05-05 10:00:00"),
+        ],
+        &[10],
+        None,
+        &[
+            ("--class-filter", "stdClass"),
+            ("--failed-before", "2024-05-03 00:00:00"),
+        ],
+    );
+}
+
+#[test]
+fn testRetryExcludesMessagesWithoutRedeliveryStampWhenFilteringByFailureTime() {
+    retry_filtered(
+        vec![
+            listed(std_class(), 10, None),
+            create_failed_envelope(20, "2024-05-02 10:00:00"),
+        ],
+        &[20],
+        None,
+        &[("--failed-after", "2024-05-01 00:00:00")],
+    );
+}
+
+#[test]
+fn testRetryIncludesMessagesWithoutRedeliveryStampWhenFilteringByClassOnly() {
+    retry_filtered(
+        vec![
+            listed(std_class(), 10, None),
+            create_failed_envelope(20, "2024-05-02 10:00:00"),
+        ],
+        &[10, 20],
+        None,
+        &[("--class-filter", "stdClass")],
+    );
+}
+
+/// What the command throws with `$options`.
+fn thrown_with(receiver: MockReceiver, options: &[(&str, Value)]) -> (String, String) {
+    thrown_by(
+        &mut CommandTester::new(command(
+            "failure_receiver",
+            locator(&[("failure_receiver", &Arc::new(receiver))]),
+            message_bus(),
+            &dispatcher(),
+        )),
+        options,
+    )
+}
+
+#[test]
+fn testRetryWithIdsAndFilterThrows() {
+    assert_eq!(
+        (RUNTIME_EXCEPTION.to_owned(), IDS_AND_FILTER.to_owned()),
+        thrown_with(
+            MockReceiver::stub(),
+            &[
+                ("id", ids(&[Value::Int(10)])),
+                ("--class-filter", Value::from("stdClass")),
+            ],
+        )
+    );
+}
+
+#[test]
+fn testRetryWithFilterMatchingNothingThrows() {
+    assert_eq!(
+        (
+            RUNTIME_EXCEPTION.to_owned(),
+            "No failed messages were found with this filter.".to_owned()
+        ),
+        thrown_with(
+            MockReceiver::listing(vec![create_failed_envelope(10, "2024-05-02 10:00:00")]),
+            &[
+                ("--failed-after", Value::from("2024-06-01 00:00:00")),
+                ("--force", Value::Bool(true)),
+            ],
+        )
+    );
+}
+
+#[test]
+fn testRetryWithFilterOnNonListableReceiverThrows() {
+    assert_eq!(
+        (
+            RUNTIME_EXCEPTION.to_owned(),
+            "The \"failure_receiver\" receiver does not support filtering messages.".to_owned()
+        ),
+        thrown_with(
+            MockReceiver {
+                listable: false,
+                ..MockReceiver::stub()
+            },
+            &[
+                ("--class-filter", Value::from("stdClass")),
+                ("--force", Value::Bool(true)),
+            ],
+        )
+    );
+}
+
+#[test]
+fn testRetryWithUnparsableFailureTimeThrows() {
+    assert_eq!(
+        (
+            INVALID_ARGUMENT_EXCEPTION.to_owned(),
+            "The value of the \"--failed-after\" option is not a valid date: \"not a date\"."
+                .to_owned()
+        ),
+        thrown_with(
+            MockReceiver::stub(),
+            &[("--failed-after", Value::from("not a date"))],
+        )
+    );
+}
+
+#[test]
+fn testHandleSignalWithoutRunningWorker() {
+    let command = command(
+        "failure_receiver",
+        Arc::new(ServiceMap::default()),
+        message_bus(),
+        &dispatcher(),
+    );
+
+    assert_eq!(None, command.handle_signal(SIGTERM, Some(0)).unwrap());
+}
+
+type Signals = Arc<dyn SignalableCommandInterface>;
+
+/// A bus whose `dispatch()` runs `$onMessage($command, $worker)`.
+pub(crate) struct SignalingBus<F> {
+    pub(crate) command: Mutex<Option<Signals>>,
+    pub(crate) worker: Arc<Mutex<Option<Worker>>>,
+    pub(crate) on_message: F,
+}
+
+impl<F: Fn(&dyn SignalableCommandInterface, &Worker) + Send + Sync> SignalingBus<F> {
+    pub(crate) fn new(on_message: F) -> Arc<Self> {
+        Arc::new(Self {
+            command: Mutex::new(None),
+            worker: Arc::default(),
+            on_message,
+        })
+    }
+
+    /// The dispatcher that tells the bus which worker started.
+    pub(crate) fn dispatcher(&self) -> Arc<EventDispatcher> {
+        let dispatcher = dispatcher();
+        let worker = Arc::clone(&self.worker);
+        dispatcher
+            .add_listener(
+                WorkerStartedEvent::CLASS,
+                Listener::closure(move |event, _, _| {
+                    if let Some(event) = event.downcast_ref::<WorkerStartedEvent>() {
+                        *worker.lock().unwrap() = Some(event.get_worker().clone());
+                    }
+                    Ok(())
+                }),
+                0,
+            )
+            .unwrap();
+        dispatcher
+    }
+
+    /// The command in an application, which signals reach.
+    pub(crate) fn tester(&self, command: Command, name: &str) -> CommandTester {
+        *self.command.lock().unwrap() = command.signalable();
+        let mut application = Application::default();
+        application.add_command(command).unwrap();
+        CommandTester::new(application.get(name).unwrap())
+    }
+}
+
+impl<F: Fn(&dyn SignalableCommandInterface, &Worker) + Send + Sync> MessageBusInterface
+    for SignalingBus<F>
+{
+    fn dispatch(&self, message: Object, stamps: Vec<Stamp>) -> Result<Envelope> {
+        let command = self.command.lock().unwrap().clone().unwrap();
+        let worker = self.worker.lock().unwrap().clone().unwrap();
+        (self.on_message)(&*command, &worker);
+        Ok(Envelope::wrap(message, stamps))
+    }
+}
+
+/// Runs the command on `$ids` with a bus that runs `$onMessage`: the
+/// display.
+fn run_signaled(
+    id_list: &[&str],
+    on_message: impl Fn(&dyn SignalableCommandInterface, &Worker) + Send + Sync + 'static,
+) -> String {
+    let receiver = Arc::new(MockReceiver::finding(Some(Envelope::new(
+        std_class(),
+        vec![
+            Arc::new(SentToFailureTransportStamp::new("async")),
+            failed_id(),
+        ],
+    ))));
+    let bus = SignalingBus::new(on_message);
+    let mut tester = bus.tester(
+        command(
+            "failure_receiver",
+            locator(&[("failure_receiver", &receiver)]),
+            Arc::clone(&bus) as _,
+            &bus.dispatcher(),
+        ),
+        "messenger:failed:retry",
+    );
+    tester
+        .execute(forced(id_list, false), ExecuteOptions::default())
+        .unwrap();
+
+    assert_eq!(1, receiver.finds().len());
+    tester.get_display(false).unwrap()
+}
+
+/// `$exitCodes`, of `handleSignal()` with each signal and previous exit
+/// code.
+pub(crate) fn exit_codes(
+    command: &dyn SignalableCommandInterface,
+    signals: &[(i64, Option<i64>)],
+) -> Vec<Option<i64>> {
+    signals
+        .iter()
+        .map(|(signal, previous)| command.handle_signal(*signal, *previous).unwrap())
+        .collect()
+}
+
+#[test]
+fn testFirstSignalStopsRetryingTheRemainingMessages() {
+    let display = run_signaled(&["failed-id", "other-id"], |command, _| {
+        assert_eq!(vec![None], exit_codes(command, &[(SIGTERM, Some(0))]));
+    });
+
+    assert!(!display.contains("[OK] All done!"), "{display}");
+}
+
+#[test]
+fn testSecondSignalForcesTheQuit() {
+    run_signaled(&["failed-id"], |command, _| {
+        assert_eq!(
+            vec![None, Some(128 + SIGINT), Some(3), None],
+            exit_codes(
+                command,
+                &[
+                    (SIGTERM, Some(0)),
+                    (SIGINT, Some(0)),
+                    (SIGINT, Some(3)),
+                    (SIGINT, None),
+                ],
+            )
+        );
+    });
+}
+
+#[test]
+fn testOnlySigintReceivedWhileStoppingForcesTheQuit() {
+    run_signaled(&["failed-id"], |command, _| {
+        assert_eq!(
+            vec![None, None, None, None, None, Some(128 + SIGINT)],
+            exit_codes(
+                command,
+                &[SIGALRM, SIGINT, SIGTERM, SIGQUIT, SIGALRM, SIGINT]
+                    .map(|signal| (signal, Some(0))),
+            )
+        );
+    });
+}
+
+#[test]
+fn testSignalStaysGracefulWhenTheWorkerWasStoppedWithoutASignal() {
+    let display = run_signaled(&["failed-id"], |command, worker| {
+        worker.stop();
+        assert_eq!(vec![None], exit_codes(command, &[(SIGINT, Some(0))]));
+    });
+
+    assert!(!display.contains("[OK] All done!"), "{display}");
+}
+
+/// `skip($envelope)`: the envelope that the failure transport holds once
+/// the given one, as received from it, is skipped.
+fn skip(stamps: Vec<Stamp>) -> Envelope {
+    let receiver = Arc::new(MockReceiver::finding(Some(Envelope::new(
+        std_class(),
+        stamps,
+    ))));
+    let failure_transport = Arc::new(InMemoryTransport::new(None, None));
+    let mut senders: ServiceMap<dyn SenderInterface> = ServiceMap::default();
+    senders.set("failure_receiver", Arc::clone(&failure_transport) as _);
+    let dispatcher = dispatcher();
+    crate::harness::subscribe(
+        &dispatcher,
+        SendFailedMessageToFailureTransportListener::new(Arc::new(senders), None, Vec::new()),
+    );
+
+    let mut tester = CommandTester::new(command(
+        "failure_receiver",
+        locator(&[("failure_receiver", &receiver)]),
+        message_bus(),
+        &dispatcher,
+    ));
+    tester.set_inputs(["skip"]);
+    tester
+        .execute(
+            input(&[("id", ids(&[Value::from("10")]))]),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+    assert_eq!(0, tester.get_status_code().unwrap());
+
+    let mut skipped = failure_transport.get(None).unwrap();
+    assert_eq!(1, skipped.len());
+    skipped.remove(0)
+}
+
+#[test]
+fn testSkipDoesNotTrustAMessageThatWasNotVerified() {
+    assert!(!TrustStamp::is_envelope_trusted(&skip(Vec::new())));
+    assert!(!TrustStamp::is_envelope_trusted(&skip(vec![Arc::new(
+        TrustStamp::untrusted()
+    )])));
+}
+
+#[test]
+fn testSkipKeepsAVerifiedMessageTrusted() {
+    assert!(TrustStamp::is_envelope_trusted(&skip(vec![Arc::new(
+        TrustStamp::trusted()
+    )])));
 }

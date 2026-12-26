@@ -6,8 +6,9 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
+use php_date::{DateDiff, DateError, DateTimeImmutable};
 use php_value::Value;
+use symfony_clock::{DatePoint, PsrClockInterface};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -21,6 +22,7 @@ use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 
 use crate::exception::Error;
+use crate::php::default_timezone;
 use crate::recurring_message::RecurringMessage;
 use crate::schedule::Schedule;
 use crate::schedule_provider_interface::ScheduleProviderInterface;
@@ -34,22 +36,27 @@ pub type Schedules = Vec<(String, Arc<dyn ScheduleProviderInterface>)>;
 pub struct DebugCommand {
     schedules: Schedules,
     schedule_names: Vec<String>,
+    clock: Option<Arc<dyn PsrClockInterface>>,
 }
 
 impl DebugCommand {
     pub const CLASS: &'static str = "Symfony\\Component\\Scheduler\\Command\\DebugCommand";
 
-    /// `new DebugCommand($schedules)` as a console command.
+    /// `new DebugCommand($schedules, $clock)` as a console command.
     ///
     /// # Errors
     ///
     /// What `configure()` throws.
-    pub fn command(schedules: Schedules) -> Result<Command> {
+    pub fn command(
+        schedules: Schedules,
+        clock: Option<Arc<dyn PsrClockInterface>>,
+    ) -> Result<Command> {
         let schedule_names = schedules.iter().map(|(name, _)| name.clone()).collect();
         Command::with_handler(
             Self {
                 schedules,
                 schedule_names,
+                clock,
             },
             None,
         )
@@ -83,8 +90,9 @@ impl DebugCommand {
     fn render_recurring_message(
         recurring_message: &RecurringMessage,
         date: &DateTimeImmutable,
+        now: &DateTimeImmutable,
         all: bool,
-    ) -> Result<Option<(String, String, Option<DateTimeImmutable>)>> {
+    ) -> Result<Option<MessageRow>> {
         let trigger = recurring_message.get_trigger();
 
         let next = trigger.get_next_run_date(date).map_err(scheduler_error)?;
@@ -97,7 +105,78 @@ impl DebugCommand {
             .to_php_string()
             .unwrap_or_else(|| provider.get_id());
 
-        Ok(Some((trigger.to_php_string(), description, next)))
+        let remaining = next
+            .as_ref()
+            .map(|next| now.diff(next))
+            .transpose()
+            .map_err(|e| date_error(&e))?;
+
+        Ok(Some(MessageRow {
+            trigger: trigger.to_php_string(),
+            provider: description,
+            next,
+            remaining,
+        }))
+    }
+}
+
+/// The row of a recurring message.
+struct MessageRow {
+    trigger: String,
+    provider: String,
+    next: Option<DateTimeImmutable>,
+    remaining: Option<DateDiff>,
+}
+
+/// `formatDateInterval($interval)`, with the unit vocabulary of
+/// `Helper::formatTime()`, which stops at days.
+fn format_date_interval(diff: &DateDiff) -> String {
+    let interval = &diff.interval;
+    let units = [
+        (interval.y, "y"),
+        (interval.m, "mo"),
+        (interval.d, "d"),
+        (interval.h, "h"),
+        (interval.i, "min"),
+    ];
+    let mut parts: Vec<String> = units
+        .into_iter()
+        .filter(|(value, _)| *value != 0)
+        .map(|(value, unit)| format!("{value} {unit}"))
+        .collect();
+
+    // seconds carry the fraction, so that a sub-second interval is not
+    // reported as zero
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "PHP's int to float conversion of small numbers"
+    )]
+    let seconds = interval.s as f64 + interval.microsecond as f64 / 1e6;
+    let seconds = php_value::numeric::round(seconds, 3);
+    if 0.0 < seconds {
+        let text = format!("{seconds:.3}");
+        parts.push(format!(
+            "{} s",
+            text.trim_end_matches('0').trim_end_matches('.')
+        ));
+    }
+
+    if parts.is_empty() {
+        return "0 s".to_owned();
+    }
+
+    // a next run date in the past means the schedule is overdue
+    format!(
+        "{}{}",
+        if interval.invert { "-" } else { "" },
+        parts.join(", ")
+    )
+}
+
+fn date_error(error: &DateError) -> ConsoleError {
+    ConsoleError::Other {
+        class: error.class().to_owned(),
+        message: error.message().to_owned(),
     }
 }
 
@@ -188,23 +267,23 @@ impl CommandHandler for DebugCommand {
             .set_help(concat!(
                 "The <info>%command.name%</info> lists schedules and their recurring messages:\n",
                 "\n",
-                "  <info>php %command.full_name%</info>\n",
+                "  <info>%command.invocation%</info>\n",
                 "\n",
                 "Or for a specific schedule only:\n",
                 "\n",
-                "  <info>php %command.full_name% default</info>\n",
+                "  <info>%command.invocation% default</info>\n",
                 "\n",
                 "You can also specify a date to use for the next run date:\n",
                 "\n",
-                "  <info>php %command.full_name% --date=2025-10-18</info>\n",
+                "  <info>%command.invocation% --date=2025-10-18</info>\n",
                 "\n",
                 "To also display the terminated recurring messages, use the <info>--all</info> option:\n",
                 "\n",
-                "  <info>php %command.full_name% --all</info>\n",
+                "  <info>%command.invocation% --all</info>\n",
                 "\n",
                 "To sort the displayed recurring messages by their next run date, use the <info>--sort</info> option:\n",
                 "\n",
-                "  <info>php %command.full_name% --sort</info>\n",
+                "  <info>%command.invocation% --sort</info>\n",
                 "\n",
                 "When combined with <info>--all</info>, rows with no next run date are listed first.\n",
             ));
@@ -234,10 +313,17 @@ impl CommandHandler for DebugCommand {
             return Ok(2);
         }
 
-        let date = DateTimeImmutable::new(&date_option, None).map_err(|e| ConsoleError::Other {
-            class: "DateMalformedStringException".to_owned(),
-            message: e.to_string(),
-        })?;
+        let reference = match &self.clock {
+            Some(clock) => clock.now(),
+            None => DateTimeImmutable::create_from_timestamp(php_value::clock::microtime())
+                .map_err(|e| date_error(&e))?,
+        };
+        let date = DatePoint::new(&date_option, Some(&default_timezone()), Some(&reference))
+            .map_err(|e| ConsoleError::Other {
+                class: "DateMalformedStringException".to_owned(),
+                message: e.to_string(),
+            })?
+            .into_inner();
         if date_option != "now" {
             io.comment(&[&format!(
                 "All next run dates computed from {}.",
@@ -277,28 +363,35 @@ impl CommandHandler for DebugCommand {
 
             let mut recurring_messages = Vec::new();
             for message in &messages {
-                if let Some(row) = Self::render_recurring_message(message, &effective_date, all)? {
+                if let Some(row) =
+                    Self::render_recurring_message(message, &effective_date, &date, all)?
+                {
                     recurring_messages.push(row);
                 }
             }
 
             if sort {
-                recurring_messages.sort_by(|a, b| compare(a.2.as_ref(), b.2.as_ref()));
+                recurring_messages.sort_by(|a, b| compare(a.next.as_ref(), b.next.as_ref()));
             }
 
             io.table(
                 vec![
                     Cell::from("Trigger"),
                     Cell::from("Provider"),
-                    Cell::from("Next Run"),
+                    Cell::from("Next Run On"),
+                    Cell::from("Next Run In"),
                 ],
                 recurring_messages
                     .into_iter()
-                    .map(|(trigger, provider, next)| {
+                    .map(|row| {
                         Row::cells([
-                            trigger,
-                            provider,
-                            next.map_or_else(|| "-".to_owned(), |next| next.format("r")),
+                            row.trigger,
+                            row.provider,
+                            row.next
+                                .map_or_else(|| "-".to_owned(), |next| next.format("r")),
+                            row.remaining
+                                .as_ref()
+                                .map_or_else(|| "-".to_owned(), format_date_interval),
                         ])
                     })
                     .collect(),

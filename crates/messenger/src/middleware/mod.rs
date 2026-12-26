@@ -11,11 +11,16 @@ use crate::Envelope;
 use crate::exception::Result;
 
 mod add_default_stamps_middleware;
+mod chain_middleware;
 mod decode_failed_message_middleware;
 #[cfg(feature = "lock")]
 mod deduplicate_middleware;
 mod dispatch_after_current_bus_middleware;
+mod dispatch_on_failure_middleware;
+mod flow_context_middleware;
 mod handle_message_middleware;
+mod inbox_middleware;
+mod logging_middleware;
 mod reject_redelivered_message_middleware;
 #[cfg(feature = "routing")]
 mod router_context_middleware;
@@ -27,11 +32,18 @@ mod traceable_middleware;
 mod validation_middleware;
 
 pub use add_default_stamps_middleware::AddDefaultStampsMiddleware;
+pub use chain_middleware::ChainMiddleware;
 pub use decode_failed_message_middleware::DecodeFailedMessageMiddleware;
+pub(crate) use decode_failed_message_middleware::decoding_failure;
 #[cfg(feature = "lock")]
 pub use deduplicate_middleware::DeduplicateMiddleware;
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
+pub use dispatch_on_failure_middleware::DispatchOnFailureMiddleware;
+pub(crate) use flow_context_middleware::random_id;
+pub use flow_context_middleware::{FlowContextMiddleware, GenerateId};
 pub use handle_message_middleware::HandleMessageMiddleware;
+pub use inbox_middleware::InboxMiddleware;
+pub use logging_middleware::{LoggingMiddleware, MemoryResolver};
 pub use reject_redelivered_message_middleware::RejectRedeliveredMessageMiddleware;
 #[cfg(feature = "routing")]
 pub use router_context_middleware::RouterContextMiddleware;

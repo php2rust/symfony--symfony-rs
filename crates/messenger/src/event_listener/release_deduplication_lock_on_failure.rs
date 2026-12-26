@@ -9,7 +9,7 @@
 use symfony_lock::lock_factory::DEFAULT_TTL;
 use symfony_lock::{LockFactory, LockInterface};
 
-use super::subscriber;
+use super::{SendFailedMessageForRetryListener, subscriber};
 use crate::event::WorkerMessageFailedEvent;
 use crate::exception::{LockThrowable, Result};
 use crate::stamp::DeduplicateStamp;
@@ -59,5 +59,6 @@ impl ReleaseDeduplicationLockOnFailureListener {
 
 subscriber!(ReleaseDeduplicationLockOnFailureListener, ReleaseDeduplicationLockOnFailureListener::CLASS, [
     // must have lower priority than SendFailedMessageForRetryListener (100) so willRetry() is already set
-    WorkerMessageFailedEvent => "onMessageFailed" => on_message_failed, 0;
+    WorkerMessageFailedEvent => "onMessageFailed" => on_message_failed,
+        keyed 0, before [], after [SendFailedMessageForRetryListener::CLASS];
 ]);

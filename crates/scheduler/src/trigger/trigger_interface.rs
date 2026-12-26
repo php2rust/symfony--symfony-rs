@@ -13,6 +13,7 @@ use std::fmt::Debug;
 use std::sync::Arc;
 
 use php_date::DateTimeImmutable;
+use php_value::PhpArray;
 
 use super::stateful_trigger_interface::StatefulTriggerInterface;
 use crate::exception::Result;
@@ -33,6 +34,12 @@ pub trait TriggerInterface: Any + Send + Sync + Debug {
 
     /// `$trigger::class`.
     fn class(&self) -> &str;
+
+    /// The properties `serialize()` writes, for a trigger that has some as
+    /// PHP values.
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
 
     /// `$trigger instanceof StatefulTriggerInterface`, as one.
     fn as_stateful(&self) -> Option<&dyn StatefulTriggerInterface> {

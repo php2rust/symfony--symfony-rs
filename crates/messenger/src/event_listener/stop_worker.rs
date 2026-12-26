@@ -3,7 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/messenger EventListener/StopWorkerOnCustomStopExceptionListener.php EventListener/StopWorkerOnFailureLimitListener.php EventListener/StopWorkerOnMemoryLimitListener.php EventListener/StopWorkerOnMessageLimitListener.php EventListener/StopWorkerOnTimeLimitListener.php
+//! Upstream: symfony/messenger EventListener/StopWorkerOnCustomStopExceptionListener.php EventListener/StopWorkerOnFailureLimitListener.php EventListener/StopWorkerOnIdleListener.php EventListener/StopWorkerOnMemoryLimitListener.php EventListener/StopWorkerOnMessageLimitListener.php EventListener/StopWorkerOnTimeLimitListener.php
 
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -174,7 +174,7 @@ subscriber!(StopWorkerOnMemoryLimitListener, StopWorkerOnMemoryLimitListener::CL
 
 /// The resident memory of this process (`/proc/self/statm` on Linux,
 /// `GetProcessMemoryInfo()` on Windows); 0 where it cannot be read.
-fn resident_memory() -> i64 {
+pub(crate) fn resident_memory() -> i64 {
     memory_stats::memory_stats().map_or(0, |stats| {
         i64::try_from(stats.physical_mem).unwrap_or(i64::MAX)
     })
@@ -226,6 +226,47 @@ impl StopWorkerOnMessageLimitListener {
 }
 
 subscriber!(StopWorkerOnMessageLimitListener, StopWorkerOnMessageLimitListener::CLASS, [
+    WorkerRunningEvent => "onWorkerRunning" => on_worker_running;
+]);
+
+/// `StopWorkerOnIdleListener`: stops the worker when no message is
+/// available.
+#[derive(Default)]
+pub struct StopWorkerOnIdleListener {
+    logger: Logger,
+}
+
+impl std::fmt::Debug for StopWorkerOnIdleListener {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StopWorkerOnIdleListener")
+            .finish_non_exhaustive()
+    }
+}
+
+impl StopWorkerOnIdleListener {
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Messenger\\EventListener\\StopWorkerOnIdleListener";
+
+    /// `new StopWorkerOnIdleListener($logger)`.
+    pub const fn new(logger: Logger) -> Self {
+        Self { logger }
+    }
+
+    /// `onWorkerRunning($event)`.
+    pub fn on_worker_running(&self, event: &WorkerRunningEvent) {
+        if event.is_worker_idle() {
+            event.get_worker().stop();
+            if let Some(logger) = &self.logger {
+                logger.info(
+                    "Worker stopped because no message was available",
+                    Vec::new(),
+                );
+            }
+        }
+    }
+}
+
+subscriber!(StopWorkerOnIdleListener, StopWorkerOnIdleListener::CLASS, [
     WorkerRunningEvent => "onWorkerRunning" => on_worker_running;
 ]);
 

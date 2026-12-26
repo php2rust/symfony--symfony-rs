@@ -14,7 +14,7 @@ use symfony_lock::{LockFactory, LockInterface};
 use super::{MiddlewareInterface, StackInterface};
 use crate::Envelope;
 use crate::exception::{LockThrowable, Result};
-use crate::stamp::{DeduplicateStamp, ReceivedStamp, Stamp};
+use crate::stamp::{DeduplicateStamp, ReceivedStamp, RedispatchStamp, Stamp, TrustStamp};
 
 /// `DeduplicateMiddleware` (final).
 #[derive(Debug)]
@@ -52,7 +52,11 @@ impl MiddlewareInterface for DeduplicateMiddleware {
 
         let mut envelope = envelope;
         let mut lock = None;
-        if envelope.last(ReceivedStamp::CLASS).is_none() {
+        let is_received = envelope.last(ReceivedStamp::CLASS).is_some();
+        let is_redispatch = is_received
+            && envelope.last(RedispatchStamp::CLASS).is_some()
+            && TrustStamp::last_is_trusted(&envelope);
+        if !is_received || is_redispatch {
             // a Key keeps the token of the lock it acquired, so a stamp that
             // is dispatched again needs a new Key
             stamp = DeduplicateStamp::with_options(
@@ -87,7 +91,16 @@ impl MiddlewareInterface for DeduplicateMiddleware {
             }
         };
 
-        if envelope.last(ReceivedStamp::CLASS).is_some() && !stamp.only_deduplicate_in_queue() {
+        if is_redispatch {
+            // SendMessageMiddleware removes this stamp from the messages it sends, so a message that keeps it was handled in this process
+            if envelope.last(RedispatchStamp::CLASS).is_some()
+                && let Some(lock) = &lock
+            {
+                lock.release().map_err(LockThrowable::throwable)?;
+            }
+        } else if envelope.last(ReceivedStamp::CLASS).is_some()
+            && !stamp.only_deduplicate_in_queue()
+        {
             self.release(&stamp)?;
         }
 

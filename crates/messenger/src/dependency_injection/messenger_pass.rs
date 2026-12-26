@@ -2,8 +2,8 @@
 //! registers the middleware of each bus, the handlers (as
 //! `HandlerDescriptor` definitions in a `HandlersLocator` per bus), the
 //! receivers, the failure transports of the `messenger:failed:*`
-//! commands, the signing serializer's decorators and the serialized type
-//! names of the messages.
+//! commands, the signing serializers, the serialized type names of the
+//! messages and the arguments of `debug:messenger`.
 //!
 //! The handlers' classes are reflected through the container's class
 //! registry (`ClassMetadata`): `class_exists()` of a message class is
@@ -19,11 +19,22 @@ use php_value::array::Key;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
+use symfony_dependency_injection::compiler::before_after_sorter::{
+    Constraint, Names, constraint_of,
+};
+use symfony_dependency_injection::compiler::{
+    CompilerPassInterface, ServiceLocatorTagPass, find_and_sort_tagged_services,
+};
 use symfony_dependency_injection::exception::Error;
+use symfony_dependency_injection::id_map::IdMap;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
+
+use self::routing::Transports;
+
+mod ordering;
+mod routing;
 
 /// `HandlerDescriptor::class`.
 const HANDLER_DESCRIPTOR: &str = "Symfony\\Component\\Messenger\\Handler\\HandlerDescriptor";
@@ -47,6 +58,9 @@ const BUILTIN: [&str; 14] = [
 struct Handler {
     definition_id: String,
     options: PhpArray,
+    /// The priority that the tag declares.
+    priority: Option<i64>,
+    constraint: Constraint,
 }
 
 /// `$handlersByBusAndMessage[$bus][$message][$priority][]`, in insertion
@@ -81,11 +95,25 @@ impl CompilerPassInterface for MessengerPass {
             .iter()
             .map(|(id, _)| id.to_string())
             .collect();
+        let tagged_middleware = ordering::find_tagged_middleware(container, &bus_ids)?;
 
         for bus_id in &bus_ids {
             let parameter = format!("{bus_id}.middleware");
             if container.has_parameter(&parameter) {
-                let middleware = container.get_parameter(&parameter)?;
+                let mut middleware = container.get_parameter(&parameter)?;
+
+                let tagged = tagged_middleware.get(bus_id);
+                let for_all_buses = tagged_middleware.get("*");
+                if tagged.is_some() || for_all_buses.is_some() {
+                    middleware = ordering::add_tagged_middleware(
+                        container,
+                        bus_id,
+                        &middleware,
+                        tagged,
+                        for_all_buses,
+                    )?;
+                }
+
                 register_bus_middleware(container, bus_id, &middleware)?;
                 container.get_parameter_bag_mut().remove(&parameter)?;
             }
@@ -99,9 +127,14 @@ impl CompilerPassInterface for MessengerPass {
             register_receivers(container, &bus_ids)?;
         }
 
-        register_handlers(container, &bus_ids)?;
-
-        register_type_mapping(container)
+        let routing = register_handlers(container, &bus_ids)?;
+        register_type_mapping(container)?;
+        routing::register_debug_command_routing(
+            container,
+            routing.configured,
+            &routing.handler_transports,
+        )?;
+        routing::register_debug_command_middleware(container, &bus_ids)
     }
 }
 
@@ -175,6 +208,17 @@ struct Collector {
     original_ids: Vec<(String, String)>,
     /// `$signedMessageTypes`, in order.
     signed: Vec<PhpString>,
+    /// `$handlerTransports`: the transports that handlers declare for a
+    /// message.
+    handler_transports: IdMap<Vec<String>>,
+    transports: Transports,
+}
+
+/// What the handlers say about the routing of the messages.
+struct HandlerRouting {
+    /// The configured senders map, when handlers added to it.
+    configured: Option<Value>,
+    handler_transports: IdMap<Vec<String>>,
 }
 
 /// One tag of a handler service, with its class.
@@ -313,7 +357,10 @@ impl Collector {
             _ => PhpArray::new(),
         };
         array_union(&mut options, &array_filter(handler.tag));
-        options.remove(&Key::from("handles"));
+        for name in ["handles", "before", "after"] {
+            options.remove(&Key::from(name));
+        }
+        self.handler_transport(container, service_id, &message_name, &mut options)?;
         let priority = get(&options, "priority")
             .filter(|p| !p.is_null())
             .unwrap_or(Value::Int(0));
@@ -382,6 +429,9 @@ impl Collector {
             entry(by_priority, priority_key.clone()).push(Handler {
                 definition_id: definition_id.clone(),
                 options: options.clone(),
+                priority: option_string(handler.tag, "priority")
+                    .map(|priority| php_value::ops::to_int(&Value::from(priority))),
+                constraint: constraint_of(handler.tag, Names::default()),
             });
         }
 
@@ -389,6 +439,64 @@ impl Collector {
             self.signed.push(message_key);
         }
         Ok(message)
+    }
+
+    /// The `transport` option of a handler, which becomes its
+    /// `from_transport`.
+    fn handler_transport(
+        &mut self,
+        container: &ContainerBuilder,
+        service_id: &str,
+        message: &str,
+        options: &mut PhpArray,
+    ) -> Result<()> {
+        let Some(transport) = option_string(options, "transport") else {
+            return Ok(());
+        };
+        if let Some(from_transport) = option_string(options, "from_transport")
+            && transport != from_transport
+        {
+            return Err(runtime(format!(
+                "Invalid handler service \"{service_id}\": the \"transport\" and \"from_transport\" options of the \"messenger.message_handler\" tag must have the same value, \"{transport}\" and \"{from_transport}\" given."
+            )));
+        }
+
+        if message == "*" {
+            return Err(runtime(format!(
+                "Invalid handler service \"{service_id}\": the \"transport\" option cannot be used with \"*\" as message type."
+            )));
+        }
+
+        if let Some(receivers) = &self.transports.receivers
+            && !receivers.contains_key(&transport)
+        {
+            return Err(runtime(format!(
+                "Invalid handler service \"{service_id}\": the \"transport\" option refers to \"{transport}\", which is not a configured transport (known ones are: \"{}\").",
+                receivers.keys().collect::<Vec<_>>().join("\", \"")
+            )));
+        }
+
+        if !container.has_definition("messenger.senders_locator") {
+            return Err(runtime(format!(
+                "Invalid handler service \"{service_id}\": the \"transport\" option needs the \"messenger.senders_locator\" service, which is not defined."
+            )));
+        }
+
+        if get(options, "sign").is_some_and(|sign| sign.is_truthy())
+            && self.transports.receivers.is_some()
+            && self.transports.trusted.get(&transport) != Some(&true)
+        {
+            return Err(runtime(format!(
+                "Invalid handler service \"{service_id}\": it requires a signature, so the \"{transport}\" transport that its \"transport\" option refers to must sign every message; set the \"sign\" option of that transport to true."
+            )));
+        }
+
+        options.remove(&Key::from("transport"));
+        options.insert(Key::from("from_transport"), Value::from(transport.as_str()));
+        self.handler_transports
+            .get_or_insert_with(message, Vec::new)
+            .push(transport);
+        Ok(())
     }
 
     /// `Closure::fromCallable([$service, $method])`, under an id made from
@@ -416,6 +524,13 @@ impl Collector {
             for (message, mut by_priority) in by_message {
                 by_priority.sort_by(|(a, _), (b, _)| php_value::ops::compare(b, a));
                 let handlers: Vec<Handler> = by_priority.into_iter().flat_map(|(_, h)| h).collect();
+                let handlers = ordering::sort_handlers_by_constraints(
+                    container,
+                    &bus,
+                    &message.to_string_lossy(),
+                    handlers,
+                    |definition_id| self.original(definition_id),
+                )?;
                 messages.push((message, handlers));
             }
             self.alias(container, &mut messages)?;
@@ -542,8 +657,14 @@ fn option_string(array: &PhpArray, key: &str) -> Option<String> {
     get(array, key).filter(|v| !v.is_null()).map(|v| string(&v))
 }
 
-fn register_handlers(container: &mut ContainerBuilder, bus_ids: &[String]) -> Result<()> {
-    let mut collector = Collector::default();
+fn register_handlers(
+    container: &mut ContainerBuilder,
+    bus_ids: &[String],
+) -> Result<HandlerRouting> {
+    let mut collector = Collector {
+        transports: Transports::find(container)?,
+        ..Collector::default()
+    };
 
     let tagged = container.find_tagged_service_ids("messenger.message_handler", true)?;
     let tagged: Vec<(String, PhpArray)> = tagged
@@ -575,6 +696,33 @@ fn register_handlers(container: &mut ContainerBuilder, bus_ids: &[String]) -> Re
     container.add_definitions(std::mem::take(&mut collector.definitions))?;
 
     register_signing_serializers(container, &collector.signed)?;
+    register_configured_signing_serializers(container, &collector.signed)?;
+
+    let configured = if collector.handler_transports.is_empty() {
+        None
+    } else {
+        Some(routing::add_handler_transports(
+            container,
+            &collector.handler_transports,
+            &collector.transports,
+        )?)
+    };
+
+    if !collector.signed.is_empty()
+        && container.has_definition("messenger.senders_locator")
+        && collector.transports.receivers.is_some()
+    {
+        let signed: Vec<String> = collector
+            .signed
+            .iter()
+            .map(|r#type| r#type.to_string_lossy().into_owned())
+            .collect();
+        routing::trigger_untrusted_routing_deprecations(
+            container,
+            &signed,
+            &collector.transports.trusted,
+        )?;
+    }
 
     for bus in bus_ids {
         let locator_id = format!("{bus}.messenger.handlers_locator");
@@ -597,23 +745,67 @@ fn register_handlers(container: &mut ContainerBuilder, bus_ids: &[String]) -> Re
         register_debug_command(container, bus_ids, &collector, &merged)?;
     }
 
-    Ok(())
+    Ok(HandlerRouting {
+        configured,
+        handler_transports: collector.handler_transports,
+    })
 }
 
-/// The signed message types on `messenger.signing_serializer`, and a
-/// decorator of every serializer of its mapping; no signing serializer
-/// when nothing is signed.
+/// The signed message types of the serializers of the transports that do
+/// not sign every message; without a signed type, such a serializer is the
+/// one that it decorates.
 fn register_signing_serializers(
     container: &mut ContainerBuilder,
     signed: &[PhpString],
 ) -> Result<()> {
-    if signed.is_empty() || !container.has_definition("messenger.signing_serializer") {
+    const MESSAGE_TYPES: &str = ".messenger.signing_serializer.message_types";
+    if !container.has_definition(MESSAGE_TYPES) {
+        return Ok(());
+    }
+
+    container.get_definition(MESSAGE_TYPES)?.replace_argument(
+        2,
+        Value::Array(PhpArray::list(
+            signed.iter().map(|m| Value::String(m.clone())),
+        )),
+    )?;
+    if !signed.is_empty() {
+        return Ok(());
+    }
+
+    let mut decorated = Vec::new();
+    for (id, definition) in container.get_definitions().iter() {
+        if definition.parent().as_deref() == Some(MESSAGE_TYPES) {
+            decorated.push((id.to_owned(), string(&definition.argument(0)?)));
+        }
+    }
+    for (id, serializer_id) in decorated {
+        container.set_alias(&id, serializer_id.as_str())?;
+    }
+    Ok(())
+}
+
+/// The signing serializer of the configuration of Symfony 8.1, which this
+/// port's `FrameworkBundle` still has: its third argument is a map of the
+/// serializers, not an algorithm. Every serializer of the map gets a
+/// decorator; without a signed type, there is no signing serializer.
+fn register_configured_signing_serializers(
+    container: &mut ContainerBuilder,
+    signed: &[PhpString],
+) -> Result<()> {
+    if !container.has_definition("messenger.signing_serializer") {
+        return Ok(());
+    }
+    let signing = container.get_definition("messenger.signing_serializer")?;
+    let mapping = match signing.arguments().get(&Key::Int(2)) {
+        None | Some(Value::String(_)) => return Ok(()),
+        Some(mapping) => mapping.clone(),
+    };
+    if signed.is_empty() {
         container.remove_definition("messenger.signing_serializer");
         return Ok(());
     }
 
-    let signing = container.get_definition("messenger.signing_serializer")?;
-    let mapping = signing.argument(2)?;
     signing.replace_argument(
         2,
         Value::Array(PhpArray::list(
@@ -797,14 +989,15 @@ fn register_receivers(container: &mut ContainerBuilder, bus_ids: &[String]) -> R
     let mut receiver_mapping: Vec<(String, Reference)> = Vec::new();
     let mut failure_transports = global_failure_transport(container)?;
 
+    // the receivers are walked in tag priority order, so that everything derived from
+    // them keeps that order, "messenger:consume --all" included
+    let tags_by_id = container.find_tagged_service_ids("messenger.receiver", false)?;
     let mut consumable: Vec<String> = Vec::new();
-    let tagged = container.find_tagged_service_ids("messenger.receiver", false)?;
-    let tagged: Vec<(String, PhpArray)> = tagged
-        .iter()
-        .map(|(id, tags)| (id.to_string(), tags.clone()))
-        .collect();
+    let sorted = find_and_sort_tagged_services("messenger.receiver", container, &[])?;
     let registry = container.class_registry();
-    for (id, tags) in tagged {
+    for reference in sorted.values().filter_map(Reference::from_value) {
+        let id = reference.to_string();
+        let tags = tags_by_id.get(&id).cloned().unwrap_or_default();
         let receiver_class = get_service_class(container, &id)?.unwrap_or_default();
         if receiver_class.eq_ignore_ascii_case(RECEIVER_INTERFACE)
             || !registry.is_a(&receiver_class, RECEIVER_INTERFACE)
@@ -876,6 +1069,12 @@ fn register_receivers(container: &mut ContainerBuilder, bus_ids: &[String]) -> R
         }
     }
 
+    if container.has_definition("messenger.failed_message_repository") {
+        container
+            .get_definition("messenger.failed_message_repository")?
+            .replace_argument(0, failure_transports_locator)?;
+    }
+
     Ok(())
 }
 
@@ -914,6 +1113,7 @@ fn set_command_arguments(
     for command in [
         "console.command.messenger_setup_transports",
         "console.command.messenger_stats",
+        "console.command.messenger_show",
     ] {
         if container.has_definition(command) {
             container
@@ -1071,21 +1271,46 @@ fn register_type_mapping(container: &mut ContainerBuilder) -> Result<()> {
         let class = container.get_definition(id)?.class().unwrap_or_default();
         for tag in tags.values() {
             let tag = tag.as_array().cloned().unwrap_or_default();
-            let Some(name) = get(&tag, "serializedTypeName").filter(|n| !n.is_null()) else {
+            let aliases = match get(&tag, "serializedTypeNameAliases") {
+                None | Some(Value::Null) => PhpArray::new(),
+                Some(Value::Array(aliases)) => aliases,
+                Some(aliases) => {
+                    return Err(runtime(format!(
+                        "The \"serializedTypeNameAliases\" attribute of the \"messenger.message\" tag of class \"{class}\" must be an array of strings, \"{}\" given.",
+                        aliases.debug_type()
+                    )));
+                }
+            };
+
+            let Some(name) = option_string(&tag, "serializedTypeName") else {
+                if !aliases.is_empty() {
+                    return Err(runtime(format!(
+                        "A serialized type name must be set on class \"{class}\" to use serialized type name aliases."
+                    )));
+                }
                 continue;
             };
-            let name = string(&name);
-            if name != class && message_classes.contains(&name) {
-                return Err(runtime(format!(
-                    "The serialized type name \"{name}\" set on class \"{class}\" is the name of another message class, which uses it as its own serialized type."
-                )));
+
+            // the aliases come first so that the canonical name wins once the map is flipped for encoding
+            for name in aliases.values().map(string).chain([name]) {
+                if name != class && message_classes.contains(&name) {
+                    return Err(runtime(format!(
+                        "The serialized type name \"{name}\" set on class \"{class}\" is the name of another message class, which uses it as its own serialized type."
+                    )));
+                }
+                if let Some((_, mapped)) = type_to_class.iter().find(|(n, _)| *n == name) {
+                    return Err(runtime(if *mapped == class {
+                        format!(
+                            "The serialized type name \"{name}\" is listed more than once on class \"{class}\"."
+                        )
+                    } else {
+                        format!(
+                            "The serialized type name \"{name}\" is already mapped to class \"{mapped}\", cannot map it to \"{class}\" as well. Each serialized type must be unique."
+                        )
+                    }));
+                }
+                type_to_class.push((name, class.clone()));
             }
-            if let Some((_, mapped)) = type_to_class.iter().find(|(n, _)| *n == name) {
-                return Err(runtime(format!(
-                    "The serialized type name \"{name}\" is already mapped to class \"{mapped}\", cannot map it to \"{class}\" as well. Each serialized type must be unique."
-                )));
-            }
-            type_to_class.push((name, class.clone()));
         }
     }
 

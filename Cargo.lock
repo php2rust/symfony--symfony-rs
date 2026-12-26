@@ -8403,6 +8403,7 @@ dependencies = [
  "jiff 1.0.3",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-date",
  "php2rust-regex",
