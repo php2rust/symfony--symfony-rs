@@ -37,8 +37,8 @@ use symfony_php_pdo::{
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
-    ExistingSession, HandlerResult, SessionHandlerInterface, SessionIdInterface,
-    SessionUpdateTimestampHandlerInterface, max_lifetime,
+    ClearableSessionHandlerInterface, ExistingSession, HandlerResult, SessionHandlerInterface,
+    SessionIdInterface, SessionUpdateTimestampHandlerInterface, max_lifetime,
 };
 use crate::exception::{Class, Error};
 use crate::php_session::ini_get;
@@ -1208,7 +1208,20 @@ impl Backend for PdoSessionHandler {
     }
 }
 
+impl ClearableSessionHandlerInterface for PdoSessionHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        self.get_connection()?
+            .exec(&format!("DELETE FROM {}", self.table))
+            .map_err(pdo_error)?;
+        Ok(())
+    }
+}
+
 impl SessionHandlerInterface for PdoSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn as_any(&self) -> Option<&dyn std::any::Any> {
         Some(self)
     }

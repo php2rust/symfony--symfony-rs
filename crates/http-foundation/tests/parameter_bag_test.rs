@@ -20,11 +20,11 @@ use common::{
 };
 use php_value::filter::{
     FILTER_CALLBACK, FILTER_DEFAULT, FILTER_FLAG_ALLOW_HEX, FILTER_FLAG_PATH_REQUIRED,
-    FILTER_NULL_ON_FAILURE, FILTER_SANITIZE_NUMBER_INT, FILTER_VALIDATE_EMAIL, FILTER_VALIDATE_INT,
-    FILTER_VALIDATE_URL,
+    FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY, FILTER_SANITIZE_NUMBER_INT,
+    FILTER_VALIDATE_EMAIL, FILTER_VALIDATE_INT, FILTER_VALIDATE_URL,
 };
 use php_value::object::{Closure, GenericObject, StringableObject};
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_http_foundation::exception::Error;
 use symfony_http_foundation::parameter_bag::ParameterBag;
@@ -103,7 +103,16 @@ fn testAllThrowsForNonArrayValues() {
 #[test]
 fn testKeys() {
     let bag = ParameterBag::new(php_array!["foo" => "bar"]);
-    assert_eq!(bag.keys(), vec![Key::from("foo")]);
+    assert_eq!(bag.keys(), vec![bytes("foo")]);
+}
+
+#[test]
+fn testNumericKeysAreExposedAsStrings() {
+    let bag = ParameterBag::new(php_array!["foo" => "bar", 123 => "baz"]);
+
+    assert_eq!(bag.keys(), [bytes("foo"), bytes("123")]);
+    let keys: Vec<PhpString> = bag.iter().map(|(key, _)| key).collect();
+    assert_eq!(keys, [bytes("foo"), bytes("123")]);
 }
 
 #[test]
@@ -595,6 +604,120 @@ fn testFilterClosure() -> TestResult {
 }
 
 #[test]
+fn testFilterCallbackMethod() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => "bar"]);
+
+    let result = bag.filter_callback("foo", upper(), Value::Null, 0)?;
+    assert_eq!(result, s("BAR"));
+    Ok(())
+}
+
+/// `strtoupper(...)`.
+fn upper() -> Closure {
+    Closure::new(common::strtoupper)
+}
+
+#[test]
+fn testFilterCallbackMethodCastsTheValueToString() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => 42]);
+    let same = || Closure::new(|args| args.first().cloned().unwrap_or_default());
+
+    assert_eq!(bag.filter_callback("foo", same(), Value::Null, 0)?, s("42"));
+    assert_eq!(
+        bag.filter_callback("missing", same(), Value::Null, 0)?,
+        s(""),
+        "a missing key with a null default arrives as an empty string"
+    );
+    Ok(())
+}
+
+#[test]
+fn testFilterCallbackMethodAppliesTheCallbackToEachEntryOfAnArrayValue() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => php_array!["a", "b"]]);
+
+    let result = bag.filter_callback("foo", upper(), Value::Null, 0)?;
+    assert_eq!(result, Value::Array(php_array!["A", "B"]));
+    Ok(())
+}
+
+#[test]
+fn testFilterCallbackMethodAppliesTheCallbackToAnArrayDefault() -> TestResult {
+    let bag = ParameterBag::new(PhpArray::new());
+
+    let result = bag.filter_callback("missing", upper(), Value::Array(php_array!["a"]), 0)?;
+    assert_eq!(result, Value::Array(php_array!["A"]));
+    Ok(())
+}
+
+#[test]
+fn testFilterCallbackMethodWithRequireArrayFlag() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => php_array!["a"], "bar" => "scalar"]);
+
+    let result = bag.filter_callback("foo", upper(), Value::Null, FILTER_REQUIRE_ARRAY)?;
+    assert_eq!(result, Value::Array(php_array!["A"]));
+
+    expect(
+        bag.filter_callback("bar", upper(), Value::Null, FILTER_REQUIRE_ARRAY),
+        "UnexpectedValueException",
+        Some("Parameter value \"bar\" is invalid and flag \"FILTER_NULL_ON_FAILURE\" was not set."),
+    );
+    Ok(())
+}
+
+#[test]
+fn testFilterCallbackMethodDoesNotMapAnArrayValueWhenFlagsOmitRequireArray() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => php_array!["a", "b"]]);
+
+    let result = bag.filter_callback("foo", upper(), Value::Null, FILTER_NULL_ON_FAILURE)?;
+    assert_eq!(result, Value::Null);
+    let flags = FILTER_REQUIRE_ARRAY | FILTER_NULL_ON_FAILURE;
+    let result = bag.filter_callback("foo", upper(), Value::Null, flags)?;
+    assert_eq!(result, Value::Array(php_array!["A", "B"]));
+    Ok(())
+}
+
+#[test]
+fn testFilterCallbackMethodReturnsNullOnFailure() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => "bar"]);
+
+    let null = Closure::new(|_| Value::Null);
+    let result = bag.filter_callback("foo", null, Value::Null, FILTER_NULL_ON_FAILURE)?;
+    assert_eq!(result, Value::Null);
+    Ok(())
+}
+
+#[test]
+fn testFilterCallbackMethodThrowsOnFailureByDefault() {
+    let bag = ParameterBag::new(php_array!["foo" => "bar"]);
+
+    expect(
+        bag.filter_callback("foo", Closure::new(|_| Value::Null), Value::Null, 0),
+        "UnexpectedValueException",
+        Some("Parameter value \"foo\" is invalid and flag \"FILTER_NULL_ON_FAILURE\" was not set."),
+    );
+}
+
+#[test]
+fn testFilterCallbackMethodLetsCallbackExceptionsBubble() -> TestResult {
+    let bag = ParameterBag::new(php_array!["foo" => "bar"]);
+    let throws = Closure::throwing(|_| Err(Thrown::new("DomainException", "from the callback", 0)));
+
+    let error = bag
+        .filter_callback("foo", throws, Value::Null, 0)
+        .err()
+        .ok_or("expected the exception")?;
+    let from_callback = error
+        .thrown()
+        .and_then(|thrown| thrown.downcast_ref::<Thrown>())
+        .ok_or("expected the callback's exception")?;
+    assert_eq!(
+        from_callback,
+        &Thrown::new("DomainException", "from the callback", 0)
+    );
+    Ok(())
+}
+
+#[test]
 fn testFilterArrayWithInvalidValue() -> TestResult {
     for (name, value, filter, options, _expected) in provide_invalid_filter_array_values() {
         let mut parameters = PhpArray::new();
@@ -674,7 +797,7 @@ fn testGetIterator() {
     let mut i = 0;
     for (key, val) in bag.iter() {
         i += 1;
-        assert_eq!(parameters.get(key), Some(val));
+        assert_eq!(parameters.get(&Key::from_bytes(key.as_bytes())), Some(val));
     }
 
     assert_eq!(parameters.len(), i);

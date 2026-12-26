@@ -1,6 +1,6 @@
 //! PHP's session extension, `NativeSessionStorage` and
 //! `PhpBridgeSessionStorage` against PHP 8.4.27 running the pinned
-//! symfony/http-foundation (v8.1.15) in its built-in web server, recorded
+//! symfony/http-foundation (v8.2.2) in its built-in web server, recorded
 //! by `oracle/recorders/http_foundation_native_session.php`
 //! (`scripts/record.sh http-foundation-native-session`): 1,500 generated
 //! scenarios.
@@ -762,16 +762,13 @@ fn bag_op(storage: &NativeSessionStorage, op: &[Json]) -> Result<Json, TestError
     Ok(match text(&op[0])? {
         "s_attr_set" => {
             let (name, value) = (text(arg(1)?)?.to_owned(), php(arg(2)?));
-            outcome(attributes().map(|a| {
-                a.set(&name, value);
-                Value::Null
-            }))
+            outcome(attributes().and_then(|a| a.set(&name, value).map(|()| Value::Null)))
         }
         "s_attr_get" => {
             let name = text(arg(1)?)?.to_owned();
-            outcome(attributes().map(|a| a.get(&name, Value::Null)))
+            outcome(attributes().and_then(|a| a.get(&name, Value::Null)))
         }
-        "s_attr_all" => outcome(attributes().map(|a| Value::Array(a.all()))),
+        "s_attr_all" => outcome(attributes().and_then(|a| a.all().map(Value::Array))),
         "s_flash_add" => {
             let (kind, message) = (text(arg(1)?)?.to_owned(), php(arg(2)?));
             outcome(flashes().and_then(|f| f.add(&kind, message).map(|()| Value::Null)))

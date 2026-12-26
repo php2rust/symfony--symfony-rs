@@ -134,6 +134,7 @@ fn testWithSignature() {
             .sign(
                 b"http://example.com/_fragment?_path=foo%3Dbar%26_controller%3Dfoo",
                 None,
+                None,
             )
             .unwrap()
             .as_bytes(),
@@ -179,7 +180,7 @@ fn testRemovesPathWithControllerNotDefined() {
     let signer = signer();
     let request = create_from(
         signer
-            .sign(b"http://example.com/_fragment?_path=foo%3Dbar", None)
+            .sign(b"http://example.com/_fragment?_path=foo%3Dbar", None, None)
             .unwrap()
             .as_bytes(),
         "GET",

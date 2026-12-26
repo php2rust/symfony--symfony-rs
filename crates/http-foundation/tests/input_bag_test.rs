@@ -241,6 +241,27 @@ fn testFilterClosure() -> TestResult {
 }
 
 #[test]
+fn testFilterCallbackMethod() -> TestResult {
+    let bag = InputBag::new(php_array!["foo" => "bar"]);
+
+    let upper = Closure::new(common::strtoupper);
+    let result = bag.filter_callback("foo", upper, Value::Null, 0)?;
+    assert_eq!(result, s("BAR"));
+    Ok(())
+}
+
+#[test]
+fn testFilterCallbackMethodThrowsBadRequestOnFailure() {
+    let bag = InputBag::new(php_array!["foo" => "bar"]);
+
+    expect(
+        bag.filter_callback("foo", Closure::new(|_| Value::Null), Value::Null, 0),
+        BAD_REQUEST,
+        "Input value \"foo\" is invalid and flag \"FILTER_NULL_ON_FAILURE\" was not set.",
+    );
+}
+
+#[test]
 fn testFilterArrayWithInvalidValue() {
     for (name, value, filter, options, _expected) in provide_invalid_filter_array_values() {
         let mut parameters = PhpArray::new();

@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/MongoDbSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! each data set of `provideInvalidOptions()` is a case.
 //!
 //! The manager is the workspace's `MongoDB` client (`symfony-php-mongodb`);

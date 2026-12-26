@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/StrictSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! `expects($this->once())->with(...)` is an assertion on the mock's call
 //! log ([`session_handlers::MockHandler`]).
 //!
@@ -12,7 +12,8 @@ use session_handlers::{MockHandler, TestResult};
 use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
 use symfony_http_foundation::session::storage::handler::{
-    SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
+    ClearableSessionHandlerInterface, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface,
 };
 use symfony_http_foundation::streamed_response::Throwable;
 
@@ -250,5 +251,25 @@ fn testGc() -> TestResult {
     let proxy = strict(&handler)?;
     assert_eq!(Some(1), proxy.gc(123).map_err(|x| x.to_string())?);
     assert_eq!(["gc 123"], handler.calls().as_slice());
+    Ok(())
+}
+
+#[test]
+fn testClearForwardsToInnerHandler() -> TestResult {
+    let handler = MockHandler::clearable(false);
+    strict(&handler)?.clear().map_err(|x| x.to_string())?;
+
+    assert_eq!(["clear"], handler.calls().as_slice());
+    Ok(())
+}
+
+#[test]
+fn testClearThrowsWhenInnerHandlerNotClearable() -> TestResult {
+    let error = strict(&MockHandler::bare())?
+        .clear()
+        .err()
+        .ok_or("expected a LogicException")?;
+    let error = error.downcast_ref::<Error>().ok_or("a LogicException")?;
+    assert_eq!(error.class(), Class::PhpLogic);
     Ok(())
 }

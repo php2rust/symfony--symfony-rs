@@ -271,6 +271,41 @@ fn check_raw_name(name: &[u8]) -> Result<()> {
     Ok(())
 }
 
+/// `validateNamePrefix()`: rejects a `__Host-` or `__Secure-` name with
+/// attributes that make browsers discard the cookie (RFC 6265bis, section
+/// 4.1.3). A `secure` that is null is decided later, so it is accepted.
+fn validate_name_prefix(
+    name: &PhpString,
+    secure: Option<bool>,
+    domain: Option<&PhpString>,
+    path: &PhpString,
+) -> Result<()> {
+    let name = name.as_bytes();
+    let refused = |reason: &str| {
+        Err(invalid(quoted_message(
+            "The cookie name \"",
+            name,
+            &format!("\" uses {reason}"),
+        )))
+    };
+    let host = name.starts_with(b"__Host-");
+    if secure == Some(false) && (host || name.starts_with(b"__Secure-")) {
+        return refused("a reserved prefix, which requires the \"secure\" flag to be enabled.");
+    }
+    if !host {
+        return Ok(());
+    }
+    if domain.is_some_and(|domain| !domain.is_empty()) {
+        return refused(
+            "the \"__Host-\" prefix, which requires the cookie to have no \"domain\" attribute.",
+        );
+    }
+    if path.as_bytes() != b"/" {
+        return refused("the \"__Host-\" prefix, which requires the cookie path to be \"/\".");
+    }
+    Ok(())
+}
+
 /// `withSameSite()`'s check: `""` and null are null, any case is read.
 fn same_site(value: Option<&[u8]>) -> Result<Option<SameSite>> {
     match value {
@@ -293,11 +328,12 @@ impl Cookie {
         }
         validate_attribute("path", options.path.as_ref().map(PhpString::as_bytes))?;
         validate_attribute("domain", options.domain.as_ref().map(PhpString::as_bytes))?;
-        let expire = expires_timestamp(&options.expire)?;
         let path = match options.path {
             Some(path) if truthy(path.as_bytes()) => path,
             _ => PhpString::from("/"),
         };
+        validate_name_prefix(&name, options.secure, options.domain.as_ref(), &path)?;
+        let expire = expires_timestamp(&options.expire)?;
         Ok(Self {
             name,
             value: options.value,
@@ -338,7 +374,7 @@ impl Cookie {
         let mut expires = 0i64;
         let mut path: Vec<u8> = b"/".to_vec();
         let mut domain: Option<Vec<u8>> = None;
-        let mut secure = false;
+        let mut secure = None;
         let mut http_only = false;
         let mut same_site_value: Option<SameSite> = None;
         let mut partitioned = false;
@@ -352,7 +388,7 @@ impl Cookie {
             };
             let attribute_name = trim(attribute_name).to_ascii_lowercase();
             match attribute_name.as_slice() {
-                b"secure" => secure = true,
+                b"secure" => secure = Some(true),
                 b"httponly" => http_only = true,
                 b"partitioned" => partitioned = true,
                 b"expires" => {
@@ -416,7 +452,7 @@ impl Cookie {
                 expire: Expire::Timestamp(expires),
                 path: Some(PhpString::from(path)),
                 domain: domain.map(PhpString::from),
-                secure: Some(secure),
+                secure,
                 http_only,
                 raw: !decode,
                 same_site: same_site_value.map(|found| PhpString::from(found.as_str())),
@@ -437,6 +473,7 @@ impl Cookie {
     /// `withDomain()`.
     pub fn with_domain(&self, domain: Option<PhpString>) -> Result<Self> {
         validate_attribute("domain", domain.as_ref().map(PhpString::as_bytes))?;
+        validate_name_prefix(&self.name, self.secure, domain.as_ref(), &self.path)?;
         Ok(Self {
             domain,
             ..self.clone()
@@ -455,23 +492,25 @@ impl Cookie {
     pub fn with_path(&self, path: impl Into<PhpString>) -> Result<Self> {
         let path = path.into();
         validate_attribute("path", Some(path.as_bytes()))?;
+        let path = if path.is_empty() {
+            PhpString::from("/")
+        } else {
+            path
+        };
+        validate_name_prefix(&self.name, self.secure, self.domain.as_ref(), &path)?;
         Ok(Self {
-            path: if path.is_empty() {
-                PhpString::from("/")
-            } else {
-                path
-            },
+            path,
             ..self.clone()
         })
     }
 
     /// `withSecure()`.
-    #[must_use]
-    pub fn with_secure(&self, secure: bool) -> Self {
-        Self {
+    pub fn with_secure(&self, secure: bool) -> Result<Self> {
+        validate_name_prefix(&self.name, Some(secure), self.domain.as_ref(), &self.path)?;
+        Ok(Self {
             secure: Some(secure),
             ..self.clone()
-        }
+        })
     }
 
     /// `withHttpOnly()`.

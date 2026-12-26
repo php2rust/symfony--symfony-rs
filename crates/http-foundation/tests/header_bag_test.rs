@@ -11,7 +11,7 @@
 
 use php_value::clock::time;
 use php_value::datetime::gmdate;
-use php_value::{Key, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use rstest::rstest;
 use symfony_http_foundation::header_bag::{HeaderBag, HeaderValues, Values};
 
@@ -61,7 +61,7 @@ fn testToStringNotNull() {
 fn testKeys() {
     let bag = HeaderBag::new([("foo", "bar")]);
     let keys = bag.keys();
-    assert_eq!(Key::from_bytes(b"foo"), keys[0]);
+    assert_eq!(PhpString::from("foo"), keys[0]);
 }
 
 #[test]
@@ -353,6 +353,43 @@ fn testCacheControlDirectiveParsingQuotedZero() {
     assert_eq!(Value::from("0"), bag.get_cache_control_directive("max-age"));
 }
 
+/// `[$directive => $value]`; `None` is `true`.
+fn directives(pairs: &[(&str, Option<&str>)]) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (name, value) in pairs {
+        array.insert(
+            Key::from_bytes(name.as_bytes()),
+            value.map_or(Value::Bool(true), Value::from),
+        );
+    }
+    array
+}
+
+/// `provideCacheControlHeaders()`.
+#[rstest]
+#[case("", &[])]
+#[case("no-cache, private", &[("no-cache", None), ("private", None)])]
+#[case("Public, MAX-AGE=Ten", &[("public", None), ("max-age", Some("Ten"))])]
+#[case("max-age=10,public,s-maxage=20", &[("max-age", Some("10")), ("public", None), ("s-maxage", Some("20"))])]
+#[case("  public ,, , max-age = 10 ,  ", &[("public", None), ("max-age", Some("10"))])]
+#[case("no cache,  max age  =  1 0", &[("no cache", None), ("max age", Some("1 0"))])]
+#[case("max-age=10, max-age=20, public", &[("max-age", Some("20")), ("public", None)])]
+#[case("123, 0=1", &[("123", None), ("0", Some("1"))])]
+#[case("max-age= , public", &[("max-age", Some("")), ("public", None)])]
+#[case("=10, =", &[("", Some(""))])]
+#[case("foo=a=b, bar", &[("foo", Some("a=b")), ("bar", None)])]
+#[case("foo=a= , bar", &[("foo", Some("a= ")), ("bar", None)])]
+#[case(r#"private="set-cookie, vary", max-age="10""#, &[("private", Some("set-cookie, vary")), ("max-age", Some("10"))])]
+#[case(r#"foo="a\"b", bar=c\d"#, &[("foo", Some("a\"b")), ("bar", Some("cd"))])]
+#[case("public,\tmax-age=10", &[("public", None), ("max-age", Some("10"))])]
+#[case("max-age=10\x0c, public", &[("max-age", Some("10")), ("public", None)])]
+#[case("no\tcache", &[("no\tcache", None)])]
+fn testCacheControlHeaderParsing(#[case] header: &str, #[case] expected: &[(&str, Option<&str>)]) {
+    let bag = HeaderBag::new([("Cache-Control", header)]);
+
+    assert_eq!(&directives(expected), bag.own_cache_control_directives());
+}
+
 #[test]
 fn testCacheControlDirectiveOverrideWithReplace() -> TestResult {
     let mut bag = HeaderBag::new([("cache-control", "private, max-age=100")]);
@@ -396,7 +433,7 @@ fn testGetIterator() {
         i += 1;
         let expected = headers
             .iter()
-            .find(|(name, _)| Key::from_bytes(name.as_bytes()) == *key)
+            .find(|(name, _)| name.as_bytes() == key.as_bytes())
             .map(|(_, value)| list(&[value]));
         assert_eq!(expected.as_ref(), Some(val));
     }
@@ -410,4 +447,14 @@ fn testCount() {
     let header_bag = HeaderBag::new(headers);
 
     assert_eq!(headers.len(), header_bag.count());
+}
+
+#[test]
+fn testNumericKeysAreExposedAsStrings() {
+    let bag = HeaderBag::new([("123", "foo"), ("bar", "baz")]);
+    let expected = [PhpString::from("123"), PhpString::from("bar")];
+
+    assert_eq!(expected.as_slice(), bag.keys());
+    let keys: Vec<PhpString> = bag.iter().map(|(key, _)| key).collect();
+    assert_eq!(expected.as_slice(), keys);
 }

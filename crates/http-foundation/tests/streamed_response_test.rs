@@ -1,4 +1,4 @@
-//! StreamedResponseTest.php at symfony/http-foundation v8.1.15. Names and
+//! StreamedResponseTest.php at symfony/http-foundation v8.2.2. Names and
 //! assertions are PHPUnit's.
 //!
 //! A PHP closure echoing is a Rust closure writing through
@@ -70,6 +70,17 @@ fn testConstructor() -> TestResult {
         Some(PhpString::from("text/plain")),
         response.headers().get("Content-Type", None)
     );
+    Ok(())
+}
+
+#[test]
+fn testConstructorWithResponseHeaderBag() -> TestResult {
+    let headers = ResponseHeaderBag::new([("Content-Type", "text/plain")])?;
+
+    let response = streamed_response::new(echoes(""), 200, headers.clone())?;
+
+    // PHP keeps the bag it was given; here the response owns it
+    assert_eq!(headers.all(), response.headers().all());
     Ok(())
 }
 

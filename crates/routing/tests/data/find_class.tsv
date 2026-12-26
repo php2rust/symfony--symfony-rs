@@ -7461,6 +7461,7 @@ symfony/http-foundation/Session/SessionFactoryInterface.php	false
 symfony/http-foundation/Session/SessionInterface.php	false
 symfony/http-foundation/Session/SessionUtils.php	Symfony\Component\HttpFoundation\Session\SessionUtils
 symfony/http-foundation/Session/Storage/Handler/AbstractSessionHandler.php	Symfony\Component\HttpFoundation\Session\Storage\Handler\AbstractSessionHandler
+symfony/http-foundation/Session/Storage/Handler/ClearableSessionHandlerInterface.php	false
 symfony/http-foundation/Session/Storage/Handler/IdentityMarshaller.php	Symfony\Component\HttpFoundation\Session\Storage\Handler\IdentityMarshaller
 symfony/http-foundation/Session/Storage/Handler/MarshallingSessionHandler.php	Symfony\Component\HttpFoundation\Session\Storage\Handler\MarshallingSessionHandler
 symfony/http-foundation/Session/Storage/Handler/MemcachedSessionHandler.php	Symfony\Component\HttpFoundation\Session\Storage\Handler\MemcachedSessionHandler
@@ -7486,6 +7487,7 @@ symfony/http-foundation/Session/Storage/SessionStorageFactoryInterface.php	false
 symfony/http-foundation/Session/Storage/SessionStorageInterface.php	false
 symfony/http-foundation/StreamedJsonResponse.php	Symfony\Component\HttpFoundation\StreamedJsonResponse
 symfony/http-foundation/StreamedResponse.php	Symfony\Component\HttpFoundation\StreamedResponse
+symfony/http-foundation/TargetedCacheControl.php	Symfony\Component\HttpFoundation\TargetedCacheControl
 symfony/http-foundation/Test/Constraint/RequestAttributeValueSame.php	Symfony\Component\HttpFoundation\Test\Constraint\RequestAttributeValueSame
 symfony/http-foundation/Test/Constraint/ResponseCookieValueSame.php	Symfony\Component\HttpFoundation\Test\Constraint\ResponseCookieValueSame
 symfony/http-foundation/Test/Constraint/ResponseFormatSame.php	Symfony\Component\HttpFoundation\Test\Constraint\ResponseFormatSame
@@ -7549,6 +7551,7 @@ symfony/http-foundation/Tests/ServerBagTest.php	Symfony\Component\HttpFoundation
 symfony/http-foundation/Tests/Session/Attribute/AttributeBagTest.php	Symfony\Component\HttpFoundation\Tests\Session\Attribute\AttributeBagTest
 symfony/http-foundation/Tests/Session/Flash/AutoExpireFlashBagTest.php	Symfony\Component\HttpFoundation\Tests\Session\Flash\AutoExpireFlashBagTest
 symfony/http-foundation/Tests/Session/Flash/FlashBagTest.php	Symfony\Component\HttpFoundation\Tests\Session\Flash\FlashBagTest
+symfony/http-foundation/Tests/Session/SessionFactoryTest.php	Symfony\Component\HttpFoundation\Tests\Session\SessionFactoryTest
 symfony/http-foundation/Tests/Session/SessionTest.php	Symfony\Component\HttpFoundation\Tests\Session\SessionTest
 symfony/http-foundation/Tests/Session/Storage/Handler/AbstractRedisSessionHandlerTestCase.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\AbstractRedisSessionHandlerTestCase
 symfony/http-foundation/Tests/Session/Storage/Handler/AbstractSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\AbstractSessionHandlerTest
@@ -7566,9 +7569,9 @@ symfony/http-foundation/Tests/Session/Storage/Handler/Fixtures/with_cookie_and_s
 symfony/http-foundation/Tests/Session/Storage/Handler/Fixtures/with_samesite.php	false
 symfony/http-foundation/Tests/Session/Storage/Handler/Fixtures/with_samesite_and_migration.php	false
 symfony/http-foundation/Tests/Session/Storage/Handler/IdentityMarshallerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\IdentityMarshallerTest
-symfony/http-foundation/Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\MarshallingSessionHandlerTest
+symfony/http-foundation/Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\ClearableAbstractSessionHandler
 symfony/http-foundation/Tests/Session/Storage/Handler/MemcachedSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\MemcachedSessionHandlerTest
-symfony/http-foundation/Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\MigratingSessionHandlerTest
+symfony/http-foundation/Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\ClearableSessionHandlerAndTimestamp
 symfony/http-foundation/Tests/Session/Storage/Handler/MongoDbSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\MongoDbSessionHandlerTest
 symfony/http-foundation/Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\NativeFileSessionHandlerTest
 symfony/http-foundation/Tests/Session/Storage/Handler/NullSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\NullSessionHandlerTest
@@ -7581,7 +7584,7 @@ symfony/http-foundation/Tests/Session/Storage/Handler/RedisSessionHandlerTest.ph
 symfony/http-foundation/Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	Session\Storage\Handler\RelaySessionHandlerTest
 symfony/http-foundation/Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\SessionHandlerFactoryTest
 symfony/http-foundation/Tests/Session/Storage/Handler/SessionIdInterfaceTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\SessionIdInterfaceTest
-symfony/http-foundation/Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\StrictSessionHandlerTest
+symfony/http-foundation/Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Handler\ClearableInnerSessionHandler
 symfony/http-foundation/Tests/Session/Storage/Handler/stubs/mongodb.php	MongoDB\Client
 symfony/http-foundation/Tests/Session/Storage/MetadataBagTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\MetadataBagTest
 symfony/http-foundation/Tests/Session/Storage/MockArraySessionStorageTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\MockArraySessionStorageTest
@@ -7592,6 +7595,7 @@ symfony/http-foundation/Tests/Session/Storage/Proxy/AbstractProxyTest.php	Symfon
 symfony/http-foundation/Tests/Session/Storage/Proxy/SessionHandlerProxyTest.php	Symfony\Component\HttpFoundation\Tests\Session\Storage\Proxy\SessionHandlerProxyTest
 symfony/http-foundation/Tests/StreamedJsonResponseTest.php	Symfony\Component\HttpFoundation\Tests\StreamedJsonResponseTest
 symfony/http-foundation/Tests/StreamedResponseTest.php	Symfony\Component\HttpFoundation\Tests\StreamedResponseTest
+symfony/http-foundation/Tests/TargetedCacheControlTest.php	Symfony\Component\HttpFoundation\Tests\TargetedCacheControlTest
 symfony/http-foundation/Tests/Test/Constraint/RequestAttributeValueSameTest.php	Symfony\Component\HttpFoundation\Tests\Test\Constraint\RequestAttributeValueSameTest
 symfony/http-foundation/Tests/Test/Constraint/ResponseCookieValueSameTest.php	Symfony\Component\HttpFoundation\Tests\Test\Constraint\ResponseCookieValueSameTest
 symfony/http-foundation/Tests/Test/Constraint/ResponseFormatSameTest.php	Symfony\Component\HttpFoundation\Tests\Test\Constraint\ResponseFormatSameTest

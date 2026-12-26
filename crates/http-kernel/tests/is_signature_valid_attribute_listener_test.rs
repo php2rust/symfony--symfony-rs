@@ -280,7 +280,7 @@ fn the_container_makes_the_listener() {
     let signer = construct(services::URI_SIGNER, php_array!["secret"]);
     let address = services::UriSignerObject::of(&signer)
         .unwrap()
-        .sign(b"http://localhost/signed", None)
+        .sign(b"http://localhost/signed", None, None)
         .unwrap();
     let listener = construct(
         is_signature_valid_attribute_listener::CLASS,

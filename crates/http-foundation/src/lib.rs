@@ -49,6 +49,7 @@ pub mod session;
 pub mod session_object;
 pub mod streamed_json_response;
 pub mod streamed_response;
+pub mod targeted_cache_control;
 pub mod test;
 pub mod uploaded_file;
 pub mod uri_signer;

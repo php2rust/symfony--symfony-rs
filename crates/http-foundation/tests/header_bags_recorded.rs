@@ -176,11 +176,11 @@ fn recorded_header_bags() {
             (Ok((mut bag, _)), None) => {
                 let base = bag.base().clone();
                 assert_eq!(listed(&base.all()), pairs(&expected["all"]), "{label}: all");
-                let keys: Vec<Key> = expected["keys"]
+                let keys: Vec<PhpString> = expected["keys"]
                     .as_array()
                     .unwrap()
                     .iter()
-                    .map(key)
+                    .map(|k| key(k).to_value().to_php_string().unwrap())
                     .collect();
                 assert_eq!(base.keys(), keys, "{label}: keys");
                 assert_eq!(

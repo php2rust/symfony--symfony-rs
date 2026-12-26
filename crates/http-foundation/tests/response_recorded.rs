@@ -1,5 +1,5 @@
 //! `Response` against PHP 8.4.27 running the pinned symfony/http-foundation
-//! (v8.1.15), recorded by `oracle/recorders/http_foundation_response.php`
+//! (v8.2.2), recorded by `oracle/recorders/http_foundation_response.php`
 //! (`scripts/record.sh http-foundation-response`): 1,200 generated
 //! scripts of up to ten calls each (status, content, headers, cache
 //! directives, dates, `ETag`, Vary, `setCache()` with values of every type,

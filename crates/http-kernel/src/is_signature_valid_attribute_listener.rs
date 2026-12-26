@@ -103,7 +103,8 @@ pub trait RequestVerifier: Send + Sync {
 
 impl RequestVerifier for UriSigner {
     fn verify(&self, request: &Request) -> Result<(), Throwable> {
-        Self::verify(self, UriOrRequest::Request(request)).map_err(|e| -> Throwable { Arc::new(e) })
+        Self::verify(self, UriOrRequest::Request(request), None)
+            .map_err(|e| -> Throwable { Arc::new(e) })
     }
 }
 

@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/PdoSessionHandlerTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! each test runs on a thread of its own (PHPUnit: a process of its own).
 //! The SQLite databases are `symfony_php_pdo::Pdo`s; the file ones get a
 //! unique name in the system's temporary directory and are removed by the
@@ -23,7 +23,8 @@ use symfony_http_foundation::session::storage::handler::pdo_session_handler::{
     LOCK_NONE, LOCK_TRANSACTIONAL, Options, PdoOrDsn, PdoSessionHandler, Ttl,
 };
 use symfony_http_foundation::session::storage::handler::{
-    SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
+    ClearableSessionHandlerInterface, SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface,
 };
 use symfony_php_pdo::{
     ERRMODE_EXCEPTION, ERRMODE_SILENT, PARAM_LOB, Pdo, PdoException, PdoInterface, PdoResult,
@@ -815,5 +816,21 @@ fn testSqlsrvDataBindingUsesStream() -> TestResult {
             php_value::stream::stream_get_contents(&stream, None, -1)?
         );
     }
+    Ok(())
+}
+
+#[test]
+fn testClear() -> TestResult {
+    let pdo = memory_sqlite_pdo()?;
+    let storage = handler(pdo.clone(), Options::default())?;
+
+    storage.open(b"", b"sid")?;
+    storage.write(b"id1", b"data1")?;
+    storage.write(b"id2", b"data2")?;
+    storage.close()?;
+    assert_eq!(2, count(&pdo)?);
+
+    storage.clear()?;
+    assert_eq!(0, count(&pdo)?);
     Ok(())
 }

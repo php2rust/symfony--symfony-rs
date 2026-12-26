@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/SessionIdInterfaceTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! each data set of `provideHandlers()` is a case. symfony/cache's
 //! `DefaultMarshaller` is not this crate's `MarshallerInterface`, so the
 //! `marshalling` case wraps the shared `MockMarshaller`: `create_sid()`

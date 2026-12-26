@@ -1,4 +1,4 @@
-//! RequestStackTest.php at symfony/http-foundation v8.1.15. Names and
+//! RequestStackTest.php at symfony/http-foundation v8.2.2. Names and
 //! assertions are PHPUnit's; `assertSame()` on requests is handle
 //! identity.
 //!
@@ -11,6 +11,7 @@
 )]
 
 use php_value::{Handle, PhpString};
+use symfony_http_foundation::exception::Class;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 
@@ -43,6 +44,14 @@ fn testGetCurrentRequest() {
     assert!(request_stack.get_current_request().is_none());
 
     assert!(request_stack.pop().is_none());
+}
+
+#[test]
+fn testGetSessionOnEmptyStack() {
+    let request_stack = RequestStack::default();
+
+    let error = request_stack.get_session().unwrap_err();
+    assert_eq!(error.class(), Class::SessionNotFound);
 }
 
 #[test]

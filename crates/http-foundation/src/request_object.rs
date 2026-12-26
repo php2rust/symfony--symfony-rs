@@ -14,7 +14,7 @@ use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use crate::exception::Error;
 use crate::header_bag::HeaderBag;
 use crate::input_bag::InputBag;
-use crate::parameter_bag::ParameterBag;
+use crate::parameter_bag::{ParameterBag, key_string};
 use crate::request::{ContentValue, Request};
 use crate::request_stack::RequestHandle;
 use crate::session_object::SessionObject;
@@ -404,7 +404,7 @@ impl PhpObject for BagObject {
             "all" => Ok(Value::Array(self.all())),
             "keys" => Ok(Value::Array(
                 (0_i64..)
-                    .zip(self.all().keys().cloned().map(Value::from))
+                    .zip(self.all().keys().map(|key| Value::String(key_string(key))))
                     .collect(),
             )),
             "count" => Ok(Value::Int(

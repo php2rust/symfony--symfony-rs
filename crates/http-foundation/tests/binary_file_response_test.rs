@@ -1,4 +1,4 @@
-//! BinaryFileResponseTest.php at symfony/http-foundation v8.1.15, with
+//! BinaryFileResponseTest.php at symfony/http-foundation v8.2.2, with
 //! the test it inherits from ResponseTestCase.php. Names and assertions are
 //! PHPUnit's; each data set of a provider is a case of the same test.
 //!

@@ -24,6 +24,31 @@ fn testConstraint() {
         panic!("ExpectationFailedException expected");
     };
     assert!(message.contains(
-        "Failed asserting that the Response has header \"Cache-Control\" with value \"public\"."
+        "Failed asserting that the Response has header \"Cache-Control\" with value \"public\", value of header \"Cache-Control\" is \"no-cache, private\"."
     ));
+}
+
+#[test]
+fn testConstraintReportsMissingHeader() {
+    let constraint = ResponseHeaderSame::new("X-Missing", "expected");
+
+    let Err(Error::ExpectationFailed(message)) = constraint.evaluate(&response(), "", false) else {
+        panic!("ExpectationFailedException expected");
+    };
+    assert!(message.contains(
+        "Failed asserting that the Response has header \"X-Missing\" with value \"expected\", header \"X-Missing\" is not set."
+    ));
+}
+
+/// PHPUnit's `LogicalNot` is not ported: it negates the description of the
+/// constraint it wraps, which this test reads.
+#[test]
+fn testNegatedConstraintDoesNotRepeatTheValue() {
+    let constraint = ResponseHeaderSame::new("Cache-Control", "no-cache, private");
+
+    assert!(constraint.evaluate(&response(), "", true).unwrap());
+    assert_eq!(
+        constraint.failure_description(&response()),
+        "the Response has header \"Cache-Control\" with value \"no-cache, private\""
+    );
 }

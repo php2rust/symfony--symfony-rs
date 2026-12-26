@@ -1,5 +1,5 @@
 //! `Session`, its bags and the mock storages against PHP 8.4.27 running the
-//! pinned symfony/http-foundation (v8.1.15), recorded by
+//! pinned symfony/http-foundation (v8.2.2), recorded by
 //! `oracle/recorders/http_foundation_session.php` (`scripts/record.sh
 //! http-foundation-session`): 1,500 generated scripts.
 //!

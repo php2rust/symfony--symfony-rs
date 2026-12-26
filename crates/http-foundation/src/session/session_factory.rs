@@ -9,6 +9,7 @@ use std::cell::RefCell;
 use std::fmt;
 use std::sync::Arc;
 
+use super::attribute::attribute_bag_interface::AttributeBagInterface;
 use super::session_factory_interface::SessionFactoryInterface;
 use super::session_interface::SessionInterface;
 use super::storage::session_storage_factory_interface::SessionStorageFactoryInterface;
@@ -36,11 +37,17 @@ pub fn for_main_request<R>(request: &Request, make: impl FnOnce() -> R) -> R {
     make()
 }
 
-/// `new SessionFactory($requestStack, $storageFactory, $usageReporter)`.
+/// `$attributeBagFactory`: makes the attribute bag of each session.
+pub type AttributeBagFactory =
+    Arc<dyn Fn() -> Result<Arc<dyn AttributeBagInterface>> + Send + Sync>;
+
+/// `new SessionFactory($requestStack, $storageFactory, $usageReporter,
+/// $attributeBagFactory)`.
 pub struct SessionFactory {
     request_stack: RequestStack,
     storage_factory: Arc<dyn SessionStorageFactoryInterface>,
     usage_reporter: Option<UsageReporter>,
+    attribute_bag_factory: Option<AttributeBagFactory>,
 }
 
 impl fmt::Debug for SessionFactory {
@@ -56,11 +63,13 @@ impl SessionFactory {
         request_stack: RequestStack,
         storage_factory: Arc<dyn SessionStorageFactoryInterface>,
         usage_reporter: Option<UsageReporter>,
+        attribute_bag_factory: Option<AttributeBagFactory>,
     ) -> Self {
         Self {
             request_stack,
             storage_factory,
             usage_reporter,
+            attribute_bag_factory,
         }
     }
 }
@@ -73,7 +82,10 @@ impl SessionFactoryInterface for SessionFactory {
         let storage = self.storage_factory.create_storage(request.as_ref())?;
         Ok(Arc::new(Session::new(
             storage,
-            None,
+            self.attribute_bag_factory
+                .as_ref()
+                .map(|make| make())
+                .transpose()?,
             None,
             self.usage_reporter.clone(),
         )?))

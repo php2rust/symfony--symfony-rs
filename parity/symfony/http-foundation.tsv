@@ -1,4 +1,4 @@
-# symfony/http-foundation at 0eabb884b775ca1a9013466573135ea94063c220: upstream test	method	status	rust test
+# symfony/http-foundation at 1508356a5d5a6c23f99137da09ade1b4221eacc4: upstream test	method	status	rust test
 Tests/AcceptHeaderItemTest.php	AcceptHeaderItemTest::testAttribute	ported	crates/http-foundation/tests/accept_header_item_test.rs::testAttribute
 Tests/AcceptHeaderItemTest.php	AcceptHeaderItemTest::testFromString	ported	crates/http-foundation/tests/accept_header_item_test.rs::testFromString
 Tests/AcceptHeaderItemTest.php	AcceptHeaderItemTest::testQuality	ported	crates/http-foundation/tests/accept_header_item_test.rs::testQuality
@@ -80,11 +80,16 @@ Tests/CookieTest.php	CookieTest::testGetExpiresTimeWithStringValue	ported	crates
 Tests/CookieTest.php	CookieTest::testGetMaxAge	ported	crates/http-foundation/tests/cookie_test.rs::testGetMaxAge
 Tests/CookieTest.php	CookieTest::testGetPath	ported	crates/http-foundation/tests/cookie_test.rs::testGetPath
 Tests/CookieTest.php	CookieTest::testGetValue	ported	crates/http-foundation/tests/cookie_test.rs::testGetValue
+Tests/CookieTest.php	CookieTest::testHostPrefixedNameIsAcceptedWithoutDomainAndOnRootPath	ported	crates/http-foundation/tests/cookie_test.rs::testHostPrefixedNameIsAcceptedWithoutDomainAndOnRootPath
+Tests/CookieTest.php	CookieTest::testHostPrefixedNameIsParsedFromAValidHeader	ported	crates/http-foundation/tests/cookie_test.rs::testHostPrefixedNameIsParsedFromAValidHeader
 Tests/CookieTest.php	CookieTest::testInstantiationAcceptsZeroName	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationAcceptsZeroName
 Tests/CookieTest.php	CookieTest::testInstantiationSucceedNonRawCookieNameContainsSpecialCharacters	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationSucceedNonRawCookieNameContainsSpecialCharacters
 Tests/CookieTest.php	CookieTest::testInstantiationThrowsExceptionIfCookieNameIsEmpty	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationThrowsExceptionIfCookieNameIsEmpty
 Tests/CookieTest.php	CookieTest::testInstantiationThrowsExceptionIfDomainContainsSpecialCharacters	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationThrowsExceptionIfDomainContainsSpecialCharacters
+Tests/CookieTest.php	CookieTest::testInstantiationThrowsExceptionIfHostPrefixedNameHasDomain	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationThrowsExceptionIfHostPrefixedNameHasDomain
+Tests/CookieTest.php	CookieTest::testInstantiationThrowsExceptionIfHostPrefixedNameHasNonRootPath	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationThrowsExceptionIfHostPrefixedNameHasNonRootPath
 Tests/CookieTest.php	CookieTest::testInstantiationThrowsExceptionIfPathContainsSpecialCharacters	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationThrowsExceptionIfPathContainsSpecialCharacters
+Tests/CookieTest.php	CookieTest::testInstantiationThrowsExceptionIfPrefixedNameIsExplicitlyInsecure	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationThrowsExceptionIfPrefixedNameIsExplicitlyInsecure
 Tests/CookieTest.php	CookieTest::testInstantiationThrowsExceptionIfRawCookieNameContainsSpecialCharacters	ported	crates/http-foundation/tests/cookie_test.rs::testInstantiationThrowsExceptionIfRawCookieNameContainsSpecialCharacters
 Tests/CookieTest.php	CookieTest::testInvalidExpiration	ported	crates/http-foundation/tests/cookie_test.rs::testInvalidExpiration
 Tests/CookieTest.php	CookieTest::testIsHttpOnly	ported	crates/http-foundation/tests/cookie_test.rs::testIsHttpOnly
@@ -95,13 +100,19 @@ Tests/CookieTest.php	CookieTest::testMinimalParameters	ported	crates/http-founda
 Tests/CookieTest.php	CookieTest::testNegativeExpirationIsNotPossible	ported	crates/http-foundation/tests/cookie_test.rs::testNegativeExpirationIsNotPossible
 Tests/CookieTest.php	CookieTest::testNullAndEmptyPathsAndDomainsAreAccepted	ported	crates/http-foundation/tests/cookie_test.rs::testNullAndEmptyPathsAndDomainsAreAccepted
 Tests/CookieTest.php	CookieTest::testOrdinaryPathsAndDomainsAreAccepted	ported	crates/http-foundation/tests/cookie_test.rs::testOrdinaryPathsAndDomainsAreAccepted
+Tests/CookieTest.php	CookieTest::testParsingAHeaderWithoutSecureDefersInsteadOfFailing	ported	crates/http-foundation/tests/cookie_test.rs::testParsingAHeaderWithoutSecureDefersInsteadOfFailing
+Tests/CookieTest.php	CookieTest::testPrefixedNameWithNullSecureIsAccepted	ported	crates/http-foundation/tests/cookie_test.rs::testPrefixedNameWithNullSecureIsAccepted
 Tests/CookieTest.php	CookieTest::testRawCookie	ported	crates/http-foundation/tests/cookie_test.rs::testRawCookie
 Tests/CookieTest.php	CookieTest::testSameSiteAttribute	ported	crates/http-foundation/tests/cookie_test.rs::testSameSiteAttribute
+Tests/CookieTest.php	CookieTest::testSecurePrefixedNameIsNotConstrainedToADomainOrAPath	ported	crates/http-foundation/tests/cookie_test.rs::testSecurePrefixedNameIsNotConstrainedToADomainOrAPath
 Tests/CookieTest.php	CookieTest::testSetSecureDefault	ported	crates/http-foundation/tests/cookie_test.rs::testSetSecureDefault
 Tests/CookieTest.php	CookieTest::testToString	ported	crates/http-foundation/tests/cookie_test.rs::testToString
 Tests/CookieTest.php	CookieTest::testWithDomainThrowsExceptionIfDomainContainsSpecialCharacters	ported	crates/http-foundation/tests/cookie_test.rs::testWithDomainThrowsExceptionIfDomainContainsSpecialCharacters
+Tests/CookieTest.php	CookieTest::testWithDomainThrowsExceptionIfHostPrefixedNameGetsADomain	ported	crates/http-foundation/tests/cookie_test.rs::testWithDomainThrowsExceptionIfHostPrefixedNameGetsADomain
+Tests/CookieTest.php	CookieTest::testWithPathThrowsExceptionIfHostPrefixedNameGetsANonRootPath	ported	crates/http-foundation/tests/cookie_test.rs::testWithPathThrowsExceptionIfHostPrefixedNameGetsANonRootPath
 Tests/CookieTest.php	CookieTest::testWithPathThrowsExceptionIfPathContainsSpecialCharacters	ported	crates/http-foundation/tests/cookie_test.rs::testWithPathThrowsExceptionIfPathContainsSpecialCharacters
 Tests/CookieTest.php	CookieTest::testWithRawThrowsExceptionIfCookieNameContainsSpecialCharacters	ported	crates/http-foundation/tests/cookie_test.rs::testWithRawThrowsExceptionIfCookieNameContainsSpecialCharacters
+Tests/CookieTest.php	CookieTest::testWithSecureThrowsExceptionIfPrefixedNameIsMadeInsecure	ported	crates/http-foundation/tests/cookie_test.rs::testWithSecureThrowsExceptionIfPrefixedNameIsMadeInsecure
 Tests/EventStreamResponseTest.php	EventStreamResponseTest::testInitializationWithDefaultValues	ported	crates/http-foundation/tests/event_stream_response_test.rs::testInitializationWithDefaultValues
 Tests/EventStreamResponseTest.php	EventStreamResponseTest::testPresentOfExpiresHeader	ported	crates/http-foundation/tests/event_stream_response_test.rs::testPresentOfExpiresHeader
 Tests/EventStreamResponseTest.php	EventStreamResponseTest::testRetryIsNotSharedBetweenServerEvents	ported	crates/http-foundation/tests/event_stream_response_test.rs::testRetryIsNotSharedBetweenServerEvents
@@ -167,6 +178,7 @@ Tests/HeaderBagTest.php	HeaderBagTest::testCacheControlDirectiveAccessors	ported
 Tests/HeaderBagTest.php	HeaderBagTest::testCacheControlDirectiveOverrideWithReplace	ported	crates/http-foundation/tests/header_bag_test.rs::testCacheControlDirectiveOverrideWithReplace
 Tests/HeaderBagTest.php	HeaderBagTest::testCacheControlDirectiveParsing	ported	crates/http-foundation/tests/header_bag_test.rs::testCacheControlDirectiveParsing
 Tests/HeaderBagTest.php	HeaderBagTest::testCacheControlDirectiveParsingQuotedZero	ported	crates/http-foundation/tests/header_bag_test.rs::testCacheControlDirectiveParsingQuotedZero
+Tests/HeaderBagTest.php	HeaderBagTest::testCacheControlHeaderParsing	ported	crates/http-foundation/tests/header_bag_test.rs::testCacheControlHeaderParsing
 Tests/HeaderBagTest.php	HeaderBagTest::testConstructor	ported	crates/http-foundation/tests/header_bag_test.rs::testConstructor
 Tests/HeaderBagTest.php	HeaderBagTest::testContains	ported	crates/http-foundation/tests/header_bag_test.rs::testContains
 Tests/HeaderBagTest.php	HeaderBagTest::testCount	ported	crates/http-foundation/tests/header_bag_test.rs::testCount
@@ -181,6 +193,7 @@ Tests/HeaderBagTest.php	HeaderBagTest::testGetDateReadsTwoDigitYearsMoreThan50Ye
 Tests/HeaderBagTest.php	HeaderBagTest::testGetDateRejectsInvalidDates	ported	crates/http-foundation/tests/header_bag_test.rs::testGetDateRejectsInvalidDates
 Tests/HeaderBagTest.php	HeaderBagTest::testGetIterator	ported	crates/http-foundation/tests/header_bag_test.rs::testGetIterator
 Tests/HeaderBagTest.php	HeaderBagTest::testKeys	ported	crates/http-foundation/tests/header_bag_test.rs::testKeys
+Tests/HeaderBagTest.php	HeaderBagTest::testNumericKeysAreExposedAsStrings	ported	crates/http-foundation/tests/header_bag_test.rs::testNumericKeysAreExposedAsStrings
 Tests/HeaderBagTest.php	HeaderBagTest::testReplace	ported	crates/http-foundation/tests/header_bag_test.rs::testReplace
 Tests/HeaderBagTest.php	HeaderBagTest::testReplaceClearsCacheControlDirectives	ported	crates/http-foundation/tests/header_bag_test.rs::testReplaceClearsCacheControlDirectives
 Tests/HeaderBagTest.php	HeaderBagTest::testSetAssociativeArray	ported	crates/http-foundation/tests/header_bag_test.rs::testSetAssociativeArray
@@ -213,6 +226,8 @@ Tests/InputBagTest.php	InputBagTest::testFilterArrayWithSharedScalarReference	n/
 Tests/InputBagTest.php	InputBagTest::testFilterArrayWithValidValue	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterArrayWithValidValue
 Tests/InputBagTest.php	InputBagTest::testFilterArrayWithoutArrayFlag	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterArrayWithoutArrayFlag
 Tests/InputBagTest.php	InputBagTest::testFilterCallback	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterCallback
+Tests/InputBagTest.php	InputBagTest::testFilterCallbackMethod	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterCallbackMethod
+Tests/InputBagTest.php	InputBagTest::testFilterCallbackMethodThrowsBadRequestOnFailure	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterCallbackMethodThrowsBadRequestOnFailure
 Tests/InputBagTest.php	InputBagTest::testFilterClosure	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterClosure
 Tests/InputBagTest.php	InputBagTest::testFilterWithZeroFlags	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterWithZeroFlags
 Tests/InputBagTest.php	InputBagTest::testFilterWithZeroFlagsAndInvalidValue	ported	crates/http-foundation/tests/input_bag_test.rs::testFilterWithZeroFlagsAndInvalidValue
@@ -288,6 +303,15 @@ Tests/ParameterBagTest.php	ParameterBagTest::testFilterArrayWithNullOnFailure	po
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterArrayWithSharedScalarReference	n/a: builds a PHP reference (&$value) into the array; php-value arrays are plain values and cannot hold references or cycles (PLAN.md decision 3)	
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterArrayWithValidValue	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterArrayWithValidValue
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallback	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallback
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethod	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethod
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodAppliesTheCallbackToAnArrayDefault	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodAppliesTheCallbackToAnArrayDefault
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodAppliesTheCallbackToEachEntryOfAnArrayValue	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodAppliesTheCallbackToEachEntryOfAnArrayValue
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodCastsTheValueToString	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodCastsTheValueToString
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodDoesNotMapAnArrayValueWhenFlagsOmitRequireArray	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodDoesNotMapAnArrayValueWhenFlagsOmitRequireArray
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodLetsCallbackExceptionsBubble	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodLetsCallbackExceptionsBubble
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodReturnsNullOnFailure	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodReturnsNullOnFailure
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodThrowsOnFailureByDefault	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodThrowsOnFailureByDefault
+Tests/ParameterBagTest.php	ParameterBagTest::testFilterCallbackMethodWithRequireArrayFlag	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterCallbackMethodWithRequireArrayFlag
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterClosure	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterClosure
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterWithZeroFlags	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterWithZeroFlags
 Tests/ParameterBagTest.php	ParameterBagTest::testGet	ported	crates/http-foundation/tests/parameter_bag_test.rs::testGet
@@ -316,10 +340,12 @@ Tests/ParameterBagTest.php	ParameterBagTest::testGetStringExceptionWithArray	por
 Tests/ParameterBagTest.php	ParameterBagTest::testGetStringExceptionWithObject	ported	crates/http-foundation/tests/parameter_bag_test.rs::testGetStringExceptionWithObject
 Tests/ParameterBagTest.php	ParameterBagTest::testHas	ported	crates/http-foundation/tests/parameter_bag_test.rs::testHas
 Tests/ParameterBagTest.php	ParameterBagTest::testKeys	ported	crates/http-foundation/tests/parameter_bag_test.rs::testKeys
+Tests/ParameterBagTest.php	ParameterBagTest::testNumericKeysAreExposedAsStrings	ported	crates/http-foundation/tests/parameter_bag_test.rs::testNumericKeysAreExposedAsStrings
 Tests/ParameterBagTest.php	ParameterBagTest::testRemove	ported	crates/http-foundation/tests/parameter_bag_test.rs::testRemove
 Tests/ParameterBagTest.php	ParameterBagTest::testReplace	ported	crates/http-foundation/tests/parameter_bag_test.rs::testReplace
 Tests/ParameterBagTest.php	ParameterBagTest::testSet	ported	crates/http-foundation/tests/parameter_bag_test.rs::testSet
 Tests/RateLimiter/AbstractRequestRateLimiterTest.php	AbstractRequestRateLimiterTest::testConsume	ported	crates/http-foundation/tests/rate_limiter_abstract_request_rate_limiter_test.rs::testConsume
+Tests/RateLimiter/AbstractRequestRateLimiterTest.php	AbstractRequestRateLimiterTest::testConsumeTellsWhenAllLimitersAreBackToFullCapacity	ported	crates/http-foundation/tests/rate_limiter_abstract_request_rate_limiter_test.rs::testConsumeTellsWhenAllLimitersAreBackToFullCapacity
 Tests/RateLimiter/AbstractRequestRateLimiterTest.php	AbstractRequestRateLimiterTest::testConsumeWithoutLimiterAddsSpecialNoLimiter	ported	crates/http-foundation/tests/rate_limiter_abstract_request_rate_limiter_test.rs::testConsumeWithoutLimiterAddsSpecialNoLimiter
 Tests/RateLimiter/AbstractRequestRateLimiterTest.php	AbstractRequestRateLimiterTest::testResetLimiters	ported	crates/http-foundation/tests/rate_limiter_abstract_request_rate_limiter_test.rs::testResetLimiters
 Tests/RedirectResponseTest.php	RedirectResponseTest::testCacheHeaders	ported	crates/http-foundation/tests/redirect_response_test.rs::testCacheHeaders
@@ -327,6 +353,7 @@ Tests/RedirectResponseTest.php	RedirectResponseTest::testGenerateContentTypeHead
 Tests/RedirectResponseTest.php	RedirectResponseTest::testGenerateLocationHeader	ported	crates/http-foundation/tests/redirect_response_test.rs::testGenerateLocationHeader
 Tests/RedirectResponseTest.php	RedirectResponseTest::testGenerateMetaRedirect	ported	crates/http-foundation/tests/redirect_response_test.rs::testGenerateMetaRedirect
 Tests/RedirectResponseTest.php	RedirectResponseTest::testGetTargetUrl	ported	crates/http-foundation/tests/redirect_response_test.rs::testGetTargetUrl
+Tests/RedirectResponseTest.php	RedirectResponseTest::testPermanentRedirectKeepingTheMethodHasNoDefaultCacheHeaders	ported	crates/http-foundation/tests/redirect_response_test.rs::testPermanentRedirectKeepingTheMethodHasNoDefaultCacheHeaders
 Tests/RedirectResponseTest.php	RedirectResponseTest::testRedirectResponseConstructorEmptyUrl	ported	crates/http-foundation/tests/redirect_response_test.rs::testRedirectResponseConstructorEmptyUrl
 Tests/RedirectResponseTest.php	RedirectResponseTest::testRedirectResponseConstructorWrongStatusCode	ported	crates/http-foundation/tests/redirect_response_test.rs::testRedirectResponseConstructorWrongStatusCode
 Tests/RedirectResponseTest.php	RedirectResponseTest::testSetTargetUrl	ported	crates/http-foundation/tests/redirect_response_test.rs::testSetTargetUrl
@@ -366,6 +393,7 @@ Tests/RequestStackTest.php	RequestStackTest::testConstruct	ported	crates/http-fo
 Tests/RequestStackTest.php	RequestStackTest::testGetCurrentRequest	ported	crates/http-foundation/tests/request_stack_test.rs::testGetCurrentRequest
 Tests/RequestStackTest.php	RequestStackTest::testGetMainRequest	ported	crates/http-foundation/tests/request_stack_test.rs::testGetMainRequest
 Tests/RequestStackTest.php	RequestStackTest::testGetParentRequest	ported	crates/http-foundation/tests/request_stack_test.rs::testGetParentRequest
+Tests/RequestStackTest.php	RequestStackTest::testGetSessionOnEmptyStack	ported	crates/http-foundation/tests/request_stack_test.rs::testGetSessionOnEmptyStack
 Tests/RequestStackTest.php	RequestStackTest::testResetRequestFormats	ported	crates/http-foundation/tests/request_stack_test.rs::testResetRequestFormats
 Tests/RequestTest.php	RequestTest::testBaseUriDetectionOnIisWithRewrite	ported	crates/http-foundation/tests/request_test.rs::testBaseUriDetectionOnIisWithRewrite
 Tests/RequestTest.php	RequestTest::testContentAsResource	ported	crates/http-foundation/tests/request_test.rs::testContentAsResource
@@ -379,6 +407,7 @@ Tests/RequestTest.php	RequestTest::testCreateWithRequestUri	ported	crates/http-f
 Tests/RequestTest.php	RequestTest::testCreateWithUppercaseScheme	ported	crates/http-foundation/tests/request_test.rs::testCreateWithUppercaseScheme
 Tests/RequestTest.php	RequestTest::testDirectPropertyWriteFromSubclassReportsSubclass	n/a: the deprecation names static::class of a NewRequest subclass; a Rust struct has no subclasses (the Request message is tested by testDirectPropertyWriteIsDeprecated)	
 Tests/RequestTest.php	RequestTest::testDirectPropertyWriteIsDeprecated	ported	crates/http-foundation/tests/request_test.rs::testDirectPropertyWriteIsDeprecated
+Tests/RequestTest.php	RequestTest::testDirectPropertyWriteIsDeprecatedAfterFailedInitialize	ported	crates/http-foundation/tests/request_test.rs::testDirectPropertyWriteIsDeprecatedAfterFailedInitialize
 Tests/RequestTest.php	RequestTest::testDuplicate	ported	crates/http-foundation/tests/request_test.rs::testDuplicate
 Tests/RequestTest.php	RequestTest::testDuplicateWithFormat	ported	crates/http-foundation/tests/request_test.rs::testDuplicateWithFormat
 Tests/RequestTest.php	RequestTest::testEmptyMethodOverrideParameter	ported	crates/http-foundation/tests/request_test.rs::testEmptyMethodOverrideParameter
@@ -439,12 +468,14 @@ Tests/RequestTest.php	RequestTest::testGetSchemeAndHttpHost	ported	crates/http-f
 Tests/RequestTest.php	RequestTest::testGetScriptName	ported	crates/http-foundation/tests/request_test.rs::testGetScriptName
 Tests/RequestTest.php	RequestTest::testGetSession	ported	crates/http-foundation/tests/request_test.rs::testGetSession
 Tests/RequestTest.php	RequestTest::testGetSetMethod	ported	crates/http-foundation/tests/request_test.rs::testGetSetMethod
+Tests/RequestTest.php	RequestTest::testGetStructuredSuffixFormat	ported	crates/http-foundation/tests/request_test.rs::testGetStructuredSuffixFormat
 Tests/RequestTest.php	RequestTest::testGetUri	ported	crates/http-foundation/tests/request_test.rs::testGetUri
 Tests/RequestTest.php	RequestTest::testGetUriDescribesTheParametersPhpReads	ported	crates/http-foundation/tests/request_test.rs::testGetUriDescribesTheParametersPhpReads
 Tests/RequestTest.php	RequestTest::testGetUriForPath	ported	crates/http-foundation/tests/request_test.rs::testGetUriForPath
 Tests/RequestTest.php	RequestTest::testGetUser	ported	crates/http-foundation/tests/request_test.rs::testGetUser
 Tests/RequestTest.php	RequestTest::testGetUserInfo	ported	crates/http-foundation/tests/request_test.rs::testGetUserInfo
 Tests/RequestTest.php	RequestTest::testHasPreviousSession	ported	crates/http-foundation/tests/request_test.rs::testHasPreviousSession
+Tests/RequestTest.php	RequestTest::testHasPreviousSessionDoesNotCreateTheSessionWithoutCookies	ported	crates/http-foundation/tests/request_test.rs::testHasPreviousSessionDoesNotCreateTheSessionWithoutCookies
 Tests/RequestTest.php	RequestTest::testHasSession	ported	crates/http-foundation/tests/request_test.rs::testHasSession
 Tests/RequestTest.php	RequestTest::testHostValidity	ported	crates/http-foundation/tests/request_test.rs::testHostValidity
 Tests/RequestTest.php	RequestTest::testHttpMethodOverrideCannotBeAppliedToCertainMethods	ported	crates/http-foundation/tests/request_test.rs::testHttpMethodOverrideCannotBeAppliedToCertainMethods
@@ -466,6 +497,7 @@ Tests/RequestTest.php	RequestTest::testMethodIdempotent	ported	crates/http-found
 Tests/RequestTest.php	RequestTest::testMethodSafe	ported	crates/http-foundation/tests/request_test.rs::testMethodSafe
 Tests/RequestTest.php	RequestTest::testNonstandardRequests	ported	crates/http-foundation/tests/request_test.rs::testNonstandardRequests
 Tests/RequestTest.php	RequestTest::testOverrideGlobals	ported	crates/http-foundation/tests/request_test.rs::testOverrideGlobals
+Tests/RequestTest.php	RequestTest::testPopulatingTrustedHostsIsDeprecated	n/a: only PHP code in a subclass or a bound closure can fill the protected static array; a Rust struct has none (the deprecated array is not in the port)	
 Tests/RequestTest.php	RequestTest::testPreferSafeContent	ported	crates/http-foundation/tests/request_test.rs::testPreferSafeContent
 Tests/RequestTest.php	RequestTest::testPreferredLanguageWithLocales	ported	crates/http-foundation/tests/request_test.rs::testPreferredLanguageWithLocales
 Tests/RequestTest.php	RequestTest::testPrivateRangesDoNotTrustAddressesEmbeddingARemoteIpv4	ported	crates/http-foundation/tests/request_test.rs::testPrivateRangesDoNotTrustAddressesEmbeddingARemoteIpv4
@@ -504,6 +536,7 @@ Tests/ResponseFunctionalTest.php	ResponseFunctionalTest::testCookie	ported	crate
 Tests/ResponseFunctionalTest.php	ResponseFunctionalTest::testInformationalResponse	n/a: needs FrankenPHP serving early_hints.php on port 80 (#[Group('integration')]); headers_send() is recorded as OutputCall::HeadersSend and checked by response_recorded.rs	
 Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testAllPreserveCase	ported	crates/http-foundation/tests/response_header_bag_test.rs::testAllPreserveCase
 Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testCacheControlClone	ported	crates/http-foundation/tests/response_header_bag_test.rs::testCacheControlClone
+Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testCacheControlDirectiveChanges	ported	crates/http-foundation/tests/response_header_bag_test.rs::testCacheControlDirectiveChanges
 Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testCacheControlHeader	ported	crates/http-foundation/tests/response_header_bag_test.rs::testCacheControlHeader
 Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testClearCookiePartitioned	ported	crates/http-foundation/tests/response_header_bag_test.rs::testClearCookiePartitioned
 Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testClearCookieSamesite	ported	crates/http-foundation/tests/response_header_bag_test.rs::testClearCookieSamesite
@@ -542,6 +575,7 @@ Tests/ResponseTest.php	ResponseTest::testIfNoneMatchWithoutETag	ported	crates/ht
 Tests/ResponseTest.php	ResponseTest::testIsCacheable	ported	crates/http-foundation/tests/response_test.rs::testIsCacheable
 Tests/ResponseTest.php	ResponseTest::testIsCacheableWithErrorCode	ported	crates/http-foundation/tests/response_test.rs::testIsCacheableWithErrorCode
 Tests/ResponseTest.php	ResponseTest::testIsCacheableWithNoStoreDirective	ported	crates/http-foundation/tests/response_test.rs::testIsCacheableWithNoStoreDirective
+Tests/ResponseTest.php	ResponseTest::testIsCacheableWithPermanentRedirect	ported	crates/http-foundation/tests/response_test.rs::testIsCacheableWithPermanentRedirect
 Tests/ResponseTest.php	ResponseTest::testIsCacheableWithSetTtl	ported	crates/http-foundation/tests/response_test.rs::testIsCacheableWithSetTtl
 Tests/ResponseTest.php	ResponseTest::testIsEmpty	ported	crates/http-foundation/tests/response_test.rs::testIsEmpty
 Tests/ResponseTest.php	ResponseTest::testIsForbidden	ported	crates/http-foundation/tests/response_test.rs::testIsForbidden
@@ -626,11 +660,18 @@ Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testClear	ported	
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testCount	ported	crates/http-foundation/tests/attribute_bag_test.rs::testCount
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testGet	ported	crates/http-foundation/tests/attribute_bag_test.rs::testGet
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testGetDefaults	ported	crates/http-foundation/tests/attribute_bag_test.rs::testGetDefaults
+Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testGetDoesNotIsolateValuesByDefault	ported	crates/http-foundation/tests/attribute_bag_test.rs::testGetDoesNotIsolateValuesByDefault
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testGetIterator	ported	crates/http-foundation/tests/attribute_bag_test.rs::testGetIterator
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testGetSetName	ported	crates/http-foundation/tests/attribute_bag_test.rs::testGetSetName
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testGetStorageKey	ported	crates/http-foundation/tests/attribute_bag_test.rs::testGetStorageKey
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testHas	ported	crates/http-foundation/tests/attribute_bag_test.rs::testHas
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testInitialize	ported	crates/http-foundation/tests/attribute_bag_test.rs::testInitialize
+Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testIsolatedAllCopiesValuesNotReadYet	ported	crates/http-foundation/tests/attribute_bag_test.rs::testIsolatedAllCopiesValuesNotReadYet
+Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testIsolatedAllRemoveAndClearReturnTheIsolatedValues	ported	crates/http-foundation/tests/attribute_bag_test.rs::testIsolatedAllRemoveAndClearReturnTheIsolatedValues
+Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testIsolatedGetReturnsTheSameCopyEveryTime	ported	crates/http-foundation/tests/attribute_bag_test.rs::testIsolatedGetReturnsTheSameCopyEveryTime
+Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testIsolatedReplaceAndInitializeDropPreviousValues	ported	crates/http-foundation/tests/attribute_bag_test.rs::testIsolatedReplaceAndInitializeDropPreviousValues
+Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testIsolatedSetSavesTheValueAsPassed	ported	crates/http-foundation/tests/attribute_bag_test.rs::testIsolatedSetSavesTheValueAsPassed
+Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testNumericKeysAreExposedAsStrings	ported	crates/http-foundation/tests/attribute_bag_test.rs::testNumericKeysAreExposedAsStrings
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testRemove	ported	crates/http-foundation/tests/attribute_bag_test.rs::testRemove
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testReplace	ported	crates/http-foundation/tests/attribute_bag_test.rs::testReplace
 Tests/Session/Attribute/AttributeBagTest.php	AttributeBagTest::testSet	ported	crates/http-foundation/tests/attribute_bag_test.rs::testSet
@@ -659,6 +700,7 @@ Tests/Session/Flash/FlashBagTest.php	FlashBagTest::testPeek	ported	crates/http-f
 Tests/Session/Flash/FlashBagTest.php	FlashBagTest::testPeekAll	ported	crates/http-foundation/tests/flash_bag_test.rs::testPeekAll
 Tests/Session/Flash/FlashBagTest.php	FlashBagTest::testSet	ported	crates/http-foundation/tests/flash_bag_test.rs::testSet
 Tests/Session/Flash/FlashBagTest.php	FlashBagTest::testSetAll	ported	crates/http-foundation/tests/flash_bag_test.rs::testSetAll
+Tests/Session/SessionFactoryTest.php	SessionFactoryTest::testCreateSessionWithAttributeBagFactory	ported	crates/http-foundation/tests/session_factory_test.rs::testCreateSessionWithAttributeBagFactory
 Tests/Session/SessionTest.php	SessionTest::testAll	ported	crates/http-foundation/tests/session_test.rs::testAll
 Tests/Session/SessionTest.php	SessionTest::testClear	ported	crates/http-foundation/tests/session_test.rs::testClear
 Tests/Session/SessionTest.php	SessionTest::testGet	ported	crates/http-foundation/tests/session_test.rs::testGet
@@ -678,6 +720,9 @@ Tests/Session/SessionTest.php	SessionTest::testMigrateDestroy	ported	crates/http
 Tests/Session/SessionTest.php	SessionTest::testRemove	ported	crates/http-foundation/tests/session_test.rs::testRemove
 Tests/Session/SessionTest.php	SessionTest::testReplace	ported	crates/http-foundation/tests/session_test.rs::testReplace
 Tests/Session/SessionTest.php	SessionTest::testSave	ported	crates/http-foundation/tests/session_test.rs::testSave
+Tests/Session/SessionTest.php	SessionTest::testSaveDoesNotReportChanges	ported	crates/http-foundation/tests/session_test.rs::testSaveDoesNotReportChanges
+Tests/Session/SessionTest.php	SessionTest::testSaveReportsChangesMadeToValuesReadFromStorage	ported	crates/http-foundation/tests/session_test.rs::testSaveReportsChangesMadeToValuesReadFromStorage
+Tests/Session/SessionTest.php	SessionTest::testSaveReportsChangesMadeWithoutCallingSet	ported	crates/http-foundation/tests/session_test.rs::testSaveReportsChangesMadeWithoutCallingSet
 Tests/Session/SessionTest.php	SessionTest::testSet	ported	crates/http-foundation/tests/session_test.rs::testSet
 Tests/Session/SessionTest.php	SessionTest::testSetId	ported	crates/http-foundation/tests/session_test.rs::testSetId
 Tests/Session/SessionTest.php	SessionTest::testSetIdAfterStart	ported	crates/http-foundation/tests/session_test.rs::testSetIdAfterStart
@@ -689,6 +734,8 @@ Tests/Session/Storage/Handler/IdentityMarshallerTest.php	IdentityMarshallerTest:
 Tests/Session/Storage/Handler/IdentityMarshallerTest.php	IdentityMarshallerTest::testUnmarshall	ported	crates/http-foundation/tests/identity_marshaller_test.rs::testUnmarshall
 Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	MarshallingSessionHandlerTest::testCannotBeSerialized	n/a: serializes the handler; a Rust handler is no PHP object to give to serialize()	
 Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	MarshallingSessionHandlerTest::testCannotBeUnserialized	n/a: unserializes the handler; a Rust handler is no PHP object to give to unserialize()	
+Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	MarshallingSessionHandlerTest::testClearForwardsToInnerHandler	ported	crates/http-foundation/tests/marshalling_session_handler_test.rs::testClearForwardsToInnerHandler
+Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	MarshallingSessionHandlerTest::testClearThrowsWhenInnerHandlerNotClearable	ported	crates/http-foundation/tests/marshalling_session_handler_test.rs::testClearThrowsWhenInnerHandlerNotClearable
 Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	MarshallingSessionHandlerTest::testClose	ported	crates/http-foundation/tests/marshalling_session_handler_test.rs::testClose
 Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	MarshallingSessionHandlerTest::testDestroy	ported	crates/http-foundation/tests/marshalling_session_handler_test.rs::testDestroy
 Tests/Session/Storage/Handler/MarshallingSessionHandlerTest.php	MarshallingSessionHandlerTest::testGc	ported	crates/http-foundation/tests/marshalling_session_handler_test.rs::testGc
@@ -721,6 +768,9 @@ Tests/Session/Storage/Handler/MemcachedSessionHandlerTest.php	MemcachedSessionHa
 Tests/Session/Storage/Handler/MemcachedSessionHandlerTest.php	MemcachedSessionHandlerTest::testWriteSessionWithTtlEndingAfter2038	ported	crates/cache/tests/memcached_session_handler_test.rs::testWriteSessionWithTtlEndingAfter2038
 Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testCannotBeSerialized	n/a: serializes the handler; a Rust handler is no PHP object to give to serialize()	
 Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testCannotBeUnserialized	n/a: unserializes the handler; a Rust handler is no PHP object to give to unserialize()	
+Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testClearCallsBothHandlersWhenBothAreClearable	ported	crates/http-foundation/tests/migrating_session_handler_test.rs::testClearCallsBothHandlersWhenBothAreClearable
+Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testClearCallsOnlyCurrentHandlerWhenWriteOnlyHandlerNotClearable	ported	crates/http-foundation/tests/migrating_session_handler_test.rs::testClearCallsOnlyCurrentHandlerWhenWriteOnlyHandlerNotClearable
+Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testClearThrowsWhenCurrentHandlerNotClearable	ported	crates/http-foundation/tests/migrating_session_handler_test.rs::testClearThrowsWhenCurrentHandlerNotClearable
 Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testClose	ported	crates/http-foundation/tests/migrating_session_handler_test.rs::testClose
 Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testDestroy	ported	crates/http-foundation/tests/migrating_session_handler_test.rs::testDestroy
 Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	MigratingSessionHandlerTest::testGc	ported	crates/http-foundation/tests/migrating_session_handler_test.rs::testGc
@@ -743,6 +793,8 @@ Tests/Session/Storage/Handler/MongoDbSessionHandlerTest.php	MongoDbSessionHandle
 Tests/Session/Storage/Handler/MongoDbSessionHandlerTest.php	MongoDbSessionHandlerTest::testUpdateTimestampWithEmptyDataDoesNotReviveExpiredSession	ported	crates/http-foundation/tests/mongo_db_session_handler_test.rs::testUpdateTimestampWithEmptyDataDoesNotReviveExpiredSession
 Tests/Session/Storage/Handler/MongoDbSessionHandlerTest.php	MongoDbSessionHandlerTest::testWrite	ported	crates/http-foundation/tests/mongo_db_session_handler_test.rs::testWrite
 Tests/Session/Storage/Handler/MongoDbSessionHandlerTest.php	MongoDbSessionHandlerTest::testWriteDoesNotRecreateSessionThatWasRead	ported	crates/http-foundation/tests/mongo_db_session_handler_test.rs::testWriteDoesNotRecreateSessionThatWasRead
+Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php	NativeFileSessionHandlerTest::testClearDeletesSessionFiles	ported	crates/http-foundation/tests/native_file_session_handler_test.rs::testClearDeletesSessionFiles
+Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php	NativeFileSessionHandlerTest::testClearDeletesSymlinksButNotTheirTarget	ported	crates/http-foundation/tests/native_file_session_handler_test.rs::testClearDeletesSymlinksButNotTheirTarget
 Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php	NativeFileSessionHandlerTest::testConstruct	ported	crates/http-foundation/tests/native_file_session_handler_test.rs::testConstruct
 Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php	NativeFileSessionHandlerTest::testConstructDefault	ported	crates/http-foundation/tests/native_file_session_handler_test.rs::testConstructDefault
 Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php	NativeFileSessionHandlerTest::testConstructException	ported	crates/http-foundation/tests/native_file_session_handler_test.rs::testConstructException
@@ -753,6 +805,7 @@ Tests/Session/Storage/Handler/NullSessionHandlerTest.php	NullSessionHandlerTest:
 Tests/Session/Storage/Handler/NullSessionHandlerTest.php	NullSessionHandlerTest::testUpdateTimestampWithEmptyDataDestroysSession	ported	crates/http-foundation/tests/null_session_handler_test.rs::testUpdateTimestampWithEmptyDataDestroysSession
 Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCannotBeSerialized	n/a: serializes the handler; a Rust handler is no PHP object to give to serialize()	
 Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCannotBeUnserialized	n/a: unserializes the handler; a Rust handler is no PHP object to give to unserialize()	
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testClear	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testClear
 Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaDifferentDatabase	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testConfigureSchemaDifferentDatabase
 Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaSameDatabase	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testConfigureSchemaSameDatabase
 Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaTableExistsPdo	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testConfigureSchemaTableExistsPdo
@@ -836,6 +889,8 @@ Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTes
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testGcSession	ported	crates/cache/tests/redis_session_handler_test.rs::testGcSession
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testOpenSession	ported	crates/cache/tests/redis_session_handler_test.rs::testOpenSession
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testReadSession	ported	crates/cache/tests/redis_session_handler_test.rs::testReadSession
+Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testShutdownClosesALazyConnection	ported	crates/cache/tests/redis_session_handler_test.rs::testShutdownClosesALazyConnection
+Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testShutdownKeepsAConnectionThatIsNotLazy	ported	crates/cache/tests/redis_session_handler_test.rs::testShutdownKeepsAConnectionThatIsNotLazy
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testSupportedParam	ported	crates/cache/tests/redis_session_handler_test.rs::testSupportedParam
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testUpdateTimestamp	ported	crates/cache/tests/redis_session_handler_test.rs::testUpdateTimestamp
 Tests/Session/Storage/Handler/RedisSessionHandlerTest.php	RedisSessionHandlerTest::testUpdateTimestampWithEmptyDataDestroysSession	ported	crates/cache/tests/redis_session_handler_test.rs::testUpdateTimestampWithEmptyDataDestroysSession
@@ -863,6 +918,8 @@ Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactor
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateRedisHandlerFromDsn	ported	crates/cache/tests/session_handler_factory_test.rs::testCreateRedisHandlerFromDsn
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCredentialsAreNotExposedInTrace	ported	crates/cache/tests/session_handler_factory_test.rs::testCredentialsAreNotExposedInTrace
 Tests/Session/Storage/Handler/SessionIdInterfaceTest.php	SessionIdInterfaceTest::testHandlersCreateSessionIds	ported	crates/http-foundation/tests/session_id_interface_test.rs::testHandlersCreateSessionIds
+Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testClearForwardsToInnerHandler	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testClearForwardsToInnerHandler
+Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testClearThrowsWhenInnerHandlerNotClearable	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testClearThrowsWhenInnerHandlerNotClearable
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testCloseSession	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testCloseSession
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testDestroy	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testDestroy
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testDestroyNewSession	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testDestroyNewSession
@@ -882,6 +939,7 @@ Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerT
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testWriteEmptyExistingSession	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testWriteEmptyExistingSession
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testWriteEmptyNewSession	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testWriteEmptyNewSession
 Tests/Session/Storage/MetadataBagTest.php	MetadataBagTest::testClear	ported	crates/http-foundation/tests/metadata_bag_test.rs::testClear
+Tests/Session/Storage/MetadataBagTest.php	MetadataBagTest::testClock	ported	crates/http-foundation/tests/metadata_bag_test.rs::testClock
 Tests/Session/Storage/MetadataBagTest.php	MetadataBagTest::testCookieLifetimeFromConstructor	ported	crates/http-foundation/tests/metadata_bag_test.rs::testCookieLifetimeFromConstructor
 Tests/Session/Storage/MetadataBagTest.php	MetadataBagTest::testDoesNotSkipLastUsedUpdate	ported	crates/http-foundation/tests/metadata_bag_test.rs::testDoesNotSkipLastUsedUpdate
 Tests/Session/Storage/MetadataBagTest.php	MetadataBagTest::testGetCreated	ported	crates/http-foundation/tests/metadata_bag_test.rs::testGetCreated
@@ -976,6 +1034,7 @@ Tests/StreamedJsonResponseTest.php	StreamedJsonResponseTest::testStreamingDoesNo
 Tests/StreamedJsonResponseTest.php	StreamedJsonResponseTest::testStringsContainingThePlaceholderAreNotSplit	ported	crates/http-foundation/tests/streamed_json_response_test.rs::testStringsContainingThePlaceholderAreNotSplit
 Tests/StreamedResponseTest.php	StreamedResponseTest::testConstructor	ported	crates/http-foundation/tests/streamed_response_test.rs::testConstructor
 Tests/StreamedResponseTest.php	StreamedResponseTest::testConstructorWithChunks	ported	crates/http-foundation/tests/streamed_response_test.rs::testConstructorWithChunks
+Tests/StreamedResponseTest.php	StreamedResponseTest::testConstructorWithResponseHeaderBag	ported	crates/http-foundation/tests/streamed_response_test.rs::testConstructorWithResponseHeaderBag
 Tests/StreamedResponseTest.php	StreamedResponseTest::testGetContent	ported	crates/http-foundation/tests/streamed_response_test.rs::testGetContent
 Tests/StreamedResponseTest.php	StreamedResponseTest::testPrepareWith10Protocol	ported	crates/http-foundation/tests/streamed_response_test.rs::testPrepareWith10Protocol
 Tests/StreamedResponseTest.php	StreamedResponseTest::testPrepareWith11Protocol	ported	crates/http-foundation/tests/streamed_response_test.rs::testPrepareWith11Protocol
@@ -987,6 +1046,19 @@ Tests/StreamedResponseTest.php	StreamedResponseTest::testSendContentWithNonCalla
 Tests/StreamedResponseTest.php	StreamedResponseTest::testSendInformationalResponse	ported	crates/http-foundation/tests/streamed_response_test.rs::testSendInformationalResponse
 Tests/StreamedResponseTest.php	StreamedResponseTest::testSetContent	ported	crates/http-foundation/tests/streamed_response_test.rs::testSetContent
 Tests/StreamedResponseTest.php	StreamedResponseTest::testSetNotModified	ported	crates/http-foundation/tests/streamed_response_test.rs::testSetNotModified
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testArbitraryDirectives	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testArbitraryDirectives
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testDirectiveNamesAreCaseInsensitive	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testDirectiveNamesAreCaseInsensitive
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testImmutableAndNoStoreCanBeUnset	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testImmutableAndNoStoreCanBeUnset
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testItLeavesTheDefaultCacheControlAlone	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testItLeavesTheDefaultCacheControlAlone
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testItReadsAHeaderSetAsSeveralFieldLines	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testItReadsAHeaderSetAsSeveralFieldLines
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testItReadsAHeaderSetByHand	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testItReadsAHeaderSetByHand
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testItRejectsAnInvalidTarget	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testItRejectsAnInvalidTarget
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testItWritesATargetedHeader	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testItWritesATargetedHeader
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testPublicAndPrivateReplaceEachOther	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testPublicAndPrivateReplaceEachOther
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testSettingADirectiveToFalseRemovesIt	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testSettingADirectiveToFalseRemovesIt
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testTargetsAreIndependent	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testTargetsAreIndependent
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testTheHeaderIsRemovedWhenTheLastDirectiveGoes	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testTheHeaderIsRemovedWhenTheLastDirectiveGoes
+Tests/TargetedCacheControlTest.php	TargetedCacheControlTest::testTheTargetIsCaseInsensitiveForTheCache	ported	crates/http-foundation/tests/targeted_cache_control_test.rs::testTheTargetIsCaseInsensitiveForTheCache
 Tests/Test/Constraint/RequestAttributeValueSameTest.php	RequestAttributeValueSameTest::testConstraint	ported	crates/http-foundation/tests/request_attribute_value_same_test.rs::testConstraint
 Tests/Test/Constraint/ResponseCookieValueSameTest.php	ResponseCookieValueSameTest::testConstraint	ported	crates/http-foundation/tests/response_cookie_value_same_test.rs::testConstraint
 Tests/Test/Constraint/ResponseCookieValueSameTest.php	ResponseCookieValueSameTest::testCookieWithNullValueIsComparedAsEmptyString	ported	crates/http-foundation/tests/response_cookie_value_same_test.rs::testCookieWithNullValueIsComparedAsEmptyString
@@ -998,6 +1070,8 @@ Tests/Test/Constraint/ResponseHasHeaderTest.php	ResponseHasHeaderTest::testConst
 Tests/Test/Constraint/ResponseHeaderLocationSameTest.php	ResponseHeaderLocationSameTest::testConstraintFailure	ported	crates/http-foundation/tests/response_header_location_same_test.rs::testConstraintFailure
 Tests/Test/Constraint/ResponseHeaderLocationSameTest.php	ResponseHeaderLocationSameTest::testConstraintSuccess	ported	crates/http-foundation/tests/response_header_location_same_test.rs::testConstraintSuccess
 Tests/Test/Constraint/ResponseHeaderSameTest.php	ResponseHeaderSameTest::testConstraint	ported	crates/http-foundation/tests/response_header_same_test.rs::testConstraint
+Tests/Test/Constraint/ResponseHeaderSameTest.php	ResponseHeaderSameTest::testConstraintReportsMissingHeader	ported	crates/http-foundation/tests/response_header_same_test.rs::testConstraintReportsMissingHeader
+Tests/Test/Constraint/ResponseHeaderSameTest.php	ResponseHeaderSameTest::testNegatedConstraintDoesNotRepeatTheValue	ported	crates/http-foundation/tests/response_header_same_test.rs::testNegatedConstraintDoesNotRepeatTheValue
 Tests/Test/Constraint/ResponseIsRedirectedTest.php	ResponseIsRedirectedTest::testConstraint	ported	crates/http-foundation/tests/response_is_redirected_test.rs::testConstraint
 Tests/Test/Constraint/ResponseIsRedirectedTest.php	ResponseIsRedirectedTest::testReducedVerbosity	ported	crates/http-foundation/tests/response_is_redirected_test.rs::testReducedVerbosity
 Tests/Test/Constraint/ResponseIsSuccessfulTest.php	ResponseIsSuccessfulTest::testConstraint	ported	crates/http-foundation/tests/response_is_successful_test.rs::testConstraint
@@ -1022,26 +1096,45 @@ Tests/UriSignerTest.php	UriSignerTest::testCheckRejectsAParameterNameAlias	porte
 Tests/UriSignerTest.php	UriSignerTest::testCheckRejectsPairsPastMaxInputVars	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckRejectsPairsPastMaxInputVars
 Tests/UriSignerTest.php	UriSignerTest::testCheckRequestRejectsPairsPastMaxInputVarsWhenTheRequestIsCreatedFromAUri	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckRequestRejectsPairsPastMaxInputVarsWhenTheRequestIsCreatedFromAUri
 Tests/UriSignerTest.php	UriSignerTest::testCheckRequestWithNonStringHash	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckRequestWithNonStringHash
+Tests/UriSignerTest.php	UriSignerTest::testCheckRequestWithUriVersion	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckRequestWithUriVersion
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithAnyOfSeveralSecrets	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithAnyOfSeveralSecrets
 Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentArgSeparator	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithDifferentArgSeparator
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentArgSeparatorWithoutExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithDifferentArgSeparatorWithoutExpiration
 Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithDifferentParameter
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithDifferentParameterWithoutExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithDifferentParameterWithoutExpiration
 Tests/UriSignerTest.php	UriSignerTest::testCheckWithExpirationAtTheUnixEpoch	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithExpirationAtTheUnixEpoch
 Tests/UriSignerTest.php	UriSignerTest::testCheckWithNonStringHash	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithNonStringHash
 Tests/UriSignerTest.php	UriSignerTest::testCheckWithRequest	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithRequest
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithRequestWithoutExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithRequestWithoutExpiration
 Tests/UriSignerTest.php	UriSignerTest::testCheckWithUriExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithUriExpiration
 Tests/UriSignerTest.php	UriSignerTest::testCheckWithUriExpirationWithClock	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithUriExpirationWithClock
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithUriVersion	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithUriVersion
+Tests/UriSignerTest.php	UriSignerTest::testCheckWithoutExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testCheckWithoutExpiration
+Tests/UriSignerTest.php	UriSignerTest::testConstructorRejectsEmptySecrets	ported	crates/http-foundation/tests/uri_signer_test.rs::testConstructorRejectsEmptySecrets
 Tests/UriSignerTest.php	UriSignerTest::testNonUrlSafeBase64	ported	crates/http-foundation/tests/uri_signer_test.rs::testNonUrlSafeBase64
 Tests/UriSignerTest.php	UriSignerTest::testSign	ported	crates/http-foundation/tests/uri_signer_test.rs::testSign
+Tests/UriSignerTest.php	UriSignerTest::testSignDoesNotExposeVersion	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignDoesNotExposeVersion
 Tests/UriSignerTest.php	UriSignerTest::testSignKeepsZeroComponents	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignKeepsZeroComponents
 Tests/UriSignerTest.php	UriSignerTest::testSignPreservesNetworkPath	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignPreservesNetworkPath
+Tests/UriSignerTest.php	UriSignerTest::testSignWithDefaultExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithDefaultExpiration
+Tests/UriSignerTest.php	UriSignerTest::testSignWithDefaultExpirationInSeconds	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithDefaultExpirationInSeconds
 Tests/UriSignerTest.php	UriSignerTest::testSignWithExpirationAndWithReservedHashParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithExpirationAndWithReservedHashParameter
 Tests/UriSignerTest.php	UriSignerTest::testSignWithExpirationAndWithReservedParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithExpirationAndWithReservedParameter
+Tests/UriSignerTest.php	UriSignerTest::testSignWithTheFirstOfSeveralSecrets	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithTheFirstOfSeveralSecrets
 Tests/UriSignerTest.php	UriSignerTest::testSignWithUriExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithUriExpiration
+Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithoutExpiration
 Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpirationAndWithReservedHashParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithoutExpirationAndWithReservedHashParameter
 Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpirationAndWithReservedParameter	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithoutExpirationAndWithReservedParameter
+Tests/UriSignerTest.php	UriSignerTest::testSignWithoutExpirationIsDeprecated	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignWithoutExpirationIsDeprecated
 Tests/UriSignerTest.php	UriSignerTest::testSignerWorksWithFragments	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignerWorksWithFragments
+Tests/UriSignerTest.php	UriSignerTest::testSignerWorksWithFragmentsWithoutExpiration	ported	crates/http-foundation/tests/uri_signer_test.rs::testSignerWorksWithFragmentsWithoutExpiration
+Tests/UriSignerTest.php	UriSignerTest::testUnversionedUriFailsWhenVersionExpected	ported	crates/http-foundation/tests/uri_signer_test.rs::testUnversionedUriFailsWhenVersionExpected
 Tests/UriSignerTest.php	UriSignerTest::testVerifyExpiredUri	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyExpiredUri
+Tests/UriSignerTest.php	UriSignerTest::testVerifyExpiredUriSignedWithAPreviousSecret	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyExpiredUriSignedWithAPreviousSecret
 Tests/UriSignerTest.php	UriSignerTest::testVerifyUnSignedUri	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyUnSignedUri
 Tests/UriSignerTest.php	UriSignerTest::testVerifyUnverifiedUri	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyUnverifiedUri
+Tests/UriSignerTest.php	UriSignerTest::testVerifyWithMatchingVersion	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyWithMatchingVersion
+Tests/UriSignerTest.php	UriSignerTest::testVerifyWithVersionMismatch	ported	crates/http-foundation/tests/uri_signer_test.rs::testVerifyWithVersionMismatch
 Tests/UrlHelperTest.php	UrlHelperTest::testGenerateAbsoluteUrl	ported	crates/routing/tests/url_helper_test.rs::testGenerateAbsoluteUrl
 Tests/UrlHelperTest.php	UrlHelperTest::testGenerateAbsoluteUrlWhenRequestingTheScriptName	ported	crates/routing/tests/url_helper_test.rs::testGenerateAbsoluteUrlWhenRequestingTheScriptName
 Tests/UrlHelperTest.php	UrlHelperTest::testGenerateAbsoluteUrlWithQueryAndScriptFileName	ported	crates/routing/tests/url_helper_test.rs::testGenerateAbsoluteUrlWithQueryAndScriptFileName

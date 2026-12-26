@@ -21,6 +21,7 @@ use crate::exception::Error;
 use crate::streamed_response::Throwable;
 
 pub mod abstract_session_handler;
+pub mod clearable_session_handler_interface;
 pub mod identity_marshaller;
 pub mod marshaller_interface;
 pub mod marshalling_session_handler;
@@ -33,6 +34,8 @@ pub mod null_session_handler;
 pub mod pdo_session_handler;
 pub mod session_handler_factory;
 pub mod strict_session_handler;
+
+pub use clearable_session_handler_interface::ClearableSessionHandlerInterface;
 
 /// What a handler method returns, or what it threw.
 /// `?string $existingSessionId`: the id of the session that existed when it
@@ -166,6 +169,11 @@ pub trait SessionHandlerInterface: fmt::Debug + Send + Sync {
     /// The handler as a `\SessionIdInterface`, if it is one: PHP then
     /// asks it for new ids (`create_sid()`).
     fn as_session_id(&self) -> Option<&dyn SessionIdInterface> {
+        None
+    }
+
+    /// The handler as a [`ClearableSessionHandlerInterface`], if it is one.
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
         None
     }
 

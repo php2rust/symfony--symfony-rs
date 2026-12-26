@@ -10,17 +10,18 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
     self, AbstractSessionHandler, Backend,
 };
 use symfony_http_foundation::session::storage::handler::{
-    ExistingSession, HandlerResult, SessionHandlerInterface,
+    ClearableSessionHandlerInterface, ExistingSession, HandlerResult, SessionHandlerInterface,
     SessionUpdateTimestampHandlerInterface, Ttl, max_lifetime,
 };
 
 use super::{check_options, option};
-use crate::redis_trait::RedisConnection;
+use crate::php_redis::Redis;
+use crate::redis_trait::{RedisConnection, predis_call};
 
 /// `RedisSessionHandler::class`.
 pub const CLASS: &str =
@@ -75,6 +76,11 @@ impl RedisSessionHandler {
         self
     }
 
+    /// `$this->redis`, which upstream's tests read by reflection.
+    pub const fn redis(&self) -> &RedisConnection {
+        &self.redis
+    }
+
     /// `$this->prefix`.
     pub fn prefix(&self) -> &[u8] {
         &self.prefix
@@ -87,6 +93,12 @@ impl RedisSessionHandler {
 
     fn key(&self, session_id: &[u8]) -> Vec<u8> {
         [self.prefix.as_slice(), session_id].concat()
+    }
+
+    /// `shutdown()`: closes the connection when it connects again at its
+    /// next use.
+    pub fn shutdown(&self) {
+        self.redis.reset_lazy_object();
     }
 
     /// `(int) $ttl` as an argument.
@@ -153,7 +165,82 @@ impl Backend for RedisSessionHandler {
     }
 }
 
+/// `clear()` on one server: deletes the keys of each `SCAN` round.
+fn clear_server(
+    server: &Redis,
+    pattern: &[u8],
+    del: impl Fn(&[Vec<u8>]) -> HandlerResult<Value>,
+) -> HandlerResult<()> {
+    let mut cursor = 0;
+    loop {
+        let keys = server.scan(&mut cursor, pattern, 1000)?;
+        if !keys.is_empty() {
+            del(&keys)?;
+        }
+        if cursor == 0 {
+            return Ok(());
+        }
+    }
+}
+
+/// `clear()` on a `\Predis\Client`.
+fn clear_predis(client: &predis::Client, pattern: &[u8]) -> HandlerResult<()> {
+    let mut cursor = Value::Int(0);
+    loop {
+        let reply = predis_call(
+            client,
+            "SCAN",
+            vec![
+                cursor,
+                Value::from("MATCH"),
+                Value::String(PhpString::from(pattern)),
+                Value::from("COUNT"),
+                Value::Int(1000),
+            ],
+        )?;
+        let Value::Array(reply) = reply else {
+            return Ok(());
+        };
+        let part = |i: i64| reply.get(&Key::Int(i)).cloned().unwrap_or_default();
+        let keys = part(1);
+        if keys.is_truthy() {
+            predis_call(client, "DEL", vec![keys])?;
+        }
+        cursor = part(0);
+        if !cursor.is_truthy() {
+            return Ok(());
+        }
+    }
+}
+
+impl ClearableSessionHandlerInterface for RedisSessionHandler {
+    /// `clear()`: the keys with the prefix, on every server.
+    fn clear(&self) -> HandlerResult<()> {
+        let pattern = [self.prefix.as_slice(), b"*"].concat();
+        match &self.redis {
+            RedisConnection::Predis(client) => clear_predis(client, &pattern),
+            RedisConnection::Cluster(cluster) => {
+                for master in cluster.master_connections()? {
+                    clear_server(&master, &pattern, |keys| cluster.del(keys))?;
+                }
+                Ok(())
+            }
+            RedisConnection::Array(array) => {
+                for instance in array.hosts().iter().filter_map(|host| array.instance(host)) {
+                    clear_server(instance, &pattern, |keys| instance.del(keys))?;
+                }
+                Ok(())
+            }
+            RedisConnection::Redis(redis) => clear_server(redis, &pattern, |keys| redis.del(keys)),
+        }
+    }
+}
+
 impl SessionHandlerInterface for RedisSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

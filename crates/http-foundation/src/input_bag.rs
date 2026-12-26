@@ -13,8 +13,10 @@
 
 use php_value::constants::Registry;
 use php_value::filter::{
-    FILTER_FORCE_ARRAY, FILTER_REQUIRE_ARRAY, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT,
+    FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_REQUIRE_ARRAY, FILTER_VALIDATE_BOOL,
+    FILTER_VALIDATE_INT,
 };
+use php_value::object::Closure;
 use php_value::{Key, Object, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
@@ -214,6 +216,23 @@ impl InputBag {
         parameter_bag::filter_value(Flavor::Input, key, value, filter, options)
     }
 
+    /// `filterCallback($key, $callback, $default, $flags)`: see
+    /// [`ParameterBag::filter_callback`].
+    pub fn filter_callback(
+        &self,
+        key: &str,
+        callback: Closure,
+        default: Value,
+        flags: i64,
+    ) -> Result<Value> {
+        self.filter(
+            key,
+            default,
+            FILTER_CALLBACK,
+            &parameter_bag::callback_options(callback, flags),
+        )
+    }
+
     // ParameterBag's methods InputBag inherits.
 
     /// `all()`.
@@ -227,7 +246,7 @@ impl InputBag {
     }
 
     /// `keys()`.
-    pub fn keys(&self) -> Vec<Key> {
+    pub fn keys(&self) -> Vec<PhpString> {
         self.bag.keys()
     }
 
@@ -242,7 +261,7 @@ impl InputBag {
     }
 
     /// `getIterator()`.
-    pub fn iter(&self) -> impl Iterator<Item = (&Key, &Value)> {
+    pub fn iter(&self) -> impl Iterator<Item = (PhpString, &Value)> {
         self.bag.iter()
     }
 

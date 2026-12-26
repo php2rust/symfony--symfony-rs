@@ -1,4 +1,4 @@
-//! Port of Symfony\Component\HttpFoundation\Request.php (v8.1.15).
+//! Port of Symfony\Component\HttpFoundation\Request.php (v8.2.2).
 //!
 //! What PHP keeps in static properties (trusted proxies and hosts, the
 //! formats, the method override settings, the factory) is kept per thread
@@ -1170,14 +1170,14 @@ impl Request {
         for (key, value) in self.cookies.iter() {
             if let Value::Array(_) = value {
                 let mut one = PhpArray::new();
-                one.insert(key.clone(), value.clone());
+                one.insert(key, value.clone());
                 cookies.push(
                     http_build_query_with(&one, b"; ", QueryEncoding::Rfc3986).ok_or_else(
                         || Error::new(Class::NotPorted, "http_build_query() of an object"),
                     )?,
                 );
             } else {
-                cookies.push([&key.bytes()[..], b"=", string_of(value)?.as_bytes()].concat());
+                cookies.push([key.as_bytes(), b"=", string_of(value)?.as_bytes()].concat());
             }
         }
         let cookie_header = if cookies.is_empty() {
@@ -1912,16 +1912,8 @@ impl Request {
         if !truthy(&canonical) {
             return None;
         }
-        if canonical.starts_with(b"application/")
-            && let Some(plus) = canonical.iter().rposition(|&c| c == b'+')
-        {
-            let suffix = &canonical[plus + 1..];
-            if let Some((_, format)) = STRUCTURED_SUFFIX_FORMATS
-                .iter()
-                .find(|(s, _)| s.as_bytes() == suffix)
-            {
-                return Some(PhpString::from(*format));
-            }
+        if let Some(format) = Self::get_structured_suffix_format(Some(&canonical)) {
+            return Some(PhpString::from(format));
         }
         if subtype_fallback && let Some(slash) = canonical.iter().position(|&c| c == b'/') {
             let mut subtype = &canonical[slash + 1..];
@@ -1933,6 +1925,28 @@ impl Request {
             }
         }
         None
+    }
+
+    /// `getStructuredSuffixFormat($mimeType)`: the format of the structured
+    /// syntax suffix (RFC 6839) of an `application/*` mime type, for example
+    /// `json` for `application/vnd.api+json`. The registered formats have no
+    /// part in it, unlike [`Self::get_format`].
+    pub fn get_structured_suffix_format(mime_type: Option<&[u8]>) -> Option<&'static str> {
+        let mime_type = mime_type.filter(|m| truthy(m))?;
+        let mime_type = match mime_type.iter().position(|&c| c == b';') {
+            Some(pos) => php_value::string::trim(&mime_type[..pos]),
+            None => mime_type,
+        }
+        .to_ascii_lowercase();
+        if !mime_type.starts_with(b"application/") {
+            return None;
+        }
+        let plus = mime_type.iter().rposition(|&c| c == b'+')?;
+        let suffix = &mime_type[plus + 1..];
+        STRUCTURED_SUFFIX_FORMATS
+            .iter()
+            .find(|(s, _)| s.as_bytes() == suffix)
+            .map(|(_, format)| *format)
     }
 
     /// `setFormat($format, $mimeTypes)`.
@@ -2011,7 +2025,8 @@ impl Request {
     /// `hasPreviousSession()`: a session, and a cookie of its name (which
     /// calls the factory).
     pub fn has_previous_session(&mut self) -> Result<bool> {
-        if !self.has_session(false) {
+        // counting cookies first avoids creating the session when the request has no cookie at all
+        if !self.has_session(false) || self.cookies.count() == 0 {
             return Ok(false);
         }
         let name = self.get_session()?.get_name();

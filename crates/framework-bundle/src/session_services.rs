@@ -11,15 +11,20 @@
 
 use std::sync::Arc;
 
+use php_value::object::Closure;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use symfony_cache::dependency_injection::redis_services::RedisConnectionObject;
 use symfony_cache::session::session_handler_factory::Connection;
+use symfony_clock::PsrClockInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_http_foundation::exception as foundation;
 use symfony_http_foundation::php_session::SessionHandler;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::session::UsageReporter;
-use symfony_http_foundation::session::session_factory::SessionFactory;
+use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use symfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface;
+use symfony_http_foundation::session::session_factory::{AttributeBagFactory, SessionFactory};
 use symfony_http_foundation::session::storage::handler::native_file_session_handler::{
     self, NativeFileSessionHandler,
 };
@@ -39,6 +44,7 @@ use symfony_http_foundation::session_object::{
     SESSION_FACTORY, SessionFactoryObject, SessionHandlerObject,
 };
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::services::ValueClock;
 
 /// `Symfony\Component\HttpFoundation\Session\Storage\MetadataBag`.
 pub const METADATA_BAG: &str = "Symfony\\Component\\HttpFoundation\\Session\\Storage\\MetadataBag";
@@ -58,6 +64,14 @@ pub const PHP_BRIDGE_SESSION_STORAGE_FACTORY: &str =
 /// `Symfony\Component\HttpFoundation\Session\Storage\SessionStorageFactoryInterface`.
 pub const SESSION_STORAGE_FACTORY_INTERFACE: &str =
     "Symfony\\Component\\HttpFoundation\\Session\\Storage\\SessionStorageFactoryInterface";
+
+/// `Symfony\Component\HttpFoundation\Session\Attribute\AttributeBag`.
+pub const ATTRIBUTE_BAG: &str =
+    "Symfony\\Component\\HttpFoundation\\Session\\Attribute\\AttributeBag";
+
+/// `Symfony\Component\HttpFoundation\Session\Attribute\AttributeBagInterface`.
+const ATTRIBUTE_BAG_INTERFACE: &str =
+    "Symfony\\Component\\HttpFoundation\\Session\\Attribute\\AttributeBagInterface";
 
 /// `Symfony\Component\HttpFoundation\Session\SessionBagInterface`.
 const SESSION_BAG_INTERFACE: &str =
@@ -163,6 +177,27 @@ fn usage_reporter(callable: &Value) -> Option<UsageReporter> {
     };
     Some(Arc::new(move || {
         let _ = object.call_method(&method, &[]);
+    }))
+}
+
+/// The `?\Closure $attributeBagFactory` argument: a closure that gives a new
+/// `session.attribute_bag`.
+fn attribute_bag_factory(closure: &Value) -> Option<AttributeBagFactory> {
+    let closure = closure.as_object()?.downcast_ref::<Closure>()?.clone();
+    Some(Arc::new(move || {
+        let bag = closure
+            .call(&[])
+            .map_err(|e| foundation::Error::from_throwable(Arc::new(e)))?;
+        match Wrapped::<AttributeBag>::of(&bag) {
+            Some(bag) => Ok(bag as Arc<dyn AttributeBagInterface>),
+            None => Err(foundation::Error::new(
+                foundation::Class::PhpTypeError,
+                format!(
+                    "Symfony\\Component\\HttpFoundation\\Session\\Session::__construct(): Argument #2 ($attributes) must be of type ?{ATTRIBUTE_BAG_INTERFACE}, {} given",
+                    bag.debug_type()
+                ),
+            )),
+        }
     }))
 }
 
@@ -357,10 +392,26 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let threshold = php_value::ops::to_int(&argument(arguments, 1, "updateThreshold"));
         let lifetime = argument(arguments, 2, "cookieLifetime");
         let lifetime = (!lifetime.is_null()).then(|| php_value::ops::to_int(&lifetime));
+        let clock = ValueClock::of(&argument(arguments, 3, "clock"))
+            .map(|clock| Arc::new(clock) as Arc<dyn PsrClockInterface>);
         Ok(Wrapped::value(
             METADATA_BAG,
             &[SESSION_BAG_INTERFACE],
-            Arc::new(MetadataBag::new(storage_key, threshold, lifetime)),
+            Arc::new(MetadataBag::new(storage_key, threshold, lifetime).with_clock(clock)),
+        ))
+    });
+    add(registry, ATTRIBUTE_BAG, |arguments| {
+        let storage_key = string_argument(arguments, 0, "storageKey").map_or_else(
+            || "_sf2_attributes".to_owned(),
+            |s| s.to_string_lossy().into_owned(),
+        );
+        Ok(Wrapped::value(
+            ATTRIBUTE_BAG,
+            &[SESSION_BAG_INTERFACE, ATTRIBUTE_BAG_INTERFACE],
+            Arc::new(AttributeBag::new(storage_key).with_options(
+                argument(arguments, 1, "isolate").is_truthy(),
+                argument(arguments, 2, "debug").is_truthy(),
+            )),
         ))
     });
     add(registry, MOCK_FILE_SESSION_STORAGE_FACTORY, |arguments| {
@@ -422,7 +473,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let reporter = usage_reporter(&argument(arguments, 2, "usageReporter"));
         Ok(SessionFactoryObject::value(
             SESSION_FACTORY,
-            Arc::new(SessionFactory::new(stack, storage_factory, reporter)),
+            Arc::new(SessionFactory::new(
+                stack,
+                storage_factory,
+                reporter,
+                attribute_bag_factory(&argument(arguments, 3, "attributeBagFactory")),
+            )),
         ))
     });
 }

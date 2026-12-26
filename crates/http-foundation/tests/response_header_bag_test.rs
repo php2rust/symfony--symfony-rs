@@ -17,7 +17,7 @@
 
 use php_value::clock::{self, MockClock, time};
 use php_value::datetime::gmdate;
-use php_value::{Key, PhpString};
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::header_bag::{ClearCookie, Cookies, HeaderValues, ResponseHeaderBag};
 
@@ -55,7 +55,9 @@ fn raw_cookie(name: &str, value: &str) -> Cookie {
         name,
         Options {
             value: s(value),
-            secure: Some(false),
+            // Null after `fromString()`. Upstream writes `false`, which
+            // `assertEquals()` takes as equal to null.
+            secure: None,
             http_only: false,
             raw: true,
             same_site: None,
@@ -177,6 +179,289 @@ fn testCacheControlHeader() -> TestResult {
     b.set(b"Cache-Control", "must-revalidate", false)?;
     assert_eq!(1, b.all_of("Cache-Control").len());
     assert_eq!(s("must-revalidate, public"), get(&b));
+    Ok(())
+}
+
+/// `[$directive => $value]`; `None` is `true`.
+type Directives = &'static [(&'static str, Option<&'static str>)];
+
+fn directives(pairs: Directives) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (name, value) in pairs {
+        array.insert(k(name), value.map_or(Value::Bool(true), Value::from));
+    }
+    array
+}
+
+/// The headers, the changes (`None` removes the directive), the header, the
+/// directives and the computed ones.
+type DirectiveChanges = (
+    &'static [(&'static str, &'static str)],
+    Vec<(&'static str, Option<Value>)>,
+    &'static str,
+    Directives,
+    Directives,
+);
+
+#[expect(clippy::too_many_lines, reason = "one row for each data set")]
+fn provide_cache_control_directive_changes() -> Vec<DirectiveChanges> {
+    vec![
+        (
+            &[],
+            vec![("public", Some(Value::Bool(true)))],
+            "public",
+            &[("public", None)],
+            &[("public", None)],
+        ),
+        (
+            &[],
+            vec![("max-age", Some(Value::from("10")))],
+            "max-age=10, private",
+            &[("max-age", Some("10"))],
+            &[("max-age", Some("10")), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("s-maxage", Some(Value::from("10")))],
+            "s-maxage=10",
+            &[("s-maxage", Some("10"))],
+            &[("s-maxage", Some("10"))],
+        ),
+        (
+            &[],
+            vec![
+                ("public", None),
+                ("private", Some(Value::Bool(true))),
+                ("max-age", Some(Value::from("0"))),
+                ("must-revalidate", Some(Value::Bool(true))),
+            ],
+            "max-age=0, must-revalidate, private",
+            &[
+                ("max-age", Some("0")),
+                ("must-revalidate", None),
+                ("private", None),
+            ],
+            &[
+                ("max-age", Some("0")),
+                ("must-revalidate", None),
+                ("private", None),
+            ],
+        ),
+        (
+            &[],
+            vec![
+                ("public", Some(Value::Bool(true))),
+                ("private", None),
+                ("max-age", Some(Value::from("10"))),
+                ("s-maxage", Some(Value::from("20"))),
+            ],
+            "max-age=10, public, s-maxage=20",
+            &[
+                ("max-age", Some("10")),
+                ("public", None),
+                ("s-maxage", Some("20")),
+            ],
+            &[
+                ("max-age", Some("10")),
+                ("public", None),
+                ("s-maxage", Some("20")),
+            ],
+        ),
+        (
+            &[],
+            vec![
+                ("max-age", Some(Value::from("10"))),
+                ("max-age", Some(Value::Bool(true))),
+            ],
+            "max-age, private",
+            &[("max-age", None)],
+            &[("max-age", None), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("foo", Some(Value::Bool(false)))],
+            "foo=\"\", private",
+            &[("foo", Some(""))],
+            &[("foo", Some("")), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("foo", Some(Value::from("")))],
+            "foo=\"\", private",
+            &[("foo", Some(""))],
+            &[("foo", Some("")), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("foo", Some(Value::from("a b")))],
+            "foo=\"a b\", private",
+            &[("foo", Some("a b"))],
+            &[("foo", Some("a b")), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("foo", Some(Value::from("a\nb")))],
+            "foo=\"a\nb\", private",
+            &[("foo", Some("a\nb"))],
+            &[("foo", Some("a\nb")), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("Foo", Some(Value::Bool(true)))],
+            "foo, private",
+            &[("foo", None)],
+            &[("foo", None), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("a,b", Some(Value::Bool(true)))],
+            "a, b, private",
+            &[("a", None), ("b", None)],
+            &[("a", None), ("b", None), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("a=b", Some(Value::Bool(true)))],
+            "a=b, private",
+            &[("a", Some("b"))],
+            &[("a", Some("b")), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("", Some(Value::Bool(true)))],
+            "no-cache, private",
+            &[],
+            &[("no-cache", None), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("", Some(Value::from("a")))],
+            "=a, private",
+            &[("", Some("a"))],
+            &[("", Some("a")), ("private", None)],
+        ),
+        (
+            &[],
+            vec![
+                ("123", Some(Value::Bool(true))),
+                ("0", Some(Value::from("1"))),
+            ],
+            "0=1, 123, private",
+            &[("0", Some("1")), ("123", None)],
+            &[("0", Some("1")), ("123", None), ("private", None)],
+        ),
+        (
+            &[],
+            vec![("private", Some(Value::from("set-cookie")))],
+            "private=set-cookie",
+            &[("private", Some("set-cookie"))],
+            &[("private", Some("set-cookie"))],
+        ),
+        (
+            &[],
+            vec![("foo", None)],
+            "no-cache, private",
+            &[],
+            &[("no-cache", None), ("private", None)],
+        ),
+        (
+            &[("Cache-Control", "max-age=10")],
+            vec![("max-age", None)],
+            "no-cache, private",
+            &[],
+            &[("no-cache", None), ("private", None)],
+        ),
+        (
+            &[
+                ("Cache-Control", "max-age=10"),
+                ("Last-Modified", "Wed, 16 Feb 2011 14:17:43 GMT"),
+            ],
+            vec![("max-age", None)],
+            "private, must-revalidate",
+            &[],
+            &[("private", None), ("must-revalidate", None)],
+        ),
+        (
+            &[
+                ("Cache-Control", "public"),
+                ("Expires", "Wed, 16 Feb 2011 14:17:43 GMT"),
+                ("Set-Cookie", "foo=bar"),
+            ],
+            vec![("public", None)],
+            "private, must-revalidate",
+            &[],
+            &[("private", None), ("must-revalidate", None)],
+        ),
+        (
+            &[
+                ("Cache-Control", "max-age=10"),
+                ("Expires", "Wed, 16 Feb 2011 14:17:43 GMT"),
+            ],
+            vec![("must-revalidate", Some(Value::Bool(true)))],
+            "max-age=10, must-revalidate, private",
+            &[("max-age", Some("10")), ("must-revalidate", None)],
+            &[
+                ("max-age", Some("10")),
+                ("must-revalidate", None),
+                ("private", None),
+            ],
+        ),
+        (
+            &[("Cache-Control", "max-age=10")],
+            vec![("Max-Age", Some(Value::from("20")))],
+            "max-age=10, private",
+            &[("max-age", Some("10"))],
+            &[("max-age", Some("10")), ("private", None)],
+        ),
+        (
+            &[("Cache-Control", "b, a")],
+            vec![("c", Some(Value::Bool(true)))],
+            "a, b, c, private",
+            &[("a", None), ("b", None), ("c", None)],
+            &[("a", None), ("b", None), ("c", None), ("private", None)],
+        ),
+        (
+            &[("Cache-Control", "\"a=b\"=c")],
+            vec![("d", Some(Value::Bool(true)))],
+            "a=\"b=c\", d, private",
+            &[("a", Some("b=c")), ("d", None)],
+            &[("a", Some("b=c")), ("d", None), ("private", None)],
+        ),
+        (
+            &[("Cache-Control", "no cache")],
+            vec![("public", Some(Value::Bool(true)))],
+            "no cache, public",
+            &[("no cache", None), ("public", None)],
+            &[("no cache", None), ("public", None)],
+        ),
+    ]
+}
+
+#[test]
+fn testCacheControlDirectiveChanges() -> TestResult {
+    let _clock = clock();
+    for (headers, changes, header, own, computed) in provide_cache_control_directive_changes() {
+        let label = format!("{headers:?} {changes:?}");
+        let mut bag = ResponseHeaderBag::new(headers.iter().copied())?;
+        for (key, value) in changes {
+            match value {
+                None => bag.remove_cache_control_directive(key)?,
+                Some(value) => bag.add_cache_control_directive(key, value)?,
+            }
+        }
+
+        assert_eq!(vec![s(header)], bag.all_of("Cache-Control"), "{label}");
+        assert_eq!(
+            &directives(own),
+            bag.own_cache_control_directives(),
+            "{label}"
+        );
+        assert_eq!(
+            &directives(computed),
+            bag.cache_control_directives(),
+            "{label}"
+        );
+    }
     Ok(())
 }
 

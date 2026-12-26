@@ -1,5 +1,5 @@
 //! Session/Storage/NativeSessionStorageTest.php at symfony/http-foundation
-//! v8.1.15. Names and assertions are PHPUnit's; each test runs on a
+//! v8.2.2. Names and assertions are PHPUnit's; each test runs on a
 //! thread of its own, as PHPUnit runs it in a process of its own. Session
 //! files go to a save path of the test's own ([`native_session`]).
 //! `testCreatingManyInstancesDoesNotLeakMemory` is `n/a` (parity
@@ -113,12 +113,12 @@ fn testRegenerate() -> TestResult {
     let storage = storage()?;
     storage.start()?;
     let id = storage.get_id();
-    attributes(&storage)?.set("lucky", Value::Int(7));
+    attributes(&storage)?.set("lucky", Value::Int(7))?;
     storage.regenerate(false, None)?;
     assert_ne!(id, storage.get_id());
     assert_eq!(
         Value::Int(7),
-        attributes(&storage)?.get("lucky", Value::Null)
+        attributes(&storage)?.get("lucky", Value::Null)?
     );
     Ok(())
 }
@@ -129,12 +129,12 @@ fn testRegenerateDestroy() -> TestResult {
     let storage = storage()?;
     storage.start()?;
     let id = storage.get_id();
-    attributes(&storage)?.set("legs", Value::Int(11));
+    attributes(&storage)?.set("legs", Value::Int(11))?;
     storage.regenerate(true, None)?;
     assert_ne!(id, storage.get_id());
     assert_eq!(
         Value::Int(11),
-        attributes(&storage)?.get("legs", Value::Null)
+        attributes(&storage)?.get("legs", Value::Null)?
     );
     Ok(())
 }
@@ -146,12 +146,12 @@ fn testRegenerateWithCustomLifetime() -> TestResult {
     storage.start()?;
     let id = storage.get_id();
     let lifetime = 999_999;
-    attributes(&storage)?.set("legs", Value::Int(11));
+    attributes(&storage)?.set("legs", Value::Int(11))?;
     storage.regenerate(false, Some(lifetime))?;
     assert_ne!(id, storage.get_id());
     assert_eq!(
         Value::Int(11),
-        attributes(&storage)?.get("legs", Value::Null)
+        attributes(&storage)?.get("legs", Value::Null)?
     );
     assert_eq!(Some(PhpString::from("999999")), ini_get("cookie_lifetime"));
     Ok(())
@@ -162,9 +162,9 @@ fn testSessionGlobalIsUpToDateAfterIdRegeneration() -> TestResult {
     let _save_path = SavePath::set_up();
     let storage = storage()?;
     storage.start()?;
-    attributes(&storage)?.set("lucky", Value::Int(7));
+    attributes(&storage)?.set("lucky", Value::Int(7))?;
     storage.regenerate(false, None)?;
-    attributes(&storage)?.set("lucky", Value::Int(42));
+    attributes(&storage)?.set("lucky", Value::Int(42))?;
 
     let attributes = session_value("_sf2_attributes").ok_or("no attributes")?;
     let lucky = attributes
@@ -305,13 +305,13 @@ fn testRestart() -> TestResult {
     let storage = storage()?;
     storage.start()?;
     let id = storage.get_id();
-    attributes(&storage)?.set("lucky", Value::Int(7));
+    attributes(&storage)?.set("lucky", Value::Int(7))?;
     storage.save()?;
     storage.start()?;
     assert_eq!(id, storage.get_id(), "Same session ID after restarting");
     assert_eq!(
         Value::Int(7),
-        attributes(&storage)?.get("lucky", Value::Null),
+        attributes(&storage)?.get("lucky", Value::Null)?,
         "Data still available"
     );
     Ok(())

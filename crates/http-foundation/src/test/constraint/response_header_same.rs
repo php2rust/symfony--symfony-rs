@@ -40,7 +40,17 @@ impl Constraint<Response> for ResponseHeaderSame {
             .is_some_and(|value| value.as_bytes() == self.expected_value.as_bytes()))
     }
 
-    fn failure_description(&self, _response: &Response) -> String {
-        format!("the Response {}", self.to_string())
+    fn failure_description(&self, response: &Response) -> String {
+        let description = format!("the Response {}", self.to_string());
+        match response.headers().get(&self.header_name, None) {
+            None => format!("{description}, header \"{}\" is not set", self.header_name),
+            // nothing to add when both values match, which is the case when the assertion is negated
+            Some(actual) if actual.as_bytes() == self.expected_value.as_bytes() => description,
+            Some(actual) => format!(
+                "{description}, value of header \"{}\" is \"{}\"",
+                self.header_name,
+                actual.to_string_lossy()
+            ),
+        }
     }
 }

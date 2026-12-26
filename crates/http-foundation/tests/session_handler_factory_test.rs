@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/SessionHandlerFactoryTest.php at
-//! symfony/http-foundation v8.1.15. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
 //! each test runs on a thread of its own (PHPUnit: a process of its own),
 //! and each data set of `provideConnectionDSN()` is a case. The Redis
 //! tests are symfony-cache's (its `session_handler_factory`).

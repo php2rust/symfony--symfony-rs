@@ -20,9 +20,10 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
+use super::clearable_session_handler_interface::clear_inner;
 use super::marshaller_interface::MarshallerInterface;
 use super::{
-    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface,
 };
 use crate::exception::{Class, Error, Result};
@@ -113,7 +114,17 @@ fn string_argument(method: &str, value: &Value) -> HandlerResult<PhpString> {
     }
 }
 
+impl ClearableSessionHandlerInterface for MarshallingSessionHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        clear_inner(self.handler.as_ref())
+    }
+}
+
 impl SessionHandlerInterface for MarshallingSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

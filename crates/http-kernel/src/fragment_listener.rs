@@ -118,7 +118,7 @@ impl FragmentListener {
         if self
             .signer
             .get()?
-            .check_request(request)
+            .check_request(request, None)
             .map_err(foundation)?
         {
             return Ok(());

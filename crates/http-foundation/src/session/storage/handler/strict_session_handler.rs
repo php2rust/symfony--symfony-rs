@@ -13,8 +13,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use php_value::PhpString;
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
+use super::clearable_session_handler_interface::clear_inner;
 use super::{
-    HandlerResult, SessionHandlerInterface, SessionIdInterface,
+    ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface,
 };
 use crate::exception::{Class, Error, Result};
@@ -92,7 +93,17 @@ impl Backend for StrictSessionHandler {
     }
 }
 
+impl ClearableSessionHandlerInterface for StrictSessionHandler {
+    fn clear(&self) -> HandlerResult<()> {
+        clear_inner(self.handler.as_ref())
+    }
+}
+
 impl SessionHandlerInterface for StrictSessionHandler {
+    fn as_clearable(&self) -> Option<&dyn ClearableSessionHandlerInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         CLASS.to_owned()
     }

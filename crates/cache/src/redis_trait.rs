@@ -976,7 +976,11 @@ fn predis_arguments(args: &[Vec<u8>]) -> Vec<Value> {
 }
 
 /// `$client->$command(...$args)`.
-fn predis_call(client: &predis::Client, name: &str, args: Vec<Value>) -> Result<Value, Throwable> {
+pub(crate) fn predis_call(
+    client: &predis::Client,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Throwable> {
     client
         .call(name, args)
         .map(|r| r.to_value())

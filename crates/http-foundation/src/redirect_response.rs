@@ -5,7 +5,7 @@
 //!
 //! A [`RedirectResponse`] is a [`Response`] (it dereferences to one), as
 //! the PHP class extends it. Its headers are given as PHP's array, a list
-//! of name and values pairs, so that a 301's default Cache-Control is
+//! of name and values pairs, so that the default Cache-Control of a 301 or 308 is
 //! removed only when the array has no `cache-control` key in any case.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -95,7 +95,7 @@ impl RedirectResponse {
             ));
         }
 
-        if 301 == status && !has_cache_control {
+        if matches!(status, 301 | 308) && !has_cache_control {
             response.headers_mut().remove("cache-control");
         }
 

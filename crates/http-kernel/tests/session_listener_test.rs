@@ -441,7 +441,7 @@ fn create_listener(storage_factory: Arc<dyn SessionStorageFactoryInterface>) -> 
     let request_stack = RequestStack::new([]);
     request_stack.push(new_request());
 
-    let factory = SessionFactory::new(request_stack.clone(), storage_factory, None);
+    let factory = SessionFactory::new(request_stack.clone(), storage_factory, None, None);
 
     let container = container(vec![
         ("request_stack", RequestStackObject::value(request_stack)),
@@ -472,6 +472,7 @@ fn secure_cookie_of_a_secure_main_request() {
             let factory = SessionFactory::new(
                 RequestStack::new([request.clone()]),
                 Arc::new(storage_factory),
+                None,
                 None,
             );
             let container = container(vec![(

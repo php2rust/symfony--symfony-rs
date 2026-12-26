@@ -100,6 +100,9 @@ pub enum Class {
     /// `Symfony\Component\HttpFoundation\Exception\ExpiredSignedUriException`,
     /// a `SignedUriException`.
     ExpiredSignedUri,
+    /// symfony/polyfill-deepclone's `DeepClone\NotInstantiableException`, an
+    /// `\InvalidArgumentException` (a session value that cannot be copied).
+    NotInstantiable,
     /// Input this port does not reproduce; not a PHP class. It is refused
     /// rather than approximated.
     NotPorted,
@@ -182,6 +185,7 @@ impl Class {
             Self::ExpiredSignedUri => {
                 "Symfony\\Component\\HttpFoundation\\Exception\\ExpiredSignedUriException"
             }
+            Self::NotInstantiable => "DeepClone\\NotInstantiableException",
             Self::NotPorted => "NotPorted",
             Self::Thrown => "Throwable",
         }
@@ -252,6 +256,13 @@ impl Class {
             Self::PhpUnexpectedValue => &[
                 "UnexpectedValueException",
                 "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::NotInstantiable => &[
+                "DeepClone\\NotInstantiableException",
+                "InvalidArgumentException",
+                "LogicException",
                 "Exception",
                 "Throwable",
             ],
