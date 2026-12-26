@@ -6,7 +6,7 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php_value::datetime::{DateTime, DateTimeImmutable, Fields, TimeZone};
 use php_value::reflection::engine;
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_object_mapper::Target;
@@ -87,6 +87,9 @@ pub fn bodies() -> HashMap<String, Body> {
     getter_only_source(&mut add);
     nested_merge(&mut add);
     proxies(&mut add);
+    direct_access(&mut add);
+    enum_mapping(&mut add);
+    repeated_map(&mut add);
     map
 }
 
@@ -971,4 +974,171 @@ fn proxies(add: Add<'_>) {
             }),
         );
     }
+}
+
+/// `unset($this->$name);`.
+fn unsetting(name: &'static str) -> Body {
+    Body::rust(move |this, _| {
+        if let Some(store) = this.object()?.property_store() {
+            store.unset(name);
+        }
+        Ok(Value::Null)
+    })
+}
+
+/// `$this->name = strtoupper($name);`.
+fn upper_case_name() -> Body {
+    Body::rust(|this, args| {
+        this.set("name", Value::string(text(&args[0]).to_ascii_uppercase()))?;
+        Ok(Value::Null)
+    })
+}
+
+fn push(this: &This<'_>, property: &str, value: Value) -> Result<(), Thrown> {
+    let Value::Array(mut list) = this.get(property)? else {
+        return Err(Thrown::new("Error", format!("${property} is no array"), 0));
+    };
+    list.push(value).ok();
+    this.set(property, Value::Array(list))
+}
+
+fn direct_access(add: Add<'_>) {
+    add(
+        "DirectAccess\\AdderTarget",
+        "addTag",
+        Body::rust(|this, args| {
+            let tag = text(&args[0]).to_ascii_uppercase();
+            push(this, "tags", Value::string(tag))?;
+            Ok(Value::Null)
+        }),
+    );
+    add(
+        "DirectAccess\\DateSource",
+        "__construct",
+        Body::rust(|this, _| {
+            let at = DateTimeImmutable::from_fields(direct_access_date(), TimeZone::Utc);
+            this.set("at", DateTime::object(at))?;
+            Ok(Value::Null)
+        }),
+    );
+    add(
+        "DirectAccess\\HookedSource",
+        "$name::get",
+        Body::rust(|_, _| Ok(Value::Null)),
+    );
+    add(
+        "DirectAccess\\MagicGetSource",
+        "__construct",
+        unsetting("name"),
+    );
+    add(
+        "DirectAccess\\MagicIssetSource",
+        "__construct",
+        unsetting("name"),
+    );
+    add(
+        "DirectAccess\\MagicSetTarget",
+        "__construct",
+        unsetting("count"),
+    );
+    add(
+        "DirectAccess\\MagicSetTarget",
+        "__set",
+        Body::rust(|this, args| {
+            push(this, "calls", args[0].clone())?;
+            this.set(&text(&args[0]), args[1].clone())?;
+            Ok(Value::Null)
+        }),
+    );
+    add("DirectAccess\\SetterTarget", "setName", upper_case_name());
+    add(
+        "DirectAccess\\TransformedTarget",
+        "setName",
+        upper_case_name(),
+    );
+    add(
+        "DirectAccess\\TransformedTarget",
+        "create",
+        factory("DirectAccess\\TransformedTarget", Vec::new()),
+    );
+    add(
+        "MappingAware\\MappingAwareTransformer",
+        "__invoke",
+        Body::rust(|_, args| {
+            let Some(mapping) = args.get(3).and_then(Value::as_object) else {
+                return Ok(args[0].clone());
+            };
+            Ok(Value::string(format!(
+                "{}->{}",
+                text(&read(mapping, "source")?),
+                text(&read(mapping, "target")?)
+            )))
+        }),
+    );
+}
+
+/// `2024-01-02 03:04:05`, the date of `DateSource`.
+pub fn direct_access_date() -> Fields {
+    Fields {
+        year: 2024,
+        month: 1,
+        day: 2,
+        hour: 3,
+        minute: 4,
+        second: 5,
+        ..Fields::default()
+    }
+}
+
+fn enum_mapping(add: Add<'_>) {
+    let class = "EnumMapping\\EnumFormatter";
+    add(
+        class,
+        "label",
+        Body::rust(|_, args| {
+            let value = text(&read(&object_arg(args, 0)?, "value")?);
+            let mut label = value;
+            if let Some(first) = label.get_mut(..1) {
+                first.make_ascii_uppercase();
+            }
+            Ok(Value::string(label))
+        }),
+    );
+    add(
+        class,
+        "length",
+        Body::rust(|_, args| {
+            let value = text(&read(&object_arg(args, 0)?, "value")?);
+            Ok(Value::Int(i64::try_from(value.len()).unwrap_or(i64::MAX)))
+        }),
+    );
+    add(
+        class,
+        "name",
+        Body::rust(|_, args| read(&object_arg(args, 0)?, "name")),
+    );
+}
+
+fn repeated_map(add: Add<'_>) {
+    add(
+        "RepeatedMap\\ReplacingTransformTarget",
+        "toProfile",
+        Body::rust(|_, args| {
+            let email = read(&object_arg(args, 0)?, "email")?;
+            let profile = try_new(&format!("{FIXTURES}RepeatedMap\\Profile"), &[])?;
+            engine::write_property(&profile, "email", email)?;
+            Ok(Value::Object(profile))
+        }),
+    );
+    add(
+        "RepeatedMap\\TransformTarget",
+        "upperCaseEmail",
+        Body::rust(|_, args| {
+            let email = text(&read(&object_arg(args, 0)?, "email")?);
+            new_value(
+                "RepeatedMap\\Contact",
+                &[Value::string(email.to_ascii_uppercase())],
+            )
+        }),
+    );
 }

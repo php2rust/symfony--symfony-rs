@@ -23,6 +23,7 @@ use super::voter_interface::{
 };
 use crate::authentication::token::TokenRef;
 use crate::authentication::token::storage::TokenStorageInterface;
+use crate::authorization::nested_authorization_checker::NestedAuthorizationChecker;
 use crate::authorization::token_authorization_checker::TokenChecks;
 use crate::authorization::{AccessDecisionManagerInterface, AuthorizationCheckerInterface};
 use crate::exception::Error;
@@ -121,13 +122,9 @@ impl VoterInterface for ClosureVoter {
         attributes: &[Value],
         mut vote: Option<&mut Vote>,
     ) -> Result<i32, Error> {
-        let mut authorization_checker = Arc::clone(&self.authorization_checker);
-        if let Some(token_checks) = &self.token_checks {
-            authorization_checker = token_checks.checker(token, authorization_checker);
-        }
-        let context = (self.context)(token, token.get_user(), authorization_checker);
         let mut failing_closures: Vec<String> = Vec::new();
         let mut result = ACCESS_ABSTAIN;
+        let mut re_authentication_attribute = None;
         for attribute in attributes {
             let Some(closure) = attribute
                 .as_object()
@@ -137,10 +134,23 @@ impl VoterInterface for ClosureVoter {
             };
 
             result = ACCESS_DENIED;
-            if closure
-                .call(&[context.clone(), subject.clone()])?
-                .is_truthy()
-            {
+            let checker = Arc::clone(&self.authorization_checker);
+            let checker = Arc::new(NestedAuthorizationChecker::new(match &self.token_checks {
+                Some(token_checks) => token_checks.checker(token, checker),
+                None => checker,
+            }));
+            let context = (self.context)(
+                token,
+                token.get_user(),
+                Arc::clone(&checker) as Arc<dyn AuthorizationCheckerInterface>,
+            );
+            let granted = closure
+                .call(&[context, subject.clone()])
+                .map(|granted| granted.is_truthy());
+            if let Some(vote) = &mut vote {
+                checker.report(vote, granted.as_ref().ok().copied());
+            }
+            if granted? {
                 add_reason(
                     &mut vote,
                     format!("Closure {} returned true.", closure_name(attribute)),
@@ -150,6 +160,9 @@ impl VoterInterface for ClosureVoter {
             }
 
             failing_closures.push(closure_name(attribute));
+            if re_authentication_attribute.is_none() {
+                re_authentication_attribute = checker.re_authentication_attribute();
+            }
         }
 
         if !failing_closures.is_empty() {
@@ -161,6 +174,10 @@ impl VoterInterface for ClosureVoter {
                     failing_closures.join(", ")
                 ),
             );
+        }
+
+        if let (Some(vote), Some(attribute)) = (vote, re_authentication_attribute) {
+            vote.request_re_authentication(attribute);
         }
 
         Ok(result)

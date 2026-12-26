@@ -67,7 +67,12 @@ impl CompilerPassInterface for ReverseMappingPass {
                 classes.insert(source_key, Value::Array(targets));
             }
         }
-        factory.replace_argument(1, Value::Array(classes))?;
+        factory.replace_argument(1, Value::Array(classes.clone()))?;
+        if container.has_definition("object_mapper.metadata.cache_warmer") {
+            container
+                .get_definition("object_mapper.metadata.cache_warmer")?
+                .replace_argument(0, Value::Array(classes))?;
+        }
         Ok(())
     }
 }

@@ -1,7 +1,7 @@
 # Symfony ObjectMapper
 
-Private workspace crate: a port of `symfony/object-mapper` v8.1.15
-(`c45400c2`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/object-mapper` v8.2.2
+(`6c6a49c3`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 
@@ -28,9 +28,10 @@ assert!(mapper.map(&source, Target::None).is_err());
 |---|---|---|
 | `ObjectMapper::map()`: targets from `#[Map]` on the source or the target, class names or objects, constructor arguments, variadic and promoted parameters, lazy ghosts for nested objects, Doctrine and virtual proxies as sources, nested merges, the recursion cache, conditions and transforms (callables, services from the locators, `ObjectMapperAwareInterface`), the property accessor (feature `property-access`, default), `withObjectMapper()` | `ObjectMapper.php`, `ClassHierarchyTrait.php`, `ObjectMapperInterface.php`, `ObjectMapperAwareInterface.php` | ObjectMapperTest |
 | `#[Map]` and `Mapping` | `Attribute/Map.php`, `Metadata/Mapping.php` | ObjectMapperTest |
-| `ReflectionObjectMapperMetadataFactory`, `ReverseClassObjectMapperMetadataFactory` (class maps) | `Metadata/*.php` | ObjectMapperTest |
+| `ReflectionObjectMapperMetadataFactory`, `ReverseClassObjectMapperMetadataFactory` (class maps), `EnumMappingMetadataFactory` with `MapEnum` (enums to and from their values), `PropertyTypeMappingMetadataFactory` (nested objects by the type of the property) | `Metadata/*.php`, `Transform/MapEnum.php` | ObjectMapperTest, ObjectMapperWithEnumTest, EnumMappingMetadataFactoryTest |
+| The class metadata, property metadata and property name factories: by reflection, in a PSR-6 pool, and shared by key | `Metadata/Reflection*.php`, `Metadata/Cache*.php`, `Metadata/Shared*.php`, `Metadata/PropertyReadability.php` | the tests in `Tests/Metadata`, ObjectMapperWithPropertyAccessorTest |
 | `ClassRule`, `ClassRuleList`, `IsNotNull`, `SourceClass`, `TargetClass` | `Condition/*.php` | ObjectMapperTest |
-| `MapCollection` | `Transform/MapCollection.php` | ObjectMapperTest |
+| `MapCollection`, `MappingAwareTransformCallableInterface` | `Transform/MapCollection.php`, `MappingAwareTransformCallableInterface.php` | ObjectMapperTest |
 | The exceptions as one error with a class | `Exception/*.php` | ObjectMapperTest |
 | `ReverseMappingPass` and the run-time constructors of FrameworkBundle's `object_mapper.php` services: `ObjectMapper`, the metadata factories, `MapCollection` (feature `dependency-injection`) | `DependencyInjection/ReverseMappingPass.php` | ReverseMappingPassTest, FrameworkBundle's ObjectMapperTest |
 
@@ -39,7 +40,9 @@ PHP's reflection (`scripts/record.sh object-mapper-fixtures`, into
 `tests/data/fixtures.json`); their method bodies that are more than
 plain statements are Rust in `tests/bodies.rs`.
 
-All 208 upstream tests are ported.
+304 of the 321 upstream tests are ported. The 17 others are `pending`:
+`ObjectMapperBundle` and `ObjectMapperCacheWarmer`, which come with the
+bundles of the components.
 
 - PHP 8.4 records the fixtures. It cannot read closures in attributes, so
   the two `ClosureCallable` classes are declared by hand in the test.
@@ -49,3 +52,5 @@ All 208 upstream tests are ported.
 - The map of the objects that are already mapped holds weak references to
   the targets, so that two lazy ghosts that refer to each other do not
   leak.
+- The advice to install the property-access component depends on the build
+  feature `property-access`, not on an installed class.

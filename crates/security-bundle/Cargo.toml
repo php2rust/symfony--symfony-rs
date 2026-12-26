@@ -23,7 +23,7 @@ http-client = ["dep:symfony-http-client", "symfony-security-http/http-client"]
 ldap = ["dep:symfony-ldap"]
 # The run-time constructors of the `oidc` token handler's services
 # (web-token/jwt-library is a dev requirement of upstream's bundle).
-oidc = ["http-client", "symfony-security-http/oidc", "dep:symfony-clock"]
+oidc = ["http-client", "symfony-security-http/oidc"]
 
 [dependencies]
 # PHP values: the processed configuration and service arguments.
@@ -81,7 +81,7 @@ symfony-http-client = { path = "../http-client", optional = true, features = ["d
 # The LDAP services (feature `ldap`).
 symfony-ldap = { path = "../ldap", optional = true, features = ["security"] }
 # The clock of the run-time OidcTokenHandler (feature `oidc`).
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 
 [build-dependencies]
 # Compiles the templates of the functional tests (tests/fixtures/form_login,

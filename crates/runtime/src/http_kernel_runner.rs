@@ -30,6 +30,16 @@ pub trait RunnableKernel: HttpKernelInterface {
         None
     }
 
+    /// `$kernel->shutdown()` when the kernel is a `KernelInterface`, for a
+    /// worker that resets the kernel between requests.
+    ///
+    /// # Errors
+    ///
+    /// What a bundle throws at its shutdown.
+    fn shutdown_kernel(&self) -> Result<(), Throwable> {
+        Ok(())
+    }
+
     /// `clone $kernel`, for a worker that resets the kernel between
     /// requests; `None` keeps the same kernel.
     fn clone_kernel(&self) -> Option<Arc<dyn RunnableKernel>> {

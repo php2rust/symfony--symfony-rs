@@ -155,7 +155,7 @@ fn testWarmUpPrimesTheCacheEntriesReadByTheExpressionVoter() {
             &[
                 "Symfony\\Component\\Security\\Core\\Authentication\\AuthenticationTrustResolverInterface",
             ],
-            Arc::new(AuthenticationTrustResolver),
+            Arc::new(AuthenticationTrustResolver::default()),
         )),
         AuthorizationCheckerObject::value(
             "MockObject_AuthorizationCheckerInterface",

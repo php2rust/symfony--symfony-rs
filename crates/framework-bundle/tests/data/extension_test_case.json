@@ -118,7 +118,7 @@
         },
         "symfony/object-mapper": {
             "dev_requirement": true,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/process": {
             "dev_requirement": true,
@@ -134,7 +134,7 @@
         },
         "symfony/runtime": {
             "dev_requirement": true,
-            "version": "8.1.14.0"
+            "version": "8.2.1.0"
         },
         "symfony/scheduler": {
             "dev_requirement": true,
@@ -350,11 +350,11 @@
         },
         "symfony/security-core": {
             "dev_requirement": true,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/security-csrf": {
             "dev_requirement": true,
-            "version": "8.1.0.0"
+            "version": "8.2.0.0"
         },
         "symfony/security-http": {
             "dev_requirement": true,
@@ -98295,7 +98295,7 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Form\\FormErrorIterator",
-                    "doc": "/**\n     * Returns the errors of this form.\n     *\n     * @param bool $deep    Whether to include errors of child forms as well\n     * @param bool $flatten Whether to flatten the list of errors in case\n     *                      $deep is set to true\n     */",
+                    "doc": "/**\n     * Returns the errors of this form.\n     *\n     * @param bool $deep    Whether to include errors of child forms as well\n     * @param bool $flatten Whether to flatten the list of errors in case\n     *                      $deep is set to true\n     *\n     * @return ($deep is true ? ($flatten is true ? FormErrorIterator<FormError> : FormErrorIterator<FormError|FormErrorIterator>) : FormErrorIterator<FormError>)\n     */",
                     "attributes": []
                 },
                 {
@@ -228764,6 +228764,36 @@
                     "return": "?ReflectionProperty",
                     "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -228779,7 +228809,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Factory to create Mapper metadata.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "doc": "/**\n * Returns the mappings configured for an object or one of its properties.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -228823,7 +228853,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * @param array<string, mixed> $context\n     *\n     * @return list<Mapping>\n     */",
+                    "doc": "/**\n     * The context describes the mapping being computed. The object mapper fills these keys:\n     *\n     *  * \"source\" and \"target\": the classes being mapped, when $property is given\n     *  * \"target\" and \"target_property\": the class and the property a nested $object is written\n     *    into, set only when the mapper can write that property\n     *\n     * @param array<string, mixed> $context\n     *\n     * @return list<Mapping>\n     */",
                     "attributes": []
                 }
             ],
@@ -228971,6 +229001,36 @@
                     "return": "?ReflectionProperty",
                     "doc": "/**\n     * Gets a property from a class or its parent hierarchy.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "getPropertyClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "refl",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "propertyName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Gets the class a property is typed with, resolving self and parent against the class that declares the property.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -229017,7 +229077,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Object to object mapper.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
+            "doc": "/**\n * Maps an object to another object, as configured by #[Map] attributes.\n *\n * @author Antoine Bluchet <soyuka@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {

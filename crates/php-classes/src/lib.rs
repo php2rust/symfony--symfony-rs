@@ -19,7 +19,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::object::StdClass;
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility, display_class_name};
+use php_value::reflection::types::{self, Scope};
+use php_value::reflection::{ClassInfo, PropertyInfo, Visibility, display_class_name, engine};
 use php_value::{Object, PhpArray, Thrown, Value};
 
 pub use self::callable::{Callback, call, call_static, is_callable, register_function};
@@ -269,12 +270,114 @@ pub fn is_initialized(object: &Object, property: &str) -> bool {
 /// initializing a lazy object.
 pub fn object_vars(object: &Object) -> PhpArray {
     if let Some(user) = object.downcast_ref::<UserObject>() {
-        return user.raw_store().to_array();
+        return in_declared_order(user, &user.raw_store().to_array());
     }
     object.property_store().map_or_else(
         || object.properties(),
         php_value::reflection::PropertyStore::to_array,
     )
+}
+
+/// `values` in the order PHP keeps an object's properties: the declared
+/// ones in the order of their declaration, a parent's before those a
+/// child class adds, whenever they were written, then the dynamic ones.
+pub(crate) fn in_declared_order(object: &UserObject, values: &PhpArray) -> PhpArray {
+    let info = &object.class.info;
+    let mut ordered = PhpArray::new();
+    let declared: Vec<&PropertyInfo> = info
+        .properties
+        .iter()
+        .chain(&info.parent_private_properties)
+        .collect();
+    let mut add = |name: &str| {
+        let key = php_value::Key::from(name);
+        if !ordered.contains_key(&key)
+            && let Some(value) = values.get(&key)
+        {
+            ordered.insert(key, value.clone());
+        }
+    };
+    for ancestor in info.parents.iter().rev() {
+        match class(ancestor) {
+            Some(ancestor) => {
+                for property in &ancestor.info.properties {
+                    add(&property.name);
+                }
+            }
+            None => {
+                for property in declared.iter().filter(|p| p.class == *ancestor) {
+                    add(&property.name);
+                }
+            }
+        }
+    }
+    for property in declared {
+        add(&property.name);
+    }
+    for (key, value) in values.iter() {
+        if !ordered.contains_key(key) {
+            ordered.insert(key.clone(), value.clone());
+        }
+    }
+    ordered
+}
+
+/// `$object->$name = $value` from global scope. Two cases that the engine
+/// does not tell apart are answered here: a declared property that
+/// `unset()` took away is written through the class's `__set()`, and the
+/// type `parent` of an inherited property is the parent of the class that
+/// declares it.
+///
+/// # Errors
+///
+/// PHP's `TypeError` or `Error`, or what `__set()` or a hook throws.
+pub fn write_property(object: &Object, name: &str, value: Value) -> Result<(), Thrown> {
+    object.initialize_lazy()?;
+    let Some(property) = object
+        .class_info()
+        .and_then(|info| info.get_property(name))
+        .filter(|property| is_public(property))
+    else {
+        return engine::write_property(object, name, value);
+    };
+    if object
+        .property_store()
+        .is_some_and(|store| store.was_unset(name))
+        && method_exists(object, "__set")
+    {
+        return engine::call(object, "__set", &[Value::string(name), value]).map(drop);
+    }
+    let resolved = property
+        .ty
+        .as_ref()
+        .filter(|_| !property.class.eq_ignore_ascii_case(object.class()))
+        .and_then(|ty| Some((ty, class(&property.class)?.info.parent()?.to_owned())))
+        .and_then(|(ty, parent)| {
+            let scope = Scope {
+                declaring_class: &property.class,
+                parent_class: Some(&parent),
+                called_class: object.class(),
+            };
+            // only an object can be of the type `parent`
+            matches!(value, Value::Object(_))
+                .then(|| types::check_strict(ty, &value, scope).ok())
+                .flatten()
+        });
+    match engine::write_property(object, name, value) {
+        Err(thrown)
+            if thrown.class == "TypeError"
+                && thrown.message.as_bytes().starts_with(b"Cannot assign") =>
+        {
+            match (resolved, object.property_store()) {
+                (Some(value), Some(store)) if !property.hooks.has_set() => {
+                    store.set(name, value);
+                    Ok(())
+                }
+                _ => Err(thrown),
+            }
+        }
+        written => written,
+    }
 }
 
 /// `ReflectionProperty::getRawValue()`: the stored value of a property of

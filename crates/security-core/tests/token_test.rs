@@ -1,22 +1,23 @@
 //! Port of the upstream tests `Tests/Authentication/Token/AbstractTokenTest.php`,
-//! `PreAuthenticatedTokenTest.php`, `RememberMeTokenTest.php`,
+//! `NullTokenTest.php`, `PreAuthenticatedTokenTest.php`, `RememberMeTokenTest.php`,
 //! `SwitchUserTokenTest.php`, `UsernamePasswordTokenTest.php` and
 //! `Tests/Authentication/Token/Storage/TokenStorageTest.php`.
 //!
-//! Upstream: symfony/security-core Tests/Authentication/Token/AbstractTokenTest.php Tests/Authentication/Token/PreAuthenticatedTokenTest.php Tests/Authentication/Token/RememberMeTokenTest.php Tests/Authentication/Token/SwitchUserTokenTest.php Tests/Authentication/Token/UsernamePasswordTokenTest.php Tests/Authentication/Token/Storage/TokenStorageTest.php
+//! Upstream: symfony/security-core Tests/Authentication/Token/AbstractTokenTest.php Tests/Authentication/Token/NullTokenTest.php Tests/Authentication/Token/PreAuthenticatedTokenTest.php Tests/Authentication/Token/RememberMeTokenTest.php Tests/Authentication/Token/SwitchUserTokenTest.php Tests/Authentication/Token/UsernamePasswordTokenTest.php Tests/Authentication/Token/Storage/TokenStorageTest.php
 
 use std::path::Path;
 use std::sync::Arc;
 
 use php_value::serialize::{Classes, TryConstructor, serialize};
 use php_value::{Key, Object, PhpArray, PhpObject, Value, php_array};
+use symfony_security_core::authentication::authentication_method;
 use symfony_security_core::authentication::token::abstract_token::AbstractToken;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::token_interface::{
     register_token_class, token_of, token_value,
 };
 use symfony_security_core::authentication::token::{
-    PreAuthenticatedToken, RememberMeToken, SwitchUserToken, TokenInterface, TokenRef,
+    NullToken, PreAuthenticatedToken, RememberMeToken, SwitchUserToken, TokenInterface, TokenRef,
     UsernamePasswordToken,
 };
 use symfony_security_core::php::{parent_user, unserialize};
@@ -84,6 +85,43 @@ fn testConstructor() {
     let token = concrete(roles(&["ROLE_FOO"]));
     assert_eq!(roles(&["ROLE_FOO"]), token.get_role_names());
 }
+
+#[test]
+fn testAuthenticationProofs() {
+    let token = concrete(Vec::new());
+    assert_eq!(Some(PhpArray::new()), token.get_authentication_proofs());
+
+    let proofs = php_array! {
+        authentication_method::PASSWORD => 1_789_140_200,
+        authentication_method::ONE_TIME_PASSWORD => 1_789_133_290,
+    };
+    token
+        .set_authentication_proofs(proofs.clone())
+        .unwrap()
+        .unwrap();
+    assert_eq!(Some(proofs.clone()), token.get_authentication_proofs());
+    let u_token = round_trip(&token.into_ref(), &concrete_classes());
+    assert_eq!(Some(proofs), u_token.get_authentication_proofs());
+}
+
+// NullTokenTest
+
+#[test]
+fn testItHoldsNoAuthenticationProof() {
+    assert_eq!(Some(PhpArray::new()), NullToken.get_authentication_proofs());
+}
+
+#[test]
+fn testAuthenticationProofsCannotBeRecordedOnIt() {
+    let proofs = php_array! { authentication_method::PASSWORD => php_value::clock::time() };
+    let e = NullToken
+        .set_authentication_proofs(proofs)
+        .unwrap()
+        .unwrap_err();
+    assert!(e.is_a("BadMethodCallException"));
+}
+
+// AbstractTokenTest
 
 #[test]
 fn testAttributes() {

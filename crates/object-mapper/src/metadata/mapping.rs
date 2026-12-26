@@ -5,9 +5,15 @@
 //!
 //! Upstream: symfony/object-mapper Metadata/Mapping.php
 
-use php_value::Value;
+use std::sync::Arc;
 
-use crate::attribute::Map;
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
+use php_value::{Key, Object, PhpArray, PhpObject, Value};
+
+use crate::attribute::{Map, map};
+
+/// `Symfony\Component\ObjectMapper\Metadata\Mapping`.
+pub const CLASS: &str = "Symfony\\Component\\ObjectMapper\\Metadata\\Mapping";
 
 /// `final class Mapping extends Map`.
 #[derive(Debug, Clone, PartialEq)]
@@ -68,5 +74,75 @@ impl Mapping {
     /// `$m->transform` is truthy.
     pub fn has_transform(&self) -> bool {
         self.transform.is_truthy()
+    }
+
+    /// `$m->targetClass`, when it is not empty.
+    pub fn for_target_class(&self) -> Option<&str> {
+        self.target_class.as_deref().filter(|c| !c.is_empty())
+    }
+
+    /// The mapping as a PHP object.
+    pub fn to_value(&self) -> Value {
+        Value::new_object(self.clone())
+    }
+
+    /// The mapping a PHP object of its class is.
+    pub fn from_value(value: &Value) -> Option<Self> {
+        let object = value.as_object()?;
+        if let Some(mapping) = object.downcast_ref::<Self>() {
+            return Some(mapping.clone());
+        }
+        if !object.class().eq_ignore_ascii_case(CLASS) {
+            return None;
+        }
+        let properties = object.properties();
+        let at = |name: &str| {
+            properties
+                .get(&Key::from(name))
+                .cloned()
+                .unwrap_or_default()
+        };
+        let text = |name: &str| match at(name) {
+            Value::Null => None,
+            value => value
+                .to_php_string()
+                .map(|text| text.to_string_lossy().into_owned()),
+        };
+        Some(Self {
+            target: text("target"),
+            source: text("source"),
+            if_: at("if"),
+            transform: at("transform"),
+            target_class: text("targetClass"),
+        })
+    }
+}
+
+impl PhpObject for Mapping {
+    fn class(&self) -> &'static str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let text = |text: &Option<String>| text.as_deref().map_or(Value::Null, Value::string);
+        let mut properties = PhpArray::new();
+        properties.insert("target", text(&self.target));
+        properties.insert("source", text(&self.source));
+        properties.insert("if", self.if_.clone());
+        properties.insert("transform", self.transform.clone());
+        properties.insert("targetClass", text(&self.target_class));
+        properties
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        map::CLASS.eq_ignore_ascii_case(class.trim_start_matches('\\'))
+    }
+
+    fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(Arc::new(Self {
+            if_: cloner.value(&self.if_)?,
+            transform: cloner.value(&self.transform)?,
+            ..self.clone()
+        }))
     }
 }

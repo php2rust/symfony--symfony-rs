@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/security-core Tests/Authorization/Voter/ExpressionVoterTest.php
 
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use php_value::{PhpArray, PhpObject, Value};
 use rstest::rstest;
@@ -10,15 +10,21 @@ use symfony_expression_language::expression::Expression;
 use symfony_expression_language::syntax_error::Error as ExpressionError;
 use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::authentication::token::{NullToken, RememberMeToken, TokenRef};
+use symfony_security_core::authentication::token::{
+    NullToken, RememberMeToken, TokenRef, UsernamePasswordToken,
+};
 use symfony_security_core::authorization::access_decision::AccessDecision;
 use symfony_security_core::authorization::authorization_checker::{
     AuthorizationCheckerInterface, AuthorizationCheckerObject,
 };
 use symfony_security_core::authorization::expression_language::{Evaluate, expression_language};
+use symfony_security_core::authorization::voter::authenticated_voter::{
+    IS_AUTHENTICATED_RECENTLY, IS_AUTHENTICATED_VERY_RECENTLY,
+};
 use symfony_security_core::authorization::voter::expression_voter::ExpressionVoter;
+use symfony_security_core::authorization::voter::voter::Voter;
 use symfony_security_core::authorization::voter::voter_interface::{
-    ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED,
+    ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote,
 };
 use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter, VoterInterface};
 use symfony_security_core::authorization::{
@@ -26,6 +32,7 @@ use symfony_security_core::authorization::{
     TokenAuthorizationChecker, UserAuthorizationCheckerInterface,
 };
 use symfony_security_core::exception::Error;
+use symfony_security_core::user::user_interface::user_value;
 
 use crate::common::{ConcreteToken, roles, user_token};
 use crate::voter_test::{ExpectOnce, get_token_with_role_names};
@@ -159,6 +166,235 @@ fn testVoteWithTokenThatReturnsRoleNames(
     );
 }
 
+/// `new UsernamePasswordToken(new InMemoryUser('john', 'password', $roles),
+/// 'main', $roles)`.
+fn john(token_roles: &[&str]) -> TokenRef {
+    UsernamePasswordToken::new(
+        crate::common::user("john", Some("password"), token_roles),
+        "main",
+        roles(token_roles),
+    )
+    .unwrap()
+    .into_ref()
+}
+
+/// `final class RecencyCheckingOwnerVoter extends Voter`. Its checker is
+/// the one that asks this voter.
+struct RecencyCheckingOwnerVoter(Arc<OnceLock<Weak<AuthorizationChecker>>>);
+
+impl Voter for RecencyCheckingOwnerVoter {
+    fn supports(&self, attribute: &Value, _subject: &Value) -> Result<bool, Error> {
+        Ok(*attribute == Value::from("CAN_DELETE"))
+    }
+
+    fn vote_on_attribute(
+        &self,
+        _attribute: &Value,
+        subject: &Value,
+        token: &TokenRef,
+        _vote: Option<&mut Vote>,
+    ) -> Result<bool, Error> {
+        let checker = self.0.get().and_then(Weak::upgrade).unwrap();
+        // $subject?->owner
+        let owner = subject
+            .as_object()
+            .and_then(|subject| subject.property(b"owner"))
+            .unwrap_or_default();
+        Ok(
+            checker.is_granted(&Value::from(IS_AUTHENTICATED_RECENTLY), &Value::Null, None)?
+                && owner == Value::from(token.get_user_identifier()),
+        )
+    }
+}
+
+impl VoterInterface for RecencyCheckingOwnerVoter {
+    fn vote(
+        &self,
+        token: &TokenRef,
+        subject: &Value,
+        attributes: &[Value],
+        vote: Option<&mut Vote>,
+    ) -> Result<i32, Error> {
+        symfony_security_core::authorization::voter::voter::vote(
+            self, token, subject, attributes, vote,
+        )
+    }
+
+    fn name(&self) -> String {
+        "RecencyCheckingOwnerVoter".to_owned()
+    }
+}
+
+/// `$tokenStorage->setToken($token); new AuthorizationChecker($tokenStorage,
+/// new AccessDecisionManager($voters))`.
+fn checker_of(token: &TokenRef, voters: Vec<Box<dyn VoterInterface>>) -> AuthorizationChecker {
+    let token_storage = TokenStorage::default();
+    token_storage.set_token(Some(Arc::clone(token))).unwrap();
+    AuthorizationChecker::new(
+        Arc::new(token_storage),
+        Arc::new(AccessDecisionManager::new(voters, None)),
+    )
+}
+
+/// `createNestedAuthorizationChecker($token)`.
+fn create_nested_authorization_checker(token: &TokenRef) -> Arc<AuthorizationChecker> {
+    let cell = Arc::default();
+    let checker = Arc::new(checker_of(
+        token,
+        vec![
+            Box::new(AuthenticatedVoter::new(Box::new(
+                AuthenticationTrustResolver::new(300, 300, None),
+            ))),
+            Box::new(RoleVoter::default()),
+            Box::new(RecencyCheckingOwnerVoter(Arc::clone(&cell))),
+        ],
+    ));
+    cell.set(Arc::downgrade(&checker)).unwrap();
+    checker
+}
+
+/// `new ExpressionVoter(new ExpressionLanguage(), new
+/// AuthenticationTrustResolver(300), $checker)`.
+fn nested_voter(checker: Arc<dyn AuthorizationCheckerInterface>) -> ExpressionVoter {
+    ExpressionVoter::new(
+        Arc::new(expression_language(None, &[]).unwrap()),
+        Some(Value::new_object(StubTrustResolver)),
+        AuthorizationCheckerObject::value("AuthorizationChecker", checker),
+        None,
+    )
+}
+
+#[rstest]
+#[case::role_and_recency_stale_admin(
+    &["ROLE_ADMIN"],
+    "is_granted('ROLE_ADMIN') and is_recently_authenticated()",
+    Some(IS_AUTHENTICATED_RECENTLY)
+)]
+#[case::role_and_recency_not_an_admin(
+    &["ROLE_USER"],
+    "is_granted('ROLE_ADMIN') and is_recently_authenticated()",
+    None
+)]
+#[case::role_or_recency(
+    &["ROLE_USER"],
+    "is_granted('ROLE_ADMIN') or is_granted('IS_AUTHENTICATED_VERY_RECENTLY')",
+    Some(IS_AUTHENTICATED_VERY_RECENTLY)
+)]
+#[case::role_only(&["ROLE_USER"], "is_granted('ROLE_ADMIN')", None)]
+#[case::voter_checking_recency_before_denying(&["ROLE_USER"], "is_granted('CAN_DELETE')", None)]
+fn testADeniedExpressionRequestsTheReAuthenticationOfTheCheckItFailedOn(
+    #[case] roles: &[&str],
+    #[case] expression: &str,
+    #[case] requested_attribute: Option<&str>,
+) {
+    let token = john(roles);
+    let voter = nested_voter(create_nested_authorization_checker(&token));
+
+    let mut vote = Vote::default();
+    let attributes = [Expression::object(expression)];
+    assert_eq!(
+        ACCESS_DENIED,
+        voter
+            .vote(&token, &Value::Null, &attributes, Some(&mut vote))
+            .unwrap()
+    );
+    assert_eq!(requested_attribute, vote.re_authentication_attribute());
+}
+
+#[test]
+fn testADeniedExpressionKeepsTheReasonsOfItsChecks() {
+    let token = john(&["ROLE_ADMIN"]);
+    let voter = nested_voter(create_nested_authorization_checker(&token));
+
+    let mut vote = Vote::default();
+    let attributes = [Expression::object(
+        "is_granted('ROLE_ADMIN') and is_recently_authenticated()",
+    )];
+    voter
+        .vote(&token, &Value::Null, &attributes, Some(&mut vote))
+        .unwrap();
+
+    assert_eq!(
+        [
+            "The user is not authenticated recently enough.",
+            "Expression (is_granted('ROLE_ADMIN') and is_recently_authenticated()) is false."
+        ],
+        vote.reasons[..]
+    );
+}
+
+#[rstest]
+#[case::denied(
+    "is_granted('ROLE_ADMIN') or is_granted('ROLE_MANAGER')",
+    ACCESS_DENIED,
+    &[
+        (ACCESS_DENIED, "The user doesn't have ROLE_ADMIN."),
+        (ACCESS_DENIED, "The user doesn't have ROLE_MANAGER."),
+    ]
+)]
+#[case::granted(
+    "is_granted('ROLE_ADMIN') or is_granted('ROLE_USER')",
+    ACCESS_GRANTED,
+    &[
+        (ACCESS_DENIED, "The user doesn't have ROLE_ADMIN."),
+        (ACCESS_GRANTED, "The user has ROLE_USER."),
+    ]
+)]
+fn testAnExpressionKeepsTheVotesOfItsChecks(
+    #[case] expression: &str,
+    #[case] expected_result: i32,
+    #[case] expected_nested_votes: &[(i32, &str)],
+) {
+    let token = john(&["ROLE_USER"]);
+    let voter = nested_voter(Arc::new(checker_of(
+        &token,
+        vec![Box::new(RoleVoter::default())],
+    )));
+
+    let mut vote = Vote::default();
+    let attributes = [Expression::object(expression)];
+    assert_eq!(
+        expected_result,
+        voter
+            .vote(&token, &Value::Null, &attributes, Some(&mut vote))
+            .unwrap()
+    );
+    let nested_votes: Vec<(i32, Vec<&str>)> = vote
+        .nested_votes
+        .iter()
+        .map(|vote| {
+            (
+                vote.result,
+                vote.reasons.iter().map(String::as_str).collect(),
+            )
+        })
+        .collect();
+    let expected: Vec<(i32, Vec<&str>)> = expected_nested_votes
+        .iter()
+        .map(|(result, reason)| (*result, vec![*reason]))
+        .collect();
+    assert_eq!(expected, nested_votes);
+}
+
+#[test]
+fn testAnExpressionCanStillCheckAnotherUser() {
+    let token = john(&["ROLE_USER"]);
+    let voter = nested_voter(create_nested_authorization_checker(&token));
+
+    let jane = user_value(&crate::common::user(
+        "jane",
+        Some("password"),
+        &["ROLE_ADMIN"],
+    ));
+    let attributes = [Expression::object(
+        "auth_checker.isGrantedForUser(subject, 'ROLE_ADMIN')",
+    )];
+    assert_eq!(
+        ACCESS_GRANTED,
+        voter.vote(&token, &jane, &attributes, None).unwrap()
+    );
+}
+
 fn vote_on(voter: &ExpressionVoter, token: &TokenRef, expression: &str) -> i32 {
     let attributes = [Expression::object(expression)];
     voter.vote(token, &Value::Null, &attributes, None).unwrap()
@@ -187,7 +423,7 @@ fn testChecksDecideForTheVotedToken() {
         vec![
             Box::new(RoleVoter::default()),
             Box::new(AuthenticatedVoter::new(Box::new(
-                AuthenticationTrustResolver,
+                AuthenticationTrustResolver::default(),
             ))),
         ],
         None,

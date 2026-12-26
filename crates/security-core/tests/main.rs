@@ -11,10 +11,13 @@
 )]
 
 mod access_decision_manager_test;
+mod authenticated_voter_test;
 mod authentication_trust_resolver_test;
 mod authorization_checker_test;
 mod chain_user_provider_test;
 mod common;
+#[cfg(all(feature = "expression-language", feature = "http-foundation"))]
+mod expression_language_provider_test;
 #[cfg(feature = "expression-language")]
 mod expression_language_test;
 #[cfg(feature = "expression-language")]
@@ -22,6 +25,8 @@ mod expression_voter_test;
 mod mermaid_dumper_test;
 mod mocks;
 mod oauth2_user_test;
+#[cfg(feature = "string")]
+mod oidc_user_provider_test;
 mod oidc_user_test;
 #[cfg(feature = "cache")]
 mod remember_me_test;

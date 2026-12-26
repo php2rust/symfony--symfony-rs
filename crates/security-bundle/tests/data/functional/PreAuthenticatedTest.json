@@ -134610,6 +134610,53 @@
             "attributes": [],
             "methods": [
                 {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "recentAuthenticationLifetime",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                7200
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "veryRecentAuthenticationLifetime",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                300
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "clock",
+                            "type": "?Psr\\Clock\\ClockInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param int $recentAuthenticationLifetime     Number of seconds during which an interactive authentication counts as recent\n     * @param int $veryRecentAuthenticationLifetime Number of seconds during which it counts as very recent\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "isAuthenticated",
                     "returns": null,
                     "visibility": "public",
@@ -134677,9 +134724,113 @@
                     "return": "bool",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "isAuthenticatedRecently",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * The default answers on time alone, counted from whichever method was proven last.\n     * An application that wants a stricter policy, such as requiring a second factor or a\n     * password entered minutes ago, overrides this method rather than the attribute it\n     * answers, and reads the same map to do so.\n     *\n     * An override does not have to repeat the isFullFledged() check that AuthenticatedVoter\n     * already enforces; it is kept here because this method is also callable on its own.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isAuthenticatedVeryRecently",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Same signal, shorter window by default: the bar for a step that must follow a fresh\n     * proof of the credentials, such as changing the password or the e-mail address.\n     * An override is where \"very recently\" can mean a stronger proof rather than a shorter time.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isAuthenticatedWithin",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "lifetime",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "recentAuthenticationLifetime",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "veryRecentAuthenticationLifetime",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "clock",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Clock\\ClockInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -134692,7 +134843,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Interface for resolving the authentication status of a given token.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * Interface for resolving the authentication status of a given token.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n *\n * @method bool isAuthenticatedRecently(?TokenInterface $token = null)     Resolves whether the user authenticated recently enough for a sensitive action; not implementing it is deprecated since Symfony 8.2\n * @method bool isAuthenticatedVeryRecently(?TokenInterface $token = null) Resolves whether the user authenticated recently enough for the most sensitive actions, a stricter bar than isAuthenticatedRecently(); not implementing it is deprecated since Symfony 8.2\n */",
             "attributes": [],
             "methods": [
                 {
@@ -134999,6 +135150,38 @@
                     "attributes": []
                 },
                 {
+                    "name": "getAuthenticationProofs",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * @return array<string, int>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setAuthenticationProofs",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "proofs",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @param array<string, int> $proofs\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "__toString",
                     "returns": null,
                     "visibility": "public",
@@ -135044,7 +135227,15 @@
                     ]
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "AUTH_PROOFS_ATTRIBUTE",
+                    [
+                        "string",
+                        "YXV0aF9wcm9vZnM="
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\NullToken",
@@ -135220,6 +135411,38 @@
                         {
                             "name": "value",
                             "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "never",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getAuthenticationProofs",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setAuthenticationProofs",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "proofs",
+                            "type": "array",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -135515,7 +135738,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * The TokenStorageInterface.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * Holds the security token of the current user.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -135750,7 +135973,7 @@
                 "Stringable"
             ],
             "traits": [],
-            "doc": "/**\n * TokenInterface is the interface for the user authentication information.\n *\n * The __serialize/__unserialize() magic methods can be implemented on the token\n * class to prevent sensitive credentials from being put in the session storage.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * TokenInterface is the interface for the user authentication information.\n *\n * The __serialize/__unserialize() magic methods can be implemented on the token\n * class to prevent sensitive credentials from being put in the session storage.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n *\n * @method array<string, int> getAuthenticationProofs()              Returns the authentication methods the user proved, as AuthenticationMethod values mapped to the Unix timestamp of the last proof of each; not implementing it is deprecated since Symfony 8.2\n * @method void               setAuthenticationProofs(array $proofs) Records the authentication methods the user proved, as AuthenticationMethod values mapped to the Unix timestamp of the last proof of each; not implementing it is deprecated since Symfony 8.2\n */",
             "attributes": [],
             "methods": [
                 {
@@ -136130,7 +136353,7 @@
                         }
                     ],
                     "return": "bool",
-                    "doc": "/**\n     * @param bool $allowMultipleAttributes Whether to allow passing multiple values to the $attributes array\n     */",
+                    "doc": "/**\n     * @param bool $allowMultipleAttributes Whether to allow passing multiple values to the $attributes array\n     *                                      This argument is deprecated since Symfony 8.2 and will be removed in 9.0\n     */",
                     "attributes": []
                 },
                 {
@@ -136321,7 +136544,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * AccessDecisionManagerInterface makes authorization decisions.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Decides whether a security token is granted access, by asking the voters.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -136390,6 +136613,7 @@
             "parent": null,
             "interfaces": [
                 "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+                "Symfony\\Component\\Security\\Core\\Authorization\\GuestAuthorizationCheckerInterface",
                 "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface"
             ],
             "traits": [],
@@ -136478,7 +136702,7 @@
                     "parameters": [
                         {
                             "name": "user",
-                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "type": "?Symfony\\Component\\Security\\Core\\User\\UserInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -136578,7 +136802,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * The AuthorizationCheckerInterface.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * Checks if the current user is granted an attribute, such as a role, on an optional subject.\n *\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -136622,6 +136846,77 @@
                     ],
                     "return": "bool",
                     "doc": "/**\n     * Checks if the attribute is granted against the current authentication token and optionally supplied subject.\n     *\n     * @param mixed               $attribute      A single attribute to vote on (can be of any type; strings, Expression and Closure instances are supported by the core)\n     * @param AccessDecision|null $accessDecision Should be used to explain the decision\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Security\\Core\\Authorization\\GuestAuthorizationCheckerInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-core/Authorization/GuestAuthorizationCheckerInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Extends the user authorization checker with support for guests.\n *\n * @author Nate Wiebe <nate@northern.co>\n * @author Andreas Schempp <andreas.schempp@terminal42.ch>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "isGrantedForUser",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "user",
+                            "type": "?Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attribute",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "subject",
+                            "type": "mixed",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "accessDecision",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authorization\\AccessDecision",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Checks if the attribute is granted against the user and optionally supplied subject.\n     *\n     * A null user means a guest: the attribute is voted on with no user and no roles.\n     *\n     * @param mixed               $attribute      A single attribute to vote on (can be of any type, string and instance of Expression are supported by the core)\n     * @param AccessDecision|null $accessDecision Should be used to explain the decision\n     */",
                     "attributes": []
                 }
             ],
@@ -136784,7 +137079,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Interface is used to check user authorization without a session.\n *\n * @author Nate Wiebe <nate@northern.co>\n */",
+            "doc": "/**\n * Checks the authorization of a given user, without needing a session.\n *\n * @author Nate Wiebe <nate@northern.co>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -136856,7 +137151,7 @@
                 "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\VoterInterface"
             ],
             "traits": [],
-            "doc": "/**\n * AuthenticatedVoter votes if an attribute like IS_AUTHENTICATED_FULLY,\n * IS_AUTHENTICATED_REMEMBERED, IS_AUTHENTICATED is present.\n *\n * This list is most restrictive to least restrictive checking.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
+            "doc": "/**\n * AuthenticatedVoter votes if an attribute like IS_AUTHENTICATED_VERY_RECENTLY, IS_AUTHENTICATED_RECENTLY,\n * IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_REMEMBERED, IS_AUTHENTICATED is present.\n *\n * This list is most restrictive to least restrictive checking.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Johannes M. Schmitt <schmittjoh@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -136931,6 +137226,57 @@
                     "attributes": []
                 },
                 {
+                    "name": "canTellRecency",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "attribute",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * A new authentication only cures the denial when its recency can be read: otherwise\n     * the user would be sent back to the login form after each authentication.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isAuthenticatedRecently",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attribute",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "supportsAttribute",
                     "returns": null,
                     "visibility": "public",
@@ -136986,6 +137332,20 @@
             ],
             "constants": [
                 [
+                    "IS_AUTHENTICATED_VERY_RECENTLY",
+                    [
+                        "string",
+                        "SVNfQVVUSEVOVElDQVRFRF9WRVJZX1JFQ0VOVExZ"
+                    ]
+                ],
+                [
+                    "IS_AUTHENTICATED_RECENTLY",
+                    [
+                        "string",
+                        "SVNfQVVUSEVOVElDQVRFRF9SRUNFTlRMWQ=="
+                    ]
+                ],
+                [
                     "IS_AUTHENTICATED_FULLY",
                     [
                         "string",
@@ -137025,6 +137385,84 @@
                     [
                         "string",
                         "UFVCTElDX0FDQ0VTUw=="
+                    ]
+                ],
+                [
+                    "DENIAL_REASONS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "SVNfQVVUSEVOVElDQVRFRF9WRVJZX1JFQ0VOVExZ"
+                                ],
+                                [
+                                    "string",
+                                    "VGhlIHVzZXIgZGlkIG5vdCBhdXRoZW50aWNhdGUgdmVyeSByZWNlbnRseS4="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "SVNfQVVUSEVOVElDQVRFRF9SRUNFTlRMWQ=="
+                                ],
+                                [
+                                    "string",
+                                    "VGhlIHVzZXIgaXMgbm90IGF1dGhlbnRpY2F0ZWQgcmVjZW50bHkgZW5vdWdoLg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "SVNfQVVUSEVOVElDQVRFRF9GVUxMWQ=="
+                                ],
+                                [
+                                    "string",
+                                    "VGhlIHVzZXIgaXMgbm90IGZ1bGx5IGF1dGhlbnRpY2F0ZWQu"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "SVNfQVVUSEVOVElDQVRFRF9SRU1FTUJFUkVE"
+                                ],
+                                [
+                                    "string",
+                                    "VGhlIHVzZXIgaXMgbmVpdGhlciBmdWxseSBhdXRoZW50aWNhdGVkIG5vciByZW1lbWJlcmVkLg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "SVNfQVVUSEVOVElDQVRFRA=="
+                                ],
+                                [
+                                    "string",
+                                    "VGhlIHVzZXIgaXMgbm90IGF1dGhlbnRpY2F0ZWQu"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "SVNfSU1QRVJTT05BVE9S"
+                                ],
+                                [
+                                    "string",
+                                    "VGhlIHVzZXIgaXMgbm90IGltcGVyc29uYXRpbmcgYW5vdGhlciB1c2VyLg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "SVNfUkVNRU1CRVJFRA=="
+                                ],
+                                [
+                                    "string",
+                                    "VGhlIHVzZXIgaXMgbm90IHJlbWVtYmVyZWQu"
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -137473,6 +137911,27 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "requestReAuthentication",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "attribute",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Tells the firewall that a fresh authentication could grant the attribute this vote denies, or one an expression or a closure it evaluated was denied.\n     *\n     * The firewall then starts a re-authentication rather than answering with a 403.\n     * With a strategy other than \"affirmative\", another voter denying the same attribute can leave the user denied after re-authenticating.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -137517,6 +137976,29 @@
                         "array",
                         []
                     ]
+                },
+                {
+                    "name": "nestedVotes",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "reAuthenticationAttribute",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
                 }
             ],
             "constants": []
@@ -137531,7 +138013,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * VoterInterface is the interface implemented by all voters.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Votes on whether a security token is granted an attribute, such as a role, on a subject.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -138214,6 +138696,69 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "getMatchingPlaceholders",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "roles",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the placeholders of the hierarchy matched by at least one of the given roles.\n     *\n     * @param list<string> $roles\n     *\n     * @return list<string>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "addRolesMatchingPlaceholders",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "reachableRoles",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Adds the roles the matched placeholders stand for, and the ones those roles reach in turn.\n     *\n     * The placeholders themselves are never added: they are patterns, not roles.\n     *\n     * @param array<string, string> $reachableRoles\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getPlaceholderPattern",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "role",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Builds the regex matching the roles the given placeholder stands for.\n     *\n     * A wildcard is a \"*\" preceded by \"_\" and followed by \"_\" or the end of the role.\n     *\n     * @return string|null The pattern, or null when the role carries no valid wildcard\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -138225,6 +138770,18 @@
                     "type": "array",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "rolePlaceholdersPatterns",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
                 },
                 {
                     "name": "hierarchy",
@@ -138248,7 +138805,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * RoleHierarchyInterface is the interface for a role hierarchy.\n *\n * @method list<string> getParentRoleNames(string[] $roles)\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Returns the roles reachable from given roles, following the role hierarchy.\n *\n * @method list<string> getParentRoleNames(string[] $roles)\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -138286,7 +138843,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * EquatableInterface used to test if two objects are equal in security\n * and re-authentication context.\n *\n * @author Dariusz Górecki <darek.krk@gmail.com>\n */",
+            "doc": "/**\n * EquatableInterface used to test if two objects are equal in security\n * and re-authentication context.\n *\n * Implementing it replaces the built-in password, roles and identifier\n * comparison when a user is refreshed from the session. To add checks to\n * that comparison instead of replacing it, listen to\n * Symfony\\Component\\Security\\Http\\Event\\CheckRefreshedUserEvent.\n *\n * @author Dariusz Górecki <darek.krk@gmail.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -138746,7 +139303,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * For users that can be authenticated using a password.\n *\n * The __serialize/__unserialize() magic methods can be implemented on the user\n * class to prevent hashed passwords from being put in the session storage.\n * If the password is not stored at all in the session, getPassword() should\n * return null after unserialization, and then, changing the user's password\n * won't invalidate its sessions.\n * In order to invalidate the user sessions while not storing the password hash\n * in the session, it's also possible to hash the password hash before\n * serializing it; crc32c is the only algorithm supported.\n * For example:\n *\n *     public function __serialize(): array\n *     {\n *         $data = (array) $this;\n *         $data[\"\\0\".self::class.\"\\0password\"] = hash('crc32c', $this->password);\n *\n *         return $data;\n *     }\n *\n * Implement EquatableInterface if you need another logic.\n *\n * @author Robin Chalas <robin.chalas@gmail.com>\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
+            "doc": "/**\n * For users that can be authenticated using a password.\n *\n * The __serialize/__unserialize() magic methods can be implemented on the user\n * class to prevent hashed passwords from being put in the session storage.\n * If the password is not stored at all in the session, getPassword() should\n * return null after unserialization, and then, changing the user's password\n * won't invalidate its sessions.\n * In order to invalidate the user sessions while not storing the password hash\n * in the session, it's also possible to hash the password hash before\n * serializing it; crc32c is the only algorithm supported. A user without a\n * password should keep null, since PHP deprecates passing null to hash().\n * For example:\n *\n *     public function __serialize(): array\n *     {\n *         $data = (array) $this;\n *         $data[\"\\0\".self::class.\"\\0password\"] = null === $this->password ? null : hash('crc32c', $this->password);\n *\n *         return $data;\n *     }\n *\n * Implement EquatableInterface if you need another logic.\n *\n * @author Robin Chalas <robin.chalas@gmail.com>\n * @author Wouter de Jong <wouter@wouterj.nl>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -138774,7 +139331,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Implement to throw AccountStatusException during the authentication process.\n *\n * Can be used when you want to check the account status, e.g when the account is\n * disabled or blocked. This should not be used to make authentication decisions.\n *\n * Implementations should be cheap, free of side effects, and should not assume that\n * the request is a login request: they run on every authentication, including each\n * \"remember me\" re-authentication, which happens on whatever URL the user comes\n * back to, and checkPostAuth() runs again on every user impersonation. Anything\n * that belongs to a login, such as recording a last-login date, belongs in a\n * listener on Symfony\\Component\\Security\\Http\\Event\\LoginSuccessEvent instead: a\n * checker cannot tell a login from an impersonation. Throw an\n * AccountStatusException to reject the user; the firewall handles any\n * AuthenticationException the same way, but catches nothing else.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "doc": "/**\n * Checks the status of user accounts during the authentication process.\n *\n * Can be used when you want to check the account status, e.g when the account is\n * disabled or blocked. This should not be used to make authentication decisions.\n *\n * Implementations should be cheap, free of side effects, and should not assume that\n * the request is a login request: they run on every authentication, including each\n * \"remember me\" re-authentication, which happens on whatever URL the user comes\n * back to, and checkPostAuth() runs again on every user impersonation. Anything\n * that belongs to a login, such as recording a last-login date, belongs in a\n * listener on Symfony\\Component\\Security\\Http\\Event\\LoginSuccessEvent instead: a\n * checker cannot tell a login from an impersonation. Throw an\n * AccountStatusException to reject the user; the firewall handles any\n * AuthenticationException the same way, but catches nothing else.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -138883,7 +139440,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Represents a class that loads UserInterface objects from some source for the authentication system.\n *\n * In a typical authentication configuration, a user identifier (e.g. a\n * username or email address) credential enters the system (via form login, or\n * any method). The user provider that is configured with that authentication\n * method is asked to load the UserInterface object for the given identifier (via\n * loadUserByIdentifier) so that the rest of the process can continue.\n *\n * Internally, a user provider can load users from any source (databases,\n * configuration, web service). This is totally independent of how the authentication\n * information is submitted or what the UserInterface object looks like.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n *\n * @template-covariant TUser of UserInterface\n */",
+            "doc": "/**\n * Loads users from some source for the authentication system.\n *\n * In a typical authentication configuration, a user identifier (e.g. a\n * username or email address) credential enters the system (via form login, or\n * any method). The user provider that is configured with that authentication\n * method is asked to load the UserInterface object for the given identifier (via\n * loadUserByIdentifier) so that the rest of the process can continue.\n *\n * Internally, a user provider can load users from any source (databases,\n * configuration, web service). This is totally independent of how the authentication\n * information is submitted or what the UserInterface object looks like.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n *\n * @template-covariant TUser of UserInterface\n */",
             "attributes": [],
             "methods": [
                 {

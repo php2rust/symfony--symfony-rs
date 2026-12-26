@@ -3,15 +3,19 @@
 //! the worker's `$_SERVER` (without `HTTP_*` entries, with
 //! `APP_RUNTIME_MODE` set) into the request's, handles a `Request` made
 //! from the globals, sends the response and terminates the kernel; the
-//! kernel is then cloned when `FRANKENPHP_RESET_KERNEL` is set.
+//! kernel is then shut down and cloned when `FRANKENPHP_RESET_KERNEL` is
+//! set.
 //!
 //! `$_SERVER` is `symfony-http-foundation`'s [`Globals`] `server` (what
 //! `Request::createFromGlobals()` reads). `frankenphp_handle_request()`
 //! is [`frankenphp_handle_request`]: the hook an adapter for `FrankenPHP` sets on
 //! the thread, or, with none, one call of the handler and `false`, as the
 //! function upstream's tests declare. `ignore_user_abort()`,
-//! `xdebug_connect_to_client()`, `gc_collect_cycles()` and
-//! `memory_reset_peak_usage()` have no counterpart. `clone $kernel` is [`RunnableKernel::clone_kernel`].
+//! `xdebug_connect_to_client()`, `gc_status()`,
+//! `gc_collect_cycles()` and `memory_reset_peak_usage()` have no
+//! counterpart: Rust has no cycle collector. `clone $kernel` is
+//! [`RunnableKernel::clone_kernel`], `$kernel->shutdown()` is
+//! [`RunnableKernel::shutdown_kernel`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -148,11 +152,11 @@ impl RunnerInterface for FrankenPhpWorkerRunner {
             if let Some(e) = termination_exception {
                 return Err(e);
             }
-            if reset_kernel
-                && let WorkerApplication::Kernel(kernel) = &self.application
-                && let Some(clone) = kernel.clone_kernel()
-            {
-                self.application = WorkerApplication::Kernel(clone);
+            if reset_kernel && let WorkerApplication::Kernel(kernel) = &self.application {
+                kernel.shutdown_kernel()?;
+                if let Some(clone) = kernel.clone_kernel() {
+                    self.application = WorkerApplication::Kernel(clone);
+                }
             }
 
             if !ret {

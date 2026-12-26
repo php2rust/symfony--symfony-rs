@@ -111,10 +111,7 @@ impl MermaidDumper {
         let hierarchy = Self::extract_hierarchy(role_hierarchy);
 
         if hierarchy.is_empty() {
-            return format!(
-                "graph {}\n    classDef default fill:#e1f5fe;",
-                direction.value()
-            );
+            return String::new();
         }
 
         let mut output = vec![format!("graph {}", direction.value())];

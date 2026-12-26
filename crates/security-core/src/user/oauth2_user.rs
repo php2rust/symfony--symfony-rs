@@ -30,7 +30,9 @@ const PARAMETERS: [Parameter; 12] = [
     p("iat", Type::Int),
     p("nbf", Type::Int),
     p("sub", Type::String),
-    p("aud", Type::String),
+    // RFC 7662, section 2.2: "a service-specific string identifier or list
+    // of string identifiers"
+    p("aud", Type::StringOrArray),
     p("iss", Type::String),
     p("jti", Type::String),
 ];

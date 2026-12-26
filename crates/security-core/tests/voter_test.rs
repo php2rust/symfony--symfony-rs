@@ -19,8 +19,9 @@ use symfony_security_core::authentication::token::{
 };
 use symfony_security_core::authorization::authorization_checker::OfflineToken;
 use symfony_security_core::authorization::voter::authenticated_voter::{
-    IS_AUTHENTICATED, IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_REMEMBERED, IS_IMPERSONATOR,
-    IS_REMEMBERED, PUBLIC_ACCESS,
+    IS_AUTHENTICATED, IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_RECENTLY,
+    IS_AUTHENTICATED_REMEMBERED, IS_AUTHENTICATED_VERY_RECENTLY, IS_IMPERSONATOR, IS_REMEMBERED,
+    PUBLIC_ACCESS,
 };
 use symfony_security_core::authorization::voter::voter::{Voter, string_attribute, vote};
 use symfony_security_core::authorization::voter::voter_interface::{
@@ -222,7 +223,7 @@ fn role_testSupportsAttribute(
 
 #[test]
 fn role_testSupportsType() {
-    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver::default()));
 
     assert!(voter.supports_type(&Value::from("foo").debug_type()));
     assert!(voter.supports_type(&Value::Null.debug_type()));
@@ -237,12 +238,23 @@ fn role_hierarchy_testVoteUsingTokenThatReturnsRoleNames() {
         vec![Value::from("ROLE_FOOBAR")],
         ACCESS_GRANTED,
     ));
+    // ROLE_FOO_A => ROLE_FOO_* => ROLE_BAR_A
+    // ROLE_FOO_A => ROLE_FOO_* => ROLE_FOO => ROLE_FOOBAR
+    // ROLE_FOO_A => ROLE_FOO_* => ROLE_BAR_A => ROLE_BAR_* => ROLE_BAZ
+    for reachable in ["ROLE_BAR_A", "ROLE_FOOBAR", "ROLE_BAZ"] {
+        tests.push((
+            vec!["ROLE_FOO_A"],
+            vec![Value::from(reachable)],
+            ACCESS_GRANTED,
+        ));
+    }
     for (roles, attributes, expected) in tests {
         let voter = RoleVoter::with_hierarchy(
-            Box::new(RoleHierarchy::new(vec![(
-                "ROLE_FOO".to_owned(),
-                crate::common::roles(&["ROLE_FOOBAR"]),
-            )])),
+            Box::new(hierarchy(&[
+                ("ROLE_FOO", &["ROLE_FOOBAR"]),
+                ("ROLE_FOO_*", &["ROLE_BAR_A", "ROLE_FOO"]),
+                ("ROLE_BAR_*", &["ROLE_BAZ"]),
+            ])),
             "ROLE_",
         );
 
@@ -289,7 +301,7 @@ fn role_hierarchy_testSupportsType() {
 }
 
 /// `AuthenticatedVoterTest::getToken($authenticated)`.
-fn get_token(authenticated: &str) -> TokenRef {
+pub(crate) fn get_token(authenticated: &str) -> TokenRef {
     let user = user("wouter", Some(""), &["ROLE_USER"]);
 
     match authenticated {
@@ -348,7 +360,7 @@ fn authenticated_testVote(
     #[case] attributes: &[&str],
     #[case] expected: i32,
 ) {
-    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver::default()));
 
     let attributes: Vec<Value> = attributes.iter().map(|a| Value::from(*a)).collect();
     assert_eq!(
@@ -366,10 +378,11 @@ fn authenticated_testVote(
 #[case::impersonator(IS_IMPERSONATOR, true)]
 #[case::is_remembered(IS_REMEMBERED, true)]
 #[case::public(PUBLIC_ACCESS, true)]
+#[case::recently(IS_AUTHENTICATED_RECENTLY, true)]
 #[case::empty("", false)]
 #[case::foo("foo", false)]
 fn authenticated_testSupportsAttribute(#[case] attribute: &str, #[case] expected: bool) {
-    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver::default()));
 
     assert_eq!(expected, voter.supports_attribute(attribute));
 }
@@ -383,7 +396,7 @@ fn authenticated_testSupportsType() {
 #[case::public(PUBLIC_ACCESS, ACCESS_GRANTED)]
 #[case::role("ROLE_FOO", ACCESS_ABSTAIN)]
 fn authenticated_testOfflineToken(#[case] attribute: &str, #[case] expected: i32) {
-    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver::default()));
 
     assert_eq!(
         expected,
@@ -404,18 +417,43 @@ fn authenticated_testOfflineToken(#[case] attribute: &str, #[case] expected: i32
 #[case::authenticated(IS_AUTHENTICATED)]
 #[case::impersonator(IS_IMPERSONATOR)]
 #[case::is_remembered(IS_REMEMBERED)]
+#[case::recently(IS_AUTHENTICATED_RECENTLY)]
+#[case::very_recently(IS_AUTHENTICATED_VERY_RECENTLY)]
 fn authenticated_testUnsupportedOfflineToken(#[case] attribute: &str) {
-    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver));
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver::default()));
+    let token = get_token("offline");
+    token
+        .set_user(user("wouter", Some(""), &["ROLE_USER"]))
+        .unwrap();
 
     let e = voter
-        .vote(
-            &get_token("offline"),
-            &Value::Null,
-            &[Value::from(attribute)],
-            None,
-        )
+        .vote(&token, &Value::Null, &[Value::from(attribute)], None)
         .unwrap_err();
     assert!(e.is_a("InvalidArgumentException"));
+}
+
+#[rstest]
+#[case::fully(IS_AUTHENTICATED_FULLY)]
+#[case::remembered(IS_AUTHENTICATED_REMEMBERED)]
+#[case::authenticated(IS_AUTHENTICATED)]
+#[case::impersonator(IS_IMPERSONATOR)]
+#[case::is_remembered(IS_REMEMBERED)]
+#[case::recently(IS_AUTHENTICATED_RECENTLY)]
+#[case::very_recently(IS_AUTHENTICATED_VERY_RECENTLY)]
+fn authenticated_testAGuestIsNotAuthenticated(#[case] attribute: &str) {
+    let voter = AuthenticatedVoter::new(Box::new(AuthenticationTrustResolver::default()));
+
+    assert_eq!(
+        ACCESS_DENIED,
+        voter
+            .vote(
+                &get_token("offline"),
+                &Value::Null,
+                &[Value::from(attribute)],
+                None
+            )
+            .unwrap()
+    );
 }
 
 // VoterTest
@@ -792,5 +830,125 @@ fn std_class_is_not_a_string_attribute() {
     assert_eq!(
         "V::supports(): Argument #1 ($attribute) must be of type string, stdClass given",
         e.message
+    );
+}
+
+/// `assertEquals($expected, $role->getReachableRoleNames($roles))`: the
+/// lists are equal, with their order.
+fn assert_reachable(role: &RoleHierarchy, given: &[&str], expected: &[&str]) {
+    assert_eq!(
+        roles(expected),
+        role.get_reachable_role_names(&roles(given)),
+        "{given:?}"
+    );
+}
+
+#[test]
+fn testGetReachableRoleNamesWithPlaceholders() {
+    let role = hierarchy(&[
+        ("ROLE_BAZ_*", &["ROLE_USER"]),
+        ("ROLE_FOO_*", &["ROLE_BAZ_FOO"]),
+        ("ROLE_BAR_*", &["ROLE_BAZ_BAR"]),
+        ("ROLE_QUX_*_BAR", &["ROLE_FOOBAR"]),
+    ]);
+
+    assert_reachable(&role, &["ROLE_BAZ_A"], &["ROLE_BAZ_A", "ROLE_USER"]);
+    assert_reachable(
+        &role,
+        &["ROLE_FOO_A"],
+        &["ROLE_FOO_A", "ROLE_BAZ_FOO", "ROLE_USER"],
+    );
+
+    // Multiple roles matching the same placeholder
+    assert_reachable(
+        &role,
+        &["ROLE_FOO_A", "ROLE_FOO_B"],
+        &["ROLE_FOO_A", "ROLE_FOO_B", "ROLE_BAZ_FOO", "ROLE_USER"],
+    );
+
+    // Multiple roles matching multiple placeholders
+    assert_reachable(
+        &role,
+        &["ROLE_FOO_A", "ROLE_BAR_A"],
+        &[
+            "ROLE_FOO_A",
+            "ROLE_BAR_A",
+            "ROLE_BAZ_FOO",
+            "ROLE_BAZ_BAR",
+            "ROLE_USER",
+        ],
+    );
+
+    // Test placeholders don't match more than the pattern
+    assert_reachable(&role, &["FOO_ROLE_FOO_A"], &["FOO_ROLE_FOO_A"]); // Doesn't start with ROLE_FOO_
+    assert_reachable(&role, &["ROLE_QUX_A_BARA"], &["ROLE_QUX_A_BARA"]); // Doesn't end with _BAR
+}
+
+#[test]
+fn testGetReachableRoleNamesWithRecursivePlaceholders() {
+    let role = hierarchy(&[
+        ("ROLE_FOO_*", &["ROLE_BAR_BAZ"]),
+        ("ROLE_BAR_*", &["ROLE_FOO_BAZ"]),
+        ("ROLE_QUX_*", &["ROLE_QUX_BAZ"]),
+    ]);
+
+    // ROLE_FOO_* expanded once
+    assert_reachable(
+        &role,
+        &["ROLE_FOO_A"],
+        &["ROLE_FOO_A", "ROLE_BAR_BAZ", "ROLE_FOO_BAZ"],
+    );
+
+    // ROLE_FOO_* expanded once even with multiple ROLE_FOO_* input roles
+    assert_reachable(
+        &role,
+        &["ROLE_FOO_A", "ROLE_FOO_B"],
+        &["ROLE_FOO_A", "ROLE_FOO_B", "ROLE_BAR_BAZ", "ROLE_FOO_BAZ"],
+    );
+
+    // ROLE_BAR_* expanded once with ROLE_FOO_A => ROLE_FOO_* => ROLE_BAR_BAZ => ROLE_BAR_* => ROLE_FOO_BAZ
+    assert_reachable(
+        &role,
+        &["ROLE_FOO_A", "ROLE_BAR_A"],
+        &["ROLE_FOO_A", "ROLE_BAR_A", "ROLE_BAR_BAZ", "ROLE_FOO_BAZ"],
+    );
+
+    // Self matching placeholder
+    assert_reachable(&role, &["ROLE_QUX_A"], &["ROLE_QUX_A", "ROLE_QUX_BAZ"]);
+    assert_reachable(&role, &["ROLE_QUX_BAZ"], &["ROLE_QUX_BAZ"]);
+}
+
+#[test]
+fn testInvalidPlaceholderSyntaxAreNotResolved() {
+    let role = hierarchy(&[
+        ("ROLE_FOO*", &["ROLE_FOOBAR"]),
+        ("ROLE_*FOO", &["ROLE_FOOBAR"]),
+        ("ROLE_FOO_*BAR", &["ROLE_FOOBAR"]),
+        ("ROLE_FOO*_BAR", &["ROLE_FOOBAR"]),
+    ]);
+
+    assert_reachable(&role, &["ROLE_FOOA"], &["ROLE_FOOA"]);
+    assert_reachable(&role, &["ROLE_AFOO"], &["ROLE_AFOO"]);
+    assert_reachable(&role, &["ROLE_FOO_ABAR"], &["ROLE_FOO_ABAR"]);
+    assert_reachable(&role, &["ROLE_FOOA_BAR"], &["ROLE_FOOA_BAR"]);
+}
+
+#[test]
+fn testPlaceholderMatchingARoleHoldingARegexDelimiter() {
+    let role = hierarchy(&[("ROLE_A/B_*", &["ROLE_USER"])]);
+
+    assert_reachable(&role, &["ROLE_A/B_READ"], &["ROLE_A/B_READ", "ROLE_USER"]);
+}
+
+#[test]
+fn testGetParentRoleNamesDoesNotReturnPlaceholders() {
+    let role = hierarchy(&[
+        ("ROLE_FOO_*", &["ROLE_USER"]),
+        ("ROLE_ADMIN", &["ROLE_USER"]),
+    ]);
+
+    assert_eq!(
+        roles(&["ROLE_USER", "ROLE_ADMIN"]),
+        role.get_parent_role_names(&roles(&["ROLE_USER"]))
     );
 }

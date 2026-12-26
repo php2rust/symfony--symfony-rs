@@ -1,6 +1,6 @@
 # Symfony Security CSRF
 
-Private workspace crate: a port of `symfony/security-csrf` v8.1.9. MIT;
+Private workspace crate: a port of `symfony/security-csrf` v8.2.0. MIT;
 Symfony source and tests copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -34,6 +34,7 @@ assert!(manager.is_token_valid(&token)?);
 |---|---|---|
 | `CsrfToken` (a `null` value is `''`; `__toString()` is `Display`) | `CsrfToken.php` | CsrfTokenManagerTest |
 | `CsrfTokenManager`: the namespace (`$_SERVER['HTTPS']` of this thread's http-foundation superglobals, a `RequestStack`'s main request, a callable or a string: [`Namespace`]), tokens kept in the storage and given out randomized (`xxh128` prefix, key and XOR-ed value in URI safe base64), legacy plain tokens still valid, `hash_equals()` | `CsrfTokenManager.php`, `CsrfTokenManagerInterface.php` | CsrfTokenManagerTest (56) |
+| `DelegatingCsrfTokenManager`: each token id goes to the manager a PSR-11 locator holds for it, else to the decorated manager | `DelegatingCsrfTokenManager.php` | DelegatingCsrfTokenManagerTest (2) |
 | `UriSafeTokenGenerator` (`random_bytes()` from the OS, URI safe base64 without padding) | `TokenGenerator/*.php` | UriSafeTokenGeneratorTest (3) |
 | `SessionTokenStorage` (the request stack's session, started on use; keys `<namespace>/<id>`), `NativeSessionTokenStorage` (`$_SESSION[<namespace>]` of symfony-http-foundation's PHP session, `session_start()` once), `ClearableTokenStorageInterface` | `TokenStorage/*.php` | SessionTokenStorageTest (15), NativeSessionTokenStorageTest (11) |
 | `TokenNotFoundException` (a security-core `RuntimeException`), security-core's `InvalidArgumentException` and PHP's `\InvalidArgumentException` as [`Error`] with their class names and `instanceof` | `Exception/TokenNotFoundException.php` | the tests above |

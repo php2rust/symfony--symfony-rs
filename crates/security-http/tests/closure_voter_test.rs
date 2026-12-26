@@ -8,15 +8,18 @@ use std::sync::{Arc, Mutex};
 use php_value::Value;
 use php_value::object::Closure;
 use rstest::{fixture, rstest};
+use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{NullToken, TokenRef, UsernamePasswordToken};
+use symfony_security_core::authorization::voter::authenticated_voter::IS_AUTHENTICATED_RECENTLY;
 use symfony_security_core::authorization::voter::voter_interface::{
-    ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, VoterInterface,
+    ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
 };
-use symfony_security_core::authorization::voter::{ClosureVoter, RoleVoter};
+use symfony_security_core::authorization::voter::{AuthenticatedVoter, ClosureVoter, RoleVoter};
 use symfony_security_core::authorization::{
     AccessDecisionManager, AccessDecisionManagerInterface, AuthorizationChecker,
 };
+use symfony_security_core::exception::Error;
 use symfony_security_core::user::InMemoryUser;
 use symfony_security_http::attribute::IsGrantedContext;
 use symfony_security_http::attribute::is_granted_context::IS_GRANTED_CONTEXT;
@@ -116,6 +119,96 @@ fn testArgumentsContent(voter: ClosureVoter) {
         seen[0].as_object().map(|o| o.class())
     );
     assert!(seen[1].identical(&outer_subject));
+}
+
+/// `new ClosureVoter(new AuthorizationChecker($tokenStorage, new
+/// AccessDecisionManager($voters)))`, with the token in the storage.
+fn nested_voter(token: &TokenRef, voters: Vec<Box<dyn VoterInterface>>) -> ClosureVoter {
+    let token_storage = TokenStorage::default();
+    token_storage.set_token(Some(Arc::clone(token))).unwrap();
+    let checker = AuthorizationChecker::new(
+        Arc::new(token_storage),
+        Arc::new(AccessDecisionManager::new(voters, None)),
+    );
+    ClosureVoter::new(Arc::new(checker), IsGrantedContext::object)
+}
+
+/// `static fn (IsGrantedContext $context): bool => $check($context)`.
+fn closure(check: fn(&IsGrantedContext) -> Result<bool, Error>) -> Value {
+    Closure::object(move |arguments| {
+        let context = arguments[0].as_object().unwrap();
+        Value::Bool(check(context.downcast_ref::<IsGrantedContext>().unwrap()).unwrap())
+    })
+}
+
+fn has_role(context: &IsGrantedContext, role: &str) -> Result<bool, Error> {
+    context.is_granted(&Value::from(role), &Value::Null)
+}
+
+#[rstest]
+#[case::stale_admin("ROLE_ADMIN", Some(IS_AUTHENTICATED_RECENTLY))]
+#[case::not_an_admin("ROLE_USER", None)]
+fn testADeniedClosureRequestsTheReAuthenticationOfTheCheckItFailedOn(
+    #[case] role: &str,
+    #[case] requested_attribute: Option<&str>,
+) {
+    let token = token(&[role]);
+    let voter = nested_voter(
+        &token,
+        vec![
+            Box::new(AuthenticatedVoter::new(Box::new(
+                AuthenticationTrustResolver::new(300, 300, None),
+            ))),
+            Box::new(RoleVoter::default()),
+        ],
+    );
+    let closure = closure(|context| {
+        Ok(has_role(context, "ROLE_ADMIN")? && context.is_authenticated_recently()?)
+    });
+
+    let mut vote = Vote::default();
+    assert_eq!(
+        ACCESS_DENIED,
+        voter
+            .vote(&token, &Value::Null, &[closure], Some(&mut vote))
+            .unwrap()
+    );
+    assert_eq!(requested_attribute, vote.re_authentication_attribute());
+}
+
+#[test]
+fn testAClosureKeepsTheVotesOfItsChecks() {
+    let token = token(&["ROLE_USER"]);
+    let voter = nested_voter(&token, vec![Box::new(RoleVoter::default())]);
+    let closure = closure(|context| {
+        Ok(has_role(context, "ROLE_ADMIN")? || has_role(context, "ROLE_MANAGER")?)
+    });
+
+    let mut vote = Vote::default();
+    assert_eq!(
+        ACCESS_DENIED,
+        voter
+            .vote(&token, &Value::Null, &[closure], Some(&mut vote))
+            .unwrap()
+    );
+    let nested_votes: Vec<(i32, &[String])> = vote
+        .nested_votes
+        .iter()
+        .map(|vote| (vote.result, &vote.reasons[..]))
+        .collect();
+    assert_eq!(
+        vec![
+            (
+                ACCESS_DENIED,
+                &["The user doesn't have ROLE_ADMIN.".to_owned()][..]
+            ),
+            (
+                ACCESS_DENIED,
+                &["The user doesn't have ROLE_MANAGER.".to_owned()][..]
+            ),
+        ],
+        nested_votes
+    );
 }
 
 #[test]

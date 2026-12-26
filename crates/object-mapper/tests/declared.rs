@@ -76,8 +76,42 @@ fn parameter(json: &Json) -> ParameterInfo {
         } else {
             ParameterKind::Required
         },
-        default: json.get("default").map(decode),
+        // a new object for each call: `object_defaults()`
+        default: json
+            .get("default")
+            .map(|default| match default[0].as_str() {
+                Some("object") => Value::Null,
+                _ => decode(default),
+            }),
     }
+}
+
+/// The class of the object that is the default value of each constructor
+/// parameter of `class` (`new Tag()`), `None` for any other default.
+fn object_defaults(class: &str) -> Vec<Option<&'static str>> {
+    static DEFAULTS: LazyLock<HashMap<String, Vec<Option<&str>>>> = LazyLock::new(|| {
+        let mut defaults = HashMap::new();
+        for record in RECORDS.iter() {
+            for method in list(record, "methods") {
+                if method["name"] != "__construct" || method["class"] != record["name"] {
+                    continue;
+                }
+                let classes: Vec<Option<&str>> = list(method, "parameters")
+                    .iter()
+                    .map(|p| {
+                        p["default"][1]
+                            .as_str()
+                            .filter(|_| p["default"][0] == "object")
+                    })
+                    .collect();
+                if classes.iter().any(Option::is_some) {
+                    defaults.insert(text(record, "name"), classes);
+                }
+            }
+        }
+        defaults
+    });
+    DEFAULTS.get(class).cloned().unwrap_or_default()
 }
 
 fn method(json: &Json) -> MethodInfo {
@@ -388,10 +422,17 @@ pub fn declare() {
         let records: &'static [Json] = RECORDS.as_slice();
         let by_name = |name: &str| records.iter().find(|c| c["name"] == name);
         let rust = crate::bodies::bodies();
+        for record in records.iter().filter(|c| c["kind"] == "enum") {
+            let cases: Vec<(String, Option<Value>)> = list(record, "cases")
+                .iter()
+                .map(|c| (text_at(c, 0), (!c[1].is_null()).then(|| decode(&c[1]))))
+                .collect();
+            php::declare_enum(&text(record, "name"), &cases);
+        }
         for class in internal_classes() {
             php::declare(class);
         }
-        for class in records {
+        for class in records.iter().filter(|c| c["kind"] != "enum") {
             php::declare(load(class, &rust, &by_name));
         }
         let names: Vec<String> = records
@@ -420,9 +461,12 @@ pub fn define(class: UserClass) -> Arc<UserClass> {
 /// The name PHP gives an anonymous class declared in the test file at
 /// `line`.
 pub fn anonymous(line: u32) -> String {
-    format!(
-        "class@anonymous\0/work/upstream/symfony/object-mapper/Tests/ObjectMapperTest.php:{line}$0"
-    )
+    anonymous_in("ObjectMapperTest", line)
+}
+
+/// The name of an anonymous class of the test class `test`.
+pub fn anonymous_in(test: &str, line: u32) -> String {
+    format!("class@anonymous\0/work/upstream/symfony/object-mapper/Tests/{test}.php:{line}$0")
 }
 
 // --- PHP operations for tests and bodies ---
@@ -435,9 +479,36 @@ pub fn try_new(class: &str, arguments: &[Value]) -> Result<Object, Thrown> {
         .class_info()
         .is_some_and(|i| i.constructor().is_some())
     {
-        engine::call(&object, "__construct", arguments)?;
+        let mut arguments = arguments.to_vec();
+        for (index, default) in object_defaults(class).into_iter().enumerate() {
+            if index < arguments.len() {
+                continue;
+            }
+            let argument = match default {
+                Some(class) => Value::Object(try_new(class, &[])?),
+                None => php::class_info(class)
+                    .and_then(|i| i.constructor()?.parameters.get(index)?.default.clone())
+                    .unwrap_or_default(),
+            };
+            arguments.push(argument);
+        }
+        engine::call(&object, "__construct", &arguments)?;
     }
     Ok(object)
+}
+
+/// `$enum::$name`.
+#[track_caller]
+pub fn case(enum_: &str, name: &str) -> Value {
+    declare();
+    php::enum_cases(&fixture(enum_))
+        .unwrap_or_default()
+        .iter()
+        .find(|case| get(case, "name").identical(&Value::string(name)))
+        .map_or_else(
+            || panic!("{enum_}::{name}"),
+            |case| Value::Object(Arc::clone(case)),
+        )
 }
 
 /// `new $class(...$arguments)`.
@@ -566,6 +637,13 @@ fn every_recorded_class_is_declared() {
     declare();
     for class in RECORDS.iter() {
         let name = text(class, "name");
+        if class["kind"] == "enum" {
+            assert!(
+                php::enum_cases(&name).is_some_and(|cases| !cases.is_empty()),
+                "{name} has cases"
+            );
+            continue;
+        }
         assert!(php::class(&name).is_some(), "{name} is declared");
     }
 }

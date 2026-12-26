@@ -7,11 +7,12 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use php_value::datetime::{DateTimeImmutable, Fields, date_default_timezone_get};
 use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use rstest::{fixture, rstest};
 use symfony_cache::array_adapter::ArrayAdapter;
 use symfony_cache::cache_item::CacheItem;
+use symfony_clock::MockClock;
 use symfony_property_access::PropertyAccess;
 use symfony_security_core::exception::Error;
 use symfony_security_core::signature::signature_hasher::PropertyAccessorRef;
@@ -414,6 +415,180 @@ fn testAcceptSignatureHashInvalid(property_accessor: PropertyAccessorRef) {
 
     assert_is_a(
         hasher.accept_signature_hash("john", expires, "invalid-hash"),
+        INVALID_SIGNATURE,
+    );
+}
+
+/// `new SignatureHasher(..., 'secret', null, null, $clock)`.
+fn hasher_with_clock(
+    property_accessor: PropertyAccessorRef,
+) -> (SignatureHasher, Arc<MockClock>, i64) {
+    let clock = Arc::new(MockClock::new("2020-01-01 00:00:00 UTC", None).unwrap());
+    let expires = clock.now().get_timestamp() + 3600;
+    let hasher = hasher(property_accessor, &["password"]).with_clock(clock.clone());
+    (hasher, clock, expires)
+}
+
+#[rstest]
+fn testAcceptSignatureHashExpiresWithTheClock(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let (hasher, clock, expires) = hasher_with_clock(property_accessor);
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    hasher
+        .accept_signature_hash("john", expires, &hash)
+        .unwrap();
+
+    clock.sleep(3601).unwrap();
+
+    assert_is_a(
+        hasher.accept_signature_hash("john", expires, &hash),
+        EXPIRED_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testVerifySignatureHashExpiresWithTheClock(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let (hasher, clock, expires) = hasher_with_clock(property_accessor);
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    hasher.verify_signature_hash(&user, expires, &hash).unwrap();
+
+    clock.sleep(3601).unwrap();
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user, expires, &hash),
+        EXPIRED_SIGNATURE,
+    );
+}
+
+#[rstest]
+#[case::no_secret(&[])]
+#[case::an_empty_one(&[b"secret".as_slice(), b""])]
+fn testConstructorThrowsOnEmptySecretInAList(
+    property_accessor: PropertyAccessorRef,
+    #[case] secrets: &[&[u8]],
+) {
+    let e = SignatureHasher::with_secrets(property_accessor, Vec::new(), secrets, None, None)
+        .unwrap_err();
+    assert!(e.is_a("Symfony\\Component\\Security\\Core\\Exception\\InvalidArgumentException"));
+    assert_eq!("A non-empty secret is required.", e.message);
+}
+
+/// `new SignatureHasher($propertyAccessor, ['password'], $secrets)`.
+fn hasher_with(property_accessor: &PropertyAccessorRef, secrets: &[&str]) -> SignatureHasher {
+    let secrets: Vec<&[u8]> = secrets.iter().map(|secret| secret.as_bytes()).collect();
+    SignatureHasher::with_secrets(
+        Arc::clone(property_accessor),
+        vec!["password".to_owned()],
+        &secrets,
+        None,
+        None,
+    )
+    .unwrap()
+}
+
+#[rstest]
+fn testComputeSignatureHashWithTheFirstOfSeveralSecrets(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let expires = time() + 3600;
+    let hasher = hasher_with(&property_accessor, &["new-secret", "old-secret"]);
+
+    assert_eq!(
+        hasher_with(&property_accessor, &["new-secret"])
+            .compute_signature_hash(&user, expires)
+            .unwrap(),
+        hasher.compute_signature_hash(&user, expires).unwrap()
+    );
+}
+
+#[rstest]
+fn testVerifySignatureHashWithAnyOfSeveralSecrets(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let expires = time() + 3600;
+    let parameters = php_array! { "foo" => "bar" };
+    let hash = hasher_with(&property_accessor, &["old-secret"])
+        .compute_signature_hash_with(&user, expires, &parameters)
+        .unwrap();
+    let hasher = hasher_with(&property_accessor, &["new-secret", "old-secret"]);
+
+    hasher
+        .verify_signature_hash_with(&user, expires, &hash, &parameters)
+        .unwrap();
+    hasher
+        .accept_signature_hash_with("john", expires, &hash, &parameters)
+        .unwrap();
+}
+
+#[rstest]
+fn testVerifySignatureHashOfAPurposeWithAnyOfSeveralSecrets(
+    property_accessor: PropertyAccessorRef,
+) {
+    let user = test_signature_user("john", "my-password");
+    let expires = time() + 3600;
+    let hash = hasher_with(&property_accessor, &["old-secret"])
+        .for_purpose("login_link")
+        .compute_signature_hash(&user, expires)
+        .unwrap();
+    let hasher = || hasher_with(&property_accessor, &["new-secret", "old-secret"]);
+    let login_link_hasher = hasher().for_purpose("login_link");
+
+    login_link_hasher
+        .verify_signature_hash(&user, expires, &hash)
+        .unwrap();
+    login_link_hasher
+        .accept_signature_hash("john", expires, &hash)
+        .unwrap();
+
+    assert_is_a(
+        hasher().verify_signature_hash(&user, expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testVerifySignatureHashRejectsAHashFromAnotherSecret(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let expires = time() + 3600;
+    let hash = hasher_with(&property_accessor, &["other-secret"])
+        .compute_signature_hash(&user, expires)
+        .unwrap();
+    let hasher = hasher_with(&property_accessor, &["new-secret", "old-secret"]);
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user, expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testAcceptSignatureHashRejectsAHashFromAnotherSecret(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let expires = time() + 3600;
+    let hash = hasher_with(&property_accessor, &["other-secret"])
+        .compute_signature_hash(&user, expires)
+        .unwrap();
+    let hasher = hasher_with(&property_accessor, &["new-secret", "old-secret"]);
+
+    assert_is_a(
+        hasher.accept_signature_hash("john", expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testVerifySignatureHashFromAPreviousSecretRejectsAChangedProperty(
+    property_accessor: PropertyAccessorRef,
+) {
+    let expires = time() + 3600;
+    let hash = hasher_with(&property_accessor, &["old-secret"])
+        .compute_signature_hash(&test_signature_user("john", "my-password"), expires)
+        .unwrap();
+    let hasher = hasher_with(&property_accessor, &["new-secret", "old-secret"]);
+
+    assert_is_a(
+        hasher.verify_signature_hash(&test_signature_user("john", "new-password"), expires, &hash),
         INVALID_SIGNATURE,
     );
 }

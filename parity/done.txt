@@ -11,7 +11,6 @@ symfony/yaml
 symfony/dotenv
 symfony/clock
 symfony/intl
-symfony/security-core
 symfony/ldap
 symfony/security-http
 symfony/security-bundle

@@ -22,10 +22,13 @@ use crate::authentication::token::storage::TokenStorageInterface;
 use crate::authentication::token::token_interface::token_value;
 use crate::authorization::AccessDecisionManagerInterface;
 use crate::authorization::authorization_checker::{
-    AuthorizationCheckerObject, authorization_checker_of,
+    AuthorizationCheckerInterface, AuthorizationCheckerObject, authorization_checker_of,
 };
 use crate::authorization::expression_language::Evaluate;
-use crate::authorization::token_authorization_checker::{TOKEN_AUTHORIZATION_CHECKER, TokenChecks};
+use crate::authorization::nested_authorization_checker::{
+    NESTED_AUTHORIZATION_CHECKER, NestedAuthorizationChecker,
+};
+use crate::authorization::token_authorization_checker::TokenChecks;
 use crate::exception::Error;
 use crate::role::RoleHierarchyInterface;
 
@@ -85,18 +88,16 @@ impl ExpressionVoter {
         self
     }
 
-    /// `auth_checker` of the expressions that are evaluated for `token`.
-    fn auth_checker(&self, token: &TokenRef) -> Value {
-        let Some(token_checks) = &self.token_checks else {
-            return self.auth_checker.clone();
-        };
-        let Some(checker) = authorization_checker_of(&self.auth_checker) else {
-            return self.auth_checker.clone();
-        };
-        AuthorizationCheckerObject::value(
-            TOKEN_AUTHORIZATION_CHECKER,
-            token_checks.checker(token, checker),
-        )
+    /// `auth_checker` of an expression that is evaluated for `token`. An
+    /// `$authChecker` that holds no authorization checker stays as it is.
+    fn nested_checker(&self, token: &TokenRef) -> Option<Arc<NestedAuthorizationChecker>> {
+        let checker = authorization_checker_of(&self.auth_checker)?;
+        Some(Arc::new(NestedAuthorizationChecker::new(
+            match &self.token_checks {
+                Some(token_checks) => token_checks.checker(token, checker),
+                None => checker,
+            },
+        )))
     }
 
     /// `getVariables($token, $subject)`.
@@ -120,7 +121,7 @@ impl ExpressionVoter {
             "role_names",
             Value::Array(PhpArray::list(role_names.into_iter().map(Value::from))),
         );
-        variables.insert("auth_checker", self.auth_checker(token));
+        variables.insert("auth_checker", self.auth_checker.clone());
 
         if let Some(trust_resolver) = &self.trust_resolver {
             variables.insert("trust_resolver", trust_resolver.clone());
@@ -159,6 +160,7 @@ impl VoterInterface for ExpressionVoter {
         let mut result = ACCESS_ABSTAIN;
         let mut variables = None;
         let mut failing_expressions = Vec::new();
+        let mut re_authentication_attribute = None;
         for attribute in attributes {
             let Some(expression) = Expression::of(attribute) else {
                 continue;
@@ -166,20 +168,39 @@ impl VoterInterface for ExpressionVoter {
 
             let variables = variables.get_or_insert_with(|| self.get_variables(token, subject));
 
+            let checker = self.nested_checker(token);
+            if let Some(checker) = &checker {
+                variables.insert(
+                    "auth_checker",
+                    AuthorizationCheckerObject::value(
+                        NESTED_AUTHORIZATION_CHECKER,
+                        Arc::clone(checker) as Arc<dyn AuthorizationCheckerInterface>,
+                    ),
+                );
+            }
+
             result = ACCESS_DENIED;
 
             let source = expression.as_php_string().to_string_lossy().into_owned();
             let granted = self
                 .expression_language
                 .evaluate(expression, variables)
-                .map_err(|e| thrown(&e))?;
-            if granted.is_truthy() {
+                .map(|granted| granted.is_truthy())
+                .map_err(|e| thrown(&e));
+            if let (Some(vote), Some(checker)) = (&mut vote, &checker) {
+                checker.report(vote, granted.as_ref().ok().copied());
+            }
+            if granted? {
                 add_reason(&mut vote, format!("Expression ({source}) is true."));
 
                 return Ok(ACCESS_GRANTED);
             }
 
             failing_expressions.push(source);
+            if re_authentication_attribute.is_none() {
+                re_authentication_attribute =
+                    checker.and_then(|checker| checker.re_authentication_attribute());
+            }
         }
 
         if !failing_expressions.is_empty() {
@@ -190,6 +211,10 @@ impl VoterInterface for ExpressionVoter {
                     failing_expressions.join(") || (")
                 ),
             );
+        }
+
+        if let (Some(vote), Some(attribute)) = (vote, re_authentication_attribute) {
+            vote.request_re_authentication(attribute);
         }
 
         Ok(result)

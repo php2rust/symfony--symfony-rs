@@ -14,6 +14,13 @@ path = "tests/main.rs"
 [dependencies]
 # PHP values: users and tokens are PHP objects; subjects and attributes.
 php-value = { workspace = true }
+# The wildcards of a role hierarchy.
+php-pcre = { workspace = true }
+symfony-deprecation-contracts = { workspace = true }
+# The clock of AuthenticationTrustResolver and SignatureHasher.
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+# The claim names of OidcUser::fromClaims().
+symfony-string = { package = "php2rs-rustfony-string", path = "../string", optional = true }
 # The request stack and its session for UsageTrackingTokenStorage.
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 # The expressions ExpressionVoter evaluates, and the security functions.
@@ -36,6 +43,8 @@ symfony-password-hasher = { path = "../password-hasher", optional = true }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts", optional = true }
 
 [features]
+# OidcUser::fromClaims() and OidcUserProvider.
+string = ["dep:symfony-string"]
 http-foundation = ["dep:symfony-http-foundation"]
 event-dispatcher = ["dep:symfony-event-dispatcher-contracts"]
 expression-language = ["dep:symfony-expression-language"]

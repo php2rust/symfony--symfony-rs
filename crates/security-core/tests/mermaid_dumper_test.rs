@@ -68,8 +68,7 @@ fn testDumpWithDirection() {
 fn testDumpEmptyHierarchy() {
     let output = dump(&[]);
 
-    assert!(output.contains("graph TB"));
-    assert!(output.contains("classDef default fill:#e1f5fe;"));
+    assert_eq!("", output);
 }
 
 #[test]

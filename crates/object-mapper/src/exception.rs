@@ -5,7 +5,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/object-mapper Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/MappingException.php Exception/MappingTransformException.php Exception/NoSuchCallableException.php Exception/NoSuchPropertyException.php Exception/RuntimeException.php
+//! Upstream: symfony/object-mapper Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/MappingException.php Exception/MappingTransformException.php Exception/NoSuchCallableException.php Exception/NoSuchPropertyException.php Exception/RuntimeException.php
 
 use std::fmt;
 
@@ -22,6 +22,8 @@ pub const EXCEPTION_INTERFACE: &str =
 pub enum Class {
     /// `InvalidArgumentException` (extends `\InvalidArgumentException`).
     InvalidArgument,
+    /// `LogicException` (extends `\LogicException`).
+    Logic,
     /// `MappingException` (extends the component's `RuntimeException`).
     Mapping,
     /// `MappingTransformException` (extends the component's
@@ -42,6 +44,7 @@ impl Class {
     const fn short_name(self) -> Option<&'static str> {
         Some(match self {
             Self::InvalidArgument => "InvalidArgumentException",
+            Self::Logic => "LogicException",
             Self::Mapping => "MappingException",
             Self::MappingTransform => "MappingTransformException",
             Self::NoSuchCallable => "NoSuchCallableException",
@@ -76,6 +79,12 @@ impl Class {
                 EXCEPTION_INTERFACE,
                 "Throwable",
             ],
+            Self::Logic => &[
+                "LogicException",
+                "Exception",
+                EXCEPTION_INTERFACE,
+                "Throwable",
+            ],
             Self::Mapping | Self::MappingTransform | Self::Runtime => RUNTIME,
             Self::NoSuchCallable | Self::NoSuchProperty => MAPPING,
             Self::Php => &[],
@@ -88,6 +97,7 @@ impl Class {
         };
         [
             Self::InvalidArgument,
+            Self::Logic,
             Self::Mapping,
             Self::MappingTransform,
             Self::NoSuchCallable,

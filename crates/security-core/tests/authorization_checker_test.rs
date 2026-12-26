@@ -12,6 +12,9 @@ use symfony_security_core::authentication::token::storage::{TokenStorage, TokenS
 use symfony_security_core::authentication::token::token_interface::{
     OFFLINE_TOKEN_INTERFACE, is_instance_of,
 };
+use symfony_security_core::authorization::authorization_checker::{
+    GuestAuthorizationCheckerInterface, OfflineToken,
+};
 use symfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface, UserAuthorizationCheckerInterface,
 };
@@ -54,6 +57,23 @@ fn testVoteWithoutAuthenticationToken() {
         .is_granted(&Value::from("ROLE_FOO"), &Value::Null, None)
         .unwrap();
 
+    let calls = calls.lock().unwrap();
+    assert_eq!(1, calls.len());
+    assert_eq!(NULL_TOKEN, calls[0].token.as_ref().unwrap().class());
+}
+
+#[test]
+fn testVoteWithStoredOfflineTokenWithoutUser() {
+    let (authorization_checker, token_storage, calls) = set_up(false);
+    token_storage
+        .set_token(Some(OfflineToken::new_ref(Vec::new(), None)))
+        .unwrap();
+
+    assert!(
+        !authorization_checker
+            .is_granted(&Value::from("ROLE_FOO"), &Value::Null, None)
+            .unwrap()
+    );
     let calls = calls.lock().unwrap();
     assert_eq!(1, calls.len());
     assert_eq!(NULL_TOKEN, calls[0].token.as_ref().unwrap().class());
@@ -125,6 +145,27 @@ fn testIsGrantedForUser(#[case] decide: bool, #[case] user_roles: &[&str]) {
     let token = calls[0].token.as_ref().unwrap();
     assert!(is_instance_of(&**token, OFFLINE_TOKEN_INTERFACE));
     assert!(same(&user, &token.get_user().unwrap()));
+    assert_eq!(vec![Value::from("ROLE_FOO")], calls[0].attributes);
+}
+
+#[rstest]
+#[case::denied(false)]
+#[case::granted(true)]
+fn testIsGrantedForGuest(#[case] decide: bool) {
+    let (authorization_checker, _, calls) = set_up(decide);
+
+    assert_eq!(
+        decide,
+        authorization_checker
+            .is_granted_for_user_or_guest(None, &Value::from("ROLE_FOO"), &Value::Null, None)
+            .unwrap()
+    );
+    let calls = calls.lock().unwrap();
+    assert_eq!(1, calls.len());
+    let token = calls[0].token.as_ref().unwrap();
+    assert!(is_instance_of(&**token, OFFLINE_TOKEN_INTERFACE));
+    assert!(token.get_user().is_none());
+    assert_eq!(0, token.get_role_names().len());
     assert_eq!(vec![Value::from("ROLE_FOO")], calls[0].attributes);
 }
 

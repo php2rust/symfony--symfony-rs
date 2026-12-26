@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 pub mod attribute;
+pub mod class_hierarchy;
 pub mod condition;
 pub mod condition_callable_interface;
 #[cfg(feature = "dependency-injection")]
@@ -16,6 +17,7 @@ pub mod dependency_injection;
 pub mod exception;
 #[cfg(feature = "http-kernel")]
 pub mod http_kernel;
+pub mod mapping_aware_transform_callable_interface;
 pub mod metadata;
 pub mod object_mapper;
 pub mod object_mapper_aware_interface;

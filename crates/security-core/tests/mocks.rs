@@ -5,7 +5,10 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::Value;
-use symfony_security_core::authentication::token::TokenRef;
+use symfony_security_core::authentication::token::{TokenInterface, TokenRef};
+use symfony_security_core::authentication::{
+    AuthenticationTrustResolver, AuthenticationTrustResolverInterface,
+};
 use symfony_security_core::authorization::voter::voter_interface::{
     CacheableVoterInterface, Vote, VoterInterface,
 };
@@ -135,5 +138,68 @@ impl AccessDecisionManagerInterface for MockAccessDecisionManager {
             attributes: attributes.to_vec(),
         });
         Ok(self.decide)
+    }
+}
+
+/// The subclasses of `AuthenticationTrustResolver` and the legacy
+/// implementations of its interface that the tests declare.
+#[derive(Clone, Default)]
+pub struct CustomTrustResolver {
+    /// The parent class.
+    pub parent: AuthenticationTrustResolver,
+    /// The resolver has no parent class: it only has the methods that the
+    /// other fields give.
+    pub legacy: bool,
+    /// What `isFullFledged()` returns, when it is overridden.
+    pub full_fledged: Option<bool>,
+    /// What `isAuthenticatedRecently()` returns, when it is overridden.
+    pub recently: Arc<Mutex<Option<bool>>>,
+    /// What `isAuthenticatedVeryRecently()` returns, when it is overridden.
+    pub very_recently: Arc<Mutex<Option<bool>>>,
+}
+
+impl AuthenticationTrustResolverInterface for CustomTrustResolver {
+    fn is_authenticated(&self, token: Option<&dyn TokenInterface>) -> bool {
+        self.parent.is_authenticated(token)
+    }
+
+    fn is_remember_me(&self, token: Option<&dyn TokenInterface>) -> bool {
+        !self.legacy && self.parent.is_remember_me(token)
+    }
+
+    fn is_full_fledged(&self, token: Option<&dyn TokenInterface>) -> bool {
+        self.full_fledged.unwrap_or_else(|| {
+            if self.legacy {
+                self.is_authenticated(token)
+            } else {
+                self.parent.is_full_fledged(token)
+            }
+        })
+    }
+
+    fn is_authenticated_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+        let overridden = *self.recently.lock().unwrap();
+        if overridden.is_some() || self.legacy {
+            return overridden;
+        }
+        Some(
+            self.parent
+                .is_authenticated_within(token, self.is_full_fledged(token), 7200),
+        )
+    }
+
+    fn is_authenticated_very_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+        let overridden = *self.very_recently.lock().unwrap();
+        if overridden.is_some() || self.legacy {
+            return overridden;
+        }
+        Some(
+            self.parent
+                .is_authenticated_within(token, self.is_full_fledged(token), 300),
+        )
+    }
+
+    fn debug_type(&self) -> &'static str {
+        "AuthenticationTrustResolverInterface@anonymous"
     }
 }

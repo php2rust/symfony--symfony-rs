@@ -15,7 +15,8 @@ use php_value::Value;
 use super::access_decision::AccessDecision;
 use super::access_decision_manager::AccessDecisionManagerInterface;
 use super::authorization_checker::{
-    AuthorizationCheckerInterface, UserAuthorizationCheckerInterface,
+    AuthorizationCheckerInterface, GuestAuthorizationCheckerInterface,
+    UserAuthorizationCheckerInterface,
 };
 use crate::authentication::token::TokenRef;
 use crate::authentication::token::null_token::NULL_TOKEN;
@@ -54,7 +55,7 @@ impl TokenChecks {
 }
 
 /// `final class TokenAuthorizationChecker implements
-/// AuthorizationCheckerInterface, UserAuthorizationCheckerInterface`.
+/// AuthorizationCheckerInterface, GuestAuthorizationCheckerInterface`.
 pub struct TokenAuthorizationChecker {
     token: TokenRef,
     access_decision_manager: Arc<dyn AccessDecisionManagerInterface>,
@@ -123,6 +124,10 @@ impl AuthorizationCheckerInterface for TokenAuthorizationChecker {
         Some(self)
     }
 
+    fn as_guest_checker(&self) -> Option<&dyn GuestAuthorizationCheckerInterface> {
+        Some(self)
+    }
+
     fn debug_type(&self) -> &'static str {
         TOKEN_AUTHORIZATION_CHECKER
     }
@@ -136,16 +141,39 @@ impl UserAuthorizationCheckerInterface for TokenAuthorizationChecker {
         subject: &Value,
         access_decision: Option<&mut AccessDecision>,
     ) -> Result<bool, Error> {
-        let Some(checker) = self.authorization_checker.as_user_checker() else {
-            return Err(Error::php(
-                "LogicException",
-                format!(
-                    "\"{}\" cannot check the access of another user.",
-                    self.authorization_checker.debug_type()
-                ),
-            ));
-        };
-
-        checker.is_granted_for_user(user, attribute, subject, access_decision)
+        self.is_granted_for_user_or_guest(Some(user), attribute, subject, access_decision)
     }
+}
+
+impl GuestAuthorizationCheckerInterface for TokenAuthorizationChecker {
+    fn is_granted_for_user_or_guest(
+        &self,
+        user: Option<&UserRef>,
+        attribute: &Value,
+        subject: &Value,
+        access_decision: Option<&mut AccessDecision>,
+    ) -> Result<bool, Error> {
+        guest_checker(&*self.authorization_checker)?.is_granted_for_user_or_guest(
+            user,
+            attribute,
+            subject,
+            access_decision,
+        )
+    }
+}
+
+/// `$this->authorizationChecker`, that must be a
+/// `GuestAuthorizationCheckerInterface`.
+pub(crate) fn guest_checker(
+    checker: &dyn AuthorizationCheckerInterface,
+) -> Result<&dyn GuestAuthorizationCheckerInterface, Error> {
+    checker.as_guest_checker().ok_or_else(|| {
+        Error::php(
+            "LogicException",
+            format!(
+                "\"{}\" cannot check the access of another user.",
+                checker.debug_type()
+            ),
+        )
+    })
 }

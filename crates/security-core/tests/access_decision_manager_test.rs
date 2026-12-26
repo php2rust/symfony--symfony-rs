@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use php_value::Value;
 use rstest::rstest;
+use symfony_deprecation_contracts::collect;
 use symfony_security_core::authentication::token::{NullToken, TokenRef};
 use symfony_security_core::authorization::access_decision_manager::MultipleAttributes;
 use symfony_security_core::authorization::strategy::{
@@ -509,4 +510,50 @@ fn unanimous_testDecide(
         voters,
         expected,
     );
+}
+
+#[test]
+fn testPassingMultipleAttributesIsDeprecated() {
+    let voter = MockVoter::voting(ACCESS_GRANTED);
+    let calls = Arc::clone(&voter.votes);
+    let manager = AccessDecisionManager::new(vec![Box::new(voter)], None);
+
+    let (granted, deprecations) = collect(|| {
+        manager.decide_with(
+            &NullToken::new_ref(),
+            &attributes(&["ROLE_FOO", "ROLE_BAR"]),
+            &Value::Null,
+            None,
+            MultipleAttributes::Allow,
+        )
+    });
+
+    assert!(granted.unwrap());
+    assert_eq!(1, calls.lock().unwrap().len());
+    assert_eq!(1, deprecations.len());
+    assert_eq!(
+        "Since symfony/security-core 8.2: Passing more than one Security attribute to \"Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManager::decide()\" is deprecated, pass a single attribute instead. For an \"access_control\" rule, move the roles to \"allow_if\" or to the role hierarchy. The \"$allowMultipleAttributes\" argument will be removed in 9.0.",
+        String::from_utf8_lossy(&deprecations[0].message)
+    );
+}
+
+#[test]
+fn testPassingASingleAttributeIsNotDeprecated() {
+    let voter = MockVoter::voting(ACCESS_GRANTED);
+    let calls = Arc::clone(&voter.votes);
+    let manager = AccessDecisionManager::new(vec![Box::new(voter)], None);
+
+    let (granted, deprecations) = collect(|| {
+        manager.decide_with(
+            &NullToken::new_ref(),
+            &attributes(&["ROLE_FOO"]),
+            &Value::Null,
+            None,
+            MultipleAttributes::Allow,
+        )
+    });
+
+    assert!(granted.unwrap());
+    assert_eq!(1, calls.lock().unwrap().len());
+    assert_eq!(0, deprecations.len());
 }

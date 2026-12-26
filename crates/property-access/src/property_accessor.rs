@@ -97,6 +97,12 @@ pub trait PropertyAccessorInterface {
         object_or_array: &Value,
         property_path: PathArg<'_>,
     ) -> Result<bool, Error>;
+
+    /// `PropertyAccessor::class === $this::class`: whether the accessor is
+    /// the component's own, not a decorated or another one.
+    fn is_property_accessor(&self) -> bool {
+        false
+    }
 }
 
 /// A shared accessor reads and writes as the accessor it holds.
@@ -132,6 +138,10 @@ impl<T: PropertyAccessorInterface + ?Sized> PropertyAccessorInterface for Arc<T>
         property_path: PathArg<'_>,
     ) -> Result<bool, Error> {
         (**self).is_readable(object_or_array, property_path)
+    }
+
+    fn is_property_accessor(&self) -> bool {
+        (**self).is_property_accessor()
     }
 }
 
@@ -369,7 +379,7 @@ fn assign(
             put(slot(&mut current, keys)?, value)?;
             match object.property_store() {
                 Some(store) => store.set(name, current),
-                None => engine::write_property(object, name, current)?,
+                None => symfony_php_classes::write_property(object, name, current)?,
             }
             Ok(())
         }
@@ -535,7 +545,7 @@ fn assign_property(object: &Object, name: &str, value: Value) -> Result<(), Fail
             });
         }
     }
-    engine::write_property(object, name, value).map_err(|thrown| {
+    symfony_php_classes::write_property(object, name, value).map_err(|thrown| {
         let own = is_a_throwable(&thrown, "TypeError")
             && object
                 .class_info()
@@ -1572,7 +1582,7 @@ impl PropertyAccessor {
                     Self::is_dynamic_property_writable(object, class_info, property)
                 };
                 if writable {
-                    engine::write_property(object, property, value)?;
+                    symfony_php_classes::write_property(object, property, value)?;
                     return Ok(());
                 }
                 if self.ignore_invalid_property {
@@ -1843,6 +1853,10 @@ impl PropertyAccessor {
 }
 
 impl PropertyAccessorInterface for PropertyAccessor {
+    fn is_property_accessor(&self) -> bool {
+        true
+    }
+
     fn get_value(
         &self,
         object_or_array: &Value,
