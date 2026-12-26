@@ -13,6 +13,7 @@ use php_value::json::{
 };
 use php_value::object::StdClass;
 use php_value::{Key, PhpArray, Thrown, Value};
+use symfony_php_call_stack::with_room;
 use symfony_type_info::{Type, TypeIdentifier};
 
 use crate::data_model::write::Node;
@@ -704,8 +705,10 @@ impl<'a> StreamWriter<'a> {
         let mut locals = Locals::default();
         locals.set("$data", data);
         locals.set("$depth", Value::Int(depth));
-        self.yields(&generator.node, &generator.context, &mut locals)?;
-        self.yield_full_buffer(&locals)
+        with_room(|| {
+            self.yields(&generator.node, &generator.context, &mut locals)?;
+            self.yield_full_buffer(&locals)
+        })
     }
 
     /// `generateCollectionLoop()` with its `$isListCondition`, run: int

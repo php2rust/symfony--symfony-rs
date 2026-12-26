@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use php_value::json::JsonError;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_php_call_stack::with_room;
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
 use crate::data_model::read::{Node, Property};
@@ -439,6 +440,11 @@ impl StreamReader {
     /// `$providers[$identifier]($data)`, or `$denormalizers[$identifier]
     /// ($data)` for data that is decoded with objects, run.
     fn provide(&self, node: &Node, data: Value, denormalize: bool) -> Result<Value> {
+        with_room(|| self.provide_level(node, data, denormalize))
+    }
+
+    /// One level of the nested data.
+    fn provide_level(&self, node: &Node, data: Value, denormalize: bool) -> Result<Value> {
         let node = self.providers.resolve(node);
         match node {
             Node::Scalar(_) | Node::BackedEnum(_) => provide_value(node, data),
@@ -620,6 +626,11 @@ impl StreamReader {
     /// `$providers[$identifier]($stream, $offset, $length, $nested,
     /// $decoded)`, run; the last two are for a cyclic node only.
     fn provide_stream(&self, node: &Node, part: Part<'_>) -> Result<Value> {
+        with_room(|| self.provide_stream_level(node, part))
+    }
+
+    /// One level of the nested data.
+    fn provide_stream_level(&self, node: &Node, part: Part<'_>) -> Result<Value> {
         let node = self.providers.resolve(node);
         let Part {
             stream,
@@ -745,6 +756,11 @@ impl StreamReader {
     /// `$validators[$identifier]($stream, $offset, $length, $data,
     /// $nested)`, run.
     fn validate(&self, node: &Node, part: Part<'_>, data: &Value) -> Result<()> {
+        with_room(|| self.validate_level(node, part, data))
+    }
+
+    /// One level of the nested data.
+    fn validate_level(&self, node: &Node, part: Part<'_>, data: &Value) -> Result<()> {
         let node = self.providers.resolve(node);
         // for a duplicated key, $data is the last value while the splits
         // read the first value, which can be null: the split then returns

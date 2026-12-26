@@ -7409,6 +7409,7 @@ dependencies = [
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-php-call-stack",
  "symfony-php-classes",
  "symfony-type-info",
  "symfony-uid",

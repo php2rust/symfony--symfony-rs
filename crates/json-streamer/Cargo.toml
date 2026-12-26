@@ -32,6 +32,9 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 symfony-php-classes = { path = "../php-classes" }
 # The deprecated classes' `trigger_deprecation()`.
 symfony-deprecation-contracts = { workspace = true }
+# Recursion as deep as the data, as PHP's call stack permits: the reader and
+# the writer follow objects that hold objects of their own class.
+symfony-php-call-stack = { path = "../php-call-stack" }
 # The cache warmer's logger (`Psr\Log\LoggerInterface`).
 psr-log = { workspace = true }
 # The config cache the generated files are written through (feature
