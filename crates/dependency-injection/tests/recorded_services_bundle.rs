@@ -23,6 +23,7 @@ use symfony_dependency_injection::argument::{IteratorArgument, ServiceLocatorArg
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::compiler::{
     AttributeAutoconfigurationPass, CompilerPassInterface, Pass, ResolveInstanceofConditionalsPass,
 };
@@ -35,6 +36,8 @@ use symfony_dependency_injection::reference::Reference;
 const AS_EVENT_LISTENER: &str = "Symfony\\Component\\EventDispatcher\\Attribute\\AsEventListener";
 const REGISTER_LISTENERS_PASS: &str =
     "Symfony\\Component\\EventDispatcher\\DependencyInjection\\RegisterListenersPass";
+const COMPILE_LISTENERS_PASS: &str =
+    "Symfony\\Component\\EventDispatcher\\DependencyInjection\\CompileListenersPass";
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
 
@@ -42,12 +45,12 @@ fn data() -> Json {
     serde_json::from_str(include_str!("data/services_bundle.json")).unwrap()
 }
 
-/// A pass of `RegisterListenersPass`'s class, for the pass list.
-struct RegisterListenersPass;
+/// A pass of this class, for the pass list.
+struct ListenersPass(&'static str);
 
-impl CompilerPassInterface for RegisterListenersPass {
+impl CompilerPassInterface for ListenersPass {
     fn class(&self) -> &str {
-        REGISTER_LISTENERS_PASS
+        self.0
     }
 
     fn process(&mut self, _container: &mut ContainerBuilder) -> Result<()> {
@@ -78,22 +81,27 @@ fn registry() -> Arc<ClassRegistry> {
     ] {
         r.add_class(ClassMetadata::interface(interface));
     }
-    r.add_class(
-        ClassMetadata::class(REGISTER_LISTENERS_PASS)
-            .with_interfaces(&[COMPILER_PASS_INTERFACE])
-            .with_constructor(|_| Ok(Pass::new(RegisterListenersPass).to_value())),
-    );
-    // public function __construct(public string $event, public ?string
-    // $method = null, public int $priority = 0, public ?string $dispatcher
-    // = null)
+    for pass in [REGISTER_LISTENERS_PASS, COMPILE_LISTENERS_PASS] {
+        r.add_class(
+            ClassMetadata::class(pass)
+                .with_interfaces(&[COMPILER_PASS_INTERFACE])
+                .with_constructor(move |_| Ok(Pass::new(ListenersPass(pass)).to_value())),
+        );
+    }
+    // public function __construct(public ?string $event = null, public
+    // ?string $method = null, public ?int $priority = null, public ?string
+    // $dispatcher = null, public string|array|null $before = null, public
+    // string|array|null $after = null)
     r.add_class(
         ClassMetadata::class(AS_EVENT_LISTENER).with_constructor(|arguments| {
             let mut vars = PhpArray::new();
             for (name, default) in [
                 ("event", Value::Null),
                 ("method", Value::Null),
-                ("priority", Value::Int(0)),
+                ("priority", Value::Null),
                 ("dispatcher", Value::Null),
+                ("before", Value::Null),
+                ("after", Value::Null),
             ] {
                 let value = arguments.get(&Key::from(name)).cloned().unwrap_or(default);
                 vars.insert(Key::from(name), value);
@@ -152,6 +160,10 @@ fn value(v: &Value) -> Json {
     }
     if let Some(locator) = ServiceLocatorArgument::from_value(v) {
         return json!(["locator", locator.values().len()]);
+    }
+    // json_encode() of a closure
+    if Closure::from_value(v).is_some() {
+        return json!({});
     }
     match v {
         Value::Null => Json::Null,

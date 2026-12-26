@@ -7,8 +7,8 @@
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
-    BoundArgument, IteratorArgument, SERVICE_BINDING, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    BoundArgument, IteratorArgument, LazyProxyArgument, SERVICE_BINDING, ServiceClosureArgument,
+    ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use symfony_dependency_injection::definition::DefinitionError;
 use symfony_dependency_injection::{
@@ -17,15 +17,18 @@ use symfony_dependency_injection::{
 use symfony_expression_language::Expression;
 
 use crate::classes::{
-    A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, BAR_CIRCULAR, BAR_TAG_CLASS,
-    CALLABLE_ADAPTER_CONSUMER, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F,
-    COMPILER_FOO, COMPILER_FOO_VOID, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE,
-    E_INTERFACE, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
+    A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, AUTOWIRE_CALLABLE_CONSUMER,
+    AUTOWIRE_CALLABLE_TARGET, BAR_CIRCULAR, BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER,
+    CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F, COMPILER_FOO,
+    COMPILER_FOO_VOID, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE, E_INTERFACE,
+    EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FACTORY_CHECKER, FACTORY_CIRCULAR, FAILING_SETUP,
-    FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_CIRCULAR, FOO_CLASS_WITH_ENUM_ATTRIBUTE,
-    FOO_FOR_CIRCULAR_WITH_ADD_CALLS, FOO_FOR_DEEP_GRAPH, FOO_LAZY_CLASS, FOOBAR_CIRCULAR,
-    FUNCTIONAL_INTERFACE, I_INTERFACE, INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER,
-    LAZY_CLOSURE_CONSUMER, LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2,
+    FAILS_ONCE_CONFIGURATOR, FINAL_LAZY_PROXY_IMPLEMENTATION, FIXTURES_BAR, FOO, FOO_CIRCULAR,
+    FOO_CLASS_WITH_ENUM_ATTRIBUTE, FOO_FOR_CIRCULAR_WITH_ADD_CALLS, FOO_FOR_DEEP_GRAPH,
+    FOO_LAZY_CLASS, FOO_TAG_CLASS, FOOBAR_CIRCULAR, FUNCTIONAL_INTERFACE, I_INTERFACE,
+    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
+    LAZY_PROXY_ARGUMENT_CONSUMER, LAZY_PROXY_INTERFACE_ARGUMENT_CONSUMER,
+    LAZY_PROXY_TEST_INTERFACE, LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2,
     MY_CALLABLE, MY_FACTORY, MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE,
     NEVER_RETURNING_INTERFACE, NULLABLE_INTERSECTION_LAZY_CONSUMER, NULLABLE_LAZY_SERVICE_CONSUMER,
     REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE,
@@ -1522,8 +1525,117 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testTaggedClassMapArgument
+fn tagged_class_map() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    for (class, key) in [(BAR_TAG_CLASS, "bar"), (FOO_TAG_CLASS, "foo")] {
+        container
+            .register(class, Some(class))?
+            .add_resource_tag("my_tag", php_array!["key" => key]);
+    }
+    container
+        .register("tagged_class_map", Some("stdClass"))?
+        .set_property(
+            "classMap",
+            TaggedClassMapArgument::new("my_tag", Some("key"), Vec::new()).to_value(),
+        )
+        .set_public(true);
+    compiled(container)
+}
+
+/// `new LazyProxyArgument(new Reference('foo'), $interfaces)`.
+fn lazy_proxy_of_foo(interfaces: &Value) -> Result<Value> {
+    Ok(LazyProxyArgument::new(Reference::new("foo"), interfaces)?.to_value())
+}
+
+/// testLazyProxyArgument and testUnresolvedLazyProxyArgumentCannotBeDumped,
+/// before the compilation.
+pub fn lazy_proxy_argument_builder() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(COMPILER_FOO))?
+        .set_public(true);
+    container
+        .register("bar", Some(LAZY_PROXY_ARGUMENT_CONSUMER))?
+        .set_public(true)
+        .add_argument(lazy_proxy_of_foo(&Value::Array(PhpArray::new()))?);
+    Ok(container)
+}
+
+/// testLazyProxyArgument
+fn lazy_proxy_argument() -> Result<ContainerBuilder> {
+    compiled(lazy_proxy_argument_builder()?)
+}
+
+/// testLazyProxyArgumentWithInterface
+fn lazy_proxy_argument_with_interface() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(FINAL_LAZY_PROXY_IMPLEMENTATION))?
+        .set_public(true);
+    container
+        .register("bar", Some(LAZY_PROXY_INTERFACE_ARGUMENT_CONSUMER))?
+        .set_public(true)
+        .add_argument(lazy_proxy_of_foo(&Value::from(LAZY_PROXY_TEST_INTERFACE))?);
+    compiled(container)
+}
+
+/// testLazyProxyArgumentInServiceLocator
+fn lazy_proxy_argument_in_service_locator() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(COMPILER_FOO))?
+        .set_public(true);
+    let services = php_array!["foo" => lazy_proxy_of_foo(&Value::Array(PhpArray::new()))?];
+    container
+        .register("bar", Some("stdClass"))?
+        .set_public(true)
+        .set_property("locator", ServiceLocatorArgument::new(services).to_value());
+    compiled(container)
+}
+
+/// `IntegrationTest::testAutowireCallablesAreLazyByDefault`
+fn autowire_callables() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    for id in ["callable", "method", "eager_callable"] {
+        container
+            .register(id, Some(AUTOWIRE_CALLABLE_TARGET))?
+            .set_public(true);
+    }
+    container
+        .register(AUTOWIRE_CALLABLE_CONSUMER, None)?
+        .set_autowired(true)
+        .set_public(true);
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "tagged_class_map",
+        class: "Symfony_DI_PhpDumper_Test_Tagged_Class_Map",
+        build: tagged_class_map,
+    },
+    Scenario {
+        name: "lazy_proxy_argument",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Proxy_Argument",
+        build: lazy_proxy_argument,
+    },
+    Scenario {
+        name: "lazy_proxy_argument_with_interface",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Proxy_Argument_With_Interface",
+        build: lazy_proxy_argument_with_interface,
+    },
+    Scenario {
+        name: "lazy_proxy_argument_in_service_locator",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Proxy_Argument_In_Service_Locator",
+        build: lazy_proxy_argument_in_service_locator,
+    },
+    Scenario {
+        name: "autowire_callables",
+        class: "Symfony_DI_Integration_AutowireCallable_Lazy",
+        build: autowire_callables,
+    },
     Scenario {
         name: "container9",
         class: "ProjectServiceContainer",

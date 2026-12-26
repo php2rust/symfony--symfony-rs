@@ -1,5 +1,5 @@
 //! Tests/Compiler/ValidateEnvPlaceholdersPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's. `EnvExtension` is a Rust extension standing for the
 //! `Extension` subclass; `EnvConfiguration` and
 //! `ConfigurationWithArrayNodeRequiringOneElement` are config trees.
@@ -22,6 +22,7 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::loader::from_config_error;
 use symfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, Result};
 
 use crate::support;
@@ -132,9 +133,68 @@ impl ConfigurationInterface for ConfigurationWithArrayNodeRequiringOneElement {
     }
 }
 
+/// `EnableableConfiguration`.
+struct EnableableConfiguration;
+
+impl ConfigurationInterface for EnableableConfiguration {
+    fn get_config_tree_builder(&self) -> std::result::Result<TreeBuilder, symfony_config::Error> {
+        let tree_builder = TreeBuilder::new("env_extension")?;
+        tree_builder
+            .get_root_node()
+            .children()
+            .array_node("section", None)?
+            .can_be_enabled(None)?
+            .end()
+            .end();
+
+        Ok(tree_builder)
+    }
+}
+
+/// `ConfigurationWithInlinedEnvVars`.
+struct ConfigurationWithInlinedEnvVars;
+
+impl ConfigurationInterface for ConfigurationWithInlinedEnvVars {
+    fn get_config_tree_builder(&self) -> std::result::Result<TreeBuilder, symfony_config::Error> {
+        let is_local = |v: &Value| matches!(v, Value::String(s) if s.as_bytes().starts_with(b"http://localhost/"));
+        let tree_builder = TreeBuilder::new("env_extension")?;
+        tree_builder
+            .get_root_node()
+            .children()
+            .scalar_node("level")?
+            .attribute("resolves_at_compile_time", true)
+            .end()
+            .enum_node("mode")?
+            .attribute("resolves_at_compile_time", true)
+            .values(vec![Value::from("fast"), Value::from("safe")])?
+            .validate()
+            .if_true_with(|v| matches!(v, Value::String(s) if s.as_bytes() == b"fast"))
+            .then_invalid("Not that fast.")
+            .end()?
+            .end()
+            .scalar_node("url")?
+            .attribute("resolves_at_compile_time", true)
+            .validate()
+            .if_true_with(move |v| !is_local(v))
+            .then_invalid("Not a local URL.")
+            .end()?
+            .end()
+            .scalar_node("dynamic")?
+            .end()
+            .array_node("locales", None)?
+            .attribute("resolves_at_compile_time", true)
+            .scalar_prototype()?
+            .end()
+            .end()
+            .end();
+
+        Ok(tree_builder)
+    }
+}
+
 /// `EnvExtension`.
 struct EnvExtension {
-    one_element: bool,
+    configuration: fn() -> Box<dyn ConfigurationInterface>,
     config: Mutex<Option<PhpArray>>,
     processed: Mutex<Vec<PhpArray>>,
 }
@@ -142,17 +202,16 @@ struct EnvExtension {
 impl EnvExtension {
     fn new() -> Self {
         Self {
-            one_element: false,
+            configuration: || Box::new(EnvConfiguration),
             config: Mutex::new(None),
             processed: Mutex::new(Vec::new()),
         }
     }
 
-    fn configuration(&self) -> Box<dyn ConfigurationInterface> {
-        if self.one_element {
-            Box::new(ConfigurationWithArrayNodeRequiringOneElement)
-        } else {
-            Box::new(EnvConfiguration)
+    fn with_configuration(configuration: fn() -> Box<dyn ConfigurationInterface>) -> Self {
+        Self {
+            configuration,
+            ..Self::new()
         }
     }
 
@@ -161,27 +220,20 @@ impl EnvExtension {
     }
 }
 
-fn config_error(e: &symfony_config::Error) -> Error {
-    Error::new(
-        ErrorKind::Other(e.class().name().to_string()),
-        String::from_utf8_lossy(e.get_message()).into_owned(),
-    )
-}
-
 impl ExtensionInterface for EnvExtension {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\EnvExtension"
     }
 
-    fn load(&self, configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
-        if configs.iter().all(PhpArray::is_empty) {
+    fn load(&self, configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
+        if configs.iter().all(|config| !config.is_truthy()) {
             return Ok(());
         }
 
-        let configs = PhpArray::list(configs.iter().cloned().map(Value::Array));
+        let configs = PhpArray::list(configs.iter().cloned());
         let processed = Processor::new()
-            .process_configuration(self.configuration().as_ref(), &configs)
-            .map_err(|e| config_error(&e))?;
+            .process_configuration((self.configuration)().as_ref(), &configs)
+            .map_err(|e| from_config_error(&e))?;
         self.processed.lock().unwrap().push(processed.clone());
         *self.config.lock().unwrap() = Some(processed);
         Ok(())
@@ -201,10 +253,10 @@ impl ExtensionInterface for EnvExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
-        Some(self.configuration())
+        Some((self.configuration)())
     }
 }
 
@@ -554,7 +606,7 @@ fn testEnvWithVariableNode() {
 fn testEmptyConfigFromMoreThanOneSource() {
     let mut container = ContainerBuilder::new();
     let ext = Arc::new(EnvExtension {
-        one_element: true,
+        configuration: || Box::new(ConfigurationWithArrayNodeRequiringOneElement),
         ..EnvExtension::new()
     });
     container.register_extension(ext);
@@ -584,5 +636,257 @@ fn testDiscardedEnvInConfig() {
     assert_same(
         &Value::from("1"),
         &container.get_parameter("boolish").unwrap(),
+    );
+}
+
+/// A container that reads `$_ENV` from `env`, with the extension of
+/// `ConfigurationWithInlinedEnvVars` and its `config`.
+fn inlining(env: &[(&str, &str)], config: PhpArray) -> (ContainerBuilder, Arc<EnvExtension>) {
+    let resolver = support::EnvProcessor::new();
+    for (name, value) in env {
+        resolver.set_env(name, value);
+    }
+    let mut container = ContainerBuilder::new();
+    container.set_env_var_resolver(Arc::new(resolver));
+    let ext = Arc::new(EnvExtension::with_configuration(|| {
+        Box::new(ConfigurationWithInlinedEnvVars)
+    }));
+    container.register_extension(ext.clone());
+    container.prepend_extension_config("env_extension", config);
+    (container, ext)
+}
+
+/// `$ext->getConfig()[$name]`.
+fn option(config: &Value, name: &str) -> Value {
+    config
+        .as_array()
+        .unwrap()
+        .get(&php_value::array::Key::from(name))
+        .unwrap()
+        .clone()
+}
+
+#[test]
+fn testEnvVarsAreInlinedBeforeTheExtensionIsLoaded() {
+    let (mut container, ext) = inlining(
+        &[("STATIC_LEVEL", "notice")],
+        php_array![
+            "level" => "%env(STATIC_LEVEL)%",
+            "dynamic" => "%env(STATIC_LEVEL)%",
+        ],
+    );
+
+    MergeExtensionConfigurationPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    let config = ext.get_config();
+    assert_same(&Value::from("notice"), &option(&config, "level"));
+    let dynamic = option(&config, "dynamic").to_php_string().unwrap();
+    assert!(dynamic.as_bytes().starts_with(b"env_"));
+}
+
+#[test]
+fn testInlinedEnvVarsCanUseACast() {
+    let (mut container, ext) = inlining(
+        &[("STATIC_LOCALES", "en,fr")],
+        php_array!["locales" => "%env(csv:STATIC_LOCALES)%"],
+    );
+
+    do_process(&mut container).unwrap();
+
+    assert_same(
+        &Value::Array(php_array!["en", "fr"]),
+        &option(&ext.get_config(), "locales"),
+    );
+}
+
+#[test]
+fn testInliningAnUndefinedEnvVarReportsTheOption() {
+    let (mut container, _) = inlining(&[], php_array!["level" => "%env(UNDEFINED_STATIC)%"]);
+
+    let e = do_process(&mut container).unwrap_err();
+    assert!(e.instance_of("RuntimeException"), "{e:?}");
+    assert_eq!(
+        "The value of the configuration option \"env_extension.level\" must be known when the container is compiled: Environment variable not found: \"UNDEFINED_STATIC\".",
+        e.message()
+    );
+}
+
+#[test]
+fn testInlinedEnvVarsAreValidatedByTheirValue() {
+    let (mut container, ext) = inlining(
+        &[("INLINED_MODE", "safe")],
+        php_array!["mode" => "%env(INLINED_MODE)%"],
+    );
+
+    do_process(&mut container).unwrap();
+
+    assert_same(&Value::from("safe"), &option(&ext.get_config(), "mode"));
+}
+
+#[test]
+fn testInlinedEnvVarsInsideAStringAreValidatedByTheirValue() {
+    let (mut container, ext) = inlining(
+        &[("INLINED_HOST", "localhost")],
+        php_array!["url" => "http://%env(INLINED_HOST)%/api"],
+    );
+
+    do_process(&mut container).unwrap();
+
+    assert_same(
+        &Value::from("http://localhost/api"),
+        &option(&ext.get_config(), "url"),
+    );
+}
+
+#[test]
+fn testInlinedEnvVarsAreRejectedByTheirValue() {
+    let (mut container, _) = inlining(
+        &[("INLINED_MODE", "fast")],
+        php_array!["mode" => "%env(INLINED_MODE)%"],
+    );
+
+    let e = do_process(&mut container).unwrap_err();
+    assert_eq!(INVALID_CONFIGURATION, e.class());
+    assert!(e.message().contains("Not that fast."), "{}", e.message());
+}
+
+#[test]
+fn testOverriddenValuesOfInlinedEnvVarsAreNotResolved() {
+    let (mut container, ext) = inlining(&[], php_array!["level" => "%env(UNDEFINED_STATIC)%"]);
+    container
+        .load_from_extension("env_extension", Some(php_array!["level" => "debug"]))
+        .unwrap();
+
+    do_process(&mut container).unwrap();
+
+    assert_same(&Value::from("debug"), &option(&ext.get_config(), "level"));
+}
+
+#[test]
+fn testInlinedEnvVarsAreReportedByTheirNameInTheProcessedConfig() {
+    let (mut container, _) = inlining(
+        &[
+            ("REPORTED_LEVEL", "notice"),
+            ("REPORTED_DYNAMIC", "whatever"),
+        ],
+        php_array![
+            "level" => "%env(REPORTED_LEVEL)%",
+            "dynamic" => "%env(REPORTED_DYNAMIC)%",
+        ],
+    );
+
+    let mut pass = ValidateEnvPlaceholdersPass::new();
+    MergeExtensionConfigurationPass::new()
+        .process(&mut container)
+        .unwrap();
+    RegisterEnvVarProcessorsPass
+        .process(&mut container)
+        .unwrap();
+    pass.process(&mut container).unwrap();
+
+    let config = pass
+        .get_extension_config()
+        .get("env_extension")
+        .unwrap()
+        .clone();
+    let config = container
+        .resolve_env_placeholders(Value::Array(config), &EnvFormat::Placeholder, None)
+        .unwrap();
+    assert_same(
+        &Value::from("%env(REPORTED_LEVEL)%"),
+        &option(&config, "level"),
+    );
+    assert_same(
+        &Value::from("%env(REPORTED_DYNAMIC)%"),
+        &option(&config, "dynamic"),
+    );
+}
+
+#[test]
+fn testTheEnabledNodeOfAnEnableableSectionInlinesItsEnvVar() {
+    let resolver = support::EnvProcessor::new();
+    resolver.set_env("SECTION_ENABLED", "false");
+    let mut container = ContainerBuilder::new();
+    container.set_env_var_resolver(Arc::new(resolver));
+    let ext = Arc::new(EnvExtension::with_configuration(|| {
+        Box::new(EnableableConfiguration)
+    }));
+    container.register_extension(ext.clone());
+    container.prepend_extension_config(
+        "env_extension",
+        php_array!["section" => php_array!["enabled" => "%env(bool:SECTION_ENABLED)%"]],
+    );
+
+    do_process(&mut container).unwrap();
+
+    assert_same(
+        &Value::Bool(false),
+        &option(&option(&ext.get_config(), "section"), "enabled"),
+    );
+}
+
+/// `ResolvingEnvExtension`.
+struct ResolvingEnvExtension;
+
+impl ExtensionInterface for ResolvingEnvExtension {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\ResolvingEnvExtension"
+    }
+
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
+        let level = container.resolve_env_placeholders(
+            option(&configs[0], "level"),
+            &EnvFormat::Resolve,
+            None,
+        )?;
+        container.set_parameter("resolved_level", level)
+    }
+
+    fn get_alias(&self) -> String {
+        "resolving_env_extension".to_string()
+    }
+
+    fn is_extension(&self) -> bool {
+        true
+    }
+
+    fn get_processed_configs(&self) -> Option<Vec<PhpArray>> {
+        Some(Vec::new())
+    }
+}
+
+#[test]
+fn testEnvVarsResolvedAtCompileTimeAreLogged() {
+    let (mut container, _) = inlining(
+        &[("LOGGED_LEVEL", "notice")],
+        php_array![
+            "level" => "%env(LOGGED_LEVEL)%",
+            "dynamic" => "%env(LOGGED_LEVEL)%",
+        ],
+    );
+    container.register_extension(Arc::new(ResolvingEnvExtension));
+    container.prepend_extension_config(
+        "resolving_env_extension",
+        php_array!["level" => "%env(LOGGED_LEVEL)%"],
+    );
+
+    MergeExtensionConfigurationPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    let pass = "Symfony\\Component\\DependencyInjection\\Compiler\\MergeExtensionConfigurationPass";
+    assert_eq!(
+        [
+            format!(
+                "{pass}: Inlined env var \"%env(LOGGED_LEVEL)%\" into option \"env_extension.level\"."
+            ),
+            format!(
+                "{pass}: Inlined env var \"%env(LOGGED_LEVEL)%\" while loading extension \"resolving_env_extension\"."
+            ),
+        ]
+        .as_slice(),
+        container.get_compiler().get_log()
     );
 }

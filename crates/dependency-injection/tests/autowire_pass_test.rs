@@ -1,5 +1,5 @@
 //! Tests/Compiler/AutowirePassTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; a data provider's cases
+//! v8.2.2. Names and assertions are PHPUnit's; a data provider's cases
 //! run in one test, in order. `assertEquals()` is PHP's `==`
 //! (`loose_equals`); `assertEquals($class, $reference)` compares the
 //! reference's id. The fixture classes of `autowiring_classes.php` (and
@@ -39,7 +39,7 @@ use php_value::compare::loose_equals;
 use php_value::value::PhpObject;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
-    IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+    IteratorArgument, LazyProxyArgument, ServiceClosureArgument, ServiceLocatorArgument,
 };
 use symfony_dependency_injection::attribute::{autowire, property};
 use symfony_dependency_injection::class_metadata::{
@@ -47,8 +47,8 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::compiler::{
     AutowireAsDecoratorPass, AutowirePass, AutowireRequiredMethodsPass, CompilerPassInterface,
-    DecoratorServicePass, ResolveClassPass, ResolveReferencesToAliasesPass, TagDecoratorPass,
-    new_autowire_attribute,
+    DecoratorServicePass, ResolveClassPass, ResolveLazyProxyPass, ResolveReferencesToAliasesPass,
+    TagDecoratorPass, new_autowire_attribute,
 };
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::service_object::call_method;
@@ -546,6 +546,29 @@ fn fixtures() -> Arc<ClassRegistry> {
         )
         .with_method(ctor(vec![p("arg1", "string"), decorated_inner(false)])));
     }
+    for (name, arguments) in [
+        (
+            "AsDecoratorWithinBar10",
+            php_array!["decorates" => c("AsDecoratorFoo"), "within" => c("AsDecoratorBar10")],
+        ),
+        (
+            "AsDecoratorAroundBar20",
+            php_array![
+                "decorates" => c("AsDecoratorFoo"),
+                "priority" => 20_i64,
+                "around" => c("AsDecoratorBar20"),
+            ],
+        ),
+        (
+            "AsDecoratorAroundMultiple",
+            php_array!["decorates" => c("AsDecoratorMultipleFoo"), "around" => "app.multiple"],
+        ),
+    ] {
+        add(
+            as_decorator(name, vec![attribute("AsDecorator", arguments)])
+                .with_method(ctor(vec![decorated_inner(false)])),
+        );
+    }
     add(as_decorator(
         "AsDecoratorBaz",
         vec![attribute(
@@ -705,12 +728,24 @@ fn fixtures() -> Arc<ClassRegistry> {
     let as_tag = |s: &str| k(s).with_interfaces(&[&c("AsTagDecoratorInterface")]);
     add(as_tag("AsTagDecoratorFoo"));
     add(as_tag("AsTagDecoratorBar"));
-    let mut tag_service = as_tag("AsTagDecoratorService").with_method(ctor(vec![with(
-        p("inner", &c("AsTagDecoratorInterface")),
-        attribute("AutowireDecorated", PhpArray::new()),
-    )]));
-    tag_service.attributes = vec![attribute("AsTagDecorator", php_array!["test.tag"])];
-    add(tag_service);
+    for (name, arguments) in [
+        ("AsTagDecoratorService", php_array!["test.tag"]),
+        (
+            "AsTagDecoratorAroundService",
+            php_array!["tag" => "test.tag", "around" => c("AsTagDecoratorService")],
+        ),
+        (
+            "AsTagDecoratorAroundServiceId",
+            php_array!["tag" => "test.tag", "around" => "app.tag_decorator"],
+        ),
+    ] {
+        let mut tag_service = as_tag(name).with_method(ctor(vec![with(
+            p("inner", &c("AsTagDecoratorInterface")),
+            attribute("AutowireDecorated", PhpArray::new()),
+        )]));
+        tag_service.attributes = vec![attribute("AsTagDecorator", arguments)];
+        add(tag_service);
+    }
 
     // Tests/Fixtures
     add(ClassMetadata::interface(&fx("BarInterface")));
@@ -1336,6 +1371,36 @@ fn testParameterWithNullableIntersectionIsAutowiredWhenAliasExists() {
     autowire(&mut container).unwrap();
 
     assert_eq!("b", string(&argument(&container, "opt", 0)));
+}
+
+#[test]
+fn testNullableIntersectionTypedReferenceIsAutowired() {
+    let mut container = container();
+
+    container.register("b", Some("stdClass")).unwrap();
+    container.set_alias(&c("CollisionInterface"), "b").unwrap();
+    container.set_alias(&c("AnotherInterface"), "b").unwrap();
+
+    let type_ = format!(
+        "({}&{})|null",
+        c("CollisionInterface"),
+        c("AnotherInterface")
+    );
+    container
+        .register("some_locator", Some("stdClass"))
+        .unwrap()
+        .add_argument(Reference::typed(
+            type_.as_str(),
+            type_.as_str(),
+            InvalidBehavior::Ignore,
+            None,
+            PhpArray::new(),
+        ))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    autowire(&mut container).unwrap();
+
+    assert_eq!("b", string(&argument(&container, "some_locator", 0)));
 }
 
 #[test]
@@ -2521,6 +2586,130 @@ fn testAsDecoratorAttribute() {
     );
 }
 
+#[track_caller]
+fn assert_order_tag(container: &ContainerBuilder, id: &str, expected: PhpArray) {
+    let actual = container
+        .get_definition(id)
+        .unwrap()
+        .tag("container.decoration_order");
+    assert!(
+        Value::Array(PhpArray::list([Value::Array(expected)]))
+            .identical(&Value::Array(actual.clone())),
+        "{actual:?}"
+    );
+}
+
+fn alias(container: &ContainerBuilder, id: &str) -> String {
+    container.get_alias(id).unwrap().id()
+}
+
+#[test]
+fn testAsDecoratorAttributeWithOrderConstraints() {
+    let mut container = container();
+
+    container.register(&c("AsDecoratorFoo"), None).unwrap();
+    for (name, argument) in [
+        ("AsDecoratorAroundBar20", false),
+        ("AsDecoratorBar10", true),
+        ("AsDecoratorBar20", true),
+        ("AsDecoratorWithinBar10", false),
+    ] {
+        let definition = container.register(&c(name), None).unwrap();
+        definition.set_autowired(true);
+        if argument {
+            definition.set_argument(0, "arg1");
+        }
+    }
+
+    resolve_classes(&mut container);
+    AutowireAsDecoratorPass.process(&mut container).unwrap();
+
+    let within = c("AsDecoratorWithinBar10");
+    let around = c("AsDecoratorAroundBar20");
+    let decorated = container
+        .get_definition(&within)
+        .unwrap()
+        .decorated_service()
+        .unwrap();
+    assert!(
+        Value::Array(php_array![c("AsDecoratorFoo"), Value::Null, 0_i64])
+            .identical(&Value::Array(decorated.to_array()))
+    );
+    assert_order_tag(
+        &container,
+        &within,
+        php_array!["within" => php_array![c("AsDecoratorBar10")], "priority" => Value::Null],
+    );
+    assert_order_tag(
+        &container,
+        &around,
+        php_array!["around" => php_array![c("AsDecoratorBar20")]],
+    );
+    assert!(
+        !container
+            .get_definition(&c("AsDecoratorBar10"))
+            .unwrap()
+            .has_tag("container.decoration_order")
+    );
+
+    DecoratorServicePass::new().process(&mut container).unwrap();
+    autowire(&mut container).unwrap();
+
+    let bar10 = c("AsDecoratorBar10");
+    assert_eq!(bar10, alias(&container, &c("AsDecoratorFoo")));
+    assert_eq!(within, alias(&container, &format!("{bar10}.inner")));
+    assert_eq!(around, alias(&container, &format!("{within}.inner")));
+    assert_eq!(
+        c("AsDecoratorBar20"),
+        alias(&container, &format!("{around}.inner"))
+    );
+    assert_eq!(
+        Some(10),
+        container
+            .get_definition(&within)
+            .unwrap()
+            .decoration_priority()
+    );
+}
+
+#[test]
+fn testAsDecoratorAttributeReplacesTheOrderConstraintsDeclaredElsewhereOnlyWithItsOwn() {
+    let mut container = container();
+
+    container.register(&c("AsDecoratorFoo"), None).unwrap();
+    container
+        .register(&c("AsDecoratorBar10"), None)
+        .unwrap()
+        .set_autowired(true)
+        .set_argument(0, "arg1")
+        .add_tag(
+            "container.decoration_order",
+            php_array!["within" => php_array!["foo"]],
+        );
+    container
+        .register(&c("AsDecoratorWithinBar10"), None)
+        .unwrap()
+        .set_autowired(true)
+        .add_tag(
+            "container.decoration_order",
+            php_array!["around" => php_array!["foo"]],
+        );
+
+    resolve_classes(&mut container);
+    AutowireAsDecoratorPass.process(&mut container).unwrap();
+
+    assert_order_tag(
+        &container,
+        &c("AsDecoratorBar10"),
+        php_array!["within" => php_array!["foo"]],
+    );
+    assert_order_tag(
+        &container,
+        &c("AsDecoratorWithinBar10"),
+        php_array!["within" => php_array![c("AsDecoratorBar10")], "priority" => Value::Null],
+    );
+}
+
 #[test]
 fn testMultipleAsDecoratorAttribute() {
     let mut container = container();
@@ -2628,6 +2817,133 @@ fn testAsTagDecoratorAttribute() {
 }
 
 #[test]
+fn testAsTagDecoratorAttributeWithOrderConstraints() {
+    let mut container = container();
+
+    let foo = c("AsTagDecoratorFoo");
+    container
+        .register(&foo, None)
+        .unwrap()
+        .add_tag("test.tag", PhpArray::new());
+    for name in ["AsTagDecoratorAroundService", "AsTagDecoratorService"] {
+        container
+            .register(&c(name), Some(&c(name)))
+            .unwrap()
+            .set_autowired(true);
+    }
+
+    autowire(&mut container).unwrap();
+    AutowireAsDecoratorPass.process(&mut container).unwrap();
+
+    let around_template = format!(
+        ".tag_decorator.test.tag.{}",
+        c("AsTagDecoratorAroundService")
+    );
+    assert!(
+        Value::Array(PhpArray::list([Value::Array(
+            php_array!["decorates_tag" => "test.tag", "priority" => 0_i64]
+        )]))
+        .identical(&Value::Array(
+            container
+                .get_definition(&around_template)
+                .unwrap()
+                .tag("container.tag_decorator")
+        ))
+    );
+    assert_order_tag(
+        &container,
+        &around_template,
+        php_array![
+            "around" => php_array![c("AsTagDecoratorService")],
+            "priority" => Value::Null,
+            "alias" => c("AsTagDecoratorAroundService"),
+        ],
+    );
+
+    TagDecoratorPass.process(&mut container).unwrap();
+    DecoratorServicePass::new().process(&mut container).unwrap();
+
+    let around_decorator = format!(".decorator.{foo}.{around_template}");
+    let service_decorator = format!(
+        ".decorator.{foo}..tag_decorator.test.tag.{}",
+        c("AsTagDecoratorService")
+    );
+    assert_eq!(around_decorator, alias(&container, &foo));
+    assert_eq!(
+        service_decorator,
+        alias(&container, &format!("{around_decorator}.inner"))
+    );
+}
+
+#[test]
+fn testRepeatedAsDecoratorAttributeCanBeTargetedByServiceId() {
+    let mut container = container();
+
+    let foo = c("AsDecoratorMultipleFoo");
+    container.register(&foo, None).unwrap();
+    container
+        .register(&c("AsDecoratorMultipleBar"), None)
+        .unwrap();
+    container
+        .register(&c("AsDecoratorAroundMultiple"), None)
+        .unwrap()
+        .set_autowired(true);
+    container
+        .register("app.multiple", Some(&c("AsDecoratorMultiple")))
+        .unwrap()
+        .set_autowired(true)
+        .set_argument(0, "arg1");
+
+    resolve_classes(&mut container);
+    AutowireAsDecoratorPass.process(&mut container).unwrap();
+    DecoratorServicePass::new().process(&mut container).unwrap();
+
+    let around = c("AsDecoratorAroundMultiple");
+    assert_eq!(around, alias(&container, &foo));
+    assert_eq!(
+        format!(".decorator.{foo}.app.multiple"),
+        alias(&container, &format!("{around}.inner"))
+    );
+}
+
+#[test]
+fn testAsTagDecoratorAttributeCanBeTargetedByServiceId() {
+    let mut container = container();
+
+    let foo = c("AsTagDecoratorFoo");
+    container
+        .register(&foo, None)
+        .unwrap()
+        .add_tag("test.tag", PhpArray::new());
+    container
+        .register(
+            &c("AsTagDecoratorAroundServiceId"),
+            Some(&c("AsTagDecoratorAroundServiceId")),
+        )
+        .unwrap()
+        .set_autowired(true);
+    container
+        .register("app.tag_decorator", Some(&c("AsTagDecoratorService")))
+        .unwrap()
+        .set_autowired(true);
+
+    autowire(&mut container).unwrap();
+    AutowireAsDecoratorPass.process(&mut container).unwrap();
+    TagDecoratorPass.process(&mut container).unwrap();
+    DecoratorServicePass::new().process(&mut container).unwrap();
+
+    let around_decorator = format!(
+        ".decorator.{foo}..tag_decorator.test.tag.{}",
+        c("AsTagDecoratorAroundServiceId")
+    );
+    assert_eq!(around_decorator, alias(&container, &foo));
+    assert_eq!(
+        format!(".decorator.{foo}..tag_decorator.test.tag.app.tag_decorator"),
+        alias(&container, &format!("{around_decorator}.inner"))
+    );
+}
+
+#[test]
 fn testTypeSymbolExcluded() {
     let mut container = container();
 
@@ -2713,8 +3029,22 @@ fn testLazyServiceAttribute() {
 
     autowire(&mut container).unwrap();
 
-    let expected = Reference::new(format!(".lazy.{}", c("A")));
-    assert_equals(Value::from(expected), argument(&container, "foo", 0));
+    let expected =
+        LazyProxyArgument::new(typed_reference("A"), &Value::Array(php_array![])).unwrap();
+    assert_equals(expected.to_value(), argument(&container, "foo", 0));
+
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
+
+    let lazy_id = format!(".lazy.{}", c("A"));
+    expected
+        .set_values(&php_array![
+            typed_reference("A"),
+            php_array![],
+            Reference::new(lazy_id.as_str()),
+        ])
+        .unwrap();
+    assert_equals(expected.to_value(), argument(&container, "foo", 0));
+    assert!(container.get_definition(&lazy_id).unwrap().is_lazy());
 }
 
 #[test]
@@ -2750,8 +3080,35 @@ fn testLazyServiceAttributeOnAlreadyLazyService() {
 
     autowire(&mut container).unwrap();
 
+    let expected =
+        LazyProxyArgument::new(typed_reference("A"), &Value::Array(php_array![])).unwrap();
+    assert_equals(expected.to_value(), argument(&container, "foo", 0));
+
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
+
     assert_eq!(c("A"), string(&argument(&container, "foo", 0)));
     assert!(!container.has_definition(&format!(".lazy.{}", c("A"))));
+}
+
+/// `new TypedReference($short::class, $short::class)`.
+fn typed_reference(short: &str) -> Reference {
+    Reference::typed(
+        c(short),
+        c(short),
+        InvalidBehavior::Exception,
+        None,
+        PhpArray::new(),
+    )
+}
+
+/// `(string) $container->getDefinition('foo')->getArgument(0)->getValues()[2]`.
+fn lazy_proxy_id(container: &ContainerBuilder) -> String {
+    LazyProxyArgument::from_value(&argument(container, "foo", 0))
+        .unwrap()
+        .resolved_reference()
+        .unwrap()
+        .id()
+        .to_owned()
 }
 
 fn proxy_tag(interfaces: &[&str]) -> Value {
@@ -2782,8 +3139,17 @@ fn testLazyServiceAttributeWithInterface() {
 
     autowire(&mut container).unwrap();
 
+    let expected = LazyProxyArgument::new(
+        typed_reference("FinalLazyProxyImplementation"),
+        &Value::from(c("LazyProxyTestInterface")),
+    )
+    .unwrap();
+    assert_equals(expected.to_value(), argument(&container, "foo", 0));
+
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
+
     let definition = container
-        .get_definition(&string(&argument(&container, "foo", 0)))
+        .get_definition(&lazy_proxy_id(&container))
         .unwrap();
 
     assert!(definition.is_lazy());
@@ -2812,9 +3178,10 @@ fn testLazyServiceAttributeWithInterfaceProxiesUnionType() {
         .set_autowired(true);
 
     autowire(&mut container).unwrap();
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
 
     let definition = container
-        .get_definition(&string(&argument(&container, "foo", 0)))
+        .get_definition(&lazy_proxy_id(&container))
         .unwrap();
 
     assert!(definition.is_lazy());
@@ -2845,9 +3212,10 @@ fn testLazyServiceAttributeWithInterfaceProxiesWholeIntersectionType() {
         .set_autowired(true);
 
     autowire(&mut container).unwrap();
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
 
     let definition = container
-        .get_definition(&string(&argument(&container, "foo", 0)))
+        .get_definition(&lazy_proxy_id(&container))
         .unwrap();
 
     assert!(definition.is_lazy());

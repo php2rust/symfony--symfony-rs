@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveClassPassTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; data providers are
+//! 7e8d8611. Names and assertions are PHPUnit's; data providers are
 //! loops. Fixture classes are class metadata: `CaseSensitiveClass`, the
 //! test class itself, and for the autoloader test a class whose
 //! interface is not registered (it fails to load, as in PHP).

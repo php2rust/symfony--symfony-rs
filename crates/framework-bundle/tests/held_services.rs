@@ -383,7 +383,7 @@ fn a_held_service_works_as_in_php(
         } else {
             Some((booted, container))
         };
-        if action.starts_with("reset") && !used && id == "router" {
+        if action != "drop" && !used && id == "router" {
             has_lost_its_routes(name, &service);
         } else {
             assert_use(&case["after"], name, &service, &context);

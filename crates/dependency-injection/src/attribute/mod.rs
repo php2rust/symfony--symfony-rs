@@ -12,6 +12,7 @@
 //! Upstream: none
 
 pub mod as_alias;
+pub mod as_callable;
 pub mod as_decorator;
 pub mod as_tag_decorator;
 pub mod as_tagged_item;
@@ -20,6 +21,7 @@ pub mod autoconfigure_resource_tag;
 pub mod autoconfigure_tag;
 pub mod autowire;
 pub mod autowire_callable;
+pub mod autowire_class_map;
 pub mod autowire_decorated;
 pub mod autowire_inline;
 pub mod autowire_iterator;
@@ -44,6 +46,8 @@ use crate::exception::{Error, Result};
 
 /// `AsAlias::class`.
 pub const AS_ALIAS: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias";
+/// `AsCallable::class`.
+pub const AS_CALLABLE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsCallable";
 /// `AsDecorator::class`.
 pub const AS_DECORATOR: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsDecorator";
 /// `AsTagDecorator::class`.
@@ -64,6 +68,9 @@ pub const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\
 /// `AutowireCallable::class`.
 pub const AUTOWIRE_CALLABLE: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable";
+/// `AutowireClassMap::class`.
+pub const AUTOWIRE_CLASS_MAP: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireClassMap";
 /// `AutowireDecorated::class`.
 pub const AUTOWIRE_DECORATED: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireDecorated";
@@ -105,6 +112,7 @@ fn core_parent(class: &str) -> Option<&'static str> {
         (AUTOWIRE_INLINE, AUTOWIRE),
         (AUTOWIRE_CALLABLE, AUTOWIRE_INLINE),
         (AUTOWIRE_METHOD_OF, AUTOWIRE_CALLABLE),
+        (AUTOWIRE_CLASS_MAP, AUTOWIRE),
         (AUTOWIRE_ITERATOR, AUTOWIRE),
         (AUTOWIRE_LOCATOR, AUTOWIRE),
         (AUTOWIRE_SERVICE_CLOSURE, AUTOWIRE),
@@ -228,7 +236,7 @@ pub fn new_instance_in(registry: &ClassRegistry, attribute: &AttributeMetadata) 
 pub(crate) fn decoration_arguments(
     attribute: &AttributeMetadata,
     first: &str,
-) -> Result<(String, i64, i64)> {
+) -> Result<(String, Option<i64>, i64)> {
     let Some(target) = arg(attribute, 0, first)
         .and_then(|v| v.to_php_string().map(|s| s.to_string_lossy().into_owned()))
     else {
@@ -237,17 +245,14 @@ pub(crate) fn decoration_arguments(
             attribute.class
         )));
     };
-    let int = |v: Option<Value>, default: i64| match v {
-        Some(Value::Int(i)) => i,
-        _ => default,
+    let int = |v: Option<Value>| match v {
+        Some(Value::Int(i)) => Some(i),
+        _ => None,
     };
     Ok((
         target,
-        int(arg(attribute, 1, "priority"), 0),
-        int(
-            arg(attribute, 2, "onInvalid"),
-            InvalidBehavior::Exception.as_int(),
-        ),
+        int(arg(attribute, 1, "priority")),
+        int(arg(attribute, 2, "onInvalid")).unwrap_or(InvalidBehavior::Exception.as_int()),
     ))
 }
 
@@ -297,6 +302,11 @@ fn core_new_instance(attribute: &AttributeMetadata) -> Option<Result<Value>> {
         let service = string_arg(attribute, 0, "service").unwrap_or_default();
         return Some(Ok(autowire_service_closure::new(&service)));
     }
+    if k == key(AUTOWIRE_CLASS_MAP) {
+        return Some(Ok(autowire_class_map::new(
+            &autowire_class_map::Arguments::from_attribute(attribute),
+        )));
+    }
     if k == key(AUTOWIRE_ITERATOR) {
         return Some(Ok(autowire_iterator::new(attribute)));
     }
@@ -315,6 +325,11 @@ fn core_new_instance(attribute: &AttributeMetadata) -> Option<Result<Value>> {
         return Some(Ok(as_alias::new(&as_alias::Arguments::from_attribute(
             attribute,
         ))));
+    }
+    if k == key(AS_CALLABLE) {
+        return Some(Ok(as_callable::new(
+            &as_callable::Arguments::from_attribute(attribute),
+        )));
     }
     if k == key(AS_DECORATOR) {
         return Some(

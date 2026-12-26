@@ -1,5 +1,5 @@
 //! Tests/Compiler/RegisterEnvVarProcessorsPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's. `SimpleProcessor` and `BadProcessor` are class metadata
 //! whose `getProvidedTypes()` gives its result.
 //!

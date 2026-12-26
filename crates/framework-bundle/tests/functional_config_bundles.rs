@@ -59,7 +59,7 @@ impl ExtensionInterface for DefaultConfigTestExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         let config = self
             .base
             .process_configuration(&DefaultConfigConfiguration, configs)?;
@@ -84,7 +84,7 @@ impl ExtensionInterface for DefaultConfigTestExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(format!(
@@ -94,7 +94,7 @@ impl ExtensionInterface for DefaultConfigTestExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(DefaultConfigConfiguration))
@@ -110,7 +110,7 @@ impl ExtensionInterface for ExtensionWithoutConfigTestExtension {
         "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\ExtensionWithoutConfigTestBundle\\DependencyInjection\\ExtensionWithoutConfigTestExtension"
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 

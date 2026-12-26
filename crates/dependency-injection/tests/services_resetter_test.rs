@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\DependencyInjection\Tests\ServicesResetterTest
 //! from Tests/ServicesResetterTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's.
+//! v8.2.2. Names and assertions are PHPUnit's.
 //!
 //! The fixtures (`ResettableService`, `ClearableService`,
 //! `MultiResettableService`, `LazyResettableService`) are
@@ -12,12 +12,18 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ServicesResetterTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex};
 
-use php_value::Value;
+use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::{Error, ErrorKind, ResetMap, ServiceObject, ServicesResetter};
+use symfony_dependency_injection::service_object::{
+    RESET_INTERFACE, SHUTDOWN_INTERFACE, initialize_lazy_object, is_uninitialized_lazy_object,
+};
+use symfony_dependency_injection::{
+    Error, ErrorKind, ResetMap, ResetMethod, ServiceObject, ServicesResetter,
+    ServicesResetterInterface,
+};
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 
@@ -68,13 +74,13 @@ fn services(pairs: Vec<(&str, Value)>) -> RewindableGenerator {
     )
 }
 
-fn methods(pairs: &[(&str, &[&str])]) -> Vec<(String, Vec<String>)> {
+fn methods(pairs: &[(&str, &[&str])]) -> Vec<(String, Vec<ResetMethod>)> {
     pairs
         .iter()
         .map(|(id, methods)| {
             (
                 (*id).to_owned(),
-                methods.iter().map(|&m| m.to_owned()).collect(),
+                methods.iter().map(|&m| m.into()).collect(),
             )
         })
         .collect()
@@ -118,6 +124,223 @@ fn testResetServices() {
     assert_eq!(1, count(&reset_second));
 }
 
+/// The `$calls` array of a service.
+#[derive(Clone, Default)]
+struct Calls(Arc<Mutex<PhpArray>>);
+
+impl Calls {
+    fn push(&self, call: impl Into<Value>) {
+        self.0.lock().unwrap().push(call.into()).unwrap();
+    }
+
+    #[track_caller]
+    fn assert_same(&self, expected: PhpArray) {
+        let actual = Value::Array(self.0.lock().unwrap().clone());
+        assert!(Value::Array(expected).identical(&actual), "{actual:?}");
+    }
+
+    /// `reset(bool $shutdown = false)`: adds `[$shutdown, func_num_args()]`.
+    fn flag(&self) -> impl Fn(&ServiceObject, &[Value]) -> Method + Send + Sync + 'static {
+        let calls = self.clone();
+        move |_, arguments| {
+            calls.push(php_array![shutdown(arguments), count_of(arguments)]);
+            Ok(Value::Null)
+        }
+    }
+
+    /// A method without parameters: adds `[$name, func_num_args()]`.
+    fn named(
+        &self,
+        name: &'static str,
+    ) -> impl Fn(&ServiceObject, &[Value]) -> Method + Send + Sync + 'static {
+        let calls = self.clone();
+        move |_, arguments| {
+            calls.push(php_array![name, count_of(arguments)]);
+            Ok(Value::Null)
+        }
+    }
+}
+
+type Method = symfony_dependency_injection::Result<Value>;
+
+/// `$shutdown` of `reset(bool $shutdown = false)`.
+fn shutdown(arguments: &[Value]) -> Value {
+    arguments.first().cloned().unwrap_or(Value::Bool(false))
+}
+
+/// `\func_num_args()`.
+fn count_of(arguments: &[Value]) -> i64 {
+    i64::try_from(arguments.len()).unwrap()
+}
+
+/// `ShutdownAwareService`, whose `$calls` are the flags it got.
+fn shutdown_aware_service(calls: &Calls) -> ServiceObject {
+    let calls = calls.clone();
+    ServiceObject::new(format!("{FIXTURES}ShutdownAwareService"))
+        .implements(RESET_INTERFACE)
+        .implements(SHUTDOWN_INTERFACE)
+        .method("reset", move |_, arguments| {
+            calls.push(shutdown(arguments));
+            Ok(Value::Null)
+        })
+}
+
+/// The methods as a compiled container lists them.
+fn reset_methods(methods: &PhpArray) -> Vec<ResetMethod> {
+    methods.values().map(ResetMethod::from_value).collect()
+}
+
+/// A resetter of `service`, in the services or, if not shared, in the
+/// reset map.
+fn resetter_of(service: &Value, methods: &PhpArray, non_shared: bool) -> ServicesResetter {
+    let methods = reset_methods(methods);
+    if non_shared {
+        let reset_map = ResetMap::new();
+        reset_map.insert(service.as_object().unwrap(), methods);
+        return ServicesResetter::new(services(Vec::new()), Vec::new(), Some(reset_map));
+    }
+    ServicesResetter::new(
+        services(vec![("service", service.clone())]),
+        vec![("service".to_owned(), methods)],
+        None,
+    )
+}
+
+#[test]
+fn testResetPassesShutdownFlagOnlyToOptedInMethods() {
+    for non_shared in [false, true] {
+        let calls = Calls::default();
+        let service = ServiceObject::new("class@anonymous")
+            .method("reset", calls.flag())
+            .method("clear", calls.named("clear"))
+            .into_value();
+        let methods = php_array![
+            php_array!["reset", false, "flag"],
+            "?missing",
+            php_array!["missingWithFlag", true, "flag"],
+            php_array!["clear", false, Value::Null],
+            php_array!["reset", false, Value::Null],
+            "clear",
+        ];
+        let resetter = resetter_of(&service, &methods, non_shared);
+
+        resetter.reset().unwrap();
+        resetter.shutdown().unwrap();
+        resetter.reset().unwrap();
+
+        calls.assert_same(php_array![
+            php_array![false, 0],
+            php_array!["clear", 0],
+            php_array![false, 0],
+            php_array!["clear", 0],
+            php_array![true, 1],
+            php_array!["clear", 0],
+            php_array![false, 0],
+            php_array!["clear", 0],
+        ]);
+    }
+}
+
+#[test]
+fn testResetAcceptsTheMethodsOfContainersCompiledBeforeTheirNormalization() {
+    let calls = Calls::default();
+    let service = ServiceObject::new("class@anonymous")
+        .method("reset", calls.flag())
+        .method("close", calls.named("close"))
+        .into_value();
+    let methods = php_array![
+        php_array!["reset" => "flag"],
+        php_array!["?missing" => Value::Null],
+        php_array!["close" => "only"],
+    ];
+    let resetter = resetter_of(&service, &methods, false);
+
+    resetter.reset().unwrap();
+    resetter.shutdown().unwrap();
+
+    calls.assert_same(php_array![
+        php_array![false, 0],
+        php_array![true, 1],
+        php_array!["close", 0],
+    ]);
+}
+
+#[test]
+fn testShutdownOnlyMethods() {
+    for non_shared in [false, true] {
+        let calls = Calls::default();
+        let service = {
+            let calls = calls.clone();
+            ServiceObject::new("class@anonymous")
+                .method("close", move |_, arguments| {
+                    calls.push(count_of(arguments));
+                    Ok(Value::Null)
+                })
+                .into_value()
+        };
+        let methods = php_array![
+            php_array!["close", false, "only"],
+            php_array!["missing", true, "only"],
+        ];
+        let resetter = resetter_of(&service, &methods, non_shared);
+
+        resetter.reset().unwrap();
+        resetter.reset().unwrap();
+        calls.assert_same(PhpArray::new());
+
+        resetter.shutdown().unwrap();
+        resetter.shutdown().unwrap();
+        calls.assert_same(php_array![0]);
+    }
+}
+
+#[test]
+fn testShutdownThroughContract() {
+    let calls = Calls::default();
+    let service = shutdown_aware_service(&calls).into_value();
+    let methods = php_array![php_array!["reset", false, "flag"]];
+    let resetter: &dyn ServicesResetterInterface = &resetter_of(&service, &methods, false);
+
+    resetter.shutdown().unwrap();
+
+    calls.assert_same(php_array![true]);
+}
+
+#[test]
+fn testResetSameInstanceWithDifferentMethods() {
+    for shutdown in [false, true] {
+        let calls = Calls::default();
+        let method = |name: &'static str| {
+            let calls = calls.clone();
+            move |_: &ServiceObject, _: &[Value]| -> Method {
+                calls.push(name);
+                Ok(Value::Null)
+            }
+        };
+        let service = ServiceObject::new("class@anonymous")
+            .method("reset", method("reset"))
+            .method("clear", method("clear"))
+            .into_value();
+        let method = |name: &str| vec![ResetMethod::new(name, false, None)];
+        let resetter = ServicesResetter::new(
+            services(vec![("first", service.clone()), ("second", service)]),
+            vec![
+                ("first".to_owned(), method("reset")),
+                ("second".to_owned(), method("clear")),
+            ],
+            None,
+        );
+
+        if shutdown {
+            resetter.shutdown().unwrap();
+        } else {
+            resetter.reset().unwrap();
+        }
+
+        calls.assert_same(php_array!["reset", "clear"]);
+    }
+}
+
 #[test]
 fn testResetLazyServices() {
     let lazy_counter = counter();
@@ -156,13 +379,44 @@ fn testResetLazyServices() {
 }
 
 #[test]
+fn testResetNativeLazyObjects() {
+    let resets = counter();
+    let lazy_resets = counter();
+    let new =
+        |resets: &Counter| ServiceObject::new("class@anonymous").method("reset", bump(resets));
+    let lazy_service = {
+        let instance = new(&lazy_resets);
+        ServiceObject::lazy_proxy("class@anonymous", &[], &["reset"], move || Ok(instance))
+            .into_value()
+    };
+    let resetter = ServicesResetter::new(
+        services(vec![
+            ("service", new(&resets).into_value()),
+            ("lazy", lazy_service.clone()),
+        ]),
+        methods(&[("service", &["reset"]), ("lazy", &["reset"])]),
+        None,
+    );
+
+    resetter.reset().unwrap();
+    assert_eq!(1, count(&resets));
+    assert!(is_uninitialized_lazy_object(&lazy_service));
+
+    initialize_lazy_object(&lazy_service).unwrap();
+    resetter.reset().unwrap();
+
+    assert_eq!(2, count(&resets));
+    assert_eq!(1, count(&lazy_resets));
+}
+
+#[test]
 fn testResetNonSharedServices() {
     let resettable = counter();
     let reset_map = ResetMap::new();
     let non_shared_instance = resettable_service(&resettable).into_value();
     reset_map.insert(
         non_shared_instance.as_object().unwrap(),
-        vec!["reset".to_owned()],
+        vec!["reset".into()],
     );
 
     let resetter = ServicesResetter::new(services(Vec::new()), Vec::new(), Some(reset_map));
@@ -179,7 +433,7 @@ fn testResetMixedSharedAndNonSharedServices() {
     let non_shared_instance = clearable_service(&clearable).into_value();
     reset_map.insert(
         non_shared_instance.as_object().unwrap(),
-        vec!["clear".to_owned()],
+        vec!["clear".into()],
     );
 
     let resetter = ServicesResetter::new(
@@ -199,7 +453,7 @@ fn testResetNonSharedWithOptionalMethod() {
     let instance = ServiceObject::new("stdClass").into_value();
     reset_map.insert(
         instance.as_object().unwrap(),
-        vec!["?nonExistentMethod".to_owned()],
+        vec!["?nonExistentMethod".into()],
     );
 
     let resetter = ServicesResetter::new(services(Vec::new()), Vec::new(), Some(reset_map));
@@ -213,7 +467,7 @@ fn testNonSharedInstancesGarbageCollected() {
     let resettable = counter();
     let reset_map = ResetMap::new();
     let instance = resettable_service(&resettable).into_value();
-    reset_map.insert(instance.as_object().unwrap(), vec!["reset".to_owned()]);
+    reset_map.insert(instance.as_object().unwrap(), vec!["reset".into()]);
 
     assert_eq!(1, reset_map.count());
 

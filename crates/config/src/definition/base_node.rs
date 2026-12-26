@@ -344,7 +344,7 @@ impl Node {
     /// What PHP's cycle collector does to a tree: its nodes, which hold
     /// their parent and their children, are freed unless something
     /// outside of the tree holds one of them.
-    pub(crate) fn collect_cycle(self) {
+    pub fn collect_cycle(self) {
         fn edges(inner: &Inner) -> Vec<Node> {
             let (array, prototyped) = match &inner.kind {
                 Kind::Array(array) => (Some(array), None),

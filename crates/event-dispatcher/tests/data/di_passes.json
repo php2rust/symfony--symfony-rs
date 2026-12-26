@@ -141,37 +141,37 @@
                     "numeric",
                     "s",
                     "onNumeric",
-                    7
+                    "7"
                 ],
                 [
                     "spaced",
                     "s",
                     "onSpaced",
-                    12
+                    " 12 "
                 ],
                 [
                     "bool",
                     "s",
                     "onBool",
-                    1
+                    true
                 ],
                 [
                     "float",
                     "s",
                     "onFloat",
-                    2
+                    2.0
                 ],
                 [
                     "fraction",
                     "s",
                     "onFraction",
-                    1
+                    1.9
                 ],
                 [
                     "exponent",
                     "s",
                     "onExponent",
-                    100
+                    "1e2"
                 ],
                 [
                     "list",
@@ -189,10 +189,10 @@
                     "list",
                     "s",
                     "onThird",
-                    -4
+                    "-4"
                 ],
                 [
-                    "0",
+                    0,
                     "s",
                     "onZero",
                     0
@@ -210,19 +210,52 @@
     },
     {
         "name": "subscriber_BadPriority",
-        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, string given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 166"
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "bad",
+                    "s",
+                    "onBad",
+                    "abc"
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
     },
     {
         "name": "subscriber_BadListPriority",
-        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, array given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 169"
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "bad",
+                    "s",
+                    "onBad",
+                    []
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
     },
     {
         "name": "subscriber_BadStringListener",
-        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, string given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 166"
+        "calls": {
+            "event_dispatcher": [
+                [
+                    "bad",
+                    "s",
+                    "ok",
+                    "yz"
+                ]
+            ]
+        },
+        "tags": {},
+        "parameters": {}
     },
     {
         "name": "subscriber_BadStringListenerInList",
-        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::addListener(): Argument #3 ($priority) must be of type int, string given, called in /demo/vendor/symfony/event-dispatcher/EventDispatcher.php on line 169"
+        "error": "TypeError: Symfony\\Component\\EventDispatcher\\DependencyInjection\\ExtractingEventDispatcher::getConstraints(): Argument #1 ($params) must be of type array, string given, called in /demo/vendor/symfony/event-dispatcher/DependencyInjection/RegisterListenersPass.php on line 448"
     },
     {
         "name": "subscriber_dispatchers",
@@ -250,37 +283,37 @@
                     "numeric",
                     "s",
                     "onNumeric",
-                    7
+                    "7"
                 ],
                 [
                     "spaced",
                     "s",
                     "onSpaced",
-                    12
+                    " 12 "
                 ],
                 [
                     "bool",
                     "s",
                     "onBool",
-                    1
+                    true
                 ],
                 [
                     "float",
                     "s",
                     "onFloat",
-                    2
+                    2.0
                 ],
                 [
                     "fraction",
                     "s",
                     "onFraction",
-                    1
+                    1.9
                 ],
                 [
                     "exponent",
                     "s",
                     "onExponent",
-                    100
+                    "1e2"
                 ],
                 [
                     "list",
@@ -298,10 +331,10 @@
                     "list",
                     "s",
                     "onThird",
-                    -4
+                    "-4"
                 ],
                 [
-                    "0",
+                    0,
                     "s",
                     "onZero",
                     0
@@ -336,37 +369,37 @@
                     "numeric",
                     "s",
                     "onNumeric",
-                    7
+                    "7"
                 ],
                 [
                     "spaced",
                     "s",
                     "onSpaced",
-                    12
+                    " 12 "
                 ],
                 [
                     "bool",
                     "s",
                     "onBool",
-                    1
+                    true
                 ],
                 [
                     "float",
                     "s",
                     "onFloat",
-                    2
+                    2.0
                 ],
                 [
                     "fraction",
                     "s",
                     "onFraction",
-                    1
+                    1.9
                 ],
                 [
                     "exponent",
                     "s",
                     "onExponent",
-                    100
+                    "1e2"
                 ],
                 [
                     "list",
@@ -384,10 +417,10 @@
                     "list",
                     "s",
                     "onThird",
-                    -4
+                    "-4"
                 ],
                 [
-                    "0",
+                    0,
                     "s",
                     "onZero",
                     0
@@ -414,7 +447,7 @@
                     0
                 ],
                 [
-                    "7",
+                    7,
                     "s",
                     "onC",
                     0
@@ -528,37 +561,37 @@
                     "numeric",
                     "s",
                     "onNumeric",
-                    7
+                    "7"
                 ],
                 [
                     "spaced",
                     "s",
                     "onSpaced",
-                    12
+                    " 12 "
                 ],
                 [
                     "bool",
                     "s",
                     "onBool",
-                    1
+                    true
                 ],
                 [
                     "float",
                     "s",
                     "onFloat",
-                    2
+                    2.0
                 ],
                 [
                     "fraction",
                     "s",
                     "onFraction",
-                    1
+                    1.9
                 ],
                 [
                     "exponent",
                     "s",
                     "onExponent",
-                    100
+                    "1e2"
                 ],
                 [
                     "list",
@@ -576,7 +609,7 @@
                     "list",
                     "s",
                     "onThird",
-                    -4
+                    "-4"
                 ],
                 [
                     "three",

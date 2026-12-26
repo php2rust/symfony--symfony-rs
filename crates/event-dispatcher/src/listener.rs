@@ -358,6 +358,6 @@ impl fmt::Debug for Listener {
 }
 
 /// Identity of two handles, ignoring vtables (`===` on PHP objects).
-fn same<T: ?Sized>(a: &Arc<T>, b: &Arc<T>) -> bool {
+pub(crate) fn same<T: ?Sized>(a: &Arc<T>, b: &Arc<T>) -> bool {
     std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
 }

@@ -28,7 +28,7 @@ use symfony_expression_language::php::stripcslashes;
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::argument::Argument;
-use crate::class_metadata::FunctionReflector;
+use crate::class_metadata::{FunctionMetadata, FunctionReflector, ParameterMetadata};
 use crate::container_builder::ContainerBuilder;
 use crate::definition::Definition;
 use crate::exception::{Error, ErrorKind, Result};
@@ -274,7 +274,11 @@ pub trait AbstractRecursivePass: CompilerPassInterface {
                     is_method: false,
                 }));
             }
-            let Some(function) = container.class_registry().function(&factory) else {
+            let Some(function) = container
+                .class_registry()
+                .function(&factory)
+                .or_else(|| builtin_function(&factory))
+            else {
                 return Err(Error::runtime(format!(
                     "Invalid service \"{current}\": function \"{factory}\" does not exist."
                 )));
@@ -490,4 +494,19 @@ fn lcfirst(text: &str) -> String {
         first.make_ascii_lowercase();
     }
     String::from_utf8_lossy(&bytes).into_owned()
+}
+
+/// The functions of PHP that the ported passes use as a factory: a class
+/// registry does not have to declare them.
+fn builtin_function(name: &str) -> Option<Arc<FunctionMetadata>> {
+    name.trim_start_matches('\\')
+        .eq_ignore_ascii_case("current")
+        .then(|| {
+            Arc::new(FunctionMetadata {
+                name: "current".to_owned(),
+                parameters: vec![ParameterMetadata::new("array", Some("object|array"))],
+                return_type: Some("mixed".to_owned()),
+                ..FunctionMetadata::default()
+            })
+        })
 }

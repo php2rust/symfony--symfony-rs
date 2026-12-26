@@ -1,5 +1,5 @@
 //! Tests/Loader/Configurator/AbstractConfiguratorTest.php at
-//! symfony/dependency-injection 351e4d1b. A first-class callable is a
+//! symfony/dependency-injection 7e8d8611. A first-class callable is a
 //! [`NamedClosure`]: `\DateTime::createFromFormat(...)` a static method,
 //! `(new \DateTime())->format(...)` a method that is not, `static fn
 //! () => ...` an anonymous one.

@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResettableServicePassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! `$container->compile()` is `support::compile()` (nothing is
@@ -78,7 +78,11 @@ fn get(container: &Arc<Mutex<ContainerBuilder>>, id: &str) -> Value {
 /// A container that knows the fixture classes.
 fn container() -> ContainerBuilder {
     let mut registry = ClassRegistry::new();
-    for class in [f("ClearableService"), f("MultiResettableService")] {
+    for class in [
+        f("ClearableService"),
+        f("MultiResettableService"),
+        f("ShutdownAwareService"),
+    ] {
         registry.add_class(ClassMetadata::class(&class));
     }
     registry.add_class(resettable_service());
@@ -130,8 +134,20 @@ fn assert_iterator(expected: &[(&str, Value)], actual: &Value) {
     }
 }
 
-fn list(items: &[&str]) -> Value {
-    Value::Array(PhpArray::list(items.iter().map(|s| Value::from(*s))))
+/// `[$method, $optional, $onShutdown]`.
+fn reset_method(method: &str, optional: bool, on_shutdown: Option<&str>) -> Value {
+    Value::Array(php_array![
+        method,
+        optional,
+        on_shutdown.map_or(Value::Null, Value::from),
+    ])
+}
+
+/// A list of required reset methods.
+fn methods(names: &[&str]) -> Value {
+    Value::Array(PhpArray::list(
+        names.iter().map(|name| reset_method(name, false, None)),
+    ))
 }
 
 #[test]
@@ -171,12 +187,89 @@ fn testCompilerPass() {
     );
     assert!(
         Value::Array(php_array![
-            "one" => list(&["reset"]),
-            "two" => list(&["clear"]),
-            "three" => list(&["resetFirst", "resetSecond"]),
+            "one" => methods(&["reset"]),
+            "two" => methods(&["clear"]),
+            "three" => methods(&["resetFirst", "resetSecond"]),
         ])
         .identical(arguments.get(&Key::Int(1)).unwrap())
     );
+}
+
+#[test]
+fn testShutdownMetadata() {
+    for on_shutdown in [Some("flag"), Some("only"), None] {
+        for is_shared in [true, false] {
+            let mut container = container();
+            let mut attributes = php_array!["method" => "reset"];
+            if let Some(mode) = on_shutdown {
+                attributes.insert("on_shutdown", Value::from(mode));
+            }
+            container
+                .register("service", Some(&f("ShutdownAwareService")))
+                .unwrap()
+                .set_public(true)
+                .set_shared(is_shared)
+                .add_tag("kernel.reset", attributes);
+            register_resetter(&mut container);
+
+            compile(&mut container).unwrap();
+
+            let method = reset_method("reset", false, on_shutdown);
+            let (expected, actual) = if is_shared {
+                (
+                    php_array!["service" => php_array![method]],
+                    container
+                        .get_definition("services_resetter")
+                        .unwrap()
+                        .argument(1)
+                        .unwrap(),
+                )
+            } else {
+                (
+                    php_array![php_array!["method" => method]],
+                    Value::Array(
+                        container
+                            .get_definition("service")
+                            .unwrap()
+                            .tag("container.tracked_for_reset"),
+                    ),
+                )
+            };
+            assert!(Value::Array(expected).identical(&actual), "{actual:?}");
+        }
+    }
+}
+
+#[test]
+fn testInvalidShutdownMode() {
+    for on_shutdown in [
+        Value::Bool(true),
+        Value::Bool(false),
+        Value::from("invalid"),
+        Value::from(""),
+        Value::Int(1),
+        Value::Array(PhpArray::new()),
+    ] {
+        let mut container = container();
+        container
+            .register("service", Some(&f("ShutdownAwareService")))
+            .unwrap()
+            .add_tag(
+                "kernel.reset",
+                php_array!["method" => "reset", "on_shutdown" => on_shutdown],
+            );
+        container
+            .register("services_resetter", Some(SERVICES_RESETTER))
+            .unwrap()
+            .set_arguments(PhpArray::list([Value::Null, Value::Array(PhpArray::new())]));
+
+        let e = compile(&mut container).unwrap_err();
+        assert!(e.is(&ErrorKind::Runtime));
+        assert_eq!(
+            "The \"on_shutdown\" attribute of tag \"kernel.reset\" on service \"service\" must be \"flag\" or \"only\".",
+            e.message()
+        );
+    }
 }
 
 #[test]
@@ -201,35 +294,40 @@ fn testMissingMethod() {
 
 #[test]
 fn testIgnoreInvalidMethod() {
-    let mut container = container();
-    container
-        .register(&f("ResettableService"), None)
-        .unwrap()
-        .set_public(true)
-        .add_tag(
-            "kernel.reset",
-            php_array!["method" => "missingMethod", "on_invalid" => "ignore"],
+    for attributes in [
+        php_array!["method" => "missingMethod", "on_invalid" => "ignore"],
+        php_array!["method" => "?missingMethod"],
+    ] {
+        let mut container = container();
+        container
+            .register(&f("ResettableService"), None)
+            .unwrap()
+            .set_public(true)
+            .add_tag("kernel.reset", attributes);
+        register_resetter(&mut container);
+
+        compile(&mut container).unwrap();
+
+        let mut expected = PhpArray::new();
+        expected.insert(
+            f("ResettableService").as_str(),
+            Value::Array(PhpArray::list([reset_method("missingMethod", true, None)])),
         );
-    register_resetter(&mut container);
+        assert!(
+            Value::Array(expected).identical(
+                &container
+                    .get_definition("services_resetter")
+                    .unwrap()
+                    .argument(1)
+                    .unwrap()
+            )
+        );
 
-    compile(&mut container).unwrap();
-
-    let mut expected = PhpArray::new();
-    expected.insert(f("ResettableService").as_str(), list(&["?missingMethod"]));
-    assert!(
-        Value::Array(expected).identical(
-            &container
-                .get_definition("services_resetter")
-                .unwrap()
-                .argument(1)
-                .unwrap()
-        )
-    );
-
-    let container = shared(container);
-    let _resettable = get(&container, &f("ResettableService"));
-    let resetter = get(&container, "services_resetter");
-    call_method(&resetter, "reset", &[]).unwrap();
+        let container = shared(container);
+        let _resettable = get(&container, &f("ResettableService"));
+        let resetter = get(&container, "services_resetter");
+        call_method(&resetter, "reset", &[]).unwrap();
+    }
 }
 
 #[test]
@@ -260,7 +358,7 @@ fn testCompilerPassWithNonSharedServices() {
 
     // Methods should only contain shared services
     assert!(
-        Value::Array(php_array!["shared" => list(&["reset"])])
+        Value::Array(php_array!["shared" => methods(&["reset"])])
             .identical(&definition.argument(1).unwrap())
     );
 
@@ -272,7 +370,7 @@ fn testCompilerPassWithNonSharedServices() {
     // Non-shared service should have container.tracked_for_reset tag
     assert!(
         Value::Array(PhpArray::list([Value::Array(
-            php_array!["method" => "clear"]
+            php_array!["method" => reset_method("clear", false, None)]
         )]))
         .identical(&Value::Array(
             container
@@ -341,8 +439,8 @@ fn testCompilerPassWithNonSharedMultipleResetMethods() {
 
     assert!(
         Value::Array(PhpArray::list([
-            Value::Array(php_array!["method" => "reset"]),
-            Value::Array(php_array!["method" => "clear"]),
+            Value::Array(php_array!["method" => reset_method("reset", false, None)]),
+            Value::Array(php_array!["method" => reset_method("clear", false, None)]),
         ]))
         .identical(&Value::Array(
             container
@@ -371,7 +469,7 @@ fn testCompilerPassWithNonSharedOnInvalidIgnore() {
 
     assert!(
         Value::Array(PhpArray::list([Value::Array(
-            php_array!["method" => "?reset"]
+            php_array!["method" => reset_method("reset", true, None)]
         )]))
         .identical(&Value::Array(
             container

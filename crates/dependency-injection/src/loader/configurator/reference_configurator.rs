@@ -1,31 +1,47 @@
-//! Port of ReferenceConfigurator.php and ClosureReferenceConfigurator.php:
-//! `service('id')` and `service_closure('id')`.
+//! Port of ReferenceConfigurator.php, ClosureReferenceConfigurator.php and
+//! LazyProxyReferenceConfigurator.php: `service('id')`,
+//! `service_closure('id')` and `lazy_proxy('id')`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/dependency-injection Loader/Configurator/ReferenceConfigurator.php Loader/Configurator/ClosureReferenceConfigurator.php
+//! Upstream: symfony/dependency-injection Loader/Configurator/ReferenceConfigurator.php Loader/Configurator/ClosureReferenceConfigurator.php Loader/Configurator/LazyProxyReferenceConfigurator.php
 
 use php_value::value::PhpObject;
 use php_value::{PhpArray, PhpString, Value};
 
 use super::NS;
-use crate::argument::ServiceClosureArgument;
+use crate::argument::{LazyProxyArgument, ServiceClosureArgument};
 use crate::container_interface::InvalidBehavior;
+use crate::exception::Result;
 use crate::object::object_value;
 use crate::reference::Reference;
 
-/// `ReferenceConfigurator` (and, with `closure`, its subclass
-/// `ClosureReferenceConfigurator`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// The class of a [`ReferenceConfigurator`].
+#[derive(Debug, Clone, PartialEq)]
+enum Kind {
+    Reference,
+    /// `ClosureReferenceConfigurator`.
+    Closure,
+    /// `LazyProxyReferenceConfigurator` with its `$interfaces`.
+    LazyProxy(Value),
+}
+
+/// `ReferenceConfigurator` and its subclasses
+/// `ClosureReferenceConfigurator` and `LazyProxyReferenceConfigurator`.
+#[derive(Debug, Clone, PartialEq)]
 pub struct ReferenceConfigurator {
     id: String,
     invalid_behavior: InvalidBehavior,
-    closure: bool,
+    kind: Kind,
 }
 
 /// `ClosureReferenceConfigurator`: a [`ReferenceConfigurator`] that
 /// `processValue()` makes a `ServiceClosureArgument`.
 pub type ClosureReferenceConfigurator = ReferenceConfigurator;
+
+/// `LazyProxyReferenceConfigurator`: a [`ReferenceConfigurator`] that
+/// `processValue()` makes a `LazyProxyArgument`.
+pub type LazyProxyReferenceConfigurator = ReferenceConfigurator;
 
 impl ReferenceConfigurator {
     pub const FACTORY: &'static str = "service";
@@ -35,21 +51,34 @@ impl ReferenceConfigurator {
         Self {
             id: id.to_string(),
             invalid_behavior: InvalidBehavior::Exception,
-            closure: false,
+            kind: Kind::Reference,
         }
     }
 
     /// `new ClosureReferenceConfigurator($id)`.
     pub fn closure(id: &str) -> Self {
         Self {
-            closure: true,
+            kind: Kind::Closure,
+            ..Self::new(id)
+        }
+    }
+
+    /// `new LazyProxyReferenceConfigurator($id, $interfaces)`.
+    pub fn lazy_proxy(id: &str, interfaces: Value) -> Self {
+        Self {
+            kind: Kind::LazyProxy(interfaces),
             ..Self::new(id)
         }
     }
 
     /// `$value instanceof ClosureReferenceConfigurator`.
     pub fn is_closure(&self) -> bool {
-        self.closure
+        self.kind == Kind::Closure
+    }
+
+    /// `$value instanceof LazyProxyReferenceConfigurator`.
+    pub fn is_lazy_proxy(&self) -> bool {
+        matches!(self.kind, Kind::LazyProxy(_))
     }
 
     /// The service id.
@@ -84,26 +113,31 @@ impl ReferenceConfigurator {
     }
 
     /// What `processValue()` makes of it: a `Reference`, or a
-    /// `ServiceClosureArgument` of one.
-    pub(crate) fn to_reference_value(&self) -> Value {
-        let reference = Value::from(Reference::with_behavior(
-            self.id.clone(),
-            self.invalid_behavior,
-        ));
-        if self.closure {
-            ServiceClosureArgument::new(reference).to_value()
-        } else {
-            reference
-        }
+    /// `ServiceClosureArgument` or `LazyProxyArgument` of one.
+    pub(crate) fn to_reference_value(&self) -> Result<Value> {
+        let reference = Reference::with_behavior(self.id.clone(), self.invalid_behavior);
+        Ok(match &self.kind {
+            Kind::Reference => Value::from(reference),
+            Kind::Closure => ServiceClosureArgument::new(Value::from(reference)).to_value(),
+            Kind::LazyProxy(interfaces) => {
+                LazyProxyArgument::new(reference, interfaces)?.to_value()
+            }
+        })
     }
 }
 
 impl PhpObject for ReferenceConfigurator {
     fn class(&self) -> &str {
-        if self.closure {
-            "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ClosureReferenceConfigurator"
-        } else {
-            "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ReferenceConfigurator"
+        match self.kind {
+            Kind::Reference => {
+                "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ReferenceConfigurator"
+            }
+            Kind::Closure => {
+                "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ClosureReferenceConfigurator"
+            }
+            Kind::LazyProxy(_) => {
+                "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\LazyProxyReferenceConfigurator"
+            }
         }
     }
 
@@ -114,6 +148,9 @@ impl PhpObject for ReferenceConfigurator {
             "invalidBehavior",
             Value::Int(self.invalid_behavior.as_int()),
         );
+        if let Kind::LazyProxy(interfaces) = &self.kind {
+            properties.insert("interfaces", interfaces.clone());
+        }
         properties
     }
 

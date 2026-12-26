@@ -188,10 +188,7 @@ impl ConfigDebugCommand {
             validate_configuration(extension, extension.get_configuration(&configs, container))?;
 
         Processor::new()
-            .process_configuration(
-                configuration.as_ref(),
-                &PhpArray::list(configs.into_iter().map(Value::Array)),
-            )
+            .process_configuration(configuration.as_ref(), &PhpArray::list(configs))
             .map_err(|e| config_error(&e))
     }
 

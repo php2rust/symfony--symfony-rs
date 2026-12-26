@@ -107,7 +107,7 @@ pub fn kernel() -> Result<Arc<dyn RunnableKernel>, Throwable> {
         Arc::new(app.container.error_subscriber()),
     ];
     for subscriber in &subscribers {
-        listeners.add_subscriber(subscriber);
+        listeners.add_subscriber(subscriber).map_err(throwable)?;
     }
     let dispatcher = Arc::new(CompiledEventDispatcher::from(listeners));
     let resolver = ContainerControllerResolver::new(

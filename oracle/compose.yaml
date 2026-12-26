@@ -59,6 +59,12 @@ services:
       - ../upstream/symfony/cache:/demo/vendor/symfony/cache:ro
       - ../upstream/symfony/form:/demo/vendor/symfony/form:ro
       - ../upstream/symfony/html-sanitizer:/demo/vendor/symfony/html-sanitizer:ro
+      - ../upstream/symfony/cache-contracts:/demo/vendor/symfony/cache-contracts:ro
+      - ../upstream/symfony/clock:/demo/vendor/symfony/clock:ro
+      - ../upstream/symfony/event-dispatcher:/demo/vendor/symfony/event-dispatcher:ro
+      - ../upstream/symfony/event-dispatcher-contracts:/demo/vendor/symfony/event-dispatcher-contracts:ro
+      - ../upstream/symfony/password-hasher:/demo/vendor/symfony/password-hasher:ro
+      - ../upstream/symfony/service-contracts:/demo/vendor/symfony/service-contracts:ro
   # Recorders that boot the demo's kernel (di_container.php): /demo stays
   # read-only and the kernel writes its cache to a tmpfs on /demo/var.
   # `docker compose run` has no --tmpfs flag, so the service declares it.

@@ -1587,7 +1587,7 @@ impl ExtensionInterface for KernelExtension {
         "Symfony\\Component\\HttpKernel\\Tests\\CustomProjectDirKernel@anonymous"
     }
 
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         container.set_parameter("test.extension-registered", true)
     }
 

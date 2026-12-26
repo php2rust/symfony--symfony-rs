@@ -14,7 +14,7 @@ use php_value::serialize::{Classes, TryConstructor, serialize};
 use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_event_dispatcher::{EventDispatcher, ListenerIntrospectionInterface};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;

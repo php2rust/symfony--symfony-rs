@@ -13,7 +13,7 @@
 use std::sync::Arc;
 
 use php_value::constants::Registry;
-use php_value::{Handle, PhpArray, Value};
+use php_value::{Handle, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
@@ -44,7 +44,7 @@ impl ExtensionInterface for MercureExtension {
         "Symfony\\Bundle\\MercureBundle\\DependencyInjection\\MercureExtension"
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 

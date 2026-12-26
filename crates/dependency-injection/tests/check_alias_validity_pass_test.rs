@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckAliasValidityPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's; the fixture classes of `Tests/Fixtures/CheckAliasValidityPass/`
 //! are class metadata.
 //!

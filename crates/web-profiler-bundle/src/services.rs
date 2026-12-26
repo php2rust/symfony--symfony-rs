@@ -21,8 +21,7 @@ use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
-use symfony_event_dispatcher::Subscription;
-use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_event_dispatcher::dependency_injection::{CallableObject, subscription_value};
 use symfony_http_kernel::data_collector::DumpDataCollector;
 use symfony_http_kernel::profiler::services::{ProfilerObject, collector_of};
 use symfony_http_kernel::services::{ErrorRendererObject, FileLinkFormatterObject, argument};
@@ -564,22 +563,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         .with_method(subscribed_events_method());
     registry.add_class(listener);
     add(registry, TOOLBAR_LISTENER, construct_toolbar_listener);
-}
-
-/// A subscription as `getSubscribedEvents()` gives it.
-fn subscription_value(subscription: &Subscription) -> Value {
-    let pair = |method: &str, priority: i64| {
-        Value::Array(PhpArray::list([Value::from(method), Value::Int(priority)]))
-    };
-    match subscription {
-        Subscription::Method(method) => Value::from(*method),
-        Subscription::Prioritized(method, priority) => pair(method, *priority),
-        Subscription::Methods(methods) => Value::Array(PhpArray::list(
-            methods
-                .iter()
-                .map(|(method, priority)| pair(method, *priority)),
-        )),
-    }
 }
 
 /// `public static function getSubscribedEvents(): array` as method

@@ -1,10 +1,11 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
-# moved: symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/filesystem symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/property-info symfony/routing symfony/security-bundle symfony/security-http symfony/serializer symfony/translation symfony/validator symfony/web-profiler-bundle symfony/yaml (v8.1.15)
-# moved: symfony/options-resolver (v8.1.10)
-# moved: symfony/stopwatch (v8.1.13)
-# moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/json-streamer symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.1.14)
-# moved: symfony/asset symfony/browser-kit symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/finder symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/security-core symfony/string symfony/var-exporter (v8.1.15)
+# moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/service-contracts (v3.8.1)
+# moved: symfony/asset-mapper symfony/doctrine-bridge symfony/runtime symfony/twig-bridge symfony/twig-bundle (v8.1.14)
+# moved: symfony/cache symfony/error-handler symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/monolog-bridge symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.1.15)
+# moved: symfony/clock symfony/options-resolver symfony/password-hasher symfony/stopwatch (v8.2.0)
+# moved: symfony/css-selector symfony/event-dispatcher symfony/type-info symfony/var-dumper (v8.2.1)
+# moved: symfony/asset symfony/browser-kit symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/mime symfony/process symfony/property-access symfony/property-info symfony/string symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -36,7 +37,7 @@ symfony/contact-everyone-notifier	v8.1.14	05538d5ebdb1281255f8f1b1098f53ad149393
 symfony/crowdin-translation-provider	v8.1.11	17dbae0d89c8a3ebee13aee2e9ad6750dd308bc7	https://github.com/symfony/crowdin-translation-provider.git
 symfony/css-selector	v8.2.1	8eac8b05530c233c73fd63e939dcab1e60a028fc	https://github.com/symfony/css-selector.git
 symfony/debug-bundle	v8.1.0	2da1f202b38f646dbee032529cfd8e727cd12cd1	https://github.com/symfony/debug-bundle.git
-symfony/dependency-injection	v8.1.15	351e4d1b5688aa08b4dad69b237240306f0ce6f6	https://github.com/symfony/dependency-injection.git
+symfony/dependency-injection	v8.2.2	7e8d8611ef07fc983ed096952b90365adf95703b	https://github.com/symfony/dependency-injection.git
 symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
 symfony/discord-notifier	v8.1.15	9e403b81fbcb3b6954e0e03d138198834b7fc3df	https://github.com/symfony/discord-notifier.git
 symfony/doctrine-bridge	v8.1.14	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c	https://github.com/symfony/doctrine-bridge.git
@@ -47,7 +48,7 @@ symfony/emoji	v8.2.0	69d4da340bbfbc399ad1e19b7af411e5455d1ea0	https://github.com
 symfony/engagespot-notifier	v8.1.12	b202429abe9f12985e45aabdbe22347a6ecf5419	https://github.com/symfony/engagespot-notifier.git
 symfony/error-handler	v8.1.15	364e9cf1a14921ec6fef3bda28a78a4edef28204	https://github.com/symfony/error-handler.git
 symfony/esendex-notifier	v8.1.0	798e44d93c6a373c5915911594552cc7bf64b02d	https://github.com/symfony/esendex-notifier.git
-symfony/event-dispatcher	v8.1.5	7458da64220376b2e0dc2d8451bf43382c1ad297	https://github.com/symfony/event-dispatcher.git
+symfony/event-dispatcher	v8.2.1	9ccf0f4703ad971e669055ef23312cce6800f830	https://github.com/symfony/event-dispatcher.git
 symfony/event-dispatcher-contracts	v3.8.1	658e29751424da3ef4758c60f769e59d1b2981eb	https://github.com/symfony/event-dispatcher-contracts.git
 symfony/expo-notifier	v8.1.0	ea8ed4555f296d06cac89539b121fc3c3845241b	https://github.com/symfony/expo-notifier.git
 symfony/expression-language	v8.2.2	0c8950e40c2289fcf351a1b06af10dbc55daf194	https://github.com/symfony/expression-language.git

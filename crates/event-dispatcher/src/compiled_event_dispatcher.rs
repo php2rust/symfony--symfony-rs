@@ -1,47 +1,42 @@
-//! A dispatcher whose listeners are settled before the first request: the
-//! listener execution seam of the PLAN (M2-A). It behaves as the pinned
-//! EventDispatcher.php given the same `addListener()` calls, and
-//! dispatches without the table lock, a sort or a copy of the listener
-//! list (each stored listener is still read through its own slot).
+//! Port of Symfony\Component\EventDispatcher\CompiledEventDispatcher.php:
+//! dispatches events to listeners a container described at compile time.
 //!
-//! The design is upstream's own, from a later release than the one pinned
-//! (symfony/symfony#66122, `CompiledEventDispatcher`, Symfony 8.2): the
-//! listeners are data, sorted once, and anything but dispatching
-//! "thaws" them into a plain [`EventDispatcher`] that every later call
-//! goes through. Unlike 8.2, nothing is deprecated, and the thaw rebuilds
-//! the state the pinned dispatcher would have reached: the same
-//! `addListener()` calls in the same order, lazy listeners already called
-//! replaced by their object, and the priority buckets of every event
-//! dispatched so far `krsort()`ed, as `optimizeListeners()` leaves them.
-//! So `getListeners()`, `getListenerPriority()`, the subscriber methods,
-//! `removeListener()` and the table `TraceableEventDispatcher` reads give
-//! what the pinned dispatcher gives, and a listener added at run time runs
-//! from the next dispatch on, as there.
+//! The listeners are data, sorted once, and a dispatch runs them without
+//! the table lock, a sort or a copy of the listener list (each stored
+//! listener is still read through its own slot). Anything but dispatching
+//! or `hasListeners()` "thaws" them into a plain [`EventDispatcher`] that
+//! every later call goes through.
 //!
-//! [`ListenerPipeline`] is the seam: [`ListenerMap`] runs the sorted
-//! table; code generated for a closed set of listeners can run them by
-//! direct calls instead, keeping a [`ListenerMap`] for the thaw.
+//! PHP's class takes a map of service ids and methods and a service
+//! locator: [`ListenerMap::from_services`]. A program that has no
+//! container makes the map with [`ListenerMap::add_listener`].
+//!
+//! [`ListenerPipeline`] is the seam for generated code: [`ListenerMap`]
+//! runs the sorted table; code generated for a closed set of listeners can
+//! run them by direct calls instead, keeping a [`ListenerMap`] for the
+//! thaw.
 //!
 //! The thawed dispatcher shares each stored listener with the compiled
-//! table, as PHP's by-reference lists do, so a lazy listener resolved by a
-//! dispatch that began before the thaw is resolved in the thawed table too.
+//! table, so a service fetched by either is the same object in both, as
+//! with PHP's `$this->services`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: none
+//! Upstream: symfony/event-dispatcher CompiledEventDispatcher.php
 
 use std::cmp::Reverse;
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface as ContractsEventDispatcherInterface, EventObject, Throwable,
 };
 
 use crate::event_dispatcher::{EventDispatcher, Slot, resolve};
-use crate::interface::{BadMethodCallException, EventDispatcherInterface, EventSubscriber};
-use crate::listener::Listener;
+use crate::interface::{EventDispatcherInterface, EventSubscriber, LogicException};
+use crate::listener::{Listener, Object};
+use crate::listener_introspection_interface::ListenerIntrospectionInterface;
 
 /// How a compiled dispatcher runs listeners until it thaws.
 pub trait ListenerPipeline: Send + Sync {
@@ -49,10 +44,10 @@ pub trait ListenerPipeline: Send + Sync {
     /// any event) has a listener.
     fn has_listeners(&self, event_name: Option<&str>) -> bool;
 
-    /// Calls the listeners of `event_name` in the order the pinned
-    /// dispatcher calls them, with `dispatcher` as their third argument,
-    /// stopping before the next one once propagation is stopped. A
-    /// listener's throwable ends the dispatch.
+    /// Calls the listeners of `event_name` by descending priority, with
+    /// `dispatcher` as their third argument, stopping before the next one
+    /// once propagation is stopped. A listener's throwable ends the
+    /// dispatch.
     fn dispatch(
         &self,
         event_name: &str,
@@ -60,30 +55,42 @@ pub trait ListenerPipeline: Send + Sync {
         dispatcher: &dyn EventDispatcherInterface,
     ) -> Result<(), Throwable>;
 
-    /// The plain dispatcher the same `addListener()` calls, followed by the
-    /// dispatches made so far, would have built.
+    /// A plain dispatcher with the same listeners.
     fn thaw(&self) -> EventDispatcher;
+
+    /// Releases the services the listeners fetched: the next use fetches
+    /// them again.
+    fn shutdown(&self) {}
+}
+
+struct CompiledListener {
+    /// As given: a lazy listener stays lazy here.
+    listener: Listener,
+    priority: i64,
+    /// The listener that runs, resolved by its first call. Shared with the
+    /// thawed dispatcher.
+    slot: Slot,
 }
 
 struct CompiledEvent {
     name: String,
-    /// In `addListener()` order, with their priority. A slot is shared with
-    /// the thawed dispatcher, so a lazy listener resolved by either is
-    /// resolved in both, as by PHP's references.
-    registered: Vec<(Slot, i64)>,
     /// In the order they run: by descending priority, then as registered.
-    run: Vec<Slot>,
-    /// Whether a dispatch has `krsort()`ed the pinned table's buckets.
-    dispatched: AtomicBool,
+    listeners: Vec<CompiledListener>,
 }
 
-/// The listener table, built by the same calls as a plain dispatcher's,
-/// before the dispatcher is shared.
+/// `array<string, array<int, list<array{0: string, 1: string}>>>`: the
+/// listener id and method by event name, then by priority in the order they
+/// must run in.
+pub type ServiceListeners = Vec<(String, Vec<(i64, Vec<(String, &'static str)>)>)>;
+
+/// The listener table, built before the dispatcher is shared.
 #[derive(Default)]
 pub struct ListenerMap {
     /// Events in first-added order.
     events: Vec<CompiledEvent>,
     index: HashMap<String, usize>,
+    /// `$this->services`.
+    services: Arc<Mutex<HashMap<String, Object>>>,
 }
 
 impl ListenerMap {
@@ -91,53 +98,69 @@ impl ListenerMap {
         Self::default()
     }
 
-    /// `addListener($eventName, $listener, $priority)`.
+    /// The listeners `listeners` names, each service fetched once from
+    /// `locator` when one of its listeners is about to run.
+    pub fn from_services(
+        listeners: ServiceListeners,
+        locator: impl Fn(&str) -> Object + Send + Sync + 'static,
+    ) -> Self {
+        let mut map = Self::new();
+        let locator = Arc::new(locator);
+        for (event_name, by_priority) in listeners {
+            for (priority, services) in by_priority {
+                for (id, method) in services {
+                    let (services, locator) = (Arc::clone(&map.services), Arc::clone(&locator));
+                    let service = move || {
+                        if let Some(service) = lock(&services).get(&id) {
+                            return Arc::clone(service);
+                        }
+                        // No lock held: the service may use this dispatcher.
+                        let service = locator(&id);
+                        Arc::clone(lock(&services).entry(id.clone()).or_insert(service))
+                    };
+                    map.add_listener(&event_name, Listener::lazy(service, method), priority);
+                }
+            }
+        }
+        map
+    }
+
+    /// Adds a listener after those of the same priority.
     pub fn add_listener(&mut self, event_name: &str, listener: Listener, priority: i64) {
         let index = if let Some(&index) = self.index.get(event_name) {
             index
         } else {
             self.events.push(CompiledEvent {
                 name: event_name.to_owned(),
-                registered: Vec::new(),
-                run: Vec::new(),
-                dispatched: AtomicBool::new(false),
+                listeners: Vec::new(),
             });
             self.index
                 .insert(event_name.to_owned(), self.events.len() - 1);
             self.events.len() - 1
         };
-        let event = &mut self.events[index];
-        event
-            .registered
-            .push((Arc::new(Mutex::new(listener)), priority));
-        // Stable: equal priorities keep their registration order, as the
-        // buckets do.
-        let mut run = event.registered.clone();
-        run.sort_by_key(|(_, priority)| Reverse(*priority));
-        event.run = run.into_iter().map(|(slot, _)| slot).collect();
+        let listeners = &mut self.events[index].listeners;
+        listeners.push(CompiledListener {
+            slot: Arc::new(Mutex::new(listener.clone())),
+            listener,
+            priority,
+        });
+        // Stable: equal priorities keep their registration order.
+        listeners.sort_by_key(|listener| Reverse(listener.priority));
     }
 
     /// `addSubscriber($subscriber)`.
-    pub fn add_subscriber(&mut self, subscriber: &Arc<dyn EventSubscriber>) {
+    ///
+    /// # Errors
+    ///
+    /// See [`EventDispatcherInterface::add_subscriber`].
+    pub fn add_subscriber(
+        &mut self,
+        subscriber: &Arc<dyn EventSubscriber>,
+    ) -> Result<(), LogicException> {
         for (name, listener, priority) in EventDispatcher::subscriptions(subscriber) {
-            self.add_listener(name, listener, priority);
+            self.add_listener(name, listener, priority?);
         }
-    }
-
-    /// The listeners of `event_name` in the order they run, after noting
-    /// the dispatch for the thaw. Empty when the event has none.
-    fn begin_dispatch(&self, event_name: &str) -> &[Slot] {
-        let Some(event) = self.index.get(event_name).map(|&i| &self.events[i]) else {
-            return &[];
-        };
-        event.dispatched.store(true, Ordering::Relaxed);
-        &event.run
-    }
-
-    /// Marks `event_name` as dispatched, for a pipeline that calls its
-    /// listeners itself; returns whether the event has listeners.
-    pub fn note_dispatch(&self, event_name: &str) -> bool {
-        !self.begin_dispatch(event_name).is_empty()
+        Ok(())
     }
 }
 
@@ -155,11 +178,14 @@ impl ListenerPipeline for ListenerMap {
         event: &mut dyn EventObject,
         dispatcher: &dyn EventDispatcherInterface,
     ) -> Result<(), Throwable> {
-        for slot in self.begin_dispatch(event_name) {
+        let Some(&index) = self.index.get(event_name) else {
+            return Ok(());
+        };
+        for listener in &self.events[index].listeners {
             if event.is_propagation_stopped() {
                 break;
             }
-            resolve(slot).call(event, event_name, dispatcher)?;
+            resolve(&listener.slot).call(event, event_name, dispatcher)?;
         }
         Ok(())
     }
@@ -167,14 +193,21 @@ impl ListenerPipeline for ListenerMap {
     fn thaw(&self) -> EventDispatcher {
         let dispatcher = EventDispatcher::new();
         for event in &self.events {
-            for (slot, priority) in &event.registered {
-                dispatcher.add_slot(&event.name, slot.clone(), *priority);
-            }
-            if event.dispatched.load(Ordering::Relaxed) {
-                dispatcher.optimize(&event.name);
+            for listener in &event.listeners {
+                dispatcher.add_slot(&event.name, listener.slot.clone(), listener.priority);
             }
         }
         dispatcher
+    }
+
+    fn shutdown(&self) {
+        // Dropped with no lock held: a service may use this dispatcher.
+        let services = std::mem::take(&mut *lock(&self.services));
+        for listener in self.events.iter().flat_map(|event| &event.listeners) {
+            let released = std::mem::replace(&mut *lock(&listener.slot), listener.listener.clone());
+            drop(released);
+        }
+        drop(services);
     }
 }
 
@@ -182,25 +215,77 @@ impl ListenerPipeline for ListenerMap {
 /// `hasListeners()` reaches it, then the plain dispatcher it thaws into.
 pub struct CompiledEventDispatcher<P: ListenerPipeline = ListenerMap> {
     pipeline: P,
-    thawed: OnceLock<EventDispatcher>,
+    thawed: RwLock<Option<Arc<EventDispatcher>>>,
 }
+
+impl CompiledEventDispatcher {
+    /// `CompiledEventDispatcher::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\EventDispatcher\\CompiledEventDispatcher";
+}
+
+/// `ScopedEventDispatcher::class`.
+const SCOPED_EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\ScopedEventDispatcher";
 
 impl<P: ListenerPipeline> CompiledEventDispatcher<P> {
     pub fn new(pipeline: P) -> Self {
         Self {
             pipeline,
-            thawed: OnceLock::new(),
+            thawed: RwLock::default(),
         }
     }
 
     /// Whether the listeners have moved to a plain dispatcher.
     pub fn is_thawed(&self) -> bool {
-        self.thawed.get().is_some()
+        self.dispatcher().is_some()
     }
 
-    fn thawed(&self) -> &EventDispatcher {
-        self.thawed.get_or_init(|| self.pipeline.thaw())
+    /// Releases the listeners. If the dispatcher is used afterwards, it
+    /// fetches the listeners again from the locator, and those added or
+    /// removed at run time are forgotten.
+    pub fn shutdown(&self) {
+        let thawed = self
+            .thawed
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take();
+        self.pipeline.shutdown();
+        drop(thawed);
     }
+
+    /// `$this->dispatcher`.
+    fn dispatcher(&self) -> Option<Arc<EventDispatcher>> {
+        self.thawed
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// `$this->dispatcher ?? $this->thaw()`.
+    fn thawed(&self) -> Arc<EventDispatcher> {
+        if let Some(dispatcher) = self.dispatcher() {
+            return dispatcher;
+        }
+        Arc::clone(
+            self.thawed
+                .write()
+                .unwrap_or_else(PoisonError::into_inner)
+                .get_or_insert_with(|| Arc::new(self.pipeline.thaw())),
+        )
+    }
+}
+
+/// The deprecation of a method that changes the listeners; `instead` is the
+/// part of the message before the wrapping dispatcher.
+fn deprecated(method: &str, instead: &str) {
+    trigger_deprecation(
+        b"symfony/event-dispatcher",
+        b"8.2",
+        format!(
+            "Calling \"{}::{method}()\" is deprecated, {instead} to a \"{SCOPED_EVENT_DISPATCHER}\" wrapping this one instead.",
+            CompiledEventDispatcher::CLASS
+        )
+        .as_bytes(),
+    );
 }
 
 impl From<ListenerMap> for CompiledEventDispatcher {
@@ -215,8 +300,8 @@ impl<P: ListenerPipeline> ContractsEventDispatcherInterface for CompiledEventDis
         event: &mut dyn EventObject,
         event_name: Option<&str>,
     ) -> Result<(), Throwable> {
-        if let Some(thawed) = self.thawed.get() {
-            return thawed.dispatch(event, event_name);
+        if let Some(dispatcher) = self.dispatcher() {
+            return dispatcher.dispatch(event, event_name);
         }
         let class = event.class();
         let name = event_name.unwrap_or(class);
@@ -224,38 +309,46 @@ impl<P: ListenerPipeline> ContractsEventDispatcherInterface for CompiledEventDis
     }
 }
 
+/// The methods that change the listeners are deprecated since Symfony 8.2:
+/// declare the listener in the container or add it to a
+/// [`ScopedEventDispatcher`](crate::ScopedEventDispatcher) instead.
 impl<P: ListenerPipeline> EventDispatcherInterface for CompiledEventDispatcher<P> {
     fn add_listener(
         &self,
         event_name: &str,
         listener: Listener,
         priority: i64,
-    ) -> Result<(), BadMethodCallException> {
+    ) -> Result<(), LogicException> {
+        deprecated(
+            "addListener",
+            "declare the listener in the container or add it",
+        );
         self.thawed().add_listener(event_name, listener, priority)
     }
 
-    fn add_subscriber(
-        &self,
-        subscriber: Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    fn add_subscriber(&self, subscriber: Arc<dyn EventSubscriber>) -> Result<(), LogicException> {
+        deprecated(
+            "addSubscriber",
+            "declare the subscriber in the container or add it",
+        );
         self.thawed().add_subscriber(subscriber)
     }
 
-    fn remove_listener(
-        &self,
-        event_name: &str,
-        listener: &Listener,
-    ) -> Result<(), BadMethodCallException> {
+    fn remove_listener(&self, event_name: &str, listener: &Listener) -> Result<(), LogicException> {
+        deprecated("removeListener", "add the listener");
         self.thawed().remove_listener(event_name, listener)
     }
 
     fn remove_subscriber(
         &self,
         subscriber: &Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    ) -> Result<(), LogicException> {
+        deprecated("removeSubscriber", "add the subscriber");
         self.thawed().remove_subscriber(subscriber)
     }
+}
 
+impl<P: ListenerPipeline> ListenerIntrospectionInterface for CompiledEventDispatcher<P> {
     fn get_listeners(&self, event_name: &str) -> Vec<Listener> {
         self.thawed().get_listeners(event_name)
     }
@@ -269,15 +362,15 @@ impl<P: ListenerPipeline> EventDispatcherInterface for CompiledEventDispatcher<P
     }
 
     fn has_listeners(&self, event_name: Option<&str>) -> bool {
-        match self.thawed.get() {
-            Some(thawed) => thawed.has_listeners(event_name),
+        match self.dispatcher() {
+            Some(dispatcher) => dispatcher.has_listeners(event_name),
             None => self.pipeline.has_listeners(event_name),
         }
     }
+}
 
-    /// The pinned `TraceableEventDispatcher` reads the table of an
-    /// `EventDispatcher`, which this one stands in for: it thaws.
-    fn as_event_dispatcher(&self) -> Option<&EventDispatcher> {
-        Some(self.thawed())
-    }
+/// No code panics while holding these locks, so poisoning carries no broken
+/// invariant.
+fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }

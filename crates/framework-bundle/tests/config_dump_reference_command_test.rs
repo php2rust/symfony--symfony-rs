@@ -378,7 +378,7 @@ impl ExtensionInterface for MarkupExtension {
         "MarkupTestExtension"
     }
 
-    fn load(&self, _: &[PhpArray], _: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _: &[Value], _: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 
@@ -388,7 +388,7 @@ impl ExtensionInterface for MarkupExtension {
 
     fn get_configuration(
         &self,
-        _: &[PhpArray],
+        _: &[Value],
         _: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(*self))

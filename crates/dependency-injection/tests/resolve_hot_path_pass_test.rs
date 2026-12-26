@@ -1,12 +1,14 @@
 //! Tests/Compiler/ResolveHotPathPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveHotPathPassTest.php
 
-use php_value::PhpArray;
-use symfony_dependency_injection::argument::IteratorArgument;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveHotPathPass};
+use php_value::{PhpArray, Value};
+use symfony_dependency_injection::argument::{IteratorArgument, LazyProxyArgument};
+use symfony_dependency_injection::compiler::{
+    CompilerPassInterface, ResolveHotPathPass, ResolveLazyProxyPass,
+};
 use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
 
 #[test]
@@ -69,4 +71,40 @@ fn testProcess() {
     assert!(!has("service_container"));
     assert!(!has("deprec_with_tag"));
     assert!(!has("deprec_ref_notag"));
+}
+
+#[test]
+fn testProcessPropagatesThroughLazyProxyArgument() {
+    let mut container = ContainerBuilder::new();
+    container.register("proxied", Some("stdClass")).unwrap();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .add_tag("container.hot_path", PhpArray::new())
+        .add_argument(
+            LazyProxyArgument::new(Reference::new("proxied"), &Value::Array(PhpArray::new()))
+                .unwrap(),
+        );
+
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
+    ResolveHotPathPass::new().process(&mut container).unwrap();
+
+    let argument = container
+        .get_definition("foo")
+        .unwrap()
+        .argument(0)
+        .unwrap();
+    let lazy = LazyProxyArgument::from_value(&argument)
+        .unwrap()
+        .resolved_reference()
+        .unwrap();
+    for id in [lazy.id(), "proxied"] {
+        assert!(
+            container
+                .get_definition(id)
+                .unwrap()
+                .has_tag("container.hot_path"),
+            "{id}"
+        );
+    }
 }

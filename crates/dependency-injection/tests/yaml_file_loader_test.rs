@@ -1,5 +1,5 @@
 //! Tests/Loader/YamlFileLoaderTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; a data provider's rows
+//! v8.2.2. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. Fixture classes are class metadata
 //! (`loader_support::registry()` plus the few this file adds);
 //! `ProjectExtension` is a Rust extension. `FooUnitEnum` is an enum of
@@ -31,17 +31,16 @@ use std::path::Path;
 use std::sync::Arc;
 
 use loader_support::{assert_error, di, f, message};
-use opis_json_schema::error_formatter::Multiple;
-use opis_json_schema::{ErrorFormatter, StopAt, Validator};
+use opis_json_schema::Validator;
 use php_value::object::{EnumCase, StdClass};
 use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, PhpObject, Value, json, php_array};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value, json, php_array};
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_config::resource::{FileResource, GlobResource, ResourceInterface};
 use symfony_config::{Error as ConfigError, FileLocator};
 use symfony_dependency_injection::argument::{
-    BoundArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    BoundArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
+    ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use symfony_dependency_injection::attribute::property;
 use symfony_dependency_injection::class_metadata::{
@@ -51,14 +50,17 @@ use symfony_dependency_injection::compiler::{
     CompilerPassInterface, DecoratorServicePass, ResolveBindingsPass, TagDecoratorPass,
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, lazy_proxy};
 use symfony_dependency_injection::loader::{
-    IniFileLoader, PhpFile, PhpFileLoader, Returned, SharedContainer, YamlFileLoader, shared,
+    ConfigCallable, IniFileLoader, PhpFile, PhpFileLoader, Returned, SharedContainer,
+    YamlFileLoader, shared,
 };
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
 use symfony_expression_language::Expression;
+use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface};
 use symfony_yaml::{Environment, Flags, TaggedValue};
 
 use crate::loader_support;
@@ -278,11 +280,11 @@ impl ExtensionInterface for ProjectExtension {
         "ProjectExtension"
     }
 
-    fn load(&self, configs: &[PhpArray], configuration: &mut ContainerBuilder) -> Result<()> {
-        let list = PhpArray::list(configs.iter().cloned().map(Value::Array));
+    fn load(&self, configs: &[Value], configuration: &mut ContainerBuilder) -> Result<()> {
+        let list = PhpArray::list(configs.iter().cloned());
         configuration.set_parameter("project.configs", Value::Array(list))?;
         let mut config = PhpArray::new();
-        for c in configs.iter().filter(|c| !c.is_empty()) {
+        for c in configs.iter().filter_map(Value::as_array) {
             for (k, v) in c.iter() {
                 config.insert(k.clone(), v.clone());
             }
@@ -587,11 +589,55 @@ fn testPrependExtensionConfig() {
     load(&loader, "services10.yml").unwrap();
 
     let expected = vec![
-        php_array!["test" => "%project.parameter.foo%"],
-        php_array!["foo" => "bar"],
+        Value::from(php_array!["test" => "%project.parameter.foo%"]),
+        Value::from(php_array!["foo" => "bar"]),
     ];
     assert_eq!(
         expected,
+        container.lock().unwrap().get_extension_config("project")
+    );
+}
+
+#[test]
+fn testExtensionWithScalarConfig() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    container
+        .lock()
+        .unwrap()
+        .register_extension(Arc::new(ProjectExtension));
+    load(&loader, "scalar_config.yml").unwrap();
+
+    assert_eq!(
+        vec![Value::from("a scalar")],
+        container.lock().unwrap().get_extension_config("project")
+    );
+}
+
+#[test]
+fn testPrependExtensionConfigWithScalarConfig() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let container = container();
+    container
+        .lock()
+        .unwrap()
+        .prepend_extension_config("project", php_array!["foo" => "bar"]);
+    let loader = YamlFileLoader::new(
+        container.clone(),
+        Arc::new(FileLocator::new([format!("{fixtures}/yaml")])),
+        None,
+        true,
+    );
+    load(&loader, "scalar_config.yml").unwrap();
+
+    assert_eq!(
+        vec![
+            Value::from("a scalar"),
+            Value::from(php_array!["foo" => "bar"]),
+        ],
         container.lock().unwrap().get_extension_config("project")
     );
 }
@@ -725,6 +771,57 @@ fn testTaggedArguments() {
 }
 
 #[test]
+fn testTaggedClassMapArguments() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services_with_tagged_class_map_argument.yml").unwrap();
+
+    let arg0 = |id: &str| definition(&container, id).argument(0).unwrap();
+    assert_equals(
+        TaggedClassMapArgument::new("foo", None, Vec::new()),
+        arg0("foo_service_tagged_class_map"),
+        "",
+    );
+    assert_equals(
+        TaggedClassMapArgument::new("foo", Some("key"), strings(&["Baz"])),
+        arg0("foo2_service_tagged_class_map"),
+        "",
+    );
+    assert_equals(
+        TaggedClassMapArgument::new("foo", None, strings(&["Baz", "Qux"])),
+        arg0("foo3_service_tagged_class_map"),
+        "",
+    );
+}
+
+#[test]
+fn testTaggedClassMapArgumentWithUnsupportedKey() {
+    let Some((_, loader)) = set_up() else {
+        return;
+    };
+    let e = load(&loader, "bad_tagged_class_map.yml").unwrap_err();
+    assert_error(
+        &e,
+        &di("InvalidArgumentException"),
+        "\"!tagged_class_map\" tag contains unsupported key \"index_attribute\"; supported ones are \"tag\", \"index_by\", \"exclude\".",
+    );
+}
+
+#[test]
+fn testTaggedClassMapArgumentWithInvalidArgument() {
+    let Some((_, loader)) = set_up() else {
+        return;
+    };
+    let e = load(&loader, "bad_empty_tagged_class_map.yml").unwrap_err();
+    assert_error(
+        &e,
+        &di("InvalidArgumentException"),
+        "\"!tagged_class_map\" tags only accept a non empty string or an array with a key \"tag\" in",
+    );
+}
+
+#[test]
 fn testDeprecatedTaggedArguments() {
     let Some((container, loader)) = set_up() else {
         return;
@@ -847,6 +944,138 @@ fn testParseServiceClosure() {
             InvalidBehavior::Ignore,
         ))),
         definition(&container, "foo").argument(0).unwrap(),
+        "",
+    );
+}
+
+/// `new LazyProxyArgument(new Reference($id, $behavior), $interfaces)`.
+fn proxy(id: &str, behavior: InvalidBehavior, interfaces: impl Into<Value>) -> LazyProxyArgument {
+    LazyProxyArgument::new(Reference::with_behavior(id, behavior), &interfaces.into()).unwrap()
+}
+
+#[test]
+fn testParseLazyProxyArgument() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services_with_lazy_proxy_argument.yml").unwrap();
+
+    let proxy = |behavior, interfaces: Value| proxy("foo_service", behavior, interfaces);
+    assert_equals(
+        php_array![
+            proxy(InvalidBehavior::Exception, PhpArray::new().into()),
+            proxy(InvalidBehavior::Exception, "SomeInterface".into()),
+            proxy(
+                InvalidBehavior::Exception,
+                php_array!["SomeInterface", "AnotherInterface"].into()
+            ),
+            proxy(InvalidBehavior::Ignore, PhpArray::new().into()),
+        ],
+        definition(&container, "bar_service").arguments(),
+        "",
+    );
+}
+
+#[test]
+fn testParseLazyProxyArgumentWithUnsupportedKey() {
+    let Some((_, loader)) = set_up() else {
+        return;
+    };
+    let e = load(&loader, "lazy_proxy_invalid_key.yml").unwrap_err();
+    assert_error(
+        &e,
+        &di("InvalidArgumentException"),
+        "\"!lazy_proxy\" tag contains unsupported key \"foo\"; supported ones are \"service\", \"interface\".",
+    );
+}
+
+#[test]
+fn testParseLazyProxyArgumentWithUnsupportedValue() {
+    let Some((_, loader)) = set_up() else {
+        return;
+    };
+    let e = load(&loader, "lazy_proxy_invalid_value.yml").unwrap_err();
+    assert_error(
+        &e,
+        &di("InvalidArgumentException"),
+        "\"!lazy_proxy\" tag only accepts a service reference or an array with a \"service\" key in",
+    );
+}
+
+#[test]
+fn testParseShortLazyProxyWithUnsupportedValue() {
+    let Some((_, loader)) = set_up() else {
+        return;
+    };
+    let e = load(&loader, "short_lazy_proxy_invalid_value.yml").unwrap_err();
+    assert_error(
+        &e,
+        &di("InvalidArgumentException"),
+        "The \"@~\" prefix only accepts a service reference in",
+    );
+}
+
+#[test]
+fn testParseShortLazyProxy() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services_with_short_lazy_proxy.yml").unwrap();
+
+    assert_equals(
+        php_array![
+            proxy("bar", InvalidBehavior::Exception, PhpArray::new()),
+            proxy("bar", InvalidBehavior::Ignore, PhpArray::new()),
+            proxy("bar", InvalidBehavior::IgnoreUninitialized, PhpArray::new()),
+        ],
+        definition(&container, "foo").arguments(),
+        "",
+    );
+}
+
+/// `Fixtures/config/services_with_short_lazy_proxy.php`.
+fn services_with_short_lazy_proxy(configurator: &ContainerConfigurator) -> Result<()> {
+    configurator
+        .services()?
+        .set(Some("foo"), Some("Foo"))?
+        .args(php_array![
+            lazy_proxy("bar", PhpArray::new()),
+            lazy_proxy("bar", PhpArray::new()).ignore_on_invalid(),
+            lazy_proxy("bar", PhpArray::new()).ignore_on_uninitialized(),
+        ])?;
+    Ok(())
+}
+
+#[test]
+fn testShortLazyProxyMatchesThePhpDsl() {
+    let Some((yaml_container, yaml_loader)) = set_up() else {
+        return;
+    };
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    load(&yaml_loader, "services_with_short_lazy_proxy.yml").unwrap();
+
+    let php_container = container();
+    let php_loader = PhpFileLoader::new(
+        php_container.clone(),
+        Arc::new(FileLocator::new([format!("{fixtures}/config")])),
+        None,
+        false,
+    );
+    php_loader.register(
+        &format!("{fixtures}/config/services_with_short_lazy_proxy.php"),
+        PhpFile::callable(ConfigCallable::new(|a| {
+            services_with_short_lazy_proxy(&a.configurator)
+        })),
+    );
+    php_loader
+        .load(&Value::from("services_with_short_lazy_proxy.php"), None)
+        .unwrap();
+
+    assert_equals(
+        definition(&yaml_container, "foo").arguments(),
+        definition(&php_container, "foo").arguments(),
         "",
     );
 }
@@ -1683,18 +1912,24 @@ fn testFqcnLazyProxy() {
 
 #[test]
 fn testServiceWithSameNameAsInterfaceAndFactoryIsNotTagged() {
-    let Some((container, loader)) = set_up() else {
-        return;
-    };
-    load(&loader, "service_instanceof_factory.yml").unwrap();
-    symfony_deprecation_contracts::collect(|| compile(&container).unwrap());
+    // provideServiceInstanceOfFactoryFiles
+    for file in [
+        "service_instanceof_factory.yml",
+        "service_instanceof_factory2.yml",
+    ] {
+        let Some((container, loader)) = set_up() else {
+            return;
+        };
+        load(&loader, file).unwrap();
+        symfony_deprecation_contracts::collect(|| compile(&container).unwrap());
 
-    let tagged = container
-        .lock()
-        .unwrap()
-        .find_tagged_service_ids("bar", false)
-        .unwrap();
-    assert_eq!(1, tagged.len());
+        let tagged = container
+            .lock()
+            .unwrap()
+            .find_tagged_service_ids("bar", false)
+            .unwrap();
+        assert_eq!(1, tagged.len(), "{file}");
+    }
 }
 
 #[test]
@@ -1938,8 +2173,8 @@ fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
     let Some(fixtures) = loader_support::fixtures() else {
         return;
     };
-    let validator = Validator::new(None, 100, StopAt::MaxErrors);
-    let schema = services_schema();
+    let validator = SchemaValidator::new();
+    let schema = PhpString::from(SERVICES_SCHEMA);
     // A service without a class cannot be compiled, so the schema rejects the short syntax for ids that are not class names.
     let ignored = ["services_short_syntax.yml"];
     let mut failures = PhpArray::new();
@@ -1979,15 +2214,12 @@ fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
             continue;
         }
 
-        let result = validator
-            .validate(&to_json_data(&data), schema.clone(), None, None)
+        let errors = validator
+            .validate(&to_json_data(&data), &schema, None)
             .unwrap();
 
-        if let Some(error) = result.error() {
-            failures.insert(
-                name,
-                Value::Array(ErrorFormatter::new().format(error, Multiple::First, None, None)),
-            );
+        if !errors.is_empty() {
+            failures.insert(name, format!("{errors:?}").into());
         }
     }
 
@@ -2053,6 +2285,62 @@ fn testFromCallableTriggersDeprecationOnForbiddenKeys() {
 }
 
 #[test]
+fn testDecorationOrder() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services_decoration_order.yaml").unwrap();
+
+    let order =
+        |id: &str| Value::Array(definition(&container, id).tag("container.decoration_order"));
+    assert!(
+        order("uri_template").identical(&Value::Array(php_array![php_array![
+            "within" => php_array!["traceable"],
+            "around" => php_array!["retryable"],
+            "priority" => Value::Null,
+        ]]))
+    );
+    assert!(
+        order("logging").identical(&Value::Array(php_array![php_array![
+            "around" => php_array!["caching"],
+            "priority" => Value::Null,
+        ]]))
+    );
+    assert!(
+        order("mailer_stack").identical(&Value::Array(php_array![php_array![
+            "around" => php_array!["throttling"],
+        ]]))
+    );
+    assert!(!definition(&container, "retryable").has_tag("container.decoration_order"));
+
+    compile(&container).unwrap();
+
+    // `(object) ['label' => $first, 'inner' => (object) [...]]`
+    let chain = |labels: &[&str]| {
+        let mut labels = labels.iter().rev();
+        let last = object(php_array!["label" => *labels.next().unwrap()]);
+        labels.fold(last, |inner, label| {
+            object(php_array!["label" => *label, "inner" => inner])
+        })
+    };
+    assert_equals(
+        chain(&["traceable", "uri_template", "retryable", "original"]),
+        get(&container, "http_client"),
+        "",
+    );
+    assert_equals(
+        chain(&["logging", "caching", "handler"]),
+        get(&container, "handler"),
+        "",
+    );
+    assert_equals(
+        chain(&["A", "B", "audit", "throttling", "mailer"]),
+        get(&container, "mailer"),
+        "",
+    );
+}
+
+#[test]
 fn testDecoratesTag() {
     let Some((container, loader)) = set_up() else {
         return;
@@ -2076,13 +2364,68 @@ fn testDecoratesTag() {
     );
 }
 
+/// Upstream's loader is a subclass that rewrites the file as soon as it
+/// has read it. Here the file is rewritten after the load; that it is
+/// tracked before it is read shows when it cannot be parsed.
+#[test]
+fn testFileIsTrackedBeforeItIsRead() {
+    let path = std::env::temp_dir().join(format!("sf_yaml_{}", std::process::id()));
+    let file = path.to_string_lossy().into_owned();
+    let new_loader = |container: &SharedContainer| {
+        YamlFileLoader::new(
+            container.clone(),
+            Arc::new(FileLocator::default()),
+            None,
+            false,
+        )
+    };
+
+    std::fs::write(&path, "parameters: [\n").unwrap();
+    let unreadable = container();
+    let result = load(&new_loader(&unreadable), &file);
+
+    std::fs::write(&path, "parameters:\n    foo: v1\n").unwrap();
+    let container = container();
+    let loaded = load(&new_loader(&container), &file);
+    std::fs::write(&path, "parameters:\n    foo: v2\n").unwrap();
+    let mtime = std::fs::metadata(&path)
+        .unwrap()
+        .modified()
+        .unwrap()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let mtime = i64::try_from(mtime).unwrap();
+    let is_fresh = |container: &SharedContainer| {
+        let resources = container.lock().unwrap().get_resources().clone();
+        assert_eq!(1, resources.len());
+        assert_eq!(file.as_bytes(), resources[0].to_string());
+        resources[0]
+            .as_self_checking()
+            .unwrap()
+            .is_fresh(mtime)
+            .unwrap()
+    };
+    let fresh = is_fresh(&container);
+    is_fresh(&unreadable);
+    std::fs::remove_file(&path).unwrap();
+
+    result.unwrap_err();
+    loaded.unwrap();
+    let foo = container.lock().unwrap().get_parameter("foo").unwrap();
+    assert!(Value::from("v1").identical(&foo));
+    assert!(!fresh);
+}
+
+/// `.../Loader/schema/services.schema.json`.
+const SERVICES_SCHEMA: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/resources/schema/services.schema.json"
+);
+
 /// `json_decode(file_get_contents(.../Loader/schema/services.schema.json))`.
 fn services_schema() -> Value {
-    let bytes = std::fs::read(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/resources/schema/services.schema.json"
-    ))
-    .unwrap();
+    let bytes = std::fs::read(SERVICES_SCHEMA).unwrap();
     json::decode_object(&bytes, 512, false).unwrap()
 }
 
@@ -2091,9 +2434,6 @@ fn to_json_data(value: &Value) -> Value {
     let object = value.as_object();
     if let Some(tagged) = object.and_then(|o| o.downcast_ref::<TaggedValue>()) {
         return to_json_data(tagged.get_value());
-    }
-    if let Some(case) = object.and_then(|o| o.downcast_ref::<EnumCase>()) {
-        return Value::from(case.name());
     }
     if let Some(object) = object.filter(|o| o.downcast_ref::<StdClass>().is_some()) {
         return StdClass::object(map(&object.properties()));

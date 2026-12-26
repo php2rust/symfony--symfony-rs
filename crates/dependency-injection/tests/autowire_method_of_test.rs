@@ -1,5 +1,5 @@
 //! Tests/Attribute/AutowireMethodOfTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's. The reflected parameter
+//! v8.2.2. Names and assertions are PHPUnit's. The reflected parameter
 //! is the test method's `?\Closure $dummy`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireMethodOfTest.php
@@ -37,4 +37,21 @@ fn testBuildDefinition() {
         &Value::Array(expected),
         &Value::Array(definition.arguments())
     ));
+}
+
+#[test]
+fn testLazyCanBeDisabled() {
+    let a = new(&Arguments {
+        lazy: Value::Bool(false),
+        ..Arguments::new("foo")
+    })
+    .unwrap();
+    let definition = build_definition(
+        &property(&a, "lazy"),
+        &property(&a, "value"),
+        Some("Closure"),
+        "dummy",
+        Some("?Closure"),
+    );
+    assert!(!definition.is_lazy());
 }

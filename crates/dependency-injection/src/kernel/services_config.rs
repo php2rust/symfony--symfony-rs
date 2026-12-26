@@ -24,6 +24,10 @@ use crate::loader::{ConfigCallable, PhpFile};
 /// relative to the embedded vendor directory.
 pub const SERVICES_PHP: &str = "symfony/dependency-injection/Kernel/Resources/config/services.php";
 
+const ENV_NOT_FOUND_EXCEPTION: &str =
+    "Symfony\\Component\\DependencyInjection\\Exception\\EnvNotFoundException";
+const LISTENER_INTROSPECTION_INTERFACE: &str =
+    "Symfony\\Contracts\\EventDispatcher\\ListenerIntrospectionInterface";
 const PSR_CLOCK_INTERFACE: &str = "Psr\\Clock\\ClockInterface";
 const PSR_EVENT_DISPATCHER_INTERFACE: &str = "Psr\\EventDispatcher\\EventDispatcherInterface";
 const CLOCK: &str = "Symfony\\Component\\Clock\\Clock";
@@ -77,9 +81,20 @@ fn configure(container: &ContainerConfigurator) -> Result<()> {
         .tag(
             "event_dispatcher.dispatcher",
             php_array!["name" => "event_dispatcher"],
+        )?
+        .tag(
+            "kernel.reset",
+            php_array!["method" => "shutdown", "on_invalid" => "ignore", "on_shutdown" => "only"],
         )?;
-    services.alias(EVENT_DISPATCHER_INTERFACE, "event_dispatcher")?;
+    services
+        .alias(EVENT_DISPATCHER_INTERFACE, "event_dispatcher")?
+        .deprecate(
+            "symfony/dependency-injection",
+            "8.2",
+            &format!("The \"%alias_id%\" alias is deprecated, use \"{CONTRACTS_EVENT_DISPATCHER_INTERFACE}\" instead."),
+        )?;
     services.alias(CONTRACTS_EVENT_DISPATCHER_INTERFACE, "event_dispatcher")?;
+    services.alias(LISTENER_INTROSPECTION_INTERFACE, "event_dispatcher")?;
     services.alias(PSR_EVENT_DISPATCHER_INTERFACE, "event_dispatcher")?;
 
     services.set(Some("filesystem"), Some(FILESYSTEM))?;
@@ -143,6 +158,10 @@ fn configure(container: &ContainerConfigurator) -> Result<()> {
             tagged_iterator("container.env_var_loader", None, PhpArray::new(), true)
         ])?
         .tag("container.env_var_processor", PhpArray::new())?
+        .tag(
+            "container.preload",
+            php_array!["class" => ENV_NOT_FOUND_EXCEPTION],
+        )?
         .tag("kernel.reset", php_array!["method" => "reset"])?;
 
     services.set(Some("clock"), Some(CLOCK))?;

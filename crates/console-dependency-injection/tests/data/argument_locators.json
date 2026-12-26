@@ -2449,7 +2449,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.7J5xhb8",
+                                ".service_locator.gklpeL3",
                                 1,
                                 null,
                                 null,
@@ -2516,7 +2516,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.X1DGZNv",
+                "id": ".service_locator.BypAd_Z",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": null,
                 "tags": [
@@ -2614,7 +2614,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.X1DGZNv.test:command",
+                "id": ".service_locator.BypAd_Z.test:command",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": [
                     "array",
@@ -2623,7 +2623,7 @@
                             0,
                             [
                                 "ref",
-                                ".service_locator.X1DGZNv",
+                                ".service_locator.BypAd_Z",
                                 1,
                                 null,
                                 null,
@@ -2691,7 +2691,7 @@
                 "bindings": []
             },
             {
-                "id": ".service_locator.7J5xhb8",
+                "id": ".service_locator.gklpeL3",
                 "class": "Symfony\\Component\\DependencyInjection\\ServiceLocator",
                 "factory": null,
                 "tags": [
@@ -2728,7 +2728,7 @@
                                             "closure",
                                             [
                                                 "ref",
-                                                ".service_locator.X1DGZNv.test:command",
+                                                ".service_locator.BypAd_Z.test:command",
                                                 1,
                                                 null,
                                                 null,

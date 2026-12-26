@@ -1,5 +1,5 @@
 //! Tests/Compiler/InlineServiceDefinitionsPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's; `assertEquals()` is PHP's `==` (`loose_equals`),
 //! `assertSame()` on definitions is object identity and on references
 //! equality (a `Reference` is an immutable value here).
@@ -9,8 +9,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/InlineServiceDefinitionsPassTest.php
 
+use std::sync::Arc;
+
 use php_value::array::Key;
 use php_value::compare::loose_equals;
+use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
 use symfony_dependency_injection::compiler::{
@@ -482,5 +485,66 @@ fn testProcessThrowsOnNonSharedLoopsWithNumericLookingIds() {
     assert_eq!(
         "Circular reference detected for service \"1\", path: \"1 -> 1\".",
         e.message()
+    );
+}
+
+/// `foo` and `bar`, public services that use the service `shared`.
+fn container_with_shared_service() -> ContainerBuilder {
+    let mut container = ContainerBuilder::new();
+    container.register("shared", None).unwrap();
+    for id in ["foo", "bar"] {
+        container
+            .register(id, None)
+            .unwrap()
+            .set_public(true)
+            .set_arguments(list([Reference::new("shared").into()]));
+    }
+    container
+}
+
+/// The analyzed container is a local of the pass here, thus the test looks
+/// for what upstream's clear prevents: the pass, which lives on, does not
+/// keep what the graph of that container held.
+#[test]
+fn testProcessClearsTheGraphOfTheAnalyzedContainer() {
+    let mut container = container_with_shared_service();
+    let held = StdClass::object(PhpArray::new());
+    let Value::Object(object) = &held else {
+        unreachable!()
+    };
+    let reference = Arc::downgrade(object);
+    container
+        .get_definition("shared")
+        .unwrap()
+        .set_property("held", held);
+
+    let mut pass = InlineServiceDefinitionsPass::new(Some(AnalyzeServiceReferencesPass::default()));
+    pass.process(&mut container).unwrap();
+    assert!(reference.upgrade().is_some());
+
+    drop(container);
+
+    assert!(reference.upgrade().is_none());
+    drop(pass);
+}
+
+#[test]
+fn testProcessKeepsTheGraphOfTheContainerWithoutAnalyzingPass() {
+    let mut container = container_with_shared_service();
+
+    AnalyzeServiceReferencesPass::default()
+        .process(&mut container)
+        .unwrap();
+    InlineServiceDefinitionsPass::new(None)
+        .process(&mut container)
+        .unwrap();
+
+    assert_eq!(
+        3,
+        container
+            .get_compiler()
+            .get_service_reference_graph()
+            .get_nodes()
+            .count()
     );
 }

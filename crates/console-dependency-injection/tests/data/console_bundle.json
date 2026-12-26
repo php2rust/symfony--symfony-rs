@@ -4,10 +4,13 @@
             "beforeOptimization": [
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveClassPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAutoconfigureAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAsCallableAttributesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireAsDecoratorPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AttributeAutoconfigurationPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInstanceofConditionalsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterCallableServicesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterEnvVarProcessorsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveMissingDependenciesPass",
                 [
                     "Symfony\\Component\\EventDispatcher\\DependencyInjection\\AddEventAliasesPass",
                     {
@@ -49,7 +52,9 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CheckDefinitionValidityPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveLazyProxyPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedIteratorArgumentPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedClassMapArgumentPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveServiceSubscribersPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveReferencesToAliasesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInvalidReferencesPass",
@@ -736,10 +741,13 @@
             "beforeOptimization": [
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveClassPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAutoconfigureAttributesPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterAsCallableAttributesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowireAsDecoratorPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AttributeAutoconfigurationPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInstanceofConditionalsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterCallableServicesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\RegisterEnvVarProcessorsPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\RemoveMissingDependenciesPass",
                 [
                     "Symfony\\Component\\EventDispatcher\\DependencyInjection\\AddEventAliasesPass",
                     {
@@ -781,7 +789,9 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CheckDefinitionValidityPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ServiceLocatorTagPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveLazyProxyPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedIteratorArgumentPass",
+                "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveTaggedClassMapArgumentPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveServiceSubscribersPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveReferencesToAliasesPass",
                 "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveInvalidReferencesPass",

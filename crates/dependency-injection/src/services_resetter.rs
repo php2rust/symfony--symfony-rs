@@ -14,7 +14,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_value::value::PhpObject;
-use php_value::{Object, PhpArray, Value};
+use php_value::{Key, Object, PhpArray, Value};
 
 use crate::argument::RewindableGenerator;
 use crate::exception::{Error, Result};
@@ -28,13 +28,97 @@ pub const SERVICES_RESETTER_CLASS: &str =
 pub const SERVICES_RESETTER_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\ServicesResetterInterface";
 
-/// `ServicesResetterInterface` (a `ResetInterface`).
+/// `ServicesResetterInterface` (a `ShutdownInterface`): resets the
+/// services tagged with "kernel.reset", between requests or messages and
+/// on shutdown.
 pub trait ServicesResetterInterface: Send + Sync {
     /// `reset()`.
     fn reset(&self) -> Result<()>;
+
+    /// `reset(true)`: the services are being shut down.
+    fn shutdown(&self) -> Result<()>;
 }
 
-type Entries = Vec<(Weak<dyn PhpObject>, Vec<String>)>;
+/// The `on_shutdown` attribute of a "kernel.reset" tag.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OnShutdown {
+    /// `'flag'`: on shutdown, the method gets `true`.
+    Flag,
+    /// `'only'`: the method is called on shutdown only.
+    Only,
+}
+
+impl OnShutdown {
+    fn from_value(value: Option<&Value>) -> Option<Self> {
+        match value?.to_php_string()?.as_bytes() {
+            b"flag" => Some(Self::Flag),
+            b"only" => Some(Self::Only),
+            _ => None,
+        }
+    }
+}
+
+/// A reset method: `[$method, $optional, $onShutdown]`, or a string
+/// (`"?method"` is optional).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResetMethod {
+    pub method: String,
+    /// Whether a service without the method is ignored.
+    pub optional: bool,
+    pub on_shutdown: Option<OnShutdown>,
+}
+
+impl From<&str> for ResetMethod {
+    fn from(method: &str) -> Self {
+        let name = method.strip_prefix('?');
+        Self {
+            method: name.unwrap_or(method).to_owned(),
+            optional: name.is_some(),
+            on_shutdown: None,
+        }
+    }
+}
+
+impl ResetMethod {
+    /// `[$method, $optional, $onShutdown]`.
+    pub fn new(method: &str, optional: bool, on_shutdown: Option<OnShutdown>) -> Self {
+        Self {
+            method: method.to_owned(),
+            optional,
+            on_shutdown,
+        }
+    }
+
+    /// A method as a container lists it: a string,
+    /// `[$method, $optional, $onShutdown]` or `[$method => $onShutdown]`.
+    pub fn from_value(value: &Value) -> Self {
+        let string = |value: &Value| {
+            value
+                .to_php_string()
+                .map_or_default(|s| s.to_string_lossy().into_owned())
+        };
+        let Value::Array(array) = value else {
+            return Self::from(string(value).as_str());
+        };
+        let Some(method) = array.get(&Key::Int(0)).filter(|m| !m.is_null()) else {
+            // a container compiled by an older 8.2-dev lists the methods as [$method => $onShutdown]
+            return array.iter().next().map_or_else(
+                || Self::from(""),
+                |(key, on_shutdown)| Self {
+                    on_shutdown: OnShutdown::from_value(Some(on_shutdown)),
+                    ..Self::from(String::from_utf8_lossy(&key.bytes()).as_ref())
+                },
+            );
+        };
+        Self {
+            method: string(method),
+            optional: array.get(&Key::Int(1)).is_some_and(Value::is_truthy),
+            on_shutdown: OnShutdown::from_value(array.get(&Key::Int(2))),
+        }
+    }
+}
+
+type Entries = Vec<(Weak<dyn PhpObject>, Vec<ResetMethod>)>;
 
 /// A `\WeakMap` of objects to their reset methods.
 #[derive(Clone, Default)]
@@ -56,7 +140,7 @@ impl ResetMap {
     }
 
     /// `$map[$object] = $methods`.
-    pub fn insert(&self, object: &Object, methods: Vec<String>) {
+    pub fn insert(&self, object: &Object, methods: Vec<ResetMethod>) {
         let weak = Arc::downgrade(object);
         let mut entries = self.lock();
         entries.retain(|(w, _)| w.strong_count() > 0);
@@ -75,7 +159,7 @@ impl ResetMap {
     }
 
     /// The live objects with their methods.
-    pub fn entries(&self) -> Vec<(Object, Vec<String>)> {
+    pub fn entries(&self) -> Vec<(Object, Vec<ResetMethod>)> {
         self.lock()
             .iter()
             .filter_map(|(w, m)| w.upgrade().map(|o| (o, m.clone())))
@@ -109,10 +193,13 @@ impl PhpObject for ResetMap {
 }
 
 /// `ServicesResetter`.
-pub struct ServicesResetter {
-    resettable_services: RewindableGenerator,
-    reset_methods: Vec<(String, Vec<String>)>,
-    reset_map: Option<ResetMap>,
+pub struct ServicesResetter(Mutex<Option<Resettable>>);
+
+/// What a [`ServicesResetter`] resets, until it is shut down.
+struct Resettable {
+    services: Arc<RewindableGenerator>,
+    methods: Vec<(String, Vec<ResetMethod>)>,
+    map: Option<ResetMap>,
 }
 
 impl fmt::Debug for ServicesResetter {
@@ -134,17 +221,17 @@ impl PhpObject for ServicesResetter {
         vec!["reset".to_owned()]
     }
 
-    /// `$resetter->reset()`.
+    /// `$resetter->reset($shutdown)`.
     fn call_method(
         &self,
         name: &str,
-        _arguments: &[Value],
+        arguments: &[Value],
     ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
         if !name.eq_ignore_ascii_case("reset") {
             return None;
         }
         Some(
-            self.reset()
+            self.do_reset(arguments.first().is_some_and(Value::is_truthy))
                 .map(|()| Value::Null)
                 .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
         )
@@ -166,14 +253,14 @@ impl ServicesResetter {
     /// one-method list, as `(array)` makes it).
     pub fn new(
         resettable_services: RewindableGenerator,
-        reset_methods: Vec<(String, Vec<String>)>,
+        reset_methods: Vec<(String, Vec<ResetMethod>)>,
         reset_map: Option<ResetMap>,
     ) -> Self {
-        Self {
-            resettable_services,
-            reset_methods,
-            reset_map,
-        }
+        Self(Mutex::new(Some(Resettable {
+            services: Arc::new(resettable_services),
+            methods: reset_methods,
+            map: reset_map,
+        })))
     }
 
     /// The resetter as an object value.
@@ -184,21 +271,51 @@ impl ServicesResetter {
     /// `reset()`: every reset method runs; the first error is returned
     /// after all ran.
     pub fn reset(&self) -> Result<()> {
+        self.do_reset(false)
+    }
+
+    /// `reset(true)`: the services are being shut down; the resetter then
+    /// forgets them.
+    pub fn shutdown(&self) -> Result<()> {
+        self.do_reset(true)
+    }
+
+    fn lock(&self) -> MutexGuard<'_, Option<Resettable>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn do_reset(&self, shutdown: bool) -> Result<()> {
+        let result = self.reset_all(shutdown);
+        if shutdown {
+            let resettable = self.lock().take();
+            // dropped unlocked: the destructors may call the resetter
+            drop(resettable);
+        }
+        result
+    }
+
+    fn reset_all(&self, shutdown: bool) -> Result<()> {
+        let (services, methods, map) = match &*self.lock() {
+            Some(resettable) => (
+                Arc::clone(&resettable.services),
+                resettable.methods.clone(),
+                resettable.map.clone(),
+            ),
+            None => return Ok(()),
+        };
+
         let mut throwable: Option<Error> = None;
-        for item in self.resettable_services.get_iterator() {
+        for item in services.get_iterator() {
             let (id, service) = item?;
             let id = key_string(&id);
-            let methods = self
-                .reset_methods
-                .iter()
-                .find(|(i, _)| *i == id)
-                .map_or_default(|(_, m)| m.clone());
-            reset_instance(&service, &methods, &mut throwable);
+            if let Some((_, methods)) = methods.iter().find(|(i, _)| *i == id) {
+                reset_instance(&service, methods, &mut throwable, shutdown);
+            }
         }
 
-        if let Some(reset_map) = &self.reset_map {
-            for (service, methods) in reset_map.entries() {
-                reset_instance(&Value::Object(service), &methods, &mut throwable);
+        if let Some(map) = &map {
+            for (service, methods) in map.entries() {
+                reset_instance(&Value::Object(service), &methods, &mut throwable, shutdown);
             }
         }
 
@@ -213,22 +330,41 @@ impl ServicesResetterInterface for ServicesResetter {
     fn reset(&self) -> Result<()> {
         Self::reset(self)
     }
+
+    fn shutdown(&self) -> Result<()> {
+        Self::shutdown(self)
+    }
 }
 
-fn reset_instance(service: &Value, methods: &[String], throwable: &mut Option<Error>) {
+/// `resetInstance($service, $methods, $throwable, $shutdown)`.
+fn reset_instance(
+    service: &Value,
+    methods: &[ResetMethod],
+    throwable: &mut Option<Error>,
+    shutdown: bool,
+) {
     if is_uninitialized_lazy_object(service) {
         return;
     }
 
-    for reset_method in methods {
-        let mut method = reset_method.as_str();
-        if let Some(optional) = method.strip_prefix('?') {
-            method = optional;
-            if !method_exists(service, method) {
-                continue;
-            }
+    for ResetMethod {
+        method,
+        optional,
+        on_shutdown,
+    } in methods
+    {
+        if !shutdown && *on_shutdown == Some(OnShutdown::Only) {
+            continue;
         }
-        if let Err(e) = call_method(service, method, &[]) {
+        if *optional && !method_exists(service, method) {
+            continue;
+        }
+        let arguments: &[Value] = if shutdown && *on_shutdown == Some(OnShutdown::Flag) {
+            &[Value::Bool(true)]
+        } else {
+            &[]
+        };
+        if let Err(e) = call_method(service, method, arguments) {
             // failing to reset one service should not prevent resetting
             // the remaining ones
             throwable.get_or_insert(e);
@@ -239,7 +375,7 @@ fn reset_instance(service: &Value, methods: &[String], throwable: &mut Option<Er
 /// The constructor of `ServicesResetter` for a container's class
 /// registry: `new ServicesResetter($resettableServices, $resetMethods,
 /// $resetMap)`, the services an iterator (the container's
-/// `RewindableGenerator`), the methods `id => string|string[]`, the
+/// `RewindableGenerator`), the methods `id => string|list`, the
 /// `$resetMap` a [`ResetMap`] value (another object is a new map). The
 /// metadata the registry already has is kept.
 pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
@@ -289,16 +425,9 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
             for (id, value) in array.iter() {
                 let id = String::from_utf8_lossy(&id.bytes()).into_owned();
                 let list = match value {
-                    Value::Array(list) => list
-                        .iter()
-                        .map(|(_, m)| m.to_php_string().unwrap_or_default())
-                        .collect(),
-                    other => vec![other.to_php_string().unwrap_or_default()],
+                    Value::Array(list) => list.values().map(ResetMethod::from_value).collect(),
+                    method => vec![ResetMethod::from_value(method)],
                 };
-                let list = list
-                    .iter()
-                    .map(|m| String::from_utf8_lossy(m.as_bytes()).into_owned())
-                    .collect();
                 methods.push((id, list));
             }
         }

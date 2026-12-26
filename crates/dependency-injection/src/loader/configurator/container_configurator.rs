@@ -14,7 +14,9 @@ use super::{
     EnvConfigurator, ExpressionConfigurator, InlineServiceConfigurator, ParamConfigurator,
     ParametersConfigurator, ReferenceConfigurator, ServicesConfigurator, process_value,
 };
-use crate::argument::{AbstractArgument, IteratorArgument, ServiceLocatorArgument};
+use crate::argument::{
+    AbstractArgument, IteratorArgument, ServiceLocatorArgument, TaggedClassMapArgument,
+};
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
 use crate::loader::{
@@ -56,16 +58,22 @@ impl ContainerConfigurator {
         }
     }
 
-    /// `extension($namespace, $config, $prepend)`.
-    pub fn extension(&self, namespace: &str, config: PhpArray, prepend: bool) -> Result<()> {
-        let config = match process_value(Value::Array(config), false)? {
-            Value::Array(a) => a,
-            _ => PhpArray::new(),
+    /// `extension($namespace, $config, $prepend)`: `$config` is usually an
+    /// array, but it can be any value the configuration tree accepts.
+    pub fn extension(
+        &self,
+        namespace: &str,
+        config: impl Into<Value>,
+        prepend: bool,
+    ) -> Result<()> {
+        let config = match process_value(config.into(), false)? {
+            Value::Null => Value::Array(PhpArray::new()),
+            config => config,
         };
         let mut container = lock(&self.container);
 
         if prepend {
-            container.prepend_extension_config(namespace, config);
+            container.prepend_extension_value(namespace, config);
             return Ok(());
         }
 
@@ -82,12 +90,12 @@ impl ContainerConfigurator {
                     Some(&self.file),
                     namespace,
                     &extensions,
+                    &UndefinedExtensionHandler::get_packages(&container)?,
                 ),
             ));
         }
 
-        container.load_from_extension(namespace, Some(config))?;
-        Ok(())
+        container.append_extension_value(namespace, config)
     }
 
     /// `import($resource, $type, $ignoreErrors, $exclude)`.
@@ -161,6 +169,14 @@ pub fn service(service_id: &str) -> ReferenceConfigurator {
 /// `inline_service($class)`.
 pub fn inline_service(class: Option<&str>) -> InlineServiceConfigurator {
     InlineServiceConfigurator::new(Definition::new(class, PhpArray::new()))
+}
+
+/// `lazy_proxy($serviceId, $interfaces)`: a reference to a service that is
+/// injected as a lazy proxy. `interfaces` (a string or an array of
+/// strings) are the interfaces of the proxy; an empty array proxies the
+/// service's own class.
+pub fn lazy_proxy(service_id: &str, interfaces: impl Into<Value>) -> ReferenceConfigurator {
+    ReferenceConfigurator::lazy_proxy(service_id, interfaces.into())
 }
 
 fn processed_array(values: PhpArray) -> Result<PhpArray> {
@@ -358,6 +374,16 @@ pub fn tagged_locator_with(
         ),
     };
     ServiceLocatorArgument::from_tagged(iterator)
+}
+
+/// `tagged_class_map($tag, $indexAttribute, $exclude)`: a class map by
+/// resource tag name.
+pub fn tagged_class_map(
+    tag: &str,
+    index_attribute: Option<&str>,
+    exclude: impl Into<Value>,
+) -> TaggedClassMapArgument {
+    TaggedClassMapArgument::new(tag, index_attribute, exclude_list(&exclude.into()))
 }
 
 /// `expr($expression)`.

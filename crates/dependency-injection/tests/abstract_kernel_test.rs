@@ -15,7 +15,12 @@
 //! testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale,
 //! testBootThrowsAgainWhenRebuildingStaleContainerFails,
 //! testBundleCacheIsUsedInNoDebug and
-//! testBundleCacheStaysPopulatedWhenContainerIsRebuilt are not ported;
+//! testBundleCacheStaysPopulatedWhenContainerIsRebuilt are not ported,
+//! nor are testBundlesCacheDumpedByAnOlderVersionIsIgnored,
+//! testBundlesWithNothingToDoAtRuntimeAreInstantiatedOnDemand,
+//! testBundlesWithSomethingToDoAtRuntimeAreInstantiatedOnBoot and
+//! testCachedBundlesFileOnlyInstantiatesWhatIsNeededAtRuntime, about the
+//! bundle classes that the cache lets PHP not create;
 //! testShutdownDoesNotCollectCycles is about PHP's cycle collector.
 //!
 //! Upstream: symfony/dependency-injection Tests/AbstractKernelTest.php
@@ -25,10 +30,10 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
-use symfony_dependency_injection::InvalidBehavior;
+use symfony_dependency_injection::class_metadata::ClassMetadata;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
@@ -40,6 +45,7 @@ use symfony_dependency_injection::kernel::{
 };
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{PhpFile, PhpFileLoader, Returned, SharedContainer};
+use symfony_dependency_injection::{InvalidBehavior, Reference, ServiceObject};
 use symfony_dotenv::Globals;
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\";
@@ -87,9 +93,10 @@ enum Fixture {
     CircularMetaA,
     CircularMetaB,
     CompilerPass,
+    Lazy,
 }
 
-const FIXTURES: [Fixture; 14] = [
+const FIXTURES: [Fixture; 15] = [
     Fixture::TestAbstract,
     Fixture::Extension,
     Fixture::ImplicitExtension,
@@ -104,6 +111,7 @@ const FIXTURES: [Fixture; 14] = [
     Fixture::CircularMetaA,
     Fixture::CircularMetaB,
     Fixture::CompilerPass,
+    Fixture::Lazy,
 ];
 
 impl Fixture {
@@ -123,6 +131,7 @@ impl Fixture {
             Self::CircularMetaA => "CircularMetaBundleA",
             Self::CircularMetaB => "CircularMetaBundleB",
             Self::CompilerPass => "CompilerPassBundle",
+            Self::Lazy => "LazyBundle",
         }
     }
 
@@ -284,6 +293,8 @@ enum Variant {
     BuildHook,
     PercentProjectDir,
     ConfigureContainer,
+    /// `ContainerReferencingKernel`: `ContainerReferencingService::$destructed`.
+    ContainerReferencing(Arc<AtomicBool>),
     /// `BundleTestKernel`: its bundles, set by `initializeBundles()`.
     BundleTest(Vec<Arc<dyn BundleInterface>>),
     /// `RequiredBundleKernel`: its bundles definition.
@@ -313,6 +324,9 @@ impl KernelSubclass for TestKernel {
             }
             Variant::ConfigureContainer => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\ConfigureContainerKernel"
+            }
+            Variant::ContainerReferencing(_) => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\ContainerReferencingKernel"
             }
             Variant::BundleTest(_) => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\BundleTestKernel"
@@ -361,7 +375,10 @@ impl KernelSubclass for TestKernel {
         _kernel: &AbstractKernel<Self>,
         container: &mut ContainerBuilder,
     ) -> Result<()> {
-        match self.variant {
+        match &self.variant {
+            Variant::ContainerReferencing(destructed) => {
+                container_referencing_service(container, destructed)
+            }
             Variant::BuildHook => container.set_parameter("build_hook_called", true),
             Variant::PercentProjectDir => {
                 container.set_parameter("percent.interpolated", "%kernel.project_dir%/config")
@@ -430,6 +447,47 @@ impl KernelSubclass for TestKernel {
 }
 
 type Kernel = Arc<AbstractKernel<TestKernel>>;
+
+/// `ContainerReferencingService::__destruct()`.
+struct Destructor(Arc<AtomicBool>);
+
+impl Drop for Destructor {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::SeqCst);
+    }
+}
+
+/// `ContainerReferencingKernel::build()`, with the service's class.
+fn container_referencing_service(
+    container: &mut ContainerBuilder,
+    destructed: &Arc<AtomicBool>,
+) -> Result<()> {
+    let class = format!("{NS}ContainerReferencingService");
+    let mut classes = (*container.class_registry()).clone();
+    let destructed = Arc::clone(destructed);
+    let constructed = class.clone();
+    classes.add_class(
+        ClassMetadata::class(&class).with_constructor(move |arguments| {
+            let destructor = Destructor(Arc::clone(&destructed));
+            Ok(ServiceObject::new(&constructed)
+                .with_property(
+                    "container",
+                    arguments.values().next().cloned().unwrap_or_default(),
+                )
+                .method("__destruct", move |_, _| {
+                    let _ = &destructor;
+                    Ok(Value::Null)
+                })
+                .into_value())
+        }),
+    );
+    container.set_class_registry(Arc::new(classes));
+    container
+        .register("container_referencing", Some(&class))?
+        .set_public(true)
+        .add_argument(Reference::new("service_container"));
+    Ok(())
+}
 
 fn kernel_of(variant: Variant, env: &str, debug: bool, dir: &str) -> Result<Kernel> {
     AbstractKernel::with_globals(
@@ -545,6 +603,98 @@ fn testShutdownClearsContainer() {
         panic!("a LogicException")
     };
     assert!(is_class(&e, "LogicException"));
+}
+
+/// A booted `ContainerReferencingKernel` whose service was created.
+fn boot_container_referencing(var_dir: &VarDir) -> (Kernel, Arc<AtomicBool>) {
+    let destructed = Arc::new(AtomicBool::new(false));
+    let variant = Variant::ContainerReferencing(Arc::clone(&destructed));
+    let kernel = kernel_of(variant, "test", true, &var_dir.path()).unwrap();
+    kernel.parent_boot().unwrap();
+    kernel
+        .container()
+        .unwrap()
+        .get("container_referencing", InvalidBehavior::Exception)
+        .unwrap();
+    assert!(!destructed.load(Ordering::SeqCst));
+    (kernel, destructed)
+}
+
+#[test]
+fn testShutdownDestroysServicesThatReferenceTheContainer() {
+    let var_dir = VarDir::new("shutdown_destroys");
+    let (kernel, destructed) = boot_container_referencing(&var_dir);
+
+    kernel.parent_shutdown().unwrap();
+
+    assert!(destructed.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testShutdownDestroysServicesWhileTheContainerIsStillReferenced() {
+    let var_dir = VarDir::new("shutdown_destroys_referenced");
+    let (kernel, destructed) = boot_container_referencing(&var_dir);
+    let container = kernel.container().unwrap();
+
+    kernel.parent_shutdown().unwrap();
+
+    assert!(destructed.load(Ordering::SeqCst));
+    assert!(!container.initialized("container_referencing"));
+}
+
+/// A container of another class: `ContainerInterface::shutdown()` is
+/// where it takes the kernel's flag, or not.
+#[derive(Default)]
+struct MockContainer(AtomicUsize);
+
+impl ContainerInterface for MockContainer {
+    fn set(&self, _id: &str, _service: Option<Value>) -> Result<()> {
+        Ok(())
+    }
+
+    fn get(&self, _id: &str, _behavior: InvalidBehavior) -> Result<Option<Value>> {
+        Ok(None)
+    }
+
+    fn has(&self, _id: &str) -> bool {
+        false
+    }
+
+    fn initialized(&self, _id: &str) -> bool {
+        false
+    }
+
+    fn get_parameter(&self, _name: &str) -> Result<Value> {
+        Ok(Value::Null)
+    }
+
+    fn has_parameter(&self, _name: &str) -> bool {
+        false
+    }
+
+    fn set_parameter(&self, _name: &str, _value: Value) -> Result<()> {
+        Ok(())
+    }
+
+    fn shutdown(&self) -> Result<()> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+/// The three container classes of upstream's rows are one trait here; the
+/// flag that a `Container` gives its services is in `container_test.rs`.
+#[test]
+fn testShutdownPassesFlagOnlyToSupportedContainers() {
+    let var_dir = VarDir::new("shutdown_flag");
+    let container = Arc::new(MockContainer::default());
+
+    let kernel = create_kernel(&var_dir, "test", true);
+    kernel.parent_boot().unwrap();
+    kernel.set_container(Some(container.clone()));
+    kernel.parent_shutdown().unwrap();
+
+    assert_eq!(1, container.0.load(Ordering::SeqCst));
 }
 
 /// PHP's cycle collector frees the container, with the loaders that
@@ -782,7 +932,10 @@ fn testShutdownCallsShutdownOnBundles() {
     kernel.parent_shutdown().unwrap();
 
     assert_eq!(1, bundle.shutdowns.load(Ordering::SeqCst));
-    assert!(bundle.set_containers.lock().unwrap().len() >= 2);
+    assert_eq!(
+        [true, false],
+        bundle.set_containers.lock().unwrap().as_slice()
+    );
 }
 
 #[test]
@@ -928,6 +1081,45 @@ fn testRegisterBundlesRespectsEnvironment() {
     kernel.parent_boot().unwrap();
 
     assert_eq!(0, kernel.bundles().len());
+}
+
+/// `LazyBundle` in the bundles file; every bundle is created on boot here.
+#[test]
+fn testLazyBundleIsGivenTheContainerAndKeptAround() {
+    let var_dir = VarDir::new("lazy_bundle");
+    let kernel = kernel_with_bundles_php(&var_dir, "test", &[(Fixture::Lazy, "all")]);
+    kernel.parent_boot().unwrap();
+    kernel.parent_shutdown().unwrap();
+
+    let kernel = kernel_with_bundles_php(&var_dir, "test", &[(Fixture::Lazy, "all")]);
+    kernel.parent_boot().unwrap();
+
+    let bundle = kernel.bundle("LazyBundle").unwrap();
+    let lazy_bundle = bundle
+        .as_any()
+        .unwrap()
+        .downcast_ref::<AbstractBundle<Fixture>>();
+    let bound = lazy_bundle.unwrap().container().unwrap();
+    assert!(Arc::ptr_eq(&kernel.container().unwrap(), &bound));
+    assert!(Arc::ptr_eq(&bundle, &kernel.bundle("LazyBundle").unwrap()));
+    let bundles = kernel.bundles();
+    assert_eq!("LazyBundle", bundles[0].0);
+    assert!(Arc::ptr_eq(&bundle, &bundles[0].1));
+}
+
+#[test]
+fn testLazyBundleIsRegisteredInTheContainerParameters() {
+    let var_dir = VarDir::new("lazy_bundle_parameters");
+    let kernel = kernel_with_bundles_php(&var_dir, "test", &[(Fixture::Lazy, "all")]);
+    kernel.parent_boot().unwrap();
+
+    let expected = Value::Array(php_array!["LazyBundle" => Fixture::Lazy.class()]);
+    let bundles = parameter(&kernel, "kernel.bundles");
+    assert!(expected.identical(&bundles), "{bundles:?}");
+    let metadata = parameter(&kernel, "kernel.bundles_metadata");
+    let lazy = metadata.as_array().unwrap().get(&Key::from("LazyBundle"));
+    let lazy = lazy.and_then(Value::as_array).unwrap();
+    assert!(lazy.get(&Key::from("path")).is_some());
 }
 
 #[test]

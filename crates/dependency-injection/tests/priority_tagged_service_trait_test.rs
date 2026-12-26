@@ -1,5 +1,5 @@
 //! Tests/Compiler/PriorityTaggedServiceTraitTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's; the data provider's rows run in a loop. The fixture classes
 //! (the test file's and `Tests/Fixtures/*TagClass.php`) are class
 //! metadata; a static default method's result is its `returns`, and the
@@ -23,8 +23,8 @@ use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, Visibility,
 };
 use symfony_dependency_injection::compiler::{
-    AS_TAGGED_ITEM, CompilerPassInterface, ResolveInstanceofConditionalsPass, TagName,
-    find_and_sort_tagged_services,
+    AS_TAGGED_ITEM, CompilerPassInterface, DecoratorServicePass, ResolveInstanceofConditionalsPass,
+    TagName, find_and_sort_tagged_services,
 };
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference,
@@ -130,6 +130,23 @@ fn fixtures() -> Arc<ClassRegistry> {
             as_tagged_item(Some("multi_hello_1"), Some(1)),
             as_tagged_item(Some("multi_hello_2"), Some(2)),
         ],
+    ));
+    let mut ordered = as_tagged_item(None, None);
+    ordered
+        .arguments
+        .insert("before", Value::from(t("HelloNamedService2")));
+    r.add_class(with_attributes(
+        ClassMetadata::class(&t("OrderedAfterHelloService")),
+        vec![ordered],
+    ));
+    r.add_class(
+        ClassMetadata::class(&t("ServiceWithDefaultPriority")).with_method(
+            static_method("getDefaultFooPriority", Value::Int(42)).with_return_type("int"),
+        ),
+    );
+    r.add_class(with_attributes(
+        ClassMetadata::class(&t("BareAsTaggedItemDecorator")),
+        vec![as_tagged_item(None, None)],
     ));
     r.add_class(
         ClassMetadata::interface(&t("HelloInterface")).with_method(
@@ -919,4 +936,385 @@ fn testMultiLevelDecoratedServiceAsTaggedItemIndex() {
 
     let reference = Reference::from_value(services.get(&Key::from("custom_key")).unwrap()).unwrap();
     assert_eq!("decorator2.tagged_service", reference.id());
+}
+
+/// `getTaggedIds()`.
+fn tagged_ids(container: &mut ContainerBuilder) -> Vec<String> {
+    test("my_tag", container)
+        .values()
+        .map(|v| Reference::from_value(v).unwrap().id().to_owned())
+        .collect()
+}
+
+#[test]
+fn testBeforeAndAfterTagAttributesReorderServices() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "a"]);
+
+    assert_eq!(["c", "a", "b"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAConstraintCanInsertAServiceBetweenTwoOthers() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("e", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["after" => "b", "before" => "c"]);
+
+    assert_eq!(["b", "e", "c"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAServiceWithoutPriorityIsPlacedByItsConstraints() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 10]);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 5]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "a"]);
+
+    assert_eq!(["c", "a", "b"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAnExplicitPriorityIsOnlyReorderedAmongItsPeers() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 10]);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 5]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 5, "before" => "b"]);
+
+    assert_eq!(["a", "c", "b"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAConstraintContradictingAnExplicitPriorityIsReported() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 10]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => -10, "before" => "a"]);
+
+    let e = find_and_sort_tagged_services("my_tag", &mut container, &[]).unwrap_err();
+    assert_eq!(&ErrorKind::InvalidArgument, e.kind());
+    assert_eq!(
+        "Cannot order the services tagged \"my_tag\": the priority of \"c\" (-10) contradicts its \"before\" constraint on \"a\" (10): raise it to 10 or more, remove it, or drop the constraint.",
+        e.message()
+    );
+}
+
+#[test]
+fn testSeveralTargetsAreSupported() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => php_array!["a", "b"]]);
+
+    assert_eq!(["c", "a", "b"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAConstraintCanTargetAClass() {
+    let mut container = container();
+    container
+        .register("a", Some(&t("HelloNamedService2")))
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => t("HelloNamedService2")]);
+
+    assert_eq!(["b", "a"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAConstraintCanTargetAnAlias() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("debug.a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 8]);
+    container.set_alias("a", "debug.a").unwrap();
+    container.set_alias("app.a", "a").unwrap();
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "a"]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "app.a"]);
+
+    assert_eq!(["b", "c", "debug.a"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAConstraintCanTargetADecoratedService() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 8]);
+    container
+        .register("a.decorator", None)
+        .unwrap()
+        .set_decorated_service(Some("a"), None, 0, InvalidBehavior::Exception)
+        .unwrap();
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "a"]);
+
+    DecoratorServicePass::new().process(&mut container).unwrap();
+
+    assert_eq!(["b", "a.decorator"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testAConstraintTargetingADeprecatedAliasTriggersItsDeprecation() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["priority" => 8]);
+    container
+        .set_alias("old", "a")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "old"]);
+
+    let (ids, deprecations) = symfony_deprecation_contracts::collect(|| tagged_ids(&mut container));
+
+    assert_eq!(["b", "a"], *ids);
+    let messages: Vec<_> = deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message))
+        .collect();
+    assert_eq!(
+        [
+            "Since vendor/pkg 1.0: The \"old\" alias is deprecated. It is being referenced by the \"before\" constraint of the \"b\" service."
+        ],
+        *messages
+    );
+}
+
+#[test]
+fn testAConstraintOfADeprecatedServiceTargetingADeprecatedAliasTriggersNoDeprecation() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .set_alias("old", "a")
+        .unwrap()
+        .set_deprecated(
+            "vendor/pkg",
+            "1.0",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    let b = container.register("b", None).unwrap();
+    b.set_deprecated(
+        "vendor/pkg",
+        "1.0",
+        "The \"%service_id%\" service is deprecated.",
+    )
+    .unwrap();
+    b.add_tag("my_tag", php_array!["before" => "old"]);
+
+    let (ids, deprecations) = symfony_deprecation_contracts::collect(|| tagged_ids(&mut container));
+
+    assert_eq!(["b", "a"], *ids);
+    assert_eq!(deprecations, []);
+}
+
+#[test]
+fn testConstraintsTargetingAnUninstalledServiceAreIgnored() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container.register("b", None).unwrap().add_tag(
+        "my_tag",
+        php_array!["after" => "from_a_bundle_that_is_not_installed"],
+    );
+
+    assert_eq!(["a", "b"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testCyclicConstraintsAreReported() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("a", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "b"]);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => "a"]);
+
+    let e = find_and_sort_tagged_services("my_tag", &mut container, &[]).unwrap_err();
+    assert_eq!(&ErrorKind::InvalidArgument, e.kind());
+    assert_eq!(
+        "Cannot order the services tagged \"my_tag\": cycle detected in the \"before\"/\"after\" constraints: \"a\" -> \"b\" -> \"a\".",
+        e.message()
+    );
+}
+
+#[test]
+fn testBeforeAndAfterAreReadFromAsTaggedItem() {
+    let mut container = container();
+    container
+        .register("a", Some(&t("HelloNamedService2")))
+        .unwrap()
+        .set_autoconfigured(true)
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("b", Some(&t("OrderedAfterHelloService")))
+        .unwrap()
+        .set_autoconfigured(true)
+        .add_tag("my_tag", php_array![]);
+
+    resolve_instanceof(&mut container);
+
+    assert_eq!(["b", "a"], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testSeveralTagsOfTheSameServiceKeepTheirOwnPlace() {
+    let mut container = ContainerBuilder::new();
+    let a = container.register("a", None).unwrap();
+    a.add_tag("my_tag", php_array!["priority" => 100, "key" => "a1"]);
+    a.add_tag("my_tag", php_array!["priority" => -100, "key" => "a2"]);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["key" => "b1"]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["key" => "c1", "before" => "b"]);
+
+    let tag = IteratorArgument::tagged("my_tag", Some("key"), false, Vec::new(), true);
+    let refs = test(&tag, &mut container);
+
+    assert_eq!(["a1", "c1", "b1", "a2"], *keys(&refs));
+}
+
+#[test]
+fn testAServiceIdOutranksTheClassOfAnotherService() {
+    let mut container = container();
+    let hello = t("HelloNamedService2");
+    container
+        .register("a", Some(&hello))
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register(&hello, Some(&t("HelloNamedService")))
+        .unwrap()
+        .add_tag("my_tag", php_array![]);
+    container
+        .register("c", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => hello.as_str()]);
+
+    assert_eq!(["a", "c", hello.as_str()], *tagged_ids(&mut container));
+}
+
+#[test]
+fn testADecoratorWithABareAsTaggedItemInheritsTheDefaultPriorityOfTheDecoratedService() {
+    let mut container = container();
+    container
+        .register("other", Some("stdClass"))
+        .unwrap()
+        .add_tag("my_custom_tag", php_array!["foo" => "other"]);
+    container
+        .register(
+            "inner.tagged_service",
+            Some(&t("ServiceWithDefaultPriority")),
+        )
+        .unwrap()
+        .set_autoconfigured(true)
+        .add_tag("my_custom_tag", php_array!["foo" => "decorated"]);
+
+    let decorator = container
+        .register(
+            "decorator.tagged_service",
+            Some(&t("BareAsTaggedItemDecorator")),
+        )
+        .unwrap();
+    decorator.set_autoconfigured(true);
+    decorator.add_tag("my_custom_tag", php_array!["foo" => "decorated"]);
+    decorator.add_tag(
+        "container.decorator",
+        php_array!["id" => t("ServiceWithDefaultPriority"), "inner" => "inner.tagged_service"],
+    );
+
+    resolve_instanceof(&mut container);
+
+    let tag = IteratorArgument::tagged("my_custom_tag", Some("foo"), false, Vec::new(), true);
+    let services = test(&tag, &mut container);
+
+    // a bare attribute declares no priority, so the decorator takes the place of what it decorates
+    assert_eq!(["decorated", "other"], *keys(&services));
 }

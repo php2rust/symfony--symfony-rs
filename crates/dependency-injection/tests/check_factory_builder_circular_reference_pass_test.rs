@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckFactoryBuilderCircularReferencePassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names, comments and assertions
+//! symfony/dependency-injection 7e8d8611. Names, comments and assertions
 //! are PHPUnit's.
 //!
 //! `$container->compile()` is `support::compile()`: the default passes

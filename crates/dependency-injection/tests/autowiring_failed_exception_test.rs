@@ -1,5 +1,5 @@
 //! Tests/Exception/AutowiringFailedExceptionTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's. The closure that throws `\Exception('boo')` is a
 //! [`LazyMessage::fallible`] callback that returns an error with that
 //! message.

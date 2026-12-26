@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\DependencyInjection\Tests\ContainerTest from
-//! Tests/ContainerTest.php at symfony/dependency-injection 351e4d1b.
+//! Tests/ContainerTest.php at symfony/dependency-injection v8.2.2.
 //! Names and assertions are PHPUnit's; data providers are loops.
 //!
 //! The `ProjectServiceContainer` fixture is a [`ContainerClass`] whose
@@ -30,14 +30,19 @@
 use std::collections::HashMap;
 use std::marker::PhantomData;
 use std::sync::atomic::{AtomicI64, Ordering};
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, Mutex, Weak};
 
 use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::container::{ContainerClass, EnvProcessor};
+use symfony_dependency_injection::container_builder::CONTAINER_CLASS;
 use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::RESET_INTERFACE;
+use symfony_dependency_injection::service_object::{
+    RESET_INTERFACE, SHUTDOWN_INTERFACE, call_method, is_uninitialized_lazy_object,
+};
 use symfony_dependency_injection::{
-    Container, Error, ErrorKind, InvalidBehavior, ParameterBag, ServiceFactory, ServiceObject,
+    Container, Error, ErrorKind, InvalidBehavior, ParameterBag, ResetMethod, ServiceFactory,
+    ServiceObject, ServicesResetter,
 };
 
 fn std_class() -> Value {
@@ -676,6 +681,274 @@ fn testReset() {
 
     assert!(c.get("bar", InvalidBehavior::Null).unwrap().is_none());
     assert_eq!(1, reset_counter.load(Ordering::SeqCst));
+}
+
+/// The `$calls` array of a service.
+#[derive(Clone, Default)]
+struct Calls(Arc<Mutex<PhpArray>>);
+
+impl Calls {
+    fn push(&self, call: impl Into<Value>) {
+        self.0.lock().unwrap().push(call.into()).unwrap();
+    }
+
+    #[track_caller]
+    fn assert_same(&self, expected: PhpArray) {
+        let actual = Value::Array(self.0.lock().unwrap().clone());
+        assert!(same(&Value::Array(expected), &actual), "{actual:?}");
+    }
+}
+
+/// `$shutdown` of `reset(bool $shutdown = false)`.
+fn shutdown_flag(arguments: &[Value]) -> Value {
+    arguments.first().cloned().unwrap_or(Value::Bool(false))
+}
+
+/// `ShutdownAwareService`; `result` is what its `reset()` ends with.
+fn shutdown_aware(calls: &Calls, result: Result<(), &'static str>) -> Value {
+    let calls = calls.clone();
+    ServiceObject::new(
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ShutdownAwareService",
+    )
+    .implements(RESET_INTERFACE)
+    .implements(SHUTDOWN_INTERFACE)
+    .method("reset", move |_, arguments| {
+        calls.push(shutdown_flag(arguments));
+        result
+            .map(|()| Value::Null)
+            .map_err(|message| exception("RuntimeException", message))
+    })
+    .into_value()
+}
+
+/// `$container->reset($shutdown)`.
+fn reset(container: &Container, shutdown: bool) -> symfony_dependency_injection::Result<()> {
+    if shutdown {
+        container.shutdown()
+    } else {
+        container.reset();
+        Ok(())
+    }
+}
+
+/// `new ServicesResetter(new \ArrayIterator($services), $methods)`, with
+/// one `[$method, false, $onShutdown]` for each service.
+fn services_resetter(entries: &[(&str, &Value, &str, Option<&str>)]) -> ServicesResetter {
+    let pairs = entries
+        .iter()
+        .map(|(id, service, _, _)| (Value::from(*id), (*service).clone()))
+        .collect();
+    let methods = entries
+        .iter()
+        .map(|(id, _, method, on_shutdown)| {
+            let on_shutdown = on_shutdown.map_or(Value::Null, Value::from);
+            let method = php_array![*method, false, on_shutdown];
+            (
+                (*id).to_owned(),
+                vec![ResetMethod::from_value(&Value::Array(method))],
+            )
+        })
+        .collect();
+    ServicesResetter::new(RewindableGenerator::from_pairs(pairs), methods, None)
+}
+
+#[test]
+fn testResetWithShutdownFlag() {
+    let container = Container::new(None);
+    let service_calls = Calls::default();
+    let service = shutdown_aware(&service_calls, Ok(()));
+    container.set("service", Some(service.clone())).unwrap();
+    container.reset();
+    service_calls.assert_same(php_array![false]);
+
+    let resettable_calls = Calls::default();
+    let resettable = {
+        let calls = resettable_calls.clone();
+        ServiceObject::new("class@anonymous")
+            .implements(RESET_INTERFACE)
+            .method("reset", move |_, arguments| {
+                calls.push(i64::try_from(arguments.len()).unwrap());
+                Ok(Value::Null)
+            })
+            .into_value()
+    };
+    let lazy = ServiceObject::lazy(
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ShutdownAwareService",
+        vec![RESET_INTERFACE.to_owned(), SHUTDOWN_INTERFACE.to_owned()],
+        vec!["reset".to_owned()],
+        || panic!("The lazy service should not be initialized."),
+    )
+    .into_value();
+    container.set("service", Some(service)).unwrap();
+    container.set("resettable", Some(resettable)).unwrap();
+    container.set("lazy", Some(lazy.clone())).unwrap();
+    container.shutdown().unwrap();
+    container.reset();
+
+    service_calls.assert_same(php_array![false, true]);
+    resettable_calls.assert_same(php_array![0]);
+    assert!(is_uninitialized_lazy_object(&lazy));
+    assert!(!container.initialized("service"));
+}
+
+/// The nested container is an object of a subclass of `Container`, which
+/// records the arguments of `reset()` and forwards them.
+#[test]
+fn testShutdownWithNestedContainerResetOverride() {
+    let inner = Container::new(None);
+    let nested_calls = Calls::default();
+    let nested = {
+        let inner = inner.clone();
+        let calls = nested_calls.clone();
+        ServiceObject::new("Symfony\\Component\\DependencyInjection\\Container@anonymous")
+            .implements(CONTAINER_CLASS)
+            .implements(RESET_INTERFACE)
+            .method("reset", move |_, arguments| {
+                calls.push(PhpArray::list(arguments.iter().cloned()));
+                reset(&inner, shutdown_flag(arguments).is_truthy())?;
+                Ok(Value::Null)
+            })
+            .into_value()
+    };
+    let service_calls = Calls::default();
+    inner
+        .set("service", Some(shutdown_aware(&service_calls, Ok(()))))
+        .unwrap();
+
+    let container = Container::new(None);
+    container.set("nested", Some(nested)).unwrap();
+    container.shutdown().unwrap();
+
+    nested_calls.assert_same(php_array![php_array![true]]);
+    service_calls.assert_same(php_array![true]);
+    assert!(!inner.initialized("service"));
+}
+
+#[test]
+fn testResetUsesServicesResetterOnly() {
+    for (shutdown, initialized) in [(false, false), (false, true), (true, false), (true, true)] {
+        let [tagged_calls, disabled_calls, untagged_calls, custom_calls] =
+            std::array::from_fn(|_| Calls::default());
+        let tagged = shutdown_aware(&tagged_calls, Ok(()));
+        let disabled = shutdown_aware(&disabled_calls, Ok(()));
+        let untagged = shutdown_aware(&untagged_calls, Ok(()));
+        let custom = {
+            let calls = custom_calls.clone();
+            ServiceObject::new("class@anonymous")
+                .method("clear", move |_, arguments| {
+                    calls.push(shutdown_flag(arguments));
+                    Ok(Value::Null)
+                })
+                .into_value()
+        };
+        let resetter = services_resetter(&[
+            ("tagged", &tagged, "reset", Some("flag")),
+            ("disabled", &disabled, "reset", None),
+            ("custom", &custom, "clear", Some("flag")),
+        ])
+        .into_value();
+        let container = Container::from_class(
+            None,
+            ContainerClass {
+                method_map: vec![(
+                    "services_resetter".to_owned(),
+                    "getServicesResetterService".to_owned(),
+                )],
+                methods: vec![(
+                    "getServicesResetterService".to_owned(),
+                    method(move |c| Ok(c.store_service("services_resetter", resetter.clone()))),
+                )],
+                ..ContainerClass::default()
+            },
+        );
+        for (id, service) in [
+            ("tagged", tagged),
+            ("disabled", disabled),
+            ("untagged", untagged),
+            ("custom", custom),
+        ] {
+            container.set(id, Some(service)).unwrap();
+        }
+        if initialized {
+            get(&container, "services_resetter");
+        }
+
+        reset(&container, shutdown).unwrap();
+
+        tagged_calls.assert_same(php_array![shutdown]);
+        disabled_calls.assert_same(php_array![false]);
+        custom_calls.assert_same(php_array![shutdown]);
+        untagged_calls.assert_same(PhpArray::new());
+        assert!(!container.initialized("services_resetter"));
+        assert!(!container.initialized("tagged"));
+        assert!(!container.initialized("untagged"));
+    }
+}
+
+#[test]
+fn testResetInitializesLazyServicesResetter() {
+    for shutdown in [false, true] {
+        let calls = Calls::default();
+        let service = shutdown_aware(&calls, Ok(()));
+        let resetter =
+            services_resetter(&[("service", &service, "reset", Some("flag"))]).into_value();
+        let lazy_resetter = ServiceObject::lazy(
+            "Symfony\\Component\\DependencyInjection\\ServicesResetter",
+            vec![RESET_INTERFACE.to_owned(), SHUTDOWN_INTERFACE.to_owned()],
+            vec!["reset".to_owned()],
+            move || Ok(resetter),
+        );
+        let container = Container::new(None);
+        container
+            .set("services_resetter", Some(lazy_resetter.into_value()))
+            .unwrap();
+
+        reset(&container, shutdown).unwrap();
+
+        calls.assert_same(php_array![shutdown]);
+    }
+}
+
+#[test]
+fn testResetContinuesAfterFailure() {
+    for shutdown in [false, true] {
+        let container = Container::new(None);
+        container.store_service("scalar", Value::Int(42));
+        container.store_private("null", Value::Null);
+        let first_calls = Calls::default();
+        let first = shutdown_aware(&first_calls, Err("Reset failed."));
+        let second_calls = Calls::default();
+        let second = shutdown_aware(&second_calls, Ok(()));
+        let resetter = services_resetter(&[
+            ("first", &first, "reset", Some("flag")),
+            ("second", &second, "reset", Some("flag")),
+        ])
+        .into_value();
+        container
+            .set("services_resetter", Some(resetter.clone()))
+            .unwrap();
+        container.set("first", Some(first)).unwrap();
+        container.set("second", Some(second)).unwrap();
+
+        let caught = reset(&container, shutdown);
+
+        if shutdown {
+            assert_eq!("Reset failed.", caught.unwrap_err().message());
+        } else {
+            caught.unwrap();
+        }
+        first_calls.assert_same(php_array![shutdown]);
+        second_calls.assert_same(php_array![shutdown]);
+        assert!(!container.initialized("first"));
+        assert!(!container.initialized("second"));
+        assert!(!container.initialized("scalar"));
+
+        if shutdown {
+            call_method(&resetter, "reset", &[]).unwrap();
+            first_calls.assert_same(php_array![true]);
+            second_calls.assert_same(php_array![true]);
+        }
+    }
 }
 
 /// Stand-in for `EnvVarProcessor`'s `string` processing of `$_ENV`.

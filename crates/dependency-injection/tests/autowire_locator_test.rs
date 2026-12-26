@@ -1,5 +1,5 @@
 //! Tests/Attribute/AutowireLocatorTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's; `new
+//! 7e8d8611. Names and assertions are PHPUnit's; `new
 //! AutowireLocator($services)` is `autowire_locator::with_services()`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireLocatorTest.php

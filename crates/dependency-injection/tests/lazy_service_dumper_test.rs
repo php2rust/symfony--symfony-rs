@@ -1,5 +1,5 @@
 //! Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's.
 //!
 //! Where upstream reads the PHP text of `getProxyCode()`, the test reads

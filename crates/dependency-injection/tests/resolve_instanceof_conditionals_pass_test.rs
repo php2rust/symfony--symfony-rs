@@ -1,11 +1,13 @@
 //! Tests/Compiler/ResolveInstanceofConditionalsPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's. `self::class` is the test class (a `TestCase`),
 //! `parent::class` is `PHPUnit\Framework\TestCase`; these, `Reference`,
 //! `TypedReference`, `\Stringable`, `DecoratorWithBehavior` and the
 //! interfaces it implements are class metadata. `assertEquals()` on
 //! `BoundArgument`s compares their values; on tag arrays it ignores the
-//! order of the keys, as PHPUnit's does.
+//! order of the keys, as PHPUnit's does. A class registry has all its
+//! aliases from the start: the alias that a class file declares when it
+//! loads is as the one declared before the pass.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveInstanceofConditionalsPassTest.php
 
@@ -28,6 +30,13 @@ const REFERENCE: &str = "Symfony\\Component\\DependencyInjection\\Reference";
 const TYPED_REFERENCE: &str = "Symfony\\Component\\DependencyInjection\\TypedReference";
 const DECORATOR_WITH_BEHAVIOR: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\DecoratorWithBehavior";
+const BAR: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\Bar";
+const BAR_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BarInterface";
+const PRELOADED_ALIAS: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\PreloadedBarInterfaceAlias";
+const LATE_ALIAS: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\InstanceofLateAlias\\";
 const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 const RESOURCE_CHECKER_INTERFACE: &str = "Symfony\\Component\\Config\\ResourceCheckerInterface";
 const SERVICE_SUBSCRIBER_INTERFACE: &str =
@@ -62,6 +71,17 @@ fn container() -> ContainerBuilder {
             SERVICE_SUBSCRIBER_INTERFACE,
         ]),
     );
+    registry.add_class(ClassMetadata::interface("ArrayAccess"));
+    registry.add_class(ClassMetadata::interface(BAR_INTERFACE));
+    registry.add_class(ClassMetadata::class(BAR).with_interfaces(&[BAR_INTERFACE]));
+    registry.add_class_alias(BAR_INTERFACE, PRELOADED_ALIAS);
+    let late = |name: &str| format!("{LATE_ALIAS}{name}");
+    registry.add_class(ClassMetadata::interface(&late("RealInterface")));
+    registry.add_class(
+        ClassMetadata::class(&late("LateAliasedService"))
+            .with_interfaces(&[&late("RealInterface")]),
+    );
+    registry.add_class_alias(&late("RealInterface"), &late("LateAliasedInterface"));
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));
     container
@@ -586,6 +606,147 @@ fn testDecoratorsKeepBehaviorDescribingTags() {
         tags.get(&Key::from("kernel.reset"))
     );
     assert!(!container.has_parameter("container.behavior_describing_tags"));
+}
+
+/// `[$tag => [[]], ...]`.
+fn bare_tags(names: &[&str]) -> PhpArray {
+    let mut tags = PhpArray::new();
+    for name in names {
+        tags.insert(*name, Value::Array(php_array![PhpArray::new()]));
+    }
+    tags
+}
+
+/// A container with the autoconfigured service `foo` of the class `class`
+/// and, for each of `types`, an autoconfiguration that adds its tag.
+fn autoconfigured(class: &str, types: &[(&str, &str)]) -> ContainerBuilder {
+    let mut container = container();
+    container
+        .register("foo", Some(class))
+        .unwrap()
+        .set_autoconfigured(true);
+    for (type_, tag) in types {
+        container
+            .register_for_autoconfiguration(type_)
+            .add_tag(tag, PhpArray::new());
+    }
+    container
+}
+
+#[test]
+fn testAutoconfiguredCaseInsensitiveTypeIsApplied() {
+    let lower = BAR_INTERFACE.to_lowercase();
+    let mut container = autoconfigured(BAR, &[(&lower, "some_tag")]);
+
+    instanceof().process(&mut container).unwrap();
+
+    let def = container.get_definition("foo").unwrap();
+    assert!(def.is_child());
+    assert_eq!(Some(format!(".instanceof.{lower}.0.foo")), def.parent());
+    assert_eq!(bare_tags(&["some_tag"]), def.tags());
+}
+
+#[test]
+fn testAutoconfiguredCaseInsensitiveTypeOfTheClassItselfIsNotApplied() {
+    let mut container = autoconfigured(BAR, &[(&BAR.to_lowercase(), "some_tag")]);
+
+    instanceof().process(&mut container).unwrap();
+
+    let def = container.get_definition("foo").unwrap();
+    assert!(!def.is_child());
+    assert_eq!(PhpArray::new(), def.tags());
+}
+
+#[test]
+fn testAutoconfiguredTypeMatchingANonExistentClassExactlyIsApplied() {
+    let mut container = autoconfigured("App\\Nope", &[("App\\Nope", "some_tag")]);
+
+    instanceof().process(&mut container).unwrap();
+
+    let def = container.get_definition("foo").unwrap();
+    assert!(def.is_child());
+    assert_eq!(
+        Some(".instanceof.App\\Nope.0.foo".to_string()),
+        def.parent()
+    );
+    assert_eq!(bare_tags(&["some_tag"]), def.tags());
+}
+
+#[test]
+fn testAutoconfiguredAliasDefinedBeforeThePassIsApplied() {
+    let mut container = autoconfigured(BAR, &[(PRELOADED_ALIAS, "some_tag")]);
+
+    instanceof().process(&mut container).unwrap();
+
+    assert_eq!(
+        bare_tags(&["some_tag"]),
+        container.get_definition("foo").unwrap().tags()
+    );
+}
+
+#[test]
+fn testAutoconfiguredAliasDefinedWhileAutoloadingTheServiceClassIsApplied() {
+    let class = format!("{LATE_ALIAS}LateAliasedService");
+    let mut container = autoconfigured(
+        &class,
+        &[
+            ("ArrayAccess", "unrelated_tag"),
+            (&format!("{LATE_ALIAS}LateAliasedInterface"), "late_tag"),
+        ],
+    );
+    container
+        .register("bar", Some(&class))
+        .unwrap()
+        .set_autoconfigured(true);
+
+    instanceof().process(&mut container).unwrap();
+
+    for id in ["foo", "bar"] {
+        assert_eq!(
+            bare_tags(&["late_tag"]),
+            container.get_definition(id).unwrap().tags()
+        );
+    }
+}
+
+#[test]
+fn testDuplicateCaseInsensitiveAutoconfiguredTypesAreAllApplied() {
+    let lower = BAR_INTERFACE.to_lowercase();
+    let mut container = autoconfigured(
+        BAR,
+        &[
+            (BAR_INTERFACE, "tag_from_canonical"),
+            (&lower, "tag_from_lowercase"),
+        ],
+    );
+
+    instanceof().process(&mut container).unwrap();
+
+    let def = container.get_definition("foo").unwrap();
+    let from_lowercase = format!(".instanceof.{lower}.0.foo");
+    assert!(container.has_definition(&format!(".instanceof.{BAR_INTERFACE}.0.foo")));
+    assert!(container.has_definition(&from_lowercase));
+    assert_eq!(Some(from_lowercase), def.parent());
+    assert!(
+        Value::Array(bare_tags(&["tag_from_lowercase", "tag_from_canonical"]))
+            .identical(&Value::Array(def.tags()))
+    );
+}
+
+#[test]
+fn testProcessCanBeCalledSeveralTimes() {
+    let mut pass = instanceof();
+
+    for (type_, tag) in [(BAR_INTERFACE, "first_tag"), (BAR, "second_tag")] {
+        let mut container = autoconfigured(BAR, &[(type_, tag)]);
+
+        pass.process(&mut container).unwrap();
+
+        assert_eq!(
+            bare_tags(&[tag]),
+            container.find_definition("foo").unwrap().tags()
+        );
+    }
 }
 
 #[test]

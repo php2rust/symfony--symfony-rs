@@ -49,6 +49,7 @@ pub const SYNC_TRANSPORT_FACTORY: &str =
 /// `InMemoryTransportFactory::class`.
 pub const IN_MEMORY_TRANSPORT_FACTORY: &str =
     "Symfony\\Component\\Messenger\\Transport\\InMemory\\InMemoryTransportFactory";
+const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 /// `RoutableMessageBus::class`.
 pub const ROUTABLE_MESSAGE_BUS: &str = "Symfony\\Component\\Messenger\\RoutableMessageBus";
 /// `Serializer::class` (the transport serializer).
@@ -265,6 +266,8 @@ impl TransportFactoryInterface for LazyTransportFactory {
 pub struct TransportFactoryObject {
     class: String,
     factory: Arc<Factory>,
+    /// The factory with `ResetInterface::reset()`, when it is one.
+    in_memory: Option<Arc<InMemoryTransportFactory>>,
 }
 
 impl fmt::Debug for TransportFactoryObject {
@@ -282,6 +285,7 @@ impl TransportFactoryObject {
         Value::new_object(Self {
             class: class.into(),
             factory: Arc::new(Factory::Given(factory)),
+            in_memory: None,
         })
     }
 
@@ -353,10 +357,15 @@ impl PhpObject for TransportFactoryObject {
 
     fn instance_of(&self, class: &str) -> bool {
         TRANSPORT_FACTORY_INTERFACE.eq_ignore_ascii_case(class)
+            || self.in_memory.is_some() && RESET_INTERFACE.eq_ignore_ascii_case(class)
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["createTransport".to_owned(), "supports".to_owned()]
+        let mut methods = vec!["createTransport".to_owned(), "supports".to_owned()];
+        if self.in_memory.is_some() {
+            methods.push("reset".to_owned());
+        }
+        methods
     }
 
     fn call_method(
@@ -377,6 +386,11 @@ impl PhpObject for TransportFactoryObject {
                 .cloned()
                 .unwrap_or_default();
             Some(Ok(Value::Bool(self.factory.get().supports(&dsn, &options))))
+        } else if name.eq_ignore_ascii_case("reset")
+            && let Some(factory) = &self.in_memory
+        {
+            factory.reset();
+            Some(Ok(Value::Null))
         } else {
             None
         }
@@ -397,6 +411,7 @@ pub(super) fn new_transport_factory(arguments: &PhpArray) -> Value {
     Value::new_object(TransportFactoryObject {
         class: TRANSPORT_FACTORY.to_owned(),
         factory: Arc::new(Factory::Lazy(argument(arguments, 0, "factories"))),
+        in_memory: None,
     })
 }
 
@@ -422,10 +437,12 @@ pub(super) fn new_sync_transport_factory(arguments: &PhpArray) -> Result<Value> 
 pub(super) fn new_in_memory_transport_factory(arguments: &PhpArray) -> Value {
     let clock = symfony_clock::object::clock_of(&argument(arguments, 0, "clock"))
         .map(|clock| clock as Arc<dyn symfony_clock::PsrClockInterface>);
-    TransportFactoryObject::value(
-        IN_MEMORY_TRANSPORT_FACTORY,
-        Arc::new(InMemoryTransportFactory::new(clock)),
-    )
+    let factory = Arc::new(InMemoryTransportFactory::new(clock));
+    Value::new_object(TransportFactoryObject {
+        class: IN_MEMORY_TRANSPORT_FACTORY.to_owned(),
+        factory: Arc::new(Factory::Given(factory.clone())),
+        in_memory: Some(factory),
+    })
 }
 
 /// `new RoutableMessageBus($busLocator, $fallbackBus)`.

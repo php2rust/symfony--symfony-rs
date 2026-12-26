@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 use symfony_config::definition::loader::ContainerFileTracker;
 use symfony_config::definition::{ConfigurableInterface, Configuration, ConfigurationInterface};
 
@@ -86,7 +86,7 @@ impl ExtensionInterface for BundleExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         with_shared(container, |shared| {
             let tracker: Arc<dyn ContainerFileTracker> = Arc::new(ContainerTracker(shared.clone()));
             let config = self
@@ -120,7 +120,7 @@ impl ExtensionInterface for BundleExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CONFIGURATION.to_owned())
@@ -128,7 +128,7 @@ impl ExtensionInterface for BundleExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(self.configuration(None)))

@@ -153,11 +153,8 @@ pub fn recorded(root: &str, value: &Value) -> Json {
     }
 }
 
-pub fn list(root: &str, arrays: Vec<PhpArray>) -> Json {
-    recorded(
-        root,
-        &Value::Array(PhpArray::list(arrays.into_iter().map(Value::Array))),
-    )
+pub fn list(root: &str, configs: Vec<Value>) -> Json {
+    recorded(root, &Value::Array(PhpArray::list(configs)))
 }
 
 /// What the recorder's `state()` writes.
@@ -196,15 +193,9 @@ fn state(root: &str, container: &mut ContainerBuilder, record: &mut serde_json::
     record.insert("resources".into(), json!(resources));
 }
 
-pub fn configs(scenario: &Json) -> Vec<PhpArray> {
+pub fn configs(scenario: &Json) -> Vec<Value> {
     match php(&scenario["configs"]) {
-        Value::Array(a) => a
-            .values()
-            .map(|v| match v {
-                Value::Array(a) => a.clone(),
-                other => panic!("not a config: {other:?}"),
-            })
-            .collect(),
+        Value::Array(a) => a.values().cloned().collect(),
         other => panic!("not a list: {other:?}"),
     }
 }
@@ -286,7 +277,15 @@ fn abstract_extensions_as_in_php() {
                             state(&root, &mut container, &mut record);
                             record.insert(
                                 "processed".into(),
-                                list(&root, extension.base().get_processed_configs()),
+                                list(
+                                    &root,
+                                    extension
+                                        .base()
+                                        .get_processed_configs()
+                                        .into_iter()
+                                        .map(Value::Array)
+                                        .collect(),
+                                ),
                             );
                         })
                 }

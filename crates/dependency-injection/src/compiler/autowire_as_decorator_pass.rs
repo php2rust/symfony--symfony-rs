@@ -4,19 +4,21 @@
 //! `container.ignore_attributes` tag.
 //!
 //! The attributes come from the class metadata; their arguments are the
-//! constructor's (`decorates`/`tag`, `priority`, `onInvalid`), by
-//! position or by name.
+//! constructor's (`decorates`/`tag`, `priority`, `onInvalid`, `within`,
+//! `around`), by position or by name.
 //!
 //! Upstream: symfony/dependency-injection Compiler/AutowireAsDecoratorPass.php
 
 use php_value::{PhpArray, Value};
 
 use super::autowire_required_properties_pass::attributes_of;
+use super::before_after_sorter::targets;
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::attribute::{AS_DECORATOR, AS_TAG_DECORATOR, as_decorator, as_tag_decorator};
 use crate::class_metadata::AttributeMetadata;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
+use crate::definition::Definition;
 use crate::exception::Result;
 
 /// `AutowireAsDecoratorPass`.
@@ -24,11 +26,45 @@ use crate::exception::Result;
 pub struct AutowireAsDecoratorPass;
 
 /// The `new AsDecorator(...)` / `new AsTagDecorator(...)` properties:
-/// the first argument, `priority` and `onInvalid`.
+/// the first argument, `priority`, `onInvalid`, `within` and `around`.
 struct Decoration {
     target: String,
-    priority: i64,
+    priority: Option<i64>,
     on_invalid: i64,
+    within: Vec<String>,
+    around: Vec<String>,
+}
+
+/// `setOrderConstraints($definition, $attribute, $alias)`: the
+/// `container.decoration_order` tag that `DecoratorServicePass` reads.
+fn set_order_constraints(definition: &Definition, attribute: &Decoration, alias: Option<&str>) {
+    let mut constraints = PhpArray::new();
+    for (name, targets) in [("within", &attribute.within), ("around", &attribute.around)] {
+        if !targets.is_empty() {
+            constraints.insert(
+                name,
+                Value::Array(PhpArray::list(
+                    targets.iter().map(|target| Value::from(target.as_str())),
+                )),
+            );
+        }
+    }
+    if !constraints.is_empty() {
+        definition.clear_tag("container.decoration_order");
+
+        if attribute.priority.is_none() {
+            constraints.insert("priority", Value::Null);
+        }
+    }
+
+    // decorators generated from this definition can be targeted by its id
+    if let Some(alias) = alias {
+        constraints.insert("alias", Value::from(alias));
+    }
+
+    if !constraints.is_empty() {
+        definition.add_tag("container.decoration_order", constraints);
+    }
 }
 
 fn decoration(attribute: &AttributeMetadata) -> Result<Decoration> {
@@ -37,6 +73,8 @@ fn decoration(attribute: &AttributeMetadata) -> Result<Decoration> {
         target: a.decorates,
         priority: a.priority,
         on_invalid: a.on_invalid,
+        within: targets(Some(&a.within)),
+        around: targets(Some(&a.around)),
     })
 }
 
@@ -46,6 +84,8 @@ fn tag_decoration(attribute: &AttributeMetadata) -> Result<Decoration> {
         target: a.tag,
         priority: a.priority,
         on_invalid: a.on_invalid,
+        within: targets(Some(&a.within)),
+        around: targets(Some(&a.around)),
     })
 }
 
@@ -91,9 +131,10 @@ impl CompilerPassInterface for AutowireAsDecoratorPass {
                 definition.set_decorated_service(
                     Some(&attribute.target),
                     None,
-                    attribute.priority,
+                    attribute.priority.unwrap_or(0),
                     invalid_behavior(attribute.on_invalid),
                 )?;
+                set_order_constraints(&definition, &attribute, None);
                 continue;
             }
 
@@ -104,9 +145,10 @@ impl CompilerPassInterface for AutowireAsDecoratorPass {
                 cloned_definition.set_decorated_service(
                     Some(&attribute.target),
                     None,
-                    attribute.priority,
+                    attribute.priority.unwrap_or(0),
                     invalid_behavior(attribute.on_invalid),
                 )?;
+                set_order_constraints(&cloned_definition, &attribute, Some(&id));
                 container.set_definition(
                     &format!(".decorator.{}.{id}", attribute.target),
                     cloned_definition,
@@ -119,13 +161,14 @@ impl CompilerPassInterface for AutowireAsDecoratorPass {
                 let cloned_definition = definition.clone_object();
                 let mut tag_attributes = PhpArray::new();
                 tag_attributes.insert("decorates_tag", Value::from(attribute.target.as_str()));
-                tag_attributes.insert("priority", Value::Int(attribute.priority));
+                tag_attributes.insert("priority", Value::Int(attribute.priority.unwrap_or(0)));
 
                 if InvalidBehavior::Exception.as_int() != attribute.on_invalid {
                     tag_attributes.insert("on_invalid", Value::Int(attribute.on_invalid));
                 }
 
                 cloned_definition.add_resource_tag("container.tag_decorator", tag_attributes);
+                set_order_constraints(&cloned_definition, &attribute, Some(&id));
                 container.set_definition(
                     &format!(".tag_decorator.{}.{id}", attribute.target),
                     cloned_definition,

@@ -31,7 +31,7 @@
 mod builtins;
 pub mod mt_rand;
 
-use std::sync::{Arc, Mutex, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
 use php_value::constants::Registry;
 use php_value::filter::{FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var};
@@ -40,7 +40,8 @@ use php_value::object::{EnumFromError, backed_enum_from};
 use php_value::{Key, PhpArray, PhpString, Value, base64, json, url, vars};
 use symfony_dotenv::{Dotenv, Globals};
 
-use crate::container_interface::ContainerInterface;
+use crate::container::{ENV_VAR_PROCESSORS_LOCATOR, EnvProcessorObject};
+use crate::container_interface::{ContainerInterface, InvalidBehavior};
 use crate::env_var_loader_interface::EnvVarLoaderInterface;
 use crate::env_var_processor_interface::EnvVarProcessorInterface;
 use crate::exception::{Error, ErrorKind, Result};
@@ -101,6 +102,8 @@ pub struct EnvVarProcessor {
     loaded_vars: Mutex<Vec<PhpArray>>,
     globals: Arc<RwLock<Globals>>,
     constants: Registry,
+    /// `$resolvesPlainEnvVars`.
+    resolves_plain_env_vars: OnceLock<bool>,
 }
 
 impl std::fmt::Debug for EnvVarProcessor {
@@ -235,6 +238,7 @@ impl EnvVarProcessor {
             loaded_vars: Mutex::new(Vec::new()),
             globals: Arc::new(RwLock::new(Globals::from_process(true))),
             constants: Registry::with_core(),
+            resolves_plain_env_vars: OnceLock::new(),
         }
     }
 
@@ -472,7 +476,12 @@ impl EnvVarProcessor {
                 "Invalid env fallback in \"default:{name}\": parameter \"{default}\" not found."
             )));
         }
-        match get_env(next) {
+        let env = if next.contains(':') || !self.is_undefined(next) {
+            get_env(next)
+        } else {
+            Ok(Value::Null)
+        };
+        match env {
             Ok(env) if is_filled(&env) => return Ok(env),
             Ok(_) => {}
             Err(e) if e.is(&ErrorKind::EnvNotFound) => {}
@@ -483,6 +492,66 @@ impl EnvVarProcessor {
         } else {
             self.container.get_parameter(default)
         }
+    }
+
+    /// `isUndefined($name)`: whether resolving the plain env var would
+    /// throw an `EnvNotFoundException`, without throwing it.
+    fn is_undefined(&self, name: &str) -> bool {
+        if !*self
+            .resolves_plain_env_vars
+            .get_or_init(|| self.resolves_plain_env_vars())
+        {
+            return false;
+        }
+
+        let key = Key::from(name);
+        {
+            let globals = self.globals.read().unwrap_or_else(PoisonError::into_inner);
+            let found = if name.starts_with("HTTP_") {
+                is_loaded_by_dotenv(&globals, name)
+                    .then(|| get_set(&globals.env, &key))
+                    .flatten()
+            } else {
+                get_set(&globals.env, &key).or_else(|| get_set(&globals.server, &key))
+            };
+            if found.is_some() || globals.getenv(name.as_bytes()).is_some() {
+                return false;
+            }
+        }
+
+        let loaded = lock(&self.loaded_vars);
+        if loaded.iter().any(|vars| vars.contains_key(&key)) {
+            return false;
+        }
+        let count = lock(&self.loaders)
+            .as_ref()
+            .map_or(Some(0), |loaders| loaders.count());
+        if count.is_none_or(|count| loaded.len() < count) {
+            return false;
+        }
+        drop(loaded);
+
+        !self.container.has_parameter(&format!("env({name})"))
+    }
+
+    /// Whether this object is the container's `string` processor.
+    fn resolves_plain_env_vars(&self) -> bool {
+        let id = ENV_VAR_PROCESSORS_LOCATOR;
+        if !self.container.has(id) {
+            return false;
+        }
+        let locator = self.container.get(id, InvalidBehavior::Null);
+        let Ok(Some(Value::Object(locator))) = locator else {
+            return false;
+        };
+        let Some(Ok(Value::Object(processor))) =
+            locator.call_method("get", &[Value::from("string")])
+        else {
+            return false;
+        };
+        processor
+            .downcast_ref::<EnvProcessorObject>()
+            .is_some_and(|processor| processor.is_of(self))
     }
 
     fn file(prefix: &str, name: &str, get_env: &dyn Fn(&str) -> Result<Value>) -> Result<Value> {

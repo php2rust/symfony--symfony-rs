@@ -329,15 +329,15 @@ impl PhpFileLoader {
 
         for (namespace, config) in result.iter() {
             let namespace = key_string(namespace);
-            let Value::Array(config) = config else {
-                return Err(Error::invalid_argument(format!(
-                    "The \"{namespace}\" key should contain an array in \"{path}\"."
-                )));
-            };
             if ["imports", "parameters", "services"].contains(&namespace.as_str()) {
                 continue;
             }
             if let Some(env) = namespace.strip_prefix("when@") {
+                if !matches!(config, Value::Array(_)) {
+                    return Err(Error::invalid_argument(format!(
+                        "The \"{namespace}\" key should contain an array in \"{path}\"."
+                    )));
+                }
                 let mut container = lock(self.file.container());
                 let mut known = Vec::new();
                 if container.has_parameter(".container.known_envs")
@@ -364,7 +364,7 @@ impl PhpFileLoader {
                 continue;
             }
             self.file
-                .load_extension_config(&namespace, processed(config, false)?)?;
+                .load_extension_config(&namespace, process_value(config.clone(), false)?)?;
         }
 
         // per-env configuration
@@ -384,16 +384,13 @@ impl PhpFileLoader {
 
                 for (namespace, config) in value.iter() {
                     let namespace = key_string(namespace);
-                    let Value::Array(config) = config else {
-                        return Err(Error::invalid_argument(format!(
-                            "The \"{namespace}\" key should contain an array in \"{path}\"."
-                        )));
-                    };
                     if !["imports", "parameters", "services"].contains(&namespace.as_str())
                         && !namespace.starts_with("when@")
                     {
-                        self.file
-                            .load_extension_config(&namespace, processed(config, false)?)?;
+                        self.file.load_extension_config(
+                            &namespace,
+                            process_value(config.clone(), false)?,
+                        )?;
                     }
                 }
             }
@@ -472,15 +469,6 @@ impl PhpFileLoader {
 
         self.file.load_extension_configs().map_err(super::di)
     }
-}
-
-fn processed(config: &PhpArray, allow_services: bool) -> Result<PhpArray> {
-    Ok(
-        match process_value(Value::Array(config.clone()), allow_services)? {
-            Value::Array(a) => a,
-            _ => PhpArray::new(),
-        },
-    )
 }
 
 fn key_string(key: &Key) -> String {

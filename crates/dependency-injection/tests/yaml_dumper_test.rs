@@ -1,5 +1,5 @@
 //! Tests/Dumper/YamlDumperTest.php at symfony/dependency-injection
-//! 351e4d1b. The fixture containers are built in Rust
+//! v8.2.2. The fixture containers are built in Rust
 //! (support/containers.rs). Where upstream compares with a fixture file
 //! (`assertStringEqualsFile`) or parses both sides
 //! (`assertEqualYamlStructure`), the dump is compared byte for byte with
@@ -28,6 +28,7 @@ use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
+use symfony_dependency_injection::argument::TaggedClassMapArgument;
 use symfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
 use symfony_dependency_injection::loader::{YamlFileLoader, shared};
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
@@ -157,6 +158,32 @@ fn testTaggedArgumentsOmitsAutoDerivedDefaultMethods() {
 }
 
 #[test]
+fn testTaggedClassMapArguments() {
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        return;
+    };
+    let mut container = ContainerBuilder::new();
+    for (id, index, exclude) in [
+        ("foo_service_tagged_class_map", None, vec![]),
+        ("foo2_service_tagged_class_map", Some("key"), vec!["Baz"]),
+        ("foo3_service_tagged_class_map", None, vec!["Baz", "Qux"]),
+    ] {
+        let exclude = exclude.into_iter().map(str::to_owned).collect();
+        container
+            .register(id, Some("Bar"))
+            .unwrap()
+            .add_argument(TaggedClassMapArgument::new("foo", index, exclude));
+    }
+
+    // assertStringEqualsGeneratedFile()
+    let file = format!("{fixtures}/yaml/services_with_tagged_class_map_argument.yml");
+    assert_eq!(
+        std::fs::read_to_string(file).unwrap(),
+        String::from_utf8_lossy(&dump(&mut container))
+    );
+}
+
+#[test]
 fn testServiceClosure() {
     assert_recorded("yaml:service_closure", service_closure());
 }
@@ -275,4 +302,40 @@ fn testDumpLoad() {
         String::from_utf8_lossy(&expected),
         String::from_utf8_lossy(&dump(&mut container))
     );
+}
+
+#[test]
+fn testDumpLoadLazyProxyArgument() {
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        return;
+    };
+    let load = |file: &str| {
+        let container = shared(ContainerBuilder::new());
+        let loader = YamlFileLoader::new(
+            container.clone(),
+            Arc::new(FileLocator::new([format!("{fixtures}/yaml")])),
+            None,
+            false,
+        );
+        loader.load(&Value::from(file), None).unwrap();
+        container
+    };
+    let container = load("services_with_lazy_proxy_argument.yml");
+
+    // assertStringEqualsGeneratedFile()
+    let file = format!("{fixtures}/yaml/services_dump_load_lazy_proxy.yml");
+    assert_eq!(
+        std::fs::read_to_string(file).unwrap(),
+        String::from_utf8_lossy(&dump(&mut container.lock().unwrap()))
+    );
+
+    let reloaded = load("services_dump_load_lazy_proxy.yml");
+    let arguments = |container: &symfony_dependency_injection::loader::SharedContainer| {
+        let bar_service = container.lock().unwrap().get_definition("bar_service");
+        Value::Array(bar_service.unwrap().arguments())
+    };
+    assert!(phpunit_equals(
+        &arguments(&container),
+        &arguments(&reloaded)
+    ));
 }

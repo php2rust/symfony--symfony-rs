@@ -28,6 +28,7 @@ use super::compiler_pass_interface::CompilerPassInterface;
 use crate::argument::{BoundArgument, INSTANCEOF_BINDING, ServiceClosureArgument};
 use crate::attribute::{self, AUTOCONFIGURE, LAZY, autoconfigure};
 use crate::class_metadata::{AttributeMetadata, ClassMetadata};
+use crate::closure::Closure;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
@@ -35,10 +36,11 @@ use crate::exception::{Error, Result};
 use crate::reference::Reference;
 
 /// `ContentLoaderTrait::INSTANCEOF_KEYWORDS`.
-const INSTANCEOF_KEYWORDS: [&str; 11] = [
+const INSTANCEOF_KEYWORDS: [&str; 12] = [
     "shared",
     "lazy",
     "public",
+    "factory",
     "properties",
     "configurator",
     "calls",
@@ -140,6 +142,7 @@ fn register_for_autoconfiguration(
     attribute: &AttributeMetadata,
 ) -> Result<()> {
     let mut attribute = attribute_to_array(container, attribute)?;
+    let mut closure_tags: Vec<(&str, String, Value)> = Vec::new();
 
     for type_ in ["tags", "resourceTags"] {
         let Some(Value::Array(tags)) = attribute.get(&Key::from(type_)).cloned() else {
@@ -147,17 +150,28 @@ fn register_for_autoconfiguration(
         };
         let mut replaced = tags.clone();
         for (i, tag) in tags.iter() {
-            if let Value::Array(tag) = tag
-                && tag.len() == 1
-                && tag.keys().next() == Some(&Key::Int(0))
-            {
-                let mut named = PhpArray::new();
-                named.insert(
-                    class.name.as_str(),
-                    tag.get(&Key::Int(0)).cloned().unwrap_or_default(),
-                );
-                replaced.insert(i.clone(), Value::Array(named));
+            let Value::Array(tag) = tag else {
+                continue;
+            };
+            let Some((name, attributes)) = tag.iter().next().filter(|_| tag.len() == 1) else {
+                continue;
+            };
+            let name = if *name == Key::Int(0) {
+                class.name.clone()
+            } else {
+                key_string(name)
+            };
+            // A closure attribute-set cannot be expressed in YAML and must not go
+            // through the loader below; it is resolved per concrete class later, in
+            // ResolveInstanceofConditionalsPass.
+            if Closure::from_value(attributes).is_some() {
+                closure_tags.push((type_, name, attributes.clone()));
+                replaced.remove(i);
+                continue;
             }
+            let mut named = PhpArray::new();
+            named.insert(name.as_str(), attributes.clone());
+            replaced.insert(i.clone(), Value::Array(named));
         }
         attribute.insert(type_, Value::Array(replaced));
     }
@@ -170,7 +184,18 @@ fn register_for_autoconfiguration(
 
     let definition = container.register_for_autoconfiguration(&class.name);
     let file = class.file.clone().unwrap_or_default();
-    parse_instanceof(&class.name, &definition, &attribute, &file, false)
+    parse_instanceof(&class.name, &definition, &attribute, &file, false)?;
+
+    // The closure is wrapped in an array so addTag() keeps an array attribute-set;
+    // ResolveInstanceofConditionalsPass unwraps and resolves it per concrete class.
+    for (type_, name, closure) in closure_tags {
+        let attributes = PhpArray::list([closure]);
+        match type_ {
+            "tags" => definition.add_tag(&name, attributes),
+            _ => definition.add_resource_tag(&name, attributes),
+        };
+    }
+    Ok(())
 }
 
 fn isset<'a>(service: &'a PhpArray, key: &str) -> Option<&'a Value> {
@@ -223,6 +248,10 @@ pub fn parse_instanceof(
 
     if let Some(public) = isset(service, "public") {
         definition.set_public(public.is_truthy());
+    }
+
+    if let Some(factory) = isset(service, "factory") {
+        definition.set_factory(parse_callable(factory, "factory", id, file)?);
     }
 
     if let Some(constructor) = isset(service, "constructor") {

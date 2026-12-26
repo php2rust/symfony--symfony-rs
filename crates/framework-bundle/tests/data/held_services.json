@@ -542,10 +542,16 @@
                         true
                     ],
                     "after": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "again": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "alive_dropped": [
                         false,
@@ -733,10 +739,10 @@
                         true
                     ],
                     "after": {
-                        "value": 2
+                        "value": 1
                     },
                     "again": {
-                        "value": 3
+                        "value": 2
                     },
                     "alive_dropped": [
                         false,
@@ -752,10 +758,16 @@
                         true
                     ],
                     "after": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "again": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "alive_dropped": [
                         false,
@@ -787,7 +799,7 @@
             "fresh": {
                 "router.generate": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -803,7 +815,7 @@
                 },
                 "router.match": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -833,7 +845,7 @@
                 },
                 "controller_resolver": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -849,7 +861,7 @@
                 },
                 "parameter_bag.plain": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -865,7 +877,7 @@
                 },
                 "parameter_bag.env": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -881,7 +893,7 @@
                 },
                 "env_var_processor.string": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -897,7 +909,7 @@
                 },
                 "env_var_processor.env": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -913,7 +925,7 @@
                 },
                 "locator.counter": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -929,14 +941,20 @@
                 },
                 "locator.kernel": {
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "again": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "alive_dropped": [
                         false,
@@ -966,7 +984,7 @@
                         "value": "/show/a%20b"
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -992,7 +1010,7 @@
                         }
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -1025,7 +1043,7 @@
                         "value": "HeldController"
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -1044,7 +1062,7 @@
                         "value": "plain"
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -1063,7 +1081,7 @@
                         "value": "from env"
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -1082,7 +1100,7 @@
                         "value": "from env"
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -1101,7 +1119,7 @@
                         "value": "plain"
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
@@ -1120,14 +1138,14 @@
                         "value": 1
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
-                        "value": 2
+                        "value": 1
                     },
                     "again": {
-                        "value": 3
+                        "value": 2
                     },
                     "alive_dropped": [
                         false,
@@ -1139,14 +1157,20 @@
                         "value": "HeldKernel"
                     },
                     "alive_held": [
-                        true,
+                        false,
                         true
                     ],
                     "after": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "again": {
-                        "value": "HeldKernel"
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
                     },
                     "alive_dropped": [
                         false,
@@ -1326,13 +1350,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [
@@ -1542,13 +1566,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [
@@ -1729,13 +1753,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [
@@ -1945,13 +1969,13 @@
                     "after": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "again": {
                         "exception": [
                             "Error",
-                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerFRHrWyx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerBKc86sI/getKernelService.php' (include_path='.:/usr/local/lib/php')"
                         ]
                     },
                     "alive_dropped": [

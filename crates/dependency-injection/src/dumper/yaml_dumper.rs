@@ -21,8 +21,8 @@ use super::xml_dumper::{
 use super::{Dumper, DumperInterface, expression_text, to_php_string};
 use crate::alias::Alias;
 use crate::argument::{
-    AbstractArgument, Argument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
-    ServiceLocatorArgument,
+    AbstractArgument, Argument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
+    ServiceClosureArgument, ServiceLocatorArgument, TaggedClassMapArgument, last_segment,
 };
 use crate::container_builder::{ContainerBuilder, EnvFormat};
 use crate::container_interface::InvalidBehavior;
@@ -40,6 +40,35 @@ pub struct YamlDumper<'a> {
 
 fn yaml_error(error: &symfony_yaml::DumpError) -> Error {
     Error::new(ErrorKind::Other(error.class().to_string()), error.message())
+}
+
+/// `dumpValue()` of a `TaggedClassMapArgument`.
+fn dump_class_map(class_map: &TaggedClassMapArgument) -> Value {
+    let tag = Value::from(class_map.tag());
+    let index_attribute = class_map.index_attribute();
+    let has_index = last_segment(&class_map.tag()) != index_attribute;
+    let excludes = class_map.exclude();
+
+    if !has_index && excludes.is_empty() {
+        return tagged("tagged_class_map", tag);
+    }
+
+    let mut content = PhpArray::new();
+    content.insert("tag", tag);
+    if has_index {
+        content.insert("index_by", Value::from(index_attribute));
+    }
+    match excludes.as_slice() {
+        [] => {}
+        [exclude] => {
+            content.insert("exclude", Value::from(exclude.as_str()));
+        }
+        excludes => {
+            let list = excludes.iter().map(|e| Value::from(e.as_str()));
+            content.insert("exclude", Value::Array(PhpArray::list(list)));
+        }
+    }
+    tagged("tagged_class_map", Value::Array(content))
 }
 
 fn tagged(tag: &str, value: Value) -> Value {
@@ -364,6 +393,21 @@ impl<'a> YamlDumper<'a> {
         if let Some(closure) = ServiceClosureArgument::from_value(value) {
             let inner = self.dump_value(&closure.value())?;
             return Ok(tagged("service_closure", inner));
+        }
+        if let Some(proxy) = LazyProxyArgument::from_value(value) {
+            let reference = self.dump_value(&Value::from(proxy.service()))?;
+            let interfaces = proxy.interfaces();
+            if interfaces.is_empty() {
+                return Ok(tagged("lazy_proxy", reference));
+            }
+
+            let mut content = PhpArray::new();
+            content.insert("service", reference);
+            content.insert("interface", Value::Array(interfaces));
+            return Ok(tagged("lazy_proxy", Value::Array(content)));
+        }
+        if let Some(class_map) = TaggedClassMapArgument::from_value(value) {
+            return Ok(dump_class_map(&class_map));
         }
         if let Some(env_closure) = EnvClosureArgument::from_value(value) {
             let env_expr = self.resolve(Value::from(env_closure.value()))?;

@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use php_value::Handle;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface,
+    ListenerIntrospectionInterface,
 };
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::Request;

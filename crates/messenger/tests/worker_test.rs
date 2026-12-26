@@ -3475,7 +3475,7 @@ fn reset_services_listener(receiver: &Arc<DummyReceiver>) -> ResetServicesListen
             Value::Int(0),
             Value::Object(Arc::clone(receiver) as Object),
         )]),
-        vec![("0".to_owned(), vec!["reset".to_owned()])],
+        vec![("0".to_owned(), vec!["reset".into()])],
         None,
     )))
 }

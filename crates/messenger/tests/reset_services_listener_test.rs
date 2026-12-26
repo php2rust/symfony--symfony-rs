@@ -34,7 +34,7 @@ impl PhpObject for MockResettable {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["reset".to_owned()]
+        vec!["reset".into()]
     }
 
     fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -53,7 +53,7 @@ fn services_resetter(service: &Arc<MockResettable>) -> Arc<ServicesResetter> {
             Value::from("foo"),
             Value::Object(Arc::clone(service) as Arc<dyn PhpObject>),
         )]),
-        vec![("foo".to_owned(), vec!["reset".to_owned()])],
+        vec![("foo".to_owned(), vec!["reset".into()])],
         None,
     ))
 }

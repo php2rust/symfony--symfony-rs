@@ -63,7 +63,7 @@ impl ExtensionInterface for RecordedExtension {
         self.base.class()
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
     }
 
@@ -343,13 +343,7 @@ fn configurable_extensions_as_in_php() {
         container.set_class_registry(Arc::new(classes));
 
         let configs = match php(&scenario["configs"]) {
-            Value::Array(a) => a
-                .values()
-                .map(|v| match v {
-                    Value::Array(a) => a.clone(),
-                    other => panic!("not a config: {other:?}"),
-                })
-                .collect::<Vec<_>>(),
+            Value::Array(a) => a.values().cloned().collect::<Vec<_>>(),
             other => panic!("not a list: {other:?}"),
         };
         match extension.load(&configs, &mut container) {

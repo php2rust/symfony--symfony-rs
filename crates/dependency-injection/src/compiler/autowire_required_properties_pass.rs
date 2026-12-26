@@ -18,7 +18,7 @@ use super::abstract_recursive_pass::{
 };
 use super::autowire_required_methods_pass::REQUIRED;
 use super::compiler_pass_interface::CompilerPassInterface;
-use crate::attribute::{AUTOWIRE, AUTOWIRE_DECORATED, TARGET, new_instance};
+use crate::attribute::{AUTOWIRE, AUTOWIRE_DECORATED, TARGET, attribute_is_a, new_instance};
 use crate::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, PropertyMetadata, Visibility,
 };
@@ -61,7 +61,9 @@ pub fn attributes_of<'a>(
     instance_of: bool,
 ) -> impl Iterator<Item = &'a AttributeMetadata> {
     attributes.iter().filter(move |a| {
-        key(&a.class) == key(class) || (instance_of && registry.is_a(&a.class, class))
+        key(&a.class) == key(class)
+            || (instance_of
+                && (attribute_is_a(registry, &a.class, class) || registry.is_a(&a.class, class)))
     })
 }
 

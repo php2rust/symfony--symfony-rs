@@ -1,5 +1,5 @@
 //! Tests/Loader/GlobFileLoaderTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's. Upstream's
+//! 7e8d8611. Names and assertions are PHPUnit's. Upstream's
 //! `GlobFileLoaderWithoutImport` overrides `import()` to do nothing; here
 //! the loader's resolver holds a loader that accepts every path and
 //! loads nothing, which leaves the container as that override does.

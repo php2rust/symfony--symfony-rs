@@ -5,12 +5,14 @@
 //! override them, [`KernelSubclass`]).
 //!
 //! Upstream dumps the compiled container to a PHP file
-//! (`PhpDumper`, `ConfigCache`, a `.lock` file, the deprecation and
-//! compiler logs, `<Class>.bundles.php`) and `require`s it, and later
+//! (`PhpDumper`, `ConfigCache`, a `.lock` file, the deprecation log,
+//! `<Class>.bundles.php`) and `require`s it, and later
 //! boots reuse the file while it is fresh. There is no PHP to dump or
 //! require here (the Rust emitter replaces the dumper): the compiled
 //! `ContainerBuilder` is the booted container, built again on each boot
-//! of a kernel without one, and no file is written or read.
+//! of a kernel without one, and no file is written or read except
+//! `CACHEDIR.TAG` and the compiler log. All the bundles are created when the kernel boots, so
+//! none is lazy (`isLazyBundle()`).
 //! `config/bundles.php` is the subclass's Rust port of it
 //! ([`KernelSubclass::bundles_file`]), and bundle classes are created
 //! through [`BundleClasses`]. `configureContainer()` always gets the
@@ -42,6 +44,10 @@ use crate::loader::{
     SharedContainer, YamlFileLoader, lock, shared,
 };
 use crate::reference::Reference;
+
+/// The content of the `CACHEDIR.TAG` file of the cache and build
+/// directories.
+const CACHEDIR_TAG: &str = "Signature: 8a477f597d28d172789f06886806bc55\n# This file is a cache directory tag created by Symfony.\n# For information about cache directory tags, see https://bford.info/cachedir/\n";
 
 /// `str_replace('%', '%%', $path)`.
 fn escape(path: &str) -> String {
@@ -157,7 +163,9 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         let mut state = self.state();
         state.bundle_classes = bundles
             .iter()
-            .map(|(_, b): &(String, Arc<dyn BundleInterface>)| b.class().to_owned())
+            .map(|(name, b): &(String, Arc<dyn BundleInterface>)| {
+                (name.clone(), b.class().to_owned())
+            })
             .collect();
         state.bundles = bundles;
         Ok(())
@@ -167,18 +175,28 @@ impl<K: KernelSubclass> AbstractKernel<K> {
     /// (`$this->bundles = ...`).
     pub fn set_bundles(&self, bundles: Vec<(String, Arc<dyn BundleInterface>)>) {
         let mut state = self.state();
-        state.bundle_classes = bundles.iter().map(|(_, b)| b.class().to_owned()).collect();
+        state.bundle_classes = bundles
+            .iter()
+            .map(|(name, b)| (name.clone(), b.class().to_owned()))
+            .collect();
         state.bundles = bundles;
     }
 
     /// `initializeContainer()`: builds and compiles the container, which
     /// becomes the kernel's, with the kernel as its `kernel` service.
     pub fn do_initialize_container(&self) -> Result<()> {
-        self.get_container_class()?;
+        let class = self.get_container_class()?;
         self.state().container = None;
 
         let container = self.build_container()?;
-        lock(&container).compile(false)?;
+        let compiled = lock(&container).compile(false);
+        let log = lock(&container).get_compiler().get_log().join("\n");
+        // file_put_contents() with "@": a failure is ignored
+        let _ = std::fs::write(
+            format!("{}/{class}Compiler.log", self.get_effective_build_dir()?),
+            log,
+        );
+        compiled?;
         // The builder runs as the dumped container: it reads env vars
         // when it creates services, from the kernel's `$_ENV` and
         // `$_SERVER`, and `initialized()` follows its aliases.
@@ -308,6 +326,13 @@ impl<K: KernelSubclass> AbstractKernel<K> {
                     "RuntimeException",
                     format!("Unable to write in the \"{name}\" directory ({dir})."),
                 ));
+            }
+
+            // Tag the directory so backup tools can skip it; see https://bford.info/cachedir/
+            let tag = path.join("CACHEDIR.TAG");
+            if !tag.is_file() {
+                // file_put_contents() with "@": a failure is ignored
+                let _ = std::fs::write(tag, CACHEDIR_TAG);
             }
         }
 

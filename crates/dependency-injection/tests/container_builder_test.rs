@@ -1,5 +1,5 @@
 //! Tests/ContainerBuilderTest.php at symfony/dependency-injection
-//! 351e4d1b. Names and assertions are PHPUnit's. Fixture classes are
+//! v8.2.2. Names and assertions are PHPUnit's. Fixture classes are
 //! class metadata; `ProjectExtension` is a Rust extension; stubbed passes
 //! do nothing. `$_ENV`/`$_SERVER` are a map read by `EnvFixture`, which
 //! stands for `EnvVarProcessor`'s plain-name lookup (`$_ENV`, then
@@ -50,7 +50,8 @@ use php_value::{PhpArray, Value};
 use symfony_config::resource::{DirectoryResource, FileResource, ResourceInterface};
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::argument::{
-    AbstractArgument, IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+    AbstractArgument, IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
+    ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
@@ -141,11 +142,11 @@ impl ExtensionInterface for ProjectExtension {
         "ProjectExtension"
     }
 
-    fn load(&self, configs: &[PhpArray], configuration: &mut ContainerBuilder) -> Result<()> {
-        let list = PhpArray::list(configs.iter().cloned().map(Value::Array));
+    fn load(&self, configs: &[Value], configuration: &mut ContainerBuilder) -> Result<()> {
+        let list = PhpArray::list(configs.iter().cloned());
         configuration.set_parameter("project.configs", Value::Array(list))?;
         let mut config = PhpArray::new();
-        for c in configs.iter().filter(|c| !c.is_empty()) {
+        for c in configs.iter().filter_map(Value::as_array) {
             for (k, v) in c.iter() {
                 config.insert(k.clone(), v.clone());
             }
@@ -180,6 +181,72 @@ impl CompilerPassInterface for StubPass {
 
     fn process(&mut self, _container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
+    }
+}
+
+#[test]
+fn testConditionalReferences() {
+    type Conditionals = fn(&Value) -> Vec<String>;
+    let list = |values: Vec<Value>| Value::Array(PhpArray::list(values));
+    for (method, behavior) in [
+        (
+            ContainerBuilder::get_service_conditionals as Conditionals,
+            InvalidBehavior::Ignore,
+        ),
+        (
+            ContainerBuilder::get_initialized_conditionals,
+            InvalidBehavior::IgnoreUninitialized,
+        ),
+    ] {
+        let reference = |id: &str| Value::from(Reference::with_behavior(id, behavior));
+        let mut input_keys = PhpArray::new();
+        input_keys.insert("first", reference("a"));
+        input_keys.insert(42, list(vec![reference("a"), reference("b")]));
+        let numeric = ["1", "01", "+1", "1.0", "0", "-0", "", "1"];
+        let rows: Vec<(&str, Value, Vec<&str>)> = vec![
+            ("empty", list(Vec::new()), vec![]),
+            ("scalar", s("ignored"), vec![]),
+            ("reference", reference("a"), vec!["a"]),
+            ("other behavior", Reference::new("a").into(), vec![]),
+            (
+                "flat duplicates",
+                list(vec![reference("a"), reference("a"), reference("b")]),
+                vec!["a", "b"],
+            ),
+            (
+                "last child overlap",
+                list(vec![
+                    reference("a"),
+                    list(vec![reference("a"), reference("b")]),
+                ]),
+                vec!["a", "b"],
+            ),
+            (
+                "nested overlap",
+                list(vec![
+                    list(vec![reference("a"), reference("a"), reference("b")]),
+                    list(vec![reference("b"), reference("c")]),
+                ]),
+                vec!["a", "b", "c"],
+            ),
+            ("input keys", Value::Array(input_keys), vec!["a", "b"]),
+            (
+                "numeric strings",
+                list(numeric.map(reference).to_vec()),
+                numeric[..7].to_vec(),
+            ),
+            (
+                "arguments",
+                list(vec![
+                    ServiceClosureArgument::new(reference("a")).into(),
+                    IteratorArgument::new(PhpArray::list([reference("b")])).into(),
+                ]),
+                vec![],
+            ),
+        ];
+        for (name, value, expected) in rows {
+            assert_eq!(expected, method(&value), "{behavior:?} {name}");
+        }
     }
 }
 
@@ -617,6 +684,27 @@ fn testGetEnvCountersWithEnum() {
 }
 
 #[test]
+fn testResolveServicesWithTaggedClassMapArgument() {
+    let mut builder = ContainerBuilder::new();
+    let argument = TaggedClassMapArgument::new("foo", None, Vec::new());
+
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        builder.resolve_services(&argument.clone().into()).unwrap(),
+        "->resolveServices() resolves tagged class maps to their values"
+    );
+
+    let mut values = PhpArray::new();
+    values.insert("key", s("Foo"));
+    argument.set_values(values.clone());
+
+    assert_eq!(
+        Value::Array(values),
+        builder.resolve_services(&argument.into()).unwrap()
+    );
+}
+
+#[test]
 fn testResolveServicesWithDecoratedDefinition() {
     let mut builder = ContainerBuilder::new();
     builder
@@ -739,6 +827,52 @@ fn testResolveEnvValues() {
     );
 }
 
+/// `$bag->get("env($name)")`.
+fn placeholder(bag: &ParameterBag, name: &str) -> String {
+    let value = bag.get(&format!("env({name})")).unwrap();
+    value
+        .to_php_string()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+}
+
+fn placeholders_resolved(container: &mut ContainerBuilder, value: &str) -> Value {
+    container
+        .resolve_env_placeholders(s(value), &EnvFormat::Placeholder, None)
+        .unwrap()
+}
+
+#[test]
+fn testResolveEnvPlaceholdersWithManyEnvVars() {
+    let mut container = ContainerBuilder::new();
+    let (placeholders, expected): (Vec<String>, Vec<String>) = (0..1000)
+        .map(|i| {
+            (
+                placeholder(container.get_parameter_bag(), &format!("VAR_{i}")),
+                format!("%env(VAR_{i})%"),
+            )
+        })
+        .unzip();
+
+    assert_eq!(
+        s(&expected.join(" - ")),
+        placeholders_resolved(&mut container, &placeholders.join(" - "))
+    );
+}
+
+#[test]
+fn testResolveEnvPlaceholdersLeavesUnknownPlaceholdersUntouched() {
+    let mut container = ContainerBuilder::new();
+    let placeholder = placeholder(container.get_parameter_bag(), "FOO");
+    let unknown = "env_0123456789abcdef_BAR_0123456789abcdef0123456789abcdef";
+
+    assert_eq!(
+        s(&format!("%env(FOO)% {unknown}")),
+        placeholders_resolved(&mut container, &format!("{placeholder} {unknown}"))
+    );
+}
+
 #[test]
 fn testResolveEnvValuesWithArray() {
     let mut container = ContainerBuilder::new();
@@ -776,6 +910,94 @@ fn testResolveEnvValuesWithArray() {
             .unwrap();
         assert!(resolved.as_array().unwrap().contains_key(key));
     }
+}
+
+#[test]
+fn testResolveEnvValuesWithEmptyValueBeforeAnotherPlaceholder() {
+    let env = support::EnvProcessor::new();
+    env.set_env("EMPTY_DUMMY_ENV_VAR", "");
+    env.set_env("INT_DUMMY_ENV_VAR", "123");
+
+    let mut container = ContainerBuilder::new();
+    container.set_env_var_resolver(Arc::new(env));
+    container
+        .set_parameter(
+            "foo",
+            "%env(EMPTY_DUMMY_ENV_VAR)%%env(int:INT_DUMMY_ENV_VAR)%",
+        )
+        .unwrap();
+
+    let resolved = container
+        .resolve_env_placeholders(s("%foo%"), &EnvFormat::Resolve, None)
+        .unwrap();
+    assert!(Value::Int(123).identical(&resolved), "{resolved:?}");
+}
+
+#[test]
+fn testResolveEnvPlaceholdersInStringWithManyPlaceholders() {
+    let bag = ParameterBag::env_placeholder(&PhpArray::new()).unwrap();
+    let foo = placeholder(&bag, "FOO");
+    let bar = placeholder(&bag, "json:BAR");
+    let baz = placeholder(&bag, "BAZ").to_uppercase();
+    let mut container = ContainerBuilder::with_parameter_bag(bag);
+
+    // the lowercased placeholder of FOO is replaced because FOO is used as is, the uppercased one of BAZ is not
+    let value = format!(
+        "<a>{foo}</a><b>{bar} {foo}</b><c>{}</c><d>{baz}</d>",
+        foo.to_lowercase()
+    );
+
+    let mut used_envs = Vec::new();
+    let resolved = container
+        .resolve_env_placeholders(s(&value), &EnvFormat::Placeholder, Some(&mut used_envs))
+        .unwrap();
+    assert_eq!(
+        s(&format!(
+            "<a>%env(FOO)%</a><b>%env(json:BAR)% %env(FOO)%</b><c>%env(FOO)%</c><d>{baz}</d>"
+        )),
+        resolved
+    );
+    assert_eq!(vec!["FOO", "json:BAR"], used_envs);
+    let resolved = container
+        .resolve_env_placeholders(s(&value), &EnvFormat::Sprintf("{%s}".to_owned()), None)
+        .unwrap();
+    assert_eq!(
+        s(&format!(
+            "<a>{{FOO}}</a><b>{{json:BAR}} {{FOO}}</b><c>{{FOO}}</c><d>{baz}</d>"
+        )),
+        resolved
+    );
+    let counters = container.get_env_counters();
+    let counters: Vec<(&str, i64)> = counters.iter().map(|(env, n)| (env, *n)).collect();
+    assert_eq!(vec![("FOO", 2), ("json:BAR", 2), ("BAZ", 0)], counters);
+}
+
+#[test]
+fn testInlinedEnvVarsAreTheOnesResolvedToTheirValue() {
+    let bag = ParameterBag::env_placeholder(&PhpArray::new()).unwrap();
+    let foo = placeholder(&bag, "INLINED_FOO");
+    let bar = placeholder(&bag, "INLINED_BAR");
+
+    let mut extension_container = ContainerBuilder::with_parameter_bag(bag);
+    let env = support::EnvProcessor::new();
+    env.set_env("INLINED_FOO", "foo");
+    extension_container.set_env_var_resolver(Arc::new(env));
+
+    assert_eq!(
+        s("foo"),
+        extension_container
+            .resolve_env_placeholders(s(&foo), &EnvFormat::Resolve, None)
+            .unwrap()
+    );
+    assert_eq!(
+        s("%env(INLINED_BAR)%"),
+        placeholders_resolved(&mut extension_container, &bar)
+    );
+
+    let mut container = ContainerBuilder::new();
+    container.merge(&extension_container).unwrap();
+
+    assert_eq!(["INLINED_FOO"].as_slice(), container.get_inlined_env_vars());
 }
 
 #[test]
@@ -1321,6 +1543,66 @@ fn testFileExists() {
     );
 }
 
+/// The vendor directory is one of the test's own: PHP's is that of
+/// Composer's autoloader, with `psr/container`.
+#[test]
+fn testVendorPathsAreTrackedByTheInstalledJsonFile() {
+    const PSR_CONTAINER: &str = "Psr\\Container\\ContainerInterface";
+    let root = std::env::temp_dir().join(format!("sf_vendor_paths_{}", std::process::id()));
+    let source = root.join("psr/container/src");
+    std::fs::create_dir_all(&source).unwrap();
+    std::fs::create_dir_all(root.join("composer")).unwrap();
+    std::fs::write(source.join("ContainerInterface.php"), "").unwrap();
+    std::fs::write(root.join("composer/installed.json"), "{}").unwrap();
+    std::fs::write(root.join("autoload.php"), "").unwrap();
+    let vendor_dir = symfony_finder::fs::realpath(root.to_string_lossy().as_bytes()).unwrap();
+    let vendor_dir = String::from_utf8(vendor_dir).unwrap();
+    let source = format!("{vendor_dir}/psr/container/src");
+    let vendor_file = format!("{source}/ContainerInterface.php");
+    let installed_json = format!("{vendor_dir}/composer/installed.json");
+    let vendor_root_file = format!("{vendor_dir}/autoload.php");
+
+    let mut registry = ClassRegistry::new();
+    registry.set_vendors(vec![vendor_dir]);
+    registry.add_class(ClassMetadata::interface(PSR_CONTAINER).with_file(&vendor_file));
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+
+    for round in [1, 2] {
+        container.set_resources(symfony_dependency_injection::IdMap::default());
+
+        let class = container
+            .get_reflection_class(Some(PSR_CONTAINER), true)
+            .unwrap();
+        assert_eq!(PSR_CONTAINER, class.unwrap().name);
+        for (path, exists) in [
+            (vendor_file.clone(), true),
+            (installed_json.clone(), true),
+            (source.clone(), true),
+            (format!("{source}/Missing{round}.php"), false),
+            (vendor_root_file.clone(), true),
+        ] {
+            assert_eq!(
+                exists,
+                container.file_exists(&path, &TrackContents::Yes).unwrap(),
+                "{path}"
+            );
+        }
+        container.add_resource(Arc::new(FileResource::new(vendor_file.as_bytes()).unwrap()));
+
+        let resources: Vec<Vec<u8>> = container
+            .get_resources()
+            .iter()
+            .map(|resource| resource.to_string())
+            .collect();
+        assert_eq!(
+            vec![installed_json.as_bytes(), vendor_root_file.as_bytes()],
+            resources
+        );
+    }
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
 #[test]
 fn testExtension() {
     let mut container = ContainerBuilder::new();
@@ -1342,17 +1624,17 @@ fn testExtensionConfig() {
     let mut container = ContainerBuilder::new();
 
     let configs = container.get_extension_config("foo");
-    assert_eq!(configs, [] as [php_value::PhpArray; 0]);
+    assert_eq!(configs, [] as [Value; 0]);
 
     let first = php_value::php_array!["foo" => "bar"];
     container.prepend_extension_config("foo", first.clone());
     let configs = container.get_extension_config("foo");
-    assert_eq!(vec![first.clone()], configs);
+    assert_eq!(vec![Value::from(first.clone())], configs);
 
     let second = php_value::php_array!["ding" => "dong"];
     container.prepend_extension_config("foo", second.clone());
     let configs = container.get_extension_config("foo");
-    assert_eq!(vec![second, first], configs);
+    assert_eq!(vec![Value::from(second), Value::from(first)], configs);
 }
 
 #[test]
@@ -1976,7 +2258,7 @@ fn testMergeLogicException() {
 #[derive(Default)]
 struct MockExtension {
     get_alias: std::sync::atomic::AtomicUsize,
-    loads: std::sync::Mutex<Vec<Vec<PhpArray>>>,
+    loads: std::sync::Mutex<Vec<Vec<Value>>>,
 }
 
 impl ExtensionInterface for MockExtension {
@@ -1984,7 +2266,7 @@ impl ExtensionInterface for MockExtension {
         "MockObject_ExtensionInterface"
     }
 
-    fn load(&self, configs: &[PhpArray], _container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], _container: &mut ContainerBuilder) -> Result<()> {
         self.loads.lock().unwrap().push(configs.to_vec());
         Ok(())
     }
@@ -2034,7 +2316,10 @@ fn testRegisteredAndLoadedExtension() {
             .get_alias
             .load(std::sync::atomic::Ordering::SeqCst)
     );
-    assert_eq!(vec![vec![config]], *extension.loads.lock().unwrap());
+    assert_eq!(
+        vec![vec![Value::from(config)]],
+        *extension.loads.lock().unwrap()
+    );
 }
 
 #[test]
@@ -3678,6 +3963,141 @@ fn testExpressionInFactory() {
     assert_eq!(
         Value::Int(247),
         property(&get(&mut container, "foo"), "bar")
+    );
+}
+
+/// `new LazyProxyArgument($reference, $interfaces)`.
+fn lazy_proxy(reference: Reference, interfaces: impl Into<Value>) -> Value {
+    LazyProxyArgument::new(reference, &interfaces.into())
+        .unwrap()
+        .into()
+}
+
+#[test]
+fn testResolveServicesWithLazyProxyArgument() {
+    let (mut builder, _) = creating_builder();
+    builder.register("bar", Some("BarClass")).unwrap();
+    let builder = shared_builder(builder);
+
+    let argument = lazy_proxy(Reference::new("bar"), PhpArray::new());
+    let proxy = builder.lock().unwrap().resolve_services(&argument).unwrap();
+
+    assert!(instance_of(&proxy, "BarClass"));
+    assert!(
+        !builder.lock().unwrap().initialized("bar"),
+        "The proxied service is not instantiated upfront"
+    );
+
+    let bar = get(&mut builder.lock().unwrap(), "bar");
+    object_of(&bar).set_property("foo", s("mutated"));
+
+    assert_eq!(
+        Some(s("mutated")),
+        object_of(&proxy).read_property("foo").unwrap(),
+        "The proxy resolves to the shared service"
+    );
+}
+
+/// `LazyProxyTestInterface` and `FinalLazyProxyImplementation`.
+fn add_lazy_proxy_classes(builder: &mut ContainerBuilder) -> (String, String) {
+    const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
+    let interface = format!("{NS}LazyProxyTestInterface");
+    let class = format!("{NS}FinalLazyProxyImplementation");
+    let mut registry = Arc::unwrap_or_clone(builder.class_registry());
+    registry.add_class(
+        ClassMetadata::interface(&interface).with_method(MethodMetadata::public("getSelf")),
+    );
+    let implementation = {
+        let (interface, class) = (interface.clone(), class.clone());
+        move |_: &PhpArray| {
+            Ok(ServiceObject::new(class.clone())
+                .implements(interface.clone())
+                .method("getSelf", |_, _| Ok(Value::Null))
+                .into_value())
+        }
+    };
+    let mut metadata = ClassMetadata::class(&class)
+        .with_interfaces(&[&interface])
+        .with_method(MethodMetadata::public("getSelf"))
+        .with_constructor(implementation);
+    metadata.is_final = true;
+    registry.add_class(metadata);
+    builder.set_class_registry(Arc::new(registry));
+    (interface, class)
+}
+
+#[test]
+fn testResolveServicesWithLazyProxyArgumentAndExplicitInterface() {
+    let (mut builder, _) = creating_builder();
+    let (interface, class) = add_lazy_proxy_classes(&mut builder);
+    builder.register("bar", Some(&class)).unwrap();
+    let builder = shared_builder(builder);
+
+    let argument = lazy_proxy(Reference::new("bar"), interface.as_str());
+    let proxy = builder.lock().unwrap().resolve_services(&argument).unwrap();
+
+    assert!(instance_of(&proxy, &interface));
+    assert!(!instance_of(&proxy, &class));
+    assert!(
+        !builder.lock().unwrap().initialized("bar"),
+        "The proxied service is not instantiated upfront"
+    );
+
+    call_method(&proxy, "getSelf", &[]).unwrap();
+
+    assert!(
+        builder.lock().unwrap().initialized("bar"),
+        "Using the proxy resolves the service"
+    );
+}
+
+#[test]
+fn testResolveServicesWithLazyProxyArgumentAndIgnoredMissingService() {
+    let mut builder = ContainerBuilder::new();
+    let reference = Reference::with_behavior("bar", InvalidBehavior::Ignore);
+
+    assert_eq!(
+        Value::Null,
+        builder
+            .resolve_services(&lazy_proxy(reference, PhpArray::new()))
+            .unwrap()
+    );
+}
+
+#[test]
+fn testResolveServicesWithLazyProxyArgumentOnCompiledContainer() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("bar", Some("BarClass"))
+        .unwrap()
+        .set_public(true);
+    builder
+        .register("foo", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_public(true)
+        .add_argument(PhpArray::list([lazy_proxy(
+            Reference::new("bar"),
+            PhpArray::new(),
+        )]));
+    support::compile(&mut builder, false).unwrap();
+    let builder = shared_builder(builder);
+
+    let foo = get(&mut builder.lock().unwrap(), "foo");
+    let proxy = first_argument(property(&foo, "arguments").as_array().unwrap());
+
+    assert!(instance_of(&proxy, "BarClass"));
+    assert!(
+        !builder.lock().unwrap().initialized("bar"),
+        "The proxied service is not instantiated upfront"
+    );
+
+    let bar = get(&mut builder.lock().unwrap(), "bar");
+    object_of(&bar).set_property("foo", s("mutated"));
+
+    assert_eq!(
+        Some(s("mutated")),
+        object_of(&proxy).read_property("foo").unwrap(),
+        "The proxy resolves to the shared service"
     );
 }
 

@@ -21,7 +21,8 @@ use super::{FileLoader, IgnoreErrors, cfg, lock};
 use crate::alias::Alias;
 use crate::argument::{
     AbstractArgument, BoundArgument, DEFAULTS_BINDING, EnvClosureArgument, INSTANCEOF_BINDING,
-    IteratorArgument, SERVICE_BINDING, ServiceClosureArgument, ServiceLocatorArgument,
+    IteratorArgument, LazyProxyArgument, SERVICE_BINDING, ServiceClosureArgument,
+    ServiceLocatorArgument, TaggedClassMapArgument,
 };
 use crate::compiler::deep_clone::deep_clone;
 use crate::container_builder::ContainerBuilder;
@@ -34,7 +35,7 @@ use crate::reference::Reference;
 type CResult<T> = Result<T, ConfigError>;
 
 /// `SERVICE_KEYWORDS`.
-const SERVICE_KEYWORDS: [&str; 26] = [
+const SERVICE_KEYWORDS: [&str; 28] = [
     "alias",
     "parent",
     "class",
@@ -57,6 +58,8 @@ const SERVICE_KEYWORDS: [&str; 26] = [
     "decoration_priority",
     "decoration_on_invalid",
     "decorates_tag",
+    "decoration_within",
+    "decoration_around",
     "autowire",
     "autoconfigure",
     "bind",
@@ -88,10 +91,11 @@ const PROTOTYPE_KEYWORDS: [&str; 20] = [
 ];
 
 /// `INSTANCEOF_KEYWORDS`.
-const INSTANCEOF_KEYWORDS: [&str; 11] = [
+const INSTANCEOF_KEYWORDS: [&str; 12] = [
     "shared",
     "lazy",
     "public",
+    "factory",
     "properties",
     "configurator",
     "calls",
@@ -204,6 +208,32 @@ fn sprintf(format: &str, arg: &str) -> CResult<String> {
 
 fn type_error(message: String) -> ConfigError {
     ConfigError::new(Class::TypeError, message)
+}
+
+/// `(array) $value` as strings; `null` is an empty list.
+fn strings(value: Option<&Value>) -> Vec<String> {
+    match value {
+        None => Vec::new(),
+        Some(Value::Array(list)) => list.values().map(s).collect(),
+        Some(other) => vec![s(other)],
+    }
+}
+
+/// The error for the keys of a custom tag's array that are not supported.
+fn check_tag_keys(tag: &str, array: &PhpArray, supported_keys: &[&str]) -> CResult<()> {
+    let diff: Vec<String> = array
+        .keys()
+        .filter(|k| !matches!(k, Key::Str(_)) || !supported_keys.contains(&key_string(k).as_str()))
+        .map(key_string)
+        .collect();
+    if diff.is_empty() {
+        return Ok(());
+    }
+    Err(inv(format!(
+        "\"!{tag}\" tag contains unsupported key \"{}\"; supported ones are \"{}\".",
+        diff.join("\", \""),
+        supported_keys.join("\", \"")
+    )))
 }
 
 fn array_argument(value: &Value, method: &str) -> CResult<PhpArray> {
@@ -594,6 +624,8 @@ impl ContentLoader {
                 "deprecated",
                 "decorates",
                 "decorates_tag",
+                "decoration_within",
+                "decoration_around",
                 "decoration_inner_name",
                 "decoration_priority",
                 "decoration_on_invalid",
@@ -619,6 +651,8 @@ impl ContentLoader {
                 "deprecated" => field("deprecated"),
                 "decorates" => field("decorates"),
                 "decorates_tag" => field("decorates_tag"),
+                "decoration_within" => field("decoration_within"),
+                "decoration_around" => field("decoration_around"),
                 "decoration_inner_name" => field("decoration_inner_name"),
                 "decoration_priority" => field("decoration_priority"),
                 "decoration_on_invalid" => field("decoration_on_invalid"),
@@ -1024,6 +1058,31 @@ impl ContentLoader {
             definition.add_resource_tag("container.tag_decorator", tag_attributes);
         }
 
+        if isset(&service, "decorates") || isset(&service, "decorates_tag") {
+            // the array_filter() of "within" and "around"
+            let mut constraints = PhpArray::new();
+            for (name, key) in [
+                ("within", "decoration_within"),
+                ("around", "decoration_around"),
+            ] {
+                let list = match opt(&service, key) {
+                    None => continue,
+                    Some(Value::Array(list)) => list.clone(),
+                    Some(value) => PhpArray::list([value.clone()]),
+                };
+                if !list.is_empty() {
+                    constraints.insert(name, Value::Array(list));
+                }
+            }
+            if !constraints.is_empty() {
+                if !isset(&service, "decoration_priority") {
+                    constraints.insert("priority", Value::Null);
+                }
+
+                definition.add_tag("container.decoration_order", constraints);
+            }
+        }
+
         if let Some(autowire) = opt(&service, "autowire") {
             definition.set_autowired(autowire.is_truthy());
         }
@@ -1235,6 +1294,32 @@ impl ContentLoader {
 
                 return Ok(ServiceClosureArgument::new(argument).to_value());
             }
+            if tag == "lazy_proxy" {
+                let (argument, interfaces) = match argument {
+                    Value::Array(a) if isset(a, "service") => {
+                        check_tag_keys("lazy_proxy", a, &["service", "interface"])?;
+                        (
+                            get(a, "service").unwrap_or(&Value::Null),
+                            opt(a, "interface")
+                                .cloned()
+                                .unwrap_or_else(|| Value::Array(PhpArray::new())),
+                        )
+                    }
+                    other => (other, Value::Array(PhpArray::new())),
+                };
+
+                let argument = self.resolve_services(fl, argument, file, is_parameter)?;
+
+                let Some(reference) = Reference::from_value(&argument) else {
+                    return Err(inv(format!(
+                        "\"!lazy_proxy\" tag only accepts a service reference or an array with a \"service\" key in \"{file}\"."
+                    )));
+                };
+
+                return Ok(LazyProxyArgument::new(reference.clone(), &interfaces)
+                    .map_err(cfg)?
+                    .to_value());
+            }
             if tag == "env_closure" {
                 let (env_expr, default, stringable, valid_keys) = match argument {
                     Value::Array(a) => (
@@ -1292,37 +1377,22 @@ impl ContentLoader {
 
                 let iterator = match argument {
                     Value::Array(a) if get(a, "tag").is_some_and(Value::is_truthy) => {
-                        let supported_keys = [
-                            "tag",
-                            "index_by",
-                            "default_index_method",
-                            "default_priority_method",
-                            "exclude",
-                            "exclude_self",
-                        ];
-                        let diff: Vec<String> = a
-                            .keys()
-                            .filter(|k| {
-                                !matches!(k, Key::Str(_))
-                                    || !supported_keys.contains(&key_string(k).as_str())
-                            })
-                            .map(key_string)
-                            .collect();
-                        if !diff.is_empty() {
-                            return Err(inv(format!(
-                                "\"!{tag}\" tag contains unsupported key \"{}\"; supported ones are \"{}\".",
-                                diff.join("\", \""),
-                                supported_keys.join("\", \"")
-                            )));
-                        }
+                        check_tag_keys(
+                            tag,
+                            a,
+                            &[
+                                "tag",
+                                "index_by",
+                                "default_index_method",
+                                "default_priority_method",
+                                "exclude",
+                                "exclude_self",
+                            ],
+                        )?;
 
                         let tag_name = s(get(a, "tag").unwrap_or(&Value::Null));
                         let index_by = opt(a, "index_by").map(s);
-                        let exclude: Vec<String> = match opt(a, "exclude") {
-                            None => Vec::new(),
-                            Some(Value::Array(e)) => e.values().map(s).collect(),
-                            Some(other) => vec![s(other)],
-                        };
+                        let exclude = strings(opt(a, "exclude"));
                         let exclude_self = opt(a, "exclude_self").is_none_or(Value::is_truthy);
 
                         if a.contains_key(&Key::from("default_index_method"))
@@ -1368,6 +1438,29 @@ impl ContentLoader {
                 }
 
                 return Ok(iterator.to_value());
+            }
+            if tag == "tagged_class_map" {
+                let argument = match argument {
+                    Value::Array(a) if get(a, "tag").is_some_and(Value::is_truthy) => {
+                        check_tag_keys(tag, a, &["tag", "index_by", "exclude"])?;
+
+                        TaggedClassMapArgument::new(
+                            &s(get(a, "tag").unwrap_or(&Value::Null)),
+                            opt(a, "index_by").map(s).as_deref(),
+                            strings(opt(a, "exclude")),
+                        )
+                    }
+                    Value::String(t) if argument.is_truthy() => {
+                        TaggedClassMapArgument::new(&t.to_string_lossy(), None, Vec::new())
+                    }
+                    _ => {
+                        return Err(inv(format!(
+                            "\"!tagged_class_map\" tags only accept a non empty string or an array with a key \"tag\" in \"{file}\"."
+                        )));
+                    }
+                };
+
+                return Ok(argument.to_value());
             }
             if tag == "service" {
                 if is_parameter {
@@ -1448,6 +1541,25 @@ impl ContentLoader {
 
                     return Ok(ServiceClosureArgument::new(argument).to_value());
                 }
+                if bytes.starts_with(b"@~") {
+                    let mut rest = vec![b'@'];
+                    rest.extend_from_slice(&bytes[2..]);
+                    let argument =
+                        self.resolve_services(fl, &Value::string(rest), file, is_parameter)?;
+
+                    let Some(reference) = Reference::from_value(&argument) else {
+                        return Err(inv(format!(
+                            "The \"@~\" prefix only accepts a service reference in \"{file}\"."
+                        )));
+                    };
+
+                    return Ok(LazyProxyArgument::new(
+                        reference.clone(),
+                        &Value::Array(PhpArray::new()),
+                    )
+                    .map_err(cfg)?
+                    .to_value());
+                }
                 let (id, behavior) = if bytes.starts_with(b"@@") {
                     (&bytes[1..], None)
                 } else if bytes.starts_with(b"@!") {
@@ -1501,12 +1613,8 @@ impl ContentLoader {
                 continue;
             }
 
-            let values = match values {
-                Value::Array(a) => a.clone(),
-                _ => PhpArray::new(),
-            };
-
-            fl.load_extension_config(&namespace, values).map_err(cfg)?;
+            fl.load_extension_config(&namespace, values.clone())
+                .map_err(cfg)?;
         }
 
         fl.load_extension_configs()

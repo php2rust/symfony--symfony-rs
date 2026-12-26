@@ -5,15 +5,21 @@
 //! definitions: the definition becomes a `ChildDefinition` of a chain of
 //! abstract `.instanceof.*` parents, and gets their tags, method calls
 //! and bindings. `is_subclass_of()`, `class_parents()` and
-//! `class_implements()` read the class metadata; `DeepCloner` is
+//! `class_implements()` read the class metadata, where each type is loaded:
+//! upstream's index of the loaded types (an optimization) is not needed;
+//! `DeepCloner` is
 //! [`super::deep_clone`].
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveInstanceofConditionalsPass.php
 
 use php_value::{PhpArray, Value};
 
+use super::check_type_declarations_pass::is_php_error;
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::deep_clone::deep_clone_definition;
+use super::lazy_tag_attributes_trait::{
+    can_compute_tag_attributes, is_abstract, is_lazy_tag_attributes, resolve_tag_attributes,
+};
 use crate::class_metadata::ClassRegistry;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
@@ -235,8 +241,18 @@ fn process_definition(
                         continue;
                     };
                     for v in list.values() {
+                        let mut v = v.as_array().cloned().unwrap_or_default();
+                        if is_lazy_tag_attributes(&classes, &v) {
+                            let Some(attributes) =
+                                lazy_attributes(container, id, &class, &name, interface, &v)?
+                            else {
+                                continue;
+                            };
+                            v = attributes;
+                        }
+                        let v = Value::Array(v);
                         if definition.has_tag(&name)
-                            && definition.tag(&name).values().any(|t| t.identical(v))
+                            && definition.tag(&name).values().any(|t| t.identical(&v))
                         {
                             continue;
                         }
@@ -272,6 +288,40 @@ fn process_definition(
     }
 
     Ok(definition)
+}
+
+/// The attributes of the tag `$tag` that are computed for the class of the
+/// service, `None` when the class cannot compute them.
+fn lazy_attributes(
+    container: &mut ContainerBuilder,
+    id: &str,
+    class: &str,
+    tag: &str,
+    interface: &str,
+    attributes: &PhpArray,
+) -> Result<Option<PhpArray>> {
+    let classes = container.class_registry();
+    let Some(r) = container
+        .get_reflection_class(Some(class), false)?
+        .filter(|r| can_compute_tag_attributes(&classes, r, attributes))
+    else {
+        return Ok(None);
+    };
+    match resolve_tag_attributes(&container.creator(), attributes, class, tag, interface) {
+        Ok(attributes) => Ok(Some(attributes)),
+        // `catch (\Error)`
+        Err(e) if is_php_error(&e) && is_abstract(&classes, &r) => {
+            container.log(
+                ResolveInstanceofConditionalsPass::CLASS,
+                &format!(
+                    "Skipping tag \"{tag}\" on service \"{id}\" because its attributes cannot be computed on abstract class \"{class}\": {}",
+                    e.message()
+                ),
+            )?;
+            Ok(None)
+        }
+        Err(e) => Err(e),
+    }
 }
 
 /// `mergeConditionals($autoconfiguredInstanceof, $instanceofConditionals, $container)`.

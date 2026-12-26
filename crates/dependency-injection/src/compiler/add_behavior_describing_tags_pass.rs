@@ -9,12 +9,13 @@ use super::compiler_pass_interface::CompilerPassInterface;
 use crate::container_builder::ContainerBuilder;
 use crate::exception::Result;
 
-const DEFAULT_TAGS: [&str; 5] = [
+const DEFAULT_TAGS: [&str; 6] = [
     "proxy",
     "container.do_not_inline",
     "container.service_locator",
     "container.service_subscriber",
     "container.service_subscriber.locator",
+    "container.decoration_order",
 ];
 
 /// `AddBehaviorDescribingTagsPass`.

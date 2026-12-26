@@ -1,5 +1,5 @@
 //! Tests/Compiler/RegisterAutoconfigureAttributesPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's.
 //!
 //! The fixture classes of Tests/Fixtures are given as class metadata,
@@ -25,6 +25,8 @@ use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Refe
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 const ATTRIBUTE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\";
+
+const EXPRESSION_FACTORY: &str = "@=service(\"factory_for_autoconfigure\").create()";
 
 fn f(short: &str) -> String {
     format!("{FIXTURES}{short}")
@@ -202,6 +204,39 @@ fn fixtures() -> Arc<ClassRegistry> {
             ),
             attr("AutoconfigureResourceTag", php_array!["another.tag"]),
         ],
+    ));
+    for (short, factory) in [
+        (
+            "AutoconfigureWithStaticSelfFactory",
+            Value::Array(php_array![Value::Null, "create"]),
+        ),
+        (
+            "AutoconfigureWithStaticExternalFactory",
+            Value::Array(php_array![f("FactoryDummy"), "create"]),
+        ),
+        (
+            "AutoconfigureWithInstanceExternalFactory",
+            Value::Array(php_array!["@factory_for_autoconfigure", "createStatic"]),
+        ),
+        (
+            "AutoconfigureWithInvokableFactory",
+            Value::from("@factory_for_autoconfigure"),
+        ),
+    ] {
+        r.add_class(class(
+            short,
+            vec![attr(
+                "Autoconfigure",
+                php_array!["bind" => php_array!["$foo" => "foo"], "factory" => factory],
+            )],
+        ));
+    }
+    r.add_class(class(
+        "AutoconfigureWithExpressionFactory",
+        vec![attr(
+            "Autoconfigure",
+            php_array!["factory" => EXPRESSION_FACTORY],
+        )],
     ));
     Arc::new(r)
 }
@@ -446,6 +481,70 @@ fn testStaticConstructor() {
     assert_instanceof(
         &[(f("StaticConstructorAutoconfigure"), expected)],
         &container,
+    );
+}
+
+/// The factory that the attribute of the class `short` gives.
+#[track_caller]
+fn assert_factory(short: &str, factory: impl Into<Value>, binds_foo: bool) {
+    let mut container = container();
+    container
+        .register("foo", Some(&f(short)))
+        .unwrap()
+        .set_autoconfigured(true);
+
+    run(&mut container);
+
+    let expected = Definition::child("");
+    expected.set_factory(factory);
+    if binds_foo {
+        expected.set_bindings(&php_array!["$foo" => bound(Value::from("foo"), short)]);
+    }
+    assert_instanceof(&[(f(short), expected)], &container);
+}
+
+#[test]
+fn testAutoconfigureWithStaticSelfFactory() {
+    assert_factory(
+        "AutoconfigureWithStaticSelfFactory",
+        php_array![Value::Null, "create"],
+        true,
+    );
+}
+
+#[test]
+fn testAutoconfigureWithStaticExternalFactory() {
+    assert_factory(
+        "AutoconfigureWithStaticExternalFactory",
+        php_array![f("FactoryDummy"), "create"],
+        true,
+    );
+}
+
+#[test]
+fn testAutoconfigureWithInstanceExternalFactory() {
+    assert_factory(
+        "AutoconfigureWithInstanceExternalFactory",
+        php_array![Reference::new("factory_for_autoconfigure"), "createStatic"],
+        true,
+    );
+}
+
+#[test]
+fn testAutoconfigureWithInvokableFactory() {
+    assert_factory(
+        "AutoconfigureWithInvokableFactory",
+        php_array![Reference::new("factory_for_autoconfigure"), "__invoke"],
+        true,
+    );
+}
+
+#[test]
+fn testAutoconfigureWithExpressionFactory() {
+    assert_factory(
+        "AutoconfigureWithExpressionFactory",
+        EXPRESSION_FACTORY,
+        false,
     );
 }
 

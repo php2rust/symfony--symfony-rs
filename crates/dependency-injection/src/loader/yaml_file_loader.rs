@@ -141,6 +141,7 @@ impl YamlFileLoader {
                         Some(file),
                         &namespace,
                         &extension_namespaces,
+                        &UndefinedExtensionHandler::get_packages(&container).map_err(cfg)?,
                     ),
                 )));
             }
@@ -215,11 +216,11 @@ impl LoaderInterface for YamlFileLoader {
         };
         let path = String::from_utf8_lossy(&path).into_owned();
 
-        let content = self.load_file(&path)?;
-
         lock(self.file.container())
             .file_exists(&path, &TrackContents::Yes)
             .map_err(cfg)?;
+
+        let content = self.load_file(&path)?;
 
         // empty file
         let Some(content) = content else {

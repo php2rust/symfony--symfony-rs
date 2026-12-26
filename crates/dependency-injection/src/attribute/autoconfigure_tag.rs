@@ -15,7 +15,9 @@ pub struct Arguments {
     /// `?string $name = null`: the tag name; `null` lets the class name
     /// be the tag.
     pub name: Option<Value>,
-    /// `array $attributes = []`.
+    /// `array|\Closure $attributes = []`: a closure, or a
+    /// `[class-string, method]` callable, computes the attributes from
+    /// each tagged class.
     pub attributes: Value,
 }
 

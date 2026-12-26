@@ -1,5 +1,5 @@
 //! ImmutableEventDispatcherTest.php at symfony/event-dispatcher
-//! 7458da64220376b2e0dc2d8451bf43382c1ad297. Names and assertions are
+//! v8.2.2. Names and assertions are
 //! PHPUnit's; the PHPUnit mock is `Inner`, which records each call.
 //!
 //! In PHP the inner dispatcher may return another event object; here the
@@ -11,9 +11,9 @@
 use std::sync::{Arc, Mutex};
 
 use symfony_event_dispatcher::{
-    BadMethodCallException, Callable, ContractsEventDispatcherInterface, Event, EventDispatcher,
-    EventDispatcherInterface, EventObject, EventSubscriber, ImmutableEventDispatcher, Listener,
-    Subscription, Throwable, UndefinedMethod,
+    Callable, ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface,
+    EventObject, EventSubscriber, ImmutableEventDispatcher, Listener,
+    ListenerIntrospectionInterface, LogicException, Subscription, Throwable, UndefinedMethod,
 };
 
 type Calls = Arc<Mutex<Vec<String>>>;
@@ -54,21 +54,21 @@ impl ContractsEventDispatcherInterface for Inner {
 }
 
 impl EventDispatcherInterface for Inner {
-    fn add_listener(&self, _: &str, _: Listener, _: i64) -> Result<(), BadMethodCallException> {
+    fn add_listener(&self, _: &str, _: Listener, _: i64) -> Result<(), LogicException> {
         unreachable!()
     }
-    fn add_subscriber(&self, _: Arc<dyn EventSubscriber>) -> Result<(), BadMethodCallException> {
+    fn add_subscriber(&self, _: Arc<dyn EventSubscriber>) -> Result<(), LogicException> {
         unreachable!()
     }
-    fn remove_listener(&self, _: &str, _: &Listener) -> Result<(), BadMethodCallException> {
+    fn remove_listener(&self, _: &str, _: &Listener) -> Result<(), LogicException> {
         unreachable!()
     }
-    fn remove_subscriber(
-        &self,
-        _: &Arc<dyn EventSubscriber>,
-    ) -> Result<(), BadMethodCallException> {
+    fn remove_subscriber(&self, _: &Arc<dyn EventSubscriber>) -> Result<(), LogicException> {
         unreachable!()
     }
+}
+
+impl ListenerIntrospectionInterface for Inner {
     fn get_listeners(&self, name: &str) -> Vec<Listener> {
         self.record(format!("getListeners {name}"));
         self.result.iter().cloned().collect()
@@ -106,10 +106,10 @@ impl EventSubscriber for Stub {
     }
 }
 
-fn unmodifiable() -> Result<(), BadMethodCallException> {
-    Err(BadMethodCallException {
-        message: "Unmodifiable event dispatchers must not be modified.",
-    })
+fn unmodifiable() -> Result<(), LogicException> {
+    Err(LogicException::bad_method_call(
+        "Unmodifiable event dispatchers must not be modified.",
+    ))
 }
 
 #[test]

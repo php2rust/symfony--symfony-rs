@@ -1,4 +1,4 @@
 # symfony/event-dispatcher-contracts at 658e29751424da3ef4758c60f769e59d1b2981eb: upstream file	classes	code lines	status	rust files
 Event.php	Event	14	ported	crates/event-dispatcher-contracts/src/lib.rs
 EventDispatcherInterface.php	EventDispatcherInterface	6	ported	crates/event-dispatcher-contracts/src/lib.rs
-ListenerIntrospectionInterface.php	ListenerIntrospectionInterface	7	pending	
+ListenerIntrospectionInterface.php	ListenerIntrospectionInterface	7	ported	crates/event-dispatcher/src/listener_introspection_interface.rs

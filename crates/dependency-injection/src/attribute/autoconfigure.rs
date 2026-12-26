@@ -11,7 +11,7 @@ use crate::class_metadata::AttributeMetadata;
 
 /// `Autoconfigure::__construct()`'s parameters, in order: also the
 /// object's properties.
-pub const PARAMETERS: [&str; 11] = [
+pub const PARAMETERS: [&str; 12] = [
     "tags",
     "calls",
     "bind",
@@ -23,6 +23,7 @@ pub const PARAMETERS: [&str; 11] = [
     "configurator",
     "constructor",
     "resourceTags",
+    "factory",
 ];
 
 /// The parameters of `Autoconfigure::__construct()`, each `None` when
@@ -51,6 +52,8 @@ pub struct Arguments {
     pub constructor: Option<Value>,
     /// `?array $resourceTags`.
     pub resource_tags: Option<Value>,
+    /// `array|string|null $factory`.
+    pub factory: Option<Value>,
 }
 
 impl Arguments {
@@ -68,11 +71,12 @@ impl Arguments {
             configurator: arg(attribute, 8, "configurator"),
             constructor: arg(attribute, 9, "constructor"),
             resource_tags: arg(attribute, 10, "resourceTags"),
+            factory: arg(attribute, 11, "factory"),
         }
     }
 
     /// The values in the order of [`PARAMETERS`].
-    fn values(&self) -> [&Option<Value>; 11] {
+    fn values(&self) -> [&Option<Value>; 12] {
         [
             &self.tags,
             &self.calls,
@@ -85,6 +89,7 @@ impl Arguments {
             &self.configurator,
             &self.constructor,
             &self.resource_tags,
+            &self.factory,
         ]
     }
 }

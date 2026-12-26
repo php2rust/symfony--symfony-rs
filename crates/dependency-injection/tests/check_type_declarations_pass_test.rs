@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckTypeDeclarationsPassTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection v8.2.2. Names and assertions are
 //! PHPUnit's. The fixture classes of `Tests/Fixtures/CheckTypeDeclarationsPass/`,
 //! those the test file declares and the internal classes they name
 //! (`stdClass`, `Closure`, `Stringable`, `DateTimeImmutable`, `WeakMap`,
@@ -21,14 +21,17 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
-use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use symfony_dependency_injection::argument::{
+    IteratorArgument, LazyProxyArgument, ServiceClosureArgument, TaggedClassMapArgument,
+};
 use symfony_dependency_injection::attribute::property;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, FunctionMetadata, Implementation, MethodMetadata,
     ParameterMetadata, Visibility,
 };
 use symfony_dependency_injection::compiler::{
-    CheckTypeDeclarationsPass, CompilerPassInterface, ResolveParameterPlaceHoldersPass,
+    CheckTypeDeclarationsPass, CompilerPassInterface, ResolveLazyProxyPass,
+    ResolveParameterPlaceHoldersPass,
 };
 use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::service_object::ServiceObject;
@@ -693,6 +696,24 @@ fn testProcessSuccessWhenPassingAnIteratorArgumentToIterable() {
 }
 
 #[test]
+fn testProcessSuccessWhenPassingATaggedClassMapArgumentToArrayOrIterable() {
+    let mut container = container();
+
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    for method in ["setArray", "setIterable"] {
+        call(
+            &bar,
+            method,
+            vec![TaggedClassMapArgument::new("my_tag", None, Vec::new()).to_value()],
+        );
+    }
+
+    process(&mut container).unwrap();
+}
+
+#[test]
 fn testProcessSuccessWhenPassingDefinitionForObjectType() {
     let mut container = container();
 
@@ -1044,6 +1065,32 @@ fn testProcessSuccessWhenPassingServiceClosureArgumentToCallable() {
     );
 
     process(&mut container).unwrap();
+}
+
+/// A `Bar` with a lazy proxy of the service `foo`, a `stdClass`.
+fn container_with_lazy_proxy() -> ContainerBuilder {
+    let mut container = container();
+    container.register("foo", Some("stdClass")).unwrap();
+    container
+        .register("bar", Some(&fixture("Bar")))
+        .unwrap()
+        .add_argument(
+            LazyProxyArgument::new(Reference::new("foo"), &Value::Array(PhpArray::new())).unwrap(),
+        );
+    container
+}
+
+#[test]
+fn testProcessSuccessWhenPassingLazyProxyArgument() {
+    let mut container = container_with_lazy_proxy();
+
+    ResolveLazyProxyPass::new().process(&mut container).unwrap();
+    process(&mut container).unwrap();
+}
+
+#[test]
+fn testProcessSuccessWhenPassingUnresolvedLazyProxyArgument() {
+    process(&mut container_with_lazy_proxy()).unwrap();
 }
 
 #[test]

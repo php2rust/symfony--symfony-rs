@@ -76,6 +76,15 @@ impl EnvProcessor {
         self.globals.write().unwrap().putenv(setting.as_bytes());
     }
 
+    /// `$_ENV[$name] = $value`.
+    pub fn set_env(&self, name: &str, value: &str) {
+        self.globals
+            .write()
+            .unwrap()
+            .env
+            .insert(name, Value::from(value));
+    }
+
     /// `$_SERVER[$name] = $value`.
     pub fn set_server(&self, name: &str, value: &str) {
         self.globals

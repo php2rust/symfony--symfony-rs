@@ -3,12 +3,15 @@
 //!
 //! The class adds only a constructor to the component's
 //! `ExpressionLanguage`, so [`new`] gives that class, with
-//! [`ExpressionLanguageProvider`] first among its providers.
+//! [`ConstantFunctionProvider`] and [`ExpressionLanguageProvider`] first
+//! among its providers.
 //!
 //! Upstream: symfony/dependency-injection ExpressionLanguage.php
 
 use std::sync::Arc;
 
+use php_value::constants::Registry;
+use symfony_expression_language::constant_function_provider::ConstantFunctionProvider;
 use symfony_expression_language::{
     CacheItemPool, ExpressionFunctionProvider, ExpressionLanguage as BaseExpressionLanguage,
 };
@@ -22,15 +25,32 @@ use crate::expression_language_provider::{
 pub type Provider = Arc<dyn ExpressionFunctionProvider + Send + Sync>;
 
 /// `new ExpressionLanguage($cache, $providers, $serviceCompiler, $getEnv)`.
+/// `constant()` and `enum()` know the constants of PHP's core only: see
+/// [`with_constants`].
 pub fn new(
     cache: Option<Arc<dyn CacheItemPool>>,
     providers: &[Provider],
     service_compiler: Option<ServiceCompiler>,
     get_env: Option<GetEnv>,
 ) -> Result<BaseExpressionLanguage> {
-    // prepend the default provider to let users override it easily
+    let constants = Arc::new(Registry::with_core());
+    with_constants(cache, providers, service_compiler, get_env, constants)
+}
+
+/// [`new`], whose `constant()` and `enum()` find the constants and enums of
+/// `constants`.
+pub fn with_constants(
+    cache: Option<Arc<dyn CacheItemPool>>,
+    providers: &[Provider],
+    service_compiler: Option<ServiceCompiler>,
+    get_env: Option<GetEnv>,
+    constants: Arc<Registry>,
+) -> Result<BaseExpressionLanguage> {
+    // prepend the default providers to let users override them easily
     let default = ExpressionLanguageProvider::new(service_compiler, get_env);
-    let mut all: Vec<&dyn ExpressionFunctionProvider> = vec![&default];
+    let constant = ConstantFunctionProvider::new(&["*", "*::*"], constants)
+        .map_err(|e| from_expression_error(&e))?;
+    let mut all: Vec<&dyn ExpressionFunctionProvider> = vec![&constant, &default];
     all.extend(
         providers
             .iter()

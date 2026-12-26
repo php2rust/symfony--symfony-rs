@@ -1,5 +1,5 @@
 //! Tests/Dumper/GraphvizDumperTest.php at symfony/dependency-injection
-//! 351e4d1b. The fixture containers are built in Rust
+//! 7e8d8611. The fixture containers are built in Rust
 //! (support/containers.rs); the expected files are what PHP's
 //! GraphvizDumper writes for the same containers
 //! (tests/data/dumpers.json, `scripts/record.sh di-dumpers`), which are

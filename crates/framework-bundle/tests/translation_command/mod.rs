@@ -13,7 +13,7 @@ mod translation_extract_command_test;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray};
+use php_value::{Handle, PhpArray, Value};
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
@@ -113,7 +113,7 @@ impl ExtensionInterface for ExtensionPresentExtension {
         self.0.class()
     }
 
-    fn load(&self, _configs: &[PhpArray], _container: &mut ContainerBuilder) -> DiResult<()> {
+    fn load(&self, _configs: &[Value], _container: &mut ContainerBuilder) -> DiResult<()> {
         Ok(())
     }
 

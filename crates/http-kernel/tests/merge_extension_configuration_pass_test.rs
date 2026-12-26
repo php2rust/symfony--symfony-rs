@@ -64,7 +64,7 @@ impl ExtensionInterface for TestExtension {
         self.base.class()
     }
 
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         container.register(self.service, None)?;
         Ok(())
     }
@@ -256,7 +256,10 @@ fn testFooBundle() {
     config_pass.process(&mut container).unwrap();
 
     assert_eq!(
-        vec![php_array! { "bar" => "baz" }, PhpArray::new()],
+        vec![
+            Value::from(php_array! { "bar" => "baz" }),
+            Value::from(PhpArray::new()),
+        ],
         container.get_extension_config("loaded"),
         "->prependExtension() prepends an extension config"
     );

@@ -87,7 +87,7 @@ fn run(name: &str) -> Json {
     // `build()` first gives the container the constructors of the
     // services; the recorder loads the extension before it.
     DebugExtension::new()
-        .load(&[config], &mut container)
+        .load(&[config.into()], &mut container)
         .unwrap();
     container
         .get_definition("data_collector.dump")

@@ -847,6 +847,8 @@ fn failing(registry: &mut ClassRegistry) {
 /// iterator classes of `PhpDumperTest.php`.
 pub const BAR_TAG_CLASS: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BarTagClass";
+pub const FOO_TAG_CLASS: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooTagClass";
 pub const FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\Foo";
 pub const CIRCULAR_WITHER: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_CircularWither";
@@ -955,6 +957,7 @@ fn others(registry: &mut ClassRegistry) {
                     .with_implementation(|_| Ok(Value::from("bar_tag_class"))),
             ),
         )
+        .add_class(ClassMetadata::class(FOO_TAG_CLASS))
         .add_class(
             ClassMetadata::class(FOO)
                 .with_constructor(|_| Ok(ServiceObject::new(FOO).into_value())),
@@ -1023,6 +1026,8 @@ pub fn register(registry: &mut ClassRegistry) {
     dependency_container(registry);
     almost_circular_classes(registry);
     nullable_lazy_service_consumer(registry);
+    lazy_proxy_argument_classes(registry);
+    autowire_callable_classes(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
     baz_and_bar(registry);
@@ -1689,4 +1694,109 @@ fn dedup_proxy_classes(registry: &mut ClassRegistry) {
                 .with_interfaces(&[E_INTERFACE])
                 .with_constructor(|_| Ok(ServiceObject::new(COMPILER_F).into_value())),
         );
+}
+
+/// `Tests\\Dumper\\LazyProxyArgumentConsumer`.
+pub const LAZY_PROXY_ARGUMENT_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\LazyProxyArgumentConsumer";
+/// `Tests\\Dumper\\LazyProxyInterfaceArgumentConsumer`.
+pub const LAZY_PROXY_INTERFACE_ARGUMENT_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\LazyProxyInterfaceArgumentConsumer";
+/// `Tests\\Compiler\\LazyProxyTestInterface` (in `autowiring_classes.php`).
+pub const LAZY_PROXY_TEST_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\LazyProxyTestInterface";
+/// `Tests\\Compiler\\FinalLazyProxyImplementation` (in
+/// `autowiring_classes.php`).
+pub const FINAL_LAZY_PROXY_IMPLEMENTATION: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\FinalLazyProxyImplementation";
+
+/// The classes of the `LazyProxyArgument` tests.
+fn lazy_proxy_argument_classes(registry: &mut ClassRegistry) {
+    for (consumer, type_) in [
+        (LAZY_PROXY_ARGUMENT_CONSUMER, COMPILER_FOO),
+        (
+            LAZY_PROXY_INTERFACE_ARGUMENT_CONSUMER,
+            LAZY_PROXY_TEST_INTERFACE,
+        ),
+    ] {
+        registry.add_class(
+            ClassMetadata::class(consumer)
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![ParameterMetadata::new("foo", Some(type_))]),
+                )
+                .with_constructor(move |arguments| {
+                    Ok(ServiceObject::new(consumer)
+                        .with_property("foo", constructor_arg(arguments, 0))
+                        .into_value())
+                }),
+        );
+    }
+    let get_self = || MethodMetadata::public("getSelf").with_return_type("self");
+    let mut declared = get_self();
+    declared.is_abstract = true;
+    registry.add_class(ClassMetadata::interface(LAZY_PROXY_TEST_INTERFACE).with_method(declared));
+    let mut implementation = ClassMetadata::class(FINAL_LAZY_PROXY_IMPLEMENTATION)
+        .with_interfaces(&[LAZY_PROXY_TEST_INTERFACE])
+        .with_method(get_self())
+        .with_constructor(|_| {
+            Ok(ServiceObject::new(FINAL_LAZY_PROXY_IMPLEMENTATION)
+                .implements(LAZY_PROXY_TEST_INTERFACE)
+                .into_value())
+        });
+    implementation.is_final = true;
+    registry.add_class(implementation);
+}
+
+/// `Tests\\Compiler\\AutowireCallableTarget` (in `IntegrationTest.php`).
+pub const AUTOWIRE_CALLABLE_TARGET: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\AutowireCallableTarget";
+/// `Tests\\Compiler\\AutowireCallableConsumer` (in `IntegrationTest.php`).
+pub const AUTOWIRE_CALLABLE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\AutowireCallableConsumer";
+
+/// The classes of `testAutowireCallablesAreLazyByDefault`.
+fn autowire_callable_classes(registry: &mut ClassRegistry) {
+    registry.add_class(
+        ClassMetadata::class(AUTOWIRE_CALLABLE_TARGET)
+            .with_method(MethodMetadata::public("__invoke").with_return_type("string"))
+            .with_method(MethodMetadata::public("format").with_return_type("string"))
+            .with_constructor(|_| {
+                Ok(ServiceObject::new(AUTOWIRE_CALLABLE_TARGET)
+                    .method("__invoke", |_, _| Ok(Value::from("callable")))
+                    .method("format", |_, _| Ok(Value::from("formatted")))
+                    .into_value())
+            }),
+    );
+    let parameter = |name: &str, attribute: &str, arguments: PhpArray| {
+        let mut parameter = ParameterMetadata::new(name, Some("Closure"));
+        parameter.attributes.push(AttributeMetadata {
+            class: format!("Symfony\\Component\\DependencyInjection\\Attribute\\{attribute}"),
+            arguments,
+        });
+        parameter
+    };
+    registry.add_class(
+        ClassMetadata::class(AUTOWIRE_CALLABLE_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                parameter(
+                    "callable",
+                    "AutowireCallable",
+                    php_array!["service" => "callable"],
+                ),
+                parameter("format", "AutowireMethodOf", php_array!["method"]),
+                parameter(
+                    "eagerCallable",
+                    "AutowireCallable",
+                    php_array!["service" => "eager_callable", "lazy" => false],
+                ),
+            ]))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(AUTOWIRE_CALLABLE_CONSUMER)
+                    .with_property("callable", constructor_arg(arguments, 0))
+                    .with_property("format", constructor_arg(arguments, 1))
+                    .with_property("eagerCallable", constructor_arg(arguments, 2))
+                    .into_value())
+            }),
+    );
 }

@@ -7,7 +7,7 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::PhpArray;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_event_dispatcher::{EventDispatcher, ListenerIntrospectionInterface};
 use symfony_form::exception::Error;
 use symfony_form::extension::data_collector::types::DataCollectorTypeExtension;
 use symfony_form::extension::data_collector::{FormDataCollector, FormDataExtractor};

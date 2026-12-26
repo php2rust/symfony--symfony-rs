@@ -1,5 +1,5 @@
 //! Tests/Loader/Configurator/EnvConfiguratorTest.php at
-//! symfony/dependency-injection 351e4d1b; the data provider's rows run in
+//! symfony/dependency-injection 7e8d8611; the data provider's rows run in
 //! a loop. `myProcessor()` (a `__call()`) is [`EnvConfigurator::call`].
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/Configurator/EnvConfiguratorTest.php

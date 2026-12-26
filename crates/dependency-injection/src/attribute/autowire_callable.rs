@@ -22,7 +22,7 @@ pub struct Arguments {
     pub service: Option<String>,
     /// `?string $method`.
     pub method: Option<String>,
-    /// `bool|string $lazy = false`.
+    /// `bool|string $lazy = true`.
     pub lazy: Value,
 }
 
@@ -32,7 +32,7 @@ impl Default for Arguments {
             callable: None,
             service: None,
             method: None,
-            lazy: Value::Bool(false),
+            lazy: Value::Bool(true),
         }
     }
 }
@@ -44,7 +44,7 @@ impl Arguments {
             callable: non_null_arg(attribute, 0, "callable"),
             service: string_arg(attribute, 1, "service"),
             method: string_arg(attribute, 2, "method"),
-            lazy: arg(attribute, 3, "lazy").unwrap_or(Value::Bool(false)),
+            lazy: arg(attribute, 3, "lazy").unwrap_or(Value::Bool(true)),
         }
     }
 }

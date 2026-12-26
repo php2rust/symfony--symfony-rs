@@ -1,5 +1,5 @@
 //! Tests/ParameterBag/EnvPlaceholderParameterBagTest.php at
-//! symfony/dependency-injection 351e4d1b. Names and assertions are
+//! symfony/dependency-injection 7e8d8611. Names and assertions are
 //! PHPUnit's. `testEnumEnvVarProcessorPassesRegex` writes the name that
 //! `EnvConfigurator('FOO')->enum(StringBackedEnum::class)` gives
 //! (`EnvConfigurator` is a loader class, not ported).

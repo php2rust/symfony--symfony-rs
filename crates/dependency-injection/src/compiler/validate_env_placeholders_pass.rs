@@ -10,12 +10,13 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ValidateEnvPlaceholdersPass.php
 
-use php_value::{PhpArray, Value};
+use php_value::array::Key;
+use php_value::{PhpArray, PhpString, Value};
 use symfony_config::definition::{Processor, set_placeholder};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::container_builder::ContainerBuilder;
-use crate::exception::{Error, ErrorKind, Result};
+use crate::exception::{Error, Result};
 use crate::id_map::IdMap;
 use crate::parameter_bag::ParameterBag;
 
@@ -39,10 +40,7 @@ fn type_fixture(type_: &str) -> Value {
 
 /// A symfony-config error, with its class and message.
 pub(crate) fn config_error(e: &symfony_config::definition::Error) -> Error {
-    Error::new(
-        ErrorKind::Other(e.class().name().to_string()),
-        String::from_utf8_lossy(e.get_message()).into_owned(),
-    )
+    crate::loader::from_config_error(e)
 }
 
 impl ValidateEnvPlaceholdersPass {
@@ -160,31 +158,24 @@ impl CompilerPassInterface for ValidateEnvPlaceholdersPass {
         let processor = Processor::new();
 
         for (name, extension) in extensions {
-            let config: Vec<PhpArray> = container
+            let config: Vec<Value> = container
                 .get_extension_config(&name)
                 .into_iter()
-                .filter(|c| !c.is_empty())
+                .filter(Value::is_truthy)
                 .collect();
             if config.is_empty() {
                 // this extension has no semantic configuration or was not called
                 continue;
             }
 
-            let resolved = container.get_parameter_bag().resolve_value(
-                &Value::Array(PhpArray::list(config.into_iter().map(Value::Array))),
-                &[],
-            )?;
+            let resolved = container
+                .get_parameter_bag()
+                .resolve_value(&Value::Array(PhpArray::list(config)), &[])?;
             let resolved = match resolved {
                 Value::Array(a) => a,
                 _ => PhpArray::new(),
             };
-            let configs: Vec<PhpArray> = resolved
-                .values()
-                .map(|v| match v {
-                    Value::Array(a) => a.clone(),
-                    _ => PhpArray::new(),
-                })
-                .collect();
+            let configs: Vec<Value> = resolved.values().cloned().collect();
 
             let Some(configuration) = extension.get_configuration(&configs, container) else {
                 continue;
@@ -196,9 +187,65 @@ impl CompilerPassInterface for ValidateEnvPlaceholdersPass {
             self.extension_config.insert(name, processed);
         }
 
+        // placeholders that no definition references are about to be dropped,
+        // while the configuration can still hold the ones of the nodes that resolve at compile time:
+        // name their env var before they become unknown
+        let mut names: Vec<(String, String)> = Vec::new();
+        for (env, placeholders) in container
+            .get_parameter_bag()
+            .get_unused_env_placeholders()
+            .iter()
+        {
+            for placeholder in placeholders {
+                names.push((placeholder.clone(), format!("%env({env})%")));
+            }
+        }
+
+        if !names.is_empty() {
+            for (_, config) in self.extension_config.iter_mut() {
+                *config = name_env_placeholders(config, &names);
+            }
+        }
+
         container
             .get_parameter_bag()
             .clear_unused_env_placeholders();
         Ok(())
     }
+}
+
+/// `strtr($text, $names)`.
+fn translate(text: &[u8], names: &[(String, String)]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut rest = text;
+    'next: while let Some((first, tail)) = rest.split_first() {
+        for (from, to) in names {
+            if let Some(after) = rest.strip_prefix(from.as_bytes()) {
+                out.extend_from_slice(to.as_bytes());
+                rest = after;
+                continue 'next;
+            }
+        }
+        out.push(*first);
+        rest = tail;
+    }
+    out
+}
+
+/// `nameEnvPlaceholders($value, $names)` for an array.
+fn name_env_placeholders(value: &PhpArray, names: &[(String, String)]) -> PhpArray {
+    let mut result = PhpArray::new();
+    for (k, v) in value.iter() {
+        let k = match k {
+            Key::Str(s) => Key::from(PhpString::from(translate(s.as_bytes(), names))),
+            Key::Int(_) => k.clone(),
+        };
+        let v = match v {
+            Value::Array(v) => Value::Array(name_env_placeholders(v, names)),
+            Value::String(s) => Value::String(translate(s.as_bytes(), names).into()),
+            other => other.clone(),
+        };
+        result.insert(k, v);
+    }
+    result
 }

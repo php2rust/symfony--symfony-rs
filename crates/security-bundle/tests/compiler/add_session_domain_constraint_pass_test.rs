@@ -120,7 +120,7 @@ fn create_container(session_storage_options: Option<PhpArray>) -> Option<Shared>
         "router" => php_array!["resource" => "dummy"],
     ];
     FrameworkExtension::new(platform())
-        .load(&[config], &mut container)
+        .load(&[config.into()], &mut container)
         .unwrap();
 
     let config = php_array![
@@ -128,7 +128,7 @@ fn create_container(session_storage_options: Option<PhpArray>) -> Option<Shared>
         "firewalls" => php_array!["some_firewall" => php_array!["security" => false]],
     ];
     SecurityExtension::new()
-        .load(&[config], &mut container)
+        .load(&[config.into()], &mut container)
         .unwrap();
 
     AddSessionDomainConstraintPass::new()
