@@ -31,7 +31,7 @@ symfony/chatwork-notifier	v8.1.0	663a20605435acbe9e11ee463bcd30d82e24dedd	https:
 symfony/click-send-notifier	v8.1.0	efde428ff834a4f843439ec2befb103968b1f804	https://github.com/symfony/click-send-notifier.git
 symfony/clickatell-notifier	v8.1.0	64186c39863b125dbec105acbd7dedc398396fda	https://github.com/symfony/clickatell-notifier.git
 symfony/clock	v8.2.0	7e6b34563da2870b8041066a12f21e2f69101458	https://github.com/symfony/clock.git
-symfony/config	v8.2.2	cb973a5d1cd5d64f38694d019d73a1b18765ff1e	https://github.com/symfony/config.git
+symfony/config	v8.1.15	6bd333b54b79bc5cce8129b59018bc0f179e9165	https://github.com/symfony/config.git
 symfony/contact-everyone-notifier	v8.1.14	05538d5ebdb1281255f8f1b1098f53ad14939300	https://github.com/symfony/contact-everyone-notifier.git
 symfony/crowdin-translation-provider	v8.1.11	17dbae0d89c8a3ebee13aee2e9ad6750dd308bc7	https://github.com/symfony/crowdin-translation-provider.git
 symfony/css-selector	v8.2.1	8eac8b05530c233c73fd63e939dcab1e60a028fc	https://github.com/symfony/css-selector.git
@@ -47,7 +47,7 @@ symfony/emoji	v8.2.0	69d4da340bbfbc399ad1e19b7af411e5455d1ea0	https://github.com
 symfony/engagespot-notifier	v8.1.12	b202429abe9f12985e45aabdbe22347a6ecf5419	https://github.com/symfony/engagespot-notifier.git
 symfony/error-handler	v8.1.15	364e9cf1a14921ec6fef3bda28a78a4edef28204	https://github.com/symfony/error-handler.git
 symfony/esendex-notifier	v8.1.0	798e44d93c6a373c5915911594552cc7bf64b02d	https://github.com/symfony/esendex-notifier.git
-symfony/event-dispatcher	v8.2.1	9ccf0f4703ad971e669055ef23312cce6800f830	https://github.com/symfony/event-dispatcher.git
+symfony/event-dispatcher	v8.1.5	7458da64220376b2e0dc2d8451bf43382c1ad297	https://github.com/symfony/event-dispatcher.git
 symfony/event-dispatcher-contracts	v3.8.1	658e29751424da3ef4758c60f769e59d1b2981eb	https://github.com/symfony/event-dispatcher-contracts.git
 symfony/expo-notifier	v8.1.0	ea8ed4555f296d06cac89539b121fc3c3845241b	https://github.com/symfony/expo-notifier.git
 symfony/expression-language	v8.2.2	0c8950e40c2289fcf351a1b06af10dbc55daf194	https://github.com/symfony/expression-language.git
@@ -103,7 +103,7 @@ symfony/message-media-notifier	v8.1.0	03a385f5e34f19e227ac6b31cc19fd2e7e3d4efe	h
 symfony/messenger	v8.1.15	d7f83780c24cc728357b1039efa647d322050f74	https://github.com/symfony/messenger.git
 symfony/microsoft-graph-mailer	v8.1.15	51f2fe97c78fe684578f96a773a58dcb5943e03c	https://github.com/symfony/microsoft-graph-mailer.git
 symfony/microsoft-teams-notifier	v8.1.14	d34d3e57ee31275e23806de5c2e5dd90b664cb8e	https://github.com/symfony/microsoft-teams-notifier.git
-symfony/mime	v8.2.2	22111da90250ee557ebd67161ae7e66cb7b95f90	https://github.com/symfony/mime.git
+symfony/mime	v8.1.15	ca9fd32aa7db6c4040516e7162e7fb9cb60d92e1	https://github.com/symfony/mime.git
 symfony/mobyt-notifier	v8.1.0	61be0ac8f7c2fe08d73dd904a58eafca149b6828	https://github.com/symfony/mobyt-notifier.git
 symfony/monolog-bridge	v8.1.15	fcef95457becede1c0cefc17b9fbc1f2344a13fc	https://github.com/symfony/monolog-bridge.git
 symfony/novu-notifier	v8.1.0	0bc0a54e72f2483417a347d44be9b20f432e9251	https://github.com/symfony/novu-notifier.git
@@ -125,7 +125,7 @@ symfony/prelude-notifier	v8.1.2	b5421261f7d3f36f92d6f6bd0981190b07e6021e	https:/
 symfony/primotexto-notifier	v8.1.0	9f171b3a3be43258ddf6d507b68b0f4e9cf47364	https://github.com/symfony/primotexto-notifier.git
 symfony/process	v8.2.2	c21d3df8c98c303cfe0dc215979fd79a5ebda99d	https://github.com/symfony/process.git
 symfony/property-access	v8.2.2	8b2bd9611f11c60cab80607f159e7ca80e4efa54	https://github.com/symfony/property-access.git
-symfony/property-info	v8.2.2	6d9c343088d6f58e9f63c32adc2885165b521990	https://github.com/symfony/property-info.git
+symfony/property-info	v8.1.15	923d71257b56972d3a4ce048ec2d12c48ffae3ea	https://github.com/symfony/property-info.git
 symfony/psr-http-message-bridge	v8.1.15	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git
 symfony/pushover-notifier	v8.1.0	f3061100d569572c75602a51f0d973287ff8070c	https://github.com/symfony/pushover-notifier.git
 symfony/pushy-notifier	v8.1.14	5406ef95ff837ca978ee32702633a07d1180eb27	https://github.com/symfony/pushy-notifier.git
@@ -178,7 +178,7 @@ symfony/twig-bridge	v8.1.14	9b7a2d4004001e9a5192b6b21cf8c3a22d5b2f04	https://git
 symfony/twig-bundle	v8.1.14	bfcb50ab0e7a5a93e4f73b2a600235578219e708	https://github.com/symfony/twig-bundle.git
 symfony/twilio-notifier	v8.1.7	d52cb69dc7e68441be7832317928e885ac7bca1e	https://github.com/symfony/twilio-notifier.git
 symfony/twitter-notifier	v8.1.0	a6866856331c261ecedf342ed31aa68de99b288c	https://github.com/symfony/twitter-notifier.git
-symfony/type-info	v8.2.1	4fa285725e6920c2e86600018b34f78770759839	https://github.com/symfony/type-info.git
+symfony/type-info	v8.1.14	b9a6dad93c9b3bc61fe3f0324250f842ffc30b42	https://github.com/symfony/type-info.git
 symfony/uid	v8.2.1	980a866e9a9c5259235525251f1a427d102e4359	https://github.com/symfony/uid.git
 symfony/unifonic-notifier	v8.1.0	9affe0b98aa188048fec00d70ad193b8b7da8ea6	https://github.com/symfony/unifonic-notifier.git
 symfony/validator	v8.1.15	52f1475934438a00dce8a6b9748efab9e8423a04	https://github.com/symfony/validator.git
@@ -189,7 +189,7 @@ symfony/web-link	v8.2.2	5a8a847d3f86ef695a46d10d3591c9eb0ba35dde	https://github.
 symfony/web-profiler-bundle	v8.1.15	f61955fd41ac1f7a414d3f2f02a3f03b83600c93	https://github.com/symfony/web-profiler-bundle.git
 symfony/webhook	v8.2.2	172eedc0d3fae8b209a0777a354139bc074e65ec	https://github.com/symfony/webhook.git
 symfony/workflow	v8.1.14	de689143d2514c995b1df045a019345b286b2395	https://github.com/symfony/workflow.git
-symfony/yaml	v8.2.2	0125834befd5ec35e087c7b4df9d4181a4837149	https://github.com/symfony/yaml.git
+symfony/yaml	v8.1.15	803d7c676f713d9ab1b6f2f2c7bde84213b0e33a	https://github.com/symfony/yaml.git
 symfony/yunpian-notifier	v8.1.0	3caf0fd6f3d055729b3a2fef7ecd813bbbfad048	https://github.com/symfony/yunpian-notifier.git
 symfony/zendesk-notifier	v8.1.0	1fe29bde0cd1434b6750fd02099bb1ba51fb8bb5	https://github.com/symfony/zendesk-notifier.git
 symfony/zulip-notifier	v8.1.0	5a8935f594b95cd3c5d77b2a3085aca638946e8d	https://github.com/symfony/zulip-notifier.git

@@ -1508,7 +1508,7 @@
             "input": "f09f9880f09f9880",
             "start": 0,
             "end": 1,
-            "hangs": true
+            "result": "6772696e6e696e672066616365f09f9880"
         },
         {
             "input": "f09f9880f09f9880",
@@ -1520,7 +1520,7 @@
             "input": "f09f9880f09f9880",
             "start": 0,
             "end": 3,
-            "hangs": true
+            "result": "6772696e6e696e6720666163656772696e6e696e672066616365"
         },
         {
             "input": "f09f9880f09f9880",
@@ -1562,9 +1562,7 @@
             "input": "f09f9880f09f9880",
             "start": 1,
             "end": -1,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "6772696e6e696e6720666163656772696e6e696e672066616365"
         },
         {
             "input": "f09f9880f09f9880",
@@ -1582,23 +1580,19 @@
             "input": "f09f9880f09f9880",
             "start": 1,
             "end": 2,
-            "hangs": true
+            "result": "6772696e6e696e672066616365f09f9880"
         },
         {
             "input": "f09f9880f09f9880",
             "start": 1,
             "end": 3,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "6772696e6e696e6720666163656772696e6e696e672066616365"
         },
         {
             "input": "f09f9880f09f9880",
             "start": 1,
             "end": 4,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "6772696e6e696e6720666163656772696e6e696e672066616365"
         },
         {
             "input": "f09f9880f09f9880",
@@ -1658,7 +1652,7 @@
             "input": "f09f9880f09f9880",
             "start": 2,
             "end": 3,
-            "hangs": true
+            "result": "f09f98806772696e6e696e672066616365"
         },
         {
             "input": "f09f9880f09f9880",
@@ -1700,9 +1694,7 @@
             "input": "f09f9880f09f9880",
             "start": 3,
             "end": -1,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "f09f98806772696e6e696e672066616365"
         },
         {
             "input": "f09f9880f09f9880",
@@ -1732,9 +1724,7 @@
             "input": "f09f9880f09f9880",
             "start": 3,
             "end": 4,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "f09f98806772696e6e696e672066616365"
         },
         {
             "input": "f09f9880f09f9880",
@@ -2584,7 +2574,7 @@
             "input": "61f09f988062f09f988063",
             "start": 0,
             "end": 2,
-            "hangs": true
+            "result": "616772696e6e696e67206661636562f09f988063"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2602,7 +2592,7 @@
             "input": "61f09f988062f09f988063",
             "start": 0,
             "end": 5,
-            "hangs": true
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2644,7 +2634,7 @@
             "input": "61f09f988062f09f988063",
             "start": 1,
             "end": 2,
-            "hangs": true
+            "result": "616772696e6e696e67206661636562f09f988063"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2662,7 +2652,7 @@
             "input": "61f09f988062f09f988063",
             "start": 1,
             "end": 5,
-            "hangs": true
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2686,9 +2676,7 @@
             "input": "61f09f988062f09f988063",
             "start": 2,
             "end": -1,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2712,39 +2700,31 @@
             "input": "61f09f988062f09f988063",
             "start": 2,
             "end": 3,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "616772696e6e696e67206661636562f09f988063"
         },
         {
             "input": "61f09f988062f09f988063",
             "start": 2,
             "end": 4,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "616772696e6e696e67206661636562f09f988063"
         },
         {
             "input": "61f09f988062f09f988063",
             "start": 2,
             "end": 5,
-            "hangs": true
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
             "start": 2,
             "end": 6,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
             "start": 2,
             "end": 7,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2792,7 +2772,7 @@
             "input": "61f09f988062f09f988063",
             "start": 3,
             "end": 5,
-            "hangs": true
+            "result": "61f09f9880626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2852,7 +2832,7 @@
             "input": "61f09f988062f09f988063",
             "start": 4,
             "end": 5,
-            "hangs": true
+            "result": "61f09f9880626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2876,9 +2856,7 @@
             "input": "61f09f988062f09f988063",
             "start": 5,
             "end": -1,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "61f09f9880626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -2920,17 +2898,13 @@
             "input": "61f09f988062f09f988063",
             "start": 5,
             "end": 6,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "61f09f9880626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
             "start": 5,
             "end": 7,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "61f09f9880626772696e6e696e67206661636563"
         },
         {
             "input": "61f09f988062f09f988063",
@@ -4198,7 +4172,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 0,
             "end": 1,
-            "hangs": true
+            "result": "636174e2808de2ac9b78f09fa681"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4228,7 +4202,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 0,
             "end": 6,
-            "hangs": true
+            "result": "626c61636b20636174786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4246,9 +4220,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 1,
             "end": -1,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "626c61636b20636174786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4266,47 +4238,37 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 1,
             "end": 2,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "636174e2808de2ac9b78f09fa681"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 1,
             "end": 3,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "636174e2808de2ac9b78f09fa681"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 1,
             "end": 4,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "626c61636b2063617478f09fa681"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 1,
             "end": 5,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "626c61636b2063617478f09fa681"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 1,
             "end": 6,
-            "hangs": true
+            "result": "626c61636b20636174786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 1,
             "end": 7,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "626c61636b20636174786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4360,7 +4322,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 2,
             "end": 6,
-            "hangs": true
+            "result": "f09f9088e2808d626c61636b206c6172676520737175617265786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4420,7 +4382,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 3,
             "end": 6,
-            "hangs": true
+            "result": "f09f9088e2808d626c61636b206c6172676520737175617265786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4480,7 +4442,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 4,
             "end": 6,
-            "hangs": true
+            "result": "f09f9088e2808de2ac9b786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4540,7 +4502,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 5,
             "end": 6,
-            "hangs": true
+            "result": "f09f9088e2808de2ac9b786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4558,9 +4520,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 6,
             "end": -1,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "f09f9088e2808de2ac9b786c696f6e"
         },
         {
             "input": "f09f9088e2808de2ac9b78f09fa681",
@@ -4608,9 +4568,7 @@
             "input": "f09f9088e2808de2ac9b78f09fa681",
             "start": 6,
             "end": 7,
-            "result": false,
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "result": "f09f9088e2808de2ac9b786c696f6e"
         }
     ],
     "exceptions": [
@@ -4625,8 +4583,7 @@
             "input": "f09f9880f09f9880",
             "start": 1,
             "end": -1,
-            "exception": "Error converting value to UTF-8",
-            "code": 0
+            "result": "6772696e6e696e6720666163656772696e6e696e672066616365"
         },
         {
             "input": "416263",
@@ -4677,13 +4634,13 @@
         },
         {
             "when": "after lone surrogate",
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "code": 0,
+            "message": "U_ZERO_ERROR"
         },
         {
             "when": "after whole string",
-            "code": 10,
-            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+            "code": 0,
+            "message": "U_ZERO_ERROR"
         },
         {
             "when": "new, after not UTF-8",

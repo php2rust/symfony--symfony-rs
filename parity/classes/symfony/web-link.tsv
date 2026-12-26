@@ -1,6 +1,14 @@
-# symfony/web-link at 4677a556da23186b7d5fa03a9a4127342b0f5689: upstream file	classes	code lines	status	rust files
-EventListener/AddLinkHeaderListener.php	AddLinkHeaderListener	29	ported	crates/web-link/src/event_listener/add_link_header_listener.rs
+# symfony/web-link at 5a8a847d3f86ef695a46d10d3591c9eb0ba35dde: upstream file	classes	code lines	status	rust files
+EventListener/AddLinkHeaderListener.php	AddLinkHeaderListener	38	ported	crates/web-link/src/event_listener/add_link_header_listener.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/web-link/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/web-link/src/exception.rs
 GenericLinkProvider.php	GenericLinkProvider	41	ported	crates/web-link/src/generic_link_provider.rs
 HttpHeaderParser.php	HttpHeaderParser	67	ported	crates/web-link/src/http_header_parser.rs
 HttpHeaderSerializer.php	HttpHeaderSerializer	36	ported	crates/web-link/src/http_header_serializer.rs
+JsonLinksetParser.php	JsonLinksetParser	106	ported	crates/web-link/src/json_linkset_parser.rs
+JsonLinksetSerializer.php	JsonLinksetSerializer	76	ported	crates/web-link/src/json_linkset_serializer.rs
 Link.php	Link	200	ported	crates/web-link/src/link.rs
+LinkTemplateHeaderParser.php	LinkTemplateHeaderParser	204	ported	crates/web-link/src/link_template_header_parser.rs
+LinkTemplateHeaderSerializer.php	LinkTemplateHeaderSerializer	44	ported	crates/web-link/src/link_template_header_serializer.rs
+Resources/config/web_link.php	-	30	pending	
+WebLinkBundle.php	WebLinkBundle	29	pending	

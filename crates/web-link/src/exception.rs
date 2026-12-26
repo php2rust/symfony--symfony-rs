@@ -4,8 +4,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/web-link Exception/InvalidArgumentException.php,
-//! symfony/web-link Exception/ExceptionInterface.php
+//! Upstream: symfony/web-link Exception/InvalidArgumentException.php
+//! Upstream: symfony/web-link Exception/ExceptionInterface.php
 
 use php_value::{PhpString, Thrown};
 

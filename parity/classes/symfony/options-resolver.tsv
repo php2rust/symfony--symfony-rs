@@ -1,4 +1,4 @@
-# symfony/options-resolver at 68cc43038d234c69d510c62f37bd0058b40d548a: upstream file	classes	code lines	status	rust files
+# symfony/options-resolver at 0a2aa769aced59924bbf5a370aa3def83c836a0f: upstream file	classes	code lines	status	rust files
 Debug/OptionsResolverIntrospector.php	OptionsResolverIntrospector	52	ported	crates/options-resolver/src/debug/mod.rs
 Exception/AccessException.php	AccessException	4	ported	crates/options-resolver/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/options-resolver/src/exception.rs
@@ -11,4 +11,4 @@ Exception/OptionDefinitionException.php	OptionDefinitionException	4	ported	crate
 Exception/UndefinedOptionsException.php	UndefinedOptionsException	4	ported	crates/options-resolver/src/exception.rs
 OptionConfigurator.php	OptionConfigurator	60	ported	crates/options-resolver/src/option_configurator.rs
 Options.php	Options	4	ported	crates/options-resolver/src/options_resolver.rs
-OptionsResolver.php	OptionsResolver	665	ported	crates/options-resolver/src/options_resolver.rs
+OptionsResolver.php	OptionsResolver	679	ported	crates/options-resolver/src/options_resolver.rs

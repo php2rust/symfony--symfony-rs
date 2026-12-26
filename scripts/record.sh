@@ -179,6 +179,7 @@
 #   scripts/record.sh workflow-dumpers crates/workflow/tests/data/dumpers.json (needs upstream/; the assertions of the dumper tests)
 #   scripts/record.sh expression-language crates/expression-language/tests/data/php.json (needs upstream/)
 #   scripts/record.sh expression-language-serialized crates/expression-language/tests/data/serialized.json (needs upstream/; SerializedParsedExpression::getNodes())
+#   scripts/record.sh expression-language-constants crates/expression-language/tests/data/constants.json (needs upstream/; ConstantFunctionProvider)
 #   scripts/record.sh password-hasher crates/password-hasher/tests/data/php.json (needs upstream/; verifies tests/data/rust_hashes.json)
 #   scripts/record.sh http-foundation-releases oracle/out/{ip,header}_utils_<tag>.json (earlier releases, advisory checks)
 #   scripts/record.sh di-parameter-bag crates/dependency-injection/tests/data/parameter_bag.json (ParameterBag)

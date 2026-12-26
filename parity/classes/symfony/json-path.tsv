@@ -1,5 +1,6 @@
-# symfony/json-path at a2319855fc504656e4c7999520735f92524359d8: upstream file	classes	code lines	status	rust files
+# symfony/json-path at d75bd12f5240c75060849085c57209fcfc56c7e2: upstream file	classes	code lines	status	rust files
 Attribute/AsJsonPathFunction.php	AsJsonPathFunction	11	ported	crates/json-path/src/attribute/as_json_path_function.rs
+DependencyInjection/JsonPathPass.php	JsonPathPass	27	pending	
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/json-path/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/json-path/src/exception.rs
 Exception/InvalidJsonPathException.php	InvalidJsonPathException	8	ported	crates/json-path/src/exception.rs
@@ -9,10 +10,12 @@ FunctionReturnType.php	FunctionReturnType	7	ported	crates/json-path/src/function
 JsonCrawler.php	JsonCrawler	1095	ported	crates/json-path/src/json_crawler.rs
 JsonCrawlerInterface.php	JsonCrawlerInterface	7	ported	crates/json-path/src/json_crawler_interface.rs
 JsonPath.php	JsonPath	65	ported	crates/json-path/src/json_path.rs
+JsonPathBundle.php	JsonPathBundle	36	pending	
 JsonPathCrawler.php	JsonPathCrawler	15	ported	crates/json-path/src/json_path_crawler.rs
 JsonPathCrawlerInterface.php	JsonPathCrawlerInterface	5	ported	crates/json-path/src/json_path_crawler_interface.rs
 JsonPathUtils.php	JsonPathUtils	189	ported	crates/json-path/src/json_path_utils.rs
 Nothing.php	Nothing	5	ported	crates/json-path/src/functions.rs
+Resources/config/json_path.php	-	10	pending	
 Test/JsonPathAssertionsTrait.php	JsonPathAssertionsTrait	35	ported	crates/json-path/src/test/json_path_assertions_trait.rs
 Test/JsonPathContains.php	JsonPathContains	22	ported	crates/json-path/src/test/json_path_contains.rs
 Test/JsonPathCount.php	JsonPathCount	20	ported	crates/json-path/src/test/json_path_count.rs

@@ -1,4 +1,4 @@
-# symfony/service-contracts at 15e6a07ec2a2c75ceb1b21dd98105ee8456d2257: upstream file	classes	code lines	status	rust files
+# symfony/service-contracts at 052852a96fd5e5ebdb617dba22031e41a3300fb5: upstream file	classes	code lines	status	rust files
 Attribute/Required.php	Required	9	ported	crates/service-contracts/src/attribute/required.rs
 Attribute/SubscribedService.php	SubscribedService	16	ported	crates/service-contracts/src/attribute/subscribed_service.rs
 ContainerAwareInterface.php	ContainerAwareInterface	4	ported	crates/service-contracts/src/container_provider_interface.rs
@@ -10,5 +10,6 @@ ServiceMethodsSubscriberTrait.php	ServiceMethodsSubscriberTrait	63	ported	crates
 ServiceProviderInterface.php	ServiceProviderInterface	8	ported	crates/messenger/src/container.rs crates/service-contracts/src/service_provider_interface.rs
 ServiceSubscriberInterface.php	ServiceSubscriberInterface	6	ported	crates/service-contracts/src/service_subscriber_interface.rs
 ServiceSubscriberTrait.php	ServiceSubscriberTrait	46	ported	crates/dependency-injection/src/service_subscriber.rs
+ShutdownInterface.php	ShutdownInterface	5	ported	crates/service-contracts/src/shutdown_interface.rs
 Test/ServiceLocatorTest.php	ServiceLocatorTest	4	n/a: PHPUnit base test class; crates/dependency-injection/tests/service_locator_test.rs has the tests	
 Test/ServiceLocatorTestCase.php	ServiceLocatorTestCase	68	ported	crates/dependency-injection/tests/service_locator_test.rs

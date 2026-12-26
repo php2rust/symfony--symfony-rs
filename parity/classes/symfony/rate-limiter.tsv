@@ -1,26 +1,31 @@
-# symfony/rate-limiter at f8bcb7db46e42e7e46fd2f160e98824ea97ff796: upstream file	classes	code lines	status	rust files
-CompoundLimiter.php	CompoundLimiter	46	ported	crates/rate-limiter/src/compound_limiter.rs
-CompoundRateLimiterFactory.php	CompoundRateLimiterFactory	15	ported	crates/rate-limiter/src/compound_rate_limiter_factory.rs
+# symfony/rate-limiter at d25e57f3eb2af1d6930ad653bca1842970b9f67c: upstream file	classes	code lines	status	rust files
+CompoundLimiter.php	CompoundLimiter	55	ported	crates/rate-limiter/src/compound_limiter.rs
+CompoundRateLimiterFactory.php	CompoundRateLimiterFactory	22	ported	crates/rate-limiter/src/compound_rate_limiter_factory.rs
+DependencyInjection/DefaultLockFactoryPass.php	DefaultLockFactoryPass	23	pending	
+Event/RateLimitExceededEvent.php	RateLimitExceededEvent	23	ported	crates/rate-limiter/src/event/rate_limit_exceeded_event.rs
 Exception/InvalidIntervalException.php	InvalidIntervalException	4	ported	crates/rate-limiter/src/exception.rs
 Exception/MaxWaitDurationExceededException.php	MaxWaitDurationExceededException	17	ported	crates/rate-limiter/src/exception.rs
 Exception/RateLimitExceededException.php	RateLimitExceededException	28	ported	crates/rate-limiter/src/exception.rs
 Exception/ReserveNotSupportedException.php	ReserveNotSupportedException	8	ported	crates/rate-limiter/src/exception.rs
 LimiterInterface.php	LimiterInterface	9	ported	crates/rate-limiter/src/limiter_interface.rs
 LimiterStateInterface.php	LimiterStateInterface	6	ported	crates/rate-limiter/src/limiter_interface.rs
-Policy/CalendarAlignedWindow.php	CalendarAlignedWindow	110	ported	crates/rate-limiter/src/policy/calendar_aligned_window.rs
-Policy/FixedWindowLimiter.php	FixedWindowLimiter	117	ported	crates/rate-limiter/src/policy/fixed_window_limiter.rs
-Policy/NoLimiter.php	NoLimiter	18	ported	crates/rate-limiter/src/policy/no_limiter.rs
+Policy/CalendarAlignedWindow.php	CalendarAlignedWindow	114	ported	crates/rate-limiter/src/policy/calendar_aligned_window.rs
+Policy/FixedWindowLimiter.php	FixedWindowLimiter	124	ported	crates/rate-limiter/src/policy/fixed_window_limiter.rs
+Policy/NoLimiter.php	NoLimiter	19	ported	crates/rate-limiter/src/policy/no_limiter.rs
 Policy/Rate.php	Rate	70	ported	crates/rate-limiter/src/policy/rate.rs
 Policy/ResetLimiterTrait.php	ResetLimiterTrait	18	ported	crates/rate-limiter/src/policy/reset_limiter_trait.rs
-Policy/SlidingWindow.php	SlidingWindow	113	ported	crates/rate-limiter/src/policy/sliding_window.rs
-Policy/SlidingWindowLimiter.php	SlidingWindowLimiter	90	ported	crates/rate-limiter/src/policy/sliding_window_limiter.rs
+Policy/SlidingWindow.php	SlidingWindow	125	ported	crates/rate-limiter/src/policy/sliding_window.rs
+Policy/SlidingWindowLimiter.php	SlidingWindowLimiter	97	ported	crates/rate-limiter/src/policy/sliding_window_limiter.rs
 Policy/TokenBucket.php	TokenBucket	84	ported	crates/rate-limiter/src/policy/token_bucket.rs
-Policy/TokenBucketLimiter.php	TokenBucketLimiter	73	ported	crates/rate-limiter/src/policy/token_bucket_limiter.rs
-Policy/Window.php	Window	93	ported	crates/rate-limiter/src/policy/window.rs
-RateLimit.php	RateLimit	47	ported	crates/rate-limiter/src/rate_limit.rs
-RateLimiterFactory.php	RateLimiterFactory	90	ported	crates/rate-limiter/src/rate_limiter_factory.rs
+Policy/TokenBucketLimiter.php	TokenBucketLimiter	80	ported	crates/rate-limiter/src/policy/token_bucket_limiter.rs
+Policy/Window.php	Window	97	ported	crates/rate-limiter/src/policy/window.rs
+RateLimit.php	RateLimit	52	ported	crates/rate-limiter/src/rate_limit.rs
+RateLimiterBuilder.php	RateLimiterBuilder	57	ported	crates/rate-limiter/src/rate_limiter_builder.rs
+RateLimiterBundle.php	RateLimiterBundle	231	pending	
+RateLimiterFactory.php	RateLimiterFactory	95	ported	crates/rate-limiter/src/rate_limiter_factory.rs
 RateLimiterFactoryInterface.php	RateLimiterFactoryInterface	5	ported	crates/rate-limiter/src/rate_limiter_factory_interface.rs
 Reservation.php	Reservation	25	ported	crates/rate-limiter/src/reservation.rs
+Resources/config/rate_limiter.php	-	24	pending	
 Storage/CacheStorage.php	CacheStorage	32	ported	crates/rate-limiter/src/storage/cache_storage.rs
 Storage/InMemoryStorage.php	InMemoryStorage	36	ported	crates/rate-limiter/src/storage/in_memory_storage.rs
 Storage/StorageInterface.php	StorageInterface	8	ported	crates/rate-limiter/src/storage/storage_interface.rs

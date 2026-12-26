@@ -1,7 +1,9 @@
-# symfony/asset at fddef155e687ec4ce4e8a83bb3747343252b5f30: upstream file	classes	code lines	status	rust files
+# symfony/asset at 14a8a3f6df1704b6f2449941f2e22ef628d55249: upstream file	classes	code lines	status	rust files
+AssetBundle.php	AssetBundle	164	pending	
 Context/ContextInterface.php	ContextInterface	6	ported	crates/asset/src/context/context_interface.rs
 Context/NullContext.php	NullContext	12	ported	crates/asset/src/context/null_context.rs
 Context/RequestStackContext.php	RequestStackContext	25	ported	crates/asset/src/context/request_stack_context.rs
+DependencyInjection/AssetsContextPass.php	AssetsContextPass	26	pending	
 Exception/AssetNotFoundException.php	AssetNotFoundException	16	ported	crates/asset/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/asset/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/asset/src/exception.rs
@@ -11,6 +13,7 @@ Package.php	Package	37	ported	crates/asset/src/package.rs
 PackageInterface.php	PackageInterface	6	ported	crates/asset/src/package.rs
 Packages.php	Packages	44	ported	crates/asset/src/packages.rs
 PathPackage.php	PathPackage	31	ported	crates/asset/src/path_package.rs
+Resources/config/assets.php	-	62	pending	
 UrlPackage.php	UrlPackage	67	ported	crates/asset/src/url_package.rs
 VersionStrategy/EmptyVersionStrategy.php	EmptyVersionStrategy	12	ported	crates/asset/src/version_strategy/empty_version_strategy.rs
 VersionStrategy/JsonManifestVersionStrategy.php	JsonManifestVersionStrategy	89	ported	crates/asset/src/version_strategy/json_manifest_version_strategy.rs

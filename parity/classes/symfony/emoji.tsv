@@ -1,5 +1,5 @@
-# symfony/emoji at a9dad533b2b90593938c4db76874f50820cbdca8: upstream file	classes	code lines	status	rust files
-EmojiTransliterator.php	EmojiTransliterator	94	ported	crates/emoji/src/emoji_transliterator.rs
+# symfony/emoji at 69d4da340bbfbc399ad1e19b7af411e5455d1ea0: upstream file	classes	code lines	status	rust files
+EmojiTransliterator.php	EmojiTransliterator	156	ported	crates/emoji/src/emoji_transliterator.rs
 Resources/data/emoji-af.php	-	3940	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/emoji-ak.php	-	3678	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/emoji-am.php	-	3832	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	

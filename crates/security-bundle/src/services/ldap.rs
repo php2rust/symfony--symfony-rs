@@ -27,13 +27,14 @@ use symfony_ldap::security::{
     CheckLdapCredentialsListener, LdapAuthenticator, LdapUserProvider, RoleFetcherInterface,
 };
 use symfony_ldap::{Error as LdapError, Ldap, LdapInterface};
+use symfony_password_hasher::PasswordHasherFactoryInterface;
 use symfony_security_core::Error as SecurityError;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorObject;
 
 use super::authenticators::authenticator;
 use super::object::ServiceObject;
-use super::{USER_PROVIDER_INTERFACES, add, required, string, subscriber, type_error};
+use super::{USER_PROVIDER_INTERFACES, add, optional, required, string, subscriber, type_error};
 
 /// `AdapterInterface::class`.
 pub const ADAPTER_INTERFACE: &str = "Symfony\\Component\\Ldap\\Adapter\\AdapterInterface";
@@ -48,6 +49,8 @@ const LDAP_USER_PROVIDER: &str = "Symfony\\Component\\Ldap\\Security\\LdapUserPr
 const LDAP_AUTHENTICATOR: &str = "Symfony\\Component\\Ldap\\Security\\LdapAuthenticator";
 const AUTHENTICATOR_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface";
+const PASSWORD_HASHER_FACTORY_INTERFACE: &str =
+    "Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface";
 const ADAPTER_INTERFACES: &[&str] = &[ADAPTER_INTERFACE];
 const LDAP_INTERFACES: &[&str] = &[LDAP_INTERFACE];
 const SUBSCRIBER_INTERFACES: &[&str] =
@@ -175,7 +178,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
     // `new LdapAuthenticator($authenticator, $ldapServiceId, $dnString,
-    // $searchDn, $searchPassword, $queryString)`.
+    // $searchDn, $searchPassword, $queryString, $ldapUsersOnly)`.
     add(registry, LDAP_AUTHENTICATOR, |arguments| {
         let class = LDAP_AUTHENTICATOR;
         let decorated = required(
@@ -189,18 +192,23 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         let text = |position, name, default: &str| {
             string(arguments, position, name).unwrap_or_else(|| default.to_owned())
         };
-        Ok(authenticator(
-            &(Arc::new(LdapAuthenticator::with_options(
-                decorated,
-                &text(1, "ldapServiceId", ""),
-                &text(2, "dnString", "{user_identifier}"),
-                &text(3, "searchDn", ""),
-                &text(4, "searchPassword", ""),
-                &text(5, "queryString", ""),
-            )) as Arc<_>),
-        ))
+        let ldap = LdapAuthenticator::with_options(
+            decorated,
+            &text(1, "ldapServiceId", ""),
+            &text(2, "dnString", "{user_identifier}"),
+            &text(3, "searchDn", ""),
+            &text(4, "searchPassword", ""),
+            &text(5, "queryString", ""),
+        )
+        .with_ldap_users_only(argument(arguments, 6, "ldapUsersOnly").is_truthy());
+        Ok(authenticator(&(Arc::new(ldap) as Arc<_>)))
     });
-    // `new CheckLdapCredentialsListener(ContainerInterface $ldapLocator)`.
+    register_listener(registry);
+}
+
+/// `new CheckLdapCredentialsListener(ContainerInterface $ldapLocator,
+/// ?PasswordHasherFactoryInterface $hasherFactory, string $userClass)`.
+fn register_listener(registry: &mut ClassRegistry) {
     add(
         registry,
         check_ldap_credentials_listener::CLASS,
@@ -214,12 +222,19 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
                 "Psr\\Container\\ContainerInterface",
                 arc_of::<ServiceLocator>,
             )?;
-            Ok(subscriber(
-                Arc::new(CheckLdapCredentialsListener::new(Arc::new(Locator(
-                    locator,
-                )))),
-                SUBSCRIBER_INTERFACES,
-            ))
+            let mut listener = CheckLdapCredentialsListener::new(Arc::new(Locator(locator)));
+            if let Some(factory) = optional(
+                arguments,
+                class,
+                1,
+                "hasherFactory",
+                PASSWORD_HASHER_FACTORY_INTERFACE,
+                ServiceObject::<dyn PasswordHasherFactoryInterface>::of,
+            )? {
+                let user_class = string(arguments, 2, "userClass");
+                listener = listener.with_hasher_factory(factory, user_class.as_deref());
+            }
+            Ok(subscriber(Arc::new(listener), SUBSCRIBER_INTERFACES))
         },
     );
 }

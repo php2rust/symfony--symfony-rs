@@ -1,4 +1,4 @@
-# symfony/stopwatch at 68b2fb16c40f6f4b103966aaa7c5c52c033a4620: upstream file	classes	code lines	status	rust files
+# symfony/stopwatch at b9fd34eddfe49284ff011f1d1b8a64e2fc50fe3e: upstream file	classes	code lines	status	rust files
 Section.php	Section	70	ported	crates/stopwatch/src/section.rs
 Stopwatch.php	Stopwatch	69	ported	crates/stopwatch/src/stopwatch.rs
 StopwatchEvent.php	StopwatchEvent	120	ported	crates/stopwatch/src/stopwatch_event.rs

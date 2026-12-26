@@ -1,4 +1,4 @@
-# symfony/dotenv at 583119f868e95f709ec0d1ab75211ebefc662a3b: upstream file	classes	code lines	status	rust files
+# symfony/dotenv at 406b2e23cc9b48027f6fec1a9ffee87be4faf420: upstream file	classes	code lines	status	rust files
 Command/DebugCommand.php	DebugCommand	160	ported	crates/dotenv/src/command/debug_command.rs
 Command/DotenvDumpCommand.php	DotenvDumpCommand	90	ported	crates/dotenv/src/command/dotenv_dump_command.rs
 Dotenv.php	Dotenv	664	ported	crates/dotenv/src/dotenv.rs

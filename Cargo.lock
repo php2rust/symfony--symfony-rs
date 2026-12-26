@@ -4571,7 +4571,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-clock"
-version = "0.1.0+8.1.9"
+version = "0.1.0+8.2.0"
 dependencies = [
  "php2rs-compatibility-tools",
  "serde_json",
@@ -4579,7 +4579,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-console"
-version = "0.1.0+8.1.9"
+version = "0.1.0+8.1.15"
 dependencies = [
  "fancy-regex 0.20.2",
  "getrandom 0.4.4",
@@ -4611,7 +4611,7 @@ version = "0.1.0+3.7.1"
 
 [[package]]
 name = "php2rs-rustfony-emoji"
-version = "0.1.0+8.1.0"
+version = "0.1.0+8.2.0"
 dependencies = [
  "rstest",
  "serde_json",
@@ -4619,11 +4619,11 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-event-dispatcher-contracts"
-version = "0.1.0+3.7.1"
+version = "0.1.0+3.8.1"
 
 [[package]]
 name = "php2rs-rustfony-filesystem"
-version = "0.1.0+8.1.15"
+version = "0.1.0+8.2.2"
 dependencies = [
  "getrandom 0.4.4",
  "php2rs-compatibility-tools",
@@ -4634,7 +4634,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-finder"
-version = "0.1.0+8.1.10"
+version = "0.1.0+8.2.2"
 dependencies = [
  "php2rs-compatibility-tools",
  "serde_json",
@@ -4642,7 +4642,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-process"
-version = "0.1.0+8.1.10"
+version = "0.1.0+8.2.2"
 dependencies = [
  "php2rs-compatibility-tools",
  "rstest",
@@ -4651,7 +4651,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-service-contracts"
-version = "0.1.0+3.7.3"
+version = "0.1.0+3.8.1"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-php-fig-container",
@@ -4661,14 +4661,14 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-stopwatch"
-version = "0.1.0+8.1.0"
+version = "0.1.0+8.2.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "php2rs-rustfony-string"
-version = "0.1.0+8.1.10"
+version = "0.1.0+8.2.2"
 dependencies = [
  "getrandom 0.4.4",
  "php2rs-compatibility-tools",
@@ -4690,7 +4690,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-rustfony-var-dumper"
-version = "0.1.0+8.1.10"
+version = "0.1.0+8.2.1"
 dependencies = [
  "getrandom 0.4.4",
  "html5ever",

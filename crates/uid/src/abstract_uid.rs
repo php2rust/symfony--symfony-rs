@@ -4,7 +4,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/uid AbstractUid.php HashableInterface.php TimeBasedUidInterface.php
+//! Upstream: symfony/uid AbstractUid.php HashableInterface.php TimeBasedUidInterface.php TimeOrderedUidInterface.php
 
 use std::cmp::Ordering;
 

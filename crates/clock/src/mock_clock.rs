@@ -113,17 +113,16 @@ impl MockClock {
             return Ok(());
         }
         let now = self.current();
-        let timestamp: f64 = now.format("U").parse().unwrap_or(0.0);
-        let mut s = timestamp + value.floor();
-        let fraction: i64 = now.format("u").parse().unwrap_or(0);
+        #[expect(clippy::cast_precision_loss, reason = "PHP adds the int to a float")]
+        let mut s = now.get_timestamp() as f64 + value.floor();
+        let fraction = i64::from(now.get_microsecond());
         #[allow(clippy::cast_possible_truncation)]
         let mut us = fraction + ((value % 1.0) * 1e6).round() as i64;
         if us >= 1_000_000 {
             s += 1.0;
             us -= 1_000_000;
         }
-        let text = format!("{s:.0}.{us:06}");
-        let next = DatePoint::create_from_format("U.u", &text, None)?;
+        let next = DatePoint::create_from_timestamp(s)?.set_microsecond(us)?;
         self.replace(next.set_timezone(&now.get_timezone()));
         Ok(())
     }
