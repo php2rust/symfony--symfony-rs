@@ -116,7 +116,7 @@ fn action(value: &Value) -> Option<HtmlSanitizerAction> {
         HtmlSanitizerAction::Allow,
     ]
     .into_iter()
-    .find(|action| case.name.eq_ignore_ascii_case(action.value()))
+    .find(|action| case.name().eq_ignore_ascii_case(action.value()))
 }
 
 impl HtmlSanitizerConfigObject {

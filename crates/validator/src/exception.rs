@@ -54,11 +54,11 @@ pub enum Class {
     /// `ValidatorException` (extends `RuntimeException`).
     Validator,
     /// What user code or the engine threw, as it was thrown.
-    Php(Thrown),
+    Php(Box<Thrown>),
     /// An exception of another component that passes through (an HTTP
     /// client's), with the fully qualified classes and interfaces it is an
     /// instance of besides its own class.
-    Foreign(Thrown, Vec<String>),
+    Foreign(Box<Thrown>, Vec<String>),
 }
 
 impl Class {
@@ -237,7 +237,7 @@ impl Error {
     /// What PHP code threw, passed through.
     pub fn php(thrown: Thrown) -> Self {
         let message = thrown.message.to_string_lossy().into_owned();
-        Self::new(Class::Php(thrown), message)
+        Self::new(Class::Php(Box::new(thrown)), message)
     }
 
     /// The class name, as `$e::class` gives it.
@@ -279,7 +279,7 @@ impl Error {
     /// The exception as PHP code sees it.
     pub fn to_thrown(&self) -> Thrown {
         if let Class::Php(thrown) | Class::Foreign(thrown, _) = &self.class {
-            return thrown.clone();
+            return (**thrown).clone();
         }
         let mut thrown = Thrown::new(self.class.name(), self.message.as_str(), 0);
         thrown.previous = self.previous.as_ref().map(|p| Box::new(p.to_thrown()));

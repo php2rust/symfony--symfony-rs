@@ -25,7 +25,6 @@ use symfony_cache::{CacheItem, php_redis};
 use symfony_cache_contracts::ItemInterface as _;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_messenger::MessageBusInterface as _;
 use symfony_messenger::dependency_injection::services::{bus_of, transport_of};
 use symfony_messenger::stamp::{ReceivedStamp, stamp};
 use symfony_messenger::transport::in_memory::InMemoryTransport;
@@ -283,7 +282,8 @@ fn tag_aware_early_expiration(config: &str, pool_id: &str) {
         let sent = transport.get_sent().expect("getSent");
         assert_eq!(sent.len(), 1);
         let envelopes =
-            symfony_messenger::transport::ReceiverInterface::get(&*transport, None).expect("get");
+            symfony_messenger::transport::receiver::ReceiverInterface::get(&*transport, None)
+                .expect("get");
         let envelope = &envelopes[0];
         let message = envelope
             .get_message()

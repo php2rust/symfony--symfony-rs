@@ -59,9 +59,10 @@ impl PhpObject for EarlyExpirationResult {
     }
 
     fn properties(&self) -> PhpArray {
-        [("item", Value::new_object(self.item.clone()))]
-            .into_iter()
-            .map(|(name, value)| (php_value::Key::from(name), value))
-            .collect()
+        std::iter::once((
+            php_value::Key::from("item"),
+            Value::new_object(self.item.clone()),
+        ))
+        .collect()
     }
 }

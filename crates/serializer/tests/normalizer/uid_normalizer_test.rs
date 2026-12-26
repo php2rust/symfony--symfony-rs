@@ -372,7 +372,7 @@ fn php_error(normalizer: &UidNormalizer, ty: &str) -> php_value::Thrown {
         )
         .unwrap_err();
     match error.class {
-        Class::Php(thrown) => thrown,
+        Class::Php(thrown) => *thrown,
         other => panic!("not a PHP error: {other:?}"),
     }
 }

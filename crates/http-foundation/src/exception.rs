@@ -536,7 +536,7 @@ impl From<php_value::filter::FilterError> for Error {
         match error {
             php_value::filter::FilterError::Unsupported(unsupported) => unsupported.into(),
             php_value::filter::FilterError::Thrown(thrown) => {
-                Self::from_throwable(Arc::new(thrown))
+                Self::from_throwable(std::sync::Arc::new(thrown))
             }
         }
     }

@@ -423,7 +423,9 @@ impl ControllerEvent {
         if let Value::Object(o) = value
             && let Some(closure) = o.downcast_ref::<Closure>()
         {
-            return Ok(closure.call(&[Value::Array(args), request, controller])?);
+            return closure
+                .call(&[Value::Array(args), request, controller])
+                .map_err(|thrown| Arc::new(thrown) as _);
         }
 
         let Some(expression_language) = expression_language else {

@@ -22,7 +22,7 @@ use php_value::{Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Result;
 use crate::request_object::thrown;
-use crate::session::flash::FlashBagInterface;
+use crate::session::flash::flash_bag_interface::FlashBagInterface;
 use crate::session::session_factory_interface::SessionFactoryInterface;
 use crate::session::session_interface::SessionInterface;
 use crate::session::storage::handler::SessionHandlerInterface;

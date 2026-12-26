@@ -80,14 +80,14 @@ impl PhpObject for WriterObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["addDumper", "getFormats", "write"]
-            .map(str::to_owned)
-            .to_vec()
+        ["addDumper", "getFormats"].map(str::to_owned).to_vec()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         if name.eq_ignore_ascii_case("getFormats") {
-            return Some(Ok(Value::from(self.get_formats())));
+            return Some(Ok(Value::Array(PhpArray::list(
+                self.get_formats().into_iter().map(Value::from),
+            ))));
         }
         if !name.eq_ignore_ascii_case("addDumper") {
             return None;

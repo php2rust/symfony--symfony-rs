@@ -55,12 +55,11 @@ impl AssetMapperCompiler {
             if !compiler.supports(asset) {
                 continue;
             }
-            let asset_mapper = match self.mapper.get() {
-                Some(asset_mapper) => asset_mapper,
-                None => {
-                    let created = (self.mapper_factory)()?;
-                    self.mapper.get_or_init(|| created)
-                }
+            let asset_mapper = if let Some(asset_mapper) = self.mapper.get() {
+                asset_mapper
+            } else {
+                let created = (self.mapper_factory)()?;
+                self.mapper.get_or_init(|| created)
             };
             content = compiler.compile(&content, asset, asset_mapper.as_ref())?;
         }

@@ -135,7 +135,7 @@ fn wait(promise: &PromiseRef) -> GuzzleResponse {
 }
 
 fn body(response: &GuzzleResponse) -> String {
-    String::from_utf8_lossy(response.get_body().to_php_string().as_bytes()).into_owned()
+    String::from_utf8_lossy(response.get_body().to_php_string().unwrap().as_bytes()).into_owned()
 }
 
 fn text(value: &Value) -> String {
@@ -1251,7 +1251,10 @@ fn testSinkAsStreamInterfaceWritesBody() {
     );
 
     stream.rewind().unwrap();
-    assert_eq!("hello stream", text(&Value::String(stream.to_php_string())));
+    assert_eq!(
+        "hello stream",
+        text(&Value::String(stream.to_php_string().unwrap()))
+    );
 }
 
 // --- read_timeout ---

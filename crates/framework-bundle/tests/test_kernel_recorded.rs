@@ -186,7 +186,7 @@ impl KernelSubclass for RecordedTestKernel {
             Alias::new("assets.packages", true),
         )?;
         for id in self.public {
-            container.set_alias(format!("app.{id}"), Alias::new(*id, true))?;
+            container.set_alias(&format!("app.{id}"), Alias::new(*id, true))?;
         }
         Ok(())
     }
@@ -328,7 +328,8 @@ const ASSET_MAPPER_SERVICES: &[&str] = &[
 fn the_asset_mapper_services_map_the_assets() {
     use symfony_asset::service_object::PackagesObject;
     use symfony_asset_mapper::import_map::ImportMapRenderer;
-    use symfony_framework_bundle::asset_mapper_services::{self, ServiceObject};
+    use symfony_asset_mapper::service_object::ServiceObject;
+    use symfony_framework_bundle::asset_mapper_services;
     use symfony_http_foundation::request::Request;
     use symfony_http_foundation::request_stack_object::RequestStackObject;
     use symfony_web_link::GenericLinkProvider;

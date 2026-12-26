@@ -531,23 +531,25 @@ fn new_message_listener(arguments: &PhpArray) -> Result<Value> {
     };
     let rules: Vec<(String, i64)> = argument(arguments, 2, "headerRules")
         .as_array()
-        .map(|rules| {
-            rules
-                .iter()
-                .map(|(name, rule)| {
-                    (
-                        String::from_utf8_lossy(&name.bytes()).into_owned(),
-                        php_value::ops::to_int(rule),
-                    )
-                })
-                .collect()
-        })
-        .unwrap_or_else(|| {
-            MessageListener::DEFAULT_RULES
-                .iter()
-                .map(|(name, rule)| ((*name).to_owned(), *rule))
-                .collect()
-        });
+        .map_or_else(
+            || {
+                MessageListener::DEFAULT_RULES
+                    .iter()
+                    .map(|(name, rule)| ((*name).to_owned(), *rule))
+                    .collect()
+            },
+            |rules| {
+                rules
+                    .iter()
+                    .map(|(name, rule)| {
+                        (
+                            String::from_utf8_lossy(&name.bytes()).into_owned(),
+                            php_value::ops::to_int(rule),
+                        )
+                    })
+                    .collect()
+            },
+        );
     let rules: Vec<(&str, i64)> = rules.iter().map(|(name, rule)| (&**name, *rule)).collect();
     let listener =
         MessageListener::new(headers, renderer, &rules).map_err(|e| container_error(&e))?;

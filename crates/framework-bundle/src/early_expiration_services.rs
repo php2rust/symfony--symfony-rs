@@ -47,7 +47,7 @@ impl EarlyExpirationBus for Bus {
         let envelope = self
             .0
             .dispatch(Arc::new(message), Vec::new())
-            .map_err(|error| psr_cache::Throwable::from(Box::new(ThrowableError(error))))?;
+            .map_err(|error| Arc::new(ThrowableError(error)) as psr_cache::Throwable)?;
         let stamps = envelope.all_of(HandledStamp::CLASS);
         Ok(EarlyExpirationEnvelope {
             handled: !stamps.is_empty(),

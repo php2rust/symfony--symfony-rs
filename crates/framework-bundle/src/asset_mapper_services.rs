@@ -10,10 +10,9 @@
 //!
 //! Upstream: none
 
-use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, PhpArray, Value};
 use symfony_asset::service_object::{PACKAGE_INTERFACE, PackageObject, PackagesObject};
 use symfony_asset_mapper::asset_mapper_dev_server_subscriber::{
     AssetMapperDevServerSubscriber, CacheMapCache,
@@ -43,12 +42,13 @@ use symfony_asset_mapper::path::{
     LocalPublicAssetsFilesystem, PublicAssetsFilesystemInterface, PublicAssetsPathResolver,
     PublicAssetsPathResolverInterface,
 };
+use symfony_asset_mapper::service_object::{IMPORT_MAP_RENDERER, ServiceObject};
 use symfony_asset_mapper::{
     AssetMapper, AssetMapperCompiler, AssetMapperInterface, AssetMapperRepository,
     CompiledAssetMapperConfig, CompiledAssetMapperConfigReader, Error as AssetMapperError,
     MapperAwareAssetPackage, RepositoryOptions,
 };
-use symfony_cache::dependency_injection::system_cache::pool_of;
+use symfony_cache::dependency_injection::pool_of;
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_console::exception::Result as ConsoleResult;
@@ -58,9 +58,7 @@ use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
-use symfony_event_dispatcher::dependency_injection::event_dispatcher_object::{
-    CallableObject, dispatcher_of,
-};
+use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
 use symfony_http_client::HttpClientInterface;
 use symfony_http_client::dependency_injection::services::{
     HTTP_CLIENT_INTERFACE, HttpClientObject,
@@ -76,9 +74,6 @@ macro_rules! asset_mapper {
         concat!("Symfony\\Component\\AssetMapper\\", $name)
     };
 }
-
-/// `ImportMapRenderer::class`.
-pub const IMPORT_MAP_RENDERER: &str = asset_mapper!("ImportMap\\ImportMapRenderer");
 
 /// `AssetMapperInterface::class`.
 const ASSET_MAPPER_INTERFACE: &str = asset_mapper!("AssetMapperInterface");
@@ -108,80 +103,6 @@ const IMPORT_MAP_UPDATE_CHECKER: &str = asset_mapper!("ImportMap\\ImportMapUpdat
 const IMPORT_MAP_VERSION_CHECKER: &str = asset_mapper!("ImportMap\\ImportMapVersionChecker");
 const REMOTE_PACKAGE_STORAGE: &str = asset_mapper!("ImportMap\\RemotePackageStorage");
 const REMOTE_PACKAGE_DOWNLOADER: &str = asset_mapper!("ImportMap\\RemotePackageDownloader");
-
-type Reset = Arc<dyn Fn() + Send + Sync>;
-
-/// An asset mapper service of the class `class`: the Rust object that the
-/// services which take it use.
-pub struct ServiceObject<T: ?Sized> {
-    class: String,
-    interface: Option<&'static str>,
-    service: Arc<T>,
-    reset: Option<Reset>,
-}
-
-impl<T: ?Sized> fmt::Debug for ServiceObject<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("ServiceObject")
-            .field("class", &self.class)
-            .finish_non_exhaustive()
-    }
-}
-
-impl<T: ?Sized + Send + Sync + 'static> ServiceObject<T> {
-    /// `service` as a PHP value of `class`, which implements `interface`.
-    pub fn value(
-        class: impl Into<String>,
-        interface: Option<&'static str>,
-        service: Arc<T>,
-    ) -> Value {
-        Value::new_object(Self {
-            class: class.into(),
-            interface,
-            service,
-            reset: None,
-        })
-    }
-
-    /// The service a PHP value holds, if it is one of this type.
-    pub fn of(value: &Value) -> Option<Arc<T>> {
-        downcast::<Self>(value).map(|object| Arc::clone(&object.service))
-    }
-}
-
-impl<T: ?Sized + Send + Sync + 'static> PhpObject for ServiceObject<T> {
-    fn class(&self) -> &str {
-        &self.class
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        let class = class.trim_start_matches('\\');
-        class.eq_ignore_ascii_case(&self.class)
-            || self
-                .interface
-                .is_some_and(|interface| class.eq_ignore_ascii_case(interface))
-    }
-
-    fn methods(&self) -> Vec<String> {
-        self.reset.iter().map(|_| "reset".to_owned()).collect()
-    }
-
-    fn call_method(
-        &self,
-        name: &str,
-        _arguments: &[Value],
-    ) -> Option<std::result::Result<Value, Thrown>> {
-        let reset = self.reset.as_ref()?;
-        name.eq_ignore_ascii_case("reset").then(|| {
-            reset();
-            Ok(Value::Null)
-        })
-    }
-}
 
 /// The arguments of the constructor of `class`.
 struct Arguments<'a> {
@@ -452,6 +373,10 @@ fn register_mapper(registry: &mut ClassRegistry) {
             Ok(factory_value(arguments.class, factory))
         },
     );
+}
+
+/// The public paths and the compiled configuration.
+fn register_paths(registry: &mut ClassRegistry) {
     add(
         registry,
         asset_mapper!("Path\\PublicAssetsPathResolver"),
@@ -502,12 +427,12 @@ fn register_mapper(registry: &mut ClassRegistry) {
 /// A mapped asset factory, with its `reset()`.
 fn factory_value(class: &str, factory: Arc<dyn MappedAssetFactoryInterface>) -> Value {
     let resettable = Arc::clone(&factory);
-    Value::new_object(ServiceObject {
-        class: class.to_owned(),
-        interface: Some(MAPPED_ASSET_FACTORY_INTERFACE),
-        service: factory,
-        reset: Some(Arc::new(move || resettable.reset())),
-    })
+    ServiceObject::resettable(
+        class,
+        Some(MAPPED_ASSET_FACTORY_INTERFACE),
+        factory,
+        move || resettable.reset(),
+    )
 }
 
 /// The services of the web server side: the asset package and the
@@ -572,13 +497,10 @@ fn register_http(registry: &mut ClassRegistry) {
     );
 }
 
-/// The compilers and the compressors.
+/// The compilers.
 fn register_compilers(registry: &mut ClassRegistry) {
     fn value(class: &str, compiler: Arc<dyn AssetCompilerInterface>) -> Value {
         ServiceObject::value(class, Some(ASSET_COMPILER_INTERFACE), compiler)
-    }
-    fn compressor(class: &str, compressor: Arc<dyn CompressorInterface>) -> Value {
-        ServiceObject::value(class, Some(COMPRESSOR_INTERFACE), compressor)
     }
 
     add(registry, ASSET_MAPPER_COMPILER, compiler);
@@ -621,6 +543,14 @@ fn register_compilers(registry: &mut ClassRegistry) {
     );
 
     // `?string $executable = null`: `asset_mapper.php` gives none.
+}
+
+/// The compressors.
+fn register_compressors(registry: &mut ClassRegistry) {
+    fn compressor(class: &str, compressor: Arc<dyn CompressorInterface>) -> Value {
+        ServiceObject::value(class, Some(COMPRESSOR_INTERFACE), compressor)
+    }
+
     add(
         registry,
         asset_mapper!("Compressor\\BrotliCompressor"),
@@ -884,6 +814,10 @@ fn register_commands(registry: &mut ClassRegistry) {
             ))
         },
     );
+}
+
+/// The commands that change or read the importmap, and the compressor's.
+fn register_import_map_commands(registry: &mut ClassRegistry) {
     command(
         registry,
         asset_mapper!("Command\\ImportMapRemoveCommand"),
@@ -955,8 +889,11 @@ fn register_commands(registry: &mut ClassRegistry) {
 /// Declares to `registry` the constructors of the asset mapper services.
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_mapper(registry);
+    register_paths(registry);
     register_http(registry);
     register_compilers(registry);
+    register_compressors(registry);
     register_import_map(registry);
     register_commands(registry);
+    register_import_map_commands(registry);
 }

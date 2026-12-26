@@ -97,17 +97,19 @@ impl KernelSubclass for ServicesKernel {
 /// `new Email()` listeners: their class, with what a container reflects of
 /// it (`getSubscribedEvents()`).
 fn listener(name: &str, listener: impl Into<Value>) -> ClassMetadata {
-    ClassMetadata::class(format!("Symfony\\Component\\Mailer\\EventListener\\{name}"))
-        .with_interfaces(&["Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"])
-        .with_method(MethodMetadata::public("onMessage"))
-        .with_method(
-            MethodMetadata::public("getSubscribedEvents")
-                .with_static(true)
-                .with_return_type("array")
-                .with_returns(Value::Array(php_array![
-                    "Symfony\\Component\\Mailer\\Event\\MessageEvent" => listener.into(),
-                ])),
-        )
+    ClassMetadata::class(&format!(
+        "Symfony\\Component\\Mailer\\EventListener\\{name}"
+    ))
+    .with_interfaces(&["Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"])
+    .with_method(MethodMetadata::public("onMessage"))
+    .with_method(
+        MethodMetadata::public("getSubscribedEvents")
+            .with_static(true)
+            .with_return_type("array")
+            .with_returns(Value::Array(php_array![
+                "Symfony\\Component\\Mailer\\Event\\MessageEvent" => listener.into(),
+            ])),
+    )
 }
 
 /// The certificate of every recipient.
@@ -138,7 +140,7 @@ fn fixture(name: &str) -> String {
 fn boot(
     name: &str,
     test_case: &str,
-    framework: PhpArray,
+    framework: &PhpArray,
     public: &[&'static str],
 ) -> Option<Arc<AppKernel<ServicesKernel>>> {
     let Some((mut classes, bundle_classes, platform)) = recorded_kernel_parts(test_case) else {
@@ -220,7 +222,7 @@ fn run(kernel: &Arc<AppKernel<ServicesKernel>>, name: &str, input: PhpArray) -> 
 /// reads the kernel's `$_ENV`.
 #[test]
 fn the_secrets_commands_use_the_vaults_of_the_container() {
-    let Some(kernel) = boot("secrets", "TransDebug", PhpArray::new(), &[]) else {
+    let Some(kernel) = boot("secrets", "TransDebug", &PhpArray::new(), &[]) else {
         return;
     };
     let project_dir = kernel.get_project_dir();
@@ -266,7 +268,7 @@ fn the_secrets_commands_use_the_vaults_of_the_container() {
 
 #[test]
 fn the_assets_install_command_gets_the_project_directory() {
-    let Some(kernel) = boot("assets-install", "TransDebug", PhpArray::new(), &[]) else {
+    let Some(kernel) = boot("assets-install", "TransDebug", &PhpArray::new(), &[]) else {
         return;
     };
     let public = format!("{}/public", kernel.get_project_dir());
@@ -286,7 +288,7 @@ fn the_translation_extract_command_writes_with_the_writer_of_the_container() {
         "default_locale" => "en",
         "translator" => php_array!["fallbacks" => php_array!["en"]],
     ];
-    let Some(kernel) = boot("extract", "TransDebug", framework, &[]) else {
+    let Some(kernel) = boot("extract", "TransDebug", &framework, &[]) else {
         return;
     };
     let project_dir = kernel.get_project_dir();
@@ -322,7 +324,7 @@ fn an_asset_package_reads_the_json_manifest() {
     let framework = php_array![
         "assets" => php_array!["json_manifest_path" => &*manifest.to_string_lossy()],
     ];
-    let Some(kernel) = boot("manifest", "TransDebug", framework, &["assets.packages"]) else {
+    let Some(kernel) = boot("manifest", "TransDebug", &framework, &["assets.packages"]) else {
         return;
     };
     let packages = PackagesObject::of(&service(&kernel, "assets.packages")).unwrap();
@@ -354,7 +356,12 @@ fn the_sanitizers_of_the_container_clean_the_text_of_a_form() {
         "html_sanitizer.sanitizer.titles",
         "form.factory",
     ];
-    let Some(kernel) = boot("html-sanitizer", "TestServiceContainer", framework, &public) else {
+    let Some(kernel) = boot(
+        "html-sanitizer",
+        "TestServiceContainer",
+        &framework,
+        &public,
+    ) else {
         return;
     };
     let html = r#"<p><b class="x" onclick="y()">Hi</b><script>z()</script></p>"#;
@@ -386,7 +393,7 @@ fn the_sanitizers_of_the_container_clean_the_text_of_a_form() {
 }
 
 /// The message as the `null://` transport of the kernel sent it.
-fn sent(name: &str, mailer: PhpArray, encrypt: bool) -> Option<String> {
+fn sent(name: &str, mailer: &PhpArray, encrypt: bool) -> Option<String> {
     let mut configuration = php_array!["dsn" => "null://null", "message_bus" => false];
     for (key, value) in mailer.iter() {
         configuration.insert(key.clone(), value.clone());
@@ -394,7 +401,7 @@ fn sent(name: &str, mailer: PhpArray, encrypt: bool) -> Option<String> {
     let kernel = boot(
         name,
         "Mailer",
-        php_array!["mailer" => configuration],
+        &php_array!["mailer" => configuration],
         &["mailer.transports"],
     )?;
     let transport = transport_of(&service(&kernel, "mailer.transports")).unwrap();
@@ -425,7 +432,7 @@ fn the_messages_have_the_default_headers() {
             "Cc" => php_array!["one@example.com", "Two <two@example.com>"],
         ],
     ];
-    let Some(sent) = sent("headers", headers, false) else {
+    let Some(sent) = sent("headers", &headers, false) else {
         return;
     };
     assert!(sent.contains("X-App: demo\r\n"), "{sent}");
@@ -445,7 +452,7 @@ fn the_messages_have_a_dkim_signature() {
             "options" => php_array!["header_canon" => "simple"],
         ],
     ];
-    let Some(sent) = sent("dkim", signer, false) else {
+    let Some(sent) = sent("dkim", &signer, false) else {
         return;
     };
     assert!(sent.contains("DKIM-Signature: "), "{sent}");
@@ -461,7 +468,7 @@ fn the_messages_have_an_smime_signature() {
             "certificate" => fixture("sign.crt"),
         ],
     ];
-    let Some(sent) = sent("smime-sign", signer, false) else {
+    let Some(sent) = sent("smime-sign", &signer, false) else {
         return;
     };
     assert!(sent.contains("multipart/signed"), "{sent}");
@@ -470,7 +477,7 @@ fn the_messages_have_an_smime_signature() {
 #[test]
 fn the_messages_are_encrypted_with_the_certificate_of_the_repository() {
     let encrypter = php_array!["smime_encrypter" => php_array!["repository" => REPOSITORY]];
-    let Some(sent) = sent("smime-encrypt", encrypter, true) else {
+    let Some(sent) = sent("smime-encrypt", &encrypter, true) else {
         return;
     };
     assert!(sent.contains("pkcs7-mime"), "{sent}");

@@ -65,7 +65,7 @@ fn container_error(error: &Error) -> DiError {
 fn thrown_error(error: &DiError) -> Error {
     Error::foreign(
         vec![
-            error.class().to_owned(),
+            error.class(),
             "Exception".to_owned(),
             "Throwable".to_owned(),
         ],
@@ -112,7 +112,7 @@ impl PhpObject for HeadersObject {
         if !name.eq_ignore_ascii_case("addHeader") {
             return None;
         }
-        let header = arguments.first().map(text).unwrap_or_default();
+        let header = arguments.first().map_or_default(text);
         let body = match arguments.get(1) {
             Some(Value::Array(addresses)) => HeaderArg::Array(
                 addresses
@@ -120,7 +120,7 @@ impl PhpObject for HeadersObject {
                     .map(|address| AddressArg::from(text(address)))
                     .collect(),
             ),
-            other => HeaderArg::from(other.map(text).unwrap_or_default().as_str()),
+            other => HeaderArg::from(other.map_or_default(text).as_str()),
         };
         let added = self
             .0
@@ -345,7 +345,7 @@ impl PhpObject for ConverterObject {
             .first()
             .and_then(Value::to_php_string)
             .unwrap_or_default();
-        let charset = arguments.get(1).map(text).unwrap_or_default();
+        let charset = arguments.get(1).map_or_default(text);
         Some(
             self.converter
                 .convert(html.as_bytes(), &charset)

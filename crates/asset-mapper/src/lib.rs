@@ -27,6 +27,7 @@ mod mapped_asset;
 mod mapper_aware_asset_package;
 pub mod path;
 mod php;
+pub mod service_object;
 
 pub use asset_mapper::AssetMapper;
 pub use asset_mapper_compiler::{AssetMapperCompiler, AssetMapperFactory};
