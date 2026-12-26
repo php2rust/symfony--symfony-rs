@@ -105,7 +105,11 @@ fn testAppendFromCallback() -> TestResult {
     builder.append_from_callback(|callback_builder| {
         assert!(callback_builder.same(&expected));
 
-        expected.scalar_node("foo")?.end().integer_node("bar")?.end();
+        expected
+            .scalar_node("foo")?
+            .end()
+            .integer_node("bar")?
+            .end();
         Ok::<_, symfony_config::Error>(())
     })?;
 

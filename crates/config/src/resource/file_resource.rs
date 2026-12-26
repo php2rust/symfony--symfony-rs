@@ -36,8 +36,8 @@ impl FileResource {
 
         // mtimes have a one-second resolution: remember the content of recently modified files to tell if they change again in the same second
         // Reproducible builds skip this: whether a file is recent depends on when the build runs
-        let recent = !is_reproducible_build()
-            && time() - 1 <= fs::stat(&resolved).map_or(0, |s| s.mtime);
+        let recent =
+            !is_reproducible_build() && time() - 1 <= fs::stat(&resolved).map_or(0, |s| s.mtime);
         let hash = if recent { hash_file(&resolved) } else { None };
 
         Ok(Self {

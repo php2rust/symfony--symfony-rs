@@ -174,9 +174,7 @@ pub fn classes() -> ResourceClasses {
     );
     classes.register(
         FAILING_ON_UNSERIALIZE,
-        Arc::new(|_: &PhpArray| {
-            Err(Error::new(Class::UnexpectedValue, "Cannot unserialize."))
-        }),
+        Arc::new(|_: &PhpArray| Err(Error::new(Class::UnexpectedValue, "Cannot unserialize."))),
     );
     classes
 }

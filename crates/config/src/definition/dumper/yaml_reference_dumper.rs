@@ -222,9 +222,7 @@ impl YamlReferenceDumper {
 
         if node.is_base_node() && node.has_attribute(b"alias_of") {
             let mut comment = b"Alias of the \"".to_vec();
-            comment.extend(php::to_bytes(
-                &node.get_attribute(b"alias_of", Value::Null),
-            ));
+            comment.extend(php::to_bytes(&node.get_attribute(b"alias_of", Value::Null)));
             comment.extend_from_slice(b"\" configuration");
             comments.push(comment);
         }

@@ -429,7 +429,7 @@ fn foo_bar_shape() -> Result<Type, Exception> {
 
 fn mismatches_of_array_shapes() -> MismatchRows {
     let shape = foo_bar_shape()?;
-    let foo = || (k("foo"), Value::Bool(true));
+    let true_foo = || (k("foo"), Value::Bool(true));
     let unsealed = Type::array_shape(
         vec![(k("foo"), Type::bool().into())],
         false,
@@ -453,31 +453,31 @@ fn mismatches_of_array_shapes() -> MismatchRows {
         (
             "array shape value",
             shape.clone(),
-            arr(&[foo(), (k("bar"), n(1))]),
+            arr(&[true_foo(), (k("bar"), n(1))]),
             vec![mismatch("[bar]", Type::string(), "int")],
         ),
         (
             "array shape extra key",
             shape.clone(),
-            arr(&[foo(), (k("baz"), n(1))]),
+            arr(&[true_foo(), (k("baz"), n(1))]),
             vec![mismatch("[baz]", Type::never(), "int")],
         ),
         (
             "array shape in a list",
             Type::list(Some(shape))?,
-            list(vec![arr(&[foo()]), arr(&[(k("foo"), s("x"))])]),
+            list(vec![arr(&[true_foo()]), arr(&[(k("foo"), s("x"))])]),
             vec![mismatch("[1][foo]", Type::bool(), "string")],
         ),
         (
             "unsealed array shape extra value",
             unsealed.clone(),
-            arr(&[foo(), (k("baz"), s("1"))]),
+            arr(&[true_foo(), (k("baz"), s("1"))]),
             vec![mismatch("[baz]", Type::int(), "string")],
         ),
         (
             "unsealed array shape extra key",
             unsealed,
-            arr(&[foo(), (i(1), n(1))]),
+            arr(&[true_foo(), (i(1), n(1))]),
             vec![mismatch("[1]", Type::never(), "int")],
         ),
         (
@@ -496,12 +496,12 @@ fn mismatches_of_array_shapes() -> MismatchRows {
 }
 
 fn mismatches_of_object_shapes() -> MismatchRows {
-    let baz = Type::object_shape(vec![(k("baz"), Type::int().into())]);
+    let with_baz = Type::object_shape(vec![(k("baz"), Type::int().into())]);
     let shape = Type::object_shape(vec![
         (k("foo"), Type::bool().into()),
-        (k("bar"), item(baz, true)),
+        (k("bar"), item(with_baz, true)),
     ]);
-    let foo = || (k("foo"), Value::Bool(true));
+    let true_foo = || (k("foo"), Value::Bool(true));
     let list_in_shape = vec![(k("foo"), Type::list(Some(Type::int()))?.into())];
     Ok(vec![
         whole("object shape", shape.clone(), arr(&[]), "array"),
@@ -514,13 +514,13 @@ fn mismatches_of_object_shapes() -> MismatchRows {
         (
             "object shape nested property",
             shape.clone(),
-            std_object(&[foo(), (k("bar"), std_object(&[(k("baz"), s("1"))]))]),
+            std_object(&[true_foo(), (k("bar"), std_object(&[(k("baz"), s("1"))]))]),
             vec![mismatch("bar.baz", Type::int(), "string")],
         ),
         (
             "object shape extra property",
             shape.clone(),
-            std_object(&[foo(), (k("qux"), n(1))]),
+            std_object(&[true_foo(), (k("qux"), n(1))]),
             vec![mismatch("qux", Type::never(), "int")],
         ),
         (

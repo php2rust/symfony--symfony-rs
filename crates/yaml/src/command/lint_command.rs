@@ -8,6 +8,10 @@
 //! with an error handler. The Yaml port raises none (symfony/yaml 8 itself
 //! triggers no deprecation), so there is no handler here.
 //!
+//! The schema validator is [`SchemaValidator`], which needs the
+//! `json-schema` feature; without it the command only checks the syntax,
+//! as upstream does when opis/json-schema is not installed.
+//!
 //! A directory is walked as PHP's `RecursiveDirectoryIterator` with
 //! `SKIP_DOTS | FOLLOW_SYMLINKS` walks it, in the order the system lists
 //! entries, and a file name is its bytes; `is_readable()` is whether the file or directory can be
@@ -22,11 +26,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use php_value::json::{JsonFlags, encode_string};
-use php_value::path::{basename, from_path, to_path};
+use php_value::path::{basename, from_path, realpath, to_path};
 use php_value::{PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::ci::github_action_reporter::GithubActionReporter;
+use symfony_console::ci::gitlab_ci_reporter::GitlabCiReporter;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
@@ -40,7 +45,13 @@ use symfony_console::input::input_option::{
 use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
 
-use crate::{Environment, Flags, Parser};
+use crate::exception::SchemaError;
+use crate::schema::file_header_schema_resolver::getcwd;
+use crate::schema::{
+    FileHeaderSchemaResolver, NONE, SchemaResolverInterface, SchemaValidator,
+    SchemaValidatorInterface, file_uri, is_remote,
+};
+use crate::{Environment, Flags, Inline, Parser};
 
 type Result<T, E = ConsoleError> = std::result::Result<T, E>;
 
@@ -53,7 +64,63 @@ pub type DirectoryIteratorProvider =
 /// `$isReadableProvider`: whether a path is readable, given the default.
 pub type IsReadableProvider = Box<dyn Fn(&PhpString, &dyn Fn(&PhpString) -> bool) -> bool + Send>;
 
-const FORMATS: [&str; 3] = ["txt", "json", "github"];
+const FORMATS: [&str; 4] = ["txt", "json", "github", "gitlab"];
+
+const HELP: &str = r#"The <info>%command.name%</info> command lints a YAML file and outputs to STDOUT
+the first encountered syntax error.
+
+You can validates YAML contents passed from STDIN:
+
+  <info>cat filename | %command.invocation% -</info>
+
+You can also validate the syntax of a file:
+
+  <info>%command.invocation% filename</info>
+
+Or of a whole directory:
+
+  <info>%command.invocation% dirname</info>
+
+The <info>--format</info> option specifies the format of the command output:
+
+  <info>%command.invocation% dirname --format=json</info>
+
+You can also exclude one or more specific files:
+
+  <info>%command.invocation% dirname --exclude="dirname/foo.yaml" --exclude="dirname/bar.yaml"</info>
+
+{schemaHelp}
+
+  <info># yaml-language-server: $schema=schema.json</info>
+  <info># $schema: schema.json</info>
+
+Use <info>none</info> as the location to skip this validation for the file.
+
+The <info>--check-schema</info> option makes this validation mandatory: it fails
+when a schema cannot be loaded.
+The <info>--no-check-schema</info> option only checks the syntax:
+
+  <info>%command.invocation% dirname --no-check-schema</info>
+
+The <info>--schema</info> option validates all files against the given schema file:
+
+  <info>%command.invocation% filename --schema=schema.json</info>
+"#;
+
+/// `$schemaHelp` when the validator is supported.
+const SCHEMA_HELP: &str =
+    "The content of each file is also validated against its JSON Schema, if it has
+one and the schema is a local file. A schema can be declared inside the file
+itself with a header, resolved relative to the file location:";
+
+/// `$schemaHelp` when it is not.
+const UNSUPPORTED_SCHEMA_HELP: &str =
+    "Install the \"opis/json-schema\" package to also validate the content of each
+file against its JSON Schema, if it has one and the schema is a local file. A
+schema can be declared inside the file itself with a header, resolved relative
+to the file location:";
+
+const PHP_EOL: &str = if cfg!(windows) { "\r\n" } else { "\n" };
 
 /// One file's result: `validate()`'s array.
 #[derive(Debug, Clone, PartialEq)]
@@ -62,9 +129,27 @@ struct FileInfo {
     file: Option<String>,
     /// `line` and `message` when the file is not valid.
     error: Option<(i64, String)>,
+    schema: SchemaInfo,
+}
+
+/// The `schema` and `unavailableSchema` entries of `validate()`'s array.
+#[derive(Debug, Clone, PartialEq)]
+enum SchemaInfo {
+    /// No entry: the schema was not looked for.
+    Unchecked,
+    /// `'schema' => null`.
+    Missing,
+    /// `'schema' => null, 'unavailableSchema' => $schema`.
+    Unavailable(PhpString),
+    /// `'schema' => $schema`.
+    Used(PhpString),
 }
 
 /// `LintCommand`.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's independent properties"
+)]
 pub struct LintCommand {
     environment: Arc<Environment>,
     parser: Option<Parser>,
@@ -72,6 +157,12 @@ pub struct LintCommand {
     display_correct_files: bool,
     directory_iterator_provider: Option<DirectoryIteratorProvider>,
     is_readable_provider: Option<IsReadableProvider>,
+    schema: Option<PhpString>,
+    check_schema: bool,
+    require_schema: bool,
+    schema_resolver: Box<dyn SchemaResolverInterface + Send>,
+    schema_validator: Box<dyn SchemaValidatorInterface + Send>,
+    base_dir: PhpString,
 }
 
 impl LintCommand {
@@ -108,26 +199,178 @@ impl LintCommand {
             display_correct_files: false,
             directory_iterator_provider,
             is_readable_provider,
+            schema: None,
+            check_schema: false,
+            require_schema: false,
+            schema_resolver: Box::new(FileHeaderSchemaResolver),
+            schema_validator: Box::new(SchemaValidator::new()),
+            base_dir: PhpString::from(getcwd()),
         }
     }
 
-    /// `validate($content, $flags, $file)`.
-    fn validate(&mut self, content: &[u8], flags: Flags, file: Option<&PhpString>) -> FileInfo {
-        let environment = Arc::clone(&self.environment);
-        let parser = self
-            .parser
-            .get_or_insert_with(|| Parser::with_environment(environment));
-        let file = file.map(|file| file.to_string_lossy().into_owned());
-        match parser.parse(content, Flags(Flags::PARSE_CONSTANT.0 | flags.0)) {
-            Ok(_) => FileInfo { file, error: None },
-            Err(e) => FileInfo {
-                file,
-                error: Some((
+    /// `$schemaResolver`: resolves the schema of the files that do not
+    /// force one. The default is [`FileHeaderSchemaResolver`].
+    #[must_use]
+    pub fn with_schema_resolver(
+        mut self,
+        schema_resolver: impl SchemaResolverInterface + Send + 'static,
+    ) -> Self {
+        self.schema_resolver = Box::new(schema_resolver);
+        self
+    }
+
+    /// `$schemaValidator`: checks the content against its JSON Schema. The
+    /// default is [`SchemaValidator`].
+    #[must_use]
+    pub fn with_schema_validator(
+        mut self,
+        schema_validator: impl SchemaValidatorInterface + Send + 'static,
+    ) -> Self {
+        self.schema_validator = Box::new(schema_validator);
+        self
+    }
+
+    /// `$baseDir`: the directory schema paths are displayed relative to.
+    /// The default is the working directory.
+    #[must_use]
+    pub fn with_base_dir(mut self, base_dir: impl Into<PhpString>) -> Self {
+        self.base_dir = base_dir.into();
+        self
+    }
+
+    /// `getParser()->parse($content, $flags)`, or the line and the message
+    /// of the `ParseException`.
+    fn parse(&mut self, content: &[u8], flags: Flags) -> Result<Value, (i64, String)> {
+        let environment = &self.environment;
+        self.parser
+            .get_or_insert_with(|| Parser::with_environment(Arc::clone(environment)))
+            .parse(content, flags)
+            .map_err(|e| {
+                (
                     e.get_parsed_line(),
                     e.get_message().to_string_lossy().into_owned(),
-                )),
-            },
+                )
+            })
+    }
+
+    /// `validate($content, $flags, $file)`.
+    ///
+    /// # Errors
+    ///
+    /// The `LogicException` of a validator that cannot run.
+    fn validate(
+        &mut self,
+        content: &[u8],
+        flags: Flags,
+        file: Option<&PhpString>,
+    ) -> Result<FileInfo> {
+        let (error, schema) = self.validate_content(content, flags, file)?;
+        Ok(FileInfo {
+            file: file.map(|file| file.to_string_lossy().into_owned()),
+            error,
+            schema,
+        })
+    }
+
+    fn validate_content(
+        &mut self,
+        content: &[u8],
+        flags: Flags,
+        file: Option<&PhpString>,
+    ) -> Result<(Option<(i64, String)>, SchemaInfo)> {
+        let mut flags = Flags::PARSE_CONSTANT | flags;
+        if self.check_schema {
+            // Mappings are parsed as objects for the schema, so that an empty one is not mistaken for an empty sequence.
+            flags |= Flags::PARSE_OBJECT_FOR_MAP;
         }
+        let data = match self.parse(content, flags) {
+            Ok(data) => data,
+            Err(error) => return Ok((Some(error), SchemaInfo::Unchecked)),
+        };
+
+        if !self.check_schema {
+            return Ok((None, SchemaInfo::Unchecked));
+        }
+
+        let schema = self
+            .schema
+            .clone()
+            .or_else(|| self.schema_resolver.resolve(content, file));
+        // A document without content, such as a file with only comments, has nothing to validate.
+        // A document can opt out with "$schema: none", unless the --schema option forces a schema for all files.
+        let Some(schema) = schema.filter(|schema| {
+            truthy(schema)
+                && !data.is_null()
+                && (self.schema.is_some() || schema.as_bytes() != NONE.as_bytes())
+        }) else {
+            return Ok((None, SchemaInfo::Missing));
+        };
+
+        // Unless the validation is required, a schema that is not a local file is skipped, for example a generated one that does not exist yet.
+        if !self.require_schema && !is_local_file(&schema) {
+            return Ok((None, SchemaInfo::Unavailable(schema)));
+        }
+
+        // Unquoted dates are validated as strings, as JSON Schema tools such as yaml-language-server read them.
+        // The parse above still reports an invalid date, such as 2024-50-50, as a syntax error.
+        let data = match self.parse(content, flags | Inline::PARSE_DATETIME_AS_STRING) {
+            Ok(data) => data,
+            // Keys that only differ as a date and a string, such as 2026-06-15 and "2026-06-15", become duplicates.
+            Err(error) => return Ok((Some(error), SchemaInfo::Unchecked)),
+        };
+
+        let error = match self
+            .schema_validator
+            .validate(&data, &schema, Some(content))
+        {
+            // An unresolvable or invalid schema fails this file only, not the whole run.
+            Err(SchemaError::Runtime(message)) => Some((0, message)),
+            Err(e @ SchemaError::Logic(_)) => {
+                return Err(ConsoleError::Other {
+                    class: e.class().to_owned(),
+                    message: e.message().to_owned(),
+                });
+            }
+            Ok(errors) => errors.first().map(|first| {
+                let messages: Vec<&str> = errors.iter().map(|e| e.message.as_str()).collect();
+                (first.line, messages.join(PHP_EOL))
+            }),
+        };
+        Ok((error, SchemaInfo::Used(schema)))
+    }
+
+    /// `schemaComment($info)`.
+    fn schema_comment(&self, info: &FileInfo) -> String {
+        if !self.display_correct_files {
+            return String::new();
+        }
+
+        let shown = |schema| OutputFormatter::escape(&self.relativize_schema(schema));
+        match &info.schema {
+            SchemaInfo::Unchecked => String::new(),
+            SchemaInfo::Used(schema) => format!(" (validated against {})", shown(schema)),
+            SchemaInfo::Unavailable(schema) => {
+                format!(" (schema {} not available)", shown(schema))
+            }
+            SchemaInfo::Missing => " (no schema)".to_owned(),
+        }
+    }
+
+    /// `relativizeSchema($schema)`: the schema path relative to the base
+    /// directory when possible.
+    fn relativize_schema(&self, schema: &PhpString) -> String {
+        let slashes = |path: &PhpString| crate::escaper::str_replace(path, b"\\", b"/");
+        let base_dir = slashes(&self.base_dir);
+        let is_inside = truthy(&base_dir)
+            && slashes(schema)
+                .strip_prefix(base_dir.as_slice())
+                .is_some_and(|rest| rest.starts_with(b"/"));
+        let shown = if is_inside {
+            &schema[base_dir.len() + 1..]
+        } else {
+            schema
+        };
+        String::from_utf8_lossy(shown).into_owned()
     }
 
     /// `display($io, $files)`.
@@ -136,6 +379,7 @@ impl LintCommand {
             Some("txt") => self.display_txt(io, files, false),
             Some("json") => display_json(io, files),
             Some("github") => self.display_txt(io, files, true),
+            Some("gitlab") => display_gitlab(io, files),
             _ => Err(ConsoleError::InvalidArgument(format!(
                 "Supported formats are \"{}\".",
                 FORMATS.join("\", \"")
@@ -163,12 +407,14 @@ impl LintCommand {
             };
             match &info.error {
                 None if self.display_correct_files => {
-                    io.comment(&[&format!("<info>OK</info>{in_file}")])?;
+                    let schema = self.schema_comment(info);
+                    io.comment(&[&format!("<info>OK</info>{in_file}{schema}")])?;
                 }
                 None => {}
                 Some((line, message)) => {
                     errored_files += 1;
-                    io.text(&[&format!("<error> ERROR </error>{in_file}")])?;
+                    let schema = self.schema_comment(info);
+                    io.text(&[&format!("<error> ERROR </error>{in_file}{schema}")])?;
                     io.text(&[&format!(
                         "<error> >> {}</error>",
                         OutputFormatter::escape(message)
@@ -192,8 +438,16 @@ impl LintCommand {
         }
 
         if errored_files == 0 {
+            let conform = if files_info
+                .iter()
+                .any(|info| matches!(&info.schema, SchemaInfo::Used(schema) if truthy(schema)))
+            {
+                " and conform to the schema"
+            } else {
+                ""
+            };
             io.success(&[&format!(
-                "All {count_files} YAML files contain valid syntax."
+                "All {count_files} YAML files contain valid syntax{conform}."
             )])?;
         } else {
             io.warning(&[&format!(
@@ -282,29 +536,30 @@ impl CommandHandler for LintCommand {
             Value::Null,
             SuggestedValues::None,
         )?;
-        command.set_help(concat!(
-            "The <info>%command.name%</info> command lints a YAML file and outputs to STDOUT\n",
-            "the first encountered syntax error.\n",
-            "\n",
-            "You can validates YAML contents passed from STDIN:\n",
-            "\n",
-            "  <info>cat filename | php %command.full_name% -</info>\n",
-            "\n",
-            "You can also validate the syntax of a file:\n",
-            "\n",
-            "  <info>php %command.full_name% filename</info>\n",
-            "\n",
-            "Or of a whole directory:\n",
-            "\n",
-            "  <info>php %command.full_name% dirname</info>\n",
-            "\n",
-            "The <info>--format</info> option specifies the format of the command output:\n",
-            "\n",
-            "  <info>php %command.full_name% dirname --format=json</info>\n",
-            "\n",
-            "You can also exclude one or more specific files:\n",
-            "\n",
-            "  <info>php %command.full_name% dirname --exclude=\"dirname/foo.yaml\" --exclude=\"dirname/bar.yaml\"</info>\n",
+        let is_supported = self.schema_validator.is_supported();
+        command.add_option(
+            "check-schema",
+            Shortcut::None,
+            Some(VALUE_NEGATABLE),
+            "Validate the content against its JSON Schema",
+            Value::Bool(is_supported),
+            SuggestedValues::None,
+        )?;
+        command.add_option(
+            "schema",
+            Shortcut::None,
+            Some(VALUE_REQUIRED),
+            "The JSON Schema file to validate all files against",
+            Value::Null,
+            SuggestedValues::None,
+        )?;
+        command.set_help(&HELP.replace(
+            "{schemaHelp}",
+            if is_supported {
+                SCHEMA_HELP
+            } else {
+                UNSUPPORTED_SCHEMA_HELP
+            },
         ));
         Ok(())
     }
@@ -332,6 +587,27 @@ impl CommandHandler for LintCommand {
         };
         let parse_tags = matches!(input.get_option("parse-tags")?, Value::Bool(true));
 
+        self.check_schema = truthy_value(&input.get_option("check-schema")?);
+        self.schema = match input.get_option("schema")? {
+            Value::Null => None,
+            other => Some(string(&other)),
+        };
+        // Unlike the default, an explicit --check-schema or --schema fails when the validation cannot run
+        self.require_schema = self.schema.is_some()
+            || (self.check_schema && input.has_parameter_option(&["--check-schema"], true));
+
+        if self.require_schema && !self.schema_validator.is_supported() {
+            return Err(ConsoleError::Logic(
+                "Validating against a JSON Schema requires the \"opis/json-schema\" package. Try running \"composer require opis/json-schema\".".to_owned(),
+            ));
+        }
+
+        if self.schema.is_some() && !self.check_schema {
+            return Err(ConsoleError::InvalidArgument(
+                "The \"--schema\" option cannot be used with \"--no-check-schema\".".to_owned(),
+            ));
+        }
+
         if self.format.is_none() {
             // Autodetect format according to CI environment
             self.format = Some(
@@ -357,7 +633,7 @@ impl CommandHandler for LintCommand {
             std::io::stdin()
                 .read_to_end(&mut content)
                 .map_err(|e| ConsoleError::Runtime(format!("php://stdin: {e}")))?;
-            let info = self.validate(&content, flags, None);
+            let info = self.validate(&content, flags, None)?;
             let mut io = SymfonyStyle::new(input, output)?;
             return self.display(&mut io, &[info]);
         }
@@ -382,7 +658,7 @@ impl CommandHandler for LintCommand {
                         class: "ErrorException".to_owned(),
                         message: format!("file_get_contents({file}): Failed to open stream: {e}"),
                     })?;
-                    files_info.push(self.validate(&content, flags, Some(&file)));
+                    files_info.push(self.validate(&content, flags, Some(&file))?);
                 }
             }
         }
@@ -399,6 +675,11 @@ impl CommandHandler for LintCommand {
     ) -> Result<()> {
         if input.must_suggest_option_values_for("format") {
             suggestions.suggest_values(&FORMATS.map(Value::string));
+        } else if input.must_suggest_argument_values_for("filename")
+            || input.must_suggest_option_values_for("exclude")
+            || input.must_suggest_option_values_for("schema")
+        {
+            suggestions.suggest_paths();
         }
         Ok(())
     }
@@ -407,6 +688,56 @@ impl CommandHandler for LintCommand {
 /// A value as a string (`(string)` of a scalar).
 fn string(value: &Value) -> PhpString {
     value.to_php_string().unwrap_or_default()
+}
+
+/// PHP truthiness of a string: not `""` and not `"0"`.
+fn truthy(text: &[u8]) -> bool {
+    !text.is_empty() && text != b"0"
+}
+
+/// `(bool)` of an option's value.
+fn truthy_value(value: &Value) -> bool {
+    match value {
+        Value::Bool(value) => *value,
+        Value::Null => false,
+        other => other.to_php_string().is_none_or(|text| truthy(&text)),
+    }
+}
+
+/// `isLocalFile($schema)`: whether the schema location, a path or a URI as
+/// [`SchemaResolverInterface::resolve`] gives it, is a local file.
+fn is_local_file(schema: &PhpString) -> bool {
+    if is_remote(schema) {
+        return false;
+    }
+    let path = if schema.starts_with(b"file:") {
+        file_uri::to_path(schema)
+    } else {
+        Some(schema.clone())
+    };
+
+    path.filter(|path| !path.contains(&0))
+        .and_then(|path| realpath(&path))
+        .and_then(|path| to_path(&path))
+        .is_some_and(|path| path.is_file())
+}
+
+/// `displayGitlab($io, $filesInfo)`.
+fn display_gitlab(io: &mut SymfonyStyle<'_>, files_info: &[FileInfo]) -> Result<i64> {
+    let mut reporter = GitlabCiReporter::with_check_name(io, "yaml-lint");
+    let mut errored = false;
+
+    for info in files_info {
+        if let Some((line, message)) = &info.error {
+            errored = true;
+            let file = info.file.as_deref().unwrap_or("php://stdin");
+            reporter.error(message.as_bytes(), Some(file.as_bytes()), Some(*line));
+        }
+    }
+
+    reporter.write()?;
+
+    Ok(i64::from(errored))
 }
 
 /// A path as the system names it. What it cannot name is no file: the
@@ -430,20 +761,30 @@ fn display_json(io: &mut SymfonyStyle<'_>, files_info: &[FileInfo]) -> Result<i6
     for info in files_info {
         let string = |s: &str| encode_string(s.as_bytes(), flags).unwrap_or_default();
         let file = string(info.file.as_deref().unwrap_or_default());
-        let object = match &info.error {
-            None => format!("    {{\n        \"file\": {file},\n        \"valid\": true\n    }}"),
+        let mut entries = vec![format!("\"file\": {file}")];
+        match &info.error {
+            None => entries.push("\"valid\": true".to_owned()),
             Some((line, message)) => {
                 errors += 1;
                 let mut message = message.clone();
                 if message.contains("PARSE_CUSTOM_TAGS") {
                     message.push_str(" Use the --parse-tags option if you want parse custom tags.");
                 }
-                let message = string(&message);
-                format!(
-                    "    {{\n        \"file\": {file},\n        \"line\": {line},\n        \"valid\": false,\n        \"message\": {message}\n    }}"
-                )
+                entries.push(format!("\"line\": {line}"));
+                entries.push("\"valid\": false".to_owned());
+                entries.push(format!("\"message\": {}", string(&message)));
             }
-        };
+        }
+        match &info.schema {
+            SchemaInfo::Unchecked => {}
+            SchemaInfo::Missing | SchemaInfo::Unavailable(_) => {
+                entries.push("\"schema\": null".to_owned());
+            }
+            SchemaInfo::Used(schema) => {
+                entries.push(format!("\"schema\": {}", string(&schema.to_string_lossy())));
+            }
+        }
+        let object = format!("    {{\n        {}\n    }}", entries.join(",\n        "));
         objects.push(object);
     }
     let json = if objects.is_empty() {

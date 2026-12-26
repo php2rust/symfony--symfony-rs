@@ -364,6 +364,7 @@ type InheritedRow = (
     &'static str,
 );
 
+#[expect(clippy::too_many_lines, reason = "upstream's provider rows")]
 fn inherited_template_types() -> Result<Vec<InheritedRow>, Exception> {
     let object = |name: &str| Type::object_of(&fixture(&format!("InheritedTemplates\\{name}")));
     let dummy = || Type::object_of(DUMMY);

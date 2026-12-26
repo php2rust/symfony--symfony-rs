@@ -267,8 +267,7 @@ fn testCheckersReceiveTheMetadataTimestamp() -> TestResult {
 
 #[test]
 fn testBuildDurationBackdatesOnlyMetadata() -> TestResult {
-    for (clock_offset, check_before_build, custom_metadata) in provide_whole_second_build_clocks()
-    {
+    for (clock_offset, check_before_build, custom_metadata) in provide_whole_second_build_clocks() {
         let files = set_up();
         let _clock = clock::mock(time() + clock_offset);
         let metadata = if custom_metadata {
@@ -357,9 +356,7 @@ fn testAnUnchangedGeneratedFileNeedsOnlyOneCorrectiveBuild() -> TestResult {
     std::fs::write(os(&resource_file), "generated")?;
 
     cache.write(b"first", Some(&[file_resource(&resource_file)?]))?;
-    assert!(
-        filemtime(&with_suffix(&files.cache_file, ".meta")) < filemtime(&resource_file)
-    );
+    assert!(filemtime(&with_suffix(&files.cache_file, ".meta")) < filemtime(&resource_file));
     assert!(!cache.is_fresh()?);
 
     cache.write(b"second", Some(&[file_resource(&resource_file)?]))?;
@@ -418,10 +415,7 @@ fn testCacheIsNotFreshWhenMetaFileIsCorrupted() -> TestResult {
     let file = this_file("resource_checker_config_cache_test.rs");
     cache.write(b"foo", Some(&[file_resource(&file)?]))?;
 
-    std::fs::write(
-        os(&with_suffix(&files.cache_file, ".meta")),
-        "a:1:{i:0;O:4",
-    )?;
+    std::fs::write(os(&with_suffix(&files.cache_file, ".meta")), "a:1:{i:0;O:4")?;
 
     assert!(!cache.is_fresh()?);
     Ok(())

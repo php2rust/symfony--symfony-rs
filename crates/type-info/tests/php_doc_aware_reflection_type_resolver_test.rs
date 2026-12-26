@@ -159,6 +159,7 @@ fn items() -> Result<Type, Exception> {
     list_of("Item")
 }
 
+#[expect(clippy::too_many_lines, reason = "upstream's provider rows")]
 fn parent_members() -> Result<InheritanceRows, Exception> {
     use MemberName::{Method, Parameter};
     Ok(vec![
@@ -508,6 +509,7 @@ fn source_contexts() -> Result<InheritanceRows, Exception> {
     ])
 }
 
+#[expect(clippy::too_many_lines, reason = "upstream's provider rows")]
 fn properties() -> Result<InheritanceRows, Exception> {
     use MemberName::{Parameter, Property};
     Ok(vec![

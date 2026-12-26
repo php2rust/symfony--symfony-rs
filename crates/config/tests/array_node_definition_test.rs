@@ -856,9 +856,7 @@ fn testAcceptAndWrapArraysIntoAChild() -> TestResult {
 }
 
 fn provide_arrays_wrapped_into_a_child() -> Vec<(&'static str, PhpArray, PhpArray)> {
-    let config = |enabled: bool, options: Value, items: PhpArray| {
-        php_array!["enabled" => enabled, "options" => options, "items" => array(items)]
-    };
+    let config = |enabled: bool, options: Value, items: PhpArray| php_array!["enabled" => enabled, "options" => options, "items" => array(items)];
     let item = || php_array!["foo" => "a"];
     vec![
         (
@@ -1092,8 +1090,7 @@ fn root_with_closure(name: Option<&str>) -> Result<ArrayNodeDefinition, Error> {
 
 #[test]
 fn testAcceptElementsAtParentLevel() -> TestResult {
-    let node =
-        root_with_closure(Some("name"))?.append(&create_elements_at_parent_level_node()?);
+    let node = root_with_closure(Some("name"))?.append(&create_elements_at_parent_level_node()?);
 
     let children = node.get_node(false)?.get_children()?;
     let (_, stores) = children
@@ -1127,8 +1124,7 @@ fn testAcceptElementsAtParentLevelRequiresANormalizationClosureOnTheParent() -> 
 
 #[test]
 fn testAcceptElementsAtParentLevelRejectsAKeyDeclaredByTheParentAndTheElements() -> TestResult {
-    let node =
-        root_with_closure(Some("host"))?.append(&create_elements_at_parent_level_node()?);
+    let node = root_with_closure(Some("host"))?.append(&create_elements_at_parent_level_node()?);
 
     expect_invalid_definition(
         &node,

@@ -71,10 +71,13 @@ impl Environment {
 /// Anchors defined so far (`&name`), keyed as PHP array keys.
 pub type References = HashMap<Key, Value>;
 
+/// `(float) \PHP_INT_MAX`: 2 to the power of 63.
+const INT_LIMIT: f64 = 9_223_372_036_854_775_808.0;
+
 /// PHP's `TypeError` when a double-quoted string is not UTF-8.
 const UNESCAPER_TYPE_ERROR: &str = "Symfony\\Component\\Yaml\\Unescaper::unescapeDoubleQuotedString(): Return value must be of type string, null returned";
 
-fn regex(pattern: &str) -> Regex {
+pub(crate) fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).unwrap_or_else(|e| unreachable!("constant pattern {pattern}: {e}"))
 }
 
@@ -98,6 +101,13 @@ static DUMP_OCTAL: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^[+-]?0o[0-7_
 /// the next `,` or `]`: a `!php/const` or `!php/enum` key.
 static CONSTANT_KEY: LazyLock<Regex> =
     LazyLock::new(|| regex(r"(?-u)^!php/(?:const|enum) [^ ,\]]*[^ ,\]:]: +[^ ,\]]"));
+/// The patterns of `resolveTaggedInt()` and `resolveTaggedFloat()`.
+static TAGGED_OCTAL: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^0o[0-7]+\n?\z"));
+static TAGGED_HEX: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^0x[0-9a-fA-F]+\n?\z"));
+static TAGGED_INTEGER: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^[+-]?[0-9]+\n?\z"));
+static TAGGED_FLOAT: LazyLock<Regex> = LazyLock::new(|| {
+    regex(r"(?-u)^[+-]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][+-]?[0-9]+)?\n?\z")
+});
 static BASE64: LazyLock<Regex> = LazyLock::new(|| regex(r"(?i-u)^[A-Z0-9+/]+={0,2}\n?\z"));
 
 /// A delimiter of `parseScalar()`, as the regex fragments upstream joins.
@@ -224,6 +234,11 @@ impl Default for Inline {
 }
 
 impl Inline {
+    /// `Inline::PARSE_DATETIME_AS_STRING`: a date is the string it is
+    /// written as. Internal to the component, so not one of the `Yaml`
+    /// flags.
+    pub const PARSE_DATETIME_AS_STRING: Flags = Flags(131_072);
+
     pub fn new(environment: Arc<Environment>) -> Self {
         Self {
             parsed_line_number: -1,
@@ -338,10 +353,14 @@ impl Inline {
         })
     }
 
-    /// `Inline::parseScalar($scalar)`: one scalar, evaluated, with no
-    /// delimiters and the static flags.
-    pub fn parse_scalar_value(&mut self, scalar: &[u8]) -> Result<Value, ParseException> {
-        self.parse_scalar_simple(scalar, Flags::NONE, true)
+    /// `Inline::parseScalar($scalar, $flags)`: one scalar, evaluated, with
+    /// no delimiters.
+    pub fn parse_scalar_value(
+        &mut self,
+        scalar: &[u8],
+        flags: Flags,
+    ) -> Result<Value, ParseException> {
+        self.parse_scalar_simple(scalar, flags, true)
     }
 
     /// `parseScalar()` with the defaults PHP code uses when it passes only
@@ -380,11 +399,10 @@ impl Inline {
         is_quoted: &mut bool,
         state: Option<&mut ParserState>,
     ) -> Result<Value, ParseException> {
-        if matches!(scalar.get(*i), Some(b'"' | b'\'')) {
-            // quoted scalar
-            *is_quoted = true;
-            let output = self.parse_quoted_scalar(scalar, i)?;
+        let output = self.parse_quoted_scalar(scalar, i)?;
+        *is_quoted = output.is_some();
 
+        if let Some(output) = output {
             if let Some(delimiters) = delimiters {
                 let tmp = ltrim_chars(scalar.get(*i..).unwrap_or(b""), b" \n");
                 if tmp.is_empty() {
@@ -405,7 +423,6 @@ impl Inline {
         }
 
         // "normal" string
-        *is_quoted = false;
         let output: Vec<u8> = match delimiters {
             None | Some([]) => {
                 let mut output = scalar.get(*i..).unwrap_or(b"").to_vec();
@@ -454,12 +471,16 @@ impl Inline {
         Ok(string(&output))
     }
 
-    /// `parseQuotedScalar()`.
+    /// `parseQuotedScalar()`: `None` when the scalar is not quoted.
     fn parse_quoted_scalar(
         &self,
         scalar: &[u8],
         i: &mut usize,
-    ) -> Result<PhpString, ParseException> {
+    ) -> Result<Option<PhpString>, ParseException> {
+        if !matches!(scalar.get(*i), Some(b'"' | b'\'')) {
+            return Ok(None);
+        }
+
         let subject = scalar.get(*i..).unwrap_or(b"");
         let Some(m) = QUOTED.find(subject) else {
             return Err(self.error(
@@ -479,7 +500,7 @@ impl Inline {
             unescape_single_quoted_string(inner)
         };
         *i += matched.len();
-        Ok(PhpString::from(output))
+        Ok(Some(PhpString::from(output)))
     }
 
     /// `parseSequence()`.
@@ -1117,6 +1138,10 @@ impl Inline {
                 ))));
             }
             if timestamp::is_timestamp(&scalar) {
+                if flags.contains(Self::PARSE_DATETIME_AS_STRING) {
+                    return Ok(string(&scalar));
+                }
+
                 // When no timezone is provided in the parsed date, YAML spec says we must assume UTC.
                 let Some(time) = timestamp::parse(&scalar) else {
                     // Some dates accepted by the regex are not valid dates.
@@ -1156,19 +1181,15 @@ impl Inline {
             return Ok(string(b""));
         }
         if let Some(s) = scalar.strip_prefix(b"!!str ") {
-            if matches!(s.first(), Some(b'"' | b'\'')) {
-                *is_quoted_string = true;
-                let mut i = scalar.len() - s.len();
-                let quoted = self.parse_quoted_scalar(scalar, &mut i)?;
-                if i < scalar.len() {
-                    return Err(self.error(
-                        format!("Unexpected characters near \"{}\".", lossy(&scalar[i..])),
-                        Some(scalar),
-                    ));
-                }
-                return Ok(Value::String(quoted));
+            let mut i = 0;
+            let parsed = self.parse_quoted_scalar(s, &mut i)?;
+            *is_quoted_string = parsed.is_some();
+
+            if parsed.is_some() && i < s.len() {
+                return Err(self.unexpected_characters(&s[i..], scalar));
             }
-            return Ok(string(s));
+
+            return Ok(parsed.map_or_else(|| string(s), Value::String));
         }
         if let Some(s) = scalar.strip_prefix(b"! ") {
             return Ok(string(s));
@@ -1319,8 +1340,17 @@ impl Inline {
             }
             return Ok(Value::Null);
         }
-        if let Some(s) = scalar.strip_prefix(b"!!float ") {
-            return Ok(Value::Float(string_to_float(s)));
+        if scalar == b"!!null" {
+            return Ok(Value::Null);
+        }
+        for tag in ["!!null", "!!bool", "!!int", "!!float"] {
+            if let Some(value) = scalar
+                .strip_prefix(tag.as_bytes())
+                .and_then(|value| value.strip_prefix(b" "))
+            {
+                let value = self.parse_tagged_value(scalar, value)?;
+                return self.evaluate_tag(tag, &value);
+            }
         }
         if let Some(s) = scalar.strip_prefix(b"!!binary ") {
             return Ok(Value::String(self.evaluate_binary_scalar(s)?));
@@ -1335,6 +1365,102 @@ impl Inline {
             Some(scalar.into()),
             self.parsed_filename.clone(),
         ))
+    }
+
+    fn unexpected_characters(&self, rest: &[u8], scalar: &[u8]) -> ParseException {
+        self.error(
+            format!("Unexpected characters near \"{}\".", lossy(rest)),
+            Some(scalar),
+        )
+    }
+
+    /// `parseTaggedValue()`: the value a built-in tag applies to, unquoted.
+    ///
+    /// A tag applies to the content of the scalar, so `!!int 1` and
+    /// `!!int "1"` both give the integer 1.
+    fn parse_tagged_value(&self, scalar: &[u8], value: &[u8]) -> Result<PhpString, ParseException> {
+        let mut i = 0;
+        match self.parse_quoted_scalar(value, &mut i)? {
+            None => Ok(PhpString::from(value)),
+            Some(_) if i != value.len() => Err(self.unexpected_characters(&value[i..], scalar)),
+            Some(unquoted) => Ok(unquoted),
+        }
+    }
+
+    /// `evaluateTaggedScalar()`: resolves a scalar tagged with a built-in
+    /// tag, such as the content of a tagged block scalar.
+    pub fn evaluate_tag(&mut self, tag: &str, value: &[u8]) -> Result<Value, ParseException> {
+        match tag {
+            "!!str" => Ok(string(value)),
+            "!!binary" => self.evaluate_binary_scalar(value).map(Value::String),
+            // https://yaml.org/spec/1.2.2/#10211-null
+            "!!null" => match value {
+                b"" | b"~" | b"null" | b"Null" | b"NULL" => Ok(Value::Null),
+                _ => Err(self.invalid_tag_value(tag, value)),
+            },
+            // https://yaml.org/spec/1.2.2/#10212-boolean
+            "!!bool" => match value {
+                b"true" | b"True" | b"TRUE" => Ok(Value::Bool(true)),
+                b"false" | b"False" | b"FALSE" => Ok(Value::Bool(false)),
+                _ => Err(self.invalid_tag_value(tag, value)),
+            },
+            "!!int" => self.resolve_tagged_int(value),
+            // https://yaml.org/spec/1.2.2/#10214-floating-point
+            "!!float" => match value {
+                _ if TAGGED_FLOAT.is_match(value) => Ok(Value::Float(string_to_float(value))),
+                b".inf" | b".Inf" | b".INF" | b"+.inf" | b"+.Inf" | b"+.INF" => {
+                    Ok(Value::Float(f64::INFINITY))
+                }
+                b"-.inf" | b"-.Inf" | b"-.INF" => Ok(Value::Float(f64::NEG_INFINITY)),
+                b".nan" | b".NaN" | b".NAN" => Ok(Value::Float(f64::NAN)),
+                _ => Err(self.invalid_tag_value(tag, value)),
+            },
+            _ => Err(self.error(
+                format!("The built-in tag \"{tag}\" is not implemented."),
+                Some(value),
+            )),
+        }
+    }
+
+    /// `resolveTaggedInt()`: <https://yaml.org/spec/1.2.2/#10213-integer>.
+    fn resolve_tagged_int(&self, value: &[u8]) -> Result<Value, ParseException> {
+        let int = if TAGGED_OCTAL.is_match(value) {
+            number(octdec(&value[2..]))
+        } else if TAGGED_HEX.is_match(value) {
+            number(hexdec(value))
+        } else if TAGGED_INTEGER.is_match(value) {
+            // PHP compares a numeric string that overflows as a float, and
+            // the cast of one in range saturates.
+            let float = string_to_float(value);
+            if (-INT_LIMIT..=INT_LIMIT).contains(&float) {
+                Value::Int(string_to_int(value))
+            } else {
+                Value::Float(float)
+            }
+        } else {
+            return Err(self.invalid_tag_value("!!int", value));
+        };
+
+        // octdec() and hexdec() return a float when the value overflows
+        if !matches!(int, Value::Int(_)) {
+            return Err(self.error(
+                format!("The integer \"{}\" is out of range.", lossy(value)),
+                Some(value),
+            ));
+        }
+
+        Ok(int)
+    }
+
+    /// `createInvalidTagValueException()`.
+    fn invalid_tag_value(&self, tag: &str, value: &[u8]) -> ParseException {
+        self.error(
+            format!(
+                "The value \"{}\" is not a valid \"{tag}\" value.",
+                lossy(value)
+            ),
+            Some(value),
+        )
     }
 
     /// `parseAnchor()`.
@@ -1431,7 +1557,7 @@ impl Inline {
                     Some(scalar),
                 ));
             }
-            quoted
+            quoted.unwrap_or_default()
         } else {
             PhpString::from(parsed)
         };

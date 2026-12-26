@@ -3,16 +3,16 @@
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/TreeBuilderTest.php
 
-use common::{TestResult, expect_exception};
 use common::builder::{
     BAR_NODE, BAR_NODE_DEFINITION, CUSTOM_NODE_BUILDER, VARIABLE_NODE_DEFINITION, bar_node,
     custom_node_builder,
 };
+use common::{TestResult, expect_exception};
 use php_value::{Key, PhpArray, Value, php_array};
-use symfony_config::{Class, Node};
 use symfony_config::definition::base_node::BASE_NODE;
 use symfony_config::definition::builder::{Builtin, TreeBuilder};
 use symfony_config::definition::{ConfigurationInterface, Processor, boolean_node};
+use symfony_config::{Class, Node};
 
 use crate::common;
 

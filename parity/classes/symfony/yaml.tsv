@@ -1,14 +1,20 @@
-# symfony/yaml at 803d7c676f713d9ab1b6f2f2c7bde84213b0e33a: upstream file	classes	code lines	status	rust files
-Command/LintCommand.php	LintCommand	215	ported	crates/yaml/src/command/lint_command.rs
+# symfony/yaml at 0125834befd5ec35e087c7b4df9d4181a4837149: upstream file	classes	code lines	status	rust files
+Command/LintCommand.php	LintCommand	352	ported	crates/yaml/src/command/lint_command.rs
 Dumper.php	Dumper	124	ported	crates/yaml/src/dumper.rs
 Escaper.php	Escaper	42	ported	crates/yaml/src/escaper.rs
 Exception/DumpException.php	DumpException	4	ported	crates/yaml/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/yaml/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/yaml/src/exception.rs
 Exception/ParseException.php	ParseException	62	ported	crates/yaml/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/yaml/src/exception.rs
-Inline.php	Inline	851	ported	crates/yaml/src/inline.rs crates/yaml/src/timestamp.rs
-Parser.php	Parser	1272	ported	crates/yaml/src/parser.rs
+Inline.php	Inline	935	ported	crates/yaml/src/inline.rs crates/yaml/src/timestamp.rs
+Parser.php	Parser	1268	ported	crates/yaml/src/parser.rs
 ParserState.php	ParserState	58	ported	crates/yaml/src/parser_state.rs
+Schema/FileHeaderSchemaResolver.php	FileHeaderSchemaResolver	72	ported	crates/yaml/src/schema/file_header_schema_resolver.rs
+Schema/FileUri.php	FileUri	26	ported	crates/yaml/src/schema/file_uri.rs
+Schema/SchemaResolverInterface.php	SchemaResolverInterface	6	ported	crates/yaml/src/schema/mod.rs
+Schema/SchemaValidator.php	SchemaValidator	169	ported	crates/yaml/src/schema/schema_validator.rs
+Schema/SchemaValidatorInterface.php	SchemaValidatorInterface	8	ported	crates/yaml/src/schema/mod.rs
 Tag/TaggedValue.php	TaggedValue	17	ported	crates/yaml/src/tag.rs
 Unescaper.php	Unescaper	55	ported	crates/yaml/src/unescaper.rs
 Yaml.php	Yaml	37	ported	crates/yaml/src/lib.rs

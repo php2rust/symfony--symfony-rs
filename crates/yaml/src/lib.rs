@@ -15,14 +15,17 @@ pub mod exception;
 pub mod inline;
 pub mod parser;
 pub mod parser_state;
+pub mod schema;
 pub mod tag;
 mod timestamp;
 pub mod unescaper;
 
-use std::ops::{BitOr, BitOrAssign};
+use std::ops::{BitAnd, BitOr, BitOrAssign};
 
 pub use dumper::Dumper;
-pub use exception::{DumpError, DumpException, InvalidArgumentException, ParseException};
+pub use exception::{
+    DumpError, DumpException, InvalidArgumentException, ParseException, SchemaError,
+};
 pub use inline::{Environment, Inline, References};
 pub use parser::Parser;
 use php_value::{PhpString, Value};
@@ -97,6 +100,14 @@ impl Flags {
     /// `$flags & FLAG`.
     pub fn contains(self, flag: Self) -> bool {
         self.0 & flag.0 != 0
+    }
+}
+
+impl BitAnd for Flags {
+    type Output = Self;
+
+    fn bitand(self, other: Self) -> Self {
+        Self(self.0 & other.0)
     }
 }
 

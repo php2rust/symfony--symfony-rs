@@ -570,7 +570,11 @@ fn testAliasReferencesTheSchemaOfTheAliasedConfiguration() -> TestResult {
         .children()
         .variable_node("foo")?
         .alias_of("foo_extension")
-        .set_deprecated(b"symfony/test", b"1.0", "The child node \"%node%\" at path \"%path%\" is deprecated.")
+        .set_deprecated(
+            b"symfony/test",
+            b"1.0",
+            "The child node \"%node%\" at path \"%path%\" is deprecated.",
+        )
         .end()
         .variable_node("bar")?
         .alias_of("unknown")
@@ -587,7 +591,9 @@ fn testAliasReferencesTheSchemaOfTheAliasedConfiguration() -> TestResult {
     let bar = Value::Array(php_array!["$ref" => "#/$defs/types/variable"]);
     let assert = |dumper: &JsonSchemaDumper, target: &str| -> TestResult {
         let schema = dumper.dump_node(&node)?;
-        let properties = sub(&schema, "properties").as_array().ok_or("no properties")?;
+        let properties = sub(&schema, "properties")
+            .as_array()
+            .ok_or("no properties")?;
         assert_eq!(&foo(target), sub(properties, "foo"));
         assert_eq!(&bar, sub(properties, "bar"));
         Ok(())
@@ -595,9 +601,8 @@ fn testAliasReferencesTheSchemaOfTheAliasedConfiguration() -> TestResult {
 
     assert(&JsonSchemaDumper::default(), "#/$defs/types/variable")?;
 
-    let resolve = |alias: &[u8]| {
-        (alias == b"foo_extension").then(|| b"#/$defs/nodes/foo_extension".to_vec())
-    };
+    let resolve =
+        |alias: &[u8]| (alias == b"foo_extension").then(|| b"#/$defs/nodes/foo_extension".to_vec());
     assert(
         &JsonSchemaDumper::new(Vec::new(), Some(Box::new(resolve))),
         "#/$defs/nodes/foo_extension",
@@ -631,10 +636,7 @@ fn testGetAllDefs() -> TestResult {
 
     // Without parameterSchemas: simple type schemas
     for name in ["string", "boolean", "integer"] {
-        assert_eq!(
-            &Value::Array(php_array!["type" => name]),
-            sub(types, name)
-        );
+        assert_eq!(&Value::Array(php_array!["type" => name]), sub(types, name));
     }
 
     // PHP decodes an empty map and an empty list to the same array

@@ -9270,6 +9270,7 @@ dependencies = [
 name = "symfony-yaml"
 version = "0.1.0"
 dependencies = [
+ "opis-json-schema",
  "php2rs-rustfony-console",
  "php2rust-date",
  "php2rust-value",

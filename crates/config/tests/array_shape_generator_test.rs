@@ -473,7 +473,11 @@ fn testAliasReferencesTheTypeOfTheAliasedConfiguration() -> TestResult {
     root.children()
         .variable_node("foo")?
         .alias_of("foo_extension")
-        .set_deprecated(b"symfony/test", b"1.0", "The child node \"%node%\" at path \"%path%\" is deprecated.")
+        .set_deprecated(
+            b"symfony/test",
+            b"1.0",
+            "The child node \"%node%\" at path \"%path%\" is deprecated.",
+        )
         .end()
         .end();
 

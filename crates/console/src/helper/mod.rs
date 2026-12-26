@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+pub mod command_invocation;
 pub mod debug_formatter_helper;
 pub mod descriptor_helper;
 pub mod dumper;

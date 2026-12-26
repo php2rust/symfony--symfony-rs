@@ -4,7 +4,9 @@
 //!
 //! Upstream: symfony/config Tests/Resource/DirectoryResourceTest.php
 
-use common::fs::{SourceDateEpoch, TempDir, mkdir, os, remove_directory, text, time, touch, unlink};
+use common::fs::{
+    SourceDateEpoch, TempDir, mkdir, os, remove_directory, text, time, touch, unlink,
+};
 use common::{TestResult, expect_class};
 use symfony_config::Class;
 use symfony_config::resource::{

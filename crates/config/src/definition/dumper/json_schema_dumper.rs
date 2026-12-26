@@ -551,10 +551,7 @@ impl JsonSchemaDumper {
                 .collect();
             if !required.is_empty() {
                 let own = sub_array(&flat, "required");
-                flat.insert(
-                    "required",
-                    list(own.values().cloned().chain(required)),
-                );
+                flat.insert("required", list(own.values().cloned().chain(required)));
             }
 
             flat.insert(
@@ -773,11 +770,7 @@ fn children_with_elements_at_parent_level(node: &Node) -> Result<Vec<Node>, Erro
 
 /// `dumpWrappedArrays()`: describes the arrays that normalization wraps into
 /// the given child, as they do not set it.
-fn dump_wrapped_arrays(
-    node: &Node,
-    key: &Key,
-    schema: &PhpArray,
-) -> Result<Vec<PhpArray>, Error> {
+fn dump_wrapped_arrays(node: &Node, key: &Key, schema: &PhpArray) -> Result<Vec<PhpArray>, Error> {
     let mut patterns = sub_array(schema, "patternProperties");
     let mut excluded_keys = vec![key.to_value()];
     for (singular, plural) in node.get_xml_remappings()? {

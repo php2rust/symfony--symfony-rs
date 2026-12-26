@@ -465,8 +465,7 @@ fn unserialized_resource(
     recursive: bool,
     excluded_prefixes: PhpArray,
 ) -> Result<GlobResource, symfony_config::Error> {
-    let resource =
-        GlobResource::new(dir, pattern.as_bytes(), recursive, false, excluded_prefixes)?;
+    let resource = GlobResource::new(dir, pattern.as_bytes(), recursive, false, excluded_prefixes)?;
     GlobResource::from_serialized(&resource.serialize()?)
 }
 

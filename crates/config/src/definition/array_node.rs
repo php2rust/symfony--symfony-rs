@@ -205,8 +205,8 @@ pub(crate) fn pre_normalize(node: &Node, data: &ArrayData, value: Value) -> Valu
     };
 
     let wrap_into = node.get_attribute(b"wraps_arrays_into", Value::Null);
-    let Some(key) = Key::from_value(&wrap_into)
-        .filter(|key| !wrap_into.is_null() && data.child(key).is_some())
+    let Some(key) =
+        Key::from_value(&wrap_into).filter(|key| !wrap_into.is_null() && data.child(key).is_some())
     else {
         return Value::Array(array);
     };

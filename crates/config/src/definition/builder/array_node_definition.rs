@@ -259,10 +259,7 @@ impl<P: Clone> Definition<class::Array, P> {
                             "Wrapping arrays requires the name of the child to wrap them into.",
                         ));
                     };
-                    self.attribute(
-                        b"wraps_arrays_into",
-                        Value::from(PhpString::from(name)),
-                    );
+                    self.attribute(b"wraps_arrays_into", Value::from(PhpString::from(name)));
                     continue;
                 }
                 ExprType::Any => {
@@ -761,9 +758,11 @@ fn validate_wrapping_prototype(def: &Def, path: &[u8], has_key: bool) -> Result<
         });
         if !concrete {
             return Err(invalid_definition(
-                Msg::new("->acceptElementsAtParentLevel() requires the prototype of the node at path \"")
-                    .b(path)
-                    .s("\" to be an array with children."),
+                Msg::new(
+                    "->acceptElementsAtParentLevel() requires the prototype of the node at path \"",
+                )
+                .b(path)
+                .s("\" to be an array with children."),
             ));
         }
     }

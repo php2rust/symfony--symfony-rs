@@ -142,8 +142,10 @@ impl DirectoryResource {
     /// the directory and of each entry in it, until it answers false.
     fn visit_mtimes(&self, visit: &mut dyn FnMut(&[u8], i64) -> bool) -> Result<bool, Error> {
         let own = fs::stat(&self.resource).map_or(0, |s| s.mtime);
-        Ok(visit(&self.resource, own)
-            && self.visit_under(&self.resource, &self.filter(), visit)?)
+        Ok(
+            visit(&self.resource, own)
+                && self.visit_under(&self.resource, &self.filter(), visit)?,
+        )
     }
 
     fn visit_under(

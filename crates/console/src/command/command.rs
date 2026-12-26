@@ -41,6 +41,7 @@ use crate::completion::completion_input::{
 use crate::completion::suggestion::CompletionSuggestions;
 use crate::env::server;
 use crate::exception::{ConsoleError, Result};
+use crate::helper::command_invocation::{self, Invoked};
 use crate::helper::helper_set::{HelperInterface, HelperSet};
 use crate::input::SuggestedValues;
 use crate::input::input::Input;
@@ -920,8 +921,8 @@ impl Command {
         &self.help
     }
 
-    /// `getProcessedHelp()`: `%command.name%` and `%command.full_name%`
-    /// replaced. `$_SERVER['PHP_SELF']` comes from the `env` overlay.
+    /// `getProcessedHelp()`: `%command.name%`, `%command.full_name%` and
+    /// `%command.invocation%` (symfony/console 8.2) replaced. `$_SERVER['PHP_SELF']` comes from the `env` overlay.
     pub fn get_processed_help(&self) -> String {
         let name = self.name.clone().unwrap_or_default();
         let is_single_command = self
@@ -940,8 +941,14 @@ impl Command {
             &self.help
         };
         // str_replace() with arrays: each search over the result of the last.
-        text.replace("%command.name%", &name)
-            .replace("%command.full_name%", &full_name)
+        let text = text
+            .replace("%command.name%", &name)
+            .replace("%command.full_name%", &full_name);
+        if text.contains("%command.invocation%") {
+            let invocation = command_invocation::format_escaped(Invoked::Command(self), None);
+            return text.replace("%command.invocation%", &invocation);
+        }
+        text
     }
 
     /// `setAliases($aliases)`.

@@ -565,6 +565,7 @@ fn json_doc_comments(json: &serde_json::Value, key: &str) -> Vec<(String, String
 /// reflects it; every one gets its doc comments and constants.
 #[expect(
     clippy::expect_used,
+    clippy::too_many_lines,
     reason = "recorded fixture data; a failure fails the test"
 )]
 fn declare_recorded_fixtures() {

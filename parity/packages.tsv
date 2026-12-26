@@ -189,7 +189,7 @@ symfony/web-link	v8.2.2	5a8a847d3f86ef695a46d10d3591c9eb0ba35dde	https://github.
 symfony/web-profiler-bundle	v8.1.15	f61955fd41ac1f7a414d3f2f02a3f03b83600c93	https://github.com/symfony/web-profiler-bundle.git
 symfony/webhook	v8.2.2	172eedc0d3fae8b209a0777a354139bc074e65ec	https://github.com/symfony/webhook.git
 symfony/workflow	v8.1.14	de689143d2514c995b1df045a019345b286b2395	https://github.com/symfony/workflow.git
-symfony/yaml	v8.1.15	803d7c676f713d9ab1b6f2f2c7bde84213b0e33a	https://github.com/symfony/yaml.git
+symfony/yaml	v8.2.2	0125834befd5ec35e087c7b4df9d4181a4837149	https://github.com/symfony/yaml.git
 symfony/yunpian-notifier	v8.1.0	3caf0fd6f3d055729b3a2fef7ecd813bbbfad048	https://github.com/symfony/yunpian-notifier.git
 symfony/zendesk-notifier	v8.1.0	1fe29bde0cd1434b6750fd02099bb1ba51fb8bb5	https://github.com/symfony/zendesk-notifier.git
 symfony/zulip-notifier	v8.1.0	5a8935f594b95cd3c5d77b2a3085aca638946e8d	https://github.com/symfony/zulip-notifier.git
