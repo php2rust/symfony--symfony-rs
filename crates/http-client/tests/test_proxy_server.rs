@@ -4,7 +4,7 @@
 //! JSON.
 //!
 //! PHP starts the script in a process; here it runs on a thread of the
-//! test process, with the certificate of [`crate::test_redirect_server`].
+//! test process, with the certificate of [`crate::test_socket_server`].
 //!
 //! Upstream: symfony/http-client Tests/Fixtures/tls/proxy-server.php
 
@@ -15,7 +15,7 @@ use std::thread;
 
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 
-use crate::test_redirect_server::{read_headers, tls_config};
+use crate::test_socket_server::{read_headers, tls_config};
 
 pub const PORT: u16 = 8069;
 

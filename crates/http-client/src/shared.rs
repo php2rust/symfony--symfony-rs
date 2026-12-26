@@ -20,6 +20,10 @@ use crate::exception::{Exception, Result};
 pub struct DynClient(pub Arc<dyn HttpClientInterface>);
 
 impl HttpClientInterface for DynClient {
+    fn class_name(&self) -> &str {
+        self.0.class_name()
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         self.0.request(method, url, options)
     }
@@ -39,6 +43,10 @@ impl HttpClientInterface for DynClient {
 
     fn reset(&self) {
         self.0.reset();
+    }
+
+    fn shutdown(&self) {
+        self.0.shutdown();
     }
 }
 

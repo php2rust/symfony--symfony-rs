@@ -18,21 +18,30 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::reflection::{ClassInfo, ParameterInfo, ParameterKind};
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_property_access::{
     PathArg, PropertyAccess, PropertyAccessorInterface, PropertyPath, PropertyPathInterface,
 };
 use symfony_property_info::{PropertyTypeExtractor, TypeValue};
 use symfony_type_info::reflection::Subject;
+use symfony_type_info::ty::CollectionType;
+use symfony_type_info::type_context::TypeContext;
 use symfony_type_info::type_context_factory::TypeContextFactory;
-use symfony_type_info::type_resolver::{ReflectionTypeResolver, TypeResolverInterface};
+use symfony_type_info::type_resolver::{
+    ReflectionTypeResolver, StringTypeResolver, TypeResolverInterface,
+};
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
 use super::abstract_normalizer::{
     self as base_fns, ALLOW_EXTRA_ATTRIBUTES, AbstractNormalizer, AllowedAttributes, CALLBACKS,
-    CIRCULAR_REFERENCE_LIMIT_COUNTERS, DENORMALIZED_CONSTRUCTOR_ARGUMENTS,
-    EXTRA_ATTRIBUTES_EXCEPTIONS, FILTER_BOOL, IGNORED_ATTRIBUTES,
-    NOT_NORMALIZABLE_VALUE_EXCEPTIONS, NormalizerBehavior, OBJECT_TO_POPULATE, collector,
-    has_enough_errors,
+    CIRCULAR_REFERENCE_LIMIT_COUNTERS, DENORMALIZED_CONSTRUCTOR_ARGUMENTS, ENABLE_DEFAULT_GROUPS,
+    EXTRA_ATTRIBUTES_EXCEPTIONS, FILTER_BOOL, GROUPS, IGNORED_ATTRIBUTES,
+    NOT_NORMALIZABLE_VALUE_EXCEPTIONS, NormalizerBehavior, OBJECT_TO_POPULATE,
+    SKIP_INVALID_ATTRIBUTES, collector, has_enough_errors,
+};
+use super::collection_types::{
+    accepts_array_in_type, build_collection, context_template_types, create_array_of_elements,
+    find_generic_type, replace_template_types,
 };
 use crate::exception::{Class, Error};
 use crate::mapping::factory::ClassMetadataFactoryInterface;
@@ -174,6 +183,8 @@ pub struct AbstractObjectNormalizer {
     type_properties_cache: Mutex<HashMap<String, HashSet<String>>>,
     /// The type properties of the outer maps, with their types, by class.
     discriminator_types_cache: Mutex<HashMap<String, Vec<(String, String)>>>,
+    /// `$typeContextFactory`, for the templates of the generic classes.
+    pub(super) type_context_factory: TypeContextFactory,
 }
 
 impl fmt::Debug for AbstractObjectNormalizer {
@@ -237,6 +248,10 @@ impl AbstractObjectNormalizer {
             attributes_cache: Mutex::new(Cache::new()),
             type_properties_cache: Mutex::new(HashMap::new()),
             discriminator_types_cache: Mutex::new(HashMap::new()),
+            type_context_factory: TypeContextFactory::with_string_type_resolver(
+                Arc::new(StringTypeResolver::new(Vec::new())),
+                Vec::new(),
+            ),
         })
     }
 
@@ -374,6 +389,14 @@ impl AbstractObjectNormalizer {
         Ok(types)
     }
 
+    /// `reset()`: forgets the attributes of the classes.
+    pub fn reset(&self) {
+        *self
+            .attributes_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Cache::new();
+    }
+
     /// How many entries `$attributesCache` holds (its size is kept under
     /// about 1,000).
     pub fn attributes_cache_len(&self) -> usize {
@@ -503,8 +526,12 @@ impl AbstractObjectNormalizer {
             .map_or(Value::Bool(false), Value::from)
     }
 
-    /// `getNestedAttributes($class)`.
-    fn get_nested_attributes(&self, class: &str) -> Result<Vec<(String, PropertyPath)>> {
+    /// `getNestedAttributes($class, $context)`.
+    fn get_nested_attributes(
+        &self,
+        class: &str,
+        context: &Context,
+    ) -> Result<Vec<(String, PropertyPath)>> {
         let Some(factory) = &self.base.class_metadata_factory else {
             return Ok(Vec::new());
         };
@@ -514,8 +541,9 @@ impl AbstractObjectNormalizer {
         let mut properties: Vec<(String, PropertyPath)> = Vec::new();
         let mut serialized_paths: Vec<(String, String)> = Vec::new();
         let class_metadata = factory.get_metadata_for(ClassOrObject::Class(class))?;
+        let groups = self.base.get_groups(context);
         for metadata in class_metadata.get_attributes_metadata() {
-            let Some(serialized_path) = metadata.get_serialized_path() else {
+            let Some(serialized_path) = metadata.get_serialized_path_for_groups(&groups) else {
                 continue;
             };
             let name = metadata.get_name();
@@ -540,9 +568,6 @@ impl AbstractObjectNormalizer {
         attribute: &str,
         context: &mut Context,
     ) -> Result<bool> {
-        if !self.base.flag(context, ENABLE_MAX_DEPTH, false) {
-            return Ok(false);
-        }
         let Some(max_depth) = attributes_metadata
             .iter()
             .find(|m| m.get_name() == attribute)
@@ -580,7 +605,7 @@ impl AbstractObjectNormalizer {
     }
 
     /// `updateData($data, $attribute, $attributeValue, $class, $format,
-    /// $context, $attributesMetadata, $classMetadata)`.
+    /// $context, $attributeContext, $attributesMetadata, $groups)`.
     #[expect(clippy::too_many_arguments, reason = "upstream's method")]
     fn update_data(
         &self,
@@ -590,17 +615,23 @@ impl AbstractObjectNormalizer {
         class: &str,
         format: Option<&str>,
         context: &Context,
+        attribute_context: &Context,
         attributes_metadata: Option<&[AttributeMetadata]>,
+        groups: &[String],
     ) -> Result<PhpArray> {
         let mut data = data;
         if matches!(attribute_value, Value::Null)
-            && self.base.flag(context, SKIP_NULL_VALUES, false)
+            && self.base.flag(attribute_context, SKIP_NULL_VALUES, false)
         {
             return Ok(data);
         }
+        // resolve the serialized names and paths with the groups of the top-level context, not the
+        // ones a per-attribute #[Context] may override: when denormalizing, the name has to be
+        // resolved before the attribute is known, so only the top-level groups can apply there,
+        // and the name would not round trip otherwise
         if let Some(serialized_path) = attributes_metadata
             .and_then(|all| all.iter().find(|m| m.get_name() == attribute))
-            .and_then(AttributeMetadata::get_serialized_path)
+            .and_then(|metadata| metadata.get_serialized_path_for_groups(groups))
         {
             let accessor = PropertyAccess::create_property_accessor();
             let mut value = Value::Array(data);
@@ -622,7 +653,14 @@ impl AbstractObjectNormalizer {
             });
         }
         let attribute = match &self.base.name_converter {
-            Some(converter) => converter.normalize(attribute, Some(class), format, context)?,
+            Some(converter) => {
+                let mut name_context = attribute_context.clone();
+                match context.get_str(GROUPS) {
+                    Some(groups) => name_context.insert(GROUPS, groups.clone()),
+                    None => name_context.unset(GROUPS),
+                }
+                converter.normalize(attribute, Some(class), format, &name_context)?
+            }
             None => attribute.to_owned(),
         };
         data.insert(attribute.as_str(), attribute_value);
@@ -864,6 +902,26 @@ pub trait ObjectNormalizerBehavior: NormalizerBehavior {
         context: &Context,
     ) -> Result<()>;
 
+    /// `acceptsArrayForAttribute($class, $attribute, $context)`: the
+    /// attribute is written into a target that accepts a plain array, in
+    /// which case the declared collection class is not built.
+    ///
+    /// A target that cannot be inspected accepts arrays, so that it keeps
+    /// receiving what it received before collection classes were built.
+    ///
+    /// # Errors
+    ///
+    /// What inspecting the target throws.
+    fn accepts_array_for_attribute(
+        &self,
+        class: &str,
+        attribute: &str,
+        context: &Context,
+    ) -> Result<bool> {
+        let _ = (class, attribute, context);
+        Ok(true)
+    }
+
     /// `$this instanceof ObjectNormalizer`.
     fn is_object_normalizer(&self) -> bool {
         false
@@ -940,7 +998,6 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
         return base.handle_circular_reference(object, format, &context);
     }
     let attributes = get_attributes(this, object, format, &context)?;
-    let discriminator_types = state.get_discriminator_types(ClassOrObject::Object(object))?;
     let class = state.object_class(object)?;
     let class_metadata = match &base.class_metadata_factory {
         Some(factory) => Some(factory.get_metadata_for(ClassOrObject::Class(&class))?),
@@ -960,10 +1017,13 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
         }
         None => php::non_null(&base.default_context, MAX_DEPTH_HANDLER).cloned(),
     };
-    let mut stack: Vec<(String, Value)> = Vec::new();
+    let max_depth_enabled =
+        attributes_metadata.is_some() && base.flag(&context, ENABLE_MAX_DEPTH, false);
+    let discriminator_types = state.get_discriminator_types(ClassOrObject::Object(object))?;
+    let mut stack: Vec<(String, Value, Context)> = Vec::new();
     for attribute in &attributes {
         let mut max_depth_reached = false;
-        if let Some(attributes_metadata) = attributes_metadata {
+        if let Some(attributes_metadata) = attributes_metadata.filter(|_| max_depth_enabled) {
             max_depth_reached =
                 state.is_max_depth_reached(attributes_metadata, &class, attribute, &mut context)?;
             if max_depth_reached && max_depth_handler.is_none() {
@@ -1010,16 +1070,28 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
             format,
             &attribute_context,
         )?;
-        match stack.iter_mut().find(|(name, _)| name == attribute) {
-            Some(entry) => entry.1 = value,
-            None => stack.push((attribute.clone(), value)),
+        match stack.iter_mut().find(|(name, _, _)| name == attribute) {
+            Some(entry) => {
+                entry.1 = value;
+                entry.2 = attribute_context;
+            }
+            None => stack.push((attribute.clone(), value, attribute_context)),
         }
     }
 
     let mut normalized_data = PhpArray::new();
-    for (attribute, attribute_value) in stack {
-        let attribute_context =
-            state.get_attribute_normalization_context(object, &attribute, &context)?;
+    let groups = if attributes_metadata.is_some() {
+        base.get_groups(&context)
+    } else {
+        Vec::new()
+    };
+    for (attribute, attribute_value, attribute_context) in stack {
+        // with max depth, the contexts of the first loop miss the depth counters of the attributes that follow them
+        let attribute_context = if max_depth_enabled {
+            state.get_attribute_normalization_context(object, &attribute, &context)?
+        } else {
+            attribute_context
+        };
         let serializer = base.serializer.get();
         let Some(normalizer) = serializer.as_ref().and_then(|s| s.as_normalizer()) else {
             if matches!(
@@ -1032,8 +1104,10 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
                     attribute_value,
                     &class,
                     format,
+                    &context,
                     &attribute_context,
                     attributes_metadata,
+                    &groups,
                 )?;
                 continue;
             }
@@ -1049,8 +1123,10 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
             value,
             &class,
             format,
+            &context,
             &attribute_context,
             attributes_metadata,
+            &groups,
         )?;
     }
     if base.flag(&context, PRESERVE_EMPTY_OBJECTS, false) && normalized_data.is_empty() {
@@ -1313,6 +1389,9 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
     {
         return Ok(Value::Null);
     }
+    // the key and value types describe the collection holding this object, not its attributes
+    context.unset("key_type");
+    context.unset("value_type");
     let mut data = data;
     if format == Some(XML) && !matches!(data, Value::Array(_)) {
         let mut wrapped = PhpArray::new();
@@ -1345,7 +1424,23 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
     }
     let mut mapped_class = state.get_mapped_class(&normalized_data, ty, format, &context)?;
 
-    let nested_attributes = state.get_nested_attributes(&mapped_class)?;
+    // the parent normalizer passes the generic type of this object so that its template types can be resolved
+    let template_types = state.get_template_types(
+        &mapped_class,
+        context_type(&context, "generic_type").as_ref(),
+    )?;
+    context.unset("generic_type");
+    if template_types.is_empty() {
+        context.unset("template_types");
+    } else {
+        let mut types = PhpArray::new();
+        for (name, ty) in &template_types {
+            types.insert(name.as_str(), Value::new_object(TypeValue(ty.clone())));
+        }
+        context.insert("template_types", Value::Array(types));
+    }
+
+    let nested_attributes = state.get_nested_attributes(&mapped_class, &context)?;
     let mut nested_data = PhpArray::new();
     let mut original_nested_data = PhpArray::new();
     let property_accessor = PropertyAccess::create_property_accessor_builder()
@@ -1408,7 +1503,15 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             }
         }
         // A type property is read to pick the class, but it's written only when the metadata of the class and the context allow it
-        let groups = base.get_groups(&context);
+        // as in getAllowedAttributes(), ungrouped attributes belong to the synthesized groups
+        let enable_default_groups = base.flag(&context, ENABLE_DEFAULT_GROUPS, false);
+        let default_groups = base_fns::default_groups(&mapped_class);
+        let groups = base_fns::with_default_groups(
+            base.get_groups(&context),
+            enable_default_groups,
+            &default_groups,
+        );
+        let ignored_groups = base.get_ignored_groups(&context);
         for type_property in &type_properties {
             let attribute_metadata =
                 base.get_attribute_metadata(ClassOrObject::Class(&mapped_class), type_property)?;
@@ -1418,11 +1521,15 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 format,
                 &context,
             )? || attribute_metadata.is_some_and(|metadata| {
+                let mut attribute_groups = metadata.get_groups();
+                if attribute_groups.is_empty() && enable_default_groups {
+                    attribute_groups = &default_groups;
+                }
                 metadata.is_ignored()
+                    || attribute_groups.iter().any(|g| ignored_groups.contains(g))
                     || (!groups.is_empty()
-                        && !metadata.get_groups().is_empty()
-                        && !metadata
-                            .get_groups()
+                        && !attribute_groups.is_empty()
+                        && !attribute_groups
                             .iter()
                             .map(String::as_str)
                             .chain(["*"])
@@ -1449,7 +1556,9 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         &allowed_metadata,
         format,
     )?;
+    context.unset("template_types");
     let resolved_class = state.object_class(&object)?;
+    let skip_invalid_attributes = base.flag(&context, SKIP_INVALID_ATTRIBUTES, false);
     // the arguments of a constructor that failed are denormalized already
     let denormalized_arguments = match context.get_str(DENORMALIZED_CONSTRUCTOR_ARGUMENTS) {
         Some(Value::Array(arguments)) => arguments.clone(),
@@ -1470,6 +1579,7 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         if has_enough_errors(&context) {
             break;
         }
+        let mut converted_key: Option<String> = None;
         let denormalized = denormalized_arguments.get(&key).cloned();
         let mut attribute = key_name(&key);
         let mut is_int = matches!(key, Key::Int(_));
@@ -1504,6 +1614,9 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                         // The key matching the serialized name is more specific, it wins over the one matching the property name
                         continue;
                     }
+
+                    // In 9.0, skip the key like any other unknown one: report it as extra when extra attributes are not allowed, ignore it otherwise
+                    converted_key = Some(normalized_attribute);
                 }
             }
         }
@@ -1522,6 +1635,14 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 extra_attributes.push(attribute);
             }
             continue;
+        }
+
+        if let Some(converted_key) = converted_key {
+            trigger_deprecation(
+                b"symfony/serializer",
+                b"8.2",
+                format!("Denormalizing the \"{attribute}\" property of class \"{resolved_class}\" from its PHP name is deprecated and the key will be ignored in 9.0, use the \"{converted_key}\" key instead.").as_bytes(),
+            );
         }
 
         let declared_attribute =
@@ -1581,9 +1702,20 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         if let Some(attribute_type) = &attribute_type
             && !is_denormalized
         {
+            let mut attribute_type = replace_template_types(attribute_type, &template_types)?;
+            // a collection class becomes a plain array of its elements when the attribute is written into a target that accepts an array, so that only targets rejecting arrays get the collection object
+            if let Some(array_type) = create_array_of_elements(&attribute_type)
+                && this.accepts_array_for_attribute(
+                    &resolved_class,
+                    &attribute,
+                    &attribute_context,
+                )?
+            {
+                attribute_type = array_type;
+            }
             match validate_and_denormalize(
                 this,
-                attribute_type,
+                &attribute_type,
                 &resolved_class,
                 &attribute,
                 value,
@@ -1592,6 +1724,9 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             ) {
                 Ok(denormalized) => value = denormalized,
                 Err(exception) if base_fns::is_not_normalizable(&exception) => {
+                    if skip_invalid_attributes {
+                        continue;
+                    }
                     if let Some(errors) = collector(&context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS) {
                         errors.push(exception);
                         continue;
@@ -1614,6 +1749,9 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         match this.set_attribute_value(&object, &attribute, value, format, &attribute_context) {
             Ok(()) => {}
             Err(exception) if base_fns::is_not_normalizable(&exception) => {
+                if skip_invalid_attributes {
+                    continue;
+                }
                 if let Some(errors) = collector(&context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS) {
                     errors.push(exception);
                     continue;
@@ -1698,6 +1836,14 @@ fn has_scalar_elements(collection_value_base_type: &Type, collection_value_type:
                     | TypeIdentifier::String
             )
         )
+}
+
+/// `$path ? sprintf('%s[%s]', $path, $key) : "[$key]"`.
+fn element_path(path: Option<&str>, key: &str) -> String {
+    match path {
+        Some(path) if !path.is_empty() && path != "0" => format!("{path}[{key}]"),
+        _ => format!("[{key}]"),
+    }
 }
 
 /// What the type loop of `validateAndDenormalize()` does after one try.
@@ -1805,6 +1951,10 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             ),
             None => (None, None),
         };
+        let is_list = candidate
+            .as_collection()
+            .is_some_and(CollectionType::is_list);
+        let mut generic_type = find_generic_type(candidate).cloned();
         let t = base_type(candidate);
 
         if let Type::Intersection(intersection) = t {
@@ -1822,6 +1972,25 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             add_expected(&mut expected_types, t.to_string());
             continue;
         }
+
+        // the class of a collection of known elements, e.g. "Collection" for "Collection<int, User>", is built from the elements once they are denormalized
+        let collection_class = collection_value_type
+            .as_ref()
+            .filter(|value_type| !identified_by(value_type, TypeIdentifier::Mixed))
+            .and_then(|_| t.get_class_name());
+        let build = |elements: Value| -> Result<Step> {
+            build_collection(
+                this,
+                collection_class,
+                elements,
+                attribute,
+                format,
+                context,
+                collection_key_type.as_ref(),
+                collection_value_type.as_ref(),
+            )
+            .map(Step::Return)
+        };
 
         // Fix a collection that contains the only one element
         // This is special to xml format only
@@ -1967,6 +2136,15 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 }
             }
 
+            if is_list && matches!(&data, Value::Array(array) if !array.is_list()) {
+                // In 9.0, throw a NotNormalizableValueException instead of triggering a deprecation
+                trigger_deprecation(
+                    b"symfony/serializer",
+                    b"8.2",
+                    format!("Denormalizing an array that is not a list into the \"{attribute}\" property of class \"{current_class}\" is deprecated.").as_bytes(),
+                );
+            }
+
             let mut child_context_extra: Vec<(&str, Value)> = Vec::new();
             let object_or_builtin = |t: &Type| -> (TypeIdentifier, Option<String>) {
                 if t.is_object_type() {
@@ -2001,6 +2179,72 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                         "value_type",
                         Value::new_object(TypeValue(collection_value_type.clone())),
                     ));
+                    generic_type = find_generic_type(collection_value_type).cloned();
+                } else if let (Some(_), Some(collection_key_type)) =
+                    (collection_value_base_type.as_union(), &collection_key_type)
+                {
+                    let Value::Array(elements) = &data else {
+                        return Err(Error::for_unexpected_data_type(
+                            format!(
+                                "The type of the \"{attribute}\" attribute for class \"{current_class}\" must be one of \"array\" (\"{}\" given).",
+                                data.debug_type()
+                            ),
+                            &data,
+                            &["array"],
+                            path.as_deref(),
+                            false,
+                        ));
+                    };
+                    if skip {
+                        if let Some(work) = &work {
+                            work.update(|work| work.skipped += 1);
+                        }
+                        add_expected(&mut expected_types, type_identifier.value().to_owned());
+                        return Ok(Step::Next);
+                    }
+                    let key_types: Vec<String> = match collection_key_type.as_union() {
+                        Some(union) => union.get_types().iter().map(ToString::to_string).collect(),
+                        None => vec![collection_key_type.to_string()],
+                    };
+                    let mut result = PhpArray::new();
+                    for (key, value) in elements.iter() {
+                        let mut child = this.create_child_context(context, attribute, format)?;
+                        let key_text = key_name(key);
+                        let element_path = element_path(path.as_deref(), &key_text);
+                        child.insert("deserialization_path", Value::from(element_path.as_str()));
+                        let key_value = key.to_value();
+                        if !collection_key_type
+                            .accepts(&key_value)
+                            .map_err(Error::php)?
+                        {
+                            return Err(Error::for_unexpected_data_type(
+                                format!(
+                                    "The type of the key \"{key_text}\" must be \"{}\" (\"{}\" given).",
+                                    key_types.join("\", \""),
+                                    key_value.debug_type()
+                                ),
+                                &key_value,
+                                &key_types.iter().map(String::as_str).collect::<Vec<_>>(),
+                                Some(&element_path),
+                                true,
+                            ));
+                        }
+                        // the wrapped type is passed on so that a nullable element type keeps accepting null
+                        let denormalized = validate_and_denormalize(
+                            this,
+                            collection_value_type,
+                            current_class,
+                            attribute,
+                            value.clone(),
+                            format,
+                            &child,
+                        )?;
+                        result.insert(key.clone(), denormalized);
+                    }
+                    if let Some(work) = &work {
+                        work.update(|work| work.redone += redo.min(work.new_size_since(before)));
+                    }
+                    return build(Value::Array(result));
                 } else if let Value::Array(elements) = &data
                     && has_scalar_elements(collection_value_base_type, collection_value_type)
                 {
@@ -2045,10 +2289,7 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                         };
                         let mut child = child;
                         let key_text = key_name(key);
-                        let element_path = match path.as_deref() {
-                            Some(path) if !path.is_empty() => format!("{path}[{key_text}]"),
-                            _ => format!("[{key_text}]"),
-                        };
+                        let element_path = element_path(path.as_deref(), &key_text);
                         child.insert("deserialization_path", Value::from(element_path));
                         // the wrapped type is passed on so that a nullable element type keeps accepting null
                         match validate_and_denormalize(
@@ -2075,7 +2316,7 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                         }
                         child_context = Some(child);
                     }
-                    return Ok(Step::Return(Value::Array(result)));
+                    return build(Value::Array(result));
                 } else if matches!(collection_value_base_type, Type::Builtin(_))
                     && collection_value_base_type.get_type_identifier()
                         == Some(TypeIdentifier::Array)
@@ -2092,6 +2333,7 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                         dimensions.push_str("[]");
                         inner_type = unwrap_nullable(collection.get_collection_value_type());
                     }
+                    let inner_generic_type = find_generic_type(&inner_type).cloned();
                     let inner_type = base_type(&inner_type).clone();
                     if inner_type.is_object_type() {
                         // the builtinType is the inner one and the class is the class followed by []...[]
@@ -2110,6 +2352,7 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                             "value_type",
                             Value::new_object(TypeValue(collection_value_type.clone())),
                         ));
+                        generic_type = inner_generic_type;
                     } else {
                         // default fallback (keep it as array)
                         (type_identifier, class) = object_or_builtin(t);
@@ -2147,6 +2390,10 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 }
                 let mut child_context =
                     this.create_child_context(&child_context, attribute, format)?;
+                if let Some(generic_type) = generic_type.take() {
+                    child_context
+                        .insert("generic_type", Value::new_object(TypeValue(generic_type)));
+                }
                 if is_union && !matches!(data, Value::Array(_) | Value::Object(_)) {
                     // object normalizers leave a scalar to the other types of the union instead of building an empty object from it
                     child_context.insert("_union_member", Value::Bool(true));
@@ -2166,7 +2413,7 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                     if let Some(work) = &work {
                         work.update(|work| work.redone += redo.min(work.new_size_since(before)));
                     }
-                    return Ok(Step::Return(value));
+                    return build(value);
                 }
             }
 
@@ -2343,12 +2590,13 @@ pub fn denormalize_parameter<B: ObjectNormalizerBehavior + ?Sized>(
             format,
         );
     };
+    ty = replace_template_types(&ty, &context_template_types(context))?;
     if let Some(parameter_type) = &parameter.ty {
         let declaring_class = class
             .constructor()
             .map_or(class.name.as_str(), |c| c.class.as_str());
-        let type_context =
-            TypeContextFactory::new().create_from_class_name(&class.name, Some(declaring_class))?;
+        // resolving "self" and "parent" needs only the class names
+        let type_context = TypeContext::new(declaring_class, declaring_class);
         let resolved_parameter_type =
             ReflectionTypeResolver.resolve(&Subject::Type(parameter_type), Some(&type_context))?;
         let current = ty.clone();
@@ -2378,6 +2626,12 @@ pub fn denormalize_parameter<B: ObjectNormalizerBehavior + ?Sized>(
         }) {
             ty = resolved_parameter_type;
         }
+    }
+    // The constructor builds the collection itself when its parameter accepts a plain array: denormalize the elements into an array instead of building the collection class.
+    if accepts_array_in_type(parameter.ty.as_ref())
+        && let Some(array_type) = create_array_of_elements(&ty)
+    {
+        ty = array_type;
     }
     let parameter_data = validate_and_denormalize(
         this,

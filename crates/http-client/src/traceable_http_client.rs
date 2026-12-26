@@ -100,6 +100,10 @@ fn remove_body(options: &mut PhpArray) {
 }
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for TraceableHttpClient<C> {
+    fn class_name(&self) -> &'static str {
+        "Symfony\\Component\\HttpClient\\TraceableHttpClient"
+    }
+
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
         if self.disabled.as_ref().is_some_and(|disabled| disabled()) {
             let response = self.client.request(method, url, options)?;
@@ -205,6 +209,15 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for TraceableHttpClie
 
     fn reset(&self) {
         self.client.reset();
+
+        self.traced_requests
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+    }
+
+    fn shutdown(&self) {
+        self.client.shutdown();
 
         self.traced_requests
             .lock()

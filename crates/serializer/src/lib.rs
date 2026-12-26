@@ -48,6 +48,7 @@ use php_value::{PhpArray, PhpString, Value};
 pub use serializer::Serializer;
 
 use crate::encoder::{DecoderInterface, EncoderInterface};
+use crate::normalizer::abstract_object_normalizer::AbstractObjectNormalizer;
 use crate::normalizer::{
     DenormalizerAwareInterface, DenormalizerInterface, NormalizerAwareInterface,
     NormalizerInterface,
@@ -120,6 +121,18 @@ pub trait SerializerComponent: Send + Sync + fmt::Debug {
 
     /// `$this instanceof DenormalizerAwareInterface`.
     fn as_denormalizer_aware(&self) -> Option<&dyn DenormalizerAwareInterface> {
+        None
+    }
+
+    /// `method_exists($this, 'shutdown')`: a serializer that releases its
+    /// normalizers and encoders when the kernel shuts down.
+    fn as_shutdown(&self) -> Option<&Serializer> {
+        None
+    }
+
+    /// `method_exists($this, 'reset')`: an object normalizer, which
+    /// forgets the attributes of the classes.
+    fn as_resettable(&self) -> Option<&AbstractObjectNormalizer> {
         None
     }
 

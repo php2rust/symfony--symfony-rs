@@ -73,7 +73,7 @@ impl fmt::Debug for PropertyNormalizer {
 
 /// `new \ReflectionClass($class)`'s description: the class table's, or
 /// the one `object` gives.
-fn reflection_class(class: &str, object: Option<&Object>) -> Option<ClassInfo> {
+pub(crate) fn reflection_class(class: &str, object: Option<&Object>) -> Option<ClassInfo> {
     php::class_info(class).or_else(|| {
         object
             .filter(|o| o.class().eq_ignore_ascii_case(class))
@@ -103,7 +103,7 @@ fn get_reflection_property(
 
 /// The value the object holds for `name`: `None` when the property is
 /// uninitialized or unset.
-fn stored_value(object: &Object, name: &str) -> Option<Value> {
+pub(crate) fn stored_value(object: &Object, name: &str) -> Option<Value> {
     match object.property_store() {
         Some(store) => store.get(name),
         None => object.properties().get(&name.into()).cloned(),
@@ -176,7 +176,10 @@ fn set_value(
 }
 
 /// `$reflectionProperty->getValue($object)`.
-fn get_value(object: &Object, property: &PropertyInfo) -> std::result::Result<Value, Thrown> {
+pub(crate) fn get_value(
+    object: &Object,
+    property: &PropertyInfo,
+) -> std::result::Result<Value, Thrown> {
     if property.hooks.has_get() {
         return object.hook(&property.name, None).unwrap_or(Ok(Value::Null));
     }
@@ -576,6 +579,10 @@ impl SerializerAwareInterface for PropertyNormalizer {
 }
 
 impl SerializerComponent for PropertyNormalizer {
+    fn as_resettable(&self) -> Option<&AbstractObjectNormalizer> {
+        Some(&self.inner)
+    }
+
     fn default_context(&self) -> Option<PhpArray> {
         Some(self.inner.base.default_context.clone())
     }

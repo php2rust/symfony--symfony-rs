@@ -97,9 +97,16 @@ fn testRetryWithMaxDuration() {
 fn testFactoryThrowsWhenUnableToMatchResponse() {
     let client = client("symfony.com_archive.har", "https://symfony.com");
 
-    expect_exception(
+    let e = expect_exception(
         client.request("GET", b"/not-found", PhpArray::new()),
         "Symfony\\Component\\HttpClient\\Exception\\TransportException",
+    );
+    assert_eq!(
+        format!(
+            "File \"{}/symfony.com_archive.har\" does not contain a response for HTTP request \"GET\" \"https://symfony.com/not-found\".",
+            fixture_dir()
+        ),
+        e.message().to_string()
     );
 }
 
@@ -112,4 +119,34 @@ fn testFactoryThrowsWhenJsonIsInvalid() {
         client.request("GET", b"/releases.json", PhpArray::new()),
         "JsonException",
     );
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testRepeatedEntriesAreReplayedInOrder() {
+    let entry = |status: i64| {
+        format!(
+            r#"{{"startedDateTime": "2026-01-01T00:00:00.000Z", "request": {{"method": "GET", "url": "https://symfony.com/poll"}}, "response": {{"status": {status}, "headers": [], "content": {{"text": ""}}}}}}"#
+        )
+    };
+    let file = std::env::temp_dir().join(format!("har{}", std::process::id()));
+    let har = format!(
+        r#"{{"log": {{"entries": [{}, {}]}}}}"#,
+        entry(202),
+        entry(200)
+    );
+    std::fs::write(&file, har).unwrap();
+
+    let factory = Arc::new(HarFileResponseFactory::new(php_value::path::from_path(
+        &file,
+    )));
+    let client = MockHttpClient::with_factory(factory.into());
+    let statuses = [(); 3].map(|()| {
+        client
+            .request("GET", b"https://symfony.com/poll", PhpArray::new())
+            .and_then(|response| response.get_status_code())
+    });
+    std::fs::remove_file(&file).unwrap();
+
+    assert_eq!([202, 200, 200], statuses.map(Result::unwrap));
 }

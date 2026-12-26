@@ -16,6 +16,7 @@ use symfony_http_client::{
 
 use crate::php::{assoc, at, s, strings};
 use crate::recorder::{header, plus};
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 fn mock() -> MockHttpClient {
     MockHttpClient::with_factory(ResponseFactory::None)
@@ -637,4 +638,125 @@ fn testScopesAreMatchedAgainstTheRequestedPath(
 
     assert_eq!(format!("https://safe.example/{expected_path}"), url);
     assert_eq!(in_scope, has(&headers_of(&options), SCOPE_SECRET));
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    client_forwards_the_shutdown_flag(|inner| {
+        ScopingHttpClient::new(inner, Vec::new(), None).unwrap()
+    });
+}
+
+#[test]
+fn testQueryPairs() {
+    let client = scopes(
+        [(
+            ".*",
+            php_array!["base_uri" => "http://example.com", "query" => php_array!["a" => "b"]],
+        )],
+        Some(".*"),
+    );
+
+    let query = php_array![php_array!["tag" => "c"], php_array!["tag" => "d"]];
+    assert_eq!(
+        "http://example.com/foo?tag=c&tag=d&a=b",
+        url_of(&client, "/foo", php_array!["query" => query])
+    );
+}
+
+fn for_base_uris(
+    base_uris: &[&str],
+    options: PhpArray,
+) -> symfony_http_client::Result<ScopingHttpClient<MockHttpClient>> {
+    let client = MockHttpClient::new(ResponseFactory::None, None);
+    ScopingHttpClient::for_base_uris(client, base_uris, options, None)
+}
+
+#[test]
+fn testForBaseUris() {
+    let client = for_base_uris(
+        &["http://a.example.com/foo", "http://b.example.com/"],
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert_eq!(
+        "http://a.example.com/bar",
+        url_of(&client, "/bar", PhpArray::new()),
+        "the first URI is the default one"
+    );
+    assert_eq!(
+        "http://b.example.com/bar",
+        url_of(
+            &client,
+            "/bar",
+            php_array!["base_uri" => "http://b.example.com/"]
+        )
+    );
+}
+
+#[test]
+fn testForBaseUrisScopesEveryUri() {
+    let base_uris = ["http://a.example.com/", "http://b.example.com/"];
+    let options = php_array!["headers" => php_array!["X-Scoped" => "yes"]];
+    let client = for_base_uris(&base_uris, options).unwrap();
+
+    for base_uri in base_uris {
+        let (_, options) = get(&client, "/bar", php_array!["base_uri" => base_uri]);
+        assert!(
+            has(&headers_of(&options), "X-Scoped: yes"),
+            "{base_uri} is in scope"
+        );
+    }
+
+    let (_, options) = get(&client, "http://c.example.com/bar", PhpArray::new());
+    assert!(
+        !has(&headers_of(&options), "X-Scoped: yes"),
+        "an unlisted host is out of scope"
+    );
+}
+
+#[test]
+fn testForBaseUrisRejectsAnEmptyList() {
+    let Err(e) = for_base_uris(&[], PhpArray::new()) else {
+        panic!("an empty list is refused");
+    };
+    assert!(e.is_a("Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException"));
+    assert_eq!(
+        "At least one base URI must be provided.",
+        e.message().to_string()
+    );
+}
+
+#[test]
+fn testWithOptionsQueryPairs() {
+    let query = |pairs: PhpArray| php_array!["query" => pairs];
+    let client = for_base_uri(
+        "https://safe.example/",
+        query(php_array![
+            php_array!["tag" => "a"],
+            php_array!["tag" => "b"],
+            php_array!["scope" => "scope"],
+        ]),
+    );
+
+    let two = query(php_array![
+        php_array!["tag" => "c"],
+        php_array!["tag" => "d"]
+    ]);
+    assert_eq!(
+        "https://safe.example/foo?tag=c&tag=d&scope=scope",
+        url_of(&with(&client, two), "foo", PhpArray::new())
+    );
+    let again = with(&client, query(php_array!["tag" => "c"]));
+    let again = with(&again, query(php_array![php_array!["page" => 2]]));
+    assert_eq!(
+        "https://safe.example/foo?tag=c&scope=scope&page=2",
+        url_of(&again, "foo", PhpArray::new())
+    );
+    let removed = with(&client, query(php_array![php_array!["tag" => Value::Null]]));
+    assert_eq!(
+        "https://safe.example/foo?scope=scope",
+        url_of(&removed, "foo", PhpArray::new())
+    );
 }

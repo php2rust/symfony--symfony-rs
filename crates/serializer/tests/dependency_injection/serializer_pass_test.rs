@@ -946,6 +946,67 @@ fn testBindNamedSerializerObjectNormalizerDefaultContext() {
     }
 }
 
+/// The container with the named serializer `api`.
+fn container_with_api_serializer() -> ContainerBuilder {
+    let mut container = container(false);
+    container
+        .set_parameter(
+            ".serializer.named_serializers",
+            php_array!["api" => PhpArray::new()],
+        )
+        .unwrap();
+    container
+}
+
+#[test]
+fn testNamedSerializersDoNotShareTheCacheOfTheDefaultSerializer() {
+    let mut container = container_with_api_serializer();
+    register(&mut container, "serializer")
+        .set_arguments(null_args())
+        .set_argument("$sharedCacheKey", "build_id");
+    register(&mut container, "n").add_tag("serializer.normalizer", php_array!["serializer" => "*"]);
+    register(&mut container, "e").add_tag("serializer.encoder", php_array!["serializer" => "*"]);
+
+    process(&mut container).unwrap();
+
+    let key_of = |id: &str| {
+        container
+            .get_definition(id)
+            .unwrap()
+            .argument("$sharedCacheKey")
+            .unwrap()
+    };
+    assert_eq!(Value::from("build_id"), key_of("serializer"));
+    assert_eq!(Value::Null, key_of("serializer.api"));
+}
+
+#[test]
+fn testNormalizersOfNamedSerializersKeepTheirResetTag() {
+    let mut container = container_with_api_serializer();
+    register(&mut container, "serializer").set_arguments(null_args());
+    register(&mut container, "n")
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"])
+        .add_tag("kernel.reset", php_array!["method" => "reset"]);
+    register(&mut container, "e").add_tag("serializer.encoder", php_array!["serializer" => "*"]);
+
+    process(&mut container).unwrap();
+
+    assert_eq!(
+        php_array![php_array!["method" => "reset"]],
+        container
+            .get_definition("n.api")
+            .unwrap()
+            .tag("kernel.reset")
+    );
+    assert!(
+        container
+            .get_definition("e.api")
+            .unwrap()
+            .tag("kernel.reset")
+            .is_empty()
+    );
+}
+
 #[test]
 fn testNamedSerializersAreRegistered() {
     let mut container = container(false);

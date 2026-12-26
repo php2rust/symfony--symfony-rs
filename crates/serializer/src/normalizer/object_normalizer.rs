@@ -19,9 +19,11 @@ use php_value::{Object, PhpArray, Value};
 use symfony_property_access::{
     PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
 };
+use symfony_property_info::dependency_injection::extractor_objects::SharedPropertyInfo;
 use symfony_property_info::extractor::reflection_extractor::ReflectionExtractor;
 use symfony_property_info::{
-    PropertyAccessExtractor, PropertyListExtractor, PropertyTypeExtractor,
+    PropertyAccessExtractor, PropertyInfoCacheExtractor, PropertyInfoExtractor,
+    PropertyListExtractor, PropertyNameExtractor, PropertyReadInfoExtractor, PropertyTypeExtractor,
     PropertyWriteInfoExtractor, WriteType,
 };
 
@@ -31,6 +33,7 @@ use super::abstract_normalizer::{
 use super::abstract_object_normalizer::{
     self as object_fns, AbstractObjectNormalizer, ObjectNormalizerBehavior, accessor_attribute_name,
 };
+use super::collection_types::accepts_array_in_type;
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;
 use crate::mapping::ClassDiscriminatorResolverInterface;
@@ -47,9 +50,39 @@ use crate::{ClassOrObject, Context, Link, Result, SerializerAwareInterface, Seri
 pub type SharedPropertyAccessor = Arc<dyn PropertyAccessorInterface + Send + Sync>;
 
 /// What the normalizer asks of a `PropertyInfoExtractorInterface`.
-pub trait ObjectInfoExtractor: PropertyAccessExtractor + PropertyListExtractor {}
+pub trait ObjectInfoExtractor: PropertyAccessExtractor + PropertyListExtractor {
+    /// `$this instanceof PropertyNameExtractorInterface`.
+    fn as_property_name_extractor(&self) -> Option<&dyn PropertyNameExtractor> {
+        None
+    }
+}
 
-impl<T: PropertyAccessExtractor + PropertyListExtractor> ObjectInfoExtractor for T {}
+impl ObjectInfoExtractor for ReflectionExtractor {
+    fn as_property_name_extractor(&self) -> Option<&dyn PropertyNameExtractor> {
+        Some(self)
+    }
+}
+
+impl ObjectInfoExtractor for PropertyInfoExtractor {
+    fn as_property_name_extractor(&self) -> Option<&dyn PropertyNameExtractor> {
+        Some(self)
+    }
+}
+
+impl ObjectInfoExtractor for SharedPropertyInfo {
+    fn as_property_name_extractor(&self) -> Option<&dyn PropertyNameExtractor> {
+        Some(self)
+    }
+}
+
+impl<E, P> ObjectInfoExtractor for PropertyInfoCacheExtractor<E, P>
+where
+    Self: PropertyAccessExtractor + PropertyListExtractor + PropertyNameExtractor,
+{
+    fn as_property_name_extractor(&self) -> Option<&dyn PropertyNameExtractor> {
+        Some(self)
+    }
+}
 
 /// `ObjectNormalizer`.
 pub struct ObjectNormalizer {
@@ -62,6 +95,7 @@ pub struct ObjectNormalizer {
     object_class_resolver: Option<Value>,
     is_readable_cache: Mutex<HashMap<String, bool>>,
     is_writable_cache: Mutex<Vec<(String, bool)>>,
+    accepts_array_cache: Mutex<HashMap<String, bool>>,
 }
 
 impl fmt::Debug for ObjectNormalizer {
@@ -180,6 +214,7 @@ impl ObjectNormalizer {
             object_class_resolver: args.object_class_resolver,
             is_readable_cache: Mutex::new(HashMap::new()),
             is_writable_cache: Mutex::new(Vec::new()),
+            accepts_array_cache: Mutex::new(HashMap::new()),
         })
     }
 
@@ -237,6 +272,44 @@ impl ObjectNormalizer {
             && !has_ignore(method)
             && required_parameters(method) == 0
             && !returns_nothing(method)
+    }
+
+    /// `isConstructorParameter($class, $attribute)`.
+    fn is_constructor_parameter(class: &str, attribute: &str) -> bool {
+        php::class_info(class).is_some_and(|info| {
+            info.constructor()
+                .is_some_and(|c| c.parameters.iter().any(|p| p.name == attribute))
+        })
+    }
+
+    /// `writeTargetAcceptsArray($class, $attribute, $context)`.
+    fn write_target_accepts_array(
+        &self,
+        class: &str,
+        attribute: &str,
+        context: &symfony_property_info::Context,
+    ) -> Result<bool> {
+        let Some(info) = php::class_info(class) else {
+            return Ok(true);
+        };
+        let write_info = self
+            .write_info_extractor
+            .get_write_info(&info, attribute, context)?;
+        // adders take the elements one by one, and magic or unknown targets keep receiving an array
+        let Some((name, write_info)) = write_info
+            .and_then(|write_info| Some((write_info.get_name().ok()?.to_owned(), write_info)))
+        else {
+            return Ok(true);
+        };
+        let ty = match write_info.get_type() {
+            WriteType::Property => info.get_property(&name).and_then(|p| p.ty.as_ref()),
+            WriteType::Method => info
+                .get_method(&name)
+                .and_then(|m| m.parameters.first())
+                .and_then(|p| p.ty.as_ref()),
+            _ => None,
+        };
+        Ok(accepts_array_in_type(ty))
     }
 
     /// `getWritableAttributeName($class, $attribute)`.
@@ -516,6 +589,12 @@ impl NormalizerBehavior for ObjectNormalizer {
                 .push((cache_key.clone(), writable));
             writable
         };
+        // constructor parameters can be set when instantiating, even when property info reports them as not writable
+        if info_context.enable_constructor_extraction.unwrap_or(true)
+            && Self::is_constructor_parameter(&class, attribute)
+        {
+            return Ok(store(true));
+        }
         // asking PropertyInfo about attributes that the class doesn't have would fill its cache with each unknown key
         if let Some(name) = Self::get_writable_attribute_name(&class, attribute)
             && self
@@ -637,14 +716,41 @@ impl ObjectNormalizerBehavior for ObjectNormalizer {
                 -1,
             )));
         };
+        let class_metadata = match &self.inner.base.class_metadata_factory {
+            Some(factory) => Some(factory.get_metadata_for(ClassOrObject::Class(&class))?),
+            None => None,
+        };
+        let groups = self.inner.base.get_groups(context);
+        let info_context = symfony_property_info::Context::default();
         for refl_method in refl_class.methods.iter().filter(|m| m.is_public()) {
             let name = refl_method.name.as_str();
             let mut attribute_name =
                 get_attribute_name_from_accessor(&refl_class, refl_method, false);
+            let is_renamed = || {
+                class_metadata
+                    .as_ref()
+                    .and_then(|metadata| metadata.attribute(name))
+                    .is_some_and(|metadata| {
+                        metadata.get_serialized_name_for_groups(&groups).is_some()
+                            || metadata.get_serialized_path_for_groups(&groups).is_some()
+                    })
+            };
+            // getPropertyName() also maps setters, adders and removers and keeps acronyms like "URL", so only the method that reads a declared property can rename the attribute
+            if let Some(extractor) = self.property_info_extractor.as_property_name_extractor()
+                && let Some(property_name) =
+                    extractor.get_property_name(&class, name, &info_context)?
+                && has_property_for_accessor(&refl_class, &property_name)
+                && self
+                    .write_info_extractor
+                    .get_read_info(&refl_class, &property_name, &info_context)?
+                    .is_some_and(|read_info| read_info.get_name() == name)
+            {
+                attribute_name = Some(property_name);
+            }
             if has_property_for_accessor(&declaring_class(&refl_class, refl_method), name)
-                && attribute_name
-                    .as_deref()
-                    .is_none_or(|a| has_attribute_name_collision(&refl_class, a, name))
+                && attribute_name.as_deref().is_none_or(|a| {
+                    has_attribute_name_collision(&refl_class, a, name) || is_renamed()
+                })
             {
                 attribute_name = Some(name.to_owned());
             }
@@ -687,17 +793,6 @@ impl ObjectNormalizerBehavior for ObjectNormalizer {
         context: &Context,
     ) -> Result<Value> {
         let _ = (format, context);
-        let mapping = match &self.inner.class_discriminator_resolver {
-            Some(resolver) => {
-                resolver.get_mapping_for_mapped_object(ClassOrObject::Object(object))?
-            }
-            None => None,
-        };
-        if let Some(mapping) = mapping
-            && mapping.get_type_property() == attribute
-        {
-            return Ok(Value::new_object(mapping));
-        }
         Ok(self
             .property_accessor
             .get_value(&Value::Object(object.clone()), PathArg::String(attribute))?)
@@ -771,6 +866,37 @@ impl ObjectNormalizerBehavior for ObjectNormalizer {
         }
     }
 
+    fn accepts_array_for_attribute(
+        &self,
+        class: &str,
+        attribute: &str,
+        context: &Context,
+    ) -> Result<bool> {
+        // attributes are written once the object exists, so the constructor is not a write target
+        let context = intersect_keys(context, &WRITE_KEYS);
+        let mut info_context = property_info_context(&context, &WRITE_KEYS);
+        info_context.enable_constructor_extraction = Some(false);
+        let cache_key = format!(
+            "{class}::{attribute}{}",
+            php::serialized_hash(b"", &Value::Array(context)).unwrap_or_default()
+        );
+        let cached = self
+            .accepts_array_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&cache_key)
+            .copied();
+        if let Some(cached) = cached {
+            return Ok(cached);
+        }
+        let accepts_array = self.write_target_accepts_array(class, attribute, &info_context)?;
+        self.accepts_array_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(cache_key, accepts_array);
+        Ok(accepts_array)
+    }
+
     fn is_object_normalizer(&self) -> bool {
         true
     }
@@ -829,6 +955,10 @@ impl SerializerAwareInterface for ObjectNormalizer {
 }
 
 impl SerializerComponent for ObjectNormalizer {
+    fn as_resettable(&self) -> Option<&AbstractObjectNormalizer> {
+        Some(&self.inner)
+    }
+
     fn default_context(&self) -> Option<PhpArray> {
         Some(self.inner.base.default_context.clone())
     }

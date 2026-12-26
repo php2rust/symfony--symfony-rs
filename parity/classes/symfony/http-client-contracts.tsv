@@ -1,4 +1,4 @@
-# symfony/http-client-contracts at 35be0019e2c2c9fba80f9dc033290a5240f7b44f: upstream file	classes	code lines	status	rust files
+# symfony/http-client-contracts at f9f94260f787446c6fd430b2ae1969fe41ae1ba8: upstream file	classes	code lines	status	rust files
 ChunkInterface.php	ChunkInterface	12	ported	crates/http-client/src/contracts.rs
 Exception/ClientExceptionInterface.php	ClientExceptionInterface	4	ported	crates/http-client-contracts/src/exception.rs
 Exception/DecodingExceptionInterface.php	DecodingExceptionInterface	4	ported	crates/http-client-contracts/src/exception.rs

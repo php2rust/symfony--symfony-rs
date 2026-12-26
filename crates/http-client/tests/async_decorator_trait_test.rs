@@ -1,13 +1,14 @@
 //! The tests of AsyncDecoratorTraitTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: `NativeHttpClientTest`'s
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: `NativeHttpClientTest`'s
 //! tests run through a decorator that uses `AsyncDecoratorTrait` (each
 //! response an `AsyncResponse` with a chunk passthru that yields every
 //! chunk), and the class's own tests of chunk passthrus.
 //!
 //! Upstream's passthrus are PHP generators; here they are [`Generator`]
 //! bodies with the same steps. Upstream skips
-//! `testHandleIsRemovedOnException` (the decorator caches no handles)
-//! and what `NativeHttpClientTest` skips (n/a in the parity manifest).
+//! `testHandleIsRemovedOnException` (the decorator caches no handles), the
+//! backpressure tests (they need a transport client) and what
+//! `NativeHttpClientTest` skips (n/a in the parity manifest).
 //!
 //! Upstream: symfony/http-client Tests/AsyncDecoratorTraitTest.php
 
@@ -1226,6 +1227,78 @@ fn testHeadRequestWithClosureBody() {
 fn testResponseCanBeProcessedAfterClientReset() {
     let _guard = set_up();
     own::testResponseCanBeProcessedAfterClientReset::<Async>();
+}
+
+#[test]
+fn testQueryPairs() {
+    let _guard = set_up();
+    own::testQueryPairs::<Async>();
+}
+
+#[test]
+fn testTrailersAreExposedOnceTheResponseIsComplete() {
+    let _guard = set_up();
+    own::testTrailersAreExposedOnceTheResponseIsComplete::<Async>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenTheServerSentNone() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenTheServerSentNone::<Async>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenNoContentIsExpected() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenNoContentIsExpected::<Async>();
+}
+
+#[test]
+fn testTrailersOfAnErrorResponse() {
+    let _guard = set_up();
+    own::testTrailersOfAnErrorResponse::<Async>();
+}
+
+#[test]
+fn testTrailersOfARedirectAreNotKept() {
+    let _guard = set_up();
+    own::testTrailersOfARedirectAreNotKept::<Async>();
+}
+
+#[test]
+fn testRedirectFromHttpsToHttpIsNotFollowed() {
+    let _guard = set_up();
+    own::testRedirectFromHttpsToHttpIsNotFollowed::<Async>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryPairsOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryPairsOfPreviousCalls::<Async>();
+}
+
+#[test]
+fn testTrailersAreNullBeforeTheResponseCompletes() {
+    let _guard = set_up();
+    own::testTrailersAreNullBeforeTheResponseCompletes::<Async>();
+}
+
+#[test]
+fn testTrailersOfAnIncompleteTransferAreNull() {
+    let _guard = set_up();
+    own::testTrailersOfAnIncompleteTransferAreNull::<Async>();
+}
+
+#[test]
+fn testTrailersOfAnIncompleteTrailerSectionAreNull() {
+    let _guard = set_up();
+    for path in [
+        "/unterminated-trailers",
+        "/truncated-trailers",
+        "/oversized-trailers",
+    ] {
+        own::testTrailersOfAnIncompleteTrailerSectionAreNull::<Async>(path);
+    }
 }
 
 #[test]

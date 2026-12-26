@@ -232,6 +232,27 @@ impl XmlFileLoader {
             metadata.set_ignore(XmlUtils::phpize(ignore.as_bytes()).is_truthy());
         }
 
+        for mapping in attribute.get("serialized") {
+            let mut groups = groups(mapping);
+            if groups.is_empty() {
+                groups.push("*".to_owned());
+            }
+
+            if let Some(name) = mapping.attribute("name") {
+                metadata.set_serialized_name_for_groups(Some(name.to_owned()), &groups);
+            }
+
+            if let Some(path) = mapping.attribute("path") {
+                let path = PropertyPath::new(path).map_err(|_| {
+                    Error::mapping(format!(
+                        "The \"path\" value must be a valid property path for the attribute \"{}\" of the class \"{class}\".",
+                        metadata.get_name()
+                    ))
+                })?;
+                metadata.set_serialized_path_for_groups(Some(path), &groups);
+            }
+        }
+
         for node in attribute.get("context") {
             let groups = groups(node);
             let context = parse_context(&node.get("entry"));

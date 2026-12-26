@@ -7,7 +7,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/serializer Attribute/Context.php Attribute/DiscriminatorMap.php Attribute/ExtendsSerializationFor.php Attribute/Groups.php Attribute/Ignore.php Attribute/MaxDepth.php Attribute/SerializedName.php Attribute/SerializedPath.php
+//! Upstream: symfony/serializer Attribute/Context.php Attribute/DiscriminatorMap.php Attribute/DiscriminatorMapType.php Attribute/ExtendsSerializationFor.php Attribute/Groups.php Attribute/Ignore.php Attribute/MaxDepth.php Attribute/SerializedName.php Attribute/SerializedPath.php
 
 use php_value::{Key, PhpArray, Value};
 use symfony_property_access::PropertyPath;
@@ -99,33 +99,21 @@ pub struct DiscriminatorMap {
 }
 
 impl DiscriminatorMap {
-    /// `new DiscriminatorMap($typeProperty, $mapping, $defaultType)`.
+    /// `new DiscriminatorMap($typeProperty, $mapping, $defaultType)`: the
+    /// mapping is checked by the loader, once the types that
+    /// `#[DiscriminatorMapType]` contributes are in it.
     ///
     /// # Errors
     ///
-    /// `InvalidArgumentException` for an empty type property or mapping,
-    /// or a default type that is not mapped.
+    /// `InvalidArgumentException` for an empty type property.
     pub fn new(
         type_property: &str,
         mapping: &PhpArray,
         default_type: Option<&str>,
     ) -> Result<Self> {
-        let class = format!("{NAMESPACE}DiscriminatorMap");
-        if type_property.is_empty() || type_property == "0" {
+        if is_falsy(type_property) {
             return Err(Error::invalid_argument(format!(
-                "Parameter \"typeProperty\" given to \"{class}\" cannot be empty."
-            )));
-        }
-        if mapping.is_empty() {
-            return Err(Error::invalid_argument(format!(
-                "Parameter \"mapping\" given to \"{class}\" cannot be empty."
-            )));
-        }
-        if let Some(default_type) = default_type
-            && !mapping.contains_key(&Key::from(default_type))
-        {
-            return Err(Error::invalid_argument(format!(
-                "Default type \"{default_type}\" given to \"{class}\" must be present in \"mapping\" types."
+                "Parameter \"typeProperty\" given to \"{NAMESPACE}DiscriminatorMap\" cannot be empty."
             )));
         }
         Ok(Self {
@@ -141,6 +129,40 @@ impl DiscriminatorMap {
                 })
                 .collect(),
             default_type: default_type.map(str::to_owned),
+        })
+    }
+}
+
+/// `!$string`.
+fn is_falsy(string: &str) -> bool {
+    string.is_empty() || string == "0"
+}
+
+/// `#[DiscriminatorMapType]`: the type under which a class adds itself to
+/// the discriminator map that a parent class or interface declares.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiscriminatorMapType {
+    pub r#type: String,
+    pub class: String,
+}
+
+impl DiscriminatorMapType {
+    /// `new DiscriminatorMapType($type, $class)`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for an empty type or class.
+    pub fn new(r#type: &str, class: &str) -> Result<Self> {
+        for (parameter, value) in [("type", r#type), ("class", class)] {
+            if is_falsy(value) {
+                return Err(Error::invalid_argument(format!(
+                    "Parameter \"{parameter}\" given to \"{NAMESPACE}DiscriminatorMapType\" cannot be empty."
+                )));
+            }
+        }
+        Ok(Self {
+            r#type: r#type.to_owned(),
+            class: class.to_owned(),
         })
     }
 }
@@ -219,19 +241,55 @@ impl MaxDepth {
     }
 }
 
+/// The `$groups` of `#[SerializedName]` and `#[SerializedPath]`, checked.
+fn name_groups(short: &str, groups: &Value) -> Result<Vec<String>> {
+    let values = string_or_array(groups);
+    if values.is_empty() {
+        return Err(Error::invalid_argument(format!(
+            "Parameter \"groups\" given to \"{NAMESPACE}{short}\" must not be empty, omit it to apply to every group."
+        )));
+    }
+    let mut names = Vec::new();
+    for group in values {
+        match group {
+            Value::String(s) if !s.as_bytes().is_empty() => {
+                names.push(s.to_string_lossy().into_owned());
+            }
+            other => {
+                return Err(Error::invalid_argument(format!(
+                    "Parameter \"groups\" given to \"{NAMESPACE}{short}\" must be a string or an array of non-empty strings, \"{}\" given.",
+                    other.debug_type()
+                )));
+            }
+        }
+    }
+    Ok(names)
+}
+
 /// `#[SerializedName]`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SerializedName {
     pub serialized_name: String,
+    pub groups: Vec<String>,
 }
 
 impl SerializedName {
-    /// `new SerializedName($serializedName)`.
+    /// `new SerializedName($serializedName)`: the name for every group.
     ///
     /// # Errors
     ///
     /// `InvalidArgumentException` for an empty name.
     pub fn new(serialized_name: &str) -> Result<Self> {
+        Self::with_groups(serialized_name, &Value::from("*"))
+    }
+
+    /// `new SerializedName($serializedName, $groups)`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for an empty name, no group, or a group
+    /// that is not a non-empty string.
+    pub fn with_groups(serialized_name: &str, groups: &Value) -> Result<Self> {
         if serialized_name.is_empty() {
             return Err(Error::invalid_argument(format!(
                 "Parameter given to \"{NAMESPACE}SerializedName\" must be a non-empty string."
@@ -239,6 +297,7 @@ impl SerializedName {
         }
         Ok(Self {
             serialized_name: serialized_name.to_owned(),
+            groups: name_groups("SerializedName", groups)?,
         })
     }
 }
@@ -247,23 +306,36 @@ impl SerializedName {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SerializedPath {
     pub serialized_path: PropertyPath,
+    pub groups: Vec<String>,
 }
 
 impl SerializedPath {
-    /// `new SerializedPath($serializedPath)`.
+    /// `new SerializedPath($serializedPath)`: the path for every group.
     ///
     /// # Errors
     ///
     /// `InvalidArgumentException` for a path that is not a valid property
     /// path.
     pub fn new(serialized_path: &str) -> Result<Self> {
-        PropertyPath::new(serialized_path)
-            .map(|serialized_path| Self { serialized_path })
-            .map_err(|_| {
-                Error::invalid_argument(format!(
-                    "Parameter given to \"{NAMESPACE}SerializedPath\" must be a valid property path."
-                ))
-            })
+        Self::with_groups(serialized_path, &Value::from("*"))
+    }
+
+    /// `new SerializedPath($serializedPath, $groups)`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for a path that is not a valid property
+    /// path, no group, or a group that is not a non-empty string.
+    pub fn with_groups(serialized_path: &str, groups: &Value) -> Result<Self> {
+        let serialized_path = PropertyPath::new(serialized_path).map_err(|_| {
+            Error::invalid_argument(format!(
+                "Parameter given to \"{NAMESPACE}SerializedPath\" must be a valid property path."
+            ))
+        })?;
+        Ok(Self {
+            serialized_path,
+            groups: name_groups("SerializedPath", groups)?,
+        })
     }
 }
 
@@ -272,6 +344,7 @@ impl SerializedPath {
 pub enum SerializerAttribute {
     Context(Context),
     DiscriminatorMap(DiscriminatorMap),
+    DiscriminatorMapType(DiscriminatorMapType),
     ExtendsSerializationFor(ExtendsSerializationFor),
     Groups(Groups),
     Ignore,
@@ -281,9 +354,10 @@ pub enum SerializerAttribute {
 }
 
 /// The short names of the attribute classes.
-const KNOWN: [&str; 8] = [
+const KNOWN: [&str; 9] = [
     "Context",
     "DiscriminatorMap",
+    "DiscriminatorMapType",
     "ExtendsSerializationFor",
     "Groups",
     "Ignore",
@@ -334,6 +408,7 @@ impl SerializerAttribute {
 
     fn build(short: &str, class: &str, arguments: &PhpArray) -> Result<Self> {
         let empty = || Some(Value::Array(PhpArray::new()));
+        let every_group = || Some(Value::Array(PhpArray::list([Value::from("*")])));
         let bind = |parameters: &[attribute::AttributeParameter]| {
             attribute::bind(class, parameters, arguments).map_err(Error::php)
         };
@@ -355,7 +430,7 @@ impl SerializerAttribute {
             "DiscriminatorMap" => {
                 let v = bind(&[
                     ("typeProperty", "string", None),
-                    ("mapping", "array", None),
+                    ("mapping", "array", empty()),
                     ("defaultType", "?string", Some(Value::Null)),
                 ])?;
                 let default_type = match &v[2] {
@@ -368,6 +443,13 @@ impl SerializerAttribute {
                     &string_argument(&v, 0),
                     &array_value(&v[1]),
                     default_type.as_deref(),
+                )?)
+            }
+            "DiscriminatorMapType" => {
+                let v = bind(&[("type", "string", None), ("class", "string", None)])?;
+                Self::DiscriminatorMapType(DiscriminatorMapType::new(
+                    &string_argument(&v, 0),
+                    &string_argument(&v, 1),
                 )?)
             }
             "ExtendsSerializationFor" => {
@@ -393,12 +475,18 @@ impl SerializerAttribute {
                 Self::MaxDepth(MaxDepth::new(depth)?)
             }
             "SerializedName" => {
-                let v = bind(&[("serializedName", "string", None)])?;
-                Self::SerializedName(SerializedName::new(&string_argument(&v, 0))?)
+                let v = bind(&[
+                    ("serializedName", "string", None),
+                    ("groups", "string|array", every_group()),
+                ])?;
+                Self::SerializedName(SerializedName::with_groups(&string_argument(&v, 0), &v[1])?)
             }
             _ => {
-                let v = bind(&[("serializedPath", "string", None)])?;
-                Self::SerializedPath(SerializedPath::new(&string_argument(&v, 0))?)
+                let v = bind(&[
+                    ("serializedPath", "string", None),
+                    ("groups", "string|array", every_group()),
+                ])?;
+                Self::SerializedPath(SerializedPath::with_groups(&string_argument(&v, 0), &v[1])?)
             }
         })
     }

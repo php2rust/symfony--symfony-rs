@@ -188,6 +188,42 @@ impl GuzzleResponseObject {
     }
 }
 
+/// A Guzzle request (`GuzzleHttp\Psr7\Request`) as a PHP object.
+pub struct GuzzleRequestObject(pub Request);
+
+impl fmt::Debug for GuzzleRequestObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("GuzzleRequestObject")
+    }
+}
+
+impl PhpObject for GuzzleRequestObject {
+    fn class(&self) -> &'static str {
+        "GuzzleHttp\\Psr7\\Request"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        matches!(
+            class.trim_start_matches('\\'),
+            "Psr\\Http\\Message\\RequestInterface" | "Psr\\Http\\Message\\MessageInterface"
+        )
+    }
+}
+
+impl GuzzleRequestObject {
+    /// The request a PHP object holds, if it is one.
+    pub fn of(value: &Value) -> Option<&Request> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()
+            .map(|object| &object.0)
+    }
+}
+
 /// A PSR-7 stream (`Psr\Http\Message\StreamInterface`) as a PHP object.
 pub struct StreamObject(pub PsrStream);
 
@@ -719,7 +755,7 @@ impl Inner {
                     "An error was encountered during the on_headers event",
                     &pending.request,
                     &psr_response,
-                    e.into_value(),
+                    Some(e.into_value()),
                 );
                 fire_on_stats(
                     &guzzle_opts,
@@ -797,14 +833,41 @@ impl Inner {
             let _ = body.seek(0, Whence::Set);
         }
 
+        let reason = isset(&pending.options, "on_trailers").and_then(|on_trailers| {
+            let trailers = response.get_info(Some("trailers"));
+            if trailers.is_null() {
+                return Some(create_request_exception(
+                    format!(
+                        "Cannot honor the \"on_trailers\" request option: \"{}\" does not expose response trailers.",
+                        self.client.class_name()
+                    ),
+                    &pending.request,
+                    psr_response,
+                    None,
+                ));
+            }
+
+            let request = Value::new_object(GuzzleRequestObject(pending.request.clone()));
+            let e = callback::call(on_trailers, &[trailers, psr_value.clone(), request]).err()?;
+            Some(create_request_exception(
+                "An error was encountered during the on_trailers event",
+                &pending.request,
+                psr_response,
+                Some(e.into_value()),
+            ))
+        });
+
         fire_on_stats(
             &pending.options,
             &pending.request,
             Some(psr_response),
-            None,
+            reason.clone(),
             response,
         )?;
-        settle(&pending.promise, Ok(psr_value.clone()))
+        settle(
+            &pending.promise,
+            reason.map_or_else(|| Ok(psr_value.clone()), Err),
+        )
     }
 
     /// `getRedirectOrigin($request)`: the URI of the first request of the
@@ -860,7 +923,7 @@ impl Inner {
                     Some(e.clone()),
                     response,
                 )?;
-                create_request_exception(message, &pending.request, psr_response, e)
+                create_request_exception(message, &pending.request, psr_response, Some(e))
             } else {
                 // No headers received: connection-level failure.
                 fire_on_stats(
@@ -1002,14 +1065,14 @@ fn create_request_exception(
     message: impl Into<PhpString>,
     request: &Request,
     psr_response: &GuzzleResponse,
-    previous: Value,
+    previous: Option<Value>,
 ) -> Value {
     TransferException::response(
         ResponseClass::Response,
         message,
         request.clone(),
         psr_response.clone(),
-        Some(previous),
+        previous,
     )
     .into_value()
 }

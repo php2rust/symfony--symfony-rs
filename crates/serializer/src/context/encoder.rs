@@ -239,6 +239,21 @@ impl XmlEncoderContextBuilder {
             nullable(preserve_numeric_keys),
         )
     }
+
+    /// `withBooleanRepr($booleanRepr)`: the strings that represent true
+    /// and false when encoding, for example `['true', 'false']` or
+    /// `['yes', 'no']`.
+    #[must_use]
+    pub fn with_boolean_repr(self, boolean_repr: Option<PhpArray>) -> Self {
+        self.with(xml_encoder::BOOLEAN_REPR, nullable(boolean_repr))
+    }
+
+    /// `withForceCollection($forceCollection)`: the tags that must always
+    /// be decoded as a collection, even when there is only one occurrence.
+    #[must_use]
+    pub fn with_force_collection(self, force_collection: Option<PhpArray>) -> Self {
+        self.with(xml_encoder::FORCE_COLLECTION, nullable(force_collection))
+    }
 }
 
 #[cfg(feature = "yaml")]

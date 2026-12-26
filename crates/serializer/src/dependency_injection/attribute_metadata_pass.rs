@@ -60,6 +60,8 @@ impl CompilerPassInterface for AttributeMetadataPass {
 
         // $taggedClasses[$for][$class] = true, in insertion order.
         let mut mapped_classes: Vec<(String, Vec<String>)> = Vec::new();
+        // $discriminatorMapTypes[$for][$type] = $class
+        let mut discriminator_map_types: BTreeMap<Vec<u8>, PhpArray> = BTreeMap::new();
         let definitions: Vec<_> = container
             .get_definitions()
             .iter()
@@ -79,6 +81,31 @@ impl CompilerPassInterface for AttributeMetadataPass {
                     .and_then(|attributes| attributes.get(&Key::from("for")))
                     .filter(|value| !value.is_null())
                     .map_or_else(|| class.clone(), super::string_of);
+                let attribute = |name: &str| {
+                    attributes
+                        .as_array()
+                        .and_then(|attributes| attributes.get(&Key::from(name)))
+                };
+
+                if attribute("discriminator_map_type").is_some_and(Value::is_truthy) {
+                    check_discriminator_map_type(container, &class, &for_)?;
+                    let ty = attribute("type").map_or_default(super::string_of);
+                    let types = discriminator_map_types
+                        .entry(for_.clone().into_bytes())
+                        .or_default();
+                    if let Some(mapped) = types.get(&Key::from(ty.as_str()))
+                        && *mapped != Value::from(class.as_str())
+                    {
+                        return Err(mapping_exception(format!(
+                            "Discriminator map type \"{ty}\" for \"{for_}\" is already mapped to \"{}\".",
+                            super::string_of(mapped)
+                        )));
+                    }
+                    types.insert(ty.as_str(), Value::from(class.as_str()));
+
+                    continue;
+                }
+
                 if class != for_ {
                     check_source_maps_to_target(container, &class, &for_)?;
                 }
@@ -92,6 +119,28 @@ impl CompilerPassInterface for AttributeMetadataPass {
                     None => mapped_classes.push((for_, vec![class.clone()])),
                 }
             }
+        }
+
+        // ksort($discriminatorMapTypes)
+        let discriminator_map_types: PhpArray = discriminator_map_types
+            .into_iter()
+            .map(|(for_, types)| (Key::from_bytes(&for_), Value::Array(types)))
+            .collect();
+        let classes: Vec<String> = mapped_classes
+            .iter()
+            .map(|(for_, _)| for_.clone())
+            .chain(
+                discriminator_map_types
+                    .keys()
+                    .map(|for_| super::string_of(&for_.to_value())),
+            )
+            .collect();
+        container
+            .get_definition("serializer.mapping.attribute_loader")?
+            .set_argument(2, Value::Array(discriminator_map_types));
+
+        if container.has_definition("property_info.cache_warmer") {
+            add_classes_to_property_info_cache_warmer(container, classes)?;
         }
 
         if mapped_classes.is_empty() {
@@ -127,8 +176,17 @@ fn check_source_maps_to_target(
     source: &str,
     target: &str,
 ) -> Result<()> {
-    let source = reflection_class(container, source)?;
-    let target = reflection_class(container, target)?;
+    let source = reflection_class(container, source, || {
+        format!(
+            "Class \"{source}\" cannot extend serialization for \"{target}\" because it cannot be found."
+        )
+    })?;
+    let target = reflection_class(container, target, || {
+        format!(
+            "Class \"{}\" cannot extend serialization for \"{target}\" because the target class cannot be found.",
+            source.name
+        )
+    })?;
 
     for property in &source.properties {
         if !target.properties.iter().any(|p| p.name == property.name) {
@@ -154,20 +212,77 @@ fn check_source_maps_to_target(
     Ok(())
 }
 
-/// `$container->getReflectionClass($class)`, which throws for a class
-/// that does not exist.
+/// `checkDiscriminatorMapType($container, $source, $target)`: `source` is
+/// a subtype of `target`.
+fn check_discriminator_map_type(
+    container: &mut ContainerBuilder,
+    source: &str,
+    target: &str,
+) -> Result<()> {
+    let source = reflection_class(container, source, || {
+        format!(
+            "Class \"{source}\" cannot add a discriminator map type for \"{target}\" because it cannot be found."
+        )
+    })?;
+    let target = reflection_class(container, target, || {
+        format!(
+            "Class \"{}\" cannot add a discriminator map type for \"{target}\" because the target class cannot be found.",
+            source.name
+        )
+    })?;
+    if !container.class_registry().is_a(&source.name, &target.name) {
+        return Err(mapping_exception(format!(
+            "Class \"{}\" cannot add a discriminator map type for \"{}\" because it is not a subtype of it.",
+            source.name, target.name
+        )));
+    }
+    Ok(())
+}
+
+/// `addClassesToPropertyInfoCacheWarmer($container, $classes)`.
+fn add_classes_to_property_info_cache_warmer(
+    container: &mut ContainerBuilder,
+    mut classes: Vec<String>,
+) -> Result<()> {
+    if container.has_definition("serializer.mapping.chain_loader") {
+        // the classes mapped by files, collected per loader
+        let mapped_classes = container
+            .get_definition("serializer.mapping.chain_loader")?
+            .argument(1)?;
+        for mapped_classes in super::as_array(&mapped_classes).values() {
+            classes.extend(
+                super::as_array(mapped_classes)
+                    .keys()
+                    .map(|class| super::string_of(&class.to_value())),
+            );
+        }
+    }
+
+    let warmer = container.get_definition("property_info.cache_warmer")?;
+    classes.extend(
+        super::as_array(&warmer.argument(1)?)
+            .values()
+            .map(super::string_of),
+    );
+    classes.sort();
+    classes.dedup();
+    warmer.replace_argument(
+        1,
+        Value::Array(PhpArray::list(classes.into_iter().map(Value::from))),
+    )?;
+    Ok(())
+}
+
+/// `$container->getReflectionClass($class)`, or the mapping exception
+/// with `message` for a class that does not exist.
 fn reflection_class(
     container: &mut ContainerBuilder,
     class: &str,
+    message: impl FnOnce() -> String,
 ) -> Result<std::sync::Arc<ClassMetadata>> {
     container
         .get_reflection_class(Some(class), true)?
-        .ok_or_else(|| {
-            Error::new(
-                ErrorKind::Other("ReflectionException".to_owned()),
-                format!("Class \"{class}\" does not exist"),
-            )
-        })
+        .ok_or_else(|| mapping_exception(message()))
 }
 
 fn mapping_exception(message: String) -> Error {
@@ -260,7 +375,16 @@ fn tag_classes_with_attributes_on_non_public_members(
         .map(|(_, definition)| definition.clone())
         .collect();
     for definition in definitions {
-        if definition.has_tag("serializer.attribute_metadata")
+        // contributing to a discriminator map does not map the attributes of the class itself
+        let maps_attributes = definition
+            .tag("serializer.attribute_metadata")
+            .values()
+            .any(|tag| {
+                !super::as_array(tag)
+                    .get(&Key::from("discriminator_map_type"))
+                    .is_some_and(Value::is_truthy)
+            });
+        if maps_attributes
             || !definition.is_autoconfigured()
             || (definition.is_abstract() && !definition.has_tag("container.excluded"))
             || definition.has_tag("container.ignore_attributes")

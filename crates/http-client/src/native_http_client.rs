@@ -371,6 +371,10 @@ impl NativeHttpClient {
 }
 
 impl HttpClientInterface for NativeHttpClient {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn reset(&self) {
         Self::reset(self);
     }
@@ -741,6 +745,7 @@ impl RedirectResolver {
     ///
     /// A `TransportException` for a host that does not resolve, or what
     /// `on_progress` throws.
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     pub fn resolve(
         &mut self,
         multi: &NativeClientState,
@@ -787,7 +792,10 @@ impl RedirectResolver {
             core.info
                 .insert("redirect_url", Value::String(url.implode().into()));
             let count = php_value::numeric::int_cast(&core.info("redirect_count"));
-            if count >= self.max_redirects {
+            if count >= self.max_redirects
+                || (url.scheme.as_deref() == Some(b"http:")
+                    && base.scheme.as_deref() == Some(b"https:"))
+            {
                 return Ok(None);
             }
             core.info.insert("url", Value::Array(url.to_array()));

@@ -541,6 +541,28 @@ fn testNormalizeNoPropertyInGroup() {
     groups::test_normalize_no_property_in_group(&get_normalizer_for_groups());
 }
 
+#[test]
+fn testNormalizeWithDefaultGroups() {
+    groups::test_normalize_with_default_groups(&get_normalizer_for_groups());
+}
+
+#[test]
+fn testNormalizeWithDefaultGroupsAndUngroupedProperty() {
+    groups::test_normalize_with_default_groups_and_ungrouped_property(&get_normalizer_for_groups());
+}
+
+#[test]
+fn testNormalizeWithDefaultGroupsAndCustomGroups() {
+    groups::test_normalize_with_default_groups_and_custom_groups(&get_normalizer_for_groups());
+}
+
+#[test]
+fn testNormalizeNestedObjectsWithDefaultGroupsAndCustomGroups() {
+    groups::test_normalize_nested_objects_with_default_groups_and_custom_groups(
+        &get_normalizer_for_groups(),
+    );
+}
+
 // --- IgnoredAttributesTestTrait ---
 
 #[test]
@@ -1009,6 +1031,11 @@ impl symfony_property_info::PropertyAccessExtractor for ConversionExtractor {
     ) -> TypeInfoResult<Option<bool>> {
         Ok(Some(!is_conversion_attributes(class, property)))
     }
+}
+
+impl symfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
+    for ConversionExtractor
+{
 }
 
 impl symfony_property_info::PropertyListExtractor for ConversionExtractor {
@@ -2268,6 +2295,103 @@ fn get_normalizer_for_accessors(accessor_prefixes: Option<&[&str]>) -> ObjectNor
     .unwrap()
 }
 
+/// An extractor written before `PropertyNameExtractorInterface` existed.
+#[derive(Debug)]
+struct WithoutPropertyNames;
+
+impl symfony_property_info::PropertyAccessExtractor for WithoutPropertyNames {
+    fn is_readable(
+        &self,
+        _: &str,
+        _: &str,
+        _: &symfony_property_info::Context,
+    ) -> TypeInfoResult<Option<bool>> {
+        Ok(Some(true))
+    }
+
+    fn is_writable(
+        &self,
+        _: &str,
+        _: &str,
+        _: &symfony_property_info::Context,
+    ) -> TypeInfoResult<Option<bool>> {
+        Ok(Some(true))
+    }
+}
+
+impl symfony_property_info::PropertyListExtractor for WithoutPropertyNames {
+    fn get_properties(
+        &self,
+        _: &str,
+        _: &symfony_property_info::Context,
+    ) -> TypeInfoResult<Option<Vec<String>>> {
+        Ok(None)
+    }
+}
+
+impl symfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
+    for WithoutPropertyNames
+{
+}
+
+#[test]
+fn testNormalizeWithAnExtractorThatDoesNotExtractPropertyNames() {
+    declared::declare();
+    let normalizer = component(
+        ObjectNormalizer::new(ObjectNormalizerArgs {
+            property_info_extractor: Some(Arc::new(WithoutPropertyNames)),
+            ..ObjectNormalizerArgs::default()
+        })
+        .unwrap(),
+    );
+    let _serializer = serializer(vec![normalizer.clone()]);
+
+    let obj = new_object_dummy();
+    declared::call(&obj, "setFoo", &["foo".into()]);
+    write(&obj, "bar", "bar");
+
+    let data =
+        support::normalize(&normalizer, &Value::Object(obj), None, &PhpArray::new()).unwrap();
+    let data = data.as_array().unwrap();
+
+    assert_eq!(Some(&Value::from("foo")), data.get(&"foo".into()));
+    assert_eq!(Some(&Value::from("bar")), data.get(&"bar".into()));
+}
+
+/// `assertSame($expected, $actual)` of an array.
+#[track_caller]
+fn assert_same(expected: PhpArray, actual: &Value) {
+    assert!(Value::Array(expected).identical(actual), "{actual:?}");
+}
+
+#[test]
+fn testNormalizeContainingWithAccessorsAttribute() {
+    let normalizer = get_normalizer_for_accessors(None);
+    let object = declared::value(
+        &declared::fixture("ContainingWithAccessorsDummy"),
+        &["Alice".into(), 5.into(), true.into()],
+    );
+    assert_same(
+        php_array!["name" => "Alice", "priority" => 5, "active" => true],
+        &norm(&normalizer, &object, None, &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testDenormalizeContainingWithAccessorsAttribute() {
+    let normalizer = get_normalizer_for_accessors(None);
+    let object = denorm(
+        &normalizer,
+        php_array!["name" => "Bob", "priority" => 3],
+        &declared::fixture("ContainingWithAccessorsDummy"),
+        None,
+        &PhpArray::new(),
+    )
+    .unwrap();
+    assert_eq!(Value::from("Bob"), call(&object, "retrieveName"));
+    assert_eq!(Value::from(3), call(&object, "currentPriority"));
+}
+
 #[test]
 fn testNormalizeWithMethodNamesSimilarToAccessors() {
     let normalizer = get_normalizer_for_accessors(None);
@@ -2462,6 +2586,105 @@ fn testPrecedenceOfAccessorMethods() {
     );
 }
 
+/// `new class { ... }` at `line`: each private `bool` property with an
+/// attribute of the component, and the method of the same name that
+/// returns it.
+fn accessor_named_class(line: u32, properties: &[(&str, bool, &str, &str)]) -> Value {
+    use php_value::reflection::{ClassInfo, Visibility};
+    use symfony_serializer::php::attribute::{Attribute, ClassAttributes};
+
+    declared::declare();
+    let name = declared::anonymous(
+        "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php",
+        line,
+    );
+    if !symfony_serializer::php::class_exists(&name) {
+        let mut info = ClassInfo::new(&name);
+        let mut attributes = ClassAttributes::default();
+        let mut bodies: Vec<(&str, declared::RustBody)> = Vec::new();
+        for (property, value, attribute, argument) in properties {
+            info = info.property(anon_property(
+                &name,
+                property,
+                Visibility::Private,
+                Some("bool"),
+                Some((*value).into()),
+            ));
+            attributes.properties.push((
+                (*property).to_owned(),
+                vec![Attribute::new(
+                    &format!("Symfony\\Component\\Serializer\\Attribute\\{attribute}"),
+                    php_array![*argument],
+                )],
+            ));
+            let body: declared::RustBody = match *property {
+                "getReady" => |this, _| this.get("getReady"),
+                "hasAnswers" => |this, _| this.get("hasAnswers"),
+                "canSubscribe" => |this, _| this.get("canSubscribe"),
+                _ => |this, _| this.get("isActive"),
+            };
+            bodies.push((property, body));
+        }
+        for (property, ..) in properties {
+            info = info.method(declared::signature(&name, &format!("{property}(): bool")));
+        }
+        declared::define(info, &bodies, attributes);
+    }
+    declared::value(&name, &[])
+}
+
+#[test]
+fn testSerializedNamesOnPropertiesNamedLikeAccessors() {
+    let object = accessor_named_class(
+        1811,
+        &[
+            ("getReady", false, "SerializedName", "get_ready"),
+            ("hasAnswers", true, "SerializedName", "has_answers"),
+            ("canSubscribe", false, "SerializedName", "can_subscribe"),
+            ("isActive", true, "SerializedName", "is_active"),
+        ],
+    );
+    assert_same(
+        php_array![
+            "get_ready" => false,
+            "has_answers" => true,
+            "can_subscribe" => false,
+            "is_active" => true,
+        ],
+        &norm(
+            &metadata_aware_normalizer(),
+            &object,
+            None,
+            &PhpArray::new(),
+        ),
+    );
+}
+
+#[test]
+fn testSerializedPathOnPropertyNamedLikeItsAccessor() {
+    let object = accessor_named_class(
+        1857,
+        &[("isActive", true, "SerializedPath", "[flags][active]")],
+    );
+    assert_same(
+        php_array!["flags" => php_array!["active" => true]],
+        &norm(&attribute_normalizer(), &object, None, &PhpArray::new()),
+    );
+}
+
+/// `new ObjectNormalizer($classMetadataFactory, new
+/// MetadataAwareNameConverter($classMetadataFactory))`.
+fn metadata_aware_normalizer() -> ObjectNormalizer {
+    declared::declare();
+    let factory = class_metadata_factory();
+    ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(factory.clone()),
+        name_converter: Some(Arc::new(MetadataAwareNameConverter::new(factory, None))),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap()
+}
+
 #[test]
 fn testIsserPrefersBaseNameWhenNoCollision() {
     let object = declared::value(&local("ObjectWithIsPrefixedPropertyOnly"), &[true.into()]);
@@ -2491,6 +2714,102 @@ fn testIsserKeepsPrefixWhenPublicPropertyCollidesWithoutGetter() {
     );
     assert_equals(
         php_array!["isPublished" => true, "published" => "live"],
+        &norm(&plain(), &object, None, &PhpArray::new()),
+    );
+}
+
+/// `new ObjectWithIsPrefixedPropertiesAndSetters(true, false)`.
+fn is_prefixed_with_setters() -> Value {
+    declared::value(
+        &local("ObjectWithIsPrefixedPropertiesAndSetters"),
+        &[true.into(), false.into()],
+    )
+}
+
+#[test]
+fn testNormalizeDoesNotAddAttributesForSetters() {
+    assert_same(
+        php_array!["published" => true, "children" => false],
+        &norm(
+            &plain(),
+            &is_prefixed_with_setters(),
+            None,
+            &PhpArray::new(),
+        ),
+    );
+}
+
+#[test]
+fn testNormalizeDoesNotAddAttributesForWithAccessorsSetters() {
+    let object = declared::value(&local("ObjectWithAccessorsSetterOnIsPrefixedProperty"), &[]);
+    assert_same(
+        php_array!["enabled" => true],
+        &norm(&plain(), &object, None, &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testNormalizeWithAPropertyInfoExtractorWithoutPropertyNameExtractors() {
+    declared::declare();
+    let extractor = || Arc::new(ReflectionExtractor::default());
+    let property_info_extractor = PropertyInfoExtractor::new(
+        vec![extractor()],
+        vec![extractor()],
+        vec![],
+        vec![extractor()],
+        vec![extractor()],
+    );
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        property_info_extractor: Some(Arc::new(property_info_extractor)),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    assert_same(
+        php_array!["published" => true, "children" => false],
+        &norm(
+            &normalizer,
+            &is_prefixed_with_setters(),
+            None,
+            &PhpArray::new(),
+        ),
+    );
+}
+
+#[test]
+fn testNormalizeKeepsTheConventionalNamesOfGettersWithAcronyms() {
+    let object = declared::value(&local("ObjectWithAcronymGetters"), &[]);
+    assert_same(
+        php_array!["uRL" => "https://symfony.com", "iD" => 42],
+        &norm(&plain(), &object, None, &PhpArray::new()),
+    );
+    assert_same(
+        php_array!["uRL" => "https://symfony.com", "identifier" => 42],
+        &norm(
+            &metadata_aware_normalizer(),
+            &object,
+            None,
+            &PhpArray::new(),
+        ),
+    );
+}
+
+#[test]
+fn testNormalizeIgnoresMethodsWithUppercaseAccessorPrefixes() {
+    let object = declared::value(&local("ObjectWithUppercaseAccessorPrefixes"), &[]);
+    assert_same(
+        PhpArray::new(),
+        &norm(&plain(), &object, None, &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testNormalizeWithAccessorsOnGettersWithUppercaseLetters() {
+    let object = declared::value(
+        &local("ObjectWithAccessorsOnGettersWithUppercaseLetters"),
+        &[],
+    );
+    assert_same(
+        php_array!["url" => "https://symfony.com", "isbn" => "978-2-1234-5680-3"],
         &norm(&plain(), &object, None, &PhpArray::new()),
     );
 }
@@ -2578,7 +2897,7 @@ fn testDiscriminatorTypePropertyRenamedByNameConverter() {
             .unwrap(),
     );
     assert_equals(
-        object.clone(),
+        object,
         &serializer
             .denormalize(
                 data,
@@ -2588,17 +2907,44 @@ fn testDiscriminatorTypePropertyRenamedByNameConverter() {
             )
             .unwrap(),
     );
-    assert_equals(
-        object,
-        &serializer
-            .denormalize(
+}
+
+/// Runs `f`, which triggers `$message` once.
+#[track_caller]
+fn expect_deprecation<T>(message: &str, f: impl FnOnce() -> T) -> T {
+    let (result, deprecations) = symfony_deprecation_contracts::collect(f);
+    let messages: Vec<_> = deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message))
+        .collect();
+    assert_eq!(vec![message], messages);
+    result
+}
+
+#[test]
+fn testDiscriminatorTypePropertyFromItsPhpName() {
+    let normalizer = discriminator_normalizer(
+        Some(Arc::new(
+            symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true),
+        )),
+        class_metadata_factory(),
+    );
+    let serializer = serializer(vec![component(normalizer)]);
+    let object = declared::new(&local("CamelCaseDiscriminatorDummyTypeA"), &[]);
+    write(&object, "someValue", "foo");
+
+    let result = expect_deprecation(
+        "Since symfony/serializer 8.2: Denormalizing the \"objectType\" property of class \"Symfony\\Component\\Serializer\\Tests\\Normalizer\\CamelCaseDiscriminatorDummyTypeA\" from its PHP name is deprecated and the key will be ignored in 9.0, use the \"object_type\" key instead.",
+        || {
+            serializer.denormalize(
                 php_array!["objectType" => "type_a", "some_value" => "foo"].into(),
-                &base,
+                &local("CamelCaseDiscriminatorDummy"),
                 None,
                 &PhpArray::new(),
             )
-            .unwrap(),
+        },
     );
+    assert_equals(Value::Object(object), &result.unwrap());
 }
 
 #[test]
@@ -2674,15 +3020,63 @@ fn testNameConverterWithWrongCaseAndAllowExtraAttributesFalse() {
 }
 
 #[test]
+fn testNameConverterDoesNotDeprecateRawKeysThatAreNotDenormalized() {
+    let normalizer = snake_case_normalizer();
+    let (result, deprecations) = symfony_deprecation_contracts::collect(|| {
+        denorm(
+            &normalizer,
+            php_array![
+                "some_camel_case_property" => 1,
+                "otherCamelCaseProperty" => 2,
+                "ignoredCamelCaseProperty" => 3,
+                "unknownCamelCaseProperty" => 4,
+            ],
+            &local("NameConverterRawKeyDummy"),
+            None,
+            &php_array!["groups" => php_array!["a"]],
+        )
+    });
+    let result = result.unwrap();
+    assert!(deprecations.is_empty(), "{deprecations:?}");
+    assert_eq!(Value::from(1), read(&result, "someCamelCaseProperty"));
+    assert_eq!(Value::from(0), read(&result, "otherCamelCaseProperty"));
+    assert_eq!(Value::from(0), read(&result, "ignoredCamelCaseProperty"));
+}
+
+#[test]
+fn testNameConverterWithRawKeyIsDeprecated() {
+    let normalizer = snake_case_normalizer();
+    let result = expect_deprecation(
+        "Since symfony/serializer 8.2: Denormalizing the \"someCamelCaseProperty\" property of class \"Symfony\\Component\\Serializer\\Tests\\Normalizer\\NameConverterRawKeyDummy\" from its PHP name is deprecated and the key will be ignored in 9.0, use the \"some_camel_case_property\" key instead.",
+        || {
+            denorm(
+                &normalizer,
+                php_array!["someCamelCaseProperty" => 1],
+                &local("NameConverterRawKeyDummy"),
+                None,
+                &php_array!["groups" => php_array!["a"]],
+            )
+        },
+    )
+    .unwrap();
+    assert_eq!(Value::from(1), read(&result, "someCamelCaseProperty"));
+}
+
+#[test]
 fn testNameConverterWithWrongCaseAndAllowExtraAttributesTrue() {
     let normalizer = snake_case_normalizer();
     let context = php_array!["allow_extra_attributes" => true];
-    let result = denorm(
-        &normalizer,
-        php_array!["someCamelCaseProperty" => 999],
-        &local("NameConverterTestDummy"),
-        None,
-        &context,
+    let result = expect_deprecation(
+        "Since symfony/serializer 8.2: Denormalizing the \"someCamelCaseProperty\" property of class \"Symfony\\Component\\Serializer\\Tests\\Normalizer\\NameConverterTestDummy\" from its PHP name is deprecated and the key will be ignored in 9.0, use the \"some_camel_case_property\" key instead.",
+        || {
+            denorm(
+                &normalizer,
+                php_array!["someCamelCaseProperty" => 999],
+                &local("NameConverterTestDummy"),
+                None,
+                &context,
+            )
+        },
     )
     .unwrap();
     assert_eq!(Value::from(0), read(&result, "someCamelCaseProperty"));
@@ -3187,6 +3581,50 @@ fn testDenormalizeDiscriminatorMapKeepsIgnoredAttributes() {
 }
 
 #[test]
+fn testDenormalizeReadonlyConstructorParameters() {
+    let denormalized = denorm(
+        &attribute_normalizer(),
+        php_array!["foo" => "FOO", "bar" => "BAR"],
+        &local("ReadonlyConstructorDummy"),
+        None,
+        &php_array!["allow_extra_attributes" => false],
+    )
+    .unwrap();
+    assert_eq!(Value::from("FOO"), read(&denormalized, "foo"));
+    assert_eq!(Value::from("BAR"), read(&denormalized, "bar"));
+}
+
+#[test]
+fn testDenormalizeReadonlyConstructorParametersWithConstructorExtractionDisabled() {
+    support::expect_error(
+        denorm(
+            &attribute_normalizer(),
+            php_array!["foo" => "FOO", "bar" => "BAR"],
+            &local("ReadonlyConstructorDummy"),
+            None,
+            &php_array!["enable_constructor_extraction" => false],
+        ),
+        "MissingConstructorArgumentsException",
+        None,
+    );
+}
+
+#[test]
+fn testDenormalizeReadonlyPropertyNotInTheConstructorOfTheChildClass() {
+    support::expect_error(
+        denorm(
+            &attribute_normalizer(),
+            php_array!["foo" => "FOO", "baz" => "BAZ"],
+            &local("ReadonlyConstructorChildDummy"),
+            None,
+            &php_array!["allow_extra_attributes" => false],
+        ),
+        "ExtraAttributesException",
+        Some("Extra attributes are not allowed (\"foo\" is unknown)."),
+    );
+}
+
+#[test]
 fn testDenormalizeIgnoresUndeclaredPropertyPathIndexWithMagicSetter() {
     declared::declare();
     let class = anon(
@@ -3406,6 +3844,11 @@ impl symfony_property_info::PropertyListExtractor for IsReadableExtractorMock {
     ) -> TypeInfoResult<Option<Vec<String>>> {
         Ok(None)
     }
+}
+
+impl symfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
+    for IsReadableExtractorMock
+{
 }
 
 /// The `createMock(PropertyAccessorInterface)`: `isReadable` is expected

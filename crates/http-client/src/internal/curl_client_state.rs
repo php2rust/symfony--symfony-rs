@@ -22,7 +22,7 @@
 //!
 //! Upstream: symfony/http-client Internal/CurlClientState.php Internal/DnsCache.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
@@ -165,6 +165,9 @@ pub struct Fields {
     pub dns_cache: DnsCache,
     /// `$pauseExpiries`: when each paused response resumes, in order.
     pub pause_expiries: Vec<(i64, f64)>,
+    /// `$pausedHandles`: the responses that wait for the loop to take what
+    /// they received.
+    pub paused_handles: HashSet<i64>,
     /// `$execCounter`.
     pub exec_counter: i64,
     /// `$logger`.
@@ -189,6 +192,7 @@ impl fmt::Debug for Fields {
             .field("performing", &self.performing)
             .field("dns_cache", &self.dns_cache)
             .field("pause_expiries", &self.pause_expiries)
+            .field("paused_handles", &self.paused_handles)
             .field("exec_counter", &self.exec_counter)
             .field(
                 "ntlm_requires_fresh_connection",
@@ -336,12 +340,19 @@ impl CurlClientState {
         }
     }
 
-    /// `reset()`.
-    pub fn reset(&self) {
-        let mut fields = self.lock();
-        fields.dns_cache.evict();
-        fields.ntlm_requires_fresh_connection.clear();
-        fields.share = None;
+    /// `reset($shutdown)`.
+    pub fn reset(&self, shutdown: bool) {
+        {
+            let mut fields = self.lock();
+            fields.dns_cache.evict();
+            fields.ntlm_requires_fresh_connection.clear();
+            fields.share = None;
+        }
+
+        if shutdown && self.multi().lock().open_handles.is_empty() {
+            // Drop the multi handle to close its idle connections, unless a response still needs it
+            *self.worker.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        }
     }
 
     /// Does what a response asks for on the worker thread: later when
@@ -512,6 +523,44 @@ impl CurlWorker {
                     }
                     Pending::Resume(id) => self.resume(id),
                 }
+            }
+        }
+    }
+
+    /// What `perform()` does with `$pausedHandles`: a handle goes on once
+    /// the loop took what it received, or does not read it any more
+    /// (pausing unread responses can block queued requests when every
+    /// connection is busy).
+    pub fn resume_read(&mut self) {
+        let ids: Vec<i64> = {
+            let mut fields = self.shared.lock();
+            if fields.paused_handles.is_empty() {
+                return;
+            }
+            let multi = self.shared.multi.lock();
+            let ids: Vec<i64> = fields
+                .paused_handles
+                .iter()
+                .copied()
+                .filter(|id| {
+                    multi
+                        .handles_activity
+                        .get(id)
+                        .is_none_or(VecDeque::is_empty)
+                        || !multi.streaming_responses.contains(id)
+                })
+                .filter(|id| fields.pause_expiries.iter().all(|(j, _)| j != id))
+                .collect();
+            drop(multi);
+            for id in &ids {
+                fields.paused_handles.remove(id);
+            }
+            ids
+        };
+        for id in ids {
+            if let Some(handle) = self.attached.get(&id) {
+                // curl_pause($ch, CURLPAUSE_CONT)
+                let _ = handle.unpause_write();
             }
         }
     }

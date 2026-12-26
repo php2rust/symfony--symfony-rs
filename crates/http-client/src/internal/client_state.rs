@@ -30,6 +30,33 @@ pub struct ClientState {
     pub open_handles: HashSet<i64>,
     /// `$lastTimeout`.
     pub last_timeout: Option<f64>,
+    /// `$streamingResponses` of the native and curl client states: the
+    /// responses the running loop reads.
+    pub streaming_responses: HashSet<i64>,
+}
+
+/// `MAX_PENDING_SIZE` of `NativeResponse` and `CurlResponse`: how many
+/// body bytes a response that is streamed may have waiting.
+const MAX_PENDING_SIZE: usize = 1_048_576;
+
+impl ClientState {
+    /// `$pendingSize >= self::MAX_PENDING_SIZE &&
+    /// isset($multi->streamingResponses[$id])`. PHP counts the bytes it
+    /// adds to the activity list and those the loop takes from it; here
+    /// the list itself is measured.
+    pub fn is_full(&self, id: i64) -> bool {
+        self.streaming_responses.contains(&id)
+            && MAX_PENDING_SIZE
+                <= self.handles_activity.get(&id).map_or(0, |activity| {
+                    activity
+                        .iter()
+                        .map(|item| match item {
+                            Activity::Data(data) => data.len(),
+                            _ => 0,
+                        })
+                        .sum()
+                })
+    }
 }
 
 /// A client state shared by a client and its responses.
@@ -54,6 +81,19 @@ impl Multi {
             .entry(id)
             .or_default()
             .push_back(activity);
+    }
+
+    /// `$multi->streamingResponses = array_fill_keys(array_keys($responses),
+    /// true)`.
+    pub fn set_streaming<R>(&self, responses: &[(i64, R)]) {
+        let mut state = self.lock();
+        if state.streaming_responses.len() != responses.len()
+            || responses
+                .iter()
+                .any(|(id, _)| !state.streaming_responses.contains(id))
+        {
+            state.streaming_responses = responses.iter().map(|(id, _)| *id).collect();
+        }
     }
 
     /// The same state.

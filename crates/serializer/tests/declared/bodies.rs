@@ -346,6 +346,52 @@ fn is_equal_to_name(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     Ok(Value::Bool(this.get("name")? == other))
 }
 
+/// `new $class($items)`: a collection class of the tests that extends
+/// `ArrayObject`.
+fn collection(class: &str, items: &[Value]) -> Result<Value, Thrown> {
+    let class = super::class(&format!("Normalizer\\{class}"));
+    super::try_new(&class, items).map(Value::Object)
+}
+
+/// `$this->items = new DummyDtoCollection();`
+fn empty_dto_collection(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    this.set("items", collection("DummyDtoCollection", &[])?)?;
+    Ok(Value::Null)
+}
+
+/// `$this->items = new DummyDtoCollection($items);`
+fn dto_collection_of_items(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.set("items", collection("DummyDtoCollection", &args[..1])?)?;
+    Ok(Value::Null)
+}
+
+/// `$this->items = null === $items ? null : new DummyDtoCollection($items);`
+fn nullable_dto_collection(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    if args[0].is_null() {
+        this.set("items", Value::Null)?;
+        return Ok(Value::Null);
+    }
+    dto_collection_of_items(this, args)
+}
+
+/// `$this->items = new ConcreteDummyCollection();`
+fn empty_concrete_collection(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    this.set("items", collection("ConcreteDummyCollection", &[])?)?;
+    Ok(Value::Null)
+}
+
+/// `DummyWithNamedConstructors::fromItem(DummyDtoItem $value)`: `$dummy =
+/// new self(new DummyChildWithConstructor('')); $dummy->value = $value;
+/// return $dummy;`
+fn from_item(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let child = collection("DummyChildWithConstructor", &[Value::from("")])?;
+    let dummy = collection("DummyWithNamedConstructors", &[child])?;
+    if let Value::Object(object) = &dummy {
+        php_value::reflection::engine::write_property(object, "value", args[0].clone())?;
+    }
+    Ok(dummy)
+}
+
 /// The bodies by `lower-case class::lower-case method`, the class under
 /// `Tests\`.
 /// `StaticConstructorDummy::create($foo)`: `$dummy = new self();
@@ -563,6 +609,52 @@ pub fn bodies() -> HashMap<String, RustBody> {
             "Normalizer\\DummyWithArrayObjectOfDtos",
             "__construct",
             array_object_of_dtos_construct,
+        ),
+        ("DummyNestedUnionListA", "__construct", count_nested_union),
+        (
+            "Normalizer\\DummyWithDummyCollectionOfDtos",
+            "__construct",
+            empty_dto_collection,
+        ),
+        (
+            "Normalizer\\DummyWithDummyCollectionInterfaceOfDtos",
+            "__construct",
+            empty_dto_collection,
+        ),
+        (
+            "Normalizer\\DummyWithDummyCollectionInterfaceOfScalars",
+            "__construct",
+            empty_dto_collection,
+        ),
+        (
+            "Normalizer\\DummyWithDummyCollectionOfDtosAndArrayConstructor",
+            "__construct",
+            dto_collection_of_items,
+        ),
+        (
+            "Normalizer\\DummyWithDummyCollectionOfDtosAndArraySetter",
+            "__construct",
+            empty_dto_collection,
+        ),
+        (
+            "Normalizer\\DummyWithDummyCollectionOfDtosAndArraySetter",
+            "setItems",
+            dto_collection_of_items,
+        ),
+        (
+            "Normalizer\\DummyWithNullableDummyCollectionOfDtosAndNullableArrayConstructor",
+            "__construct",
+            nullable_dto_collection,
+        ),
+        (
+            "Normalizer\\DummyWithAbstractDummyCollectionOfDtos",
+            "__construct",
+            empty_concrete_collection,
+        ),
+        (
+            "Normalizer\\DummyWithNamedConstructors",
+            "fromItem",
+            from_item,
         ),
     ];
     list.into_iter()

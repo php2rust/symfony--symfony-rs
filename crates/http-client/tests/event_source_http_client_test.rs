@@ -20,6 +20,7 @@ use symfony_http_client::{
 
 use crate::php::{assoc, list, s};
 use crate::recorder::recorder;
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 /// The checks of the stub's `request()` callback.
 type RequestCheck = dyn Fn(&str, &[u8], &PhpArray) + Send + Sync;
@@ -532,4 +533,9 @@ fn testEventReceivedInManyChunks() {
     assert_eq!(vec!["foo"], events);
     // Upstream allows 4 seconds; this is a debug build.
     assert!(start.elapsed() < Duration::from_secs(10));
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    client_forwards_the_shutdown_flag(|inner| EventSourceHttpClient::new(inner, 10.0));
 }

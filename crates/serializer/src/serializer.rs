@@ -10,13 +10,16 @@
 //!
 //! Upstream: symfony/serializer Serializer.php
 
+mod weak_serializer;
+
 use std::collections::HashMap;
 use std::fmt;
-use std::sync::{Arc, Mutex, PoisonError, Weak};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_php_call_stack::with_room;
 
+use self::weak_serializer::WeakSerializer;
 use crate::encoder::{ChainDecoder, ChainEncoder, DecoderInterface, EncoderInterface};
 use crate::exception::Error;
 use crate::normalizer::abstract_normalizer::{
@@ -41,14 +44,28 @@ const SCALAR_TYPES: [&str; 4] = ["int", "bool", "float", "string"];
 /// support answer was cached as `true`.
 type CacheEntry = Vec<(usize, bool)>;
 
+/// `$cache[$format][$type]`.
+type Cache = HashMap<(String, String), CacheEntry>;
+
+/// `$sharedNormalizerCache` and `$sharedDenormalizerCache`:
+/// `$cache[$sharedCacheKey][$format][$type]`.
+type SharedCache = LazyLock<Mutex<HashMap<String, Cache>>>;
+
+static SHARED_NORMALIZER_CACHE: SharedCache = LazyLock::new(|| Mutex::new(HashMap::new()));
+static SHARED_DENORMALIZER_CACHE: SharedCache = LazyLock::new(|| Mutex::new(HashMap::new()));
+
 /// `Serializer`.
 pub struct Serializer {
+    /// `$this`, for [`Self::shutdown`].
+    this: Weak<Self>,
     normalizers: Vec<Component>,
+    encoders: Vec<Component>,
     encoder: ChainEncoder,
     decoder: ChainDecoder,
     default_context: Context,
-    normalizer_cache: Mutex<HashMap<(String, String), CacheEntry>>,
-    denormalizer_cache: Mutex<HashMap<(String, String), CacheEntry>>,
+    shared_cache_key: Option<String>,
+    normalizer_cache: Mutex<Cache>,
+    denormalizer_cache: Mutex<Cache>,
 }
 
 impl fmt::Debug for Serializer {
@@ -91,6 +108,23 @@ impl Serializer {
         encoders: Vec<Component>,
         default_context: Context,
     ) -> Result<Arc<Self>> {
+        Self::with_shared_cache_key(normalizers, encoders, default_context, None)
+    }
+
+    /// `new Serializer($normalizers, $encoders, $defaultContext,
+    /// $sharedCacheKey)`: serializers created with the same key and
+    /// normalizers of the same classes share which normalizers support
+    /// which types.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::new`].
+    pub fn with_shared_cache_key(
+        normalizers: Vec<Component>,
+        encoders: Vec<Component>,
+        default_context: Context,
+        shared_cache_key: Option<&str>,
+    ) -> Result<Arc<Self>> {
         // PHP finds these classes itself; `getDenormalizer()` asks for them
         // before a denormalizer is called.
         crate::normalizer::data_uri_normalizer::declare_file_classes();
@@ -110,8 +144,18 @@ impl Serializer {
                 )));
             }
         }
-        Ok(Arc::new_cyclic(|weak: &Weak<Self>| {
-            let weak: Weak<dyn SerializerComponent> = weak.clone();
+        // a service can inherit the key from its parent definition and still use other normalizers
+        let shared_cache_key = shared_cache_key.map(|key| {
+            let classes = PhpArray::list(
+                normalizers
+                    .iter()
+                    .map(|normalizer| Value::from(normalizer.debug_type())),
+            );
+            php::serialized_hash(format!("{key}:").as_bytes(), &Value::Array(classes))
+                .unwrap_or_else(|| key.to_owned())
+        });
+        Ok(Arc::new_cyclic(|this: &Weak<Self>| {
+            let weak: Weak<dyn SerializerComponent> = this.clone();
             for normalizer in &normalizers {
                 if let Some(aware) = normalizer.as_serializer_aware() {
                     aware.set_serializer(Link::Weak(weak.clone()));
@@ -125,7 +169,7 @@ impl Serializer {
             }
             let mut decoders = Vec::new();
             let mut real_encoders = Vec::new();
-            for encoder in encoders {
+            for encoder in &encoders {
                 if let Some(aware) = encoder.as_serializer_aware() {
                     aware.set_serializer(Link::Weak(weak.clone()));
                 }
@@ -133,18 +177,72 @@ impl Serializer {
                     decoders.push(encoder.clone());
                 }
                 if encoder.as_encoder().is_some() {
-                    real_encoders.push(encoder);
+                    real_encoders.push(encoder.clone());
                 }
             }
             Self {
+                this: this.clone(),
                 normalizers,
+                encoders,
                 encoder: ChainEncoder::new(real_encoders),
                 decoder: ChainDecoder::new(decoders),
                 default_context,
+                shared_cache_key,
                 normalizer_cache: Mutex::new(HashMap::new()),
                 denormalizer_cache: Mutex::new(HashMap::new()),
             }
         }))
+    }
+
+    /// `shutdown()`: gives the normalizers and the encoders an object that
+    /// does not keep this serializer alive, and that says so once the
+    /// serializer is released.
+    pub fn shutdown(&self) {
+        let serializer: Component = Arc::new(WeakSerializer(self.this.clone()));
+        for normalizer in &self.normalizers {
+            if let Some(aware) = normalizer.as_serializer_aware() {
+                aware.set_serializer(Link::Strong(serializer.clone()));
+            }
+            if let Some(aware) = normalizer.as_denormalizer_aware() {
+                aware.set_denormalizer(Link::Strong(serializer.clone()));
+            }
+            if let Some(aware) = normalizer.as_normalizer_aware() {
+                aware.set_normalizer(Link::Strong(serializer.clone()));
+            }
+        }
+        for encoder in &self.encoders {
+            if let Some(aware) = encoder.as_serializer_aware() {
+                aware.set_serializer(Link::Strong(serializer.clone()));
+            }
+        }
+    }
+
+    /// The entry of `cache_key` that a serializer with the same shared
+    /// cache key found.
+    fn shared_entry(
+        &self,
+        cache: &SharedCache,
+        cache_key: &(String, String),
+    ) -> Option<CacheEntry> {
+        let key = self.shared_cache_key.as_deref()?;
+        cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(key)?
+            .get(cache_key)
+            .cloned()
+    }
+
+    /// Gives `entry` to the serializers with the same shared cache key.
+    fn share_entry(&self, cache: &SharedCache, cache_key: &(String, String), entry: &CacheEntry) {
+        if let Some(key) = &self.shared_cache_key {
+            cache
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .entry(key.clone())
+                .or_default()
+                .insert(cache_key.clone(), entry.clone());
+        }
     }
 
     /// `$context[$key] ?? $this->defaultContext[$key] ?? false`, truthy.
@@ -169,7 +267,8 @@ impl Serializer {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(&cache_key)
-            .cloned();
+            .cloned()
+            .or_else(|| self.shared_entry(&SHARED_NORMALIZER_CACHE, &cache_key));
         let entry = if let Some(entry) = cached {
             entry
         } else {
@@ -225,6 +324,7 @@ impl Serializer {
                     break;
                 }
             }
+            self.share_entry(&SHARED_NORMALIZER_CACHE, &cache_key, &entry);
             self.normalizer_cache
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
@@ -256,7 +356,8 @@ impl Serializer {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(&cache_key)
-            .cloned();
+            .cloned()
+            .or_else(|| self.shared_entry(&SHARED_DENORMALIZER_CACHE, &cache_key));
         let entry = if let Some(entry) = cached {
             entry
         } else {
@@ -330,6 +431,7 @@ impl Serializer {
                     break;
                 }
             }
+            self.share_entry(&SHARED_DENORMALIZER_CACHE, &cache_key, &entry);
             self.denormalizer_cache
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
@@ -705,6 +807,10 @@ impl SerializerComponent for Serializer {
     }
 
     fn as_decoder(&self) -> Option<&dyn DecoderInterface> {
+        Some(self)
+    }
+
+    fn as_shutdown(&self) -> Option<&Serializer> {
         Some(self)
     }
 }

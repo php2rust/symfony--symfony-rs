@@ -4,11 +4,11 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/serializer Mapping/Factory/ClassMetadataFactoryInterface.php Mapping/Factory/ClassMetadataFactory.php Mapping/Factory/ClassResolverTrait.php Mapping/Factory/CacheClassMetadataFactory.php
+//! Upstream: symfony/serializer Mapping/Factory/ClassMetadataFactoryInterface.php Mapping/Factory/ClassMetadataFactory.php Mapping/Factory/ClassResolverTrait.php Mapping/Factory/CacheClassMetadataFactory.php Mapping/Factory/SharedClassMetadataFactory.php
 
 use std::collections::HashMap;
 use std::fmt;
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::url::rawurlencode;
 use php_value::{Thrown, Value};
@@ -219,6 +219,65 @@ impl ClassMetadataFactoryInterface for CacheClassMetadataFactory {
             .write()
             .unwrap_or_else(PoisonError::into_inner)
             .insert(class, metadata.clone());
+        Ok(metadata)
+    }
+
+    fn has_metadata_for(&self, value: ClassOrObject<'_>) -> bool {
+        self.decorated.has_metadata_for(value)
+    }
+}
+
+/// The metadata of the classes loaded with one key.
+type LoadedClasses = HashMap<String, Arc<ClassMetadata>>;
+
+/// `SharedClassMetadataFactory::$loaded`: key => class => metadata.
+static LOADED: LazyLock<RwLock<HashMap<String, LoadedClasses>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// `SharedClassMetadataFactory`: keeps the metadata returned by the
+/// decorated factory in memory for all the instances created with the
+/// same key.
+pub struct SharedClassMetadataFactory {
+    decorated: Arc<dyn ClassMetadataFactoryInterface>,
+    key: String,
+}
+
+impl fmt::Debug for SharedClassMetadataFactory {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SharedClassMetadataFactory")
+            .field("key", &self.key)
+            .finish_non_exhaustive()
+    }
+}
+
+impl SharedClassMetadataFactory {
+    /// `new SharedClassMetadataFactory($decorated, $key)`.
+    pub fn new(decorated: Arc<dyn ClassMetadataFactoryInterface>, key: impl Into<String>) -> Self {
+        Self {
+            decorated,
+            key: key.into(),
+        }
+    }
+}
+
+impl ClassMetadataFactoryInterface for SharedClassMetadataFactory {
+    fn get_metadata_for(&self, value: ClassOrObject<'_>) -> Result<Arc<ClassMetadata>> {
+        let class = value.class();
+        let loaded = LOADED
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&self.key)
+            .and_then(|classes| classes.get(class).cloned());
+        if let Some(metadata) = loaded {
+            return Ok(metadata);
+        }
+        let metadata = self.decorated.get_metadata_for(value)?;
+        LOADED
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .entry(self.key.clone())
+            .or_default()
+            .insert(class.to_owned(), metadata.clone());
         Ok(metadata)
     }
 

@@ -102,17 +102,16 @@ fn attribute_value(metadata: &AttributeMetadata) -> Value {
         "maxDepth",
         metadata.max_depth.map_or(Value::Null, Value::Int),
     );
-    properties.insert(
-        "serializedName",
-        option_string(metadata.serialized_name.as_deref()),
-    );
-    properties.insert(
-        "serializedPath",
-        metadata
-            .serialized_path
-            .as_ref()
-            .map_or(Value::Null, property_path_value),
-    );
+    let mut names = PhpArray::new();
+    for (group, name) in &metadata.serialized_names {
+        names.insert(group.as_str(), Value::from(name.as_str()));
+    }
+    properties.insert("serializedNames", Value::Array(names));
+    let mut paths = PhpArray::new();
+    for (group, path) in &metadata.serialized_paths {
+        paths.insert(group.as_str(), property_path_value(path));
+    }
+    properties.insert("serializedPaths", Value::Array(paths));
     properties.insert("ignore", Value::Bool(metadata.ignore));
     properties.insert(
         "normalizationContexts",
@@ -253,6 +252,15 @@ fn property_path_of(value: &Value) -> Result<PropertyPath, Error> {
 fn attribute_of(value: &Value) -> Result<AttributeMetadata, Error> {
     let properties = object_of(value, ATTRIBUTE_METADATA, "attribute metadata")?.properties();
     let entry = |name: &str| get(&properties, &Key::from(name));
+    // `$data['name'] instanceof \Stringable`: the unserialized object is
+    // not one of the metadata classes, so no `__toString()` can run
+    if let Some(Value::Object(_)) = entry("name") {
+        return Err(Error::php(php_value::Thrown::new(
+            "BadMethodCallException",
+            format!("Cannot unserialize {ATTRIBUTE_METADATA}"),
+            0,
+        )));
+    }
     let mut metadata = AttributeMetadata::new(&string_of(entry("name")).unwrap_or_default());
     if let Some(Value::Array(groups)) = entry("groups") {
         metadata.groups = groups.values().filter_map(|g| string_of(Some(g))).collect();
@@ -261,8 +269,24 @@ fn attribute_of(value: &Value) -> Result<AttributeMetadata, Error> {
         Some(Value::Int(depth)) => Some(*depth),
         _ => None,
     };
-    metadata.serialized_name = string_of(entry("serializedName"));
-    metadata.serialized_path = entry("serializedPath").map(property_path_of).transpose()?;
+    // a cache warmed before the names and paths became per-group holds the single-value keys
+    if properties.contains_key(&Key::from("serializedName")) {
+        metadata.set_serialized_name(string_of(entry("serializedName")));
+        metadata.set_serialized_path(entry("serializedPath").map(property_path_of).transpose()?);
+    } else {
+        if let Some(Value::Array(names)) = entry("serializedNames") {
+            metadata.serialized_names = names
+                .iter()
+                .filter_map(|(group, name)| Some((key_string(group), string_of(Some(name))?)))
+                .collect();
+        }
+        if let Some(Value::Array(paths)) = entry("serializedPaths") {
+            metadata.serialized_paths = paths
+                .iter()
+                .map(|(group, path)| Ok((key_string(group), property_path_of(path)?)))
+                .collect::<Result<_, Error>>()?;
+        }
+    }
     metadata.ignore = matches!(entry("ignore"), Some(Value::Bool(true)));
     if let Some(Value::Array(contexts)) = entry("normalizationContexts") {
         metadata.normalization_contexts = contexts.clone();

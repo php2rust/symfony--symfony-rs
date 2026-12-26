@@ -27,6 +27,11 @@ pub trait DnsResolver: Send + Sync {
 
     /// `reset()`, for a resolver that implements `ResetInterface`.
     fn reset(&self) {}
+
+    /// `reset(true)`, for a resolver that implements `ShutdownInterface`.
+    fn shutdown(&self) {
+        self.reset();
+    }
 }
 
 impl<F: Fn(&[u8]) -> Option<Vec<u8>> + Send + Sync> DnsResolver for F {
@@ -82,6 +87,10 @@ fn is_ip(host: &[u8]) -> bool {
 }
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for DnsResolvingHttpClient<C> {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         let mut prepared = prepare(
             &self.trait_,
@@ -147,5 +156,11 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for DnsResolvingHttpC
         self.resolver.reset();
 
         self.client.reset();
+    }
+
+    fn shutdown(&self) {
+        self.resolver.shutdown();
+
+        self.client.shutdown();
     }
 }

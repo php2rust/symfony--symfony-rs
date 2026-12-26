@@ -29,6 +29,7 @@ pub use crate::component_object::ComponentObject;
 use crate::encoder::JsonEncoder;
 use crate::mapping::factory::{
     CacheClassMetadataFactory, ClassMetadataFactory, ClassMetadataFactoryInterface, MetadataCache,
+    SharedClassMetadataFactory,
 };
 use crate::mapping::loader::{AttributeLoader, LoaderChain, LoaderInterface};
 use crate::mapping::{ClassDiscriminatorFromClassMetadata, ClassDiscriminatorResolverInterface};
@@ -110,6 +111,9 @@ pub const CLASS_METADATA_FACTORY: &str =
 /// `Symfony\Component\Serializer\Mapping\Factory\CacheClassMetadataFactory`.
 pub const CACHE_CLASS_METADATA_FACTORY: &str =
     "Symfony\\Component\\Serializer\\Mapping\\Factory\\CacheClassMetadataFactory";
+/// `Symfony\Component\Serializer\Mapping\Factory\SharedClassMetadataFactory`.
+pub const SHARED_CLASS_METADATA_FACTORY: &str =
+    "Symfony\\Component\\Serializer\\Mapping\\Factory\\SharedClassMetadataFactory";
 /// `Symfony\Component\Serializer\Mapping\Loader\LoaderChain`.
 pub const LOADER_CHAIN: &str = "Symfony\\Component\\Serializer\\Mapping\\Loader\\LoaderChain";
 /// `Symfony\Component\Serializer\Mapping\Loader\AttributeLoader`.
@@ -184,6 +188,10 @@ const CLASS_METADATA_FACTORY_TYPES: &[&str] = &[
 ];
 const CACHE_CLASS_METADATA_FACTORY_TYPES: &[&str] = &[
     CACHE_CLASS_METADATA_FACTORY,
+    "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactoryInterface",
+];
+const SHARED_CLASS_METADATA_FACTORY_TYPES: &[&str] = &[
+    SHARED_CLASS_METADATA_FACTORY,
     "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactoryInterface",
 ];
 const LOADER_CHAIN_TYPES: &[&str] = &[
@@ -286,13 +294,20 @@ fn name_converter(value: &Value) -> Option<NameConverterValue> {
     Shared::<dyn NameConverterInterface>::of(value)
 }
 
-/// `new Serializer($normalizers, $encoders, $defaultContext)`.
+/// `new Serializer($normalizers, $encoders, $defaultContext,
+/// $sharedCacheKey)`.
 fn construct_serializer(arguments: &PhpArray) -> Result<Value> {
     let normalizers = components(arguments, (0, "normalizers"))?;
     let encoders = components(arguments, (1, "encoders"))?;
     let default_context = array_argument(arguments, 2, "defaultContext");
-    let serializer = Serializer::new(normalizers, encoders, default_context)
-        .map_err(|error| serializer_error(&error))?;
+    let shared_cache_key = argument(arguments, 3, "sharedCacheKey").map(super::string_of);
+    let serializer = Serializer::with_shared_cache_key(
+        normalizers,
+        encoders,
+        default_context,
+        shared_cache_key.as_deref(),
+    )
+    .map_err(|error| serializer_error(&error))?;
     Ok(ComponentObject::value(serializer as Component))
 }
 
@@ -670,7 +685,23 @@ fn construct_cache_class_metadata_factory(arguments: &PhpArray) -> Result<Value>
     Ok(Shared::value(CACHE_CLASS_METADATA_FACTORY_TYPES, factory))
 }
 
-/// `new LoaderChain($loaders)`.
+/// `new SharedClassMetadataFactory($decorated, $key)`.
+fn construct_shared_class_metadata_factory(arguments: &PhpArray) -> Result<Value> {
+    let decorated = object_argument(
+        arguments,
+        (SHARED_CLASS_METADATA_FACTORY, 0, "decorated"),
+        class_metadata_factory,
+    )?
+    .ok_or_else(|| {
+        Error::logic("SharedClassMetadataFactory needs a $decorated factory.".to_owned())
+    })?;
+    let key = argument(arguments, 1, "key").map_or_default(super::string_of);
+    let factory: Arc<dyn ClassMetadataFactoryInterface> =
+        Arc::new(SharedClassMetadataFactory::new(decorated, key));
+    Ok(Shared::value(SHARED_CLASS_METADATA_FACTORY_TYPES, factory))
+}
+
+/// `new LoaderChain($loaders, $mappedClasses)`.
 fn construct_loader_chain(arguments: &PhpArray) -> Result<Value> {
     let loaders = array_argument(arguments, 0, "loaders")
         .values()
@@ -679,7 +710,32 @@ fn construct_loader_chain(arguments: &PhpArray) -> Result<Value> {
                 .ok_or_else(|| not_ported(LOADER_CHAIN, "loaders", value))
         })
         .collect::<Result<Vec<LoaderValue>>>()?;
-    let chain: LoaderValue = Arc::new(LoaderChain::new(loaders));
+    let keys: Vec<Key> = array_argument(arguments, 0, "loaders")
+        .keys()
+        .cloned()
+        .collect();
+    let mapped_classes = array_argument(arguments, 1, "mappedClasses")
+        .iter()
+        .map(|(key, classes)| {
+            let position = keys.iter().position(|k| k == key).ok_or_else(|| {
+                serializer_error(&LoaderChain::not_in_chain(&super::string_of(
+                    &key.to_value(),
+                )))
+            })?;
+            let classes: Vec<String> = classes
+                .as_array()
+                .into_iter()
+                .flat_map(PhpArray::iter)
+                .filter(|(_, mapped)| !mapped.is_null())
+                .map(|(class, _)| super::string_of(&class.to_value()))
+                .collect();
+            Ok((position, classes))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let chain: LoaderValue = Arc::new(
+        LoaderChain::with_mapped_classes(loaders, mapped_classes)
+            .map_err(|error| serializer_error(&error))?,
+    );
     Ok(Shared::value(LOADER_CHAIN_TYPES, chain))
 }
 
@@ -705,7 +761,8 @@ fn construct_xml_file_loader(arguments: &PhpArray) -> Result<Value> {
     Ok(Shared::value(XML_FILE_LOADER_TYPES, loader))
 }
 
-/// `new AttributeLoader($allowAnyClass, $mappedClasses)`.
+/// `new AttributeLoader($allowAnyClass, $mappedClasses,
+/// $discriminatorMapTypes)`.
 #[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
 fn construct_attribute_loader(arguments: &PhpArray) -> Result<Value> {
     let allow_any_class = argument(arguments, 0, "allowAnyClass").is_none_or(Value::is_truthy);
@@ -719,7 +776,27 @@ fn construct_attribute_loader(arguments: &PhpArray) -> Result<Value> {
             (super::string_of(&class.to_value()), sources)
         })
         .collect();
-    let loader: LoaderValue = Arc::new(AttributeLoader::new(allow_any_class, mapped_classes));
+    let strings = |value: &Value| {
+        value
+            .as_array()
+            .into_iter()
+            .flat_map(PhpArray::iter)
+            .map(|(ty, class)| (super::string_of(&ty.to_value()), super::string_of(class)))
+            .collect::<Vec<_>>()
+    };
+    let discriminator_map_types = match argument(arguments, 2, "discriminatorMapTypes") {
+        Some(Value::Array(classes)) => Some(
+            classes
+                .iter()
+                .map(|(class, types)| (super::string_of(&class.to_value()), strings(types)))
+                .collect(),
+        ),
+        _ => None,
+    };
+    let loader: LoaderValue = Arc::new(
+        AttributeLoader::new(allow_any_class, mapped_classes)
+            .with_discriminator_map_types(discriminator_map_types),
+    );
     Ok(Shared::value(ATTRIBUTE_LOADER_TYPES, loader))
 }
 
@@ -777,7 +854,8 @@ fn construct_snake_case_to_camel_case(arguments: &PhpArray) -> Result<Value> {
     Ok(Shared::value(SNAKE_CASE_TO_CAMEL_CASE_TYPES, converter))
 }
 
-/// `new MetadataAwareNameConverter($metadataFactory, $fallbackNameConverter)`.
+/// `new MetadataAwareNameConverter($metadataFactory,
+/// $fallbackNameConverter, $sharedCacheKey)`.
 fn construct_metadata_aware_name_converter(arguments: &PhpArray) -> Result<Value> {
     let class = METADATA_AWARE_NAME_CONVERTER;
     let factory = object_argument(
@@ -793,8 +871,10 @@ fn construct_metadata_aware_name_converter(arguments: &PhpArray) -> Result<Value
         (class, 1, "fallbackNameConverter"),
         name_converter,
     )?;
-    let converter: NameConverterValue =
-        Arc::new(MetadataAwareNameConverter::new(factory, fallback));
+    let shared_cache_key = argument(arguments, 2, "sharedCacheKey").map(super::string_of);
+    let converter: NameConverterValue = Arc::new(
+        MetadataAwareNameConverter::new(factory, fallback).with_shared_cache_key(shared_cache_key),
+    );
     Ok(Shared::value(METADATA_AWARE_TYPES, converter))
 }
 
@@ -951,6 +1031,10 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     #[cfg(feature = "yaml")]
     (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),
+    (
+        SHARED_CLASS_METADATA_FACTORY,
+        construct_shared_class_metadata_factory,
+    ),
     (LOADER_CHAIN, construct_loader_chain),
     (
         CACHE_CLASS_METADATA_FACTORY,

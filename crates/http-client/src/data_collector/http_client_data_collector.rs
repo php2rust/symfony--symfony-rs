@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use php_pcre::Pcre;
-use php_value::numeric::{float_cast, is_numeric};
+use php_value::numeric::{float_cast, int_cast, is_numeric};
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
@@ -164,8 +164,18 @@ impl HttpClientDataCollector {
         php_value::numeric::int_cast(&get(&self.data(), "error_count"))
     }
 
+    /// `getTotalTime()`: the sum of the durations of all requests, in
+    /// seconds.
+    ///
+    /// Concurrent requests are each counted in full, so this total can
+    /// exceed the wall time actually spent waiting for them.
+    pub fn get_total_time(&self) -> f64 {
+        float_cast(&get(&self.data(), "total_time"))
+    }
+
     /// `collectOnClient()`: the error count and the traces, with their
     /// info and options cloned for the profiler.
+    #[expect(clippy::too_many_lines, reason = "upstream's method")]
     fn collect_on_client(&mut self, client: &dyn TracedClient) -> (i64, PhpArray) {
         let traces = client.get_traced_requests();
         let mut collected = PhpArray::new();
@@ -196,7 +206,31 @@ impl HttpClientDataCollector {
             let mut collected_trace = trace.clone();
             collected_trace.insert("http_code", http_code);
 
-            for name in ["filetime", "http_code", "ssl_verify_result", "content_type"] {
+            let total_time = get(&info, "total_time");
+            if 0.0 < float_cast(&total_time) {
+                collected_trace.insert("total_time", Value::Float(float_cast(&total_time)));
+            }
+
+            // an empty response body is worth reporting, an empty request body is the default for most requests
+            let size_download = get(&info, "size_download");
+            if !size_download.is_null() {
+                collected_trace.insert("size_download", Value::Int(int_cast(&size_download)));
+            }
+
+            let size_upload = get(&info, "size_upload");
+            if 0.0 < float_cast(&size_upload) {
+                collected_trace.insert("size_upload", Value::Int(int_cast(&size_upload)));
+            }
+
+            for name in [
+                "filetime",
+                "http_code",
+                "ssl_verify_result",
+                "content_type",
+                "total_time",
+                "size_download",
+                "size_upload",
+            ] {
                 info.remove(&Key::from(name));
             }
 
@@ -399,6 +433,9 @@ impl LateDataCollectorInterface for HttpClientDataCollector {
         if get(&data, "error_count").is_null() {
             data.insert("error_count", Value::Int(0));
         }
+        if get(&data, "total_time").is_null() {
+            data.insert("total_time", Value::Float(0.0));
+        }
         if data.get(&Key::from("clients")).is_none() {
             data.insert("clients", Value::Array(PhpArray::new()));
         }
@@ -432,6 +469,12 @@ impl LateDataCollectorInterface for HttpClientDataCollector {
             data.insert("request_count", request_count);
             let total = add(&get(&data, "error_count"), error_count);
             data.insert("error_count", total);
+            let time: f64 = traces
+                .values()
+                .map(|trace| float_cast(&get(&array(trace.clone()), "total_time")))
+                .sum();
+            let total_time = float_cast(&get(&data, "total_time")) + time;
+            data.insert("total_time", Value::Float(total_time));
             let count = add(&get(&entry, "error_count"), error_count);
             entry.insert("error_count", count);
             clients.insert(key, Value::Array(entry));
@@ -465,6 +508,7 @@ impl DataCollectorInterface for HttpClientDataCollector {
         data.insert("clients", Value::Array(PhpArray::new()));
         data.insert("request_count", Value::Int(0));
         data.insert("error_count", Value::Int(0));
+        data.insert("total_time", Value::Float(0.0));
         self.base.data = Value::Array(data);
     }
 }
@@ -478,6 +522,7 @@ impl ProfiledCollector for HttpClientDataCollector {
         "getClients" => Value::Array(self.get_clients()),
         "getRequestCount" => Value::Int(self.get_request_count()),
         "getErrorCount" => Value::Int(self.get_error_count()),
+        "getTotalTime" => Value::Float(self.get_total_time()),
     }
 
     fn serialize(&self) -> PhpArray {

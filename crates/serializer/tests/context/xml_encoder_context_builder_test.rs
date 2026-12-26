@@ -7,9 +7,10 @@ use rstest::rstest;
 use symfony_serializer::context::ContextBuilderInterface;
 use symfony_serializer::context::encoder::XmlEncoderContextBuilder;
 use symfony_serializer::encoder::xml_encoder::{
-    AS_COLLECTION, CDATA_WRAPPING, CDATA_WRAPPING_PATTERN, DECODER_IGNORED_NODE_TYPES,
-    ENCODER_IGNORED_NODE_TYPES, ENCODING, FORMAT_OUTPUT, IGNORE_EMPTY_ATTRIBUTES, LOAD_OPTIONS,
-    REMOVE_EMPTY_TAGS, ROOT_NODE_NAME, SAVE_OPTIONS, STANDALONE, TYPE_CAST_ATTRIBUTES, VERSION,
+    AS_COLLECTION, BOOLEAN_REPR, CDATA_WRAPPING, CDATA_WRAPPING_PATTERN,
+    DECODER_IGNORED_NODE_TYPES, ENCODER_IGNORED_NODE_TYPES, ENCODING, FORCE_COLLECTION,
+    FORMAT_OUTPUT, IGNORE_EMPTY_ATTRIBUTES, LOAD_OPTIONS, REMOVE_EMPTY_TAGS, ROOT_NODE_NAME,
+    SAVE_OPTIONS, STANDALONE, TYPE_CAST_ATTRIBUTES, VERSION,
 };
 
 /// `\XML_TEXT_NODE`.
@@ -36,6 +37,7 @@ fn testWithers(#[case] with_values: bool) {
             DECODER_IGNORED_NODE_TYPES => php_array![XML_PI_NODE, XML_COMMENT_NODE],
             ENCODER_IGNORED_NODE_TYPES => php_array![XML_TEXT_NODE],
             ENCODING => "UTF-8",
+            FORCE_COLLECTION => php_array!["order"],
             FORMAT_OUTPUT => false,
             LOAD_OPTIONS => LIBXML_COMPACT,
             SAVE_OPTIONS => LIBXML_NOERROR,
@@ -47,6 +49,7 @@ fn testWithers(#[case] with_values: bool) {
             CDATA_WRAPPING => false,
             CDATA_WRAPPING_PATTERN => CDATA_PATTERN,
             IGNORE_EMPTY_ATTRIBUTES => true,
+            BOOLEAN_REPR => php_array!["true", "false"],
         ]
     } else {
         let mut values = PhpArray::new();
@@ -55,6 +58,7 @@ fn testWithers(#[case] with_values: bool) {
             DECODER_IGNORED_NODE_TYPES,
             ENCODER_IGNORED_NODE_TYPES,
             ENCODING,
+            FORCE_COLLECTION,
             FORMAT_OUTPUT,
             LOAD_OPTIONS,
             SAVE_OPTIONS,
@@ -66,6 +70,7 @@ fn testWithers(#[case] with_values: bool) {
             CDATA_WRAPPING,
             CDATA_WRAPPING_PATTERN,
             IGNORE_EMPTY_ATTRIBUTES,
+            BOOLEAN_REPR,
         ] {
             values.insert(key, Value::Null);
         }
@@ -79,6 +84,7 @@ fn testWithers(#[case] with_values: bool) {
         )
         .with_encoder_ignored_node_types(with_values.then(|| php_array![XML_TEXT_NODE]))
         .with_encoding(with_values.then_some("UTF-8"))
+        .with_force_collection(with_values.then(|| php_array!["order"]))
         .with_format_output(some(false))
         .with_load_options(with_values.then_some(LIBXML_COMPACT))
         .with_save_options(with_values.then_some(LIBXML_NOERROR))
@@ -90,6 +96,7 @@ fn testWithers(#[case] with_values: bool) {
         .with_cdata_wrapping(some(false))
         .with_cdata_wrapping_pattern(with_values.then_some(CDATA_PATTERN))
         .with_ignore_empty_attributes(some(true))
+        .with_boolean_repr(with_values.then(|| php_array!["true", "false"]))
         .to_array();
     assert_eq!(values, context);
 }

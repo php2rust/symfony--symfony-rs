@@ -5,7 +5,7 @@
 use symfony_serializer::mapping::loader::{LoaderInterface, XmlFileLoader};
 use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
 
-use super::context_mapping::assert_loaded_contexts;
+use super::context_mapping::{assert_loaded_contexts, assert_name, assert_path};
 use crate::declared;
 use crate::mapping::test_class_metadata_factory::{ATTRIBUTES, create_xml_class_metadata};
 
@@ -84,6 +84,8 @@ fn testSerializedName() {
             .unwrap()
             .get_serialized_name()
     );
+    assert_name("duxi", &class_metadata, "duux", None);
+    assert_name("duxa", &class_metadata, "duux", Some("a"));
 }
 
 #[test]
@@ -97,6 +99,8 @@ fn testSerializedPath() {
         Some("[three][four]".to_owned()),
         serialized_path(&class_metadata, "seven")
     );
+    assert_path("[five][six]", &class_metadata, "eleven", None);
+    assert_path("[six][five]", &class_metadata, "eleven", Some("a"));
 }
 
 #[test]
@@ -106,6 +110,8 @@ fn testSerializedPathInConstructor() {
         Some("[one][two]".to_owned()),
         serialized_path(&class_metadata, "three")
     );
+    assert_path("[five][six]", &class_metadata, "eleven", None);
+    assert_path("[six][five]", &class_metadata, "eleven", Some("a"));
 }
 
 #[test]

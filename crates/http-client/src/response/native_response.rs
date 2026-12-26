@@ -213,6 +213,7 @@ impl NativeResponse {
         let mut multi = self.multi.multi.lock();
         multi.open_handles.remove(&self.id);
         multi.handles_activity.remove(&self.id);
+        multi.streaming_responses.remove(&self.id);
     }
 
     /// `open()`: sends the request, follows redirects, and reads the
@@ -459,11 +460,11 @@ impl NativeResponse {
             let mut error: Option<Exception> = None;
 
             // Read incoming buffer and dechunk it when needed
-            if 0 != remaining {
+            if 0 != remaining && !multi.lock().is_full(i) {
                 let length = if 0 > remaining {
                     16372
                 } else {
-                    usize::try_from(remaining).unwrap_or(usize::MAX)
+                    usize::try_from(remaining).unwrap_or(usize::MAX).min(16372)
                 };
                 let mut notify =
                     |event| notification(&response.core, on_progress.as_deref(), event);
@@ -551,6 +552,19 @@ impl NativeResponse {
                         error = Some(Exception::transport(
                             "Transfer closed with outstanding data remaining from chunked response.",
                         ));
+                    } else {
+                        let trailers = if -1 == remaining {
+                            response
+                                .fields()
+                                .dechunker
+                                .as_ref()
+                                .map_or_default(|d| d.get_trailers().clone())
+                        } else {
+                            PhpArray::new()
+                        };
+                        lock(&response.core)
+                            .info
+                            .insert("trailers", Value::Array(trailers));
                     }
                 }
 
@@ -657,6 +671,7 @@ impl TransportResponse for NativeResponse {
             return;
         };
         let native = Arc::clone(&first.multi);
+        multi.set_streaming(responses);
         Self::perform_open(&native);
 
         let mut max_hosts = native.lock().max_host_connections;
@@ -712,7 +727,9 @@ impl TransportResponse for NativeResponse {
             let now = now();
             if 0.0 != pause_expiry && now < pause_expiry {
                 timeout = timeout.min(pause_expiry - now);
-            } else if response.fields().handle.is_some() {
+            } else if response.fields().handle.is_some()
+                && !native.multi.lock().is_full(response.id)
+            {
                 handles.push(response);
             }
         }

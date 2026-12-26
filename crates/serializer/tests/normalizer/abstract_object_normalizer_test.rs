@@ -8,9 +8,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_date::DateTimeImmutable;
 use php_value::object::{ArrayObject, StdClass};
-use php_value::reflection::{ClassInfo, ParameterInfo, Visibility, engine};
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, Visibility, engine};
 use php_value::{Key, Object, PhpArray, Value, php_array};
 use rstest::rstest;
+use symfony_deprecation_contracts::collect;
 use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor, ReflectionExtractor};
 use symfony_property_info::{PropertyInfoExtractor, PropertyTypeExtractor};
 use symfony_serializer::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
@@ -32,10 +33,11 @@ use symfony_serializer::normalizer::abstract_object_normalizer::{
 use symfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY as DATETIME_FORMAT;
 use symfony_serializer::normalizer::{
     AbstractNormalizer, AbstractObjectNormalizer, ArrayDenormalizer, BackedEnumNormalizer,
-    COLLECT_DENORMALIZATION_ERRORS, CustomNormalizer, DateTimeNormalizer, DenormalizerInterface,
-    GetSetMethodNormalizer, GetSetMethodNormalizerArgs, NormalizerInterface, ObjectNormalizer,
-    ObjectNormalizerArgs, ObjectNormalizerBehavior, PropertyNormalizer, PropertyNormalizerArgs,
-    SupportedTypes, SupportedTypesInterface,
+    COLLECT_DENORMALIZATION_ERRORS, CustomNormalizer, DateTimeNormalizer,
+    DenormalizerAwareInterface, DenormalizerInterface, GetSetMethodNormalizer,
+    GetSetMethodNormalizerArgs, NormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs,
+    ObjectNormalizerBehavior, PropertyNormalizer, PropertyNormalizerArgs, SupportedTypes,
+    SupportedTypesInterface,
 };
 use symfony_serializer::php::ArrayExt;
 use symfony_serializer::php::attribute::{Attribute, ClassAttributes};
@@ -125,6 +127,7 @@ type ChildContextFn =
     dyn Fn(&TestNormalizer, &Context, &str, Option<&str>) -> Result<Context> + Send + Sync;
 type AllowedFn =
     dyn Fn(&TestNormalizer, ClassOrObject<'_>, &Context) -> Result<AllowedAttributes> + Send + Sync;
+type ConstructorFn = dyn Fn(&Context, &ClassInfo) -> Option<MethodInfo> + Send + Sync;
 type SupportsFn =
     dyn Fn(&TestNormalizer, &Value, Option<&str>, &Context) -> Result<bool> + Send + Sync;
 
@@ -134,11 +137,14 @@ type SupportsFn =
 struct Hooks {
     /// The anonymous class's name.
     class: Option<String>,
+    /// The class of `getSupportedTypes()`.
+    supported_type: Option<String>,
     extract_attributes: Option<Box<ExtractFn>>,
     get_attribute_value: Option<Box<GetFn>>,
     create_child_context: Option<Box<ChildContextFn>>,
     get_allowed_attributes: Option<Box<AllowedFn>>,
     supports_normalization: Option<Box<SupportsFn>>,
+    get_constructor: Option<Box<ConstructorFn>>,
 }
 
 /// The subclasses of `AbstractObjectNormalizer` the test file declares.
@@ -312,6 +318,20 @@ impl NormalizerBehavior for TestNormalizer {
         object_fns::get_allowed_attributes(self, class_or_object, context)
     }
 
+    fn get_constructor(
+        &self,
+        _: &mut PhpArray,
+        _: &str,
+        context: &mut Context,
+        reflection_class: &ClassInfo,
+        _: &AllowedAttributes,
+    ) -> Result<Option<MethodInfo>> {
+        if let Some(hook) = &self.hooks.get_constructor {
+            return Ok(hook(context, reflection_class));
+        }
+        Ok(reflection_class.constructor().cloned())
+    }
+
     fn instantiate_object(
         &self,
         data: &mut PhpArray,
@@ -430,7 +450,10 @@ impl ObjectNormalizerBehavior for TestNormalizer {
 
 impl SupportedTypesInterface for TestNormalizer {
     fn get_supported_types(&self, _: Option<&str>) -> SupportedTypes {
-        vec![("*".to_owned(), Some(false))]
+        match &self.hooks.supported_type {
+            Some(class) => vec![(class.clone(), Some(true))],
+            None => vec![("*".to_owned(), Some(false))],
+        }
     }
 }
 
@@ -696,6 +719,14 @@ fn assert_instance_of(class: &str, value: &Value) {
         "{} is not a {class}",
         object.class()
     );
+}
+
+/// The full messages of the deprecations.
+fn messages(deprecations: &[symfony_deprecation_contracts::Deprecation]) -> Vec<String> {
+    deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+        .collect()
 }
 
 fn nested_data() -> PhpArray {
@@ -972,6 +1003,29 @@ fn testDenormalizeReportsRawPropertyNameAsExtraAttribute() {
         ),
         "ExtraAttributesException",
         Some("Extra attributes are not allowed (\"subproject\" is unknown)."),
+    );
+}
+
+#[test]
+fn testDenormalizeUsingRawPropertyNameInsteadOfSerializedNameIsDeprecated() {
+    let normalizer = TestNormalizer::with_metadata();
+    let (result, deprecations) = collect(|| {
+        normalizer.denormalize_with(
+            php_array!["subproject" => "from raw key"],
+            &local("SerializedNameDuplicateRawKeyDummy"),
+            Some("any"),
+            &ctx(),
+        )
+    });
+    assert_eq!(
+        vec![
+            "Since symfony/serializer 8.2: Denormalizing the \"subproject\" property of class \"Symfony\\Component\\Serializer\\Tests\\Normalizer\\SerializedNameDuplicateRawKeyDummy\" from its PHP name is deprecated and the key will be ignored in 9.0, use the \"subproject_id\" key instead."
+        ],
+        messages(&deprecations)
+    );
+    assert_eq!(
+        Value::from("from raw key"),
+        declared::get(object(&result.unwrap()), "subproject")
     );
 }
 
@@ -1979,6 +2033,109 @@ fn testDenormalizeSelfConstructorPromotedParameter() {
     );
 }
 
+fn denormalize_by_reflection(data: PhpArray, class: &str) -> Value {
+    declared::declare();
+    let serializer = serializer(vec![Arc::new(
+        ObjectNormalizer::new(ObjectNormalizerArgs {
+            property_type_extractor: Some(reflection_info_extractor()),
+            ..ObjectNormalizerArgs::default()
+        })
+        .unwrap(),
+    )]);
+    serializer
+        .denormalize(data.into(), class, None, &ctx())
+        .unwrap()
+}
+
+#[test]
+fn testDenormalizeSelfConstructorPromotedParameterDeclaredByParentClass() {
+    let class = local("DummyWithSelfConstructorPromotedParameterChild");
+    let partner = declared::value(
+        &local("DummyWithSelfConstructorPromotedParameter"),
+        &["B".into()],
+    );
+    assert_equals(
+        declared::value(&class, &["A".into(), partner]),
+        &denormalize_by_reflection(
+            php_array!["name" => "A", "partner" => php_array!["name" => "B"]],
+            &class,
+        ),
+    );
+}
+
+#[test]
+fn testDenormalizeParentConstructorParameterDeclaredByParentClass() {
+    let class = local("DummyWithParentConstructorParameterChild");
+    let origin = declared::value(
+        &local("DummyWithSelfConstructorPromotedParameter"),
+        &["B".into()],
+    );
+    assert_equals(
+        declared::value(&class, &["A".into(), origin]),
+        &denormalize_by_reflection(
+            php_array!["name" => "A", "origin" => php_array!["name" => "B"]],
+            &class,
+        ),
+    );
+}
+
+#[test]
+fn testDenormalizeParametersWithTheSameNameOfDifferentConstructors() {
+    declared::declare();
+    let normalizer = TestNormalizer::with_hooks(
+        Kind::Dummy,
+        Args {
+            property_type_extractor: Some(reflection_info_extractor()),
+            ..Args::default()
+        },
+        Hooks {
+            class: Some(declared::anonymous(FILE, 1443)),
+            supported_type: Some(local("DummyWithNamedConstructors")),
+            get_constructor: Some(Box::new(|context, class| {
+                match context
+                    .get_str("named_constructor")
+                    .and_then(Value::as_string)
+                {
+                    Some(name) => class.get_method(&name.to_string_lossy()).cloned(),
+                    None => class.constructor().cloned(),
+                }
+            })),
+            ..Hooks::default()
+        },
+    );
+    let serializer = serializer(vec![
+        normalizer,
+        Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
+    ]);
+    let class = local("DummyWithNamedConstructors");
+
+    let result = serializer
+        .denormalize(
+            php_array!["value" => php_array!["bar" => "foo"]].into(),
+            &class,
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    assert_equals(
+        declared::value(&local("DummyChildWithConstructor"), &["foo".into()]),
+        &declared::get(object(&result), "value"),
+    );
+
+    let result = serializer
+        .denormalize(
+            php_array!["value" => php_array!["value" => "foo"]].into(),
+            &class,
+            None,
+            &php_array!["named_constructor" => "fromItem"],
+        )
+        .unwrap();
+    assert_instance_of(
+        &local("DummyDtoItem"),
+        &declared::get(object(&result), "value"),
+    );
+}
+
 /// The `PropertyTypeExtractorInterface` that answers `string` for every
 /// property.
 struct StringTypeExtractor;
@@ -2089,18 +2246,13 @@ fn info_object_normalizer() -> Component {
     )
 }
 
+/// `array_map(static fn (DummyDtoItem $i) => $i->value,
+/// iterator_to_array($items))`, each item checked to be a `DummyDtoItem`.
 fn dto_values(items: &Value) -> Vec<Value> {
-    let items = match items {
-        Value::Array(items) => items.clone(),
-        Value::Object(object) => object
-            .downcast_ref::<ArrayObject>()
-            .expect("an ArrayObject")
-            .storage(),
-        other => panic!("not a collection: {other:?}"),
-    };
-    items
-        .values()
-        .map(|item| {
+    symfony_serializer::php::iterate(items)
+        .unwrap()
+        .iter()
+        .map(|(_, item)| {
             assert_instance_of(&local("DummyDtoItem"), item);
             declared::get(object(item), "value")
         })
@@ -2140,6 +2292,326 @@ fn testDenormalizeIterableConstructorParameterDenormalizesItems() {
 #[test]
 fn testDenormalizeArrayObjectConstructorParameterDenormalizesItems() {
     denormalize_dto_items("DummyWithArrayObjectOfDtos");
+}
+
+/// `new Serializer([...$before, new ArrayDenormalizer(), new
+/// ObjectNormalizer(null, null, null, new PropertyInfoExtractor([], [new
+/// PhpDocExtractor(), new ReflectionExtractor()]))])`.
+fn info_serializer(mut before: Vec<Component>) -> Arc<symfony_serializer::Serializer> {
+    before.push(Arc::new(ArrayDenormalizer::default()));
+    before.push(info_object_normalizer());
+    serializer(before)
+}
+
+/// `['items' => [['value' => 'foo'], ['value' => 'bar']]]`.
+fn dto_items() -> Value {
+    php_array!["items" => php_array![
+        php_array!["value" => "foo"],
+        php_array!["value" => "bar"],
+    ]]
+    .into()
+}
+
+fn foo_and_bar() -> Vec<Value> {
+    vec![Value::from("foo"), Value::from("bar")]
+}
+
+/// The `$items` of `$class` denormalized from [`dto_items`].
+fn dto_items_of(serializer: &symfony_serializer::Serializer, class: &str) -> Value {
+    let class = local(class);
+    let result = serializer
+        .denormalize(dto_items(), &class, None, &ctx())
+        .unwrap();
+    assert_instance_of(&class, &result);
+    declared::get(object(&result), "items")
+}
+
+/// `DummyCollectionDenormalizer`.
+#[derive(Debug, Default)]
+struct DummyCollectionDenormalizer {
+    denormalizer: LinkSlot,
+}
+
+impl SupportedTypesInterface for DummyCollectionDenormalizer {
+    fn get_supported_types(&self, _: Option<&str>) -> SupportedTypes {
+        vec![(local("DummyDtoCollectionInterface"), Some(true))]
+    }
+}
+
+impl DenormalizerInterface for DummyCollectionDenormalizer {
+    fn denormalize(
+        &self,
+        data: Value,
+        _: &str,
+        format: Option<&str>,
+        context: &Context,
+    ) -> Result<Value> {
+        let value_type = match context.get_str("value_type") {
+            Some(Value::Object(object)) => object
+                .downcast_ref::<symfony_property_info::TypeValue>()
+                .map(|ty| ty.0.clone()),
+            _ => None,
+        };
+        let mut element = value_type.as_ref();
+        while let Some(wrapped) = element.and_then(Type::get_wrapped_type) {
+            element = Some(wrapped);
+        }
+        let element_class = element.and_then(Type::get_class_name);
+
+        let mut collection = PhpArray::new();
+        for (key, value) in data.as_array().expect("an array").iter() {
+            let value = match element_class {
+                Some(class) => {
+                    let denormalizer = self.denormalizer.get().expect("a denormalizer");
+                    denormalizer
+                        .as_denormalizer()
+                        .expect("a denormalizer")
+                        .denormalize(value.clone(), class, format, context)?
+                }
+                None => value.clone(),
+            };
+            collection.insert(key.clone(), value);
+        }
+        Ok(declared::value(
+            &local("DummyDtoCollection"),
+            &[Value::Array(collection)],
+        ))
+    }
+
+    fn supports_denormalization(
+        &self,
+        _: &Value,
+        ty: &str,
+        _: Option<&str>,
+        _: &Context,
+    ) -> Result<bool> {
+        Ok(symfony_serializer::php::is_a(
+            ty,
+            &local("DummyDtoCollectionInterface"),
+        ))
+    }
+}
+
+impl DenormalizerAwareInterface for DummyCollectionDenormalizer {
+    fn set_denormalizer(&self, denormalizer: Link) {
+        self.denormalizer.set(denormalizer);
+    }
+}
+
+impl SerializerComponent for DummyCollectionDenormalizer {
+    fn debug_type(&self) -> String {
+        local("DummyCollectionDenormalizer")
+    }
+
+    fn as_denormalizer(&self) -> Option<&dyn DenormalizerInterface> {
+        Some(self)
+    }
+
+    fn as_denormalizer_aware(&self) -> Option<&dyn DenormalizerAwareInterface> {
+        Some(self)
+    }
+}
+
+fn delegating_serializer() -> Arc<symfony_serializer::Serializer> {
+    declared::declare();
+    info_serializer(vec![Arc::new(DummyCollectionDenormalizer::default())])
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsIntoTheDeclaredCollectionClass() {
+    let items = dto_items_of(&info_serializer(vec![]), "DummyWithDummyCollectionOfDtos");
+    assert_instance_of(&local("DummyDtoCollection"), &items);
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsIntoAnInterfaceThroughADenormalizer() {
+    let items = dto_items_of(
+        &delegating_serializer(),
+        "DummyWithDummyCollectionInterfaceOfDtos",
+    );
+    assert_instance_of(&local("DummyDtoCollection"), &items);
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsLeavesTheArrayToAnArrayConstructorParameter() {
+    let items = dto_items_of(
+        &info_serializer(vec![]),
+        "DummyWithDummyCollectionOfDtosAndArrayConstructor",
+    );
+    assert_instance_of(&local("DummyDtoCollection"), &items);
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionUnionLeavesTheArrayToAnArrayConstructorParameter() {
+    let items = dto_items_of(
+        &info_serializer(vec![]),
+        "DummyWithDummyCollectionUnionOfDtosAndArrayConstructor",
+    );
+    assert!(items.as_array().is_some());
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionUnionLeavesTheArrayToAnArrayProperty() {
+    let items = dto_items_of(
+        &info_serializer(vec![]),
+        "DummyWithDummyCollectionUnionOfDtosAndArrayProperty",
+    );
+    assert!(items.as_array().is_some());
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsLeavesTheArrayToANullableArrayConstructorParameter() {
+    let class = "DummyWithNullableDummyCollectionOfDtosAndNullableArrayConstructor";
+    let serializer = info_serializer(vec![]);
+    let items = dto_items_of(&serializer, class);
+    assert_instance_of(&local("DummyDtoCollection"), &items);
+    assert_eq!(foo_and_bar(), dto_values(&items));
+
+    let result = serializer
+        .denormalize(
+            php_array!["items" => Value::Null].into(),
+            &local(class),
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    assert_eq!(Value::Null, declared::get(object(&result), "items"));
+}
+
+#[test]
+fn testDenormalizeCollectionClassWithObjectKeysIntoAnIterableProperty() {
+    let result = info_serializer(vec![])
+        .denormalize(
+            php_array!["items" => php_array!["foo" => "bar"]].into(),
+            &local("DummyWithIterableOfObjectKeyedCollection"),
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    assert_eq!(
+        Value::from(php_array!["foo" => "bar"]),
+        declared::get(object(&result), "items")
+    );
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsLeavesTheArrayToAnArraySetter() {
+    let items = dto_items_of(
+        &info_serializer(vec![]),
+        "DummyWithDummyCollectionOfDtosAndArraySetter",
+    );
+    assert_instance_of(&local("DummyDtoCollection"), &items);
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsLeavesTheArrayToAnArraySetterOfGetSetMethodNormalizer() {
+    let serializer = serializer(vec![
+        Arc::new(ArrayDenormalizer::default()),
+        Arc::new(
+            GetSetMethodNormalizer::new(GetSetMethodNormalizerArgs {
+                property_type_extractor: Some(phpdoc_reflection_extractor()),
+                ..GetSetMethodNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+        info_object_normalizer(),
+    ]);
+    let items = dto_items_of(&serializer, "DummyWithDummyCollectionOfDtosAndArraySetter");
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsLeavesTheArrayToAnArrayPropertyOfPropertyNormalizer() {
+    declared::declare();
+    let serializer = serializer(vec![
+        Arc::new(ArrayDenormalizer::default()),
+        Arc::new(
+            PropertyNormalizer::new(PropertyNormalizerArgs {
+                property_type_extractor: Some(phpdoc_reflection_extractor()),
+                ..PropertyNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+    ]);
+    let items = dto_items_of(
+        &serializer,
+        "DummyWithArrayPropertyOfDtosDocumentedAsArrayObject",
+    );
+    assert!(items.as_array().is_some());
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsLeavesTheArrayToAnUntypedProperty() {
+    let items = dto_items_of(
+        &info_serializer(vec![]),
+        "DummyWithUntypedDummyCollectionOfDtos",
+    );
+    assert!(items.as_array().is_some());
+    assert_eq!(foo_and_bar(), dto_values(&items));
+}
+
+#[test]
+fn testDenormalizeCollectionOfObjectsDoesNotDelegateAbstractCollectionClasses() {
+    expect_error(
+        delegating_serializer().denormalize(
+            php_array!["items" => php_array![php_array!["value" => "foo"]]].into(),
+            &local("DummyWithAbstractDummyCollectionOfDtos"),
+            None,
+            &ctx(),
+        ),
+        "NotNormalizableValueException",
+        None,
+    );
+}
+
+/// `iterator_to_array($items)` of a `DummyDtoCollection`.
+fn collection_array(items: &Value) -> Value {
+    assert_instance_of(&local("DummyDtoCollection"), items);
+    declared::call(object(items), "getArrayCopy", &[])
+}
+
+#[test]
+fn testDenormalizeDoesNotPassTheElementTypeOfAParentCollectionToNestedAttributes() {
+    let result = delegating_serializer()
+        .denormalize(
+            php_array!["owners" => php_array![
+                php_array!["items" => php_array!["foo", "bar"]],
+            ]]
+            .into(),
+            &local("DummyWithListOfDummyCollectionOwners"),
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    let owners = declared::get(object(&result), "owners");
+    let owner = owners.as_array().unwrap().get(&Key::Int(0)).unwrap();
+    assert_eq!(
+        Value::from(php_array!["foo", "bar"]),
+        collection_array(&declared::get(object(owner), "items"))
+    );
+}
+
+#[test]
+fn testDenormalizeCollectionOfScalarsIntoAnInterfaceThroughADenormalizer() {
+    let result = delegating_serializer()
+        .denormalize(
+            php_array!["items" => php_array!["foo", "bar"]].into(),
+            &local("DummyWithDummyCollectionInterfaceOfScalars"),
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    assert_eq!(
+        Value::from(php_array!["foo", "bar"]),
+        collection_array(&declared::get(object(&result), "items"))
+    );
 }
 
 /// `new class { ... }` at `line`: public properties `(name, type,
@@ -2294,6 +2766,41 @@ fn array_keys(
             .map(|(key, _)| String::from_utf8_lossy(&key.bytes()).into_owned())
             .collect(),
     )
+}
+
+#[test]
+fn testSerializedPathsOfSeveralObjectsWithTheSameNormalizer() {
+    let normalizer = metadata_object_normalizer();
+    let class = anon_class(
+        1840,
+        &[
+            ("foo", Some("?string"), serialized_path("[data][foo]")),
+            ("bar", Some("?string"), serialized_path("[data][bar]")),
+        ],
+    );
+    let dummy = declared::new(&class, &[]);
+    engine::write_property(&dummy, "bar", Value::Null).unwrap();
+
+    for value in ["a", "b"] {
+        engine::write_property(&dummy, "foo", value.into()).unwrap();
+        let data = normalizer
+            .normalize(&Value::Object(dummy.clone()), None, &ctx())
+            .unwrap();
+        let expected =
+            Value::from(php_array!["data" => php_array!["foo" => value, "bar" => Value::Null]]);
+        assert!(data.identical(&expected), "{data:?}");
+
+        let test = normalizer
+            .denormalize(
+                php_array!["data" => php_array!["foo" => value]].into(),
+                &class,
+                None,
+                &ctx(),
+            )
+            .unwrap();
+        assert_eq!(Value::from(value), declared::get(object(&test), "foo"));
+        assert_eq!(Value::Null, declared::get(object(&test), "bar"));
+    }
 }
 
 #[test]
@@ -2759,6 +3266,39 @@ fn cache_key_recorder(line: u32, record: fn(&TestNormalizer, &str, Value)) -> Ar
             ..Hooks::default()
         },
     )
+}
+
+#[test]
+fn testResetClearsTheAttributesCache() {
+    let normalizer = TestNormalizer::with_hooks(
+        Kind::Dummy,
+        Args::default(),
+        Hooks {
+            class: Some(declared::anonymous(FILE, 2085)),
+            extract_attributes: Some(Box::new(|this, object, format, context| {
+                let calls = php_value::ops::to_int(&this.state("extractAttributesCalls"));
+                this.set_state("extractAttributesCalls", Value::Int(calls + 1));
+                array_keys(this, object, format, context)
+            })),
+            get_attribute_value: Some(Box::new(read_attribute)),
+            ..Hooks::default()
+        },
+    );
+    let serializer = serializer(vec![normalizer.clone()]);
+
+    let dummy = declared::new(&local("Dummy"), &[]);
+    engine::write_property(&dummy, "foo", "foo".into()).unwrap();
+    let dummy = Value::Object(dummy);
+
+    serializer.normalize(&dummy, None, &ctx()).unwrap();
+    serializer.normalize(&dummy, None, &ctx()).unwrap();
+
+    assert_eq!(Value::Int(1), normalizer.state("extractAttributesCalls"));
+
+    normalizer.abstract_object_normalizer().reset();
+    serializer.normalize(&dummy, None, &ctx()).unwrap();
+
+    assert_eq!(Value::Int(2), normalizer.state("extractAttributesCalls"));
 }
 
 #[test]
@@ -3721,6 +4261,46 @@ fn testDenormalizeArrayObject() {
 }
 
 #[test]
+fn testDenormalizeList() {
+    let denormalizer = collection_denormalizer(Type::list(Some(Type::int())).unwrap());
+    let result = denormalizer
+        .denormalize(
+            php_array!["list" => php_array![1, 2, 3]],
+            &local("ListCollection"),
+        )
+        .unwrap();
+    let list = declared::get(object(&result), "list");
+    let list = list.as_array().unwrap();
+    assert!(list.is_list());
+    assert_eq!(3, list.len());
+}
+
+#[rstest]
+#[case::list_int(Type::list(Some(Type::int())).unwrap())]
+#[case::nullable_list_int(Type::nullable(Type::list(Some(Type::int())).unwrap()).unwrap())]
+fn testDenormalizeListWithArray(#[case] ty: Type) {
+    let denormalizer = collection_denormalizer(ty);
+    let mut data = PhpArray::new();
+    data.insert(Key::Int(1), Value::Int(1));
+    data.insert(Key::Int(4), Value::Int(2));
+    data.insert("foo", Value::Int(3));
+
+    let (result, deprecations) =
+        collect(|| denormalizer.denormalize(php_array!["list" => data], &local("ListCollection")));
+
+    assert_eq!(
+        vec![
+            "Since symfony/serializer 8.2: Denormalizing an array that is not a list into the \"list\" property of class \"Symfony\\Component\\Serializer\\Tests\\Normalizer\\ListCollection\" is deprecated."
+        ],
+        messages(&deprecations)
+    );
+    let list = declared::get(object(&result.unwrap()), "list");
+    let list = list.as_array().unwrap();
+    assert!(!list.is_list());
+    assert_eq!(3, list.len());
+}
+
+#[test]
 fn testTemplateTypeWhenAnObjectIsPassedToDenormalize() {
     let normalizer = allowing_dummy(
         2327,
@@ -3782,6 +4362,350 @@ fn testDenormalizeTemplateType() {
     );
 }
 
+/// `createGenericTypeSerializer()`.
+fn generic_type_serializer() -> Arc<symfony_serializer::Serializer> {
+    declared::declare();
+    serializer(vec![
+        Arc::new(ArrayDenormalizer::default()),
+        Arc::new(
+            ObjectNormalizer::new(ObjectNormalizerArgs {
+                class_metadata_factory: Some(attribute_factory()),
+                property_type_extractor: Some(phpstan_reflection_extractor()),
+                ..ObjectNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+    ])
+}
+
+/// `$serializer->denormalize($data, GenericDrawing::class)`.
+fn drawing(data: PhpArray) -> Value {
+    let class = local("GenericDrawing");
+    let result = generic_type_serializer()
+        .denormalize(data.into(), &class, None, &ctx())
+        .unwrap();
+    assert_instance_of(&class, &result);
+    result
+}
+
+/// `$value->a->b[0]` for the path `a.b.0`.
+fn at(value: &Value, path: &str) -> Value {
+    path.split('.')
+        .fold(value.clone(), |value, step| match &value {
+            Value::Array(array) => {
+                let key = Key::from_value(&step.into()).unwrap();
+                array.get(&key).cloned().unwrap_or(Value::Null)
+            }
+            other => declared::get(object(other), step),
+        })
+}
+
+#[track_caller]
+fn assert_at(value: &Value, path: &str, expected: impl Into<Value>) {
+    let actual = at(value, path);
+    let expected = expected.into();
+    assert!(actual.identical(&expected), "{path}: {actual:?}");
+}
+
+/// A `GenericCircle` with `$radius` at the path.
+#[track_caller]
+fn assert_circle(value: &Value, path: &str, radius: f64) {
+    assert_instance_of(&local("GenericCircle"), &at(value, path));
+    assert_at(value, &format!("{path}.radius"), radius);
+}
+
+#[test]
+fn testDenormalizeGenericType() {
+    let result = drawing(
+        php_array!["box" => php_array!["item" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_instance_of(&local("GenericBox"), &at(&result, "box"));
+    assert_instance_of(&local("GenericCircle"), &at(&result, "box.item"));
+    assert_at(&result, "box.item.kind", "circle");
+    assert_at(&result, "box.item.radius", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithUnboundedTemplate() {
+    let result = drawing(
+        php_array!["unboundedBox" => php_array!["item" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_circle(&result, "unboundedBox.item", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeInCollections() {
+    let result = drawing(
+        php_array!["box" => php_array!["items" => php_array![php_array!["kind" => "circle", "radius" => 1.0], php_array!["kind" => "circle", "radius" => 2.0]]],
+"boxes" => php_array![php_array!["item" => php_array!["kind" => "circle", "radius" => 3.0]], php_array!["item" => php_array!["kind" => "circle", "radius" => 4.0]]],
+"boxesByName" => php_array!["small" => php_array!["item" => php_array!["kind" => "circle", "radius" => 5.0]]]],
+    );
+    assert_eq!(2, at(&result, "box.items").as_array().unwrap().len());
+    assert_circle(&result, "box.items.0", 1.0);
+    assert_circle(&result, "box.items.1", 2.0);
+    assert_eq!(2, at(&result, "boxes").as_array().unwrap().len());
+    assert_instance_of(&local("GenericBox"), &at(&result, "boxes.0"));
+    assert_instance_of(&local("GenericBox"), &at(&result, "boxes.1"));
+    assert_instance_of(&local("GenericCircle"), &at(&result, "boxes.0.item"));
+    assert_circle(&result, "boxes.1.item", 4.0);
+    assert_instance_of(&local("GenericBox"), &at(&result, "boxesByName.small"));
+    assert_circle(&result, "boxesByName.small.item", 5.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithNullableTemplate() {
+    let result = drawing(php_array![
+    "box" => php_array!["optionalItem" => Value::Null],
+    "nullableBox" => Value::Null,
+    ]);
+    assert_at(&result, "box.optionalItem", Value::Null);
+    assert_at(&result, "nullableBox", Value::Null);
+
+    let result = drawing(php_array![
+    "box" => php_array!["optionalItem" => php_array!["kind" => "circle", "radius" => 1.0]],
+    "nullableBox" => php_array!["item" => php_array!["kind" => "circle", "radius" => 2.0]],
+    ]);
+    assert_circle(&result, "box.optionalItem", 1.0);
+    assert_instance_of(&local("GenericBox"), &at(&result, "nullableBox"));
+    assert_circle(&result, "nullableBox.item", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeInUnionType() {
+    let result = drawing(
+        php_array!["unboundedBox" => php_array!["itemOrLabel" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_circle(&result, "unboundedBox.itemOrLabel", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithMixedVariableType() {
+    let result = drawing(
+        php_array!["mixedBox" => php_array!["item" => php_array!["kind" => "circle"], "itemOrLabel" => php_array!["kind" => "circle"]]],
+    );
+    assert_at(&result, "mixedBox.item", php_array!["kind" => "circle"]);
+    assert_at(
+        &result,
+        "mixedBox.itemOrLabel",
+        php_array!["kind" => "circle"],
+    );
+}
+
+#[test]
+fn testDenormalizeNestedGenericType() {
+    let result = drawing(
+        php_array!["nestedBox" => php_array!["item" => php_array!["item" => php_array!["kind" => "circle", "radius" => 2.0]]]],
+    );
+    assert_instance_of(&local("GenericUnboundedBox"), &at(&result, "nestedBox"));
+    assert_instance_of(
+        &local("GenericUnboundedBox"),
+        &at(&result, "nestedBox.item"),
+    );
+    assert_circle(&result, "nestedBox.item.item", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithSeveralTemplates() {
+    let result = drawing(
+        php_array!["pair" => php_array!["first" => php_array!["kind" => "circle", "radius" => 1.0], "second" => php_array!["kind" => "square", "side" => 2.0]]],
+    );
+    assert_circle(&result, "pair.first", 1.0);
+    assert_instance_of(&local("GenericSquare"), &at(&result, "pair.second"));
+    assert_at(&result, "pair.second.side", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeKeepsTemplatesWithoutVariableType() {
+    let result = drawing(
+        php_array!["partialPair" => php_array!["first" => php_array!["kind" => "circle", "radius" => 1.0], "second" => php_array!["kind" => "square", "side" => 2.0]]],
+    );
+    assert_instance_of(&local("GenericCircle"), &at(&result, "partialPair.first"));
+    // "V" has no variable type, so it falls back to its bound, which is "mixed"
+    assert_at(
+        &result,
+        "partialPair.second",
+        php_array!["kind" => "square", "side" => 2.0],
+    );
+}
+
+#[test]
+fn testDenormalizeGenericTypeInConstructor() {
+    let result = drawing(
+        php_array!["constructedBox" => php_array!["item" => php_array!["kind" => "circle", "radius" => 2.0], "label" => "round"]],
+    );
+    assert_instance_of(
+        &local("GenericBoxWithConstructor"),
+        &at(&result, "constructedBox"),
+    );
+    assert_circle(&result, "constructedBox.item", 2.0);
+    assert_at(&result, "constructedBox.label", "round");
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithDiscriminatorMap() {
+    let result = drawing(
+        php_array!["mappedBox" => php_array!["type" => "gift", "item" => php_array!["kind" => "circle", "radius" => 2.0], "wrapping" => php_array!["kind" => "circle"]]],
+    );
+    assert_instance_of(&local("GenericGiftBox"), &at(&result, "mappedBox"));
+    assert_circle(&result, "mappedBox.item", 2.0);
+    // the variable type is given for "T" of the declared class, while "U" belongs to the mapped one
+    assert_at(
+        &result,
+        "mappedBox.wrapping",
+        php_array!["kind" => "circle"],
+    );
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithDiscriminatorMapToGenericClass() {
+    let result = drawing(
+        php_array!["mappedBox" => php_array!["type" => "bag", "item" => php_array!["kind" => "circle", "radius" => 1.0], "spares" => php_array![php_array!["kind" => "circle", "radius" => 2.0]]]],
+    );
+    assert_instance_of(&local("GenericGiftBag"), &at(&result, "mappedBox"));
+    assert_instance_of(&local("GenericCircle"), &at(&result, "mappedBox.item"));
+    assert_eq!(1, at(&result, "mappedBox.spares").as_array().unwrap().len());
+    assert_circle(&result, "mappedBox.spares.0", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithDiscriminatorMapToSeveralClasses() {
+    let result = drawing(php_array!["mappedBoxes" => php_array![
+    php_array!["type" => "gift", "item" => php_array!["kind" => "circle", "radius" => 1.0]],
+    php_array!["type" => "bag", "item" => php_array!["kind" => "circle", "radius" => 2.0], "spares" => php_array![php_array!["kind" => "circle", "radius" => 3.0]]],
+    ]]);
+    assert_instance_of(&local("GenericGiftBox"), &at(&result, "mappedBoxes.0"));
+    assert_instance_of(&local("GenericCircle"), &at(&result, "mappedBoxes.0.item"));
+    assert_instance_of(&local("GenericGiftBag"), &at(&result, "mappedBoxes.1"));
+    assert_instance_of(&local("GenericCircle"), &at(&result, "mappedBoxes.1.item"));
+    assert_eq!(
+        1,
+        at(&result, "mappedBoxes.1.spares")
+            .as_array()
+            .unwrap()
+            .len()
+    );
+    assert_circle(&result, "mappedBoxes.1.spares.0", 3.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeOfParentClasses() {
+    let result = drawing(
+        php_array!["envelope" => php_array!["extra" => 1, "data" => php_array!["kind" => "circle", "radius" => 2.0]],
+"deepEnvelope" => php_array!["extra" => 3, "data" => php_array!["kind" => "circle", "radius" => 4.0]]],
+    );
+    assert_at(&result, "envelope.extra", 1);
+    assert_circle(&result, "envelope.data", 2.0);
+    assert_at(&result, "deepEnvelope.extra", 3);
+    assert_circle(&result, "deepEnvelope.data", 4.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeOfParentClassesOfNonGenericClass() {
+    let envelope = generic_type_serializer()
+        .denormalize(
+            php_array!["data" => php_array!["kind" => "circle", "radius" => 2.0]].into(),
+            &local("GenericCircleEnvelope"),
+            None,
+            &ctx(),
+        )
+        .unwrap();
+    assert_circle(&envelope, "data", 2.0);
+
+    let result = drawing(
+        php_array!["circleEnvelopes" => php_array![php_array!["data" => php_array!["kind" => "circle", "radius" => 3.0]]]],
+    );
+    assert_circle(&result, "circleEnvelopes.0.data", 3.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeOfParentClassesWithoutExtendsTag() {
+    let result = drawing(
+        php_array!["sameNameEnvelope" => php_array!["data" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_circle(&result, "sameNameEnvelope.data", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeOfParentAccessors() {
+    let result = drawing(
+        php_array!["accessorEnvelope" => php_array!["extra" => 1, "data" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_at(&result, "accessorEnvelope.extra", 1);
+    let data = get(&at(&result, "accessorEnvelope"), "getData");
+    assert_instance_of(&local("GenericCircle"), &data);
+    assert_at(&data, "radius", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeOfParentConstructor() {
+    let result = drawing(
+        php_array!["constructedEnvelope" => php_array!["extra" => 1, "data" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_at(&result, "constructedEnvelope.extra", 1);
+    assert_circle(&result, "constructedEnvelope.data", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithDiscriminatorMapOnInterface() {
+    let result = drawing(
+        php_array!["shapeHolder" => php_array!["type" => "holder", "shape" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_instance_of(&local("GenericShapeHolder"), &at(&result, "shapeHolder"));
+    assert_circle(&result, "shapeHolder.shape", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithDiscriminatorMapOnInterfaceWithoutImplementsTag() {
+    let result = drawing(
+        php_array!["shapeHolder" => php_array!["type" => "untagged", "shape" => php_array!["kind" => "circle", "radius" => 2.0]],
+"otherShapeHolder" => php_array!["type" => "untagged_child", "shape" => php_array!["kind" => "circle", "radius" => 3.0]]],
+    );
+    assert_instance_of(
+        &local("GenericUntaggedShapeHolder"),
+        &at(&result, "shapeHolder"),
+    );
+    assert_circle(&result, "shapeHolder.shape", 2.0);
+    assert_instance_of(
+        &local("GenericUntaggedChildShapeHolder"),
+        &at(&result, "otherShapeHolder"),
+    );
+    assert_circle(&result, "otherShapeHolder.shape", 3.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeOfTraitProperties() {
+    let result = drawing(
+        php_array!["traitUser" => php_array!["extra" => 1, "item" => php_array!["kind" => "circle", "radius" => 2.0]]],
+    );
+    assert_at(&result, "traitUser.extra", 1);
+    assert_circle(&result, "traitUser.item", 2.0);
+}
+
+#[test]
+fn testDenormalizeGenericTypeDoesNotLeakToNestedObjects() {
+    let result = drawing(
+        php_array!["box" => php_array!["inner" => php_array!["item" => php_array!["kind" => "circle", "radius" => 2.0]]]],
+    );
+    assert_instance_of(&local("GenericUnboundedBox"), &at(&result, "box.inner"));
+    // the inner box is not declared as a generic type, so its template keeps its "mixed" bound
+    assert_at(
+        &result,
+        "box.inner.item",
+        php_array!["kind" => "circle", "radius" => 2.0],
+    );
+}
+
+#[test]
+fn testDenormalizeGenericTypeWithoutVariableTypesFallsBackToBound() {
+    expect_error(
+generic_type_serializer().denormalize(
+php_array!["plainBox" => php_array!["item" => php_array!["kind" => "circle", "radius" => 2.0]]].into(),
+&local("GenericDrawing"), None, &ctx()),
+"NotNormalizableValueException",
+Some(&format!("Failed to create object because the class \"{}\" is not instantiable.", local("GenericShape"))),
+);
+}
+
 /// `new Serializer([new ObjectNormalizer(propertyAccessor:
 /// PropertyAccess::createPropertyAccessor())])`.
 fn property_access_serializer() -> Arc<symfony_serializer::Serializer> {
@@ -3838,6 +4762,105 @@ fn reflection_allowing_dummy(line: u32) -> Arc<TestNormalizer> {
         },
         vec![],
     )
+}
+
+/// `$normalizer->normalize($object, null, ['groups' => $groups])` and
+/// back through `denormalize()`.
+fn normalize_groups(normalizer: &ObjectNormalizer, object: &Object, group: &str) -> Value {
+    normalizer
+        .normalize(
+            &Value::Object(object.clone()),
+            None,
+            &php_array!["groups" => php_array![group]],
+        )
+        .unwrap()
+}
+
+fn denormalize_groups(
+    normalizer: &ObjectNormalizer,
+    data: Value,
+    class: &str,
+    group: &str,
+) -> Value {
+    normalizer
+        .denormalize(
+            data,
+            class,
+            None,
+            &php_array!["groups" => php_array![group]],
+        )
+        .unwrap()
+}
+
+/// `new SerializedPathPerGroupDummy()` with `$eleven = 'ELEVEN'`.
+fn eleven() -> Object {
+    let object = declared::new(&fixture("Attributes\\SerializedPathPerGroupDummy"), &[]);
+    engine::write_property(&object, "eleven", "ELEVEN".into()).unwrap();
+    object
+}
+
+#[test]
+fn testSerializedPathPerGroupIsUsedWhenNormalizing() {
+    let normalizer = metadata_object_normalizer();
+    let object = eleven();
+    assert_eq!(
+        Value::from(php_array!["six" => php_array!["five" => "ELEVEN"]]),
+        normalize_groups(&normalizer, &object, "a")
+    );
+    assert_eq!(
+        Value::from(php_array!["five" => php_array!["six" => "ELEVEN"]]),
+        normalize_groups(&normalizer, &object, "b")
+    );
+}
+
+#[test]
+fn testSerializedPathPerGroupIsUsedWhenDenormalizing() {
+    let normalizer = metadata_object_normalizer();
+    let class = fixture("Attributes\\SerializedPathPerGroupDummy");
+    for (data, group) in [
+        (php_array!["six" => php_array!["five" => "ELEVEN"]], "a"),
+        (php_array!["five" => php_array!["six" => "ELEVEN"]], "b"),
+    ] {
+        let result = denormalize_groups(&normalizer, data.into(), &class, group);
+        assert_eq!(
+            Value::from("ELEVEN"),
+            declared::get(object(&result), "eleven")
+        );
+    }
+}
+
+#[test]
+fn testSerializedPathPerGroupRoundTrips() {
+    let normalizer = metadata_object_normalizer();
+    let class = fixture("Attributes\\SerializedPathPerGroupDummy");
+    let dummy = eleven();
+    for group in ["a", "b"] {
+        let data = normalize_groups(&normalizer, &dummy, group);
+        let result = denormalize_groups(&normalizer, data, &class, group);
+        assert_eq!(
+            Value::from("ELEVEN"),
+            declared::get(object(&result), "eleven")
+        );
+    }
+}
+
+#[test]
+fn testSerializedPerGroupIgnoresTheGroupsOfPerAttributeContexts() {
+    let normalizer = metadata_object_normalizer();
+    let class = fixture("Attributes\\SerializedPerGroupWithContextDummy");
+    let dummy = declared::new(&class, &[]);
+    engine::write_property(&dummy, "name", "NAME".into()).unwrap();
+    engine::write_property(&dummy, "path", "PATH".into()).unwrap();
+
+    let data = normalize_groups(&normalizer, &dummy, "a");
+
+    let expected = Value::from(php_array!["inA" => "NAME", "in" => php_array!["a" => "PATH"]]);
+    assert!(data.identical(&expected), "{data:?}");
+
+    let result = denormalize_groups(&normalizer, data, &class, "a");
+
+    assert_eq!(Value::from("NAME"), declared::get(object(&result), "name"));
+    assert_eq!(Value::from("PATH"), declared::get(object(&result), "path"));
 }
 
 #[test]
@@ -4517,13 +5540,10 @@ fn testDenormalizeDiscriminatorMapDoesNotWriteATypePropertyOfOtherGroups(
     assert_eq!(Value::from("server"), get(&object, "getType"));
     assert_eq!(Value::from("foo"), get(&object, "getName"));
 
-    // `[GROUPS => ['write', 'admin']] + $context`
-    let mut admin = php_array!["groups" => php_array!["write", "admin"]];
-    for (key, value) in context.iter() {
-        if !admin.contains_key(key) {
-            admin.insert(key.clone(), value.clone());
-        }
-    }
+    let admin = plus(
+        php_array!["groups" => php_array!["write", "admin"]],
+        &context,
+    );
     let object = denorm_with(
         &normalizer,
         data,
@@ -4533,6 +5553,129 @@ fn testDenormalizeDiscriminatorMapDoesNotWriteATypePropertyOfOtherGroups(
     .unwrap();
 
     assert_eq!(Value::from("admin_type"), get(&object, "getType"));
+}
+
+/// `$first + $second` of two arrays.
+fn plus(mut first: PhpArray, second: &PhpArray) -> PhpArray {
+    for (key, value) in second.iter() {
+        if !first.contains_key(key) {
+            first.insert(key.clone(), value.clone());
+        }
+    }
+    first
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapDoesNotWriteATypePropertyOfIgnoredGroups(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let base = local("RestrictedDiscriminatorBase");
+    let data = php_array!["type" => "admin_type", "name" => "foo"];
+    let context = php_array![
+        "ignored_groups" => php_array!["admin"],
+        "allow_extra_attributes" => false,
+    ];
+
+    let object = denorm_with(&normalizer, data.clone(), &base, &context).unwrap();
+    assert!(is_instance(&object, &local("AdminTypeDiscriminatorChild")));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+
+    let groups = php_array!["groups" => php_array!["write", "admin"]];
+    let object = denorm_with(&normalizer, data.clone(), &base, &plus(groups, &context)).unwrap();
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "client", "name" => "foo"],
+        &local("AdminTypeDiscriminatorChild"),
+        &context,
+    )
+    .unwrap();
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+
+    let other = php_array!["ignored_groups" => php_array!["other"]];
+    let object = denorm_with(&normalizer, data, &base, &plus(other, &context)).unwrap();
+    assert_eq!(Value::from("admin_type"), get(&object, "getType"));
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapDoesNotWriteAnUngroupedTypePropertyOfIgnoredDefaultGroups(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let base = local("RestrictedDiscriminatorBase");
+    let data = php_array!["type" => "ungrouped_type", "name" => "foo"];
+    let context = php_array!["enable_default_groups" => true, "allow_extra_attributes" => false];
+
+    for ignored_group in ["Default", "UngroupedTypeDiscriminatorChild"] {
+        let ignored = php_array!["ignored_groups" => php_array![ignored_group]];
+        let object =
+            denorm_with(&normalizer, data.clone(), &base, &plus(ignored, &context)).unwrap();
+        assert!(is_instance(
+            &object,
+            &local("UngroupedTypeDiscriminatorChild")
+        ));
+        assert_eq!(Value::from("server"), get(&object, "getType"));
+        assert_eq!(Value::from("foo"), get(&object, "getName"));
+    }
+
+    let ignored = php_array![
+        "ignored_groups" => php_array!["Default"],
+        "enable_default_groups" => false,
+    ];
+    let object = denorm_with(&normalizer, data, &base, &plus(ignored, &context)).unwrap();
+    assert_eq!(Value::from("ungrouped_type"), get(&object, "getType"));
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapAppliesTheDefaultGroupsToTheTypeProperty(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let base = local("RestrictedDiscriminatorBase");
+    let data = php_array!["type" => "ungrouped_type", "name" => "foo"];
+    let context = php_array![
+        "groups" => php_array!["write"],
+        "enable_default_groups" => true,
+        "allow_extra_attributes" => false,
+    ];
+
+    let object = denorm_with(&normalizer, data.clone(), &base, &context).unwrap();
+    assert!(is_instance(
+        &object,
+        &local("UngroupedTypeDiscriminatorChild")
+    ));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+
+    for group in ["Default", "UngroupedTypeDiscriminatorChild"] {
+        let groups = php_array!["groups" => php_array!["write", group]];
+        let object =
+            denorm_with(&normalizer, data.clone(), &base, &plus(groups, &context)).unwrap();
+        assert_eq!(Value::from("ungrouped_type"), get(&object, "getType"));
+    }
+
+    let disabled = php_array!["enable_default_groups" => false];
+    let object = denorm_with(&normalizer, data, &base, &plus(disabled, &context)).unwrap();
+    assert_eq!(Value::from("ungrouped_type"), get(&object, "getType"));
+
+    let data = php_array!["type" => "default_group_type", "name" => "foo"];
+
+    let object = denorm_with(&normalizer, data.clone(), &base, &context).unwrap();
+    assert!(is_instance(
+        &object,
+        &local("DefaultGroupTypeDiscriminatorChild")
+    ));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+
+    let groups = php_array![
+        "groups" => php_array!["write", "DefaultGroupTypeDiscriminatorChild"],
+    ];
+    let object = denorm_with(&normalizer, data, &base, &plus(groups, &context)).unwrap();
+    assert_eq!(Value::from("default_group_type"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
 }
 
 /// `$normalizer->normalize($object, null, $context)`.

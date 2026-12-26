@@ -1,5 +1,5 @@
 //! HttpOptionsTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365. Names and assertions are
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50. Names and assertions are
 //! PHPUnit's.
 //!
 //! Upstream: symfony/http-client Tests/HttpOptionsTest.php
@@ -7,7 +7,8 @@
 use php_value::Value;
 use symfony_http_client::HttpOptions;
 
-use crate::php::{assoc, at, s};
+use crate::http_client_test_case::closure;
+use crate::php::{assoc, at, php_temp, s};
 
 #[test]
 fn testSetAuthBasic() {
@@ -66,4 +67,18 @@ fn testSetMaxConnectDuration() {
     let mut options = HttpOptions::new();
     options.set_max_connect_duration(5.0);
     assert!(Value::Float(5.0).identical(at(&options.to_array(), "max_connect_duration")));
+}
+
+#[test]
+fn testBufferAcceptsEveryFormOfTheOption() {
+    let stream = Value::Resource(php_temp("", 0));
+    let closure = closure(|_| Ok(Value::Bool(true)));
+
+    for buffer in [Value::Bool(false), stream, closure] {
+        let mut options = HttpOptions::new();
+        options.buffer(buffer.clone());
+        let options = options.to_array();
+        assert_eq!(1, options.len());
+        assert!(buffer.identical(at(&options, "buffer")), "{buffer:?}");
+    }
 }

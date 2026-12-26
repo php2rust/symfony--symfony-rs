@@ -29,8 +29,10 @@ pub struct AttributeMetadata {
     name: String,
     groups: Vec<String>,
     max_depth: Option<i64>,
-    serialized_name: Option<String>,
-    serialized_path: Option<PropertyPath>,
+    /// Group (or `*`) => serialized name, in declaration order.
+    serialized_names: Vec<(String, String)>,
+    /// Group (or `*`) => serialized path, in declaration order.
+    serialized_paths: Vec<(String, PropertyPath)>,
     ignore: bool,
     normalization_contexts: PhpArray,
     denormalization_contexts: PhpArray,
@@ -76,6 +78,42 @@ fn set_for_groups(contexts: &mut PhpArray, context: &PhpArray, groups: &[String]
     }
 }
 
+/// `$perGroup[$group] = $value` for each group, or `unset()` for `null`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "takes the value as PHP's setter"
+)]
+fn set_per_group<T: Clone>(
+    per_group: &mut Vec<(String, T)>,
+    value: Option<T>,
+    groups: &[impl AsRef<str>],
+) {
+    for group in groups {
+        let group = group.as_ref();
+        match &value {
+            None => per_group.retain(|(g, _)| g != group),
+            Some(value) => match per_group.iter_mut().find(|(g, _)| g == group) {
+                Some((_, existing)) => existing.clone_from(value),
+                None => per_group.push((group.to_owned(), value.clone())),
+            },
+        }
+    }
+}
+
+/// The value of the first group of `groups`, in declaration order so that
+/// the order of the groups in the context has no effect, else the value
+/// of `*`.
+fn for_groups<'a, T>(per_group: &'a [(String, T)], groups: &[impl AsRef<str>]) -> Option<&'a T> {
+    per_group
+        .iter()
+        .find(|(group, _)| group != "*" && groups.iter().any(|g| g.as_ref() == group))
+        .or_else(|| per_group.iter().find(|(group, _)| group == "*"))
+        .map(|(_, value)| value)
+}
+
+/// `['*']`, the groups that stand for every group.
+const EVERY_GROUP: [&str; 1] = ["*"];
+
 impl AttributeMetadata {
     /// `new AttributeMetadata($name)`.
     pub fn new(name: &str) -> Self {
@@ -83,8 +121,8 @@ impl AttributeMetadata {
             name: name.to_owned(),
             groups: Vec::new(),
             max_depth: None,
-            serialized_name: None,
-            serialized_path: None,
+            serialized_names: Vec::new(),
+            serialized_paths: Vec::new(),
             ignore: false,
             normalization_contexts: PhpArray::new(),
             denormalization_contexts: PhpArray::new(),
@@ -120,22 +158,63 @@ impl AttributeMetadata {
 
     /// `setSerializedName($serializedName)`.
     pub fn set_serialized_name(&mut self, serialized_name: Option<String>) {
-        self.serialized_name = serialized_name;
+        self.set_serialized_name_for_groups(serialized_name, &EVERY_GROUP);
+    }
+
+    /// `setSerializedName($serializedName, $groups)`.
+    pub fn set_serialized_name_for_groups(
+        &mut self,
+        serialized_name: Option<String>,
+        groups: &[impl AsRef<str>],
+    ) {
+        set_per_group(&mut self.serialized_names, serialized_name, groups);
     }
 
     /// `getSerializedName()`.
     pub fn get_serialized_name(&self) -> Option<&str> {
-        self.serialized_name.as_deref()
+        self.get_serialized_name_for_groups(&EVERY_GROUP)
+    }
+
+    /// `getSerializedName($groups)`.
+    pub fn get_serialized_name_for_groups(&self, groups: &[impl AsRef<str>]) -> Option<&str> {
+        for_groups(&self.serialized_names, groups).map(String::as_str)
+    }
+
+    /// `getSerializedNames()`: group (or `*`) => name.
+    pub fn get_serialized_names(&self) -> &[(String, String)] {
+        &self.serialized_names
     }
 
     /// `setSerializedPath($serializedPath)`.
     pub fn set_serialized_path(&mut self, serialized_path: Option<PropertyPath>) {
-        self.serialized_path = serialized_path;
+        self.set_serialized_path_for_groups(serialized_path, &EVERY_GROUP);
+    }
+
+    /// `setSerializedPath($serializedPath, $groups)`.
+    pub fn set_serialized_path_for_groups(
+        &mut self,
+        serialized_path: Option<PropertyPath>,
+        groups: &[impl AsRef<str>],
+    ) {
+        set_per_group(&mut self.serialized_paths, serialized_path, groups);
     }
 
     /// `getSerializedPath()`.
-    pub const fn get_serialized_path(&self) -> Option<&PropertyPath> {
-        self.serialized_path.as_ref()
+    pub fn get_serialized_path(&self) -> Option<&PropertyPath> {
+        self.get_serialized_path_for_groups(&EVERY_GROUP)
+    }
+
+    /// `getSerializedPath($groups)`.
+    pub fn get_serialized_path_for_groups(
+        &self,
+        groups: &[impl AsRef<str>],
+    ) -> Option<&PropertyPath> {
+        for_groups(&self.serialized_paths, groups)
+    }
+
+    /// `getSerializedPaths()`: group (or `*`) => path.
+    pub fn get_serialized_paths(&self) -> &[(String, PropertyPath)] {
+        &self.serialized_paths
     }
 
     /// `setIgnore($ignore)`.
@@ -191,11 +270,13 @@ impl AttributeMetadata {
         if self.max_depth.is_none() {
             self.max_depth = other.max_depth;
         }
-        if self.serialized_name.is_none() {
-            self.serialized_name.clone_from(&other.serialized_name);
+        // Overwrite only if serialized names are empty
+        if self.serialized_names.is_empty() {
+            self.serialized_names.clone_from(&other.serialized_names);
         }
-        if self.serialized_path.is_none() {
-            self.serialized_path.clone_from(&other.serialized_path);
+        // Overwrite only if serialized paths are empty
+        if self.serialized_paths.is_empty() {
+            self.serialized_paths.clone_from(&other.serialized_paths);
         }
         // Overwrite only if both contexts are empty
         if self.normalization_contexts.is_empty() && self.denormalization_contexts.is_empty() {
@@ -325,14 +406,18 @@ pub trait AttributeMetadataInterface {
     fn set_max_depth(&mut self, max_depth: Option<i64>);
     /// `getMaxDepth()`.
     fn get_max_depth(&self) -> Option<i64>;
-    /// `setSerializedName($serializedName)`.
-    fn set_serialized_name(&mut self, serialized_name: Option<String>);
-    /// `getSerializedName()`.
-    fn get_serialized_name(&self) -> Option<&str>;
-    /// `setSerializedPath($serializedPath)`.
-    fn set_serialized_path(&mut self, serialized_path: Option<PropertyPath>);
-    /// `getSerializedPath()`.
-    fn get_serialized_path(&self) -> Option<&PropertyPath>;
+    /// `setSerializedName($serializedName, $groups)`.
+    fn set_serialized_name(&mut self, serialized_name: Option<String>, groups: &[&str]);
+    /// `getSerializedName($groups)`.
+    fn get_serialized_name(&self, groups: &[&str]) -> Option<&str>;
+    /// `getSerializedNames()`: the serialized names per group.
+    fn get_serialized_names(&self) -> &[(String, String)];
+    /// `setSerializedPath($serializedPath, $groups)`.
+    fn set_serialized_path(&mut self, serialized_path: Option<PropertyPath>, groups: &[&str]);
+    /// `getSerializedPath($groups)`.
+    fn get_serialized_path(&self, groups: &[&str]) -> Option<&PropertyPath>;
+    /// `getSerializedPaths()`: the serialized paths per group.
+    fn get_serialized_paths(&self) -> &[(String, PropertyPath)];
     /// `setIgnore($ignore)`.
     fn set_ignore(&mut self, ignore: bool);
     /// `isIgnored()`.
@@ -376,20 +461,28 @@ impl AttributeMetadataInterface for AttributeMetadata {
         Self::get_max_depth(self)
     }
 
-    fn set_serialized_name(&mut self, serialized_name: Option<String>) {
-        Self::set_serialized_name(self, serialized_name);
+    fn set_serialized_name(&mut self, serialized_name: Option<String>, groups: &[&str]) {
+        self.set_serialized_name_for_groups(serialized_name, groups);
     }
 
-    fn get_serialized_name(&self) -> Option<&str> {
-        Self::get_serialized_name(self)
+    fn get_serialized_name(&self, groups: &[&str]) -> Option<&str> {
+        self.get_serialized_name_for_groups(groups)
     }
 
-    fn set_serialized_path(&mut self, serialized_path: Option<PropertyPath>) {
-        Self::set_serialized_path(self, serialized_path);
+    fn get_serialized_names(&self) -> &[(String, String)] {
+        Self::get_serialized_names(self)
     }
 
-    fn get_serialized_path(&self) -> Option<&PropertyPath> {
-        Self::get_serialized_path(self)
+    fn set_serialized_path(&mut self, serialized_path: Option<PropertyPath>, groups: &[&str]) {
+        self.set_serialized_path_for_groups(serialized_path, groups);
+    }
+
+    fn get_serialized_path(&self, groups: &[&str]) -> Option<&PropertyPath> {
+        self.get_serialized_path_for_groups(groups)
+    }
+
+    fn get_serialized_paths(&self) -> &[(String, PropertyPath)] {
+        Self::get_serialized_paths(self)
     }
 
     fn set_ignore(&mut self, ignore: bool) {

@@ -1,5 +1,5 @@
 //! The tests of GuzzleHttpHandlerTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
 //!
 //! `$handler($request, $options)` is [`GuzzleHttpHandler::invoke`]; Guzzle
 //! requests and responses are the `guzzle-psr7` types, and a promise's
@@ -15,6 +15,7 @@
 //!
 //! Upstream: symfony/http-client Tests/GuzzleHttpHandlerTest.php
 
+use std::any::Any;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::{env, fs, process, time};
@@ -27,16 +28,18 @@ use guzzle_psr7::pump_stream::PumpStream;
 use guzzle_psr7::utils::{self, StreamSource};
 use guzzle_psr7::{Request, Response as GuzzleResponse};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use psr_http_message::{MessageInterface, ResponseInterface as _};
+use psr_http_message::{MessageInterface, RequestInterface as _, ResponseInterface as _};
 use rstest::rstest;
 use symfony_http_client::callback::{self as http_callback, Callback};
+use symfony_http_client::chunk::DataChunk;
+use symfony_http_client::contracts::ResponseInterface;
 use symfony_http_client::guzzle_http_handler::{
-    GuzzleResponseObject, StreamObject, TransferStatsObject,
+    GuzzleRequestObject, GuzzleResponseObject, StreamObject, TransferStatsObject,
 };
 use symfony_http_client::uri_template_http_client::Expander;
 use symfony_http_client::{
-    Exception, GuzzleHttpHandler, HttpClientInterface, MockBody, MockHttpClient, MockResponse,
-    Response, ResponseFactory, ResponseStream, Returned, UriTemplateHttpClient,
+    Chunk, Exception, GuzzleHttpHandler, HttpClientInterface, MockBody, MockHttpClient,
+    MockResponse, Response, ResponseFactory, ResponseStream, Returned, UriTemplateHttpClient,
 };
 use symfony_http_client_contracts::STREAM_CRYPTO_METHOD_TLSV1_3_CLIENT;
 
@@ -932,6 +935,258 @@ fn testMidStreamTransportErrorRejectsWithRequestException() {
         text(&Value::String(exception.get_message().clone()))
     );
     assert_eq!(200, exception.get_response().unwrap().get_status_code());
+}
+
+/// A mock response with this body and these trailers.
+fn with_trailers(body: &str, code: i64, trailers: PhpArray) -> Arc<MockResponse> {
+    mock_response(
+        body,
+        php_array!["http_code" => code, "trailers" => trailers],
+    )
+}
+
+/// `$handler($request, ['on_trailers' => ...])->wait()`, and the trailers.
+fn received_trailers(handler: &GuzzleHttpHandler) -> (GuzzleResponse, Value) {
+    let (on_trailers, calls) = recorder();
+    let response = send(handler, &php_array!["on_trailers" => on_trailers]);
+    let calls = lock(&calls);
+    assert_eq!(1, calls.len());
+
+    (response, calls[0].clone())
+}
+
+#[test]
+fn testOnTrailersIsCalledWithTheTrailersTheResponseAndTheRequest() {
+    let trailers =
+        || php_array!["grpc-status" => php_array!["0"], "x-repeat" => php_array!["a", "b"]];
+    let (handler, _) = make_handler(Some(|| {
+        with_trailers(
+            "body",
+            200,
+            php_array!["grpc-status" => php_array!["0"], "x-repeat" => php_array!["a", "b"]],
+        )
+    }));
+    let calls: Arc<Mutex<Vec<Vec<Value>>>> = Arc::default();
+    let record = Arc::clone(&calls);
+    let on_trailers = Callback::object(move |arguments| {
+        lock(&record).push(arguments.to_vec());
+        Ok(Value::Null)
+    });
+
+    let response = handler
+        .invoke(
+            &request("POST", "https://example.com/"),
+            &php_array!["on_trailers" => on_trailers],
+        )
+        .unwrap()
+        .wait(true)
+        .unwrap();
+
+    let calls = lock(&calls);
+    assert_eq!(1, calls.len());
+    assert_eq!(3, calls[0].len());
+    assert!(Value::Array(trailers()).identical(&calls[0][0]));
+    assert!(same_value(&response, &calls[0][1]));
+    // The handler has its own copy of the request.
+    let request = GuzzleRequestObject::of(&calls[0][2]).unwrap();
+    assert_eq!("POST", request.get_method().to_string_lossy());
+    assert_eq!(
+        "https://example.com/",
+        request.get_uri().to_php_string().to_string_lossy()
+    );
+}
+
+#[test]
+fn testOnTrailersReceivesAnEmptyArrayWhenThereAreNone() {
+    let (handler, _) = make_handler(None);
+
+    let (_, trailers) = received_trailers(&handler);
+
+    assert!(Value::Array(PhpArray::new()).identical(&trailers));
+}
+
+#[test]
+fn testOnTrailersIsCalledForErrorResponses() {
+    let (handler, _) = make_handler(Some(|| {
+        with_trailers("oops", 500, php_array!["grpc-status" => php_array!["13"]])
+    }));
+
+    let (response, trailers) = received_trailers(&handler);
+
+    assert_eq!(500, response.get_status_code());
+    let expected = php_array!["grpc-status" => php_array!["13"]];
+    assert!(Value::Array(expected).identical(&trailers));
+}
+
+#[test]
+fn testOnTrailersRunsBeforeOnStats() {
+    let (handler, _) = make_handler(None);
+    let events: Arc<Mutex<Vec<&str>>> = Arc::default();
+    let event = |name| {
+        let events = Arc::clone(&events);
+        Callback::object(move |_| {
+            lock(&events).push(name);
+            Ok(Value::Null)
+        })
+    };
+
+    send(
+        &handler,
+        &php_array![
+            "on_trailers" => event("on_trailers"),
+            "on_stats" => event("on_stats"),
+        ],
+    );
+
+    assert_eq!(vec!["on_trailers", "on_stats"], *lock(&events));
+}
+
+#[test]
+fn testOnTrailersIsNotCalledWhenTheTransferFails() {
+    let client = MockHttpClient::with_factory(ResponseFactory::callback(|_, _, _| {
+        Ok(Returned::from(MockResponse::new(
+            MockBody::iter(
+                [
+                    Ok(b"partial body".to_vec()),
+                    Err(Exception::other(
+                        "RuntimeException",
+                        "Connection reset by peer",
+                    )),
+                ]
+                .into_iter(),
+            ),
+            php_array!["trailers" => php_array!["grpc-status" => php_array!["0"]]],
+        )))
+    }));
+    let (on_trailers, calls) = recorder();
+
+    let promise = handler(client)
+        .invoke(
+            &request("GET", "https://example.com/"),
+            &php_array!["on_trailers" => on_trailers],
+        )
+        .unwrap();
+
+    let Err(e) = promise.wait(true) else {
+        panic!("Expected RequestException");
+    };
+    assert!(guzzle::exception::instance_of(&e, REQUEST_EXCEPTION));
+    assert!(lock(&calls).is_empty());
+}
+
+#[test]
+fn testOnTrailersExceptionRejectsWithRequestException() {
+    let (handler, _) = make_handler(Some(|| {
+        with_trailers("body", 200, php_array!["grpc-status" => php_array!["0"]])
+    }));
+    let stats_error: Arc<Mutex<Value>> = Arc::default();
+    let record = Arc::clone(&stats_error);
+
+    let promise = handler
+        .invoke(
+            &request("GET", "https://example.com/"),
+            &php_array![
+                "on_trailers" => Callback::object(|_| Err(Exception::other("RuntimeException", "Abort!"))),
+                "on_stats" => Callback::object(move |arguments| {
+                    let stats = arguments.first().and_then(TransferStatsObject::of).unwrap();
+                    *lock(&record) = stats.get_handler_error_data().clone();
+                    Ok(Value::Null)
+                }),
+            ],
+        )
+        .unwrap();
+
+    let Err(e) = promise.wait(true) else {
+        panic!("Expected RequestException");
+    };
+    assert!(guzzle::exception::instance_of(&e, REQUEST_EXCEPTION));
+    let exception = as_transfer_exception(&e).unwrap();
+    assert_eq!(
+        "An error was encountered during the on_trailers event",
+        text(&Value::String(exception.get_message().clone()))
+    );
+    let previous = exception.get_previous().unwrap();
+    assert_eq!("Abort!", text(&call_method(previous, "getMessage")));
+    assert_eq!(200, exception.get_response().unwrap().get_status_code());
+    assert!(same_value(&e, &lock(&stats_error)));
+}
+
+/// The anonymous client of the test below, and its response.
+#[derive(Debug)]
+struct WithoutTrailers;
+
+impl ResponseInterface for WithoutTrailers {
+    fn get_status_code(&self) -> Result<i64, Exception> {
+        Ok(200)
+    }
+
+    fn get_headers(&self, _throw: bool) -> Result<PhpArray, Exception> {
+        Ok(PhpArray::new())
+    }
+
+    fn get_content(&self, _throw: bool) -> Result<PhpString, Exception> {
+        Ok(PhpString::default())
+    }
+
+    fn to_array(&self, _throw: bool) -> Result<PhpArray, Exception> {
+        Ok(PhpArray::new())
+    }
+
+    fn cancel(&self) {}
+
+    fn get_info(&self, name: Option<&str>) -> Value {
+        name.map_or_else(|| Value::Array(PhpArray::new()), |_| Value::Null)
+    }
+
+    fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
+        self
+    }
+}
+
+impl HttpClientInterface for WithoutTrailers {
+    fn request(
+        &self,
+        _method: &str,
+        _url: &[u8],
+        _options: PhpArray,
+    ) -> Result<Response, Exception> {
+        Ok(Arc::new(Self))
+    }
+
+    fn stream(&self, responses: Vec<Response>, _timeout: Option<f64>) -> ResponseStream {
+        Box::new(responses.into_iter().flat_map(|response| {
+            let chunks: [Chunk; 2] = [Arc::new(DataChunk::first(0)), Arc::new(DataChunk::last(0))];
+            chunks.map(|chunk| Ok((Arc::clone(&response), chunk)))
+        }))
+    }
+
+    fn with_options(&self, _options: PhpArray) -> Result<Self, Exception> {
+        Ok(Self)
+    }
+}
+
+#[test]
+fn testOnTrailersRejectsWhenTheClientDoesNotExposeTrailers() {
+    let (on_trailers, calls) = recorder();
+
+    let promise = handler(WithoutTrailers)
+        .invoke(
+            &request("GET", "https://example.com/"),
+            &php_array!["on_trailers" => on_trailers],
+        )
+        .unwrap();
+
+    let Err(e) = promise.wait(true) else {
+        panic!("Expected RequestException");
+    };
+    assert!(guzzle::exception::instance_of(&e, REQUEST_EXCEPTION));
+    let exception = as_transfer_exception(&e).unwrap();
+    assert_eq!(
+        "Cannot honor the \"on_trailers\" request option: \"Symfony\\Contracts\\HttpClient\\HttpClientInterface@anonymous\" does not expose response trailers.",
+        text(&Value::String(exception.get_message().clone()))
+    );
+    assert!(exception.get_previous().is_none());
+    assert!(lock(&calls).is_empty());
 }
 
 // -- Async / concurrency --------------------------------------------------

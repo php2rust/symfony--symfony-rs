@@ -26,7 +26,14 @@ pub const DELIMITER_KEY: &str = "csv_delimiter";
 pub const ENCLOSURE_KEY: &str = "csv_enclosure";
 /// `CsvEncoder::KEY_SEPARATOR_KEY`.
 pub const KEY_SEPARATOR_KEY: &str = "csv_key_separator";
-/// `CsvEncoder::HEADERS_KEY`.
+/// `CsvEncoder::HEADERS_KEY`: a list of column names (for example
+/// `['name', 'user.email']`) that orders the columns when encoding, any
+/// extra column being appended after them.
+///
+/// When encoding, an associative array (for example
+/// `['Name' => 'name', 'Email' => 'user.email']`) maps each column label to
+/// the path it reads from the flattened row; only the listed columns are
+/// then emitted, in the listed order.
 pub const HEADERS_KEY: &str = "csv_headers";
 /// `CsvEncoder::ESCAPE_FORMULAS_KEY`.
 pub const ESCAPE_FORMULAS_KEY: &str = "csv_escape_formulas";
@@ -226,6 +233,40 @@ fn extract_headers(data: &[PhpArray]) -> Vec<Key> {
     headers
 }
 
+/// `array_merge(array_values($headers),
+/// array_diff($this->extractHeaders($data), $headers))`.
+fn merge_headers(user_headers: &PhpArray, rows: &[PhpArray]) -> Result<Vec<Value>> {
+    let user_strings = user_headers
+        .values()
+        .map(to_bytes)
+        .collect::<Result<Vec<_>>>()?;
+    let mut headers: Vec<Value> = user_headers.values().cloned().collect();
+    for header in extract_headers(rows) {
+        if !user_strings.iter().any(|s| *s == *header.bytes()) {
+            headers.push(header.to_value());
+        }
+    }
+    Ok(headers)
+}
+
+/// A row for an associative `HEADERS_KEY`: the keys are the CSV column
+/// labels, the values are the paths into the flattened row. Only the
+/// listed columns are emitted, in the listed order, and no extra column is
+/// appended.
+fn remap(row: &PhpArray, headers: &PhpArray) -> PhpArray {
+    headers
+        .iter()
+        .map(|(label, path)| {
+            let value = Key::from_value(path)
+                .and_then(|path| row.get(&path))
+                .filter(|value| !value.is_null())
+                .cloned()
+                .unwrap_or_else(|| Value::from(""));
+            (label.clone(), value)
+        })
+        .collect()
+}
+
 /// The rows of a CSV document as `readRows()` gives them: the empty lines
 /// before the first record count only in a single-column document; later
 /// empty lines are skipped in a document with more columns.
@@ -360,18 +401,14 @@ impl EncoderInterface for CsvEncoder {
             flattened_rows.push(flattened);
         }
 
-        // array_merge(array_values($headers), array_diff($this->extractHeaders($data), $headers))
-        let user_headers: Vec<Value> = options.headers.values().cloned().collect();
-        let user_strings = user_headers
-            .iter()
-            .map(to_bytes)
-            .collect::<Result<Vec<_>>>()?;
-        let mut headers = user_headers;
-        for header in extract_headers(&flattened_rows) {
-            if !user_strings.iter().any(|s| *s == *header.bytes()) {
-                headers.push(header.to_value());
+        let headers = if options.headers.is_list() {
+            merge_headers(&options.headers, &flattened_rows)?
+        } else {
+            for row in &mut flattened_rows {
+                *row = remap(row, &options.headers);
             }
-        }
+            options.headers.keys().map(Key::to_value).collect()
+        };
         let end_of_line = to_bytes(&self.option(context, END_OF_LINE))?;
 
         let mut out = Vec::new();

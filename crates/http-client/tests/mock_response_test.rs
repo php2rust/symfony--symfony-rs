@@ -1,11 +1,13 @@
 //! MockResponseTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365.
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
 //!
 //! Upstream: symfony/http-client Tests/Response/MockResponseTest.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value, php_array};
 use symfony_http_client::{
-    HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory, ResponseInterface,
+    HttpClientInterface, MockBody, MockHttpClient, MockResponse, ResponseFactory, ResponseInterface,
 };
 
 use crate::php::{assoc, s, upstream_fixture};
@@ -215,4 +217,50 @@ fn testFromFile() {
         "foo bar ccc",
         response.get_content(true).unwrap().to_string()
     );
+}
+
+#[test]
+fn testTrailersAreHeldUntilTheResponseCompletes() {
+    let trailers = php_array!["grpc-status" => php_array!["0"]];
+    let client = MockHttpClient::with_factory(ResponseFactory::response(MockResponse::new(
+        MockBody::pieces(["hel", "lo"]),
+        php_array!["trailers" => trailers.clone()],
+    )));
+    let response = client
+        .request("GET", b"https://example.com", PhpArray::new())
+        .unwrap();
+    let mut seen = Vec::new();
+
+    for item in client.stream(vec![Arc::clone(&response)], None) {
+        let (_, chunk) = item.unwrap();
+        seen.push((
+            chunk.is_last().unwrap(),
+            response.get_info(Some("trailers")),
+        ));
+    }
+
+    assert_eq!(Some(&(false, Value::Null)), seen.first());
+    assert_eq!(Some(&(true, Value::Array(trailers))), seen.last());
+}
+
+#[test]
+fn testTrailersOfAFailedResponseAreNull() {
+    let client = MockHttpClient::with_factory(ResponseFactory::response(MockResponse::new(
+        "",
+        php_array![
+            "error" => "boom",
+            "trailers" => php_array!["grpc-status" => php_array!["0"]],
+        ],
+    )));
+    let response = client
+        .request("GET", b"https://example.com", PhpArray::new())
+        .unwrap();
+
+    let error = response.get_content(true).unwrap_err();
+    assert!(
+        error.is_a("Symfony\\Component\\HttpClient\\Exception\\TransportException"),
+        "{error}"
+    );
+
+    assert_eq!(Value::Null, response.get_info(Some("trailers")));
 }

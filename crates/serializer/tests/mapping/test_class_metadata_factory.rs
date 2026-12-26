@@ -42,6 +42,14 @@ pub fn create_class_metadata(
     }
     expected.add_attribute_metadata(symfony);
 
+    let mut default = AttributeMetadata::new("default");
+    default.add_group("Default");
+    expected.add_attribute_metadata(default);
+
+    let mut class_name = AttributeMetadata::new("className");
+    class_name.add_group("GroupDummy");
+    expected.add_attribute_metadata(class_name);
+
     if with_parent {
         let mut kevin = AttributeMetadata::new("kevin");
         kevin.add_group("a");

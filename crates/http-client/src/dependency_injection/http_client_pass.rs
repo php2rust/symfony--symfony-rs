@@ -57,7 +57,10 @@ impl CompilerPassInterface for HttpClientPass {
                     InvalidBehavior::Ignore,
                 )),
             ]));
-            definition.add_tag("kernel.reset", php_array!["method" => "reset"]);
+            definition.add_tag(
+                "kernel.reset",
+                php_array!["method" => "reset", "on_shutdown" => "flag"],
+            );
             container
                 .get_definition("data_collector.http_client")?
                 .add_method_call(

@@ -18,6 +18,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock, Weak};
 
+use php_value::object::ArrayObject;
 use php_value::reflection::types::{self, Scope};
 use php_value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
@@ -27,7 +28,7 @@ use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, vectors};
 use serde_json::Value as Json;
 use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use symfony_type_info::TypeIdentifier;
-use symfony_type_info::class_table::{self, ClassKind, ClassSource};
+use symfony_type_info::class_table::{self, AttributeSource, ClassKind, ClassSource};
 use symfony_type_info::type_context_factory::collect_uses;
 
 /// The namespace of the test classes.
@@ -326,6 +327,7 @@ impl ClassDef {
         let def = self.clone();
         Arc::new_cyclic(|me| Declared {
             store: PropertyStore::new(&def.info),
+            storage: ArrayObject::default(),
             def,
             me: me.clone(),
         })
@@ -348,6 +350,8 @@ impl ClassDef {
 pub struct Declared {
     def: Arc<ClassDef>,
     store: PropertyStore,
+    /// The array of a class that extends `ArrayObject`.
+    storage: ArrayObject,
     me: Weak<Self>,
 }
 
@@ -588,9 +592,46 @@ fn is_promoted(class: &ClassDef, property: &str) -> bool {
 
 impl Declared {
     fn run(&self, method: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let (declaring, body) = self.def.body(method)?;
+        let Some((declaring, body)) = self.def.body(method) else {
+            return self.run_array_object(method, arguments);
+        };
         let info = self.def.info.get_method(method)?;
         Some(run_body(Some(self), &declaring, &body, info, arguments))
+    }
+
+    /// A method that the class has from `ArrayObject`.
+    fn run_array_object(&self, method: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if !self.is_a("ArrayObject") {
+            return None;
+        }
+        match method.to_ascii_lowercase().as_str() {
+            "__construct" => {
+                let entries = arguments
+                    .first()
+                    .map_or_else(|| Ok(Vec::new()), symfony_serializer::php::iterate);
+                Some(entries.and_then(|entries| {
+                    for (key, value) in entries {
+                        self.storage.offset_set(Some(&key), value).transpose()?;
+                    }
+                    Ok(Value::Null)
+                }))
+            }
+            "getiterator" => Some(Ok(Value::new_object(
+                php_value::object::ArrayIterator::new(self.storage.storage()),
+            ))),
+            "offsetset" => {
+                let offset = arguments.first().filter(|offset| !offset.is_null());
+                let value = arguments.get(1).cloned().unwrap_or_default();
+                self.storage
+                    .offset_set(offset, value)
+                    .map(|r| r.map(|()| Value::Null))
+            }
+            "offsetunset" => self
+                .storage
+                .offset_unset(arguments.first()?)
+                .map(|r| r.map(|()| Value::Null)),
+            _ => self.storage.call_method(method, arguments),
+        }
     }
 
     fn is_a(&self, class: &str) -> bool {
@@ -1055,6 +1096,23 @@ fn register(def: &Arc<ClassDef>) {
         doc_comment: class["doc"].as_str().map(str::to_owned),
         method_doc_comments: doc_comments(class, "methods"),
         property_doc_comments: doc_comments(class, "properties"),
+        property_attributes: list(class, "properties")
+            .iter()
+            .flat_map(|p| attributes(p).into_iter().map(|a| (text(p, "name"), a)))
+            .map(|(property, attribute)| {
+                (
+                    property,
+                    AttributeSource {
+                        name: attribute.name,
+                        arguments: attribute.arguments,
+                    },
+                )
+            })
+            .collect(),
+        trait_use_doc_comments: list(class, "trait_use_docs")
+            .iter()
+            .filter_map(|d| d.as_str().map(str::to_owned))
+            .collect(),
         promoted_properties: list(class, "properties")
             .iter()
             .filter(|p| flag(p, "promoted"))

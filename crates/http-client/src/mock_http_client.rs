@@ -211,6 +211,10 @@ impl MockHttpClient {
 }
 
 impl HttpClientInterface for MockHttpClient {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn reset(&self) {
         Self::reset(self);
     }

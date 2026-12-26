@@ -41,33 +41,6 @@ sort($names);
 $factory = new Symfony\Component\TypeInfo\TypeContext\TypeContextFactory();
 $collectUses = new ReflectionMethod($factory, 'collectUses');
 
-/** The doc comments in front of the "use" statements for traits of a class. */
-function trait_use_docs(ReflectionClass $class): array
-{
-    if (!$class->getTraitNames()) {
-        return [];
-    }
-    $docs = [];
-    $doc = null;
-    $depth = 0;
-    foreach (PhpToken::tokenize(file_get_contents($class->getFileName())) as $token) {
-        if ($token->line < $class->getStartLine() || $token->line > $class->getEndLine() || $token->is([T_WHITESPACE, T_COMMENT])) {
-            continue;
-        }
-        if (1 === $depth && null !== $doc && $token->is(T_USE)) {
-            $docs[] = $doc;
-        }
-        $doc = 1 === $depth && $token->is(T_DOC_COMMENT) ? $token->text : null;
-        $depth += match (true) {
-            $token->is(['{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES]) => 1,
-            $token->is('}') => -1,
-            default => 0,
-        };
-    }
-
-    return $docs;
-}
-
 $out = [];
 foreach ($names as $name) {
     $c = new ReflectionClass($name);

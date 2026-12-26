@@ -540,6 +540,10 @@ impl SerializerAwareInterface for GetSetMethodNormalizer {
 }
 
 impl SerializerComponent for GetSetMethodNormalizer {
+    fn as_resettable(&self) -> Option<&AbstractObjectNormalizer> {
+        Some(&self.inner)
+    }
+
     fn debug_type(&self) -> String {
         CLASS.to_owned()
     }

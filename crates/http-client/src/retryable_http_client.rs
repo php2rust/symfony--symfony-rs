@@ -448,6 +448,10 @@ fn retry_request(
 }
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for RetryableHttpClient<C> {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         let base_uris = match options.get(&Key::from("base_uri")) {
             Some(base_uris) => base_uris.clone(),
@@ -531,5 +535,9 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for RetryableHttpClie
 
     fn reset(&self) {
         self.client.reset();
+    }
+
+    fn shutdown(&self) {
+        self.client.shutdown();
     }
 }

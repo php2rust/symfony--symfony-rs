@@ -72,18 +72,50 @@ impl<C: HttpClientInterface> ScopingHttpClient<C> {
         let regexp = if let Some(regexp) = regexp {
             regexp
         } else {
-            let none = PhpArray::new();
-            let dot = http_client_trait::parse_url(b".", &none, None)?;
-            let base = http_client_trait::parse_url(base_uri.as_bytes(), &none, None)?;
-            let resolved = http_client_trait::resolve_url(dot, Some(&base), &none)?;
-            String::from_utf8_lossy(&php_pcre::preg_quote(
-                &remove_userinfo(&resolved.implode()),
-                None,
-            ))
-            .into_owned()
+            base_uri_regexp(base_uri)?
         };
 
         default_options.insert("base_uri", Value::from(base_uri));
+
+        Self::new(
+            client,
+            vec![(regexp.clone(), default_options)],
+            Some(regexp),
+        )
+    }
+
+    /// `ScopingHttpClient::forBaseUris($client, $baseUris, $defaultOptions,
+    /// $regexp)`: a client scoped to several base URIs, the first one being
+    /// the default. The scope matches all of them, so the options keep
+    /// applying whichever one a request is resolved against, for instance
+    /// when `RetryableHttpClient` rotates them.
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` for no base URI, or for one that does
+    /// not parse or resolve.
+    pub fn for_base_uris(
+        client: C,
+        base_uris: &[&str],
+        mut default_options: PhpArray,
+        regexp: Option<String>,
+    ) -> Result<Self> {
+        let Some(base_uri) = base_uris.first() else {
+            return Err(Exception::invalid_argument(
+                "At least one base URI must be provided.",
+            ));
+        };
+
+        let regexp = match regexp {
+            Some(regexp) => regexp,
+            None => base_uris
+                .iter()
+                .map(|base_uri| base_uri_regexp(base_uri))
+                .collect::<Result<Vec<_>>>()?
+                .join("|"),
+        };
+
+        default_options.insert("base_uri", Value::from(*base_uri));
 
         Self::new(
             client,
@@ -103,6 +135,20 @@ impl<C: HttpClientInterface> ScopingHttpClient<C> {
             .find(|(r, _)| r == regexp)
             .map_or_else(PhpArray::new, |(_, options)| options.clone())
     }
+}
+
+/// `preg_quote(self::removeUserinfo(implode('',
+/// self::resolveUrl(self::parseUrl('.'), self::parseUrl($baseUri)))))`.
+fn base_uri_regexp(base_uri: &str) -> Result<String> {
+    let none = PhpArray::new();
+    let dot = http_client_trait::parse_url(b".", &none, None)?;
+    let base = http_client_trait::parse_url(base_uri.as_bytes(), &none, None)?;
+    let resolved = http_client_trait::resolve_url(dot, Some(&base), &none)?;
+    Ok(String::from_utf8_lossy(&php_pcre::preg_quote(
+        &remove_userinfo(&resolved.implode()),
+        None,
+    ))
+    .into_owned())
 }
 
 fn get<'a>(options: &'a PhpArray, name: &str) -> Option<&'a Value> {
@@ -180,8 +226,16 @@ fn base_of(options: &PhpArray, parsed: Option<&UrlParts>) -> Option<UrlParts> {
 }
 
 impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn reset(&self) {
         self.client.reset();
+    }
+
+    fn shutdown(&self) {
+        self.client.shutdown();
     }
 
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
@@ -228,7 +282,7 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
                 let url = http_client_trait::resolve_url(
                     parsed_url,
                     base.as_ref(),
-                    &merge_default_query(&configured_query, &query_of(&default_options)),
+                    &merge_default_query(&configured_query, &query_of(&default_options))?,
                 )?
                 .implode();
 

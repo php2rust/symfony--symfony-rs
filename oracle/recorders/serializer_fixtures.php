@@ -25,6 +25,7 @@
 // recorder records symfony/json-streamer's test classes
 // (scripts/record.sh json-streamer-fixtures).
 
+require __DIR__.'/lib/traits.php';
 require __DIR__.'/lib/typed.php';
 require __DIR__.'/lib/upstream_install.php';
 
@@ -364,6 +365,9 @@ foreach ($names as $name) {
         'properties' => [],
         'constants' => [],
     ];
+    if ($docs = trait_use_docs($c)) {
+        $class['trait_use_docs'] = $docs;
+    }
     if ($c->isEnum()) {
         foreach ((new ReflectionEnum($name))->getCases() as $case) {
             $class['cases'][] = [$case->name, $case instanceof ReflectionEnumBackedCase ? typed_value($case->getBackingValue()) : null];

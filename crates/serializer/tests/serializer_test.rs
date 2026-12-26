@@ -359,6 +359,79 @@ fn testItThrowsExceptionOnInvalidEncoder() {
     );
 }
 
+/// `new DummyEntityWithStringAndDateTime($bar, new
+/// \DateTimeImmutable($date))`.
+fn entity_with_date(bar: &str, date: &str) -> Value {
+    let date = Value::new_object(DateTimeImmutable::new(date, None).unwrap());
+    declared::value(
+        &local("DummyEntityWithStringAndDateTime"),
+        &[bar.into(), date],
+    )
+}
+
+#[test]
+fn testShutdownKeepsTheSerializerUsable() {
+    let serializer = new_serializer(
+        vec![
+            Arc::new(DateTimeNormalizer::default()),
+            object_normalizer(ObjectNormalizerArgs::default()),
+        ],
+        vec![json()],
+    );
+    serializer.shutdown();
+
+    let object = entity_with_date("foo", "2026-10-21T00:00:00+00:00");
+    let json = "{\"bar\":\"foo\",\"date\":\"2026-10-21T00:00:00+00:00\"}";
+
+    assert_eq!(json, serialize(&serializer, &object, "json", &ctx()));
+    assert_equals(
+        object,
+        &deserialize(
+            &serializer,
+            json,
+            &local("DummyEntityWithStringAndDateTime"),
+        )
+        .unwrap(),
+    );
+}
+
+#[test]
+fn testShutdownLetsPhpFreeTheSerializerWithoutTheGarbageCollector() {
+    let serializer = new_serializer(
+        vec![object_normalizer(ObjectNormalizerArgs::default())],
+        vec![Arc::new(XmlEncoder::default())],
+    );
+    serialize(
+        &serializer,
+        &declared::value(&fixture("DummyNullableInt"), &[]),
+        "xml",
+        &ctx(),
+    );
+    serializer.shutdown();
+
+    let weak = Arc::downgrade(&serializer);
+    drop(serializer);
+
+    assert!(weak.upgrade().is_none());
+}
+
+#[test]
+fn testTheNormalizersOfAFreedSerializerThrow() {
+    let normalizer = object_normalizer(ObjectNormalizerArgs::default());
+    new_serializer(vec![normalizer.clone()], vec![]).shutdown();
+
+    expect_error(
+        crate::normalizer::support::normalize(
+            &normalizer,
+            &entity_with_date("foo", "now"),
+            None,
+            &ctx(),
+        ),
+        "LogicException",
+        Some("The serializer was released when the kernel shut down."),
+    );
+}
+
 #[test]
 fn testNormalizeNoMatch() {
     let serializer = new_serializer(vec![Arc::new(Stub::normalizer())], Vec::new());
@@ -1279,6 +1352,30 @@ fn testDeserializeAndSerializeNestedAbstractAndInterfacedObjectsWithTheClassMeta
 
 /// currentType, expectedTypes, path, useMessageForUser and message of a
 /// `NotNormalizableValueException`.
+#[test]
+fn testSerializeAndDeserializeObjectsWhoseClassIsMappedToSeveralDiscriminatorTypes() {
+    let serializer = serializer_with_class_discriminator();
+    let documents = ["current", "previous"]
+        .map(|ty| declared::value(&local("DummyPassportDocument"), &[ty.into()]));
+
+    assert_eq!(
+        "[{\"type\":\"current\"},{\"type\":\"previous\"}]",
+        serialize(
+            &serializer,
+            &Value::Array(PhpArray::list(documents.clone())),
+            "json",
+            &ctx()
+        )
+    );
+
+    for document in documents {
+        let json = serialize(&serializer, &document, "json", &ctx());
+        let deserialized =
+            deserialize(&serializer, &json, &local("DummyIdentityDocument")).unwrap();
+        assert_equals(document, &deserialized);
+    }
+}
+
 type ErrorRow = (
     Option<String>,
     Option<Vec<String>>,
@@ -2723,6 +2820,139 @@ fn testCollectDenormalizationErrorsWithWrongEnumOnConstructor() {
     );
 }
 
+/// `createSupportingNormalizer($instances)`; the counts are checked by
+/// [`assert_instances`].
+fn supporting_normalizer() -> Arc<Stub> {
+    Arc::new(Stub {
+        class: "MockObject_DummyNormalizer",
+        denormalizer: true,
+        supported_types: vec![(local("Model"), Some(true))],
+        supports_normalization: Some(Box::new(|_: &Value| true)),
+        normalized: php_array!["foo" => "bar"].into(),
+        supports_denormalization: Some(Box::new(|_: &Value, _: &str| true)),
+        denormalized: declared::value(&local("Model"), &[]),
+        ..Stub::normalizer()
+    })
+}
+
+#[track_caller]
+fn assert_instances(instances: usize, normalizer: &Stub) {
+    assert_eq!(
+        2 * instances,
+        Stub::calls(&normalizer.get_supported_types_calls)
+    );
+    assert_eq!(
+        instances,
+        Stub::calls(&normalizer.supports_normalization_calls)
+    );
+    assert_eq!(
+        instances,
+        Stub::calls(&normalizer.supports_denormalization_calls)
+    );
+}
+
+fn with_shared_key(normalizers: Vec<Component>, key: Option<&str>) -> Arc<Serializer> {
+    declared::declare();
+    Serializer::with_shared_cache_key(normalizers, vec![], PhpArray::new(), key).unwrap()
+}
+
+/// `$serializer->normalize(new Model())` and
+/// `$serializer->denormalize('foo', Model::class)`.
+fn round_trip(serializer: &Serializer) -> (Value, Value) {
+    let model = local("Model");
+    (
+        serializer
+            .normalize(&declared::value(&model, &[]), None, &ctx())
+            .unwrap(),
+        serializer
+            .denormalize("foo".into(), &model, None, &ctx())
+            .unwrap(),
+    )
+}
+
+#[test]
+fn testSerializersCreatedWithTheSameSharedCacheKeyShareWhichNormalizersSupportWhichTypes() {
+    let key =
+        "testSerializersCreatedWithTheSameSharedCacheKeyShareWhichNormalizersSupportWhichTypes";
+    let normalizer = supporting_normalizer();
+
+    round_trip(&with_shared_key(vec![normalizer.clone()], Some(key)));
+
+    let (data, model) = round_trip(&with_shared_key(vec![normalizer.clone()], Some(key)));
+
+    assert_eq!(Value::from(php_array!["foo" => "bar"]), data);
+    assert_eq!(local("Model"), model.as_object().unwrap().class());
+    assert_instances(1, &normalizer);
+}
+
+#[test]
+fn testSerializersCreatedWithDifferentSharedCacheKeysDoNotShare() {
+    let normalizer = supporting_normalizer();
+
+    for key in [
+        "testSerializersCreatedWithDifferentSharedCacheKeysDoNotShare1",
+        "testSerializersCreatedWithDifferentSharedCacheKeysDoNotShare2",
+    ] {
+        round_trip(&with_shared_key(vec![normalizer.clone()], Some(key)));
+    }
+
+    assert_instances(2, &normalizer);
+}
+
+#[test]
+fn testSerializersCreatedWithTheSameSharedCacheKeyButOtherNormalizersDoNotShare() {
+    let key = Some("testSerializersCreatedWithTheSameSharedCacheKeyButOtherNormalizersDoNotShare");
+    let date = |date: &str| Value::new_object(DateTimeImmutable::new(date, None).unwrap());
+
+    let serializer = with_shared_key(vec![Arc::new(DateTimeNormalizer::default())], key);
+    serializer.normalize(&date("now"), None, &ctx()).unwrap();
+    serializer
+        .denormalize(
+            "2026-10-25T00:00:00+00:00".into(),
+            "DateTimeImmutable",
+            None,
+            &ctx(),
+        )
+        .unwrap();
+
+    let serializer = with_shared_key(
+        vec![
+            Arc::new(DateTimeZoneNormalizer),
+            Arc::new(DateTimeNormalizer::new(&php_array![FORMAT_KEY => "Y"])),
+        ],
+        key,
+    );
+
+    assert_eq!(
+        Value::from("2026"),
+        serializer
+            .normalize(&date("2026-10-25"), None, &ctx())
+            .unwrap()
+    );
+    assert_equals(
+        date("2026-01-01"),
+        &serializer
+            .denormalize(
+                "2026".into(),
+                "DateTimeImmutable",
+                None,
+                &php_array![FORMAT_KEY => "!Y"],
+            )
+            .unwrap(),
+    );
+}
+
+#[test]
+fn testSerializersCreatedWithoutSharedCacheKeyDoNotShare() {
+    let normalizer = supporting_normalizer();
+
+    for _ in 0..2 {
+        round_trip(&with_shared_key(vec![normalizer.clone()], None));
+    }
+
+    assert_instances(2, &normalizer);
+}
+
 #[test]
 fn testPartialDenormalizationWithMissingConstructorTypes() {
     let json_data = "{\"one\": \"one string\", \"three\": \"three string\"}";
@@ -3149,6 +3379,35 @@ fn testDeeplyNestedUnionTypesAreNotDenormalizedForEachTypeOfEachLevel(
     );
 
     assert_eq!(expected_message, error.message);
+    let instances = NESTED_UNION_INSTANCES.get();
+    assert!((1..1000).contains(&instances), "{instances} instances");
+}
+
+#[test]
+fn testDeeplyNestedListsOfUnionTypesAreNotDenormalizedForEachTypeOfEachLevel() {
+    let serializer = new_serializer(
+        vec![object_normalizer(ObjectNormalizerArgs {
+            property_type_extractor: Some(phpdoc_reflection_extractor()),
+            ..ObjectNormalizerArgs::default()
+        })],
+        vec![json()],
+    );
+    NESTED_UNION_INSTANCES.set(0);
+    let class = local("DummyNestedUnionListA");
+    let data = "{\"items\":[".repeat(8) + &"],\"v\":[]}".repeat(8);
+
+    let error = expect_error(
+        deserialize(&serializer, &data, &class),
+        "NotNormalizableValueException",
+        None,
+    );
+
+    assert_eq!(
+        format!(
+            "The type of the \"items\" attribute for class \"{class}\" must be one of \"array\" (\"array\" given)."
+        ),
+        error.message
+    );
     let instances = NESTED_UNION_INSTANCES.get();
     assert!((1..1000).contains(&instances), "{instances} instances");
 }

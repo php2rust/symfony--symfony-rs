@@ -11,10 +11,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use php_value::object::StdClass;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
-use symfony_http_client::data_collector::HttpClientDataCollector;
+use symfony_http_client::data_collector::http_client_data_collector::{
+    HttpClientDataCollector, TracedClient,
+};
 use symfony_http_client::{
-    CurlHttpClient, Exception, HttpClientInterface, MockHttpClient, NativeHttpClient, Response,
-    ResponseFactory, ResponseStream, TraceableHttpClient,
+    CurlHttpClient, Exception, FactoryItem, HttpClientInterface, MockHttpClient, MockResponse,
+    NativeHttpClient, Response, ResponseFactory, ResponseStream, TraceableHttpClient,
 };
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
 
@@ -190,6 +192,105 @@ fn testItIsEmptyAfterReset() {
     assert_eq!(PhpArray::new(), sut.get_clients());
     assert_eq!(0, sut.get_error_count());
     assert_eq!(0, sut.get_request_count());
+    assert!(Value::Float(0.0).identical(&Value::Float(sut.get_total_time())));
+}
+
+/// `$sut->getClients()['http_client']['traces']` after `lateCollect()`.
+fn traces_of(http_client: Arc<dyn TracedClient>) -> Vec<Value> {
+    let mut sut = HttpClientDataCollector::new();
+    sut.register_client("http_client", http_client);
+    sut.late_collect();
+    let Value::Array(traces) = at(&at(&clients(&sut), "http_client"), "traces") else {
+        panic!("traces is an array");
+    };
+    traces.values().cloned().collect()
+}
+
+#[test]
+fn testItCollectsTimingAndSizeOfEachRequest() {
+    let _guard = set_up();
+    let traces = traces_of(http_client_that_has_traced_requests(vec![
+        req("GET", "http://localhost:8057/"),
+        req_with(
+            "POST",
+            "http://localhost:8057/post",
+            assoc([("body", s("foo=0123456789"))]),
+        ),
+    ]));
+    assert_eq!(2, traces.len());
+
+    let positive = |value: Value| match value {
+        Value::Float(value) => 0.0 < value,
+        Value::Int(value) => 0 < value,
+        _ => false,
+    };
+    assert!(matches!(at(&traces[0], "total_time"), Value::Float(_)));
+    assert!(positive(at(&traces[0], "total_time")));
+    assert!(matches!(at(&traces[0], "size_download"), Value::Int(_)));
+    assert!(positive(at(&traces[0], "size_download")));
+    assert_eq!(Value::Null, at(&traces[0], "size_upload"));
+
+    assert!(matches!(at(&traces[1], "total_time"), Value::Float(_)));
+    assert!(positive(at(&traces[1], "total_time")));
+    assert!(positive(at(&traces[1], "size_download")));
+    assert_eq!(Value::Int(14), at(&traces[1], "size_upload"));
+}
+
+/// `new TraceableHttpClient(new MockHttpClient($responses))` after a
+/// request for each response.
+fn traced_mock(responses: Vec<Arc<MockResponse>>) -> Arc<TraceableHttpClient<MockHttpClient>> {
+    let count = responses.len();
+    let factory = ResponseFactory::sequence(responses.into_iter().map(FactoryItem::from));
+    let client = TraceableHttpClient::new(MockHttpClient::with_factory(factory), None, None);
+    for _ in 0..count {
+        client
+            .request("GET", b"http://example.com/", PhpArray::new())
+            .unwrap()
+            .get_content(false)
+            .unwrap();
+    }
+    Arc::new(client)
+}
+
+#[test]
+fn testItSkipsEmptyTimingAndSize() {
+    let traces = traces_of(traced_mock(vec![
+        MockResponse::new(
+            "",
+            assoc([
+                ("total_time", Value::Float(0.0)),
+                ("size_download", Value::Int(0)),
+                ("size_upload", Value::Int(0)),
+            ]),
+        ),
+        MockResponse::new("hello", PhpArray::new()),
+    ]));
+
+    // an empty response body is a meaningful value, an empty request body is the default
+    assert_eq!(Value::Null, at(&traces[0], "total_time"));
+    assert_eq!(Value::Int(0), at(&traces[0], "size_download"));
+    assert_eq!(Value::Null, at(&traces[0], "size_upload"));
+
+    // transports that report no size at all are not reported either
+    assert_eq!(Value::Null, at(&traces[1], "size_download"));
+    assert_eq!(Value::Null, at(&traces[1], "size_upload"));
+}
+
+#[test]
+fn testItCollectsTotalTime() {
+    let client = |total_time: f64| {
+        traced_mock(vec![MockResponse::new(
+            "",
+            assoc([("total_time", Value::Float(total_time))]),
+        )])
+    };
+    let mut sut = HttpClientDataCollector::new();
+    sut.register_client("http_client1", client(0.5));
+    sut.register_client("http_client2", client(0.25));
+    assert_eq!(Value::Float(0.0), Value::Float(sut.get_total_time()));
+    sut.late_collect();
+
+    assert_eq!(Value::Float(0.75), Value::Float(sut.get_total_time()));
 }
 
 /// The curl command of the only trace of a collector with one client.

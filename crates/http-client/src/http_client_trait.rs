@@ -25,6 +25,7 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::{fmt, mem};
 
+use php_value::object::EnumCase;
 use php_value::stream::{self, Resource};
 use php_value::url::{self as php_url, QueryEncoding};
 use php_value::value::debug_class_name;
@@ -40,6 +41,7 @@ use crate::exception::{Exception, Result};
 use crate::internal::array_body_caster;
 use crate::internal::dechunker::Dechunker;
 use crate::response::stream_wrapper::StreamWrapperObject;
+use crate::shared::ResponseValue;
 
 /// `HttpClientTrait::$CHUNK_SIZE`.
 pub const CHUNK_SIZE: usize = 16372;
@@ -487,7 +489,7 @@ impl HttpClientTrait {
     ) -> Result<PhpArray> {
         let mut merged =
             self.merge_default_options(options, default_options, allow_extra_options)?;
-        let query = merge_default_query(&query_of(&merged), &query_of(default_options));
+        let query = merge_default_query(&query_of(&merged), &query_of(default_options))?;
         merged.insert("query", Value::Array(query));
         Ok(merged)
     }
@@ -623,11 +625,125 @@ pub(crate) fn query_of(options: &PhpArray) -> PhpArray {
 
 /// `mergeDefaultQuery($query, $defaultQuery)`: the `query` option merged
 /// with the one of the default options, the former taking precedence.
-#[must_use]
-pub fn merge_default_query(query: &PhpArray, default_query: &PhpArray) -> PhpArray {
-    let mut merged = query.clone();
-    merged.union(default_query);
-    merged
+///
+/// # Errors
+///
+/// An `InvalidArgumentException` for a list of pairs with an invalid entry.
+pub fn merge_default_query(query: &PhpArray, default_query: &PhpArray) -> Result<PhpArray> {
+    if query.is_empty()
+        || default_query.is_empty()
+        || (!starts_with_array(query) && !starts_with_array(default_query))
+    {
+        let mut merged = query.clone();
+        merged.union(default_query);
+        return Ok(merged);
+    }
+
+    // Lists of pairs can repeat names, so they are merged as query strings and turned back into pairs
+    let default_query = merge_query_string(None, default_query, false)?;
+    let merged = merge_query_string(default_query.as_deref(), query, true)?.unwrap_or_default();
+    Ok(PhpArray::list(
+        merged
+            .split(|&b| b == b'&')
+            .filter(|pair| !pair.is_empty())
+            .map(|pair| {
+                let (name, value) = pair
+                    .iter()
+                    .position(|&b| b == b'=')
+                    .map_or((pair, &b""[..]), |at| (&pair[..at], &pair[at + 1..]));
+                let mut entry = PhpArray::new();
+                entry.insert(
+                    Key::from_bytes(&php_url::rawurldecode(name)),
+                    Value::String(php_url::rawurldecode(value).into()),
+                );
+                Value::Array(entry)
+            }),
+    ))
+}
+
+/// `is_array($values[0] ?? null)`.
+fn starts_with_array(values: &PhpArray) -> bool {
+    matches!(values.get(&Key::Int(0)), Some(Value::Array(_)))
+}
+
+/// `encodePairs($values, $option, $encoding, $streamCaster)`: a list of
+/// single-entry arrays encoded, which allows repeating names:
+/// `[['a' => 'b'], ['a' => 'c']]` is `a=b&a=c`. Entries with a `null`
+/// value are skipped. `None` when `values` is not such a list.
+///
+/// # Errors
+///
+/// An `InvalidArgumentException` for an entry that is not a pair, or whose
+/// value cannot be encoded; what `on_stream` raises.
+fn encode_pairs(
+    values: &PhpArray,
+    option: &str,
+    encoding: QueryEncoding,
+    mut on_stream: Option<&mut array_body_caster::OnStream<'_>>,
+) -> Result<Option<Vec<u8>>> {
+    if !values.is_list() || !starts_with_array(values) {
+        return Ok(None);
+    }
+
+    let stream = if on_stream.is_some() {
+        ", a stream"
+    } else {
+        ""
+    };
+    let invalid = |i: usize| {
+        Exception::invalid_argument(format!(
+            "Invalid value for option \"{option}\": item #{i} of the list must be an array with a single name => value entry where value is a scalar, a Stringable, a BackedEnum{stream} or null."
+        ))
+    };
+    let mut encoded: Vec<Vec<u8>> = Vec::new();
+
+    for (i, pair) in values.values().enumerate() {
+        let Value::Array(pair) = pair else {
+            return Err(invalid(i));
+        };
+        let (1, Some((k, v))) = (pair.len(), pair.iter().next()) else {
+            return Err(invalid(i));
+        };
+
+        let v = match v {
+            Value::Null => continue,
+            Value::Resource(_) | Value::Object(_)
+                if is_stream(v)
+                    && let Some(on_stream) = on_stream.as_mut() =>
+            {
+                let cast = array_body_caster::cast(&PhpArray::list([v.clone()]), &mut **on_stream)?;
+                cast.values().next().cloned().unwrap_or_default()
+            }
+            Value::Object(object) => {
+                if let Some(value) = object.downcast_ref::<EnumCase>().and_then(EnumCase::value) {
+                    value.clone()
+                } else if let Some(text) = object.to_php_string() {
+                    Value::String(text)
+                } else {
+                    return Err(invalid(i));
+                }
+            }
+            Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => v.clone(),
+            _ => return Err(invalid(i)),
+        };
+
+        let mut entry = PhpArray::new();
+        entry.insert(k.clone(), v);
+        encoded.push(
+            php_url::http_build_query_with(&entry, b"&", encoding).ok_or_else(|| invalid(i))?,
+        );
+    }
+
+    Ok(Some(encoded.join(&b'&')))
+}
+
+/// `is_resource($v) || $v instanceof StreamableInterface`.
+fn is_stream(value: &Value) -> bool {
+    match value {
+        Value::Resource(_) => true,
+        Value::Object(object) => ResponseValue::of(object).is_some(),
+        _ => false,
+    }
 }
 
 /// A URL as `parseUrl()` and `resolveUrl()` return it: each part with its
@@ -932,13 +1048,20 @@ struct Part {
 
 fn normalize_form(form: &PhpArray, normalized_headers: &mut PhpArray) -> Result<Value> {
     let mut streams: Vec<(Vec<u8>, Resource)> = Vec::new();
-    let form = array_body_caster::cast(form, &mut |stream| {
+    let mut on_stream = |stream| {
         let k = random_token();
         streams.push((k.clone(), stream));
         Ok(Value::String(k.into()))
-    })?;
+    };
 
-    let body = php_url::http_build_query(&form, b"&").unwrap_or_default();
+    let body = if let Some(pairs) =
+        encode_pairs(form, "body", QueryEncoding::Rfc1738, Some(&mut on_stream))?
+    {
+        pairs
+    } else {
+        let form = array_body_caster::cast(form, &mut on_stream)?;
+        php_url::http_build_query(&form, b"&").unwrap_or_default()
+    };
     if body.is_empty() {
         return Ok(Value::from(""));
     }
@@ -1809,8 +1932,9 @@ pub fn remove_dot_segments(path: &[u8]) -> Vec<u8> {
 ///
 /// # Errors
 ///
-/// An `InvalidArgumentException` for an object in `query_array`, which
-/// php-value's `http_build_query()` does not encode.
+/// An `InvalidArgumentException` for a list of pairs with an invalid
+/// entry, or for an object in another `query_array`, which php-value's
+/// `http_build_query()` does not encode.
 pub fn merge_query_string(
     query_string: Option<&[u8]>,
     query_array: &PhpArray,
@@ -1837,16 +1961,22 @@ pub fn merge_query_string(
         }
     }
 
+    let encoded_pairs = encode_pairs(query_array, "query", QueryEncoding::Rfc3986, None)?;
+    let is_pair_list = encoded_pairs.is_some();
     if replace {
         for (k, v) in query_array.iter() {
-            if v.is_null() {
+            let entry = match v {
+                Value::Array(pair) if is_pair_list => pair.iter().next(),
+                _ => Some((k, v)),
+            };
+            if let Some((k, Value::Null)) = entry {
                 query.remove(k);
             }
         }
     }
 
-    let Some(mut encoded) =
-        php_url::http_build_query_with(query_array, b"&", QueryEncoding::Rfc3986)
+    let Some(mut encoded) = encoded_pairs
+        .or_else(|| php_url::http_build_query_with(query_array, b"&", QueryEncoding::Rfc3986))
     else {
         return Err(Exception::invalid_argument(
             "Invalid query-string value: objects are not supported.",
@@ -1862,10 +1992,14 @@ pub fn merge_query_string(
 
         for v in encoded.split(|&b| b == b'&') {
             let name = v.split(|&b| b == b'=').next().unwrap_or_default();
-            pairs.insert(
-                Key::from_bytes(&php_url::rawurldecode(name)),
-                Value::String(v.into()),
-            );
+            let k = Key::from_bytes(&php_url::rawurldecode(name));
+            let joined = match pairs.get(&k) {
+                Some(Value::String(existing)) if is_pair_list => {
+                    concat(&[existing.as_bytes(), b"&", v])
+                }
+                _ => v.to_vec(),
+            };
+            pairs.insert(k, Value::String(joined.into()));
         }
     }
 

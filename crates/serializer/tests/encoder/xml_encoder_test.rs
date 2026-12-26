@@ -12,8 +12,9 @@ use php_value::reflection::ClassInfo;
 use php_value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_serializer::encoder::xml_encoder::{
-    CDATA_WRAPPING_NAME_PATTERN, DECODER_IGNORED_NODE_TYPES, ENCODER_IGNORED_NODE_TYPES,
-    PRESERVE_NUMERIC_KEYS, ROOT_NODE_NAME, XmlEncoder,
+    AS_COLLECTION, BOOLEAN_REPR, CDATA_WRAPPING_NAME_PATTERN, DECODER_IGNORED_NODE_TYPES,
+    ENCODER_IGNORED_NODE_TYPES, FORCE_COLLECTION, PRESERVE_NUMERIC_KEYS, ROOT_NODE_NAME,
+    XmlEncoder,
 };
 use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
 use symfony_serializer::exception::Class;
@@ -860,6 +861,94 @@ fn testDecodeAlwaysAsCollection() {
 }
 
 #[test]
+fn testDecodeGivenAttributeAlwaysAsCollection() {
+    let source = "<order_rows>
+    <order_row>
+        <id>1</id>
+        <price>1200</price>
+    </order_row>
+</order_rows>";
+    let encoder = set_up();
+
+    assert_equals(
+        &decode(
+            &encoder.encoder,
+            source,
+            &php_array![FORCE_COLLECTION => php_array!["order_row"]],
+        ),
+        &Value::Array(php_array![
+            "order_row" => php_array![php_array!["id" => 1, "price" => 1200]],
+        ]),
+    );
+    assert_same(
+        &decode(
+            &encoder.encoder,
+            source,
+            &php_array![FORCE_COLLECTION => php_array!["order_row"], AS_COLLECTION => true],
+        ),
+        &php_array!["order_row" => php_array![
+            php_array!["id" => php_array!["1"], "price" => php_array!["1200"]],
+        ]],
+    );
+}
+
+#[track_caller]
+fn assert_same(actual: &Value, expected: &PhpArray) {
+    let expected = Value::Array(expected.clone());
+    assert!(actual.identical(&expected), "{actual:?} !== {expected:?}");
+}
+
+#[test]
+fn testDecodeForceCollectionWithMultipleChildrenSiblingsCommentsAndAttributes() {
+    let encoder = set_up();
+    let context = php_array![FORCE_COLLECTION => php_array!["order_row", "tag"]];
+    let source = r#"<order count="2">
+    <!-- rows -->
+    <id>42</id>
+    <order_row>
+        <id>1</id>
+        <price>1200</price>
+        <tag>sale</tag>
+    </order_row>
+    <order_row>
+        <id>2</id>
+        <price>1500</price>
+    </order_row>
+    <total>2700</total>
+</order>"#;
+
+    assert_same(
+        &decode(&encoder.encoder, source, &context),
+        &php_array![
+            "@count" => 2,
+            "id" => "42",
+            "order_row" => php_array![
+                php_array!["id" => "1", "price" => "1200", "tag" => php_array!["sale"]],
+                php_array!["id" => "2", "price" => "1500"],
+            ],
+            "total" => "2700",
+        ],
+    );
+
+    let single_with_comment_and_sibling = "<order>
+    <!-- single row -->
+    <order_row>
+        <id>1</id>
+        <tag>sale</tag>
+    </order_row>
+    <total>5</total>
+</order>";
+
+    assert_same(
+        &decode(&encoder.encoder, single_with_comment_and_sibling, &context),
+        &php_array![
+            "order_row" => php_array![php_array!["id" => "1", "tag" => php_array!["sale"]]],
+            "total" => "5",
+        ],
+    );
+}
+
+#[test]
 fn testDecodeWithoutItemHash() {
     let encoder = set_up();
     let obj = scalar_dummy(Value::Array(php_array![
@@ -1020,6 +1109,88 @@ fn testEncodeXmlWithBoolValue() {
     assert_eq!(actual, expected);
 }
 
+/// The document with the root `<response ...>` that `$data` gives.
+#[track_caller]
+fn assert_encoded(encoder: &XmlEncoder, response: &str, data: &Value, context: &PhpArray) {
+    assert_eq!(
+        format!("<?xml version=\"1.0\"?>\n{response}\n"),
+        encode(encoder, data, context)
+    );
+}
+
+#[test]
+fn testEncodeXmlWithBooleanRepr() {
+    assert_encoded(
+        &set_up().encoder,
+        r#"<response active="true"><foo>true</foo><bar>false</bar></response>"#,
+        &Value::Array(php_array!["@active" => true, "foo" => true, "bar" => false]),
+        &php_array![BOOLEAN_REPR => php_array!["true", "false"]],
+    );
+}
+
+#[test]
+fn testEncodeXmlWithCustomBooleanRepr() {
+    assert_encoded(
+        &XmlEncoder::new(&php_array![BOOLEAN_REPR => php_array!["yes", "no"]]),
+        r#"<response enabled="yes"><foo>yes</foo><bar>no</bar></response>"#,
+        &Value::Array(php_array!["@enabled" => true, "foo" => true, "bar" => false]),
+        &PhpArray::new(),
+    );
+}
+
+#[test]
+fn testEncodeScalarRootBooleanWithBooleanRepr() {
+    assert_encoded(
+        &set_up().encoder,
+        "<response>true</response>",
+        &Value::Bool(true),
+        &php_array![BOOLEAN_REPR => php_array!["true", "false"]],
+    );
+}
+
+#[test]
+fn testEncodeBooleansAsIntegersByDefault() {
+    assert_encoded(
+        &set_up().encoder,
+        r#"<response active="1"><foo>1</foo><bar>0</bar></response>"#,
+        &Value::Array(php_array!["@active" => true, "foo" => true, "bar" => false]),
+        &PhpArray::new(),
+    );
+}
+
+/// `provideInvalidBooleanRepr()`.
+#[rstest]
+#[case::not_an_array("true")]
+#[case::one_element(php_array!["true"])]
+#[case::three_elements(php_array!["true", "false", "maybe"])]
+#[case::non_string_elements(php_array![1, 0])]
+#[case::associative_array(php_array!["true" => "yes", "false" => "no"])]
+#[case::empty_true(php_array!["", "no"])]
+#[case::empty_false(php_array!["yes", ""])]
+fn testEncodeWithInvalidBooleanReprThrows(#[case] boolean_repr: impl Into<Value>) {
+    let context = php_array![BOOLEAN_REPR => boolean_repr.into()];
+    let error = set_up()
+        .encoder
+        .encode(&Value::Array(php_array!["foo" => true]), "xml", &context)
+        .unwrap_err();
+
+    assert_eq!(error.class, Class::InvalidArgument);
+    assert_eq!(
+        error.message,
+        "The \"xml_boolean_repr\" context option must be a list of the two non-empty strings representing true and false, e.g. [\"true\", \"false\"]."
+    );
+}
+
+#[test]
+fn testEncodeXmlWithBooleanReprDisabledInContext() {
+    assert_encoded(
+        &XmlEncoder::new(&php_array![BOOLEAN_REPR => php_array!["yes", "no"]]),
+        r#"<response active="1"><foo>0</foo></response>"#,
+        &Value::Array(php_array!["@active" => true, "foo" => false]),
+        &php_array![BOOLEAN_REPR => Value::Null],
+    );
+}
+
 #[test]
 fn testEncodeXmlWithDomNodeValue() {
     let encoder = set_up();
@@ -1144,7 +1315,7 @@ fn testNotEncodableValueExceptionMessageForAResource() {
     assert!(error.is_a("Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException"));
     assert_eq!(
         error.get_message(),
-        "An unexpected value could not be serialized: stream resource"
+        "An unexpected value could not be serialized: \"stream\" resource"
     );
 }
 

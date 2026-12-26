@@ -193,6 +193,11 @@ where
         self.client.reset();
     }
 
+    /// `reset(true)`.
+    pub fn shutdown(&self) {
+        self.client.shutdown();
+    }
+
     /// `sendPsr7Request($request, $buffer)`.
     fn send_psr7_request(
         &self,

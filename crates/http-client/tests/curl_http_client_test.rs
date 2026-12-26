@@ -1,5 +1,5 @@
 //! The tests of CurlHttpClientTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: the reference tests of
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: the reference tests of
 //! symfony/http-client-contracts' `HttpClientTestCase` and of
 //! symfony/http-client's own `HttpClientTestCase` run for `CurlHttpClient`
 //! (see [`crate::http_client_test_case`] and
@@ -28,6 +28,7 @@ use std::time::Duration;
 use php_value::url::http_build_query;
 use php_value::{Key, PhpArray, Value, php_array, stream};
 use symfony_http_client::http_client_trait::set_server_var;
+use symfony_http_client::internal::client_state::Multi;
 use symfony_http_client::internal::curl_client_state::{
     CURL_VERSION_HTTP3, CURL_VERSION_HTTPS_PROXY, curl_version, set_curl_version,
 };
@@ -89,6 +90,20 @@ impl Harness for Curl {
         let multi = state.multi().lock();
         let open: HashSet<i64> = multi.open_handles.clone();
         (multi.handles_activity.len(), open.len())
+    }
+}
+
+impl own::Transport for Curl {
+    fn with_one_connection() -> CurlHttpClient {
+        CurlHttpClient::new(PhpArray::new(), 1, 0).unwrap()
+    }
+
+    fn multi(client: &CurlHttpClient) -> Multi {
+        client.client_state().multi().clone()
+    }
+
+    fn has_paused_handles(client: &CurlHttpClient) -> Option<bool> {
+        Some(!client.client_state().lock().paused_handles.is_empty())
     }
 }
 
@@ -610,6 +625,120 @@ fn testResponseCanBeProcessedAfterClientReset() {
 }
 
 #[test]
+fn testQueryPairs() {
+    let _guard = set_up();
+    own::testQueryPairs::<Curl>();
+}
+
+#[test]
+fn testTrailersAreExposedOnceTheResponseIsComplete() {
+    let _guard = set_up();
+    own::testTrailersAreExposedOnceTheResponseIsComplete::<Curl>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenTheServerSentNone() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenTheServerSentNone::<Curl>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenNoContentIsExpected() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenNoContentIsExpected::<Curl>();
+}
+
+#[test]
+fn testTrailersOfAnErrorResponse() {
+    let _guard = set_up();
+    own::testTrailersOfAnErrorResponse::<Curl>();
+}
+
+#[test]
+fn testTrailersOfARedirectAreNotKept() {
+    let _guard = set_up();
+    own::testTrailersOfARedirectAreNotKept::<Curl>();
+}
+
+#[test]
+fn testRedirectFromHttpsToHttpIsNotFollowed() {
+    let _guard = set_up();
+    own::testRedirectFromHttpsToHttpIsNotFollowed::<Curl>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryPairsOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryPairsOfPreviousCalls::<Curl>();
+}
+
+#[test]
+fn testTrailersAreNullBeforeTheResponseCompletes() {
+    let _guard = set_up();
+    own::testTrailersAreNullBeforeTheResponseCompletes::<Curl>();
+}
+
+#[test]
+fn testTrailersOfAnIncompleteTransferAreNull() {
+    let _guard = set_up();
+    own::testTrailersOfAnIncompleteTransferAreNull::<Curl>();
+}
+
+#[test]
+fn testBackpressureLimitsUnreadResponseData() {
+    let _guard = set_up();
+    own::testBackpressureLimitsUnreadResponseData::<Curl>();
+}
+
+#[test]
+fn testBackpressureLimitsUnreadChunkedResponseData() {
+    let _guard = set_up();
+    own::testBackpressureLimitsUnreadChunkedResponseData::<Curl>();
+}
+
+#[test]
+fn testBackpressureRemainsAfterReleasingAManualPause() {
+    let _guard = set_up();
+    own::testBackpressureRemainsAfterReleasingAManualPause::<Curl>();
+}
+
+#[test]
+fn testBackpressureCanBeCanceled() {
+    let _guard = set_up();
+    own::testBackpressureCanBeCanceled::<Curl>();
+}
+
+#[test]
+fn testBackpressureAllowsOutOfOrderResponseConsumption() {
+    let _guard = set_up();
+    own::testBackpressureAllowsOutOfOrderResponseConsumption::<Curl>();
+}
+
+#[test]
+fn testHttp2WithPriorKnowledge() {
+    let _guard = set_up();
+    own::testHttp2WithPriorKnowledge::<Curl>();
+}
+
+#[test]
+fn testBackpressurePreservesAManualPause() {
+    let _guard = set_up();
+    own::testBackpressurePreservesAManualPause::<Curl>();
+}
+
+#[test]
+fn testTrailersOfAnIncompleteTrailerSectionAreNull() {
+    let _guard = set_up();
+    for path in [
+        "/unterminated-trailers",
+        "/truncated-trailers",
+        "/oversized-trailers",
+    ] {
+        own::testTrailersOfAnIncompleteTrailerSectionAreNull::<Curl>(path);
+    }
+}
+
+#[test]
 fn testRedirectToADifferentSchemeDropsCredentials() {
     let _guard = set_up();
     own::testRedirectToADifferentSchemeDropsCredentials::<Curl>();
@@ -756,6 +885,46 @@ fn testHandleIsReinitOnReset() {
     let initial_share_id = client_state.share();
     http_client.reset();
     assert_ne!(initial_share_id, client_state.share());
+}
+
+#[test]
+fn testShutdownResetClosesTheMultiHandle() {
+    let _guard = set_up();
+    let client = get_http_client("testShutdownResetClosesTheMultiHandle");
+    let get = || {
+        request(
+            &client,
+            "GET",
+            "http://127.0.0.1:8057/json",
+            PhpArray::new(),
+        )
+    };
+    get().get_content(true).unwrap();
+
+    client.reset();
+    assert!(client.client_state().has_handle());
+
+    client.shutdown();
+    assert!(!client.client_state().has_handle());
+
+    assert_eq!(200, get().get_status_code().unwrap());
+}
+
+#[test]
+fn testShutdownResetKeepsTheMultiHandleOfOpenResponses() {
+    let _guard = set_up();
+    let client = get_http_client("testShutdownResetKeepsTheMultiHandleOfOpenResponses");
+    let response = request(
+        &client,
+        "GET",
+        "http://127.0.0.1:8057/json",
+        PhpArray::new(),
+    );
+
+    client.shutdown();
+
+    assert!(client.client_state().has_handle());
+    assert_eq!(200, response.get_status_code().unwrap());
 }
 
 #[test]

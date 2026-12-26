@@ -326,7 +326,12 @@ impl CurlHttpClient {
 
     /// `reset()`.
     pub fn reset(&self) {
-        self.multi.reset();
+        self.multi.reset(false);
+    }
+
+    /// `reset(true)`: also closes the idle connections.
+    pub fn shutdown(&self) {
+        self.multi.reset(true);
     }
 
     /// `request()`, giving the response as a [`CurlResponse`].
@@ -402,7 +407,12 @@ impl CurlHttpClient {
         } else if 0 != CURL_VERSION_HTTP2 & features
             && (b"https:" == scheme.as_slice() || 2.0 == http_version)
         {
-            Some(HttpVersion::V2)
+            // `CURL_HTTP_VERSION_2_PRIOR_KNOWLEDGE` or `CURL_HTTP_VERSION_2_0`
+            Some(if 2.0 == http_version {
+                HttpVersion::V2PriorKnowledge
+            } else {
+                HttpVersion::V2
+            })
         } else {
             None
         };
@@ -854,8 +864,16 @@ impl CurlHttpClient {
 }
 
 impl HttpClientInterface for CurlHttpClient {
+    fn class_name(&self) -> &str {
+        CLASS
+    }
+
     fn reset(&self) {
         Self::reset(self);
+    }
+
+    fn shutdown(&self) {
+        Self::shutdown(self);
     }
 
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {

@@ -338,9 +338,15 @@ pub fn follow_redirects<C: HttpClientInterface + 'static>(
                 url => Some(url.to_php_string().unwrap_or_default().as_bytes().to_vec()),
             };
 
-            let Some(url) =
-                redirect_url.filter(|_| (300..400).contains(&status_code) && 0 < max_redirects)
-            else {
+            let Some(url) = redirect_url.filter(|url| {
+                (300..400).contains(&status_code)
+                    && 0 < max_redirects
+                    && !(url.starts_with(b"http:")
+                        && context
+                            .get_info(Some("url"))
+                            .to_php_string()
+                            .is_some_and(|url| url.as_bytes().starts_with(b"https:")))
+            }) else {
                 context.passthru(None);
 
                 co.yield_(chunk).await;

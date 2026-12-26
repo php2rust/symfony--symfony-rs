@@ -48,6 +48,10 @@ impl<C: HttpClientInterface> DecoratorTrait for ThrottlingHttpClient<C> {
 }
 
 impl<C: HttpClientInterface> HttpClientInterface for ThrottlingHttpClient<C> {
+    fn class_name(&self) -> &'static str {
+        "Symfony\\Component\\HttpClient\\ThrottlingHttpClient"
+    }
+
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
         let response = self.client.request(method, url, options)?;
 
@@ -81,6 +85,11 @@ impl<C: HttpClientInterface> HttpClientInterface for ThrottlingHttpClient<C> {
         self.decorated_reset();
         // `ResetInterface::reset()` has no error: a storage that fails to
         // delete the state leaves it.
+        self.rate_limiter.reset().ok();
+    }
+
+    fn shutdown(&self) {
+        self.decorated_shutdown();
         self.rate_limiter.reset().ok();
     }
 }

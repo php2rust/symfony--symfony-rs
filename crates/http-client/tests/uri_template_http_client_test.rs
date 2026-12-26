@@ -13,6 +13,7 @@ use symfony_http_client::{
 
 use crate::http_client_test_case::expect_exception;
 use crate::php::{assoc, s};
+use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 const INVALID_ARGUMENT: &str = "InvalidArgumentException";
 
@@ -175,4 +176,11 @@ fn testVarsOptionIsNotPropagated() {
             assoc([("vars", Value::Array(assoc([("foo2", s("bar2"))])))]),
         )
         .unwrap();
+}
+
+#[test]
+fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
+    client_forwards_the_shutdown_flag(|inner| {
+        UriTemplateHttpClient::new(inner, None, PhpArray::new())
+    });
 }

@@ -47,9 +47,10 @@ use crate::exception::{Exception, Result};
 use crate::http_client_trait::BodyCallback;
 use crate::internal::client_state::{Activity, Multi};
 use crate::internal::curl_client_state::{CurlClientState, CurlWorker, Pending, Shared};
+use crate::internal::dechunker::add_trailer;
 use crate::response::stream_wrapper::ResponseResource;
 use crate::response::transport::{
-    self, Core, Group, Inflate, TransportResponse, TransportStream, now,
+    self, Core, Group, Inflate, TransportResponse, TransportStream, now, trim,
 };
 
 /// PHP's `(int) $ch`: a handle id.
@@ -229,7 +230,10 @@ impl CurlHandler {
 
         let wait_for = lock(&self.state).wait_for;
         if b'H' != wait_for[0] {
-            // Ignore HTTP trailers
+            // Header lines received after the body are trailer fields
+            if b'C' == wait_for[0] {
+                add_trailer(&mut lock(&self.core).trailers, data);
+            }
             return true;
         }
 
@@ -308,12 +312,6 @@ impl CurlHandler {
         {
             let no_content =
                 303 == status_code || ("POST" == http_method && matches!(status_code, 301 | 302));
-            let method = no_content.then(|| {
-                let m = if "HEAD" == http_method { "HEAD" } else { "GET" };
-                lock(&self.core).info.insert("http_method", Value::from(m));
-                m.to_owned()
-            });
-
             let current = lock(&self.state).url.clone();
             match self
                 .resolve_redirect
@@ -328,11 +326,19 @@ impl CurlHandler {
                     self.max_redirects = redirect_count;
                 }
                 Ok(Some(mut next)) => {
-                    lock(&self.core)
-                        .info
+                    let mut core = lock(&self.core);
+                    core.info
                         .insert("redirect_url", Value::String(next.url.clone().into()));
-                    next.method = method;
-                    plan = Some(next);
+                    if next.url.starts_with(b"http:") && current.starts_with(b"https:") {
+                        self.max_redirects = redirect_count;
+                    } else {
+                        next.method = no_content.then(|| {
+                            let method = if "HEAD" == http_method { "HEAD" } else { "GET" };
+                            core.info.insert("http_method", Value::from(method));
+                            method.to_owned()
+                        });
+                        plan = Some(next);
+                    }
                 }
             }
         }
@@ -362,6 +368,9 @@ impl CurlHandler {
                 // no content expected
                 state.wait_for = *b"_0";
                 drop(state);
+                lock(&self.core)
+                    .info
+                    .insert("trailers", Value::Array(PhpArray::new()));
                 self.push(Activity::End(None));
             } else {
                 state.wait_for[0] = b'C';
@@ -475,6 +484,11 @@ impl Handler for CurlHandler {
             self.check_protocol = false;
         }
 
+        if self.shared.multi.lock().is_full(self.id) {
+            self.shared.lock().paused_handles.insert(self.id);
+            return Err(WriteError::Pause);
+        }
+
         self.push(Activity::Data(data.to_vec()));
         Ok(data.len())
     }
@@ -569,14 +583,6 @@ impl Handler for CurlHandler {
 /// Clears the paused flag of a handler (`curl_pause($ch, CURLPAUSE_CONT)`).
 pub fn set_paused(handler: &CurlHandler, paused: bool) {
     lock(&handler.state).paused = paused;
-}
-
-/// `trim($s)`.
-fn trim(s: &[u8]) -> &[u8] {
-    let ws = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'\0' | b'\x0B');
-    let start = s.iter().position(|b| !ws(b)).unwrap_or(s.len());
-    let end = s.iter().rposition(|b| !ws(b)).map_or(start, |i| i + 1);
-    &s[start..end]
 }
 
 fn bytes(value: &Value) -> Vec<u8> {
@@ -866,6 +872,7 @@ const RETRYABLE: [curl_sys::CURLcode; 4] = [
 /// what PHP does for each `CURLMSG_DONE`.
 pub fn perform_job(worker: &mut CurlWorker) -> Option<Exception> {
     worker.apply_pending();
+    worker.resume_read();
     let error = worker
         .multi
         .perform()
@@ -1340,14 +1347,16 @@ impl CurlResponse {
             }
             fields.canary = false;
         }
-        self.multi
-            .lock()
-            .pause_expiries
-            .retain(|(j, _)| *j != self.id);
+        {
+            let mut fields = self.multi.lock();
+            fields.pause_expiries.retain(|(j, _)| *j != self.id);
+            fields.paused_handles.remove(&self.id);
+        }
         {
             let mut client_state = self.multi.multi().lock();
             client_state.open_handles.remove(&self.id);
             client_state.handles_activity.remove(&self.id);
+            client_state.streaming_responses.remove(&self.id);
         }
         {
             let mut state = lock(&self.state);
@@ -1518,6 +1527,7 @@ impl TransportResponse for CurlResponse {
             return;
         }
 
+        multi.set_streaming(responses);
         let result = state.run(perform_job);
         state.lock().performing = false;
         state.remove_handles();

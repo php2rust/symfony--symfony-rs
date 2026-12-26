@@ -1,5 +1,5 @@
 //! The tests of MockHttpClientTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: the class's own tests, and
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: the class's own tests, and
 //! the ones it inherits from `HttpClientTestCase` (both the contracts' and
 //! http-client's) with the clients of its `getHttpClient()`: canned
 //! `MockResponse`s, a stub client for `testInformationalResponseStream`,
@@ -19,7 +19,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value, php_array, stream};
 use symfony_http_client::callback::Callback;
 use symfony_http_client::chunk::{DataChunk, ErrorChunk};
 use symfony_http_client::{
@@ -29,7 +29,7 @@ use symfony_http_client::{
 
 use crate::component_http_client_test_case as own;
 use crate::http_client_test_case::{self as case, Harness, set_up};
-use crate::php::{assoc, at, list, s, strings};
+use crate::php::{assoc, at, list, php_temp, s, strings};
 use crate::test_logger::TestLogger;
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
@@ -923,6 +923,39 @@ impl Harness for Mock {
 }
 
 #[test]
+fn testBufferClosureReceivesLowercasedHeadersAndCanReturnAStream() {
+    let sink = php_temp("", 0);
+    let headers: Arc<Mutex<Value>> = Arc::default();
+    let client = MockHttpClient::with_factory(ResponseFactory::response(MockResponse::new(
+        "Hello",
+        php_array!["response_headers" => php_array!["Content-Type: text/plain", "X-Foo: BaR"]],
+    )));
+
+    let buffer = {
+        let (sink, headers) = (sink.clone(), Arc::clone(&headers));
+        Callback::object(move |arguments| {
+            *headers.lock().unwrap() = arguments[0].clone();
+
+            Ok(Value::Resource(sink.clone()))
+        })
+    };
+    let response = client
+        .request("GET", b"http://example.com", php_array!["buffer" => buffer])
+        .unwrap();
+
+    assert_eq!("Hello", response.get_content(true).unwrap().to_string());
+    let expected = php_array![
+        "content-type" => php_array!["text/plain"],
+        "x-foo" => php_array!["BaR"],
+    ];
+    assert!(Value::Array(expected).identical(&headers.lock().unwrap()));
+
+    stream::rewind(&sink).unwrap();
+    let sink = stream::stream_get_contents(&sink, None, -1).unwrap();
+    assert_eq!("Hello", sink.unwrap().to_string());
+}
+
+#[test]
 fn testIPv6Resolve() {
     let _guard = set_up();
     case::testIPv6Resolve::<Mock>();
@@ -1359,6 +1392,54 @@ fn testHeadRequestWithClosureBody() {
 fn testResponseCanBeProcessedAfterClientReset() {
     let _guard = set_up();
     own::testResponseCanBeProcessedAfterClientReset::<Mock>();
+}
+
+#[test]
+fn testQueryPairs() {
+    let _guard = set_up();
+    own::testQueryPairs::<Mock>();
+}
+
+#[test]
+fn testTrailersAreExposedOnceTheResponseIsComplete() {
+    let _guard = set_up();
+    own::testTrailersAreExposedOnceTheResponseIsComplete::<Mock>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenTheServerSentNone() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenTheServerSentNone::<Mock>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenNoContentIsExpected() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenNoContentIsExpected::<Mock>();
+}
+
+#[test]
+fn testTrailersOfAnErrorResponse() {
+    let _guard = set_up();
+    own::testTrailersOfAnErrorResponse::<Mock>();
+}
+
+#[test]
+fn testTrailersOfARedirectAreNotKept() {
+    let _guard = set_up();
+    own::testTrailersOfARedirectAreNotKept::<Mock>();
+}
+
+#[test]
+fn testRedirectFromHttpsToHttpIsNotFollowed() {
+    let _guard = set_up();
+    own::testRedirectFromHttpsToHttpIsNotFollowed::<Mock>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryPairsOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryPairsOfPreviousCalls::<Mock>();
 }
 
 #[test]

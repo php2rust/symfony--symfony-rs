@@ -1,13 +1,14 @@
 //! The tests of NativeHttpClientTest.php at symfony/http-client
-//! 84fe6e9983e65ee327a63fe36a148e3f7fe73365: the reference tests of
+//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: the reference tests of
 //! symfony/http-client-contracts' `HttpClientTestCase` run for
 //! `NativeHttpClient` (see [`crate::http_client_test_case`]), and the
 //! class's own `testIPv6Resolve`, which mocks the DNS.
 //!
 //! Upstream skips `testInformationalResponseStream`,
 //! `testTimeoutOnInitialize`, `testTimeoutOnDestruct`,
-//! `testHttp2PushVulcain*` and `testUnixSocket` for this client (n/a in
-//! the parity manifest). The tests of symfony/http-client's own
+//! `testHttp2PushVulcain*`, `testHttp2WithPriorKnowledge`,
+//! `testBackpressurePreservesAManualPause` and `testUnixSocket` for this
+//! client (n/a in the parity manifest). The tests of symfony/http-client's own
 //! `HttpClientTestCase` run too (see
 //! [`crate::component_http_client_test_case`]).
 //!
@@ -16,12 +17,16 @@
 use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::thread;
 use std::time::Duration;
 
 use php_value::{PhpArray, Value, php_array};
+use symfony_http_client::internal::client_state::Multi;
 use symfony_http_client::native_http_client::with_mocked_hosts;
 use symfony_http_client::response::transport;
-use symfony_http_client::{Exception, NativeHttpClient, NativeResponse, Response};
+use symfony_http_client::{
+    Exception, HttpClientInterface, NativeHttpClient, NativeResponse, Response,
+};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::http_client_test_case::{self as case, Harness, expect_exception, set_up};
@@ -59,6 +64,91 @@ impl Harness for Native {
         open.extend(state.lock().open_handles.iter().map(|(id, _)| *id));
         (multi.handles_activity.len(), open.len())
     }
+}
+
+impl own::Transport for Native {
+    fn with_one_connection() -> NativeHttpClient {
+        NativeHttpClient::new(PhpArray::new(), 1).unwrap()
+    }
+
+    fn multi(client: &NativeHttpClient) -> Multi {
+        client.client_state().multi.clone()
+    }
+
+    fn has_paused_handles(_client: &NativeHttpClient) -> Option<bool> {
+        None
+    }
+}
+
+#[test]
+fn testBackpressureDuringInterleavedRequests() {
+    let _guard = set_up();
+    for (path, cancel) in [("/body", false), ("/chunked", false), ("/body", true)] {
+        backpressure_during_interleaved_requests(path, cancel);
+    }
+}
+
+fn backpressure_during_interleaved_requests(path: &str, cancel: bool) {
+    let client = <Native as own::Transport>::with_one_connection();
+    let multi = <Native as own::Transport>::multi(&client);
+    let _server = own::BackpressureServer::start(8067);
+    let _driver_server = own::BackpressureServer::start(8068);
+
+    let unbuffered = php_array!["buffer" => false];
+    let url = format!("http://127.0.0.1:8067{path}");
+    let response = case::request(&client, "GET", &url, unbuffered.clone());
+    assert_eq!(200, response.get_status_code().unwrap());
+    thread::sleep(Duration::from_millis(100));
+
+    let mut actual = Vec::new();
+
+    for _ in 0..200 {
+        let driver = case::request(&client, "GET", "http://localhost:8068/", unbuffered.clone());
+        let mut received = false;
+
+        for item in client.stream(vec![Arc::clone(&response), Arc::clone(&driver)], None) {
+            let (current, chunk) = item.unwrap();
+            assert!(case::same(&response, &current));
+            let data = chunk.get_content().unwrap();
+            if data.as_bytes().is_empty() {
+                continue;
+            }
+
+            actual.extend(data.as_bytes());
+            received = true;
+            break;
+        }
+
+        driver.cancel();
+        assert!(received);
+        own::assert_pending_data_is_bounded(&multi);
+        thread::sleep(Duration::from_millis(1));
+    }
+
+    if cancel {
+        response.cancel();
+
+        assert_eq!((0, 0), Native::client_state(&client));
+        let next = case::request(&client, "GET", "http://localhost:8057/", PhpArray::new());
+        assert_eq!(200, next.get_status_code().unwrap());
+
+        return;
+    }
+
+    let next = case::request(
+        &client,
+        "GET",
+        "http://127.0.0.1:8067/",
+        php_array!["timeout" => 2],
+    );
+    assert_eq!("Success", next.get_content(true).unwrap().to_string());
+
+    let mut stream = Arc::clone(&response)
+        .to_stream(false)
+        .expect("the response is streamable")
+        .unwrap();
+    actual.extend(stream.stream_get_contents().unwrap().as_bytes());
+    own::assert_backpressure_body(&actual);
 }
 
 #[test]
@@ -598,6 +688,108 @@ fn testHeadRequestWithClosureBody() {
 fn testResponseCanBeProcessedAfterClientReset() {
     let _guard = set_up();
     own::testResponseCanBeProcessedAfterClientReset::<Native>();
+}
+
+#[test]
+fn testQueryPairs() {
+    let _guard = set_up();
+    own::testQueryPairs::<Native>();
+}
+
+#[test]
+fn testTrailersAreExposedOnceTheResponseIsComplete() {
+    let _guard = set_up();
+    own::testTrailersAreExposedOnceTheResponseIsComplete::<Native>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenTheServerSentNone() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenTheServerSentNone::<Native>();
+}
+
+#[test]
+fn testTrailersAreEmptyWhenNoContentIsExpected() {
+    let _guard = set_up();
+    own::testTrailersAreEmptyWhenNoContentIsExpected::<Native>();
+}
+
+#[test]
+fn testTrailersOfAnErrorResponse() {
+    let _guard = set_up();
+    own::testTrailersOfAnErrorResponse::<Native>();
+}
+
+#[test]
+fn testTrailersOfARedirectAreNotKept() {
+    let _guard = set_up();
+    own::testTrailersOfARedirectAreNotKept::<Native>();
+}
+
+#[test]
+fn testRedirectFromHttpsToHttpIsNotFollowed() {
+    let _guard = set_up();
+    own::testRedirectFromHttpsToHttpIsNotFollowed::<Native>();
+}
+
+#[test]
+fn testWithOptionsKeepsTheQueryPairsOfPreviousCalls() {
+    let _guard = set_up();
+    own::testWithOptionsKeepsTheQueryPairsOfPreviousCalls::<Native>();
+}
+
+#[test]
+fn testTrailersAreNullBeforeTheResponseCompletes() {
+    let _guard = set_up();
+    own::testTrailersAreNullBeforeTheResponseCompletes::<Native>();
+}
+
+#[test]
+fn testTrailersOfAnIncompleteTransferAreNull() {
+    let _guard = set_up();
+    own::testTrailersOfAnIncompleteTransferAreNull::<Native>();
+}
+
+#[test]
+fn testBackpressureLimitsUnreadResponseData() {
+    let _guard = set_up();
+    own::testBackpressureLimitsUnreadResponseData::<Native>();
+}
+
+#[test]
+fn testBackpressureLimitsUnreadChunkedResponseData() {
+    let _guard = set_up();
+    own::testBackpressureLimitsUnreadChunkedResponseData::<Native>();
+}
+
+#[test]
+fn testBackpressureRemainsAfterReleasingAManualPause() {
+    let _guard = set_up();
+    own::testBackpressureRemainsAfterReleasingAManualPause::<Native>();
+}
+
+#[test]
+fn testBackpressureCanBeCanceled() {
+    let _guard = set_up();
+    own::testBackpressureCanBeCanceled::<Native>();
+}
+
+#[test]
+fn testBackpressureAllowsOutOfOrderResponseConsumption() {
+    let _guard = set_up();
+    own::testBackpressureAllowsOutOfOrderResponseConsumption::<Native>();
+}
+
+#[test]
+fn testTrailersOfAnIncompleteTrailerSectionAreNull() {
+    let _guard = set_up();
+    for path in [
+        "/unterminated-trailers",
+        "/truncated-trailers",
+        "/oversized-trailers",
+    ] {
+        own::testTrailersOfAnIncompleteTrailerSectionAreNull::<Native>(path);
+    }
 }
 
 #[test]

@@ -64,4 +64,9 @@ pub trait DecoratorTrait {
     fn decorated_reset(&self) {
         self.client().reset();
     }
+
+    /// `reset(true)`: the decorated client's.
+    fn decorated_shutdown(&self) {
+        self.client().shutdown();
+    }
 }
