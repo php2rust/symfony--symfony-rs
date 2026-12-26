@@ -1,14 +1,17 @@
 //! `Test\AbstractRequestParserTestCase`, for the tests of request parsers
 //! (the mailer and notifier bridges): the request it parses and the
-//! fixtures it reads.
+//! fixtures it reads; and `Test\RequestFactory`.
 //!
 //! Upstream: symfony/webhook Test/AbstractRequestParserTestCase.php
+
+mod request_factory;
 
 use std::path::{Path, PathBuf};
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Create, Request};
 
+pub use self::request_factory::RequestFactory;
 use crate::client::{Parsed, RequestParserInterface};
 use crate::exception::Result;
 

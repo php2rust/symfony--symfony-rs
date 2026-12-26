@@ -1,4 +1,4 @@
-//! `HeaderSignatureConfigurator`: the HMAC signature header.
+//! `HeaderSignatureConfigurator`: the signature header.
 //!
 //! Upstream: symfony/webhook Server/HeaderSignatureConfigurator.php
 
@@ -7,14 +7,18 @@ use symfony_http_client::http_options::HttpOptions;
 use symfony_remote_event::RemoteEvent;
 
 use super::request_configurator_interface::RequestConfiguratorInterface;
+use super::signature_format::SignatureFormat;
 use crate::exception::{Exception, ExceptionClass, Result};
-use crate::hash::hash_hmac;
+use crate::hash::legacy_signature;
+use crate::standard_webhooks_signature;
 
 /// `final class HeaderSignatureConfigurator`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HeaderSignatureConfigurator {
     algo: String,
     signature_header_name: String,
+    format: SignatureFormat,
+    timestamp_header_name: String,
 }
 
 impl Default for HeaderSignatureConfigurator {
@@ -29,7 +33,23 @@ impl HeaderSignatureConfigurator {
         Self {
             algo: algo.into(),
             signature_header_name: signature_header_name.into(),
+            format: SignatureFormat::Legacy,
+            timestamp_header_name: "Webhook-Timestamp".to_owned(),
         }
+    }
+
+    /// The constructor's `$format`.
+    #[must_use]
+    pub fn with_format(mut self, format: SignatureFormat) -> Self {
+        self.format = format;
+        self
+    }
+
+    /// The constructor's `$timestampHeaderName`.
+    #[must_use]
+    pub fn with_timestamp_header_name(mut self, name: impl Into<String>) -> Self {
+        self.timestamp_header_name = name.into();
+        self
     }
 }
 
@@ -59,10 +79,43 @@ impl RequestConfiguratorInterface for HeaderSignatureConfigurator {
             }
             Some(body) => ops::to_string(body)?,
         };
-        let mut data = format!("{}{}", event.get_name(), event.get_id()).into_bytes();
-        data.extend_from_slice(body.as_bytes());
-        let mut signature = format!("{}=", self.algo).into_bytes();
-        signature.extend(hash_hmac(&self.algo, &data, secret.as_bytes())?);
+
+        let mut signature = Vec::new();
+        if SignatureFormat::Standard != self.format {
+            signature.extend(legacy_signature(
+                &self.algo,
+                event.get_name().as_bytes(),
+                event.get_id().as_bytes(),
+                body.as_bytes(),
+                secret,
+            )?);
+        }
+        if SignatureFormat::Legacy != self.format {
+            let timestamp = match headers.get(&self.timestamp_header_name.as_str().into()) {
+                None | Some(Value::Null) => {
+                    return Err(Exception::new(
+                        ExceptionClass::Logic,
+                        format!(
+                            "The \"{}\" header must be set when emitting a Standard Webhooks signature; ensure \"HeadersConfigurator\" runs before this configurator.",
+                            self.timestamp_header_name
+                        ),
+                    )
+                    .into());
+                }
+                Some(timestamp) => ops::to_string(timestamp)?,
+            };
+
+            if !signature.is_empty() {
+                signature.push(b' ');
+            }
+            signature.extend(standard_webhooks_signature::sign(
+                event.get_id().as_bytes(),
+                timestamp.as_bytes(),
+                body.as_bytes(),
+                secret,
+            )?);
+        }
+
         headers.insert(
             self.signature_header_name.as_str(),
             Value::String(PhpString::from(signature)),
