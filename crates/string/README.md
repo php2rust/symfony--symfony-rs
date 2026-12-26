@@ -1,6 +1,6 @@
 # Symfony String
 
-A port of `symfony/string` v8.1.15 (`03e3f45a`):
+A port of `symfony/string` v8.2.2 (`ec5772c7`):
 ByteString, CodePointString and UnicodeString with what AbstractString and
 AbstractUnicodeString give them, the `u()`, `b()` and `s()` functions, the
 PHP functions they call, LazyString, the English, French and Spanish

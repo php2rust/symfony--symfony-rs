@@ -1,4 +1,4 @@
-//! Node/GetAttrNodeTest.php at symfony/expression-language v8.1.15. Names
+//! Node/GetAttrNodeTest.php at symfony/expression-language v8.2.2. Names
 //! and assertions are PHPUnit's. The test's `Obj` class (property `foo`,
 //! method `foo()`) is a `MethodObject`.
 //!
@@ -13,7 +13,7 @@ use symfony_expression_language::node::get_attr_node::convert_to_array_access;
 use symfony_expression_language::node::{
     ArrayNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node,
 };
-use symfony_expression_language::{Class, Functions, MethodObject};
+use symfony_expression_language::{Class, Exception, Functions, MethodObject};
 
 use crate::common;
 
@@ -121,7 +121,7 @@ fn testEvaluateNullSafeArrayOnNonArrayThrows() {
     let error = node
         .evaluate(&Functions::new(), &php_array!["foo" => 42])
         .unwrap_err();
-    assert_eq!(error.class(), &Class::RuntimeException);
+    assert_eq!(error.class(), &Class::Component(Exception::RuntimeException));
     assert!(message(&error).contains("Unable to get an item of non-array \"foo\"."));
 }
 

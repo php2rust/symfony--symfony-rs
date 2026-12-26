@@ -92,7 +92,9 @@ impl VarCloner {
     /// `cloneVar($var, $filter)`.
     pub fn clone_var_filtered(&mut self, var: &Value, filter: i64) -> Data {
         self.base.filter = filter;
-        Data::new(self.do_clone(var))
+        let data = Data::new(self.do_clone(var));
+        self.base.previous_exceptions.clear();
+        data
     }
 
     #[expect(clippy::too_many_lines, reason = "one loop, as doClone() is upstream")]

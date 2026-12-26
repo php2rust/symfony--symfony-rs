@@ -921,6 +921,70 @@ pub fn min_max(function: &str, arguments: &[Value]) -> Result<Value, Error> {
     Ok(best)
 }
 
+/// `count($value, $mode)`.
+pub fn count(arguments: &[Value]) -> Result<Value, Error> {
+    let (value, mode) = match arguments {
+        [value] => (value, 0),
+        [value, Value::Int(mode)] => (value, *mode),
+        [_, mode] => return Err(argument_type_error("count", 2, "mode", "int", mode)),
+        [] => {
+            return Err(Error::new(
+                Class::ArgumentCountError,
+                "count() expects at least 1 argument, 0 given",
+            ));
+        }
+        many => {
+            return Err(Error::new(
+                Class::ArgumentCountError,
+                format!("count() expects at most 2 arguments, {} given", many.len()),
+            ));
+        }
+    };
+    if !matches!(mode, 0 | 1) {
+        return Err(Error::new(
+            Class::ValueError,
+            "count(): Argument #2 ($mode) must be either COUNT_NORMAL or COUNT_RECURSIVE",
+        ));
+    }
+    let count = match value {
+        Value::Array(items) if mode == 1 => count_recursive(items),
+        Value::Array(items) => items.len(),
+        Value::Object(object) => match object.php_count() {
+            Some(count) => return count.map(Value::Int).map_err(Error::from),
+            None => {
+                return Err(argument_type_error(
+                    "count",
+                    1,
+                    "value",
+                    "Countable|array",
+                    value,
+                ));
+            }
+        },
+        _ => {
+            return Err(argument_type_error(
+                "count",
+                1,
+                "value",
+                "Countable|array",
+                value,
+            ));
+        }
+    };
+    Ok(Value::Int(i64::try_from(count).unwrap_or(i64::MAX)))
+}
+
+/// The elements of an array and of the arrays in it.
+fn count_recursive(items: &PhpArray) -> usize {
+    let mut count = 0;
+    let mut pending = vec![items];
+    while let Some(items) = pending.pop() {
+        count += items.len();
+        pending.extend(items.values().filter_map(Value::as_array));
+    }
+    count
+}
+
 /// `strtoupper()` and `strtolower()` (ASCII only, as PHP 8.2+).
 pub fn change_case(function: &str, arguments: &[Value]) -> Result<Value, Error> {
     let [value] = arguments else {

@@ -78,16 +78,31 @@ impl CodePointString {
         au::locale_lower(self, locale)
     }
 
+    /// `localeLower($locale, $regexp)`: only the parts that `$regexp` matches.
+    pub fn locale_lower_matches(&self, locale: &str, regexp: &[u8]) -> Result<Self> {
+        au::locale_lower_matches(self, locale, regexp)
+    }
+
     /// `localeUpper($locale)`.
     #[must_use]
     pub fn locale_upper(&self, locale: &str) -> Self {
         au::locale_upper(self, locale)
     }
 
+    /// `localeUpper($locale, $regexp)`: only the parts that `$regexp` matches.
+    pub fn locale_upper_matches(&self, locale: &str, regexp: &[u8]) -> Result<Self> {
+        au::locale_upper_matches(self, locale, regexp)
+    }
+
     /// `localeTitle($locale)`.
     #[must_use]
     pub fn locale_title(&self, locale: &str) -> Self {
         au::locale_title(self, locale)
+    }
+
+    /// `localeTitle($locale, $regexp)`: only the parts that `$regexp` matches.
+    pub fn locale_title_matches(&self, locale: &str, regexp: &[u8]) -> Result<Self> {
+        au::locale_title_matches(self, locale, regexp)
     }
 }
 
@@ -230,6 +245,10 @@ impl AbstractString for CodePointString {
         au::lower(self)
     }
 
+    fn lower_matches(&self, regexp: &[u8]) -> Result<Self> {
+        au::convert_matches(self, regexp, au::lower_text)
+    }
+
     fn matches(&self, regexp: &[u8], flags: i64, offset: i64) -> Result<Value> {
         base::match_regex(self, regexp, flags, offset)
     }
@@ -354,6 +373,10 @@ impl AbstractString for CodePointString {
         au::title(self, all_words)
     }
 
+    fn title_matches(&self, regexp: &[u8]) -> Result<Self> {
+        au::convert_matches(self, regexp, mb::convert_case_title)
+    }
+
     fn trim(&self, chars: Option<&[u8]>) -> Result<Self> {
         au::trim(self, chars, true, true)
     }
@@ -384,6 +407,10 @@ impl AbstractString for CodePointString {
 
     fn upper(&self) -> Self {
         au::upper(self)
+    }
+
+    fn upper_matches(&self, regexp: &[u8]) -> Result<Self> {
+        au::convert_matches(self, regexp, mb::strtoupper)
     }
 
     fn width(&self, ignore_ansi_decoration: bool) -> usize {

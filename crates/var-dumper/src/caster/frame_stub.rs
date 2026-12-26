@@ -16,10 +16,25 @@ use crate::cloner::stub::{Kind, Stub, StubObject};
     reason = "FrameStub's constructor parameters"
 )]
 pub fn new(frame: PhpArray, keep_args: bool, in_trace_stub: bool) -> Arc<StubObject> {
+    with_src_context(frame, keep_args, in_trace_stub, None)
+}
+
+/// `new FrameStub($frame, $keepArgs, $inTraceStub, $srcContext)`.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "FrameStub's constructor parameters"
+)]
+pub fn with_src_context(
+    frame: PhpArray,
+    keep_args: bool,
+    in_trace_stub: bool,
+    src_context: Option<i64>,
+) -> Arc<StubObject> {
     StubObject::new(
         Kind::FrameStub {
             keep_args,
             in_trace_stub,
+            src_context,
         },
         Stub {
             value: Value::Array(frame),

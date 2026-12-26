@@ -9,12 +9,13 @@ use php_value::{PhpArray, PhpString, Value};
 
 use super::Node;
 use crate::compiler::Compiler;
+use crate::exception::Exception;
 use crate::expression_function::Functions;
 use crate::php;
 use crate::syntax_error::{Class, Error};
 
 /// The PHP code `matches` compiles to, before its two arguments.
-pub const MATCHES_FUNCTION: &str = "(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \\Symfony\\Component\\ExpressionLanguage\\SyntaxError(sprintf('Regexp \"%s\" passed to \"matches\" is not valid', $regexp).substr($m, 12))); try { if (false === $match = preg_match($regexp, (string) $str)) { throw new \\RuntimeException(sprintf('Regexp \"%s\" passed to \"matches\" failed: %s.', $regexp, preg_last_error_msg())); } return $match; } finally { restore_error_handler(); } })(";
+pub const MATCHES_FUNCTION: &str = "(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \\Symfony\\Component\\ExpressionLanguage\\SyntaxError(sprintf('Regexp \"%s\" passed to \"matches\" is not valid', $regexp).substr($m, 12))); try { if (false === $match = preg_match($regexp, (string) $str)) { throw new \\Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException(sprintf('Regexp \"%s\" passed to \"matches\" failed: %s.', $regexp, preg_last_error_msg())); } return $match; } finally { restore_error_handler(); } })(";
 
 /// A binary operation.
 #[derive(Debug, Clone, PartialEq)]
@@ -161,19 +162,19 @@ impl BinaryNode {
             "*" => php::mul(&left, &right),
             "/" => {
                 if php::equals(&Value::Int(0), &right) {
-                    return Err(Error::new(Class::DivisionByZeroError, "Division by zero."));
+                    return Err(Error::component(Exception::DivisionByZeroError, "Division by zero."));
                 }
                 php::div(&left, &right)
             }
             "%" => {
                 if php::equals(&Value::Int(0), &right) {
-                    return Err(Error::new(Class::DivisionByZeroError, "Modulo by zero."));
+                    return Err(Error::component(Exception::DivisionByZeroError, "Modulo by zero."));
                 }
                 php::modulo(&left, &right)
             }
             "matches" => evaluate_matches(&right, &left),
-            _ => Err(Error::new(
-                Class::LogicException,
+            _ => Err(Error::component(
+                Exception::LogicException,
                 format!(
                     "\"Symfony\\Component\\ExpressionLanguage\\Node\\BinaryNode\" does not support the \"{operator}\" operator."
                 ),

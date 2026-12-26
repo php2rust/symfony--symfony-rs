@@ -2,10 +2,10 @@
 //! error type every fallible call of this crate returns.
 //!
 //! PHP throws exceptions of several classes here: the component's own
-//! `SyntaxError` (a `\LogicException`), the SPL exceptions the nodes throw
-//! (`\RuntimeException`, `\LogicException`, ...), and the engine's errors
-//! from PHP's operators and functions (`\TypeError`,
-//! `\DivisionByZeroError`, ...). One [`Error`] carries its [`Class`];
+//! `SyntaxError` (a `\LogicException`), the component's children of the
+//! SPL exceptions ([`Exception`]), and the engine's errors from PHP's
+//! operators and functions (`\TypeError`, `\ValueError`, ...). One
+//! [`Error`] carries its [`Class`];
 //! [`Error::is_a`] answers `instanceof` tests.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -17,12 +17,16 @@ use std::fmt;
 use php_value::string::levenshtein;
 use php_value::{PhpString, Thrown};
 
+use crate::exception::Exception;
+
 /// The class of an [`Error`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Class {
     /// `Symfony\Component\ExpressionLanguage\SyntaxError` (extends
     /// `\LogicException`).
     SyntaxError,
+    /// A class of `Symfony\Component\ExpressionLanguage\Exception`.
+    Component(Exception),
     /// `\LogicException`.
     LogicException,
     /// `\RuntimeException`.
@@ -56,6 +60,7 @@ impl Class {
     pub fn name(&self) -> &str {
         match self {
             Self::SyntaxError => "Symfony\\Component\\ExpressionLanguage\\SyntaxError",
+            Self::Component(exception) => exception.name(),
             Self::LogicException => "LogicException",
             Self::RuntimeException => "RuntimeException",
             Self::InvalidArgumentException => "InvalidArgumentException",
@@ -87,6 +92,7 @@ impl Class {
             Self::DivisionByZeroError,
         ]
         .into_iter()
+        .chain(Exception::ALL.map(Self::Component))
         .find(|class| class.name() == name)
         .unwrap_or_else(|| Self::Other(name.to_owned()))
     }
@@ -98,11 +104,18 @@ impl Class {
             Self::SyntaxError | Self::InvalidArgumentException | Self::BadMethodCallException => {
                 Some(Self::LogicException)
             }
+            Self::Component(exception) => Some(exception.parent()),
             Self::TypeError | Self::ValueError | Self::ArithmeticError => Some(Self::Error),
             Self::ArgumentCountError => Some(Self::TypeError),
             Self::DivisionByZeroError => Some(Self::ArithmeticError),
             _ => None,
         }
+    }
+
+    /// `instanceof ExceptionInterface`, the interface of the component's
+    /// exceptions ([`crate::exception::EXCEPTION_INTERFACE`]).
+    pub const fn is_component(&self) -> bool {
+        matches!(self, Self::SyntaxError | Self::Component(_))
     }
 
     /// `instanceof $class`, for the classes above.
@@ -196,8 +209,13 @@ impl Error {
         Self::new(Class::TypeError, message)
     }
 
+    /// An exception of the component's own `Exception` namespace.
+    pub fn component(exception: Exception, message: impl Into<PhpString>) -> Self {
+        Self::new(Class::Component(exception), message)
+    }
+
     pub(crate) fn runtime(message: impl Into<PhpString>) -> Self {
-        Self::new(Class::RuntimeException, message)
+        Self::component(Exception::RuntimeException, message)
     }
 }
 

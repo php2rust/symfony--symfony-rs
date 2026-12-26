@@ -324,6 +324,13 @@ impl AbstractString for ByteString {
         self.with_string(php::strtolower(&self.string))
     }
 
+    fn lower_matches(&self, regexp: &[u8]) -> Result<Self> {
+        self.replace_matches(
+            regexp,
+            Replacement::Callback(&mut |m| php::strtolower(m[0].unwrap_or_default())),
+        )
+    }
+
     fn matches(&self, regexp: &[u8], flags: i64, offset: i64) -> Result<Value> {
         base::match_regex(self, regexp, flags, offset)
     }
@@ -412,6 +419,15 @@ impl AbstractString for ByteString {
         }))
     }
 
+    fn title_matches(&self, regexp: &[u8]) -> Result<Self> {
+        self.replace_matches(
+            regexp,
+            Replacement::Callback(&mut |m| {
+                php::ucwords(&php::strtolower(m[0].unwrap_or_default()))
+            }),
+        )
+    }
+
     fn trim(&self, chars: Option<&[u8]>) -> Result<Self> {
         Ok(self.trim_with(chars, true, true))
     }
@@ -426,6 +442,13 @@ impl AbstractString for ByteString {
 
     fn upper(&self) -> Self {
         self.with_string(php::strtoupper(&self.string))
+    }
+
+    fn upper_matches(&self, regexp: &[u8]) -> Result<Self> {
+        self.replace_matches(
+            regexp,
+            Replacement::Callback(&mut |m| php::strtoupper(m[0].unwrap_or_default())),
+        )
     }
 
     fn width(&self, ignore_ansi_decoration: bool) -> usize {

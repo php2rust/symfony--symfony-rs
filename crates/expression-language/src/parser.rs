@@ -75,6 +75,19 @@ impl Parser {
     /// `names`; a string key is the name the compiled code uses
     /// (`['this' => 'container']`).
     pub fn parse(&self, stream: TokenStream, names: &PhpArray, flags: u32) -> Result<Node, Error> {
+        self.do_parse(stream, names, flags).map(|(node, _)| node)
+    }
+
+    /// `parse($stream, $names, $flags)`, then `getVariables()`: the
+    /// variables that the expression reads, in reading order. Each has the
+    /// position where the expression first reads it without `??`, or
+    /// `None` when `??` guards every read.
+    pub fn parse_with_variables(
+        &self,
+        stream: TokenStream,
+        names: &PhpArray,
+        flags: u32,
+    ) -> Result<(Node, Vec<(PhpString, Option<usize>)>), Error> {
         self.do_parse(stream, names, flags)
     }
 
@@ -83,13 +96,19 @@ impl Parser {
         self.do_parse(stream, names, flags).map(|_| ())
     }
 
-    fn do_parse(&self, stream: TokenStream, names: &PhpArray, flags: u32) -> Result<Node, Error> {
+    fn do_parse(
+        &self,
+        stream: TokenStream,
+        names: &PhpArray,
+        flags: u32,
+    ) -> Result<(Node, Vec<(PhpString, Option<usize>)>), Error> {
         let mut state = State {
             functions: &self.functions,
             stream,
             names,
             flags,
             nesting_level: 0,
+            variables: Vec::new(),
         };
         let (node, _) = state.parse_expression(0)?;
         if !state.stream.is_eof() {
@@ -101,7 +120,7 @@ impl Parser {
                 state.stream.expression(),
             ));
         }
-        Ok(node)
+        Ok((node, state.variables))
     }
 }
 
@@ -126,6 +145,7 @@ struct State<'a> {
     names: &'a PhpArray,
     flags: u32,
     nesting_level: usize,
+    variables: Vec<(PhpString, Option<usize>)>,
 }
 
 impl State<'_> {
@@ -329,6 +349,24 @@ impl State<'_> {
         self.parse_postfix_expression(node)
     }
 
+    /// `$this->variables[$name] ??= $cursor`, the cursor `null` before
+    /// `??`.
+    fn read_variable(&mut self, name: &[u8], cursor: usize) {
+        let cursor = (!self
+            .stream
+            .current()
+            .test(TokenType::Punctuation, Some("??")))
+        .then_some(cursor);
+        match self
+            .variables
+            .iter_mut()
+            .find(|(known, _)| known.as_bytes() == name)
+        {
+            Some((_, known)) => *known = known.or(cursor),
+            None => self.variables.push((PhpString::from(name), cursor)),
+        }
+    }
+
     /// The name branch of `parsePrimaryExpression()`: a constant, a
     /// function call or a variable. The flag says if postfix operators
     /// follow. It is a separate function so that the frame of the
@@ -359,6 +397,9 @@ impl State<'_> {
                     Some((name, &self.functions.names())),
                 ));
             }
+            if let Some(function) = self.functions.get(name) {
+                function.trigger_deprecation();
+            }
             let (arguments, depth) = self.parse_arguments()?;
             let arguments = Node::Node(arguments);
             self.check_depth(
@@ -366,6 +407,7 @@ impl State<'_> {
                 depth,
             )?
         } else {
+            self.read_variable(name, token.cursor());
             let compiled_name = if self.flags & IGNORE_UNKNOWN_VARIABLES == 0 {
                 let value = &token.value;
                 if !self.names.values().any(|n| n.identical(value)) {

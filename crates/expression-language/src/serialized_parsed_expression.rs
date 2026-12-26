@@ -312,9 +312,5 @@ fn get_attr(nodes: &PhpArray, attributes: &PhpArray) -> Result<Node, Error> {
     );
     get_attr.is_null_coalesce =
         Flag::new(flag(attributes.get(&Key::from("is_null_coalesce")), CLASS)?);
-    get_attr.is_short_circuited = Flag::new(flag(
-        attributes.get(&Key::from("is_short_circuited")),
-        CLASS,
-    )?);
     Ok(Node::GetAttr(get_attr))
 }

@@ -16,6 +16,7 @@ use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use super::{ArrayNode, Flag, Node};
 use crate::compiler::Compiler;
+use crate::exception::Exception;
 use crate::expression_function::Functions;
 use crate::object::MethodObject;
 use crate::php;
@@ -52,7 +53,6 @@ pub struct GetAttrNode {
     pub arguments: Box<Node>,
     pub kind: GetAttrType,
     pub is_null_coalesce: Flag,
-    pub is_short_circuited: Flag,
     /// `?.[]`; only kept for [`GetAttrType::Array`]. Property and method
     /// calls are null-safe through their `ConstantNode`.
     pub is_null_safe: bool,
@@ -88,7 +88,6 @@ impl GetAttrNode {
             arguments: Box::new(Node::Array(arguments)),
             kind,
             is_null_coalesce: Flag::new(false),
-            is_short_circuited: Flag::new(false),
             is_null_safe: kind == GetAttrType::Array && is_null_safe,
         }
     }
@@ -157,11 +156,6 @@ impl GetAttrNode {
         Ok(())
     }
 
-    fn is_short_circuited(&self) -> bool {
-        self.is_short_circuited.get()
-            || matches!(&*self.node, Node::GetAttr(node) if node.is_short_circuited())
-    }
-
     fn property_error(&self, what: &str, kind: &str) -> Error {
         let attribute = self.attribute.dump();
         let node = self.node.dump();
@@ -178,31 +172,44 @@ impl GetAttrNode {
         }
     }
 
-    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
     pub(crate) fn evaluate(
         &self,
         functions: &Functions,
         values: &PhpArray,
     ) -> Result<Value, Error> {
+        self.evaluate_chain(functions, values, &mut false)
+    }
+
+    /// Evaluates the chain of accesses this node ends, sharing whether a
+    /// null-safe operator short-circuited it.
+    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
+    fn evaluate_chain(
+        &self,
+        functions: &Functions,
+        values: &PhpArray,
+        is_short_circuited: &mut bool,
+    ) -> Result<Value, Error> {
         let null_safe = self.is_null_safe;
-        self.is_short_circuited.set(false);
         let coalesce = self.is_null_coalesce.get();
+        let value = match &*self.node {
+            Node::GetAttr(node) => node.evaluate_chain(functions, values, is_short_circuited)?,
+            node => node.evaluate(functions, values)?,
+        };
 
         match self.kind {
             GetAttrType::Property => {
-                let obj = self.node.evaluate(functions, values)?;
-                if obj.is_null() && (self.attribute_is_null_safe() || coalesce) {
-                    self.is_short_circuited.set(true);
+                if value.is_null() && (self.attribute_is_null_safe() || coalesce) {
+                    *is_short_circuited = true;
                     return Ok(Value::Null);
                 }
-                if obj.is_null() && self.is_short_circuited() {
+                if value.is_null() && *is_short_circuited {
                     return Ok(Value::Null);
                 }
-                if !matches!(obj, Value::Object(_)) && !coalesce {
+                if !matches!(value, Value::Object(_)) && !coalesce {
                     return Err(self.property_error("get property", "non-object"));
                 }
                 let property = php::to_string(&self.attribute.constant_value())?;
-                Ok(match &obj {
+                Ok(match &value {
                     Value::Object(o) => o
                         .properties()
                         .get(&Key::from_bytes(property.as_bytes()))
@@ -212,15 +219,14 @@ impl GetAttrNode {
                 })
             }
             GetAttrType::Method => {
-                let obj = self.node.evaluate(functions, values)?;
-                if obj.is_null() && self.attribute_is_null_safe() {
-                    self.is_short_circuited.set(true);
+                if value.is_null() && self.attribute_is_null_safe() {
+                    *is_short_circuited = true;
                     return Ok(Value::Null);
                 }
-                if obj.is_null() && self.is_short_circuited() {
+                if value.is_null() && *is_short_circuited {
                     return Ok(Value::Null);
                 }
-                let Value::Object(o) = &obj else {
+                let Value::Object(o) = &value else {
                     return Err(self.property_error("call method", "non-object"));
                 };
                 let name = php::to_string(&self.attribute.constant_value())?;
@@ -250,7 +256,7 @@ impl GetAttrNode {
                     let mut text = b"Unable to call method \"".to_vec();
                     text.extend_from_slice(name);
                     text.extend_from_slice(b"\" of object \"");
-                    text.extend_from_slice(obj.debug_type().as_bytes());
+                    text.extend_from_slice(value.debug_type().as_bytes());
                     text.extend_from_slice(b"\".");
                     return Err(Error::runtime(text));
                 }
@@ -261,20 +267,18 @@ impl GetAttrNode {
                 call(&arguments).unwrap_or(Ok(Value::Null))
             }
             GetAttrType::Array => {
-                let array = self.node.evaluate(functions, values)?;
-                if array.is_null() && (null_safe || self.is_short_circuited()) {
-                    self.is_short_circuited
-                        .set(null_safe || self.is_short_circuited.get());
+                if value.is_null() && (null_safe || *is_short_circuited) {
+                    *is_short_circuited = true;
                     return Ok(Value::Null);
                 }
-                if !has_items(&array, coalesce) {
+                if !has_items(&value, coalesce) {
                     return Err(non_array(self.node.dump()?.as_bytes()));
                 }
                 let key = self.attribute.evaluate(functions, values)?;
                 if coalesce {
-                    return item_or_null(&array, &key);
+                    return item_or_null(&value, &key);
                 }
-                match &array {
+                match &value {
                     Value::Array(a) => {
                         let key = php::read_key(&key, "array")?;
                         Ok(a.get(&key).cloned().unwrap_or(Value::Null))
@@ -439,5 +443,9 @@ fn thrown(error: &Error) -> Thrown {
 }
 
 fn not_supported() -> Thrown {
-    Thrown::new("BadMethodCallException", "Not supported.", 0)
+    Thrown::new(
+        Exception::BadMethodCallException.name(),
+        "Not supported.",
+        0,
+    )
 }

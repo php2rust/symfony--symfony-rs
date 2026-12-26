@@ -1,4 +1,4 @@
-# symfony/string at 03e3f45a4dfcd08cd6ea0577933961eb81cbc20b: upstream test	method	status	rust test
+# symfony/string at ec5772c79eb8ed2d3467b88ba407f25bec5e1c43: upstream test	method	status	rust test
 Tests/ByteStringTest.php	ByteStringTest::testAppend	ported	crates/string/tests/byte_string_test.rs::testAppend
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfter	ported	crates/string/tests/byte_string_test.rs::testBeforeAfter
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfterIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testBeforeAfterIgnoreCase
@@ -7,6 +7,7 @@ Tests/ByteStringTest.php	ByteStringTest::testBeforeAfterLastIgnoreCase	ported	cr
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset	ported	crates/string/tests/byte_string_test.rs::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset
 Tests/ByteStringTest.php	ByteStringTest::testBytesAt	ported	crates/string/tests/byte_string_test.rs::testBytesAt
 Tests/ByteStringTest.php	ByteStringTest::testCamel	ported	crates/string/tests/byte_string_test.rs::testCamel
+Tests/ByteStringTest.php	ByteStringTest::testCaseWithInvalidRegexp	ported	crates/string/tests/byte_string_test.rs::testCaseWithInvalidRegexp
 Tests/ByteStringTest.php	ByteStringTest::testChunk	ported	crates/string/tests/byte_string_test.rs::testChunk
 Tests/ByteStringTest.php	ByteStringTest::testCollapseWhitespace	ported	crates/string/tests/byte_string_test.rs::testCollapseWhitespace
 Tests/ByteStringTest.php	ByteStringTest::testContainsAny	ported	crates/string/tests/byte_string_test.rs::testContainsAny
@@ -39,6 +40,7 @@ Tests/ByteStringTest.php	ByteStringTest::testJoinWithLastGlue	ported	crates/stri
 Tests/ByteStringTest.php	ByteStringTest::testKebab	ported	crates/string/tests/byte_string_test.rs::testKebab
 Tests/ByteStringTest.php	ByteStringTest::testLength	ported	crates/string/tests/byte_string_test.rs::testLength
 Tests/ByteStringTest.php	ByteStringTest::testLower	ported	crates/string/tests/byte_string_test.rs::testLower
+Tests/ByteStringTest.php	ByteStringTest::testLowerWithRegexp	ported	crates/string/tests/byte_string_test.rs::testLowerWithRegexp
 Tests/ByteStringTest.php	ByteStringTest::testPadBoth	ported	crates/string/tests/byte_string_test.rs::testPadBoth
 Tests/ByteStringTest.php	ByteStringTest::testPadEnd	ported	crates/string/tests/byte_string_test.rs::testPadEnd
 Tests/ByteStringTest.php	ByteStringTest::testPadStart	ported	crates/string/tests/byte_string_test.rs::testPadStart
@@ -57,6 +59,8 @@ Tests/ByteStringTest.php	ByteStringTest::testSplit	ported	crates/string/tests/by
 Tests/ByteStringTest.php	ByteStringTest::testStartsWith	ported	crates/string/tests/byte_string_test.rs::testStartsWith
 Tests/ByteStringTest.php	ByteStringTest::testStartsWithIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testStartsWithIgnoreCase
 Tests/ByteStringTest.php	ByteStringTest::testTitle	ported	crates/string/tests/byte_string_test.rs::testTitle
+Tests/ByteStringTest.php	ByteStringTest::testTitleWithRegexp	ported	crates/string/tests/byte_string_test.rs::testTitleWithRegexp
+Tests/ByteStringTest.php	ByteStringTest::testTitleWithRegexpIgnoresAllWords	ported	crates/string/tests/byte_string_test.rs::testTitleWithRegexpIgnoresAllWords
 Tests/ByteStringTest.php	ByteStringTest::testToByteString	ported	crates/string/tests/byte_string_test.rs::testToByteString
 Tests/ByteStringTest.php	ByteStringTest::testToByteStringFromWindows1252	ported	crates/string/tests/byte_string_test.rs::testToByteStringFromWindows1252
 Tests/ByteStringTest.php	ByteStringTest::testToString	ported	crates/string/tests/byte_string_test.rs::testToString
@@ -68,6 +72,7 @@ Tests/ByteStringTest.php	ByteStringTest::testTrimSuffix	ported	crates/string/tes
 Tests/ByteStringTest.php	ByteStringTest::testTruncate	ported	crates/string/tests/byte_string_test.rs::testTruncate
 Tests/ByteStringTest.php	ByteStringTest::testUnwrap	ported	crates/string/tests/byte_string_test.rs::testUnwrap
 Tests/ByteStringTest.php	ByteStringTest::testUpper	ported	crates/string/tests/byte_string_test.rs::testUpper
+Tests/ByteStringTest.php	ByteStringTest::testUpperWithRegexp	ported	crates/string/tests/byte_string_test.rs::testUpperWithRegexp
 Tests/ByteStringTest.php	ByteStringTest::testWidth	ported	crates/string/tests/byte_string_test.rs::testWidth
 Tests/ByteStringTest.php	ByteStringTest::testWordwrap	ported	crates/string/tests/byte_string_test.rs::testWordwrap
 Tests/ByteStringTest.php	ByteStringTest::testWrap	ported	crates/string/tests/byte_string_test.rs::testWrap
@@ -82,6 +87,7 @@ Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfterLastIgnoreCase
 Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset	ported	crates/string/tests/code_point_string_test.rs::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset
 Tests/CodePointStringTest.php	CodePointStringTest::testBytesAt	ported	crates/string/tests/code_point_string_test.rs::testBytesAt
 Tests/CodePointStringTest.php	CodePointStringTest::testCamel	ported	crates/string/tests/code_point_string_test.rs::testCamel
+Tests/CodePointStringTest.php	CodePointStringTest::testCaseWithInvalidRegexp	ported	crates/string/tests/code_point_string_test.rs::testCaseWithInvalidRegexp
 Tests/CodePointStringTest.php	CodePointStringTest::testChunk	ported	crates/string/tests/code_point_string_test.rs::testChunk
 Tests/CodePointStringTest.php	CodePointStringTest::testCodePointsAt	ported	crates/string/tests/code_point_string_test.rs::testCodePointsAt
 Tests/CodePointStringTest.php	CodePointStringTest::testCollapseWhitespace	ported	crates/string/tests/code_point_string_test.rs::testCollapseWhitespace
@@ -111,9 +117,13 @@ Tests/CodePointStringTest.php	CodePointStringTest::testJoinWithLastGlue	ported	c
 Tests/CodePointStringTest.php	CodePointStringTest::testKebab	ported	crates/string/tests/code_point_string_test.rs::testKebab
 Tests/CodePointStringTest.php	CodePointStringTest::testLength	ported	crates/string/tests/code_point_string_test.rs::testLength
 Tests/CodePointStringTest.php	CodePointStringTest::testLocaleLower	ported	crates/string/tests/code_point_string_test.rs::testLocaleLower
+Tests/CodePointStringTest.php	CodePointStringTest::testLocaleLowerWithRegexp	ported	crates/string/tests/code_point_string_test.rs::testLocaleLowerWithRegexp
 Tests/CodePointStringTest.php	CodePointStringTest::testLocaleTitle	ported	crates/string/tests/code_point_string_test.rs::testLocaleTitle
+Tests/CodePointStringTest.php	CodePointStringTest::testLocaleTitleWithRegexp	ported	crates/string/tests/code_point_string_test.rs::testLocaleTitleWithRegexp
 Tests/CodePointStringTest.php	CodePointStringTest::testLocaleUpper	ported	crates/string/tests/code_point_string_test.rs::testLocaleUpper
+Tests/CodePointStringTest.php	CodePointStringTest::testLocaleUpperWithRegexp	ported	crates/string/tests/code_point_string_test.rs::testLocaleUpperWithRegexp
 Tests/CodePointStringTest.php	CodePointStringTest::testLower	ported	crates/string/tests/code_point_string_test.rs::testLower
+Tests/CodePointStringTest.php	CodePointStringTest::testLowerWithRegexp	ported	crates/string/tests/code_point_string_test.rs::testLowerWithRegexp
 Tests/CodePointStringTest.php	CodePointStringTest::testPadBoth	ported	crates/string/tests/code_point_string_test.rs::testPadBoth
 Tests/CodePointStringTest.php	CodePointStringTest::testPadEnd	ported	crates/string/tests/code_point_string_test.rs::testPadEnd
 Tests/CodePointStringTest.php	CodePointStringTest::testPadStart	ported	crates/string/tests/code_point_string_test.rs::testPadStart
@@ -136,6 +146,8 @@ Tests/CodePointStringTest.php	CodePointStringTest::testSplit	ported	crates/strin
 Tests/CodePointStringTest.php	CodePointStringTest::testStartsWith	ported	crates/string/tests/code_point_string_test.rs::testStartsWith
 Tests/CodePointStringTest.php	CodePointStringTest::testStartsWithIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testStartsWithIgnoreCase
 Tests/CodePointStringTest.php	CodePointStringTest::testTitle	ported	crates/string/tests/code_point_string_test.rs::testTitle
+Tests/CodePointStringTest.php	CodePointStringTest::testTitleWithRegexp	ported	crates/string/tests/code_point_string_test.rs::testTitleWithRegexp
+Tests/CodePointStringTest.php	CodePointStringTest::testTitleWithRegexpIgnoresAllWords	ported	crates/string/tests/code_point_string_test.rs::testTitleWithRegexpIgnoresAllWords
 Tests/CodePointStringTest.php	CodePointStringTest::testToByteString	ported	crates/string/tests/code_point_string_test.rs::testToByteString
 Tests/CodePointStringTest.php	CodePointStringTest::testToString	ported	crates/string/tests/code_point_string_test.rs::testToString
 Tests/CodePointStringTest.php	CodePointStringTest::testTrim	ported	crates/string/tests/code_point_string_test.rs::testTrim
@@ -149,6 +161,7 @@ Tests/CodePointStringTest.php	CodePointStringTest::testTrimWithInvalidUtf8CharLi
 Tests/CodePointStringTest.php	CodePointStringTest::testTruncate	ported	crates/string/tests/code_point_string_test.rs::testTruncate
 Tests/CodePointStringTest.php	CodePointStringTest::testUnwrap	ported	crates/string/tests/code_point_string_test.rs::testUnwrap
 Tests/CodePointStringTest.php	CodePointStringTest::testUpper	ported	crates/string/tests/code_point_string_test.rs::testUpper
+Tests/CodePointStringTest.php	CodePointStringTest::testUpperWithRegexp	ported	crates/string/tests/code_point_string_test.rs::testUpperWithRegexp
 Tests/CodePointStringTest.php	CodePointStringTest::testWidth	ported	crates/string/tests/code_point_string_test.rs::testWidth
 Tests/CodePointStringTest.php	CodePointStringTest::testWordwrap	ported	crates/string/tests/code_point_string_test.rs::testWordwrap
 Tests/CodePointStringTest.php	CodePointStringTest::testWrap	ported	crates/string/tests/code_point_string_test.rs::testWrap
@@ -202,6 +215,7 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfterLastIgnoreCase	por
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset	ported	crates/string/tests/unicode_string_test.rs::testBeforeAndAfterLastWithMultipleNeedlesAndNegativeOffset
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBytesAt	ported	crates/string/tests/unicode_string_test.rs::testBytesAt
 Tests/UnicodeStringTest.php	UnicodeStringTest::testCamel	ported	crates/string/tests/unicode_string_test.rs::testCamel
+Tests/UnicodeStringTest.php	UnicodeStringTest::testCaseWithInvalidRegexp	ported	crates/string/tests/unicode_string_test.rs::testCaseWithInvalidRegexp
 Tests/UnicodeStringTest.php	UnicodeStringTest::testChunk	ported	crates/string/tests/unicode_string_test.rs::testChunk
 Tests/UnicodeStringTest.php	UnicodeStringTest::testCodePointsAt	ported	crates/string/tests/unicode_string_test.rs::testCodePointsAt
 Tests/UnicodeStringTest.php	UnicodeStringTest::testCollapseWhitespace	ported	crates/string/tests/unicode_string_test.rs::testCollapseWhitespace
@@ -232,9 +246,13 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testJoinWithLastGlue	ported	crate
 Tests/UnicodeStringTest.php	UnicodeStringTest::testKebab	ported	crates/string/tests/unicode_string_test.rs::testKebab
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLength	ported	crates/string/tests/unicode_string_test.rs::testLength
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleLower	ported	crates/string/tests/unicode_string_test.rs::testLocaleLower
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleLowerWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testLocaleLowerWithRegexp
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleTitle	ported	crates/string/tests/unicode_string_test.rs::testLocaleTitle
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleTitleWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testLocaleTitleWithRegexp
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleUpper	ported	crates/string/tests/unicode_string_test.rs::testLocaleUpper
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleUpperWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testLocaleUpperWithRegexp
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLower	ported	crates/string/tests/unicode_string_test.rs::testLower
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLowerWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testLowerWithRegexp
 Tests/UnicodeStringTest.php	UnicodeStringTest::testPadBoth	ported	crates/string/tests/unicode_string_test.rs::testPadBoth
 Tests/UnicodeStringTest.php	UnicodeStringTest::testPadEnd	ported	crates/string/tests/unicode_string_test.rs::testPadEnd
 Tests/UnicodeStringTest.php	UnicodeStringTest::testPadStart	ported	crates/string/tests/unicode_string_test.rs::testPadStart
@@ -260,22 +278,27 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testSplit	ported	crates/string/te
 Tests/UnicodeStringTest.php	UnicodeStringTest::testStartsWith	ported	crates/string/tests/unicode_string_test.rs::testStartsWith
 Tests/UnicodeStringTest.php	UnicodeStringTest::testStartsWithIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testStartsWithIgnoreCase
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTitle	ported	crates/string/tests/unicode_string_test.rs::testTitle
+Tests/UnicodeStringTest.php	UnicodeStringTest::testTitleWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testTitleWithRegexp
+Tests/UnicodeStringTest.php	UnicodeStringTest::testTitleWithRegexpIgnoresAllWords	ported	crates/string/tests/unicode_string_test.rs::testTitleWithRegexpIgnoresAllWords
 Tests/UnicodeStringTest.php	UnicodeStringTest::testToByteString	ported	crates/string/tests/unicode_string_test.rs::testToByteString
 Tests/UnicodeStringTest.php	UnicodeStringTest::testToString	ported	crates/string/tests/unicode_string_test.rs::testToString
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrim	ported	crates/string/tests/unicode_string_test.rs::testTrim
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimEnd	ported	crates/string/tests/unicode_string_test.rs::testTrimEnd
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimEndWithInvalidUtf8CharList	ported	crates/string/tests/unicode_string_test.rs::testTrimEndWithInvalidUtf8CharList
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimPrefix	ported	crates/string/tests/unicode_string_test.rs::testTrimPrefix
+Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimPrefixGraphemeClusters	ported	crates/string/tests/unicode_string_test.rs::testTrimPrefixGraphemeClusters
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimPrefixNormalization	ported	crates/string/tests/unicode_string_test.rs::testTrimPrefixNormalization
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimStart	ported	crates/string/tests/unicode_string_test.rs::testTrimStart
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimStartWithInvalidUtf8CharList	ported	crates/string/tests/unicode_string_test.rs::testTrimStartWithInvalidUtf8CharList
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimSuffix	ported	crates/string/tests/unicode_string_test.rs::testTrimSuffix
+Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimSuffixGraphemeClusters	ported	crates/string/tests/unicode_string_test.rs::testTrimSuffixGraphemeClusters
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimSuffixNormalization	ported	crates/string/tests/unicode_string_test.rs::testTrimSuffixNormalization
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTrimWithInvalidUtf8CharList	ported	crates/string/tests/unicode_string_test.rs::testTrimWithInvalidUtf8CharList
 Tests/UnicodeStringTest.php	UnicodeStringTest::testTruncate	ported	crates/string/tests/unicode_string_test.rs::testTruncate
 Tests/UnicodeStringTest.php	UnicodeStringTest::testUnserializeRejectsObjectInTypedStringProperty	n/a: tests PHP's unserialize() of a payload naming a gadget class; the port has no unserialize() of objects	
 Tests/UnicodeStringTest.php	UnicodeStringTest::testUnwrap	ported	crates/string/tests/unicode_string_test.rs::testUnwrap
 Tests/UnicodeStringTest.php	UnicodeStringTest::testUpper	ported	crates/string/tests/unicode_string_test.rs::testUpper
+Tests/UnicodeStringTest.php	UnicodeStringTest::testUpperWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testUpperWithRegexp
 Tests/UnicodeStringTest.php	UnicodeStringTest::testWidth	ported	crates/string/tests/unicode_string_test.rs::testWidth
 Tests/UnicodeStringTest.php	UnicodeStringTest::testWordwrap	ported	crates/string/tests/unicode_string_test.rs::testWordwrap
 Tests/UnicodeStringTest.php	UnicodeStringTest::testWrap	ported	crates/string/tests/unicode_string_test.rs::testWrap

@@ -70,6 +70,10 @@ namespace {
         require '/demo/vendor/autoload.php';
     }
     require __DIR__.'/lib/typed.php';
+    if (!function_exists('trigger_deprecation')) {
+        // the built-in constant() and enum() functions are deprecated
+        function trigger_deprecation(string $package, string $version, string $message, mixed ...$args): void {}
+    }
 
     $source = dirname(__DIR__, 2).'/upstream/symfony/expression-language';
     spl_autoload_register(static function (string $class) use ($source): void {

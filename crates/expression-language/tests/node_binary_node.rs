@@ -1,4 +1,4 @@
-//! Node/BinaryNodeTest.php at symfony/expression-language v8.1.15. Names
+//! Node/BinaryNodeTest.php at symfony/expression-language v8.2.2. Names
 //! and assertions are PHPUnit's. `eval()` of compiled code is not
 //! available: testCompileMatchesWithInvalidRegexpAsExpression checks the
 //! compiled source and runs the regex check the compiled closure runs.
@@ -9,7 +9,7 @@ use common::{assert_compile, assert_dump, assert_evaluate, c, message, no_functi
 use php_value::{Value, php_array};
 use symfony_expression_language::node::binary_node::MATCHES_FUNCTION;
 use symfony_expression_language::node::{ArrayNode, BinaryNode, NameNode, Node};
-use symfony_expression_language::{Class, Compiler, Functions};
+use symfony_expression_language::{Class, Compiler, Exception, Functions};
 
 use crate::common;
 
@@ -141,7 +141,7 @@ fn testCompile() {
 fn compiled_matches_closure_is_upstreams() {
     assert_eq!(
         MATCHES_FUNCTION,
-        r#"(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \Symfony\Component\ExpressionLanguage\SyntaxError(sprintf('Regexp "%s" passed to "matches" is not valid', $regexp).substr($m, 12))); try { if (false === $match = preg_match($regexp, (string) $str)) { throw new \RuntimeException(sprintf('Regexp "%s" passed to "matches" failed: %s.', $regexp, preg_last_error_msg())); } return $match; } finally { restore_error_handler(); } })("#
+        r#"(static function ($regexp, $str) { set_error_handler(static fn ($t, $m) => throw new \Symfony\Component\ExpressionLanguage\SyntaxError(sprintf('Regexp "%s" passed to "matches" is not valid', $regexp).substr($m, 12))); try { if (false === $match = preg_match($regexp, (string) $str)) { throw new \Symfony\Component\ExpressionLanguage\Exception\RuntimeException(sprintf('Regexp "%s" passed to "matches" failed: %s.', $regexp, preg_last_error_msg())); } return $match; } finally { restore_error_handler(); } })("#
     );
 }
 
@@ -241,7 +241,7 @@ fn testEvaluateMatchesWhenPcreFails() {
         );
         php_pcre::ini_set("pcre.backtrack_limit", &previous);
         let error = result.unwrap_err();
-        assert_eq!(error.class(), &Class::RuntimeException, "{error}");
+        assert_eq!(error.class(), &Class::Component(Exception::RuntimeException), "{error}");
         assert_eq!(message(&error), expected);
     }
 }
@@ -340,7 +340,7 @@ fn testDivisionByZero() {
     let error = b("/", 1, 0)
         .evaluate(&Functions::new(), &no_values())
         .unwrap_err();
-    assert_eq!(error.class(), &Class::DivisionByZeroError);
+    assert_eq!(error.class(), &Class::Component(Exception::DivisionByZeroError));
     assert!(message(&error).contains("Division by zero."));
 }
 
@@ -349,7 +349,7 @@ fn testModuloByZero() {
     let error = b("%", 1, 0)
         .evaluate(&Functions::new(), &no_values())
         .unwrap_err();
-    assert_eq!(error.class(), &Class::DivisionByZeroError);
+    assert_eq!(error.class(), &Class::Component(Exception::DivisionByZeroError));
     assert!(message(&error).contains("Modulo by zero."));
 }
 
@@ -372,7 +372,7 @@ fn testEvaluateUnsupportedOperator() {
     let error = b("unsupported", 1, 2)
         .evaluate(&Functions::new(), &no_values())
         .unwrap_err();
-    assert_eq!(error.class(), &Class::LogicException);
+    assert_eq!(error.class(), &Class::Component(Exception::LogicException));
     assert!(message(&error).contains(
         "\"Symfony\\Component\\ExpressionLanguage\\Node\\BinaryNode\" does not support the \"unsupported\" operator."
     ));

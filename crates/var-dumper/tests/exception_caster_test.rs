@@ -1148,3 +1148,473 @@ fn testShouldReturnTraceForConcreteTwigWithError() {
         0,
     );
 }
+
+/// Runs `test` with `ExceptionCaster::$srcContext = -1`.
+fn without_source(test: impl FnOnce()) {
+    exception_caster::set_src_context(-1);
+    test();
+    exception_caster::set_src_context(1);
+}
+
+fn html_dump(data: &Value, ref_handles: bool) -> String {
+    let mut options = PhpArray::new();
+    options.insert("fileLinkFormat", Value::from("file://%f#L%l"));
+    let mut dumper = HtmlDumper::new(None, None, 0);
+    dumper.set_dump_header(Some(""));
+    dumper.set_dump_boundaries("", "");
+    dumper.set_display_options(&options);
+    let mut data = VarCloner::default().clone_var_filtered(data, 0);
+    if !ref_handles {
+        data = data.with_ref_handles(false);
+    }
+    dumper
+        .dump_with_options(&data, true, PhpArray::new())
+        .unwrap()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+}
+
+#[test]
+fn testTraceStubSrcContext() {
+    let Some(file) = upstream_test_file("testTraceStubSrcContext") else {
+        return;
+    };
+    let e = test_exception(&file, Value::Int(1), "testTraceStubSrcContext", 239);
+    let mut data = PhpArray::new();
+    data.insert(
+        "src",
+        trace_stub::new(e.trace.clone(), TraceOptions::default()).to_value(),
+    );
+    data.insert(
+        "noSrc",
+        trace_stub::new(
+            e.trace,
+            TraceOptions {
+                src_context: Some(-1),
+                ..TraceOptions::default()
+            },
+        )
+        .to_value(),
+    );
+
+    // upstream nests the stubs in an \stdClass
+    assert_dump_matches_format(
+        r#"{
+  +"src": {
+    %sExceptionCasterTest.php:%d {
+      Symfony\Component\VarDumper\Tests\Caster\ExceptionCasterTest->testTraceStubSrcContext()
+      › %A
+  }
+  +"noSrc": {
+    %sExceptionCasterTest.php:%d
+    %s:%d
+%A"#,
+        &Value::Object(php_value::object::StdClass::object(data)),
+        0,
+    );
+}
+
+#[test]
+fn testHtmlDumpLinksFramesWithoutSrcContext() {
+    let Some(file) = upstream_test_file("testHtmlDumpLinksFramesWithoutSrcContext") else {
+        return;
+    };
+    let line = 264;
+    let e = object(test_exception(
+        &file,
+        Value::Int(1),
+        "testHtmlDumpLinksFramesWithoutSrcContext",
+        line,
+    ));
+    without_source(|| {
+        let dump = html_dump(&e, false);
+        let link = format!(
+            r#"<a href="file://{}#L{line}" rel="noopener noreferrer"><span class="sf-dump-meta"#,
+            String::from_utf8_lossy(&file)
+        );
+        assert!(dump.contains(&link), "{dump}");
+        assert!(!dump.contains("&#8250;"), "{dump}");
+    });
+}
+
+#[test]
+fn testFrameWithTwigWithoutSrcContext() {
+    let Some(test_file) = upstream_test_file("testFrameWithTwigWithoutSrcContext") else {
+        return;
+    };
+    let twig = Value::String(PhpString::from(twig_fixture_file()));
+    reflection::register_twig_template(TWIG_TEMPLATE, || {
+        php_value::value::new_object(FixtureTemplate { path: None })
+    });
+    let stub = |entries: &[(&str, Value)]| {
+        frame_stub::with_src_context(frame(entries), true, false, Some(-1)).to_value()
+    };
+
+    let f = Value::Array(PhpArray::list(vec![
+        stub(&[
+            ("file", twig.clone()),
+            ("line", Value::Int(33)),
+            ("class", Value::from(TWIG_TEMPLATE)),
+        ]),
+        stub(&[
+            ("file", twig),
+            ("line", Value::Int(34)),
+            ("class", Value::from(TWIG_TEMPLATE)),
+            (
+                "object",
+                Value::new_object(FixtureTemplate {
+                    path: Some(test_file.clone()),
+                }),
+            ),
+        ]),
+    ]));
+
+    assert_dump_matches_format(
+        r#"array:2 [
+  0 => {
+    class: "__TwigTemplate_VarDumperFixture_u75a09"
+    src: {
+      %sTwig.php:1
+    }
+  }
+  1 => {
+    class: "__TwigTemplate_VarDumperFixture_u75a09"
+    object: __TwigTemplate_VarDumperFixture_u75a09 {
+    %A
+    }
+    src: {
+      %sExceptionCasterTest.php:2
+    }
+  }
+]"#,
+        &f,
+        0,
+    );
+
+    let dump = html_dump(&f, true);
+    let link = format!(
+        r#"<a href="file://{}#L2" rel="noopener noreferrer">"#,
+        String::from_utf8_lossy(&test_file)
+    );
+    assert!(dump.contains(&link), "{dump}");
+}
+
+/// `getChainedException()` called by `test` at `call_line`: a
+/// `\RuntimeException` around the `\ErrorException` that
+/// `throwErrorException()` threw.
+fn chained_exception(file: &[u8], test: &str, call_line: i64) -> (ExceptionObject, Value) {
+    let shared = helper_trace(file, "getChainedException", Vec::new(), test, call_line);
+    let mut trace = vec![frame(&[
+        ("file", Value::String(PhpString::from(file))),
+        ("line", Value::Int(730)),
+        ("function", Value::from("throwErrorException")),
+        ("class", Value::from(TEST_CLASS)),
+        ("type", Value::from("->")),
+        ("args", Value::Array(PhpArray::new())),
+    ])];
+    trace.extend(shared.iter().cloned());
+    let mut previous = ExceptionObject::error_exception("bar").created_at(file, 738, trace);
+    previous.severity = Some(2); // E_WARNING
+    let previous = object(previous);
+    let mut e = ExceptionObject::exception("foo")
+        .of_class("RuntimeException")
+        .created_at(file, 732, shared);
+    e.previous = previous.clone();
+    (e, previous)
+}
+
+/// `$this->getDump($data, $key)`.
+fn get_dump(data: &Value, key: Option<Key>) -> String {
+    VarDumperTestTrait::new()
+        .get_dump(data, key.as_ref(), 0)
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+}
+
+fn previous_key() -> Key {
+    Key::from_bytes(b"\0Exception\0previous")
+}
+
+#[test]
+fn testPreviousExceptionWithoutTheFramesItSharesWithItsWrapper() {
+    let Some(file) = upstream_test_file("testPreviousExceptionWithoutTheFrames") else {
+        return;
+    };
+    let (e, _) = chained_exception(
+        &file,
+        "testPreviousExceptionWithoutTheFramesItSharesWithItsWrapper",
+        501,
+    );
+    let shared_frames = e.trace.len();
+    without_source(|| {
+        assert_dump_matches_format(
+            &format!(
+                r#"RuntimeException {{
+  #message: "foo"
+  #code: 0
+  #file: "%sExceptionCasterTest.php"
+  #line: %d
+  -previous: ErrorException {{
+    #message: "bar"
+    #code: 0
+    #file: "%sExceptionCasterTest.php"
+    #line: %d
+    #severity: E_WARNING
+    trace: {{
+      %sExceptionCasterTest.php:%d
+      %sExceptionCasterTest.php:%d
+       …{shared_frames}
+    }}
+  }}
+  trace: {{
+    %sExceptionCasterTest.php:%d
+    %sExceptionCasterTest.php:%d
+%A"#
+            ),
+            &object(e),
+            0,
+        );
+    });
+}
+
+#[test]
+fn testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn() {
+    let Some(file) = upstream_test_file("testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn")
+    else {
+        return;
+    };
+    let (e, previous) = chained_exception(
+        &file,
+        "testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn",
+        533,
+    );
+    let e = object(e);
+    let nested = list([list([previous.clone()])]);
+    let key = |i: i64| Some(Key::Int(i));
+
+    assert_eq!(
+        get_dump(&previous, None),
+        get_dump(&list([e.clone(), previous.clone()]), key(1))
+    );
+    assert_eq!(
+        get_dump(&previous, None),
+        get_dump(&list([previous.clone(), e.clone()]), key(0))
+    );
+    assert_eq!(
+        get_dump(&e, None),
+        get_dump(&list([previous, e.clone()]), key(1))
+    );
+    assert_eq!(
+        get_dump(&nested, None),
+        get_dump(&list([e.clone(), nested.clone()]), key(1))
+    );
+    assert_eq!(
+        get_dump(&e, None),
+        get_dump(&list([list([nested]), e.clone()]), key(1))
+    );
+}
+
+#[test]
+fn testPreviousExceptionKeepsItsTraceWhenItSharesNoFrameWithItsWrapper() {
+    let test = "testPreviousExceptionKeepsItsTraceWhenItSharesNoFrameWithItsWrapper";
+    let Some(file) = upstream_test_file(test) else {
+        return;
+    };
+    let (mut e, previous) = chained_exception(&file, test, 545);
+    // make the wrapper look like it was created by another call from the
+    // main script
+    let mut trace: Vec<Value> = e.trace.values().cloned().collect();
+    if let Some(Value::Array(last)) = trace.last_mut() {
+        last.insert("line", Value::Int(2));
+    }
+    e.trace = PhpArray::list(trace);
+
+    assert_eq!(
+        get_dump(&previous, None),
+        get_dump(&object(e), Some(previous_key()))
+    );
+}
+
+#[test]
+fn testPreviousExceptionWhenTheClonerIsReused() {
+    let test = "testPreviousExceptionWhenTheClonerIsReused";
+    let Some(file) = upstream_test_file(test) else {
+        return;
+    };
+    let e = object(chained_exception(&file, test, 556).0);
+    let mut cloner = VarCloner::default();
+    cloner.clone_var_filtered(&e, 0);
+
+    assert_eq!(
+        Some("ErrorException".to_owned()),
+        cloner
+            .clone_var_filtered(&e, 0)
+            .seek(&previous_key())
+            .unwrap()
+            .get_type()
+    );
+}
+
+/// An exception whose previous exception is set after its creation.
+#[derive(Debug)]
+struct CircularException {
+    exception: ExceptionObject,
+    previous: std::sync::OnceLock<std::sync::Weak<dyn PhpObject>>,
+}
+
+impl PhpObject for CircularException {
+    fn class(&self) -> &str {
+        self.exception.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut exception = self.exception.clone();
+        if let Some(previous) = self.previous.get().and_then(std::sync::Weak::upgrade) {
+            exception.previous = Value::Object(previous);
+        }
+        exception.properties()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.exception.instance_of(class)
+    }
+}
+
+#[test]
+fn testCircularPreviousExceptions() {
+    let test = "testCircularPreviousExceptions";
+    let Some(file) = upstream_test_file(test) else {
+        return;
+    };
+    let (mut e, previous) = chained_exception(&file, test, 566);
+    let previous = std::sync::Arc::new(CircularException {
+        exception: previous
+            .as_object()
+            .unwrap()
+            .downcast_ref::<ExceptionObject>()
+            .unwrap()
+            .clone(),
+        previous: std::sync::OnceLock::new(),
+    });
+    e.previous = Value::Object(previous.clone());
+    let shared_frames = e.trace.len();
+    let e: php_value::Object = std::sync::Arc::new(e);
+    previous
+        .previous
+        .set(std::sync::Arc::downgrade(&e))
+        .unwrap();
+
+    without_source(|| {
+        assert_dump_matches_format(
+            &format!(
+                r#"RuntimeException {{
+  #message: "foo"
+  #code: 0
+  #file: "%sExceptionCasterTest.php"
+  #line: %d
+  -previous: ErrorException {{#1
+    #message: "bar"
+    #code: 0
+    #file: "%sExceptionCasterTest.php"
+    #line: %d
+    -previous: RuntimeException {{
+      #message: "foo"
+      #code: 0
+      #file: "%sExceptionCasterTest.php"
+      #line: %d
+      -previous: ErrorException {{#1}}
+      trace: {{
+        %sExceptionCasterTest.php:%d
+         …{shared_frames}
+      }}
+    }}
+    #severity: E_WARNING
+    trace: {{
+      %sExceptionCasterTest.php:%d
+      %sExceptionCasterTest.php:%d
+       …{shared_frames}
+    }}
+  }}
+  trace: {{
+    %sExceptionCasterTest.php:%d
+    %sExceptionCasterTest.php:%d
+%A"#
+            ),
+            &Value::Object(e),
+            0,
+        );
+    });
+}
+
+#[test]
+fn testPreviousExceptionWithExcludeVerbosity() {
+    let test = "testPreviousExceptionWithExcludeVerbosity";
+    let Some(file) = upstream_test_file(test) else {
+        return;
+    };
+    let (e, previous) = chained_exception(&file, test, 610);
+
+    assert_dump_matches_format(
+        r#"array:2 [
+  0 => RuntimeException {
+    #message: "foo"
+    #code: 0
+    #file: "%sExceptionCasterTest.php"
+    #line: %d
+    -previous: ErrorException {#1
+      #message: "bar"
+      #code: 0
+      #file: "%sExceptionCasterTest.php"
+      #line: %d
+      #severity: E_WARNING
+    }
+  }
+  1 => ErrorException {#1}
+]"#,
+        &list([object(e), previous]),
+        Caster::EXCLUDE_VERBOSE,
+    );
+}
+
+#[test]
+fn testPreviousExceptionWithTracesThatAreNotLists() {
+    let Some(file) = upstream_test_file("testPreviousExceptionWithTracesThatAreNotLists") else {
+        return;
+    };
+    let trace = frame(&[
+        ("file", Value::String(PhpString::from(file.as_slice()))),
+        ("line", Value::Int(123)),
+    ]);
+    let mut previous = ExceptionObject::error("bar").created_at(&file, 637, Vec::new());
+    previous.trace = trace.clone();
+    let mut e = ExceptionObject::exception("foo").created_at(&file, 637, Vec::new());
+    e.trace = trace;
+    e.previous = object(previous);
+
+    without_source(|| {
+        assert_dump_matches_format(
+            r#"Exception {
+  #message: "foo"
+  #code: 0
+  #file: "%sExceptionCasterTest.php"
+  #line: %d
+  -previous: Error {
+    #message: "bar"
+    #code: 0
+    #file: "%sExceptionCasterTest.php"
+    #line: %d
+    trace: {
+      %sExceptionCasterTest.php:%d
+    }
+  }
+  trace: {
+    %sExceptionCasterTest.php:%d
+  }
+}"#,
+            &object(e),
+            0,
+        );
+    });
+}

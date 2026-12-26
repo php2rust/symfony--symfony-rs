@@ -158,12 +158,45 @@ fn testV6() {
     assert_eq!(Some("3499710062d0"), uuid.get_node());
 }
 
+/// The multicast bit is set on nodes that are not a MAC address.
 #[test]
-fn testV6IsSeeded() {
-    let v1 = Uuid::v1();
+fn testV1AndV6DoNotUseTheMacAddress() {
     let v6 = Uuid::v6().unwrap_or_else(|e| panic!("{e:?}"));
+    for uuid in [Uuid::v1(), v6] {
+        let node = uuid.get_node().unwrap_or_default();
+        assert_eq!(1, u8::from_str_radix(&node[1..2], 16).unwrap_or(0) & 1);
+    }
+}
 
-    assert_ne!(&v1.uid()[24..], &v6.uid()[24..]);
+fn generate_v6() -> String {
+    Uuid::generate_v6(None, None).unwrap_or_else(|e| panic!("{e:?}"))
+}
+
+/// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
+#[test]
+fn testV1AndV6ReadTheClock() {
+    let _clock = php_value::clock::mock_at(1_776_072_600.123_456);
+
+    assert_eq!("1776072600.123456", date_time(&Uuid::v1()).format("U.u"));
+    // PHP's test sees the same microsecond: the next UUID is 100 ns later
+    let v6 = from_string(generate_v6().as_bytes());
+    assert_eq!("1776072600.123456", date_time(&v6).format("U.u"));
+}
+
+#[test]
+fn testV6IsMonotonic() {
+    let _clock = php_value::clock::mock_at(php_value::clock::microtime());
+    let mut prev = generate_v6();
+
+    for _ in 0..100 {
+        let uuid = generate_v6();
+        assert!(uuid > prev, "{uuid} > {prev}");
+        prev = uuid;
+    }
+
+    php_value::clock::usleep(-1000);
+    let uuid = generate_v6();
+    assert!(uuid > prev, "{uuid} > {prev}");
 }
 
 #[test]
@@ -710,4 +743,64 @@ fn testV7MicrosecondPrecision(#[case] time: &str) {
         .unwrap_or_else(|e| panic!("{e:?}"));
 
     assert_eq!(time, date_time(&uuid).format("U.u"));
+}
+
+#[test]
+fn testUuidV7Boundaries() {
+    let time = date_new("2022-02-22 19:22:22.000 UTC");
+    let [min, max] = Uuid::create_v7_boundaries(Some(&time)).unwrap_or_else(|e| panic!("{e:?}"));
+
+    assert_eq!("017f22e2-79b0-7000-8000-000000000000", min.to_string());
+    assert_eq!("017f22e2-79b0-7fff-bfff-ffffffffffff", max.to_string());
+
+    let inside = Uuid::generate_v7(Some(&time)).unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(min.uid() < inside.as_str());
+    assert!(max.uid() > inside.as_str());
+    assert_eq!(time.format("Uv"), date_time(&min).format("Uv"));
+}
+
+#[test]
+fn testUuidV6Boundaries() {
+    let time = date_new("2026-04-13 09:30:00.123456 UTC");
+    let [min, max] = Uuid::create_v6_boundaries(Some(&time)).unwrap_or_else(|e| panic!("{e:?}"));
+
+    assert_eq!("1f1371b5-7c2f-6280-8000-000000000000", min.to_string());
+    assert_eq!("1f1371b5-7c2f-6280-bfff-ffffffffffff", max.to_string());
+
+    let inside = Uuid::generate_v6(Some(&time), None).unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(min.uid() < inside.as_str());
+    assert!(max.uid() > inside.as_str());
+    assert_eq!(time.format("Uv"), date_time(&min).format("Uv"));
+}
+
+#[test]
+fn testUuidV6BoundariesDefaultToNow() {
+    let _clock = php_value::clock::mock_at(1_776_072_600.123_456);
+
+    let [min, max] = Uuid::create_v6_boundaries(None).unwrap_or_else(|e| panic!("{e:?}"));
+
+    assert_eq!("1f1371b5-7c2f-6280-8000-000000000000", min.to_string());
+    assert_eq!("1f1371b5-7c2f-6280-bfff-ffffffffffff", max.to_string());
+}
+
+#[test]
+fn testCreateBoundariesLeavesTheGeneratorClockAlone() {
+    Uuid::create_v7_boundaries(Some(&date_new("@4102444800"))).unwrap_or_else(|e| panic!("{e:?}"));
+
+    let uuid = Uuid::v7().unwrap_or_else(|e| panic!("{e:?}"));
+    let time: i64 = date_time(&uuid).format("U").parse().unwrap_or(i64::MAX);
+    assert!(time < php_value::clock::time() + 86_400);
+}
+
+#[test]
+fn testTimeOrderedUids() {
+    let ordered = "Symfony\\Component\\Uid\\TimeOrderedUidInterface";
+    let v6 = Uuid::v6().unwrap_or_else(|e| panic!("{e:?}"));
+    let v7 = Uuid::v7().unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(v6.instance_of(ordered));
+    assert!(v7.instance_of(ordered));
+
+    let v1 = Uuid::v1();
+    assert!(v1.instance_of("Symfony\\Component\\Uid\\TimeBasedUidInterface"));
+    assert!(!v1.instance_of(ordered));
 }

@@ -18,7 +18,7 @@ use std::sync::{Arc, LazyLock};
 
 use icu_transliterator::Transliterator;
 
-use crate::abstract_string::{AbstractString, Needle};
+use crate::abstract_string::{AbstractString, Needle, Replacement};
 use crate::exception::{Error, Result};
 use crate::intl::{self, Form};
 use crate::preg::Regex;
@@ -29,9 +29,9 @@ use crate::{mb, php, tables};
 pub(crate) const TRIM_CHARS: &str = " \t\n\r\0\x0B\x0C\u{A0}\u{FEFF}";
 
 /// The subset of folded case mappings that is not in lower case mappings
-/// (`FOLD_FROM`, `FOLD_TO`), applied in order by `folded(false)`.
+/// (`FOLD`), which `folded(false)` applies in one pass (`strtr()`).
 #[rustfmt::skip]
-const FOLD_FROM_TO: [(&str, &str); 115] = [
+const FOLD: [(&str, &str); 115] = [
     ("\u{130}", "i\u{307}"),
     ("\u{B5}", "\u{3BC}"),
     ("\u{17F}", "s"),
@@ -149,10 +149,10 @@ const FOLD_FROM_TO: [(&str, &str); 115] = [
     ("\u{FB17}", "\u{574}\u{56D}"),
 ];
 
-/// `TRANSLIT_FROM` and `TRANSLIT_TO`: the `latin-ascii` rule of `ascii()`,
-/// applied in order (`str_replace()` with arrays).
+/// `TRANSLIT`: the `latin-ascii` rule of `ascii()`, applied in one pass
+/// (`strtr()`).
 #[rustfmt::skip]
-const TRANSLIT_FROM_TO: [(&str, &str); 301] = [
+const TRANSLIT: [(&str, &str); 301] = [
     ("\u{C6}", "AE"),
     ("\u{D0}", "D"),
     ("\u{D8}", "O"),
@@ -570,13 +570,9 @@ fn apply_ascii_rule(s: &str, rule: &str) -> Result<String> {
         )
         .into_owned(),
         "latin-ascii" => {
-            let mut s = s.to_owned();
-            for (from, to) in TRANSLIT_FROM_TO {
-                if s.contains(from) {
-                    s = s.replace(from, to);
-                }
-            }
-            s
+            static MAP: LazyLock<HashMap<char, &'static str>> =
+                LazyLock::new(|| char_map(&TRANSLIT));
+            strtr(s, &MAP)
         }
         "de-ascii" => {
             let s = Regex::new(b"/([AUO])\\x{0308}(?=\\p{Ll})/u", "preg_replace")?.replace(
@@ -646,6 +642,42 @@ pub(crate) fn locale_title<S: AbstractString>(s: &S, locale: &str) -> S {
         None => mb::convert_case_title(text(s)),
     };
     s.with_string(string.into_bytes())
+}
+
+/// `localeLower($locale, $regexp)`.
+pub(crate) fn locale_lower_matches<S: AbstractString>(
+    s: &S,
+    locale: &str,
+    regexp: &[u8],
+) -> Result<S> {
+    match locale_transliterator(locale, "Lower") {
+        Some(t) => convert_matches(s, regexp, |m| t.transliterate(m)),
+        None => convert_matches(s, regexp, lower_text),
+    }
+}
+
+/// `localeUpper($locale, $regexp)`.
+pub(crate) fn locale_upper_matches<S: AbstractString>(
+    s: &S,
+    locale: &str,
+    regexp: &[u8],
+) -> Result<S> {
+    match locale_transliterator(locale, "Upper") {
+        Some(t) => convert_matches(s, regexp, |m| t.transliterate(m)),
+        None => convert_matches(s, regexp, mb::strtoupper),
+    }
+}
+
+/// `localeTitle($locale, $regexp)`.
+pub(crate) fn locale_title_matches<S: AbstractString>(
+    s: &S,
+    locale: &str,
+    regexp: &[u8],
+) -> Result<S> {
+    match locale_transliterator(locale, "Title") {
+        Some(t) => convert_matches(s, regexp, |m| t.transliterate(m)),
+        None => convert_matches(s, regexp, mb::convert_case_title),
+    }
 }
 
 pub(crate) fn utf8(bytes: &[u8]) -> Result<&str> {
@@ -732,13 +764,29 @@ pub(crate) fn folded<S: AbstractString>(s: &S, compat: bool) -> S {
     if compat {
         return s.with_string(intl::normalize(t, Form::NfkcCf).into_bytes());
     }
-    let mut string = intl::normalize(t, Form::Nfc);
-    for (from, to) in FOLD_FROM_TO {
-        if string.contains(from) {
-            string = string.replace(from, to);
+    static MAP: LazyLock<HashMap<char, &'static str>> = LazyLock::new(|| char_map(&FOLD));
+    let string = strtr(&intl::normalize(t, Form::Nfc), &MAP);
+    s.with_string(mb::strtolower(&string).into_bytes())
+}
+
+/// A `strtr()` table whose keys are single code points.
+fn char_map(pairs: &'static [(&'static str, &'static str)]) -> HashMap<char, &'static str> {
+    pairs
+        .iter()
+        .filter_map(|&(from, to)| Some((from.chars().next()?, to)))
+        .collect()
+}
+
+/// `strtr($s, $map)` with [`char_map`]'s table.
+fn strtr(s: &str, map: &HashMap<char, &'static str>) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match map.get(&c) {
+            Some(to) if !c.is_ascii() => out.push_str(to),
+            _ => out.push(c),
         }
     }
-    s.with_string(mb::strtolower(&string).into_bytes())
+    out
 }
 
 /// `join($strings, $lastGlue)` (`AbstractUnicodeString`'s).
@@ -754,7 +802,26 @@ pub(crate) fn join<S: AbstractString>(
 
 /// `lower()`.
 pub(crate) fn lower<S: AbstractString>(s: &S) -> S {
-    s.with_string(mb::strtolower(&text(s).replace('\u{130}', "i\u{307}")).into_bytes())
+    s.with_string(lower_text(text(s)).into_bytes())
+}
+
+pub(crate) fn lower_text(s: &str) -> String {
+    mb::strtolower(&s.replace('\u{130}', "i\u{307}"))
+}
+
+/// `replaceMatches($regexp, ...)` with `convert` on each whole match.
+pub(crate) fn convert_matches<S: AbstractString>(
+    s: &S,
+    regexp: &[u8],
+    convert: impl Fn(&str) -> String,
+) -> Result<S> {
+    s.replace_matches(
+        regexp,
+        Replacement::Callback(&mut |m| {
+            let part = std::str::from_utf8(m[0].unwrap_or_default()).unwrap_or_default();
+            convert(part).into_bytes()
+        }),
+    )
 }
 
 /// `upper()`.

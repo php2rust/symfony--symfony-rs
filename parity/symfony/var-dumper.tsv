@@ -1,4 +1,4 @@
-# symfony/var-dumper at 94a23778c3908e3f212c1e8d9738fbb7298769df: upstream test	method	status	rust test
+# symfony/var-dumper at 83dab7c8b27fd78a4394c5ae91411003bf9a5252: upstream test	method	status	rust test
 Tests/Caster/AddressInfoCasterTest.php	AddressInfoCasterTest::testCaster	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/CasterTest.php	CasterTest::testAnonymousClass	ported	crates/var-dumper/tests/caster_test.rs::testAnonymousClass
 Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	ported	crates/var-dumper/tests/caster_test.rs::testClassHierarchy
@@ -42,6 +42,7 @@ Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZoneExcludingVerbosi
 Tests/Caster/DoctrineCasterTest.php	DoctrineCasterTest::testCastPersistentCollection	ported	crates/doctrine-bridge/tests/doctrine_caster_test.rs::testCastPersistentCollection
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testAnonymous	ported	crates/var-dumper/tests/exception_caster_test.rs::testAnonymous
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCastSilencedErrorContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testCastSilencedErrorContext
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCircularPreviousExceptions	ported	crates/var-dumper/tests/exception_caster_test.rs::testCircularPreviousExceptions
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettings	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettings
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnError	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettingsOnError
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnErrorException	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettingsOnErrorException
@@ -52,11 +53,20 @@ Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithCrlfLineE
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithObjectValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithObjectValue
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithStringableValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithStringableValue
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwig	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithTwig
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwigWithoutSrcContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithTwigWithoutSrcContext
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testHtmlDump	ported	crates/var-dumper/tests/exception_caster_test.rs::testHtmlDump
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testHtmlDumpLinksFramesWithoutSrcContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testHtmlDumpLinksFramesWithoutSrcContext
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoArgs	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoArgs
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoSrcContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoSrcContext
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testPreviousExceptionKeepsItsTraceWhenItSharesNoFrameWithItsWrapper	ported	crates/var-dumper/tests/exception_caster_test.rs::testPreviousExceptionKeepsItsTraceWhenItSharesNoFrameWithItsWrapper
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn	ported	crates/var-dumper/tests/exception_caster_test.rs::testPreviousExceptionKeepsItsTraceWhereItIsDumpedOnItsOwn
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testPreviousExceptionWhenTheClonerIsReused	ported	crates/var-dumper/tests/exception_caster_test.rs::testPreviousExceptionWhenTheClonerIsReused
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testPreviousExceptionWithExcludeVerbosity	ported	crates/var-dumper/tests/exception_caster_test.rs::testPreviousExceptionWithExcludeVerbosity
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testPreviousExceptionWithTracesThatAreNotLists	ported	crates/var-dumper/tests/exception_caster_test.rs::testPreviousExceptionWithTracesThatAreNotLists
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testPreviousExceptionWithoutTheFramesItSharesWithItsWrapper	ported	crates/var-dumper/tests/exception_caster_test.rs::testPreviousExceptionWithoutTheFramesItSharesWithItsWrapper
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testSeek	ported	crates/var-dumper/tests/exception_caster_test.rs::testSeek
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testShouldReturnTraceForConcreteTwigWithError	ported	crates/var-dumper/tests/exception_caster_test.rs::testShouldReturnTraceForConcreteTwigWithError
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testTraceStubSrcContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testTraceStubSrcContext
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousEnum	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousStruct	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousUnion	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
@@ -159,8 +169,10 @@ Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNoFileLink	porte
 Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNonHttpUrl	ported	crates/var-dumper/tests/stub_caster_test.rs::testLinkStubWithNonHttpUrl
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyStub
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyWithoutTypeStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyWithoutTypeStub
+Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastMessengerStamps	ported	crates/messenger/tests/symfony_caster_test.rs::testCastMessengerStamps
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUlid
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUuid
+Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testMessengerCastersLinkToSource	ported	crates/messenger/tests/symfony_caster_test.rs::testMessengerCastersLinkToSource
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testParserProperty	ported	crates/var-dumper/tests/xml_reader_caster_test.rs::testParserProperty
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testWithUninitializedXMLReader	ported	crates/var-dumper/tests/xml_reader_caster_test.rs::testWithUninitializedXMLReader
 Tests/Cloner/DataTest.php	DataTest::testArray	ported	crates/var-dumper/tests/data_test.rs::testArray
@@ -171,6 +183,7 @@ Tests/Cloner/DataTest.php	DataTest::testStub	ported	crates/var-dumper/tests/data
 Tests/Cloner/StubTest.php	StubTest::testUninitializedStubPropertiesAreLeftUninitialized	ported	crates/var-dumper/tests/stub_test.rs::testUninitializedStubPropertiesAreLeftUninitialized
 Tests/Cloner/StubTest.php	StubTest::testUnserializeNullInTypedProperty	ported	crates/var-dumper/tests/stub_test.rs::testUnserializeNullInTypedProperty
 Tests/Cloner/StubTest.php	StubTest::testUnserializeNullValue	ported	crates/var-dumper/tests/stub_test.rs::testUnserializeNullValue
+Tests/Cloner/StubTest.php	StubTest::testUnserializeValuesLooselyEqualToTheirDefault	ported	crates/var-dumper/tests/stub_test.rs::testUnserializeValuesLooselyEqualToTheirDefault
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testAddCaster	ported	crates/var-dumper/tests/default_casters.rs::testAddCaster
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testCaster	ported	crates/var-dumper/tests/var_cloner_test.rs::testCaster
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testClone	ported	crates/var-dumper/tests/var_cloner_test.rs::testClone
@@ -210,6 +223,9 @@ Tests/Dumper/CliDumperTest.php	CliDumperTest::testThrowingCaster	n/a: the caster
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testVirtualProperties	ported	crates/var-dumper/tests/cli_dumper_test.rs::testVirtualProperties
 Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnNullRequest	ported	crates/http-kernel/tests/request_context_provider_test.rs::testGetContextOnNullRequest
 Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnRequest	ported	crates/http-kernel/tests/request_context_provider_test.rs::testGetContextOnRequest
+Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testDefaultCharsetCanChange	n/a: the dump place comes from #[track_caller]; a compiled Twig template is not a frame of the Rust call stack	
+Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testFileExcerptLineMatchesHtmlDumper	n/a: the dump place comes from #[track_caller]; a compiled Twig template is not a frame of the Rust call stack	
+Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerpt	n/a: the dump place comes from #[track_caller]; a compiled Twig template is not a frame of the Rust call stack	
 Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerptWithCrlfLineEndings	n/a: the dump place comes from #[track_caller]; a compiled Twig template is not a frame of the Rust call stack	
 Tests/Dumper/ContextualizedDumperTest.php	ContextualizedDumperTest::testContextualizedCliDumper	ported	crates/var-dumper/tests/contextualized_dumper_test.rs::testContextualizedCliDumper
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllArgsInArray	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsAllArgsInArray
