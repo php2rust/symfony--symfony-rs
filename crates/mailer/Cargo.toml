@@ -58,7 +58,7 @@ symfony-http-client = { path = "../http-client", optional = true }
 
 [features]
 messenger = ["dep:symfony-messenger", "dep:symfony-error-handler"]
-dependency-injection = ["messenger", "dep:symfony-dependency-injection", "symfony-event-dispatcher/dependency-injection"]
+dependency-injection = ["messenger", "symfony-mime/dependency-injection", "dep:symfony-dependency-injection", "symfony-event-dispatcher/dependency-injection"]
 console = ["dep:symfony-console"]
 http-client = ["dep:symfony-http-client"]
 data-collector = ["dependency-injection", "dep:symfony-http-foundation", "dep:symfony-http-kernel"]

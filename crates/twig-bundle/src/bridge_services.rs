@@ -1,6 +1,7 @@
 //! The constructors of the run-time services `TwigBundle` defines
 //! (`Resources/config/twig.php`) that the Twig bridge gives:
 //! `twig.app_variable` (`AppVariable`), `twig.profile`,
+//! `twig.mime_body_renderer` (`BodyRenderer`),
 //! `twig.extension.profiler`, `twig.extension.trans`,
 //! `twig.extension.routing`, `twig.extension.httpkernel` with
 //! `twig.runtime.httpkernel` (`HttpKernelRuntime`),
@@ -43,7 +44,11 @@ use symfony_http_kernel::profiler::services::{
 use symfony_http_kernel::services::{
     ErrorRendererObject, add_static, arc_of, renderer_debug, renderer_debug_value,
 };
+use symfony_mime::dependency_injection::mailer_objects::{
+    BodyRendererObject, HTML_TO_TEXT_CONVERTER_INTERFACE, converter_of,
+};
 pub use symfony_routing::service_url_generator::ServiceUrlGenerator;
+use symfony_translation::locale_switcher::LocaleSwitcherObject;
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::data_collector::TwigDataCollector;
 use symfony_twig_bridge::error_renderer::{TwigErrorRenderer, twig_error_renderer};
@@ -55,11 +60,17 @@ use symfony_twig_bridge::extension::{
     SerializerExtension, SerializerRuntime, StopwatchExtension, TranslationExtension,
     WebLinkExtension, YamlExtension,
 };
-use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeObject};
+use symfony_twig_bridge::mime::BodyRenderer;
+use symfony_twig_bridge::service::{
+    ENVIRONMENT, EnvironmentObject, ExtensionObject, RuntimeObject,
+};
 use twig::extension::Extension;
 use twig::profiler::profile::Profile;
 
 use crate::services::{add, argument, translator};
+
+/// `BodyRenderer::class`.
+const BODY_RENDERER: &str = "Symfony\\Bridge\\Twig\\Mime\\BodyRenderer";
 
 /// `Twig\Profiler\Profile`.
 pub const PROFILE: &str = "Twig\\Profiler\\Profile";
@@ -224,6 +235,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }))
     });
     register_web_link_and_stopwatch(registry);
+    register_body_renderer(registry);
     add(registry, HttpFoundationExtension::CLASS, |arguments| {
         let given = argument(arguments, 0, "urlHelper")
             .cloned()
@@ -543,6 +555,54 @@ fn register_web_link_and_stopwatch(registry: &mut ClassRegistry) {
                     Rc::new(StopwatchExtension::new(stopwatch.clone(), enabled));
                 Ok(extension)
             },
+        ))
+    });
+}
+
+/// The `twig.mime_body_renderer` service (`new BodyRenderer($twig,
+/// $context, $converter, $localeSwitcher)`).
+fn register_body_renderer(registry: &mut ClassRegistry) {
+    add(registry, BODY_RENDERER, |arguments| {
+        let given = |position, name| {
+            argument(arguments, position, name)
+                .cloned()
+                .unwrap_or_default()
+        };
+        let twig = given(0, "twig");
+        let twig = arc_of::<EnvironmentObject>(&twig)
+            .ok_or_else(|| type_error(BODY_RENDERER, 0, "twig", ENVIRONMENT, &twig))?;
+        let context = given(1, "context").as_array().cloned().unwrap_or_default();
+        let converter = given(2, "converter");
+        let converter = if converter.is_null() {
+            None
+        } else {
+            Some(converter_of(&converter).ok_or_else(|| {
+                type_error(
+                    BODY_RENDERER,
+                    2,
+                    "converter",
+                    &format!("?{HTML_TO_TEXT_CONVERTER_INTERFACE}"),
+                    &converter,
+                )
+            })?)
+        };
+        let locale_switcher = given(3, "localeSwitcher");
+        let locale_switcher = if locale_switcher.is_null() {
+            None
+        } else {
+            Some(LocaleSwitcherObject::of(&locale_switcher).ok_or_else(|| {
+                type_error(
+                    BODY_RENDERER,
+                    3,
+                    "localeSwitcher",
+                    &format!("?{}", symfony_translation::locale_switcher::CLASS),
+                    &locale_switcher,
+                )
+            })?)
+        };
+        Ok(BodyRendererObject::value(
+            BODY_RENDERER,
+            Arc::new(BodyRenderer::new(twig, context, converter, locale_switcher)),
         ))
     });
 }

@@ -841,14 +841,6 @@ impl AbstractVault for SodiumVault {
     }
 }
 
-/// A method's string argument.
-fn string_argument(arguments: &[Value], i: usize) -> String {
-    arguments
-        .get(i)
-        .and_then(Value::to_php_string)
-        .map_or_default(|s| s.to_string_lossy().into_owned())
-}
-
 impl PhpObject for SodiumVault {
     fn class(&self) -> &str {
         Self::CLASS
@@ -866,44 +858,17 @@ impl PhpObject for SodiumVault {
     }
 
     fn methods(&self) -> Vec<String> {
-        [
-            "getLastMessage",
-            "generateKeys",
-            "rotate",
-            "seal",
-            "reveal",
-            "remove",
-            "list",
-            "loadEnvVars",
-        ]
-        .map(str::to_owned)
-        .to_vec()
+        super::VAULT_METHODS
+            .iter()
+            .chain(&["loadEnvVars"])
+            .map(|name| (*name).to_owned())
+            .collect()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let flag = || arguments.first().is_some_and(Value::is_truthy);
-        Some(match name.to_ascii_lowercase().as_str() {
-            "getlastmessage" => Ok(self.get_last_message().map_or(Value::Null, Value::from)),
-            "generatekeys" => self.generate_keys(flag()).map(Value::Bool),
-            "rotate" => match arguments.first() {
-                Some(Value::Array(secrets)) => self.rotate(secrets).map(Value::Bool),
-                _ => self.rotate(&PhpArray::new()).map(Value::Bool),
-            },
-            "seal" => {
-                let value = arguments
-                    .get(1)
-                    .and_then(Value::to_php_string)
-                    .unwrap_or_default();
-                self.seal(&string_argument(arguments, 0), value.as_bytes())
-                    .map(|()| Value::Null)
-            }
-            "reveal" => self
-                .reveal(&string_argument(arguments, 0))
-                .map(|value| value.map_or(Value::Null, Value::String)),
-            "remove" => self.remove(&string_argument(arguments, 0)).map(Value::Bool),
-            "list" => self.list(flag()).map(Value::Array),
-            "loadenvvars" => self.load_env_vars().map(Value::Array),
-            _ => return None,
-        })
+        if name.eq_ignore_ascii_case("loadEnvVars") {
+            return Some(self.load_env_vars().map(Value::Array));
+        }
+        super::call_vault_method(self, name, arguments)
     }
 }

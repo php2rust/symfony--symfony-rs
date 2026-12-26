@@ -38,6 +38,10 @@ symfony-routing = { path = "../routing" }
 symfony-serializer = { path = "../serializer" }
 # The translator the `twig.extension.trans` service takes.
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
+# The locale switcher and the converter the `twig.mime_body_renderer`
+# service takes.
+symfony-translation = { path = "../translation" }
+symfony-mime = { path = "../mime", features = ["dependency-injection"] }
 twig = { workspace = true }
 php-value = { workspace = true }
 

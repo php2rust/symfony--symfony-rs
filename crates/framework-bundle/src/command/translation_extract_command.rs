@@ -28,18 +28,26 @@ use symfony_console::input::input_argument::{InputArgument, OPTIONAL, REQUIRED};
 use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_NONE, VALUE_REQUIRED};
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_translation::catalogue::{AbstractOperation, Batch, MergeOperation, TargetOperation};
+use symfony_translation::dependency_injection::extractor_services::{
+    ExtractorObject, ReaderObject,
+};
+use symfony_translation::dependency_injection::writer_services::{
+    TRANSLATION_WRITER_INTERFACE, WriterObject,
+};
 use symfony_translation::extractor::ExtractorInterface;
 use symfony_translation::formatter::MESSAGE_FORMATTER_EXISTS;
 use symfony_translation::reader::TranslationReaderInterface;
 use symfony_translation::writer::TranslationWriterInterface;
 use symfony_translation::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 
+use super::translation_debug_command::optional_string;
 use super::translation_paths::{
     bundle_names, bundle_paths, filter_locales, is_dir, load_current_messages, root_code_paths,
     root_trans_paths, translation_error,
 };
-use super::{application_kernel, text};
+use super::{add_command, application_kernel, argument, argument_type_error, strings, text};
 
 /// `TranslationExtractCommand::class`.
 pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\TranslationExtractCommand";
@@ -776,4 +784,48 @@ impl CommandHandler for TranslationExtractCommand {
         }
         Ok(())
     }
+}
+
+/// `new TranslationExtractCommand($writer, $reader, $extractor,
+/// $defaultLocale, $defaultTransPath, $defaultViewsPath, $transPaths,
+/// $codePaths, $enabledLocales)` for a container's class registry.
+pub(super) fn register_classes(registry: &mut ClassRegistry) {
+    add_command(registry, CLASS, |arguments| {
+        let given = |position, name| argument(arguments, position, name).unwrap_or_default();
+        let writer = given(0, "writer");
+        let writer = WriterObject::of(&writer).ok_or_else(|| {
+            argument_type_error(CLASS, 1, "writer", TRANSLATION_WRITER_INTERFACE, &writer)
+        })?;
+        let reader = given(1, "reader");
+        let reader = ReaderObject::of(&reader).ok_or_else(|| {
+            argument_type_error(
+                CLASS,
+                2,
+                "reader",
+                "Symfony\\Component\\Translation\\Reader\\TranslationReaderInterface",
+                &reader,
+            )
+        })?;
+        let extractor = given(2, "extractor");
+        let extractor = ExtractorObject::of(&extractor).ok_or_else(|| {
+            argument_type_error(
+                CLASS,
+                3,
+                "extractor",
+                "Symfony\\Component\\Translation\\Extractor\\ExtractorInterface",
+                &extractor,
+            )
+        })?;
+        TranslationExtractCommand::new(writer, reader, extractor, &text(&given(3, "defaultLocale")))
+            .with_default_paths(
+                optional_string(argument(arguments, 4, "defaultTransPath")).as_deref(),
+                optional_string(argument(arguments, 5, "defaultViewsPath")).as_deref(),
+            )
+            .with_paths(
+                strings(&given(6, "transPaths")),
+                strings(&given(7, "codePaths")),
+            )
+            .with_enabled_locales(strings(&given(8, "enabledLocales")))
+            .command()
+    });
 }

@@ -31,7 +31,13 @@ const READER_TYPES: &[&str] = &[
 const EXTRACTOR_INTERFACE: &str = "Symfony\\Component\\Translation\\Extractor\\ExtractorInterface";
 
 /// The `TypeError` of a method given an argument of the wrong type.
-fn type_error(method: &str, position: usize, name: &str, expected: &str, given: &Value) -> Thrown {
+pub(super) fn type_error(
+    method: &str,
+    position: usize,
+    name: &str,
+    expected: &str,
+    given: &Value,
+) -> Thrown {
     Thrown::new(
         "TypeError",
         format!(
@@ -42,11 +48,11 @@ fn type_error(method: &str, position: usize, name: &str, expected: &str, given: 
     )
 }
 
-fn string_argument(arguments: &[Value], index: usize) -> String {
+pub(super) fn string_argument(arguments: &[Value], index: usize) -> String {
     arguments.get(index).and_then(string_of).unwrap_or_default()
 }
 
-fn downcast<T: Send + Sync + 'static>(value: &Value) -> Option<Arc<T>> {
+pub(super) fn downcast<T: Send + Sync + 'static>(value: &Value) -> Option<Arc<T>> {
     let Value::Object(object) = value else {
         return None;
     };

@@ -1,11 +1,8 @@
 //! The constructors of the asset services of `FrameworkBundle`
 //! (`Resources/config/assets.php`): `Packages`, the packages (`Package`,
 //! `PathPackage`, `UrlPackage`), the version strategies (`Empty`,
-//! `Static`) and `RequestStackContext`, as symfony-asset's PHP objects.
-//! Not upstream's.
-//!
-//! `JsonManifestVersionStrategy` (`assets.json_manifest_version_strategy`,
-//! a `json_manifest_path` package option) has no constructor here.
+//! `Static`, `JsonManifest`) and `RequestStackContext`, as symfony-asset's
+//! PHP objects. Not upstream's.
 //!
 //! Upstream: none
 
@@ -18,12 +15,17 @@ use symfony_asset::service_object::{
     VERSION_STRATEGY_INTERFACE, VersionStrategyObject,
 };
 use symfony_asset::version_strategy::{
-    EmptyVersionStrategy, StaticVersionStrategy, VersionStrategyInterface,
+    EmptyVersionStrategy, JsonManifestVersionStrategy, StaticVersionStrategy,
+    VersionStrategyInterface,
 };
 use symfony_asset::{Package, PackageInterface, Packages, PathPackage, UrlPackage};
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_http_client::HttpClientInterface;
+use symfony_http_client::dependency_injection::services::{
+    HTTP_CLIENT_INTERFACE, HttpClientObject,
+};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::services::arc_of;
 
@@ -35,6 +37,8 @@ const EMPTY_VERSION_STRATEGY: &str =
     "Symfony\\Component\\Asset\\VersionStrategy\\EmptyVersionStrategy";
 const STATIC_VERSION_STRATEGY: &str =
     "Symfony\\Component\\Asset\\VersionStrategy\\StaticVersionStrategy";
+const JSON_MANIFEST_VERSION_STRATEGY: &str =
+    "Symfony\\Component\\Asset\\VersionStrategy\\JsonManifestVersionStrategy";
 
 fn add(
     registry: &mut ClassRegistry,
@@ -66,6 +70,14 @@ fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Value) -
             position + 1,
             given.debug_type()
         ),
+    )
+}
+
+/// An error of symfony/asset, as the container throws it.
+fn container_error(error: &symfony_asset::exception::Error) -> Error {
+    Error::new(
+        ErrorKind::Other(error.class().name().to_owned()),
+        String::from_utf8_lossy(error.get_message()).into_owned(),
     )
 }
 
@@ -196,12 +208,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let strategy = version_strategy(arguments, URL_PACKAGE, 1)?;
         let context = context(arguments, URL_PACKAGE, 2)?;
         let urls: Vec<&[u8]> = base_urls.iter().map(Vec::as_slice).collect();
-        let package = UrlPackage::new(&urls, strategy, context).map_err(|e| {
-            Error::new(
-                ErrorKind::Other(e.class().name().to_owned()),
-                String::from_utf8_lossy(e.get_message()).into_owned(),
-            )
-        })?;
+        let package = UrlPackage::new(&urls, strategy, context).map_err(|e| container_error(&e))?;
         Ok(PackageObject::value(URL_PACKAGE, Arc::new(package)))
     });
     add(registry, REQUEST_STACK_CONTEXT, |arguments| {
@@ -235,6 +242,33 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(VersionStrategyObject::value(
             STATIC_VERSION_STRATEGY,
             Arc::new(StaticVersionStrategy::new(version, format.as_deref())),
+        ))
+    });
+    add(registry, JSON_MANIFEST_VERSION_STRATEGY, |arguments| {
+        let given = argument(arguments, 1, "httpClient");
+        let client = if given.is_null() {
+            None
+        } else {
+            let client = HttpClientObject::of(&given).ok_or_else(|| {
+                type_error(
+                    JSON_MANIFEST_VERSION_STRATEGY,
+                    1,
+                    "httpClient",
+                    &format!("?{HTTP_CLIENT_INTERFACE}"),
+                    &given,
+                )
+            })?;
+            Some(Arc::new(client) as Arc<dyn HttpClientInterface>)
+        };
+        let strategy = JsonManifestVersionStrategy::new(
+            bytes(&argument(arguments, 0, "manifestPath")),
+            client,
+            argument(arguments, 2, "strictMode").is_truthy(),
+        )
+        .map_err(|e| container_error(&e))?;
+        Ok(VersionStrategyObject::value(
+            JSON_MANIFEST_VERSION_STRATEGY,
+            Arc::new(strategy),
         ))
     });
 }

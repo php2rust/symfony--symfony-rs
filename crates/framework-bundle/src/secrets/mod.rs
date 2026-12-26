@@ -11,14 +11,19 @@
 mod dotenv_vault;
 mod sodium_vault;
 
+use std::sync::Arc;
+
 pub use dotenv_vault::DotenvVault;
 use php_value::array::Key;
 use php_value::value::Thrown;
 use php_value::{PhpArray, PhpString, Value};
 pub use sodium_vault::SodiumVault;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, current_globals,
+};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_http_kernel::services::arc_of;
 use symfony_string::lazy_string::{self, Callable, LazyString, Returned};
 
 /// `AbstractVault::class`.
@@ -117,6 +122,126 @@ pub fn get_pretty_path(path: &str) -> String {
     path.replace(&format!("{cwd}{}", std::path::MAIN_SEPARATOR), "")
 }
 
+/// The methods of an `AbstractVault`.
+const VAULT_METHODS: [&str; 7] = [
+    "getLastMessage",
+    "generateKeys",
+    "rotate",
+    "seal",
+    "reveal",
+    "remove",
+    "list",
+];
+
+/// `$vault->$name(...$arguments)` for the methods of `AbstractVault`;
+/// `None` for another method.
+fn call_vault_method(
+    vault: &dyn AbstractVault,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, Thrown>> {
+    let flag = || arguments.first().is_some_and(Value::is_truthy);
+    let string = |i: usize| {
+        arguments
+            .get(i)
+            .and_then(Value::to_php_string)
+            .unwrap_or_default()
+    };
+    let secret = || string(0).to_string_lossy().into_owned();
+    Some(match name.to_ascii_lowercase().as_str() {
+        "getlastmessage" => Ok(vault.get_last_message().map_or(Value::Null, Value::from)),
+        "generatekeys" => vault.generate_keys(flag()).map(Value::Bool),
+        "rotate" => match arguments.first() {
+            Some(Value::Array(secrets)) => vault.rotate(secrets).map(Value::Bool),
+            _ => vault.rotate(&PhpArray::new()).map(Value::Bool),
+        },
+        "seal" => vault
+            .seal(&secret(), string(1).as_bytes())
+            .map(|()| Value::Null),
+        "reveal" => vault
+            .reveal(&secret())
+            .map(|value| value.map_or(Value::Null, Value::String)),
+        "remove" => vault.remove(&secret()).map(Value::Bool),
+        "list" => vault.list(flag()).map(Value::Array),
+        _ => return None,
+    })
+}
+
+/// A vault service of another class, called by the names of its methods.
+struct ObjectVault(Value);
+
+impl ObjectVault {
+    fn call(&self, name: &str, arguments: &[Value]) -> Result<Value, Thrown> {
+        symfony_dependency_injection::service_object::call_method(&self.0, name, arguments)
+            .map_err(|e| Thrown::new(e.class(), e.message(), 0))
+    }
+}
+
+impl AbstractVault for ObjectVault {
+    fn get_last_message(&self) -> Option<String> {
+        self.call("getLastMessage", &[])
+            .ok()
+            .filter(|message| !message.is_null())
+            .and_then(|message| message.to_php_string())
+            .map(|message| message.to_string_lossy().into_owned())
+    }
+
+    /// `$lastMessage` is protected: only the service sets it.
+    fn set_last_message(&self, _message: Option<String>) {}
+
+    fn generate_keys(&self, override_keys: bool) -> Result<bool, Thrown> {
+        self.call("generateKeys", &[Value::Bool(override_keys)])
+            .map(|generated| generated.is_truthy())
+    }
+
+    fn seal(&self, name: &str, value: &[u8]) -> Result<(), Thrown> {
+        self.call(
+            "seal",
+            &[Value::from(name), Value::String(value.to_vec().into())],
+        )
+        .map(|_| ())
+    }
+
+    fn reveal(&self, name: &str) -> Result<Option<PhpString>, Thrown> {
+        let value = self.call("reveal", &[Value::from(name)])?;
+        Ok(if value.is_null() {
+            None
+        } else {
+            value.to_php_string()
+        })
+    }
+
+    fn remove(&self, name: &str) -> Result<bool, Thrown> {
+        self.call("remove", &[Value::from(name)])
+            .map(|removed| removed.is_truthy())
+    }
+
+    fn list(&self, reveal: bool) -> Result<PhpArray, Thrown> {
+        let secrets = self.call("list", &[Value::Bool(reveal)])?;
+        Ok(secrets.as_array().cloned().unwrap_or_default())
+    }
+
+    fn rotate(&self, secrets: &PhpArray) -> Result<bool, Thrown> {
+        self.call("rotate", &[Value::Array(secrets.clone())])
+            .map(|rotated| rotated.is_truthy())
+    }
+}
+
+/// The vault a service is; `None` for a value that is not an
+/// `AbstractVault`.
+pub fn vault_of(value: &Value) -> Option<Arc<dyn AbstractVault>> {
+    if let Some(vault) = arc_of::<SodiumVault>(value) {
+        return Some(vault);
+    }
+    if let Some(vault) = arc_of::<DotenvVault>(value) {
+        return Some(vault);
+    }
+    value
+        .as_object()
+        .filter(|object| object.instance_of(ABSTRACT_VAULT))
+        .map(|_| Arc::new(ObjectVault(value.clone())) as Arc<dyn AbstractVault>)
+}
+
 fn argument(arguments: &PhpArray, i: i64, name: &str) -> Option<Value> {
     arguments
         .get(&Key::Int(i))
@@ -151,8 +276,8 @@ fn lazy_string_from_callable(arguments: &PhpArray) -> Result<Value> {
 
 /// The constructors of `SodiumVault` (`string $secretsDir,
 /// string|\Stringable|null $decryptionKey = null, ?string
-/// $derivedSecretEnvVar = null`) and `LazyString::fromCallable()` of a
-/// closure, by position or by name. The metadata the registry already
+/// $derivedSecretEnvVar = null`), `DotenvVault` (`string $dotenvFile`)
+/// and `LazyString::fromCallable()` of a closure, by position or by name. The metadata the registry already
 /// has (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     let vault = registry
@@ -191,6 +316,19 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry.add_class(ClassMetadata::class(ABSTRACT_VAULT).with_abstract(true));
     }
     registry.add_class(vault);
+    registry.add_implementation(
+        ClassMetadata::class(DotenvVault::CLASS)
+            .with_parent(ABSTRACT_VAULT)
+            .with_constructor(|arguments| {
+                let dotenv_file = argument(arguments, 0, "dotenvFile")
+                    .and_then(|file| file.to_php_string())
+                    .unwrap_or_default();
+                Ok(Value::new_object(DotenvVault::new(
+                    &dotenv_file.to_string_lossy(),
+                    current_globals(),
+                )))
+            }),
+    );
 
     let mut lazy = registry.class(lazy_string::CLASS).map_or_else(
         || ClassMetadata::class(lazy_string::CLASS),

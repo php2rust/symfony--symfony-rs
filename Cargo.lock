@@ -8776,10 +8776,12 @@ dependencies = [
  "symfony-framework-bundle",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-mime",
  "symfony-property-access",
  "symfony-routing",
  "symfony-security-csrf",
  "symfony-serializer",
+ "symfony-translation",
  "symfony-twig-bridge",
 ]
 

@@ -38,6 +38,7 @@ mod console_profiler_test;
 mod container_debug_command_test;
 mod container_dump_test;
 mod container_lint_command_test;
+mod container_services_boot_test;
 mod controller;
 mod debug_autowiring_command_test;
 mod deprecate_json_streamer_value_transformer_tag_pass;

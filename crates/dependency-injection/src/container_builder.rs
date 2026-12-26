@@ -147,6 +147,13 @@ pub trait EnvVarResolver: Send + Sync {
         parameters: &ParameterBag,
         get_env: &mut dyn FnMut(&str) -> Result<Value>,
     ) -> Result<Value>;
+
+    /// The `$_ENV` and `$_SERVER` the variables are read from, when they
+    /// are a kernel's and not the process's: the services that read PHP's
+    /// superglobals get them.
+    fn globals(&self) -> Option<crate::class_metadata::SharedGlobals> {
+        None
+    }
 }
 
 /// A callable registered by `registerAttributeForAutoconfiguration()`:
@@ -501,7 +508,11 @@ impl ContainerBuilder {
 
     /// The service creator of this container's class registry.
     pub fn creator(&self) -> crate::service_creator::ServiceCreator {
-        crate::service_creator::ServiceCreator::new(self.classes.clone())
+        crate::service_creator::ServiceCreator::new(self.classes.clone()).with_globals(
+            self.env_var_resolver
+                .as_ref()
+                .and_then(|resolver| resolver.globals()),
+        )
     }
 
     /// The class metadata that stands for PHP's reflection.
@@ -2576,6 +2587,10 @@ impl EnvVarResolver for GlobalsEnvVarResolver {
         container.merge_into(parameters);
         result
     }
+
+    fn globals(&self) -> Option<crate::class_metadata::SharedGlobals> {
+        Some(Arc::clone(&self.0))
+    }
 }
 
 /// `Container::getEnv()` of a builder whose
@@ -2633,6 +2648,10 @@ impl EnvVarResolver for LocatorEnvVarResolver {
         processor
             .processor()
             .get_env(prefix, name, &|n| (get_env.borrow_mut())(n))
+    }
+
+    fn globals(&self) -> Option<crate::class_metadata::SharedGlobals> {
+        self.fallback.globals()
     }
 }
 

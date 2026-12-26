@@ -1,24 +1,34 @@
 //! The `DependencyInjection` namespace (feature `dependency-injection`):
 //! the compiler pass, and the classes a container's registry needs to
 //! create it by name and to create the `mime_types` service
-//! ([`mime_types_object`]).
+//! ([`mime_types_object`]) and what the mailer services take
+//! ([`mailer_objects`]).
 //!
 //! Upstream: none
 
 mod add_mime_type_guesser_pass;
+pub mod mailer_objects;
 pub mod mime_types_object;
 
 pub use add_mime_type_guesser_pass::AddMimeTypeGuesserPass;
+use mailer_objects::HeadersObject;
+use php_value::Value;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::Pass;
+
+use crate::crypto::SMimeSigner;
+use crate::html_to_text_converter::DefaultHtmlToTextConverter;
+#[cfg(feature = "html-to-markdown")]
+use crate::html_to_text_converter::LeagueHtmlToMarkdownConverter;
 
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
 
 /// Gives `registry` the constructor of [`AddMimeTypeGuesserPass`], which
 /// `FrameworkBundle::build()` creates by class name (`new $class()`), and
-/// that of `MimeTypes` ([`mime_types_object::construct`]). A class the
-/// registry already has keeps its metadata.
+/// those of `MimeTypes` ([`mime_types_object::construct`]), `Headers`,
+/// the signers and the HTML to text converters. A class the registry
+/// already has keeps its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
@@ -36,5 +46,38 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 "Symfony\\Component\\Mime\\MimeTypeGuesserInterface",
             ])
             .with_constructor(mime_types_object::construct),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(mailer_objects::HEADERS)
+            .with_constructor(|_| Ok(Value::new_object(HeadersObject::default()))),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(mailer_objects::DKIM_SIGNER)
+            .with_constructor(mailer_objects::construct_dkim_signer),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(SMimeSigner::CLASS)
+            .with_constructor(mailer_objects::construct_smime_signer),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(DefaultHtmlToTextConverter::CLASS)
+            .with_interfaces(&[mailer_objects::HTML_TO_TEXT_CONVERTER_INTERFACE])
+            .with_constructor(|_| {
+                Ok(mailer_objects::converter_value(
+                    DefaultHtmlToTextConverter::CLASS,
+                    Box::new(DefaultHtmlToTextConverter::new()),
+                ))
+            }),
+    );
+    #[cfg(feature = "html-to-markdown")]
+    registry.add_implementation(
+        ClassMetadata::class(LeagueHtmlToMarkdownConverter::CLASS)
+            .with_interfaces(&[mailer_objects::HTML_TO_TEXT_CONVERTER_INTERFACE])
+            .with_constructor(|_| {
+                Ok(mailer_objects::converter_value(
+                    LeagueHtmlToMarkdownConverter::CLASS,
+                    Box::new(LeagueHtmlToMarkdownConverter::new()),
+                ))
+            }),
     );
 }
